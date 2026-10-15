@@ -228,7 +228,7 @@ async function completeEngineTask(uuid: string): Promise<void> {
  * Two field names change with the table: `case` becomes `objectUuid`, and
  * `status` becomes `state`, so every caller reads `state`. `workflowStepId`
  * keeps its name, mapped straight through by
- * `EngineTaskGateway::toEnginePayload()`, but the inbox route declares no
+ * `EngineTaskPayload::toEnginePayload()`, but the inbox route declares no
  * filter for it (openregister's `TaskController::index`), so it is filtered in
  * the READING rather than asked of the server.
  *

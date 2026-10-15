@@ -17,7 +17,7 @@
  * The second half is GONE. `existingKeysFor()` and the `task_key` extraction
  * beside it existed only for the backfill's dedup, and remove-casetask 4.3
  * retired the backfill: nothing asks the question any more. The key FORMAT is
- * still written down, in {@see EngineTaskGateway::sourceKey()}, because the
+ * still written down, in {@see EngineTaskPayload::sourceKey()}, because the
  * rows the migration already wrote still carry it.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

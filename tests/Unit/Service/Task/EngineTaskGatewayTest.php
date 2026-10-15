@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskPayload;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -47,6 +48,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
+ * @covers \OCA\Dossiq\Service\Task\EngineTaskPayload
  */
 class EngineTaskGatewayTest extends TestCase {
 
@@ -131,9 +133,7 @@ class EngineTaskGatewayTest extends TestCase {
 	 * @return void
 	 */
 	public function testPayloadCarriesEveryMappedProperty(): void {
-		$gateway = new EngineTaskGateway($this->settings('0'), $this->container(null), new NullLogger());
-
-		$payload = $gateway->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: [
 				'title'          => 'Meetrapport opvragen',
 				'description'    => 'Vraag het meetrapport op',
@@ -183,9 +183,7 @@ class EngineTaskGatewayTest extends TestCase {
 	 * @return void
 	 */
 	public function testOmitsAbsentPropertiesRatherThanSendingEmptyStrings(): void {
-		$gateway = new EngineTaskGateway($this->settings('0'), $this->container(null), new NullLogger());
-
-		$payload = $gateway->toEnginePayload(task: ['title' => 'Bare'], caseId: 'case-9');
+		$payload = (new EngineTaskPayload())->toEnginePayload(task: ['title' => 'Bare'], caseId: 'case-9');
 
 		foreach (['assignee', 'dueAt', 'priority', 'candidateGroups', 'checklist', 'description'] as $key) {
 			$this->assertArrayNotHasKey($key, $payload, sprintf('%s must be omitted, not empty', $key));
@@ -202,9 +200,7 @@ class EngineTaskGatewayTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecodesTheJsonStringChecklist(): void {
-		$gateway = new EngineTaskGateway($this->settings('0'), $this->container(null), new NullLogger());
-
-		$payload = $gateway->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: ['title' => 'T', 'checklist' => '[{"id":"a","label":"Check","checked":false}]'],
 			caseId: 'case-9'
 		);
@@ -222,10 +218,8 @@ class EngineTaskGatewayTest extends TestCase {
 	 * @return void
 	 */
 	public function testDropsAnUndecodableChecklistRatherThanFailingTheCreate(): void {
-		$gateway = new EngineTaskGateway($this->settings('0'), $this->container(null), new NullLogger());
-
 		foreach (['not json at all', '', '[]', '{}'] as $bad) {
-			$payload = $gateway->toEnginePayload(task: ['title' => 'T', 'checklist' => $bad], caseId: 'c');
+			$payload = (new EngineTaskPayload())->toEnginePayload(task: ['title' => 'T', 'checklist' => $bad], caseId: 'c');
 			$this->assertArrayNotHasKey('checklist', $payload, sprintf('checklist %s must be dropped', var_export($bad, true)));
 		}
 	}//end testDropsAnUndecodableChecklistRatherThanFailingTheCreate()

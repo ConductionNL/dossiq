@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Flow;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskPayload;
 use OCA\Dossiq\Tests\Unit\Settings\ShippedPackageCaseTypes;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -673,7 +674,7 @@ class CaseFlowDeclarationTest extends TestCase {
 	 *
 	 * It went WITHOUT A CONSUMER, which is the finding worth keeping. Nothing
 	 * in `lib`, `src`, the manifest or the e2e suite ever read `blocksCase`,
-	 * and the engine has no column for it: {@see EngineTaskGateway::toEnginePayload}
+	 * and the engine has no column for it: {@see EngineTaskPayload::toEnginePayload}
 	 * says so and drops it. So a task blocking a case is a capability dossiq
 	 * declared, materialised and never used, and re-adding the field to a
 	 * fragment would recreate exactly that. Hence an absence assertion rather
@@ -931,14 +932,8 @@ class CaseFlowDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunAndNodeSurviveTheRoundTripThroughTheEngine(): void {
-		$gateway = new EngineTaskGateway(
-			$this->createMock(SettingsService::class),
-			$this->createMock(ContainerInterface::class),
-			new NullLogger()
-		);
-
 		// Outbound: dossiq's names become the engine's columns.
-		$payload = $gateway->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: ['title' => 'T', 'flowRun' => 'run-abc', 'flowNode' => 'node-7'],
 			caseId: 'case-1'
 		);

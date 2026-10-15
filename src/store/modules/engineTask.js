@@ -298,7 +298,7 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 		 * Takes the dossiq shape callers already write (`case`, `status`,
 		 * `dueDate`) and maps it, so the four call sites do not each learn
 		 * the engine's vocabulary. The mapping is the same one
-		 * `EngineTaskGateway::toEnginePayload()` does server-side.
+		 * `EngineTaskPayload::toEnginePayload()` does server-side.
 		 *
 		 * 🔴 `status` DEFAULTS TO `available`, AND CALLERS PASSING `'open'`
 		 * ARE CORRECTED HERE. Four call sites wrote `status: 'open'`, which

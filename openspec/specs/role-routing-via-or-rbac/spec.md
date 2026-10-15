@@ -130,7 +130,7 @@ engine and could only ever be one on the register.
 dossiq still writes one team. `CreateTaskHandler` carries the case's
 `assignedGroup` onto the task it creates, read through `referenceId()` so a
 client that still sends an expanded object does not write the literal
-"Array", and `EngineTaskGateway::toEnginePayload()` puts that one value into
+"Array", and `EngineTaskPayload::toEnginePayload()` puts that one value into
 `candidateGroups` as a list of one. The engine's candidate groups are
 Nextcloud groups, so the case's team and the task's pool are now the same
 kind of thing.

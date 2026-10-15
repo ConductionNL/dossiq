@@ -37,12 +37,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskPayload;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Service\Task\EngineTaskGateway
+ * @covers \OCA\Dossiq\Service\Task\EngineTaskPayload
  */
 class TaskCandidatesTest extends TestCase {
 
@@ -52,7 +54,7 @@ class TaskCandidatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredCandidatesReachTheEngine(): void {
-		$payload = $this->gateway(service: null)->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: [
 				'title' => 'Hoor de belanghebbende',
 				'candidateGroups' => ['Juridische Zaken'],
@@ -79,7 +81,7 @@ class TaskCandidatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeclaredTeamWinsOverTheCaseTeam(): void {
-		$payload = $this->gateway(service: null)->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: ['title' => 'Hoorzitting', 'assigneeGroup' => 'team-intake', 'candidateGroups' => ['Juridische Zaken']],
 			caseId: 'case-9'
 		);
@@ -93,7 +95,7 @@ class TaskCandidatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclarationTravelsInMetadata(): void {
-		$payload = $this->gateway(service: null)->toEnginePayload(
+		$payload = (new EngineTaskPayload())->toEnginePayload(
 			task: [
 				'title' => 'Hoorzitting',
 				'metadata' => [
