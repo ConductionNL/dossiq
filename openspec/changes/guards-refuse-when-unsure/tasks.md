@@ -44,3 +44,8 @@ Decision 224. One PR, `--base development`, stacked on the method-decomposition 
 ## 7. Live
 
 - [ ] 7.1 (live pass, decision 139) With the store reachable: an objectinformatieobject create, a document delete and a case type delete answer as before.
+
+## 8. The zrc-017 link search (decision 224, seen in round 7)
+
+- [x] 8.1 (`lib/Service/Zgw/ZgwZrcZaakinformatieobjectRules.php`) `isCaseTypeInformatieobjecttypeMissing()` throws `LookupNotCompleted` when its search of the zaaktype-informatieobjecttype links fails, so a ZaakInformatieObject create is refused with 503 `check-not-completed` instead of passing (REQ-ZBR-022). An unconfigured schema or register still skips the check.
+  - `tests/Unit/Service/Zgw/ZrcZaakinformatieobjectTypeCheckTest.php`: a found link passes, none is the zrc-017 breach, a failed search throws.

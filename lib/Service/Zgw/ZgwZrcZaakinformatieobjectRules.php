@@ -244,17 +244,19 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 	/**
 	 * Check whether the ZaakType-InformatieObjectType link is provably absent (zrc-017).
 	 *
-	 * Returns true only when a lookup actually ran and found nothing. An
-	 * unconfigured register/schema or a failing query is "not established",
-	 * not "absent", and yields false so the caller raises no error — an
-	 * unavailable lookup must never be reported to the client as a rule breach.
+	 * Returns true only when the search ran and found nothing. An unconfigured
+	 * register or schema skips the check (false). A search that fails throws, so
+	 * the request is refused as not verified rather than let through (REQ-ZBR-022).
 	 *
 	 * @param string $zaaktypeUuid The zaaktype UUID
 	 * @param string $docTypeUuid The informatieobjecttype UUID
 	 *
 	 * @return bool True when the link is provably missing
 	 *
+	 * @throws LookupNotCompleted When the search fails.
+	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
 	private function isCaseTypeInformatieobjecttypeMissing(string $zaaktypeUuid, string $docTypeUuid): bool {
 		$ziotSchemaId = $this->settingsService->getConfigValue(key: 'zaaktype_informatieobjecttype_schema');
@@ -272,7 +274,7 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 			$result = $this->objectService->searchObjectsPaginated(query: $query);
 			$found = empty($result['results'] ?? []) === false;
 		} catch (\Throwable $e) {
-			return false;
+			throw new LookupNotCompleted(lookup: "zaaktype-informatieobjecttype {$zaaktypeUuid} {$docTypeUuid}", cause: $e);
 		}
 
 		return $found === false;
