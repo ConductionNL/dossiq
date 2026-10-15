@@ -173,6 +173,28 @@ class UrgencyScorerTest extends TestCase {
 	}//end testTheWalkIsTheFallbackAndIsSaidOnce()
 
 	/**
+	 * A deadline that fell on a day off just past: a weekend day on the Monday and on the Sunday
+	 * after it, and a holiday the calendar does not count, on the day after.
+	 *
+	 * @return void
+	 */
+	public function testADeadlineOnADayOffJustPast(): void {
+		$tier = static fn (UrgencyScorer $scorer, string $deadline, string $now): array => array_slice($scorer->scoreItem($deadline, 'low', null, new DateTimeImmutable($now)), 0, 2);
+		$walk = $this->scorer();
+
+		$this->assertSame(['deadlineTier' => 'critical', 'daysUntilDeadline' => 0], $tier($walk, '2026-07-11', '2026-07-13 10:00'));
+		$this->assertSame(['deadlineTier' => 'critical', 'daysUntilDeadline' => 0], $tier($walk, '2026-07-12', '2026-07-13 10:00'));
+		$this->assertSame(['deadlineTier' => 'critical', 'daysUntilDeadline' => 0], $tier($walk, '2026-07-11', '2026-07-12 10:00'));
+		$this->assertSame(['deadlineTier' => 'overdue', 'daysUntilDeadline' => -1], $tier($walk, '2026-07-10', '2026-07-11 10:00'));
+
+		$holiday = $this->createMock(WorkingDayRoll::class);
+		$holiday->method('daysBetween')->willReturn(0);
+		$calendar = $this->scorer(calendar: $holiday);
+
+		$this->assertSame(['deadlineTier' => 'critical', 'daysUntilDeadline' => 0], $tier($calendar, '2026-04-27', '2026-04-28 10:00'));
+	}//end testADeadlineOnADayOffJustPast()
+
+	/**
 	 * A deadline far beyond the walk's cap stops counting instead of looping.
 	 *
 	 * @return void
