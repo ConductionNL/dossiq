@@ -137,7 +137,7 @@ class UrgencyScorer {
 	 * } Score result.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
-	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 * @spec openspec/changes/queue-overdue-by-date/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function scoreItem(
 		?string $deadline,
@@ -156,6 +156,13 @@ class UrgencyScorer {
 		$deadlineDate = $this->dates->tryParse($this->dates->toCalendarDateOrNull($deadline));
 		if ($deadlineDate !== null) {
 			$daysUntilDeadline = $this->businessDaysBetween(today: $today, target: $deadlineDate);
+			// A deadline is behind us the day after its date, also when that date or the days after
+			// it are not working days. A term the rules move to the next working day carries the
+			// moved date as its deadline already (decision 246).
+			if ($deadlineDate->format('Y-m-d') < $today->format('Y-m-d')) {
+				$daysUntilDeadline = min($daysUntilDeadline, -1);
+			}
+
 			$deadlineTier = $this->deadlineTierFor(daysUntilDeadline: $daysUntilDeadline, profile: $profile);
 			$deadlineComponent = (self::DEADLINE_TIER_BASE_SCORE[$deadlineTier] - $daysUntilDeadline);
 		}

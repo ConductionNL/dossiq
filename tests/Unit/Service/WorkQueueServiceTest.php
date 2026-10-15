@@ -809,9 +809,9 @@ class WorkQueueServiceTest extends TestCase {
 		self::assertSame(10, $this->service->scoreItem('2026-07-27', 'low', null, $now)['daysUntilDeadline']);
 		self::assertSame(1, $this->service->scoreItem('2026-07-14', 'low', null, $now)['daysUntilDeadline']);
 		self::assertSame(-1, $this->service->scoreItem('2026-07-10', 'low', null, $now)['daysUntilDeadline']);
-		// A deadline on the weekend just past has no working day between it and Monday: zero, not overdue.
-		self::assertSame(0, $this->service->scoreItem('2026-07-11', 'low', null, $now)['daysUntilDeadline']);
-		self::assertSame('critical', $this->service->scoreItem('2026-07-11', 'low', null, $now)['deadlineTier']);
+		// A deadline on the weekend just past is overdue on the Monday (decision 246).
+		self::assertSame(-1, $this->service->scoreItem('2026-07-11', 'low', null, $now)['daysUntilDeadline']);
+		self::assertSame('overdue', $this->service->scoreItem('2026-07-11', 'low', null, $now)['deadlineTier']);
 		self::assertSame(-6, $this->service->scoreItem('2026-07-03', 'low', null, $now)['daysUntilDeadline']);
 		self::assertSame(1006.0, $this->service->scoreItem('2026-07-03', 'low', null, $now)['score']);
 
