@@ -150,7 +150,7 @@ class CaseAttentionConditionService {
 			$rows = $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $register,
-				schema: 'adviceRequest',
+				schema: 'adviesAanvraag',
 				filters: ['case' => $caseId, '_limit' => 100]
 			);
 		} catch (Throwable $e) {
@@ -199,7 +199,7 @@ class CaseAttentionConditionService {
 	/**
 	 * Advice requests on this case that are past their date.
 	 *
-	 * `adviceRequest` is a register object pointing back at the case, never a
+	 * `adviesAanvraag` is a register object pointing back at the case, never a
 	 * property of it, so the rows arrive in the context rather than on `$case`.
 	 *
 	 * @param array<string, mixed> $context The related rows.

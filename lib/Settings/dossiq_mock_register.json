@@ -55,76 +55,6 @@
           }
         }
       },
-      "adviceRequest": {
-        "slug": "adviceRequest",
-        "icon": "MessageTextOutline",
-        "version": "1.0.0",
-        "title": "Advice Request",
-        "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-        "type": "object",
-        "required": [
-          "case",
-          "requestedBy",
-          "advisor",
-          "deadline",
-          "status",
-          "question"
-        ],
-        "properties": {
-          "case": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "case",
-            "description": "The case for which advice is requested.",
-            "title": "Case"
-          },
-          "requestedBy": {
-            "type": "string",
-            "description": "UID of the user who submitted the advice request.",
-            "title": "Requested By"
-          },
-          "advisor": {
-            "type": "string",
-            "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-            "title": "Advisor"
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date",
-            "description": "Date by which the advice must be received.",
-            "title": "Deadline"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "open",
-              "reminded",
-              "received",
-              "overdue",
-              "cancelled"
-            ],
-            "default": "open",
-            "description": "Lifecycle status of the advice request.",
-            "title": "Status"
-          },
-          "question": {
-            "type": "string",
-            "description": "The question(s) put to the adviser.",
-            "title": "Question"
-          },
-          "adviceText": {
-            "type": "string",
-            "description": "The advice text returned by the adviser once received.",
-            "title": "Advice Text"
-          },
-          "addedToFile": {
-            "type": "boolean",
-            "default": false,
-            "description": "Whether the received advice has been added to the case dossier.",
-            "title": "Added to File"
-          }
-        }
-      },
       "adviceResponse": {
         "slug": "adviceResponse",
         "icon": "CheckboxMarkedOutline",
@@ -15462,54 +15392,6 @@
         "callbackUrl": "https://example.invalid/resource/2",
         "auth": "Voorbeeld Auth 3",
         "kanalen": "Voorbeeld Kanalen 3"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-1-1",
-          "id": "c38414f2-e88b-40a7-b99f-b32ffa2d1521"
-        },
-        "case": "550ec5f7-08b2-4df7-a072-8a06e7c9efdb",
-        "requestedBy": "Voorbeeld Requestedby 1",
-        "advisor": "Voorbeeld Advisor 1",
-        "deadline": "2026-03-01",
-        "status": "open",
-        "question": "Voorbeeld Question 1",
-        "adviceText": "Voorbeeld Advicetext 1",
-        "addedToFile": false
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-2-2",
-          "id": "f84f51c8-edfa-4129-b03f-aec484818ec2"
-        },
-        "case": "a611dd46-f7be-4adb-970e-e098f07567f5",
-        "requestedBy": "Voorbeeld Requestedby 2",
-        "advisor": "Voorbeeld Advisor 2",
-        "deadline": "2026-03-02",
-        "status": "reminded",
-        "question": "Voorbeeld Question 2",
-        "adviceText": "Voorbeeld Advicetext 2",
-        "addedToFile": false
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "adviceRequest",
-          "slug": "advicerequest-advicerequest-3-3",
-          "id": "5f0fdd07-1c30-415d-8714-fa2fb5832e7b"
-        },
-        "case": "72cd0b02-18c7-4df2-aa5c-c70da9fd8495",
-        "requestedBy": "Voorbeeld Requestedby 3",
-        "advisor": "Voorbeeld Advisor 3",
-        "deadline": "2026-03-03",
-        "status": "received",
-        "question": "Voorbeeld Question 3",
-        "adviceText": "Voorbeeld Advicetext 3",
-        "addedToFile": false
       },
       {
         "@self": {

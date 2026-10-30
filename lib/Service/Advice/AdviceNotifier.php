@@ -145,7 +145,7 @@ class AdviceNotifier {
 	 * Notify the adviseur that an advice request was created.
 	 *
 	 * @param string $caseId UUID of the case.
-	 * @param array<string, mixed> $payload The persisted adviceRequest payload.
+	 * @param array<string, mixed> $payload The persisted adviesAanvraag fields.
 	 * @param array<string, mixed> $saved The normalized saveObject() result.
 	 *
 	 * @return void

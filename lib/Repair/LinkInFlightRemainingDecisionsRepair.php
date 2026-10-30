@@ -216,9 +216,9 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 					subjectSchema: 'adviesAanvraag',
 					subjectId: (string)($obj['uuid'] ?? ($obj['id'] ?? '')),
 					payload: [
-						'externalReference' => (string)($obj['caseRef'] ?? ($obj['case'] ?? '')),
-						'subjectLabel' => (string)($obj['question'] ?? 'Adviesaanvraag'),
-						'question' => (string)($obj['question'] ?? ''),
+						'externalReference' => (string)($obj['case'] ?? ''),
+						'subjectLabel' => (string)($obj['subject'] ?? 'Adviesaanvraag'),
+						'question' => (string)($obj['questions'] ?? ''),
 					],
 				);
 			},

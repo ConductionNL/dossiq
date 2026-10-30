@@ -11875,7 +11875,8 @@ OC.L10N.register(
         "%s users": "%s users",
         "%s cases per month": "%s cases per month",
         "Your organisation is close to its limit of %s": "Your organisation is close to its limit of %s",
-        "Used this period: %1$s of %2$s.": "Used this period: %1$s of %2$s."
+        "Used this period: %1$s of %2$s.": "Used this period: %1$s of %2$s.",
+        "The decidesk Decision this advice is made in": "The decidesk Decision this advice is made in"
     },
     "nplurals=2; plural=(n != 1);"
 )

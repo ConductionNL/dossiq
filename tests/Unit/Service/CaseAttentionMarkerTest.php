@@ -19,7 +19,7 @@
  *
  * 🔴 A CONDITION READING ROWS THAT WERE NOT FETCHED KEEPS ITS MARKER. This is
  * the assertion that stops the whole feature becoming a silent no-op in the
- * other direction. `adviceRequest` is a register object pointing back at the
+ * other direction. `adviesAanvraag` is a register object pointing back at the
  * case, not a property of it, so a save that did not fetch the rows knows
  * nothing about whether the advice arrived. Clearing on that would report work
  * as done on no evidence, and nothing anywhere would fail.
@@ -267,7 +267,7 @@ class CaseAttentionMarkerTest extends TestCase {
 	/**
 	 * 🔴 A SAVE THAT DID NOT FETCH THE ROWS KEEPS THE MARKER IT CANNOT JUDGE.
 	 *
-	 * `adviceRequest` is a register object pointing back at the case, never a
+	 * `adviesAanvraag` is a register object pointing back at the case, never a
 	 * property of it, so an empty context means "not asked" and not "asked, and
 	 * there is nothing". Clearing on the first would report work as done on no
 	 * evidence at all, on every unrelated save of the case, and nothing

@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.87"
+        "version": "0.20.88"
     },
     "x-openregister": {
         "type": "application",
@@ -8184,6 +8184,11 @@
                         "type": "string",
                         "description": "Specific questions for the adviseur",
                         "title": "Questions"
+                    },
+                    "decisionRef": {
+                        "type": "string",
+                        "description": "The decidesk Decision this advice is made in",
+                        "title": "Decision reference"
                     }
                 },
                 "configuration": {
@@ -12117,76 +12122,6 @@
                     }
                 }
             },
-            "adviceRequest": {
-                "slug": "adviceRequest",
-                "icon": "MessageTextOutline",
-                "version": "1.1.0",
-                "title": "Advice request",
-                "description": "A request for advice from an internal or external adviser on a specific case. Tracks the full lifecycle from open to received or cancelled.",
-                "type": "object",
-                "required": [
-                    "case",
-                    "requestedBy",
-                    "advisor",
-                    "deadline",
-                    "status",
-                    "question"
-                ],
-                "properties": {
-                    "case": {
-                        "type": "string",
-                        "format": "uuid",
-                        "$ref": "case",
-                        "description": "The case for which advice is requested.",
-                        "title": "Case"
-                    },
-                    "requestedBy": {
-                        "type": "string",
-                        "description": "UID of the user who submitted the advice request.",
-                        "title": "Requested by"
-                    },
-                    "advisor": {
-                        "type": "string",
-                        "description": "Name or UID of the adviser (person, team, or external party) being consulted.",
-                        "title": "Advisor"
-                    },
-                    "deadline": {
-                        "type": "string",
-                        "format": "date",
-                        "description": "Date by which the advice must be received.",
-                        "title": "Deadline"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "open",
-                            "reminded",
-                            "received",
-                            "overdue",
-                            "cancelled"
-                        ],
-                        "default": "open",
-                        "description": "Lifecycle status of the advice request.",
-                        "title": "Status"
-                    },
-                    "question": {
-                        "type": "string",
-                        "description": "The question(s) put to the adviser.",
-                        "title": "Question"
-                    },
-                    "adviceText": {
-                        "type": "string",
-                        "description": "The advice text returned by the adviser once received.",
-                        "title": "Advice Text"
-                    },
-                    "addedToFile": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Whether the received advice has been added to the case dossier.",
-                        "title": "Added to File"
-                    }
-                }
-            },
             "checklistItem": {
                 "slug": "checklistItem",
                 "icon": "CheckboxOutline",
@@ -12723,7 +12658,6 @@
                     "caseBerichtenboxMessage",
                     "supplierKpi",
                     "emailTemplate",
-                    "adviceRequest",
                     "adviceResponse",
                     "advisoryBody",
                     "aiAuditEntry",

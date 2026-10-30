@@ -192,9 +192,6 @@ class AdviceController extends Controller {
 		}
 
 		$data = $this->readJsonBody();
-		$data['caseRef'] = $id;
-		$data['requestedBy'] = $user->getUID();
-		$data['status'] = 'open';
 
 		try {
 			$advice = $this->adviceService->requestAdvice(caseId: $id, data: $data, requestedBy: $user->getUID());

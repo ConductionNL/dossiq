@@ -16,9 +16,9 @@
  *    route and the SESSION user — passing the wrong id or a different user is
  *    the realistic defect. `createForCase` asks for MUTATION access because it
  *    writes and notifies; `getForCase` asks for READ access;
- *  - `createForCase` writes `requestedBy`, `caseRef` and `status` server-side.
- *    A body that claims all three must not win: identity supplied by the
- *    requester is not identity;
+ *  - `createForCase` hands the service the case from the ROUTE and the
+ *    requester from the SESSION. A body that claims either must not win:
+ *    identity supplied by the requester is not identity;
  *  - `dispatchReminder` distinguishes an authorization refusal (403, message
  *    carried through) from an unexpected failure (500, message withheld) — a
  *    single catch-all would either leak internals or hide the refusal.
@@ -422,16 +422,16 @@ class AdviceControllerContractTest extends TestCase {
 	}//end testCreateForCaseThrowsForbiddenForAnAnonymousCaller()
 
 	/**
-	 * createForCase derives `caseRef` from the ROUTE, `requestedBy` from the
-	 * SESSION and pins `status` to `open` — a body claiming all three must lose.
+	 * createForCase takes the case from the ROUTE and the requester from the
+	 * SESSION, whatever the body claims.
 	 *
-	 * A caller that could set `requestedBy` would attribute its own advice
-	 * request to somebody else, and one that could set `status` would skip the
-	 * workflow entirely.
+	 * A caller that could set the requester would attribute its own advice
+	 * request to somebody else. The stored status and case are pinned by
+	 * AdviceService, see AdviceRequestShowsOnTheCaseTest.
 	 *
 	 * @return void
 	 */
-	public function testCreateForCaseOverridesCaseRefRequestedByAndStatusFromTheBody(): void {
+	public function testCreateForCasePassesTheRouteCaseAndTheSessionUser(): void {
 		$this->authenticate();
 		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
 
@@ -444,7 +444,7 @@ class AdviceControllerContractTest extends TestCase {
 			]
 		);
 
-		$created = ['id' => 'advice-1', 'status' => 'open'];
+		$created = ['id' => 'advice-1', 'status' => 'requested'];
 
 		$this->adviceService->expects($this->once())
 			->method('requestAdvice')
@@ -452,10 +452,7 @@ class AdviceControllerContractTest extends TestCase {
 				'case-1',
 				$this->callback(
 					static function (array $data): bool {
-						return $data['caseRef'] === 'case-1'
-							&& $data['requestedBy'] === 'alice'
-							&& $data['status'] === 'open'
-							&& $data['question'] === 'Is dit vergunningplichtig?';
+						return $data['question'] === 'Is dit vergunningplichtig?';
 					}
 				),
 				'alice'
@@ -467,7 +464,7 @@ class AdviceControllerContractTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame($created, $response->getData());
-	}//end testCreateForCaseOverridesCaseRefRequestedByAndStatusFromTheBody()
+	}//end testCreateForCasePassesTheRouteCaseAndTheSessionUser()
 
 	/**
 	 * A service failure on createForCase is a 500, not a 201 with a half-made

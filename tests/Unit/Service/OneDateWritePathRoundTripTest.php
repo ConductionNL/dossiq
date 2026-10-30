@@ -357,7 +357,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		$store->method('find')->willReturn(['id' => 'case-1']);
 		$store->method('saveObject')->willReturnCallback(
 			function (array $object, string $register, string $schema, ?string $uuid = null) use (&$captured): array {
-				if ($schema === 'adviceRequest') {
+				if ($schema === 'adviesAanvraag') {
 					$captured = $object;
 				}
 
@@ -368,7 +368,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''
+			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case', 'advies_aanvraag_schema' => 'adviesAanvraag'][$key] ?? ''
 		);
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
@@ -63,6 +64,14 @@ class AdviceService {
 		'requested',
 		'received',
 		'expired',
+	];
+
+	/**
+	 * Who gives the advice: a colleague or an outside party.
+	 */
+	private const ADVICE_TYPES = [
+		'intern',
+		'extern',
 	];
 
 	/**
@@ -338,32 +347,26 @@ class AdviceService {
 	}//end getUserId()
 
 	/**
-	 * Create an advice request for a VTH case.
+	 * Create an advice request on a case.
 	 *
-	 * Stores the adviceRequest in the `adviceRequest` schema and sends a
-	 * notification to the adviseur. Corresponds to tasks.md#task-6.
+	 * Stores an `adviesAanvraag`, the schema every reader of advice uses (the
+	 * case card, the queue, the timer and the repository), raises its decidesk
+	 * Decision and notifies the adviseur.
 	 *
 	 * @param string $caseId UUID of the case
-	 * @param array<string, mixed> $data Advice request data (adviseur, deadline, vraag, etc.)
+	 * @param array<string, mixed> $data Advice request data: advisor, type (intern|extern), subject, questions, deadline
 	 * @param string $requestedBy User UID of the requester
 	 *
-	 * @return array<string, mixed> Saved adviceRequest object
+	 * @return array<string, mixed> Saved adviesAanvraag object
 	 *
 	 * @throws RuntimeException If OpenRegister is unavailable or decidesk fails closed
-	 * @throws \InvalidArgumentException If the deadline is not a date this system can read
+	 * @throws InvalidArgumentException If the deadline or the type is not one this system can read
 	 *
-	 * @spec openspec/changes/vth-module/tasks.md#task-6
+	 * @spec openspec/changes/advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
 	public function requestAdvice(string $caseId, array $data, string $requestedBy): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-
 		// The deadline used to be stored verbatim, so 31-01-2028 became an
 		// advice request nobody could act on and nobody was told about. It is
 		// parsed here, and an unreadable value refuses the write.
@@ -372,44 +375,37 @@ class AdviceService {
 			$deadline = $this->dates->toCalendarDate($data['deadline'], 'deadline');
 		}
 
-		$payload = [
-			'caseRef' => $caseId,
-			'requestedBy' => $requestedBy,
-			'advisor' => $data['advisor'] ?? '',
-			'deadline' => $deadline,
-			'status' => 'open',
-			'question' => $data['question'] ?? '',
-			'adviceText' => '',
-			'addedToFile' => false,
-		];
-
-		$saved = $objectService->saveObject(
-			register: $register,
-			schema: 'adviceRequest',
-			object: $payload
-		);
-
-		$savedRecord = [];
-		if (is_array($saved) === true) {
-			$savedRecord = $saved;
+		$type = (string)($data['type'] ?? 'intern');
+		if (in_array($type, self::ADVICE_TYPES, true) === false) {
+			throw new InvalidArgumentException('type must be intern or extern');
 		}
 
-		$adviceId = (string)($savedRecord['id'] ?? ($savedRecord['uuid'] ?? ''));
+		// `question` is what this endpoint accepted before it wrote adviesAanvraag.
+		$questions = (string)($data['questions'] ?? ($data['question'] ?? ''));
 
-		$this->delegateAdviceDecision(
-			objectService: $objectService,
-			register: $register,
-			caseId: $caseId,
-			adviceId: $adviceId,
-			data: $data,
-			payload: $payload,
-			saved: $savedRecord,
-		);
+		$record = [
+			'case' => $caseId,
+			'advisor' => (string)($data['advisor'] ?? ''),
+			'type' => $type,
+			'subject' => (string)($data['subject'] ?? ''),
+			'questions' => $questions,
+			'deadline' => $deadline,
+			'status' => 'requested',
+			'requestedAt' => $this->dates->nowAsMoment(),
+		];
+
+		$saved = $this->repository->create(record: $record);
+		$adviceId = (string)($saved['id'] ?? ($saved['uuid'] ?? ''));
+
+		$decisionRef = $this->delegateAdviceDecision(caseId: $caseId, adviceId: $adviceId, record: $record);
+		if ($decisionRef !== '' && $adviceId !== '') {
+			$saved = $this->repository->save(update: ['decisionRef' => $decisionRef], adviceId: $adviceId);
+		}
 
 		$this->notifier->notifyAdviseur(
 			caseId: $caseId,
-			payload: $payload,
-			saved: $savedRecord,
+			payload: $record,
+			saved: $saved,
 		);
 
 		$this->logger->info(
@@ -417,70 +413,54 @@ class AdviceService {
 			['app' => Application::APP_ID]
 		);
 
-		return $savedRecord;
+		return $saved;
 	}//end requestAdvice()
 
 	/**
-	 * Raise the decidesk `advice` Decision for a new advice request and
-	 * persist its reference on the saved adviceRequest.
+	 * Raise the decidesk `advice` Decision for a new advice request.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService
-	 * @param string $register The register id
 	 * @param string $caseId UUID of the case
-	 * @param string $adviceId UUID of the saved adviceRequest
-	 * @param array<string, mixed> $data Advice request data
-	 * @param array<string, mixed> $payload The persisted adviceRequest payload
-	 * @param array<string, mixed> $saved The normalized saveObject() result
+	 * @param string $adviceId UUID of the saved adviesAanvraag
+	 * @param array<string, mixed> $record The persisted adviesAanvraag fields
 	 *
-	 * @return void
+	 * @return string The decidesk decisionRef
 	 *
 	 * @throws RuntimeException If decidesk fails closed
+	 *
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 */
-	private function delegateAdviceDecision(
-		object $objectService,
-		string $register,
-		string $caseId,
-		string $adviceId,
-		array $data,
-		array $payload,
-		array $saved,
-	): void {
-		// REQ-PDRD-001 / REQ-PDRD-002: the advice is *made* in decidesk. Raise a
-		// decidesk `advice` Decision for this request and persist its ref. Fail
-		// CLOSED — never author an advice outcome locally as a fallback.
+	private function delegateAdviceDecision(string $caseId, string $adviceId, array $record): string {
+		// REQ-PDRD-001 / REQ-PDRD-002: the advice is *made* in decidesk. Fail
+		// CLOSED: never author an advice outcome locally as a fallback.
 		$subjectId = $caseId;
 		if ($adviceId !== '') {
 			$subjectId = $adviceId;
 		}
 
+		$label = (string)$record['subject'];
+		if ($label === '') {
+			$label = 'Adviesaanvraag';
+		}
+
 		try {
-			$decisionRef = $this->adviceDelegation->raiseAdviceDecision(
+			return $this->adviceDelegation->raiseAdviceDecision(
 				subjectSchema: 'adviesAanvraag',
 				subjectId: $subjectId,
 				payload: [
-					'subjectRegister' => $register,
+					'subjectRegister' => (string)$this->settingsService->getConfigValue('register'),
 					'externalReference' => $caseId,
-					'subjectLabel' => (string)($data['question'] ?? 'Adviesaanvraag'),
-					'question' => (string)($data['question'] ?? ''),
-					'advisor' => (string)$payload['advisor'],
+					'subjectLabel' => $label,
+					'question' => (string)$record['questions'],
+					'adviceType' => (string)$record['type'],
+					'advisor' => (string)$record['advisor'],
 				],
 			);
-
-			if ($adviceId !== '') {
-				$objectService->saveObject(
-					object: array_merge($saved, ['decisionRef' => $decisionRef]),
-					register: $register,
-					schema: 'adviceRequest',
-					uuid: $adviceId,
-				);
-			}
 		} catch (RuntimeException $e) {
 			$this->logger->error(
-				'Dossiq: requestAdvice: decidesk advice Decision raise failed — failing closed: ' . $e->getMessage(),
+				'Dossiq: requestAdvice: decidesk advice Decision raise failed, failing closed: ' . $e->getMessage(),
 				['app' => Application::APP_ID]
 			);
-			// REQ-PDRD-002: fail closed; surface the error.
 			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
-		}//end try
+		}
 	}//end delegateAdviceDecision()
 }//end class

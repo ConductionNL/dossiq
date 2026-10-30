@@ -157,13 +157,15 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		// The marker: an advice request nobody answered by the date it was
 		// asked for. The CONDITION is seeded, never the marker, and it is
-		// seeded as its own object because `adviceRequest` points back at the
+		// seeded as its own object because `adviesAanvraag` points back at the
 		// case rather than living on it.
 		await seed('marked', plainType)
 		markedAdvice = objectId(
-			await createObject(api, token, 'adviceRequest', {
+			await createObject(api, token, 'adviesAanvraag', {
 				case: cases.marked,
-				question: `${RUN_PREFIX} advies brandveiligheid`,
+				advisor: 'admin',
+				type: 'intern',
+				subject: `${RUN_PREFIX} advies brandveiligheid`,
 				status: 'requested',
 				deadline: '2020-01-01',
 			}),
@@ -521,7 +523,7 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		// The work: the advice arrived. No gesture anywhere touches the
 		// marker, and the case itself is saved only to trigger the derivation
 		// that reads the request again.
-		await updateObject(api, token, 'adviceRequest', markedAdvice, {
+		await updateObject(api, token, 'adviesAanvraag', markedAdvice, {
 			status: 'received',
 		})
 		await updateObject(api, token, 'case', cases.marked, {

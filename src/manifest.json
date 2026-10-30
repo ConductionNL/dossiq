@@ -15591,12 +15591,6 @@
 		},
 		{
 			"registerSlug": "dossiq",
-			"schemaSlug": "adviceRequest",
-			"urlTemplate": "/apps/dossiq/cases/{case}",
-			"displayName": "Advice request"
-		},
-		{
-			"registerSlug": "dossiq",
 			"schemaSlug": "advisoryReport",
 			"urlTemplate": "/apps/dossiq/cases/{case}",
 			"displayName": "Advisory report"

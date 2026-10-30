@@ -223,6 +223,48 @@ class AdviceRepository {
 	}//end save()
 
 	/**
+	 * Store a new advice request.
+	 *
+	 * @param array<string, mixed> $record The adviesAanvraag fields.
+	 *
+	 * @return array<string, mixed> The normalized saved record.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable, not configured, or the write fails.
+	 *
+	 * @spec openspec/changes/advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
+	 */
+	public function create(array $record): array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('advies_aanvraag_schema');
+
+		if (empty($register) === true || empty($schema) === true) {
+			throw new RuntimeException('Advice schema is not configured');
+		}
+
+		try {
+			$advice = $this->saveObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				object: $record
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq: failed to create advice request: ' . $e->getMessage(),
+				['app' => Application::APP_ID]
+			);
+			throw new RuntimeException('Could not create advice request');
+		}
+
+		return $this->normalize(result: $advice);
+	}//end create()
+
+	/**
 	 * Convert an object/array result to an associative array.
 	 *
 	 * @param mixed $result The OpenRegister return value.

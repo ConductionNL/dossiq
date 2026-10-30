@@ -11875,7 +11875,8 @@ OC.L10N.register(
         "%s users": "%s gebruikers",
         "%s cases per month": "%s zaken per maand",
         "Your organisation is close to its limit of %s": "Uw organisatie nadert de limiet van %s",
-        "Used this period: %1$s of %2$s.": "Gebruikt in deze periode: %1$s van %2$s."
+        "Used this period: %1$s of %2$s.": "Gebruikt in deze periode: %1$s van %2$s.",
+        "The decidesk Decision this advice is made in": "Het besluit in decidesk waarin dit advies wordt gegeven"
     },
     "nplurals=2; plural=(n != 1);"
 )
