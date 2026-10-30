@@ -106,27 +106,32 @@ test.describe('advice on the case', () => {
 		expect(errors).toHaveLength(0)
 	})
 
-	test('a request made through the advice route shows on the case', async ({ page }) => {
+	test('a request made through the advice route shows on the case', async ({
+		page,
+	}) => {
 		const caseId = objectId(
 			await seedCase(api, token, {
 				title: `${RUN_PREFIX} advice Monumenten`,
 				caseType: caseTypeId,
 			}),
 		)
-		const response = await api.post(`${APP_URL}api/cases/${caseId}/advice-requests`, {
-			headers: {
-				requesttoken: token,
-				'OCS-APIRequest': 'true',
-				'Content-Type': 'application/json',
+		const response = await api.post(
+			`${APP_URL}api/cases/${caseId}/advice-requests`,
+			{
+				headers: {
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: {
+					advisor: 'admin',
+					type: 'intern',
+					subject: `${RUN_PREFIX} Monumenten`,
+					questions: 'Raakt dit het monument?',
+					deadline: '2099-11-20',
+				},
 			},
-			data: {
-				advisor: 'admin',
-				type: 'intern',
-				subject: `${RUN_PREFIX} Monumenten`,
-				questions: 'Raakt dit het monument?',
-				deadline: '2099-11-20',
-			},
-		})
+		)
 		expect(response.status()).toBe(201)
 
 		const row = await adviceRow(page, caseId, 'Monumenten')
