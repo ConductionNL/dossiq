@@ -16938,7 +16938,9 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
+				"state": "built",
+				"change": "enforcement-intervention-from-the-case",
+				"builtEvidence": "src/manifest.json CaseDetail header action advice-from-decision-table (DecisionTableAdviceDialog), reachedOn CaseDetail when the case type names adviceDecisionTable; appinfo/routes.php /api/cases/{caseId}/decision-advice (DecisionAdviceController, DecisionTableAdviceService); the choice is a decisionTableAdvice listed by the card case-decision-table-advice on the Decisions tab; vth package points Handhavingszaak at dossiq.lhs-intervention",
 				"evidence": "LhsController recommend, override and lookup have no caller in src/; the matrix migrates to decision tables (occ); the LhsRecommendations pages are read-only and reachable by URL only",
 				"owner": "ConductionNL/dossiq",
 				"spec": [

@@ -129,12 +129,16 @@ test.describe('advice from the decision table', () => {
 			.click()
 		await dialog.getByTestId('decision-table-advice-save').click()
 
-		await expect(dialog.getByTestId('decision-table-advice-error')).toContainText(
+		await expect(
+			dialog.getByTestId('decision-table-advice-error'),
+		).toContainText(
 			/Give a reason for choosing another outcome|Geef een reden voor de afwijking/,
 		)
 	})
 
-	test('a case type without a decision table shows no action', async ({ page }) => {
+	test('a case type without a decision table shows no action', async ({
+		page,
+	}) => {
 		const caseId = await caseOfType('None', '')
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)

@@ -42,8 +42,14 @@
 				</NcButton>
 
 				<template v-if="recommendation !== null">
-					<p class="decision-advice__recommendation" data-testid="decision-table-advice-recommendation">
-						{{ t('dossiq', 'The table advises: {outcome}', { outcome: recommendation }) }}
+					<p
+						class="decision-advice__recommendation"
+						data-testid="decision-table-advice-recommendation">
+						{{
+							t('dossiq', 'The table advises: {outcome}', {
+								outcome: recommendation,
+							})
+						}}
 					</p>
 
 					<NcSelect
@@ -57,11 +63,16 @@
 						v-if="overridden"
 						v-model="reason"
 						data-testid="decision-table-advice-reason"
-						:label="t('dossiq', 'Reason for choosing another outcome')" />
+						:label="
+							t('dossiq', 'Reason for choosing another outcome')
+						" />
 				</template>
 			</template>
 
-			<p v-else-if="saved !== null" role="status" data-testid="decision-table-advice-done">
+			<p
+				v-else-if="saved !== null"
+				role="status"
+				data-testid="decision-table-advice-done">
 				{{ t('dossiq', 'The advice is recorded on the case.') }}
 			</p>
 
@@ -76,7 +87,9 @@
 
 		<template #actions>
 			<template v-if="saved === null">
-				<NcButton data-testid="decision-table-advice-cancel" @click="$emit('close')">
+				<NcButton
+					data-testid="decision-table-advice-cancel"
+					@click="$emit('close')">
 					{{ t('dossiq', 'Cancel') }}
 				</NcButton>
 				<NcButton
@@ -87,7 +100,10 @@
 					{{ t('dossiq', 'Save') }}
 				</NcButton>
 			</template>
-			<NcButton v-else data-testid="decision-table-advice-close" @click="$emit('close')">
+			<NcButton
+				v-else
+				data-testid="decision-table-advice-close"
+				@click="$emit('close')">
 				{{ t('dossiq', 'Close') }}
 			</NcButton>
 		</template>
@@ -189,18 +205,28 @@ export default {
 			return (
 				this.busy === false
 				&& this.table !== null
-				&& this.table.inputs.every((input) => String(this.values[input.name] ?? '') !== '')
+				&& this.table.inputs.every(
+					(input) => String(this.values[input.name] ?? '') !== '',
+				)
 			)
 		},
 
 		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01 */
 		overridden() {
-			return this.recommendation !== null && this.outcome !== null && this.outcome !== this.recommendation
+			return (
+				this.recommendation !== null
+				&& this.outcome !== null
+				&& this.outcome !== this.recommendation
+			)
 		},
 
 		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01 */
 		canSave() {
-			return this.busy === false && this.recommendation !== null && this.outcome !== null
+			return (
+				this.busy === false
+				&& this.recommendation !== null
+				&& this.outcome !== null
+			)
 		},
 	},
 
@@ -212,7 +238,10 @@ export default {
 				outcomes: Array.isArray(data?.outcomes) ? data.outcomes : [],
 			}
 		} catch (failure) {
-			this.error = messageOf(failure, t('dossiq', 'The decision table could not be read.'))
+			this.error = messageOf(
+				failure,
+				t('dossiq', 'The decision table could not be read.'),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -229,7 +258,9 @@ export default {
 		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 		 */
 		url(tail) {
-			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/decision-advice${tail}`)
+			return generateUrl(
+				`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/decision-advice${tail}`,
+			)
 		},
 
 		/**
@@ -253,12 +284,17 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(this.url('/recommend'), { inputs: this.values })
+				const { data } = await axios.post(this.url('/recommend'), {
+					inputs: this.values,
+				})
 				this.recommendation = String(data?.recommendation ?? '')
 				this.outcome = this.recommendation
 				this.reason = ''
 			} catch (failure) {
-				this.error = messageOf(failure, t('dossiq', 'The decision table could not give advice.'))
+				this.error = messageOf(
+					failure,
+					t('dossiq', 'The decision table could not give advice.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -273,7 +309,10 @@ export default {
 		async save() {
 			this.error = ''
 			if (this.overridden && this.reason.trim() === '') {
-				this.error = t('dossiq', 'Give a reason for choosing another outcome')
+				this.error = t(
+					'dossiq',
+					'Give a reason for choosing another outcome',
+				)
 				return
 			}
 
@@ -287,7 +326,10 @@ export default {
 				this.saved = data || {}
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {
-				this.error = messageOf(failure, t('dossiq', 'This could not be saved.'))
+				this.error = messageOf(
+					failure,
+					t('dossiq', 'This could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

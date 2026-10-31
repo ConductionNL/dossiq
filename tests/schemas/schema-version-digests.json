@@ -1859,6 +1859,14 @@
         "version": "1.34.0",
         "digest": "28eec69afa9b55bf5cc426042868782ef4120c9615a46848fb65fd411cf2c6aa"
     },
+    "lib/Settings/register.d/99-decision-table-advice.json::caseType": {
+        "version": "1.47.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-decision-table-advice.json::decisionTableAdvice": {
+        "version": "1.0.0",
+        "digest": "7c77e85ee860df1f60ca96cc711e5afa1475ee82acab8e8f6228d7253fb5772f"
+    },
     "lib/Settings/register.d/99-document-access-exception.json::informatieobject": {
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
