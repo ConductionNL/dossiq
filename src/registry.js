@@ -99,6 +99,7 @@ import CaseTypeNewVersionDialog from './dialogs/CaseTypeNewVersionDialog.vue'
 import CaseTypePublishDialog from './dialogs/CaseTypePublishDialog.vue'
 import CaseVersionMoveDialog from './dialogs/CaseVersionMoveDialog.vue'
 import CrossDomainLookupDialog from './dialogs/CrossDomainLookupDialog.vue'
+import DecisionTableAdviceDialog from './dialogs/DecisionTableAdviceDialog.vue'
 import DocumentAccessExceptionDialog from './dialogs/DocumentAccessExceptionDialog.vue'
 import DocumentAssessDialog from './dialogs/DocumentAssessDialog.vue'
 import DocumentCompareDialog from './dialogs/DocumentCompareDialog.vue'
@@ -476,6 +477,14 @@ const registry = {
 	},
 
 	// @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+	// @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	DecisionTableAdviceDialog: {
+		kind: 'modal',
+		component: DecisionTableAdviceDialog,
+		propsSchema: {},
+		_note: "CaseDetail `advice-from-decision-table` header action, board DqHandhaving. Generic (decision 182): the case type names the decision table (`adviceDecisionTable`) and the inputs, options and outcomes come from that table through /api/cases/{caseId}/decision-advice. The choice is stored as a decisionTableAdvice linked to the case; another outcome than the advice needs a reason. caseId arrives as the unresolved `@objectId` token, so the route answers.",
+	},
+
 	RemedyLodgeDialog: {
 		kind: 'modal',
 		component: RemedyLodgeDialog,

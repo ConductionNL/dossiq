@@ -156,6 +156,10 @@ $extra = [
     ['name' => 'caseNextStatus#show',          'url' => '/api/cases/{caseId}/next-status', 'verb' => 'GET'],
     // The instalments of the payment schedules on a case's decisions, with their states and totals (grant-cases-from-application-to-settlement).
     ['name' => 'paymentSchedule#forCase', 'url' => '/api/cases/{caseId}/payment-schedule', 'verb' => 'GET'],
+    // Advice from the decision table the case type names: what it asks, its recommendation, and the handler's choice (enforcement-intervention-from-the-case).
+    ['name' => 'decisionAdvice#describe',  'url' => '/api/cases/{caseId}/decision-advice',           'verb' => 'GET'],
+    ['name' => 'decisionAdvice#recommend', 'url' => '/api/cases/{caseId}/decision-advice/recommend', 'verb' => 'POST'],
+    ['name' => 'decisionAdvice#decide',    'url' => '/api/cases/{caseId}/decision-advice',           'verb' => 'POST'],
     ['name' => 'pipelinqContactMoment#contactMoments',      'url' => '/api/cases/{caseId}/pipelinq/contact-moments',                   'verb' => 'GET'],
     ['name' => 'pipelinqContactMoment#logContactMoment',    'url' => '/api/cases/{caseId}/pipelinq/contact-moments',                   'verb' => 'POST'],
     ['name' => 'pipelinqContactMoment#fileContactMoment',   'url' => '/api/cases/{caseId}/pipelinq/contact-moments/{momentId}/file',   'verb' => 'POST'],

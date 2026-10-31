@@ -6326,6 +6326,23 @@
 						}
 					},
 					{
+						"id": "advice-from-decision-table",
+						"type": "open-modal",
+						"label": "Advice from the decision table",
+						"icon": "TableCheck",
+						"target": "DecisionTableAdviceDialog",
+						"props": {
+							"caseId": "@objectId",
+							"inputLabels": { "behaviour": "Behaviour", "consequence": "Consequence" }
+						},
+						"visibleWhen": {
+							"all": [
+								{ "field": "@context.caseType.adviceDecisionTable", "op": "notEmpty" },
+								{ "field": "@self.archived", "op": "empty" }
+							]
+						}
+					},
+					{
 						"id": "woo-search-plan",
 						"type": "open-modal",
 						"label": "Search plan",

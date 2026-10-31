@@ -97,6 +97,7 @@
       "id": "9e4fe525-6aac-525c-978e-c3d74bc0213d",
       "isDraft": false,
       "title": "Handhavingszaak",
+      "adviceDecisionTable": "dossiq.lhs-intervention",
       "category": "Toezicht en handhaving",
       "description": "Handhavingszaak met LHS-classificatie (Landelijke Handhavingsstrategie). Omvat vooraankondiging, zienswijze, handhavingsbesluit, begunstigingstermijn en hercontrole.",
       "confidentiality": "zaakvertrouwelijk",

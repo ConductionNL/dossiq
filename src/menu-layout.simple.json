@@ -1977,6 +1977,9 @@
 					"remedy-lodge": {
 						"group": "Case"
 					},
+					"advice-from-decision-table": {
+						"group": "Case"
+					},
 					"woo-publish": {
 						"group": "Publication"
 					},
@@ -2429,7 +2432,8 @@
 									"widgetIds": [
 										"case-decisions-panel",
 										"case-decision-letter",
-										"case-advice-requests"
+										"case-advice-requests",
+										"case-decision-table-advice"
 									],
 									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter and the advice on the case as cards."
 								},
@@ -5620,6 +5624,50 @@
 								"footnote": "As long as an advice is open, the case cannot be closed.",
 								"emptyText": "No advice requested on this case yet"
 							}
+						},
+						{
+							"id": "case-decision-table-advice",
+							"type": "record-list",
+							"title": "Advice from the decision table",
+							"subtitle": "What the decision table advised and what was chosen",
+							"icon": "TableCheck",
+							"_note": "enforcement-intervention-from-the-case (REQ-LHS-CASE-01), board DqHandhaving: the choices recorded through Advice from the decision table, newest first: the outcome, the recommendation beside it, who chose and when, and a pill when the choice differs from the advice. Shown only on a case whose case type names an advice decision table.",
+							"visibleWhen": {
+								"field": "@context.caseType.adviceDecisionTable",
+								"op": "notEmpty"
+							},
+							"content": {
+								"register": "dossiq",
+								"schema": "decisionTableAdvice",
+								"filter": {
+									"case": "@objectId"
+								},
+								"sort": {
+									"field": "decidedAt",
+									"dir": "desc"
+								},
+								"limit": 25,
+								"presentation": "rows",
+								"ruleAbove": true,
+								"title": [
+									"{outcome}"
+								],
+								"meta": [
+									"Advised {recommendation} · {decidedBy}, {decidedAt|date}"
+								],
+								"pill": {
+									"field": "overridden",
+									"labels": {
+										"true": "Differs from the advice",
+										"false": "As advised"
+									},
+									"colorMap": {
+										"true": "warning",
+										"false": "success"
+									}
+								},
+								"emptyText": "No advice from the decision table on this case yet"
+							}
 						}
 				],
 				"headerActions": [
@@ -5700,6 +5748,7 @@
 					"cross-domain-lookup",
 					"message-applicant",
 					"remedy-lodge",
+					"advice-from-decision-table",
 					"woo-publish",
 					"woo-withdraw",
 					"woo-publication-open",

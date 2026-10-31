@@ -1,0 +1,89 @@
+{
+  "_note": "enforcement-intervention-from-the-case (REQ-LHS-CASE-01): advice from a decision table on the case. A case type opts in by naming a stored decision table in OpenRegister's decision-tables register (`adviceDecisionTable`, for example `dossiq.lhs-intervention` on the handhaving case types). The handler's choice is a `decisionTableAdvice` linked to the case: the inputs, what the table recommended, the outcome chosen, whether it differs, the reason, who and when. Nothing here is named after a procedure (decision 182). caseType moves to 1.47.0 so an existing instance re-imports the schema (renumber at merge if 1.47.0 is taken).",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": ["decisionTableAdvice"]
+      }
+    },
+    "schemas": {
+      "caseType": {
+        "version": "1.47.0",
+        "properties": {
+          "adviceDecisionTable": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Advice decision table",
+            "description": "The key of the decision table that advises on cases of this type, for example dossiq.lhs-intervention. Empty offers no advice from a decision table."
+          }
+        }
+      },
+      "decisionTableAdvice": {
+        "slug": "decisionTableAdvice",
+        "icon": "TableCheck",
+        "version": "1.0.0",
+        "searchable": false,
+        "x-schema-org": "schema:ChooseAction",
+        "title": "Decision table advice",
+        "description": "What a decision table advised on a case and what the handler chose, with the reason when the choice differs.",
+        "type": "object",
+        "required": ["case", "decisionTable", "recommendation", "outcome", "decidedBy"],
+        "properties": {
+          "case": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "case",
+            "title": "Case",
+            "description": "The case the advice is about."
+          },
+          "decisionTable": {
+            "type": "string",
+            "title": "Decision table",
+            "description": "The key of the decision table that gave the advice."
+          },
+          "inputs": {
+            "type": "object",
+            "title": "Inputs",
+            "description": "The values the handler gave for the inputs the table asks for."
+          },
+          "recommendation": {
+            "type": "string",
+            "title": "Recommendation",
+            "description": "The outcome the decision table recommended."
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome",
+            "description": "The outcome the handler chose."
+          },
+          "overridden": {
+            "type": "boolean",
+            "default": false,
+            "title": "Differs from the advice",
+            "description": "Whether the chosen outcome differs from the recommendation."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Why the handler chose another outcome than the recommendation."
+          },
+          "decidedBy": {
+            "type": "string",
+            "title": "Decided by",
+            "description": "The user who made the choice."
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided at",
+            "description": "When the choice was made."
+          }
+        }
+      }
+    }
+  }
+}
