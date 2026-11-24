@@ -10,9 +10,13 @@
  * the dialog never closes, no write reaches the server and the case keeps
  * its edit lock. This mounts the library's CnDetailPage with the case page's
  * OWN manifest config (form fields, overrides, draft keys, the lock) over a
- * case whose case type has property definitions and whose record carries
- * stored answers and a requester, the shape a live case has. It then picks a
- * handler the way the user picker does and presses Save.
+ * case whose case type has property definitions, one of them required, and
+ * whose record carries stored answers and a requester, the shape a live case
+ * has. The read the page makes after taking the lock lands after the case
+ * type's questions loaded, as it does on a live stack: the form must still
+ * hold the stored answers then, or the required question reads as empty and
+ * Save stays disabled. It then picks a handler the way the user picker does
+ * and presses Save.
  *
  * It asserts what the report says did not happen: one PATCH carrying the new
  * handler, the dialog closing, Save no longer spinning and the lock handed
@@ -81,7 +85,7 @@ const CASE = {
 	properties: [{ propertyDefinition: 'def-1', name: 'Area', value: '10' }],
 }
 const DEFINITIONS = [
-	{ id: 'def-1', name: 'Area', propertyType: 'string', caseType: 'type-1' },
+	{ id: 'def-1', name: 'Area', propertyType: 'string', caseType: 'type-1', isRequired: true },
 	{ id: 'def-2', name: 'Floors', propertyType: 'integer', caseType: 'type-1' },
 ]
 
@@ -127,6 +131,10 @@ async function fakeFetch(url, init = {}) {
 	} else if (/propertyDefinition/.test(url)) {
 		body = { results: DEFINITIONS }
 	} else if (/\/objects\/dossiq\/case\/case-1(\?|$)/.test(url)) {
+		if (method === 'GET' && locked) {
+			// The read after taking the lock lands after the case type's questions did, as on a live stack.
+			await new Promise((resolve) => setTimeout(resolve, 50))
+		}
 		body = method === 'PATCH'
 			? withLock({ ...CASE, ...JSON.parse(init.body) })
 			: withLock(CASE)
