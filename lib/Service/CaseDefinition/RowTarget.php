@@ -76,4 +76,29 @@ final class RowTarget {
 	public function inRegister(string $register, string $schema): self {
 		return new self(objectService: $this->objectService, register: $register, schema: $schema, strategy: $this->strategy);
 	}//end inRegister()
+
+	/**
+	 * Run a package write in OpenRegister's system context when it has one.
+	 *
+	 * A package is a seed: its example cases carry the status and history the
+	 * example is drawn in, past the case type's first status. OpenRegister
+	 * refuses a create in any state but the initial one unless the write runs
+	 * inside its system context (a seed, an example set, a configuration
+	 * import), so without this every package whose examples start further on
+	 * (Jeugdwet, re-integratietraject) failed and wrote nothing.
+	 *
+	 * @param callable $operation The write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-page/spec.md
+	 */
+	public function asSystem(callable $operation): void {
+		if (method_exists($this->objectService, 'runAsSystem') === true) {
+			$this->objectService->runAsSystem($operation);
+			return;
+		}
+
+		$operation();
+	}//end asSystem()
 }//end class

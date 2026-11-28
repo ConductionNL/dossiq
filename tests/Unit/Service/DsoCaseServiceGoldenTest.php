@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Dso\DsoCaseSteps;
 use OCA\Dossiq\Service\Dso\DsoIntakeCasePayload;
 use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
@@ -50,6 +51,8 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Dossiq\Service\DsoCaseService
  * @covers \OCA\Dossiq\Service\Dso\DsoCaseSteps
+ * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
+ * @covers \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -304,8 +307,9 @@ class DsoCaseServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNormalizeToArrayAcceptsArraysAndSerialisableObjects(): void {
-		$service = (new \ReflectionClass(DsoCaseService::class))->newInstanceWithoutConstructor();
-		$normalise = new ReflectionMethod(DsoCaseService::class, 'normalizeToArray');
+		// The normalising moved with the case read into IntakeSourceRecords.
+		$service = (new \ReflectionClass(IntakeSourceRecords::class))->newInstanceWithoutConstructor();
+		$normalise = new ReflectionMethod(IntakeSourceRecords::class, 'normalizeToArray');
 
 		self::assertSame(['id' => 'a'], $normalise->invoke($service, ['id' => 'a']));
 		self::assertSame(['id' => 'b'], $normalise->invoke($service, $this->entity(value: ['id' => 'b'])));

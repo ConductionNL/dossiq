@@ -5,7 +5,7 @@
  * Board DqOrganisaties: counts are purple pills, an empty count is muted
  * "Geen", and the columns are as wide as the board draws them.
  *
- * @spec openspec/changes/organisations-count-pills/specs/party-pages/spec.md#requirement-the-organisations-list-shows-counts-as-pills-and-none-as-text
+ * @spec openspec/changes/archive/2026-11-28-organisations-count-pills/specs/party-pages/spec.md#requirement-the-organisations-list-shows-counts-as-pills-and-none-as-text
  */
 
 import fs from 'fs'
