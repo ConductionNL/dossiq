@@ -15877,12 +15877,12 @@
 				],
 				"plan": [
 					"openspec/changes/contacts-list-columns-as-drawn",
-					"openspec/changes/organisation-contact-persons",
-					"openspec/changes/organisations-count-pills",
-					"openspec/changes/organisations-icon-tile",
-					"openspec/changes/organisations-legal-form-short",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisations-count-pills",
+					"openspec/changes/archive/2026-11-28-organisations-icon-tile",
+					"openspec/changes/archive/2026-11-28-organisations-legal-form-short",
 					"openspec/changes/organisations-list-cells-as-drawn",
-					"openspec/changes/person-chips",
+					"openspec/changes/archive/2026-11-28-person-chips",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -15984,17 +15984,17 @@
 					"openspec/changes/contact-reachability",
 					"openspec/changes/contact-side-cards-from-moments",
 					"openspec/changes/identity-bsn-inline",
-					"openspec/changes/organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
 					"openspec/changes/organisation-contact-persons-tab",
-					"openspec/changes/organisation-header-open-cases",
+					"openspec/changes/archive/2026-11-28-organisation-header-open-cases",
 					"openspec/changes/organisation-side-lists-stacked",
-					"openspec/changes/organisation-side-open-ticket",
+					"openspec/changes/archive/2026-11-28-organisation-side-open-ticket",
 					"openspec/changes/party-contact-moments-board-lines",
-					"openspec/changes/party-dates-longdate",
-					"openspec/changes/party-history-link",
-					"openspec/changes/party-overview-card-order",
-					"openspec/changes/party-tickets-all-with-reference",
-					"openspec/changes/party-tickets-link",
+					"openspec/changes/archive/2026-11-28-party-dates-longdate",
+					"openspec/changes/archive/2026-11-28-party-history-link",
+					"openspec/changes/archive/2026-11-28-party-overview-card-order",
+					"openspec/changes/archive/2026-11-28-party-tickets-all-with-reference",
+					"openspec/changes/archive/2026-11-28-party-tickets-link",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -16043,7 +16043,7 @@
 					"openspec/specs/initiator-display :: A protected person's number stays masked until you reveal it (REQ-ID-3)"
 				],
 				"plan": [
-					"openspec/changes/contacts-secrecy-pill",
+					"openspec/changes/archive/2026-11-28-contacts-secrecy-pill",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -16092,8 +16092,8 @@
 					"openspec/specs/security-hardening :: Sensitive fields are declared behind an extra group (REQ-SEC-SF-1)"
 				],
 				"plan": [
-					"openspec/changes/bsn-exact-lookup",
-					"openspec/changes/bsn-reveal-logged"
+					"openspec/changes/archive/2026-11-28-bsn-exact-lookup",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged"
 				]
 			},
 			"evidence": {
@@ -18627,7 +18627,7 @@
 					"openregister:openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts :: The contacts leaf offers a name search",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/initiator-selection :: A handler searches persons by BSN (REQ-CRS-21)"
 				],
-				"plan": "openspec/changes/bsn-exact-lookup"
+				"plan": "openspec/changes/archive/2026-11-28-bsn-exact-lookup"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/router/index.js /search/citizen and /search/company; lib/Controller/CitizenController.php:143,158 GET /api/v1/citizen/search uses the CPR service when enterprise is on and a local fallback search (:106) when it is off; /api/v1/citizen/cases and /documents give the 360 view | round 2 drive: procest/opencase/round2/pages/Search-Citizen.md:5 \"Find a citizen by CPR, name or address and open a citizen 360 view with their cases and documents.\"",
@@ -21971,7 +21971,7 @@
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page"
 				],
 				"plan": [
-					"openspec/changes/bsn-reveal-logged",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged",
 					"openspec/changes/social-history-people-and-files"
 				]
 			},

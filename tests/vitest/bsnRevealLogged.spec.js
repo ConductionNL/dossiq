@@ -6,7 +6,7 @@
  * gelogd." is true: the BSN arrives masked and Tonen reads it from OpenRegister
  * with _reveal, which checks and records the look.
  *
- * @spec openspec/changes/bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
+ * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
  */
 
 import fs from 'fs'

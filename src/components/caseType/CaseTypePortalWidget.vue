@@ -273,7 +273,7 @@ export default {
 		 *
 		 * @param {string} id The kind.
 		 * @return {string} The label.
-		 * @spec openspec/changes/portal-case-list-declarations/specs/portal-contribution/spec.md
+		 * @spec openspec/specs/portal-contribution/spec.md
 		 */
 		wayInLabel(id) {
 			return id === 'reference'

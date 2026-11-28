@@ -143,7 +143,7 @@ class PipelinqOpenTicketsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	public function testAllAsksTheStatusFilter(): void {
 		$leaf = $this->leaf(result: ['status' => 200, 'tickets' => ['m1' => [['id' => 't4']]]]);
