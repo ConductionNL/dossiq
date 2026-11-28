@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+ * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * - every answered lookup is recorded, found or not;
  * - the answer names the person, never their number.
  *
- * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+ * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
 class PersonNumberLookup implements PersonNumberLookupInterface {
 
@@ -78,7 +78,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read.
 	 *
-	 * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	public function find(IUser $user, string $bsn): ?array {
 		$bsn = trim($bsn);
@@ -128,7 +128,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	private static function answer(array $person): array {
 		$shown = array_intersect_key($person, array_flip(self::SHOWN));
@@ -156,7 +156,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read; the caller answers that, not "nobody".
 	 *
-	 * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	private function people(string $bsn): array {
 		$objectService = $this->settingsService->getObjectService();
