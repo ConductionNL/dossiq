@@ -17,35 +17,29 @@ every integration terminates in a permanently-bound Mock/Log adapter.
 
 ### Requirement: Integration adapters MUST be selected by configuration, defaulting to no external calls
 
-Each integration seam SHALL offer its real adapter alongside the Log/Mock adapter, selected by an
-app-config mode key; when the mode is unset or unknown, the Log adapter SHALL be bound so no
-external call is ever made unknowingly. Credentials/endpoints SHALL live in admin-editable config,
-never in code.
+Each integration seam dossiq holds SHALL offer its real adapter alongside the Log/Mock adapter,
+selected by an app-config mode key; when the mode is unset or unknown, the Log adapter SHALL be
+bound so no external call is ever made unknowingly. Credentials/endpoints SHALL live in
+admin-editable config, never in code. Dossiq holds no BRP and no KvK seam (ADR-118): integriq
+holds both sources, and dossiq SHALL NOT read `integration.brp.*` or `integration.kvk.*`.
 
 #### Scenario: Fresh install calls nothing external
 
 - **GIVEN** a fresh dossiq install with no integration config
-- **WHEN** any flow touches a BRP, KvK, DSO, DigiD, or e-Depot seam
+- **WHEN** any flow touches a DSO, DigiD, or e-Depot seam
 - **THEN** the Log adapter MUST handle it and no external request MUST leave the instance
 
 #### Scenario: Admin flips BRP to the test tier
 
-- **GIVEN** an admin sets `integration.brp.mode=test` with base URL and API key
-- **WHEN** initiator search queries a person
-- **THEN** the request MUST hit the configured Haal Centraal proefomgeving endpoint with the X-API-KEY header
+- **GIVEN** an instance where `integration.brp.mode` is still set to `test`
+- **WHEN** the conflict-of-interest check runs
+- **THEN** dossiq SHALL make no BRP request of its own
+- **AND** the relation step SHALL follow what integriq's BRP source allows
 
 ### Requirement: Each integration MUST have contract tests against its best automatable tier
 
-BRP SHALL be contract-tested in CI against the official `ghcr.io/brp-api/personen-mock` docker
-mock; DSO against recorded pre-productie fixtures; the e-Depot pipeline's MDTO
-output against the Nationaal Archief MDTO XSD offline in CI. Fixture datasets SHALL be shared with
-the `brp-kvk-register-sets` seed data so demo data and contract fixtures are the same objects.
-
-#### Scenario: Dossiq carries no BRP contract lane
-
-- **WHEN** PR CI runs the BRP contract suite
-- **THEN** it MUST run against the personen-mock service container without internet access
-- **AND** a contract break (schema/field drift) MUST fail the lane
+DSO SHALL be contract-tested against recorded pre-productie fixtures; the e-Depot pipeline's MDTO
+output against the Nationaal Archief MDTO XSD offline in CI.
 
 #### Scenario: SIP metadata is schema-valid
 
@@ -58,6 +52,13 @@ the `brp-kvk-register-sets` seed data so demo data and contract fixtures are the
 - **WHEN** PR CI runs dossiq's contract suites
 - **THEN** no suite SHALL call or replay the KvK API
 - **AND** the KvK contract SHALL be tested where the client lives, in integriq
+
+#### Scenario: Dossiq carries no BRP contract lane
+
+- **GIVEN** dossiq ships no BRP client (ADR-118)
+- **WHEN** PR CI runs dossiq's contract suites
+- **THEN** no suite SHALL call or replay the BRP API
+- **AND** the BRP contract SHALL be tested where the client lives, in integriq
 
 ### Requirement: Authentication integrations MUST NOT claim what only preproduction can prove
 
