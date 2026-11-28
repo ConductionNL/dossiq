@@ -1419,7 +1419,8 @@
                 {
                     "app": "dossiq",
                     "request": "avr-1",
-                    "task": "task-3"
+                    "task": "task-3",
+                    "error": "store_down"
                 }
             ],
             [
