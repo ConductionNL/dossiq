@@ -75,7 +75,7 @@ interface SettlementOverviewInterface {
 	 *
 	 * @param string $caseId The case UUID.
 	 *
-	 * @return array{empty: bool, interimReports: list<array<string, mixed>>, recoveries: list<array<string, mixed>>, evidence: list<array<string, mixed>>}
+	 * @return array{empty: bool, interimReports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, evidence: list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */

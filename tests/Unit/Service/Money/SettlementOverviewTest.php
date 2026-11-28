@@ -344,7 +344,13 @@ class SettlementOverviewTest extends TestCase {
 		$this->register->seed(
 			schema: 'bewijsstuk',
 			id: 'evidence-application',
-			row: ['title' => 'begroting.pdf', 'evidenceType' => 'budget', 'linkedIn' => 'request', 'gekoppeldObjectRef' => 'application-1', 'archiveStatus' => 'archived']
+			row: [
+				'title' => 'begroting.pdf',
+				'evidenceType' => 'budget',
+				'linkedIn' => 'request',
+				'gekoppeldObjectRef' => 'application-1',
+				'archiveStatus' => 'archived',
+			]
 		);
 		$this->register->seed(
 			schema: 'bewijsstuk',
