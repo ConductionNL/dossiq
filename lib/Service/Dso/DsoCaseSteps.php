@@ -1,7 +1,8 @@
 <?php
 
 /**
- * What a DSO case goes through: the status change notifier, the intake case payload and the case journal.
+ * What a DSO case goes through: the status change notifier, the intake case payload and the case journal,
+ * and the fields a DSO status change writes, the journal entry among them.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Dso
@@ -27,9 +28,11 @@ namespace OCA\Dossiq\Service\Dso;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 
 /**
- * What a DSO case goes through: the status change notifier, the intake case payload and the case journal.
+ * What a DSO case goes through: the status change notifier, the intake case payload and the case journal,
+ * and the fields a DSO status change writes, the journal entry among them.
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 final class DsoCaseSteps {
 	/**
@@ -45,4 +48,37 @@ final class DsoCaseSteps {
 		public readonly CaseJournal $journal,
 	) {
 	}//end __construct()
+
+	/**
+	 * The fields a transition writes: the status, the optional decision date
+	 * and notes, and the journal with the change appended.
+	 *
+	 * @param array<string, mixed>                $case   The case.
+	 * @param array<string, string|null>          $change The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
+	 *
+	 * @return array<string, mixed> The fields.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function statusChanges(array $case, array $change): array {
+		$changes = ['dsoStatus' => $change['newStatus']];
+		if ($change['besluitdatum'] !== null) {
+			$changes['besluitdatum'] = $change['besluitdatum'];
+		}
+
+		$entry = [
+			'type' => 'dsoStatusChanged',
+			'userId' => $change['userId'],
+			'oldStatus' => $change['oldStatus'],
+			'newStatus' => $change['newStatus'],
+		];
+		if ($change['notes'] !== null) {
+			$changes['dsoNotes'] = $change['notes'];
+			$entry['note'] = $change['notes'];
+		}
+
+		$changes[CaseJournal::FIELD] = $this->journal->append(case: $case, entry: $entry)[CaseJournal::FIELD];
+
+		return $changes;
+	}//end statusChanges()
 }//end class
