@@ -78,11 +78,11 @@ class DrcDocumentLocksTest extends TestCase {
 		parent::setUp();
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
+		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgwService->method(constraint: 'loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
-		$this->zgwService->method(constraint: 'getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
+		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
@@ -160,8 +160,8 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testUnlockNeedsTheLockOrTheForcingScope(): void {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
-		$this->zgwService->method(constraint: 'consumerHasScope')->willReturn(value: false);
-		$this->zgwService->method(constraint: 'getRequestBody')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
+		$this->zgwService->method('consumerHasScope')->willReturn(value: false);
+		$this->zgwService->method('getRequestBody')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
 
 		$refused = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
 		$this->assertSame(expected: 'incorrect-lock-id', actual: $refused->getData()['invalidParams'][0]['code']);
@@ -182,8 +182,8 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testForcedUnlockWithTheScope(): void {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
-		$this->zgwService->method(constraint: 'getRequestBody')->willReturn(value: []);
-		$this->zgwService->expects($this->once())->method(constraint: 'consumerHasScope')
+		$this->zgwService->method('getRequestBody')->willReturn(value: []);
+		$this->zgwService->expects($this->once())->method('consumerHasScope')
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
 			->willReturn(value: true);
 

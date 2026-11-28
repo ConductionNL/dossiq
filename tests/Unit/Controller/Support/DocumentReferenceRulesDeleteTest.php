@@ -73,13 +73,13 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 		parent::setUp();
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
+		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgwService->method(constraint: 'getObjectService')->willReturn(value: $this->store);
-		$this->zgwService->method(constraint: 'getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
-		$this->zgwService->method(constraint: 'loadMappingConfig')->willReturnCallback(
+		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
+		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
@@ -126,7 +126,7 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	 */
 	public function testAFailedSearchRefusesTheDelete(): void {
 		$this->store->pages = [new RuntimeException(message: 'Register unreachable')];
-		$this->zgwService->expects($this->once())->method(constraint: 'buildValidationError')
+		$this->zgwService->expects($this->once())->method('buildValidationError')
 			->willReturnCallback(callback: static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
 
 		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');

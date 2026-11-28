@@ -68,7 +68,7 @@ class DrcLockCheckTest extends TestCase {
 		parent::setUp();
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
+		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
 		$this->check = new DrcLockCheck(l10n: $l10n, objects: new MappedObjectCalls());
