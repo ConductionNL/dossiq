@@ -66,12 +66,17 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	public const SETTING = 'portal_filing_case_types';
 
 	/**
+	 * How many versions of one case type are read to find the current one.
+	 */
+	private const VERSIONS = 25;
+
+	/**
 	 * What an instance that sets nothing gets: the portal actions dossiq
 	 * declares, each on the case type dossiq ships for it.
 	 *
 	 * @var string
 	 */
-	public const SHIPPED = '{"createBezwaar": "bezwaar", "createKlacht": "klacht-behandeling"}';
+	public const SHIPPED = '{"createBezwaar": "bezwaar", "createKlacht": "klacht-behandeling", "startWooVerzoekAlgemeen": "woo-verzoek"}';
 
 	/**
 	 * What this request already resolved, by reference.
@@ -202,7 +207,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	private function searchIdentifier(array $source, string $reference): string {
 		[$objectService, $register, $schema] = $source;
 		try {
-			$filters = ['identifier' => $reference, '_limit' => 1];
+			$filters = ['identifier' => $reference, '_limit' => self::VERSIONS];
 			$rows = $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -212,8 +217,37 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			return '';
 		}
 
-		$row = ($rows[0] ?? []);
+		$row = $this->currentVersion(rows: $rows);
 
 		return trim((string)($row['id'] ?? ($row['@self']['id'] ?? '')));
 	}//end searchIdentifier()
+
+	/**
+	 * Of the versions sharing an identifier, the one nothing has superseded.
+	 *
+	 * 🔴 EVERY VERSION OF A CASE TYPE CARRIES ITS IDENTIFIER. The first row the
+	 * search answered was taken, so a portal filing could open a case on a
+	 * superseded version (live, 28 Nov: Woo requests on version 1, which
+	 * allows no suspension, while version 2 does). A new case goes on the
+	 * version nothing supersedes, as the Woo intake files it (woo-request-intake,
+	 * "A request is filed on the current version of the case type"). When every
+	 * row names a successor, the first row is kept.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows sharing the identifier.
+	 *
+	 * @return array<string, mixed> The current version, or [] when there is none.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	private function currentVersion(array $rows): array {
+		foreach ($rows as $row) {
+			if (is_array($row) === true && trim((string)($row['supersededBy'] ?? '')) === '') {
+				return $row;
+			}
+		}
+
+		$first = ($rows[0] ?? []);
+
+		return is_array($first) === true ? $first : [];
+	}//end currentVersion()
 }//end class
