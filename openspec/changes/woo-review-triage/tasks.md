@@ -341,11 +341,12 @@ record. OpenRegister refuses a parent that references another schema
     Not per case, so not this guard: `CaseReviewerAccessController` (administrators only),
     `WooReportController` (a cross-case report behind its group check), and the portal controllers (the
     requester's own request).
-- [ ] 6.4 Live check after merge on the dev instance, with two Woo cases and a reviewer in a batch
+- [x] 6.4 Live check after merge on the dev instance, with two Woo cases and a reviewer in a batch
   of one: list `wooDocumentReview` through the OpenRegister API and through dossiq's routes, and
   record both answers in the PR. Both must hold only that batch's reviews. Then create a batch as a
   handler who is not a coordinator over a review someone else owns, and record that the answer
   counts it in `refused` (REQ-WRT-006).
+  - Live 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development; the dev instance's :8080 is refused by the e2e guard, so a disposable instance stood in). Two Woo cases from the Newman setup, the reviewer in a batch of one: OpenRegister `documentReview?case=` as the reviewer answers 1 review (their batch's), 0 for the other case; dossiq's `GET /api/cases/{id}/review/batches` answers only their batch (the handler, as control, both). A handler who is not a coordinator batched an administrator-owned review (reconciled first, so the handler may update it) to a colleague: the batch is stored with `access` `{status: reconciled, granted: 1, revoked: 0, refused: 8}` and the review keeps only the handler's grant, the safe state. Observed beside it: `GET /api/cases/{id}/review/summary` gives the reviewer case-wide counts and the outstanding document ids, not reviews. Found on the way and fixed in #7108: a create refused while writing a review left its batch open without a task, holding the document.
 
 ## 7. End to end
 
