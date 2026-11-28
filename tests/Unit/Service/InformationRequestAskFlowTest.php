@@ -143,13 +143,13 @@ class InformationRequestAskFlowTest extends TestCase {
 
 		try {
 			$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14, pauseReason: 'missing-documents');
-			self::fail('the ask must be refused');
+			self::fail(message: 'the ask must be refused');
 		} catch (RefusedException $e) {
-			self::assertSame('suspension-not-allowed', $e->getRule());
+			self::assertSame(expected: 'suspension-not-allowed', actual: $e->getRule());
 		}
 
-		self::assertSame([['t1', 14, 'missing-documents']], $this->checks);
-		self::assertSame([], $this->calls, 'no letter, no pause, no event');
+		self::assertSame(expected: [['t1', 14, 'missing-documents']], actual: $this->checks);
+		self::assertSame(expected: [], actual: $this->calls, message: 'no letter, no pause, no event');
 	}//end testAForbiddenSuspensionSendsNothing()
 
 	/**
