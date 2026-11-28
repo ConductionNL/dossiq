@@ -48,7 +48,7 @@
 // Ask whether this case already exists, before it does.
 // @spec openspec/specs/friendly-case-create-form/spec.md
 // A search openregister refused, said where the term was typed.
-// @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 // "Besluitvorming" decision-making is owned by decidesk and surfaced here as
 // an OR integration leaf (decidesk-decisions) on the case-detail sidebar.
 // @spec openspec/changes/archive/2026-09-09-consume-decidesk-besluitvorming-leaf/tasks.md

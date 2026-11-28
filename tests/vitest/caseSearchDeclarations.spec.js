@@ -27,7 +27,7 @@
  * what OpenRegister imports. Asserting the fragment alone would pass while
  * a later fragment overwrote it.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'
