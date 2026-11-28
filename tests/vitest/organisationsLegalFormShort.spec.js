@@ -4,7 +4,7 @@
  *
  * Board DqOrganisaties: Rechtsvorm reads "BV" for "Besloten Vennootschap".
  *
- * @spec openspec/changes/organisations-legal-form-short/specs/party-pages/spec.md#requirement-the-organisations-list-abbreviates-the-legal-form-as-the-board-does
+ * @spec openspec/changes/archive/2026-11-28-organisations-legal-form-short/specs/party-pages/spec.md#requirement-the-organisations-list-abbreviates-the-legal-form-as-the-board-does
  */
 
 import fs from 'fs'
