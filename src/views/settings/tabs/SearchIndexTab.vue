@@ -14,7 +14,7 @@
   and nothing stops one from a settings page, so the occ verbs are printed for
   somebody who has a shell and a reason.
 
-  @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+  @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 -->
 <template>
 	<div class="search-index" data-testid="search-index">
@@ -100,7 +100,7 @@ export default {
 		 * The occ command that acts on the indexes.
 		 *
 		 * @return {string} The command.
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		command() {
 			return SEARCH_INDEX_COMMAND
@@ -132,7 +132,7 @@ export default {
 		 * Whether the platform rebuilds an index without locking the table.
 		 *
 		 * @return {string} The answer, in words.
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		concurrent() {
 			return this.status.concurrentRebuildSupported === true
@@ -146,7 +146,7 @@ export default {
 		 * Read what openregister says about its indexes.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		async load() {
 			this.loading = true

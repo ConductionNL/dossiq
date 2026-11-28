@@ -48,7 +48,7 @@
 // Ask whether this case already exists, before it does.
 // @spec openspec/specs/friendly-case-create-form/spec.md
 // A search openregister refused, said where the term was typed.
-// @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 // "Besluitvorming" decision-making is owned by decidesk and surfaced here as
 // an OR integration leaf (decidesk-decisions) on the case-detail sidebar.
 // @spec openspec/changes/archive/2026-09-09-consume-decidesk-besluitvorming-leaf/tasks.md
@@ -778,7 +778,7 @@ const registry = {
 	},
 
 	// --- Ask a partner, the CaseDetail `ask-partner` header action (capability-rows-said-and-planned T04). ---
-	// @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+	// Spec in ConductionNL/portaliq: openspec/specs/partner-tasks-in-the-portal/spec.md (REQ-PTP-002)
 	PartnerAskDialog: {
 		kind: 'modal',
 		component: PartnerAskDialog,
