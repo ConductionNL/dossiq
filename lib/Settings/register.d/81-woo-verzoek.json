@@ -112,7 +112,7 @@
         "@self": {
           "register": "dossiq",
           "schema": "caseType",
-          "version": "1.5.0",
+          "version": "1.6.0",
           "slug": "woo-verzoek"
         },
         "macros": [
@@ -373,7 +373,8 @@
           "copy": {"onderwerp": "title", "omschrijving": "description"},
           "party": true,
           "properties": true,
-          "dossierAnswer": "collectionId"
+          "dossierAnswer": "collectionId",
+          "requesterName": "verzoekerNaam"
         },
         "category": "Transparantie",
         "initialStatus": "3c0f5a00-0000-4000-a000-00000000b001",

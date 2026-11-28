@@ -12053,7 +12053,7 @@
 				],
 				"plan": [
 					"openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one",
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/a-request-form-opens-the-case-at-once",
 					"openspec/changes/portal-submission-is-made-once",
 					"openspec/changes/resident-start-points-have-a-page",
@@ -15828,7 +15828,7 @@
 					"openspec/specs/people-on-the-case :: REQ-POC-001 A person linked to a case SHALL become a role record on that case"
 				],
 				"plan": [
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/colleague-party"
 				]
 			},
@@ -16092,7 +16092,7 @@
 					"openspec/specs/security-hardening :: Sensitive fields are declared behind an extra group (REQ-SEC-SF-1)"
 				],
 				"plan": [
-					"openspec/changes/bsn-exact-lookup",
+					"openspec/changes/archive/2026-11-28-bsn-exact-lookup",
 					"openspec/changes/archive/2026-11-28-bsn-reveal-logged"
 				]
 			},
@@ -18265,7 +18265,7 @@
 					"board": "DqKop"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: A hit on a record with no page opens its case",
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/App.vue:36 nav entry to the search page; src/views/SearchView.vue:7,229 one box over content, titles and case numbers, dispatches the store search; lib/Controller/SearchController.php:61 GET /api/v1/search returns cases, documents and files; lib/AppInfo/Application.php:114-116 three Nextcloud unified search providers in the header | round 2 drive: procest/opencase/round2/search-anatomy.md:18 \"Query \"Lund\" grouped both cases under Cases with number and title, each linking to the case.\"",
@@ -18315,7 +18315,7 @@
 						"mergedAt": "2026-09-18T18:15:00Z"
 					}
 				],
-				"evidence": "src/utils/selectionScope.js readListFilters over propertyDefinition.filterable (tests/vitest/caseTypeFieldFilters.spec.js); dossiq#3085 87ec6952",
+				"evidence": "src/utils/selectionScope.js readListFilters over propertyDefinition.filterable (tests/vitest/caseTypeFieldFilters.spec.js); dossiq#3085 87ec6952; the facet offers the cases that hold no value (\"No value (N)\", <prop>_isnull=true) since nextcloud-vue#1430, in the release dossiq is on (^2.246.0, dossiq#7082)",
 				"owner": "ConductionNL/openregister",
 				"spec": "openspec/specs/case-search-via-or-unified-search",
 				"screen": {
@@ -18329,7 +18329,7 @@
 					"openspec/specs/case-search-via-or-unified-search :: REQ-CTF-01 A case type says which of its fields are worth filtering on",
 					"openspec/specs/case-search-via-or-unified-search :: REQ-CTF-02 The case list filters on a case type's own fields"
 				],
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/CaseFieldSearchView.vue:9-70 ten fixed fields (text, organisation, year, status, case type, KLE, sensitivity, facet, insight level, responsible), :277 api.getCases; no field varies with the case type | round 2 drive: procest/opencase/round2/search-anatomy.md:8 \"Ten fields on one form. No deadline or date-range filter on cases.\" | open for the lab: Does choosing a Sagstype in Søg sager add any case-type-specific field to the form?",
@@ -18627,7 +18627,7 @@
 					"openregister:openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts :: The contacts leaf offers a name search",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/initiator-selection :: A handler searches persons by BSN (REQ-CRS-21)"
 				],
-				"plan": "openspec/changes/bsn-exact-lookup"
+				"plan": "openspec/changes/archive/2026-11-28-bsn-exact-lookup"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/router/index.js /search/citizen and /search/company; lib/Controller/CitizenController.php:143,158 GET /api/v1/citizen/search uses the CPR service when enterprise is on and a local fallback search (:106) when it is off; /api/v1/citizen/cases and /documents give the 360 view | round 2 drive: procest/opencase/round2/pages/Search-Citizen.md:5 \"Find a citizen by CPR, name or address and open a citizen 360 view with their cases and documents.\"",
@@ -18753,7 +18753,7 @@
 					"board": "DqKop"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: Every dossiq schema is linked or kept out",
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/AppInfo/Application.php:114-116 registers OpenCaseCasesSearchProvider, OpenCaseDocumentsSearchProvider and OpenCaseFilesSearchProvider; lib/Search/OpenCaseCasesSearchProvider.php:43-74 returns cases linking to case/{id} | round 2 drive: procest/opencase/round2/pages/NextcloudUnifiedSearch.md:5 \"Three OpenCase providers in unified search: Cases, Documents, Files.\"",

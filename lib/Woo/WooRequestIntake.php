@@ -491,7 +491,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @throws WooRequestRefused UNAVAILABLE when the write fails.
 	 *
-	 * @spec openspec/changes/a-portal-request-names-its-requester/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
 	private function writeCase(IntakeRegister $target, array $filing): array {
 		[$caseType, $request] = [$filing['caseType'], $filing['request']];
