@@ -15,8 +15,15 @@ specified there as `saved-view-as-a-place` extended. No PHP.
   - `src/manifest.json` `#CaseDetail` `listNavigation`, read by
     `@conduction/nextcloud-vue` 2.180.0 (`useListNavigation`)
   - `tests/vitest/caseListPlace.spec.js`
-- [ ] 1.3 `#CaseDetail` declares the reference summary in place,
+- [x] 1.3 `#CaseDetail` declares the reference summary in place,
   disclosing only what the reader may see (D-2).
+  - `src/manifest.json` `#CaseDetail` `referencePreview`, read by
+    `@conduction/nextcloud-vue` since nextcloud-vue#2445 (record lists) and
+    #2446 (object lists, the Related tab's Sub-cases): the title of a row that
+    opens a case is a summary card on hover and focus, loaded through
+    OpenRegister, so a case the reader may not open shows nothing of it.
+  - `tests/e2e/case-page-and-list-as-a-place.spec.ts` REQ-CPL-03 (both
+    scenarios, no longer `fixme`; written, runs in nightly)
 - [x] 1.4 Declare nothing on the pages nobody triages from, and add a test
   that asserts it (D-2).
 - [x] 2.1 `src/personalSettings.js`: dossiq's per-person options, and no
@@ -35,10 +42,8 @@ specified there as `saved-view-as-a-place` extended. No PHP.
 
 ## Not done, and why
 
-- 1.3 is declared but not reachable: `pages[].referencePreview` validates
-  against the schema and is read by no component in
-  `@conduction/nextcloud-vue` 2.180.0. It is nextcloud-vue's half of
-  cluster 58, not a dossiq change. The declaration stays in the manifest.
-  Both scenarios are still `test.fixme` in
-  `tests/e2e/case-page-and-list-as-a-place.spec.ts`; the next and previous
-  one (REQ-CPL-02) can run now that nextcloud-vue reads `listNavigation`.
+- 1.3 was declared but not reachable until nextcloud-vue#2445 and #2446
+  (28 Nov 2026) made `pages[].referencePreview` mount CnReferencePreview on
+  record-list and object-list rows that open a detail page. Both REQ-CPL-03
+  scenarios now run; REQ-CPL-02's walk through a filtered queue is still
+  `test.fixme` in `tests/e2e/case-page-and-list-as-a-place.spec.ts`.

@@ -20,7 +20,7 @@
  * screens is a preference that disagrees with itself, and neither screen will
  * say so.
  *
- * @spec openspec/changes/case-page-and-list-as-a-place/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-page-and-list-as-a-place/specs/case-management/spec.md
  */
 
 import fs from 'fs'
