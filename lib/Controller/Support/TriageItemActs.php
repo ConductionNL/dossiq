@@ -46,14 +46,14 @@ class TriageItemActs {
 	 *
 	 * @param TriageSleepInterface  $sleep  The triage sleep.
 	 * @param IntakeFanOutInterface $fanOut One submission, several cases.
-	 * @param LoggerInterface       $logger Logger, for the refusals.
+	 * @param LoggerInterface       $logger Logger, for the refusals; protected because only TranslatesRefusals reads it.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly TriageSleepInterface $sleep,
 		private readonly IntakeFanOutInterface $fanOut,
-		private readonly LoggerInterface $logger,
+		protected readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 

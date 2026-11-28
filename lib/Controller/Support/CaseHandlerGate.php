@@ -25,12 +25,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 
 /**
  * Admits the caller to an act on one case: signed in, and allowed to change it.
