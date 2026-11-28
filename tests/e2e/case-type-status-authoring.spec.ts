@@ -65,7 +65,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, openCaseTypeTab } from './helpers/nav.ts'
+import { dismissSupportDialog, openCaseTypeTab, tickCheckbox } from './helpers/nav.ts'
 
 /** Where `StatusesTab` is mounted. See the header. */
 
@@ -470,7 +470,7 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			/--nl-color-orange\b/,
 			{ timeout: 30_000 },
 		)
-		await expect(row).toContainText(/\b(Orange|Oranje)\b/)
+		await expect(row.getByRole('cell').nth(1)).toHaveText(/^\s*(Orange|Oranje)\s*$/)
 		// The list draws no role column; the role is read back from the store
 		// below and, which is the point, by a flow.
 
@@ -599,9 +599,8 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			.filter({ has: page.locator('[data-cn-field="required"]') })
 		await expect(item).toBeVisible({ timeout: 15_000 })
 		await field(item, 'title').getByRole('textbox').fill(CHECK_IDENTITY)
-		const required = field(item, 'required').getByRole('switch')
-		await required.click()
-		await expect(required).toBeChecked()
+		// The switch's input sits under its label, which takes the click.
+		await tickCheckbox(field(item, 'required').getByRole('switch'))
 		await item.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
 		await expect(item).toBeHidden({ timeout: 15_000 })
 
@@ -680,7 +679,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			.locator('[data-cn-field="title"]')
 			.getByRole('textbox')
 			.fill(title)
-		await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		// The manifest names the confirm button (formConfirmLabel).
+		await dialog
+			.getByRole('button', { name: /^(Create case|Zaak aanmaken)$/ })
+			.click()
 
 		let filed: any = null
 		await expect(async () => {
