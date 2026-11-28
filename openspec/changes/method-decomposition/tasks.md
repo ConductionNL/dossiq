@@ -2401,6 +2401,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
         moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
         ceiling is unchanged.
+  - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
+        gathering a request's documents (the documents on the case, the collection, its recorded queries, adding what was
+        found, the search plan and the sources) moved to `Woo/CollectionContractRegistrar`, and those for delivering them
+        (writing and verifying the delivered set, the recorded delivery, the answers received, returning a source's
+        collection) to `Woo/DeliveryContractRegistrar`; the registrar binds the intake and the two reports and then calls
+        both. Same fourteen aliases, and `ComponentContractRegistrar` and `Application` are unchanged; the order of
+        registration changes, which a container alias does not depend on. Coupling 28 to 9 (collection 13, delivery 10);
+        phpmd: zero findings on the three files under both rulesets. `tests/Unit/Woo/WooContractRegistrarTest` pins every
+        alias in the new order, that each part binds only its own, and that each target implements its contract (4);
+        dropping the delivery call turns it red (checked).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

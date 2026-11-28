@@ -1,0 +1,61 @@
+<?php
+
+/**
+ * Dossiq delivery contract registrar
+ *
+ * @category  Woo
+ * @package   OCA\Dossiq\Woo
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT: <git_id>
+ * @link      https://github.com/ConductionNL/dossiq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Woo;
+
+use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetVerifierInterface;
+use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
+use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
+use OCA\Dossiq\Kernel\Contracts\WooReceivedAnswersInterface;
+use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
+use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+
+/**
+ * Binds the Kernel contracts for delivering what was gathered: writing and
+ * verifying the delivered set, the recorded delivery, the answers received
+ * from the source, and returning a source's collection. Called by
+ * {@see WooContractRegistrar}.
+ *
+ * @category Woo
+ * @package  OCA\Dossiq\Woo
+ * @author   Conduction b.v. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/dossiq
+ *
+ * @spec exclude Composition root wiring, no functional requirement.
+ */
+class DeliveryContractRegistrar {
+	/**
+	 * Alias each contract to its implementation.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function register(IRegistrationContext $context): void {
+		$context->registerServiceAlias(WooDeliveredSetVerifierInterface::class, WooDeliveredSetVerifier::class);
+		$context->registerServiceAlias(WooDeliveredSetWriterInterface::class, WooDeliveredSetWriter::class);
+		$context->registerServiceAlias(WooDossierReturnInterface::class, SourceCollectionReturn::class);
+		$context->registerServiceAlias(WooReceivedAnswersInterface::class, WooReceivedAnswers::class);
+		$context->registerServiceAlias(WooRecordedDeliveryInterface::class, WooDeliveredSetWriter::class);
+	}//end register()
+}//end class
