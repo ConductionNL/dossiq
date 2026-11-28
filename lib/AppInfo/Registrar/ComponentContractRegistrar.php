@@ -38,7 +38,8 @@ use OCA\Dossiq\Woo\WooContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Runs every component's contract registrar.
+ * Runs every component's contract registrar, and the two that bind gathering
+ * and delivering a request's documents.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -59,5 +60,7 @@ class ComponentContractRegistrar {
 		(new PortalContractRegistrar())->register(context: $context);
 		(new ReviewContractRegistrar())->register(context: $context);
 		(new WooContractRegistrar())->register(context: $context);
+		(new DocumentCollectionContractRegistrar())->register(context: $context);
+		(new DocumentDeliveryContractRegistrar())->register(context: $context);
 	}//end register()
 }//end class

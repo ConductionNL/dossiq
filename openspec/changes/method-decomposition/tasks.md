@@ -2401,6 +2401,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
         moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
         ceiling is unchanged.
+  - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
+        gathering a request's documents (the documents on the case, the collection, its recorded queries, adding what was
+        found, the search plan and the sources) moved to `AppInfo/Registrar/DocumentCollectionContractRegistrar`, and those
+        for delivering them (writing and verifying the delivered set, the recorded delivery, the answers received,
+        returning a source's collection) to `AppInfo/Registrar/DocumentDeliveryContractRegistrar`; the component's own
+        registrar keeps the intake and the two reports. `ComponentContractRegistrar` runs the two after the Woo registrar,
+        so `Application` is unchanged and the same fourteen aliases are bound; the order of registration changes, which a
+        container alias does not depend on. The two live in the composition root, not under `lib/Woo/`, so the component
+        does not call back into AppInfo and gate-119's count of procedure-named files does not grow. Coupling 28 to 7
+        (collection 13, delivery 10, the composite 7 to 9); phpmd: zero findings on the four files under both rulesets.
+        `tests/Unit/Woo/WooContractRegistrarTest` pins each registrar's aliases in order and that each target implements
+        its contract (4); `WiringRegistrarTest` holds the composite to all eight; dropping the delivery call from the
+        composite turns it red (checked).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
