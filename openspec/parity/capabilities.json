@@ -15878,11 +15878,11 @@
 				"plan": [
 					"openspec/changes/contacts-list-columns-as-drawn",
 					"openspec/changes/organisation-contact-persons",
-					"openspec/changes/organisations-count-pills",
-					"openspec/changes/organisations-icon-tile",
-					"openspec/changes/organisations-legal-form-short",
+					"openspec/changes/archive/2026-11-28-organisations-count-pills",
+					"openspec/changes/archive/2026-11-28-organisations-icon-tile",
+					"openspec/changes/archive/2026-11-28-organisations-legal-form-short",
 					"openspec/changes/organisations-list-cells-as-drawn",
-					"openspec/changes/person-chips",
+					"openspec/changes/archive/2026-11-28-person-chips",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -15986,14 +15986,14 @@
 					"openspec/changes/identity-bsn-inline",
 					"openspec/changes/organisation-contact-persons",
 					"openspec/changes/organisation-contact-persons-tab",
-					"openspec/changes/organisation-header-open-cases",
+					"openspec/changes/archive/2026-11-28-organisation-header-open-cases",
 					"openspec/changes/organisation-side-lists-stacked",
-					"openspec/changes/organisation-side-open-ticket",
+					"openspec/changes/archive/2026-11-28-organisation-side-open-ticket",
 					"openspec/changes/party-contact-moments-board-lines",
-					"openspec/changes/party-dates-longdate",
-					"openspec/changes/party-history-link",
-					"openspec/changes/party-overview-card-order",
-					"openspec/changes/party-tickets-all-with-reference",
+					"openspec/changes/archive/2026-11-28-party-dates-longdate",
+					"openspec/changes/archive/2026-11-28-party-history-link",
+					"openspec/changes/archive/2026-11-28-party-overview-card-order",
+					"openspec/changes/archive/2026-11-28-party-tickets-all-with-reference",
 					"openspec/changes/party-tickets-link",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
@@ -16043,7 +16043,7 @@
 					"openspec/specs/initiator-display :: A protected person's number stays masked until you reveal it (REQ-ID-3)"
 				],
 				"plan": [
-					"openspec/changes/contacts-secrecy-pill",
+					"openspec/changes/archive/2026-11-28-contacts-secrecy-pill",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},

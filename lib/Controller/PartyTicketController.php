@@ -149,7 +149,7 @@ class PartyTicketController extends Controller {
 	 * @return JSONResponse `{available, results, total}`, or `{available: false}`.
 	 *
 	 * @spec openspec/specs/pipelinq-consumption/spec.md
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	#[NoAdminRequired]
 	public function openTickets(): JSONResponse {
@@ -184,7 +184,7 @@ class PartyTicketController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	private function unreadableParty(string $key): ?JSONResponse {
 		try {
@@ -205,7 +205,7 @@ class PartyTicketController extends Controller {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	private function statusAsked(): string {
 		$status = (string)$this->request->getParam('status', 'open');
