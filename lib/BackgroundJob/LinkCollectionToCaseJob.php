@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Links one dossier to one case, once.
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
  */
 class LinkCollectionToCaseJob extends QueuedJob {
 
@@ -77,7 +77,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
 	protected function run($argument): void {
 		try {
@@ -96,7 +96,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
 	public function link(array $argument): void {
 		$register     = (string)($argument['register'] ?? '');
