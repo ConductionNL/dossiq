@@ -99,7 +99,7 @@ describe('sibling leaves on the case page', () => {
 		)
 	})
 
-	// @spec openspec/changes/portal-change-proposals-on-the-case/specs/portal-contribution/spec.md
+	// @spec openspec/specs/portal-contribution/spec.md
 	it('places portaliq-change-proposal-queue as the Proposals tab of the case panels', () => {
 		const widget = caseDetail.config.widgets.find(
 			(w) => w.integrationId === 'portaliq-change-proposal-queue',
