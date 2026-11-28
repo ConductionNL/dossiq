@@ -173,7 +173,7 @@ class PackageWriterAsSystemTest extends TestCase {
 					throw new \RuntimeException('A new object starts in "initial"; "' . $object['status'] . '" cannot be set when it is created.');
 				}
 
-				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
 			}//end saveObject()
 		};
 
