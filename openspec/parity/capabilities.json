@@ -15877,7 +15877,7 @@
 				],
 				"plan": [
 					"openspec/changes/contacts-list-columns-as-drawn",
-					"openspec/changes/organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
 					"openspec/changes/archive/2026-11-28-organisations-count-pills",
 					"openspec/changes/archive/2026-11-28-organisations-icon-tile",
 					"openspec/changes/archive/2026-11-28-organisations-legal-form-short",
@@ -15984,7 +15984,7 @@
 					"openspec/changes/contact-reachability",
 					"openspec/changes/contact-side-cards-from-moments",
 					"openspec/changes/identity-bsn-inline",
-					"openspec/changes/organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
 					"openspec/changes/organisation-contact-persons-tab",
 					"openspec/changes/archive/2026-11-28-organisation-header-open-cases",
 					"openspec/changes/organisation-side-lists-stacked",
@@ -16093,7 +16093,7 @@
 				],
 				"plan": [
 					"openspec/changes/bsn-exact-lookup",
-					"openspec/changes/bsn-reveal-logged"
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged"
 				]
 			},
 			"evidence": {
@@ -21971,7 +21971,7 @@
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page"
 				],
 				"plan": [
-					"openspec/changes/bsn-reveal-logged",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged",
 					"openspec/changes/social-history-people-and-files"
 				]
 			},
