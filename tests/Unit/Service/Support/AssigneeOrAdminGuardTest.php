@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Unit tests for DsoMutationGuard.
+ * Unit tests for AssigneeOrAdminGuard.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Dso
+ * @package  OCA\Dossiq\Tests\Unit\Service\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,10 +17,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Dso;
+namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use Exception;
-use OCA\Dossiq\Service\Dso\DsoMutationGuard;
+use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
@@ -29,13 +29,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Who may change a DSO case.
+ * Who may change a case.
  *
- * @covers \OCA\Dossiq\Service\Dso\DsoMutationGuard
+ * @covers \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class DsoMutationGuardTest extends TestCase {
+class AssigneeOrAdminGuardTest extends TestCase {
 
 	/**
 	 * A user with this id.
@@ -57,15 +57,15 @@ class DsoMutationGuardTest extends TestCase {
 	 * @param array<int, string>   $admins The administrator ids.
 	 * @param LoggerInterface|null $logger The logger, a mock when null.
 	 *
-	 * @return DsoMutationGuard The guard.
+	 * @return AssigneeOrAdminGuard The guard.
 	 */
-	private function guard(array $admins, ?LoggerInterface $logger = null): DsoMutationGuard {
+	private function guard(array $admins, ?LoggerInterface $logger = null): AssigneeOrAdminGuard {
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => in_array($userId, $admins, true));
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
 
-		return new DsoMutationGuard(container: $container, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new AssigneeOrAdminGuard(container: $container, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
 	}//end guard()
 
 	/**
@@ -111,6 +111,6 @@ class DsoMutationGuardTest extends TestCase {
 		);
 
 		$this->expectExceptionMessage(message: 'Not authorized');
-		(new DsoMutationGuard(container: $container, logger: $logger))->authorize(case: [], user: $this->user(uid: 'bob'));
+		(new AssigneeOrAdminGuard(container: $container, logger: $logger))->authorize(case: [], user: $this->user(uid: 'bob'));
 	}//end testAnUnresolvableGroupManagerRefuses()
 }//end class

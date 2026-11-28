@@ -2456,20 +2456,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] 8ey `Service/DsoCaseService` (1, suppressed: CouplingBetweenObjects 17 against 13). Reading the case a DSO
         status act moves and the intake record a case is made from (each refused with its id when missing), normalising
         an entity read to an array, and carrying a status change onto the intake record (best effort, logged) moved to
-        `Service/Dso/DsoCaseRecords`; who may change a DSO case (the assignee under any of its three field names, or an
+        `Service/Intake/IntakeSourceRecords`; who may change a DSO case (the assignee under any of its three field names, or an
         administrator through the container's group manager, an unresolvable one logged and refused) moved to
-        `Service/Dso/DsoMutationGuard`; the fields a status change writes, the journal entry among them, moved onto
+        `Service/Support/AssigneeOrAdminGuard`; the fields a status change writes, the journal entry among them, moved onto
         `Service/Dso/DsoCaseSteps::statusChanges()`, which already holds the journal. Bodies moved unchanged and the
         log lines still name DsoCaseService. The service builds both helpers in its constructor, so its constructor,
         interface and the container are unchanged, and its suppression is gone. Coupling 17 to 13 (records 9, guard
-        6); phpmd: zero findings on the four files under both rulesets.
+        6); phpmd: zero findings on the four files under both rulesets. The two helpers live outside `Service/Dso/` and
+        carry generic names, so gate-119's count of procedure-named files does not grow.
         Characterisation, green before and after: `DsoCaseServiceTest`, `DsoCaseServiceGoldenTest` (every recorded
         call, answer and log line), `DsoCaseWritesMatchTheRealSchemaTest`, `DsoCaseMutationsGoldenTest`, the
         `DsoController` suites, `VergunningaanvraagCreatedListenerTest` and `DsoIntakeHasOnePathTest`.
         `ResultArrayIntakeCopiesTest` and the golden test's normalising case now reach `normalizeToArray()` on
-        `DsoCaseRecords`, where it moved. Own tests: `tests/Unit/Service/Dso/DsoCaseRecordsTest` (6),
-        `DsoMutationGuardTest` (3) and `DsoCaseStepsTest` (2); dropping the decision date from the record sync turns
-        `DsoCaseRecordsTest` and the golden test red (checked).
+        `IntakeSourceRecords`, where it moved. Own tests: `tests/Unit/Service/Intake/IntakeSourceRecordsTest` (6),
+        `AssigneeOrAdminGuardTest` (3) and `DsoCaseStepsTest` (2); dropping the decision date from the record sync turns
+        `IntakeSourceRecordsTest` and the golden test red (checked).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

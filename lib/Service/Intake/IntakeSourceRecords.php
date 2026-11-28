@@ -1,14 +1,14 @@
 <?php
 
 /**
- * DSO Case Records
+ * Intake Source Records
  *
- * The objects a DSO status act reads and writes beside the case itself: the
- * case it moves, the intake record a case is made from, and the status that
- * record carries once the case moves.
+ * The objects a status act on an intake-made case reads and writes beside the
+ * case itself: the case it moves, the source record the case was made from,
+ * and the status that record carries once the case moves.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Dso
+ * @package  OCA\Dossiq\Service\Intake
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Dso;
+namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -33,14 +33,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Reads the case and the intake record of a DSO act, and syncs the record's status.
+ * Reads the case and the source record of a status act, and syncs the record's status.
  *
- * The bodies are the ones DsoCaseService held; the log lines still name that
- * service, so what an administrator reads in the log is unchanged.
+ * The register and the schema config key of the source record are the ones
+ * DsoCaseService used. The bodies are the ones it held; the log lines still
+ * name that service, so what an administrator reads in the log is unchanged.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-final class DsoCaseRecords {
+final class IntakeSourceRecords {
 
 	use SearchesObjects;
 

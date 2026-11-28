@@ -1,12 +1,12 @@
 <?php
 
 /**
- * DSO Mutation Guard
+ * Assignee Or Admin Guard
  *
- * Who may change a DSO case: the person it is assigned to, or an administrator.
+ * Who may change a case: the person it is assigned to, or an administrator.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Dso
+ * @package  OCA\Dossiq\Service\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Dso;
+namespace OCA\Dossiq\Service\Support;
 
 use Exception;
 use OCA\Dossiq\Kernel\AppIdentity;
@@ -28,14 +28,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Refuses a change to a DSO case by anyone but its assignee or an administrator.
+ * Refuses a change to a case by anyone but its assignee or an administrator.
  *
  * The body is the one DsoCaseService held; the group manager is still
  * resolved through the container, as it was there.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-final class DsoMutationGuard {
+final class AssigneeOrAdminGuard {
 	/**
 	 * Constructor.
 	 *

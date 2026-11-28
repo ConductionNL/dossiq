@@ -27,9 +27,9 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
-use OCA\Dossiq\Service\Dso\DsoCaseRecords;
+use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Dso\DsoCaseSteps;
-use OCA\Dossiq\Service\Dso\DsoMutationGuard;
+use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
  *
  * Reading the case and the intake record, and syncing the record's status, is
- * DsoCaseRecords; who may change a case is DsoMutationGuard. Both are built
+ * IntakeSourceRecords; who may change a case is AssigneeOrAdminGuard. Both are built
  * here from this class's own collaborators, so the constructor and the
  * container wiring are unchanged.
  *
@@ -60,16 +60,16 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	/**
 	 * The case and the intake record a DSO act reads, and the record's status sync.
 	 *
-	 * @var DsoCaseRecords
+	 * @var IntakeSourceRecords
 	 */
-	private readonly DsoCaseRecords $records;
+	private readonly IntakeSourceRecords $records;
 
 	/**
 	 * Who may change a DSO case.
 	 *
-	 * @var DsoMutationGuard
+	 * @var AssigneeOrAdminGuard
 	 */
-	private readonly DsoMutationGuard $guard;
+	private readonly AssigneeOrAdminGuard $guard;
 
 	/**
 	 * Constructor.
@@ -92,8 +92,8 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly WorkingDayCalculator $workingDays,
 	) {
-		$this->records = new DsoCaseRecords(objectService: $objectService, appConfig: $appConfig, logger: $logger);
-		$this->guard = new DsoMutationGuard(container: $container, logger: $logger);
+		$this->records = new IntakeSourceRecords(objectService: $objectService, appConfig: $appConfig, logger: $logger);
+		$this->guard = new AssigneeOrAdminGuard(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**

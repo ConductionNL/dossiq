@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
-use OCA\Dossiq\Service\Dso\DsoCaseRecords;
+use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCA\Dossiq\Service\Intake\CaseIntakeFiling;
@@ -55,7 +55,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\CaseTypeStore
  * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
  * @covers \OCA\Dossiq\Service\Email\UnmatchedMailIntake
- * @covers \OCA\Dossiq\Service\Dso\DsoCaseRecords
+ * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
  * @covers \OCA\Dossiq\Service\FormsIntakeService
  * @covers \OCA\Dossiq\Service\Intake\CaseIntakeFiling
  * @covers \OCA\Dossiq\Service\Intake\ChannelIntake
@@ -73,7 +73,7 @@ class ResultArrayIntakeCopiesTest extends TestCase {
 	public static function cases(): array {
 		$classes = [
 			AdviceRepository::class => 'normalize',
-			DsoCaseRecords::class => 'normalizeToArray',
+			IntakeSourceRecords::class => 'normalizeToArray',
 			FormsIntakeService::class => 'arrayOf',
 			CaseIntakeFiling::class => 'asArray',
 			ChannelIntake::class => 'objectAsArray',

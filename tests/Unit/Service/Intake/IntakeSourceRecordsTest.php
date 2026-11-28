@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Unit tests for DsoCaseRecords.
+ * Unit tests for IntakeSourceRecords.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Dso
+ * @package  OCA\Dossiq\Tests\Unit\Service\Intake
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Dso;
+namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
-use OCA\Dossiq\Service\Dso\DsoCaseRecords;
+use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
@@ -28,14 +28,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The case and intake record reads of a DSO act, and the record's status sync.
+ * The case and source record reads of a status act, and the record's status sync.
  *
- * @covers \OCA\Dossiq\Service\Dso\DsoCaseRecords
+ * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class DsoCaseRecordsTest extends TestCase {
+class IntakeSourceRecordsTest extends TestCase {
 
 	/**
 	 * What saveObject() was given, in order.
@@ -70,14 +70,14 @@ class DsoCaseRecordsTest extends TestCase {
 	 * @param LoggerInterface|null  $logger   The logger, a mock when null.
 	 * @param bool                  $saveFail Whether saveObject() throws.
 	 *
-	 * @return DsoCaseRecords The records.
+	 * @return IntakeSourceRecords The records.
 	 */
 	private function records(
 		array $objects,
 		array $config = ['dso_vergunningaanvraag_schema' => 'aanvraag'],
 		?LoggerInterface $logger = null,
 		bool $saveFail = false,
-	): DsoCaseRecords {
+	): IntakeSourceRecords {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			fn (int|string $id, mixed ...$rest): mixed => $this->asEntity(value: ($objects[$id] ?? null))
@@ -98,7 +98,7 @@ class DsoCaseRecordsTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new DsoCaseRecords(
+		return new IntakeSourceRecords(
 			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
