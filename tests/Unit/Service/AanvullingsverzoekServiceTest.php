@@ -437,7 +437,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function testAskingRaisesThePortalTaskAndRemembersIt(): void {
 		$this->act->method('ask')->willReturn($this->sent());
@@ -485,7 +485,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function testAWriteThatLeavesOpenClosesThePortalTask(): void {
 		$objects = new class {
@@ -590,7 +590,12 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		self::assertArrayNotHasKey('portalTask', $request);
 		self::assertSame('avr-1', $request['id']);
 		self::assertSame(
-			[['Dossiq: the portal task was raised, but the request could not remember it', ['app' => 'dossiq', 'request' => 'avr-1', 'task' => 'task-1']]],
+			[
+				[
+					'Dossiq: the portal task was raised, but the request could not remember it',
+					['app' => 'dossiq', 'request' => 'avr-1', 'task' => 'task-1', 'error' => 'aanvullingsverzoek_not_written'],
+				],
+			],
 			$warnings
 		);
 	}//end testATaskThatCannotBeRememberedLeavesTheRequestAsWritten()

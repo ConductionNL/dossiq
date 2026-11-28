@@ -14724,7 +14724,7 @@
 					"portaliq:openspec/specs/partner-tasks-in-the-portal :: A handler raises an ask from the case (REQ-PTP-002)",
 					"portaliq:openspec/specs/partner-tasks-in-the-portal :: The answer lands on the case (REQ-PTP-003)"
 				],
-				"plan": "openspec/changes/an-aanvullingsverzoek-is-a-portal-task"
+				"plan": "openspec/changes/archive/2026-11-28-an-aanvullingsverzoek-is-a-portal-task"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 workflow steps and reminders go to Nextcloud users only (lib/Service/WorkflowService.php:54-57 rejects unknown users); no external party task and no portal | round 2 drive: procest/_round2/compare/M1-functionality.md:99 \"| 3.19 | External (supply chain partner) task assignment | no |\"",
@@ -16773,7 +16773,7 @@
 				},
 				"plan": [
 					"openspec/changes/portal-conversation-live-pass",
-					"openspec/changes/an-aanvullingsverzoek-is-a-portal-task",
+					"openspec/changes/archive/2026-11-28-an-aanvullingsverzoek-is-a-portal-task",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				],
 				"spec": "openspec/specs/portal-contribution",
