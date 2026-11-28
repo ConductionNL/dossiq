@@ -33,9 +33,9 @@ card's title row.
 
 ## ADDED Requirements
 
-### Requirement: An open case shows the archival outcome its type expects (REQ-ARCH-13)
+### Requirement: An open case shows the archival outcome its type expects (REQ-ARCH-18)
 
-Before a case closes, the Archiving tab SHALL show the appraisal and retention period its case type's result types agree on, or that the outcome depends on the result. It SHALL show whether a legal hold keeps the case for a procedure and whether the case goes to the e-Depot.
+Before a case closes, the Archiving tab SHALL show, each on its own, the appraisal, the retention period and the selection list rule its case type's result types agree on, and for a fact they differ on that it depends on the result. It SHALL show whether a legal hold keeps the case for a procedure and whether the case goes to the e-Depot.
 
 #### Scenario: a Woo request in progress
 @e2e exclude config pinned by tests/vitest/recordCardHeaderActions.spec.js; the widget behaviour is tested in nextcloud-vue
@@ -44,3 +44,11 @@ Before a case closes, the Archiving tab SHALL show the appraisal and retention p
 - **WHEN** the handler opens the Archiving tab
 - **THEN** it SHALL read Waardering "Vernietigen" and Bewaartermijn "5 jaar na het besluit"
 - **AND** "Geen juridische bewaarplicht" and "Niet van toepassing" for the e-Depot
+
+#### Scenario: Woo result types share the appraisal but not the period
+@e2e exclude config pinned by tests/vitest/recordCardHeaderActions.spec.js; the per-field judgement is tested in nextcloud-vue (CnRetentionWidget.spec.js)
+
+- **GIVEN** an open Woo request whose four result types all destroy, after five or after one year, under three selection list rows
+- **WHEN** the handler opens the Archiving tab
+- **THEN** it SHALL read Waardering "Vernietigen"
+- **AND** Bewaartermijn and Selectielijstregel "Hangt af van het resultaat"
