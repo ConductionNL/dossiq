@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\TermijnNotificationService;
@@ -53,6 +54,20 @@ class InformationRequestAskFlowTest extends TestCase {
 	 * @var boolean
 	 */
 	private bool $sendFails = false;
+
+	/**
+	 * Whether the pause check refuses.
+	 *
+	 * @var boolean
+	 */
+	private bool $pauseRefused = false;
+
+	/**
+	 * Every pause check, as [instance, days, reason].
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $checks = [];
 
 	/**
 	 * A sent request: the letter, then the pause, then the event, then the log.
@@ -114,6 +129,30 @@ class InformationRequestAskFlowTest extends TestCase {
 	}//end testAFailedLetterIsRecordedLoggedAndReported()
 
 	/**
+	 * A case type that forbids the suspension is refused before the letter goes out.
+	 *
+	 * 🔴 LIVE DEFECT (28 Nov): the letter was mailed and only then refused, so
+	 * the applicant was asked while nothing was recorded and the term ran on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testAForbiddenSuspensionSendsNothing(): void {
+		$this->pauseRefused = true;
+
+		try {
+			$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14, pauseReason: 'missing-documents');
+			self::fail(message: 'the ask must be refused');
+		} catch (RefusedException $e) {
+			self::assertSame(expected: 'suspension-not-allowed', actual: $e->getRule());
+		}
+
+		self::assertSame(expected: [['t1', 14, 'missing-documents']], actual: $this->checks);
+		self::assertSame(expected: [], actual: $this->calls, message: 'no letter, no pause, no event');
+	}//end testAForbiddenSuspensionSendsNothing()
+
+	/**
 	 * The service, wired to collaborators that write down every call.
 	 *
 	 * @return InformationRequestService
@@ -131,6 +170,18 @@ class InformationRequestAskFlowTest extends TestCase {
 		);
 
 		$pause = $this->createMock(DeadlinePauseService::class);
+		$pause->method('assertMayPause')->willReturnCallback(
+			function (string $termInstanceId, int $durationDays, string $pauseReason = ''): void {
+				$this->checks[] = [$termInstanceId, $durationDays, $pauseReason];
+				if ($this->pauseRefused === true) {
+					throw new RefusedException(
+						rule: 'suspension-not-allowed',
+						sentence: 'This case type does not allow the term to be suspended.',
+						status: RefusedException::STATUS_UNPROCESSABLE,
+					);
+				}
+			}
+		);
 		$pause->method('registerPauze')->willReturnCallback(
 			function (string $termInstanceId, int $durationDays, string $rationale, string $documentLink = '', string $pauseReason = ''): array {
 				$this->calls[] = ['pause', $termInstanceId, $durationDays, $rationale, $pauseReason];
