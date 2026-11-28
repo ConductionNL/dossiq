@@ -265,3 +265,11 @@ muted text "Geen", in columns wide enough for their headers.
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
+
+### Requirement: The organisations list draws its icon on a teal tile
+
+The organisations list SHALL draw each row's building icon on a teal tile.
+
+#### Scenario: DqOrganisaties
+
+- **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
