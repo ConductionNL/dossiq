@@ -2486,6 +2486,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Controller/Support/CaseFileChecksTest` (4: the case folder, no id, a failing store and a folder, no
         restriction guard, the write gate asked for a document's file) and `EditShareTest` (2: a refused share answers
         500 and is logged, the grant is read and update for the caller).
+  - [x] 8fa `Controller/StoreController` (1, suppressed: CouplingBetweenObjects 19 against 13). The calls on
+        OpenRegister's store engine moved to `Controller/Support/StoreEngineCalls`: dossiq's descriptor, `search()` (the
+        cards for a query and kind, an engine failure logged and answered as unreachable), `resolve()` (a failure logged
+        and answered as no item) and `publish()` (the publish-group refusal, everyone refused without an authorizer, and
+        the 400 without an item). Writing an item's components moved to `Controller/Support/StoreItemInstall`
+        (`install()`), with the `INSTALLABLE_SLUGS` security boundary and the identity strip of `asNewObject()`. Reading
+        and saving the registry connection moved to `Controller/Support/StoreRegistrySettings` (`read()` never carries
+        the token, `save()` leaves the stored token on an empty one, then records the Store card's status). Bodies moved
+        unchanged. The controller keeps the routes, their attributes, the anonymous 401s and the slug check; it takes
+        the three helpers by injection, so its constructor goes from seven parameters to five. Its suppression is gone;
+        phpmd: zero findings on the four files under both rulesets.
+        Characterisation, green before and after: `StoreControllerTest` (22: publish, search, install, the overwrite
+        guard and the token rules), which now builds the three helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `StoreEngineCallsTest` (2), `StoreItemInstallTest` (2) and
+        `StoreRegistrySettingsTest` (2).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
