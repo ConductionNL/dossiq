@@ -25,20 +25,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use Exception;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
+use OCA\Dossiq\Service\Dso\DsoCaseRecords;
 use OCA\Dossiq\Service\Dso\DsoCaseSteps;
-use OCA\Dossiq\Service\Lifecycle\CaseJournal;
+use OCA\Dossiq\Service\Dso\DsoMutationGuard;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Service for DSO Omgevingsloket case management.
@@ -49,27 +46,43 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) ADR-083 replaced a lazy
- * container lookup with a typed ObjectServiceInterface dependency, which is
- * the point of the ADR — the dependency is now visible to readers and tools.
- * That pushed this class to 13 collaborators, one over the threshold. The
- * container stays because IGroupManager is still resolved through it.
- * 29 classes in this app already carry this suppression.
+ * Reading the case and the intake record, and syncing the record's status, is
+ * DsoCaseRecords; who may change a case is DsoMutationGuard. Both are built
+ * here from this class's own collaborators, so the constructor and the
+ * container wiring are unchanged.
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 class DsoCaseService implements DsoCaseServiceInterface {
 
 	use SearchesObjects;
 
 	/**
+	 * The case and the intake record a DSO act reads, and the record's status sync.
+	 *
+	 * @var DsoCaseRecords
+	 */
+	private readonly DsoCaseRecords $records;
+
+	/**
+	 * Who may change a DSO case.
+	 *
+	 * @var DsoMutationGuard
+	 */
+	private readonly DsoMutationGuard $guard;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The application config service
-	 * @param ContainerInterface $container The DI container (ObjectService resolved lazily)
+	 * @param ContainerInterface $container The DI container (IGroupManager resolved lazily)
 	 * @param DsoCaseSteps $steps The status change notifier, the intake case payload and the case journal.
 	 * @param LoggerInterface $logger The logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
 	 * @param WorkingDayCalculator $workingDays Weekend and Dutch-holiday
 	 *                                          arithmetic for the statutory deadlines
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -79,6 +92,8 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly WorkingDayCalculator $workingDays,
 	) {
+		$this->records = new DsoCaseRecords(objectService: $objectService, appConfig: $appConfig, logger: $logger);
+		$this->guard = new DsoMutationGuard(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -108,10 +123,12 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @throws \RuntimeException When the record is missing or names no case type that resolves
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function createZaakFromVergunningaanvraag(string $permitApplicationId, ?array $permitApplication = null): array {
-		$objectService = $this->getObjectService();
-		$permitApplication = ($permitApplication ?? $this->requirePermitApplication(permitApplicationId: $permitApplicationId));
+		$objectService = $this->objectService;
+		$permitApplication = ($permitApplication ?? $this->records->requirePermitApplication(permitApplicationId: $permitApplicationId));
 
 		$register = $this->config(key: 'register');
 		$caseSchema = $this->config(key: 'case_schema');
@@ -142,29 +159,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 
 		return $created;
 	}//end createZaakFromVergunningaanvraag()
-
-	/**
-	 * The intake record, read from its register.
-	 *
-	 * @param string $permitApplicationId The UUID of the intake record.
-	 *
-	 * @return array<string, mixed> The record.
-	 *
-	 * @throws \RuntimeException When the record is missing.
-	 */
-	private function requirePermitApplication(string $permitApplicationId): array {
-		$permitApplication = $this->findObjectAsArray(
-			objectService: $this->getObjectService(),
-			register: 'dso',
-			schema: $this->config(key: 'dso_vergunningaanvraag_schema'),
-			id: $permitApplicationId
-		);
-		if ($permitApplication === null) {
-			throw new RuntimeException('Vergunningaanvraag not found: ' . $permitApplicationId);
-		}
-
-		return $permitApplication;
-	}//end requirePermitApplication()
 
 	/**
 	 * Log a case made from an intake record.
@@ -209,6 +203,8 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @throws \RuntimeException When the zaak cannot be found
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function transitionStatus(
 		string $caseId,
@@ -217,18 +213,18 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		?string $notes,
 		string $userId,
 	): array {
-		$objectService = $this->getObjectService();
+		$objectService = $this->objectService;
 
 		$where = ['register' => $this->config(key: 'register'), 'schema' => $this->config(key: 'case_schema')];
-		$case = $this->requireCase(caseId: $caseId, where: $where);
+		$case = $this->records->requireCase(caseId: $caseId, where: $where);
 
 		$change = ['requestRef' => (string)($case['permitApplicationRef'] ?? ''), 'oldStatus' => (string)($case['dsoStatus'] ?? '')];
 		$change += ['newStatus' => $newStatus, 'besluitdatum' => $besluitdatum, 'notes' => $notes, 'userId' => $userId];
 
 		$target = ['objectService' => $objectService, 'id' => $caseId] + $where;
-		$updatedCase = $this->patchCase(target: $target, changes: $this->statusChanges(case: $case, change: $change));
+		$updatedCase = $this->patchCase(target: $target, changes: $this->steps->statusChanges(case: $case, change: $change));
 
-		$this->announce(objectService: $objectService, change: $change);
+		$this->announce(change: $change);
 
 		return $updatedCase;
 	}//end transitionStatus()
@@ -255,14 +251,15 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	/**
 	 * Sync the linked vergunningaanvraag when there is one, then dispatch the change.
 	 *
-	 * @param object                     $objectService The ObjectService instance.
-	 * @param array<string, string|null> $change        The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
+	 * @param array<string, string|null> $change The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function announce(object $objectService, array $change): void {
+	private function announce(array $change): void {
 		if ($change['requestRef'] !== '') {
-			$this->syncPermitApplicationStatus(objectService: $objectService, change: $change);
+			$this->records->syncPermitApplicationStatus(change: $change);
 		}
 
 		$this->steps->notifier->dispatchStatusChanged(
@@ -274,62 +271,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			userId: $change['userId'],
 		);
 	}//end announce()
-
-	/**
-	 * The case a transition moves, as an array.
-	 *
-	 * @param string                                  $caseId The UUID of the zaak.
-	 * @param array{register: string, schema: string} $where  Where the case lives.
-	 *
-	 * @return array<string, mixed> The case.
-	 *
-	 * @throws \RuntimeException When the zaak cannot be found.
-	 */
-	private function requireCase(string $caseId, array $where): array {
-		$case = $this->findObjectAsArray(
-			objectService: $this->getObjectService(),
-			register: $where['register'],
-			schema: $where['schema'],
-			id: $caseId
-		);
-
-		if ($case === null) {
-			throw new RuntimeException('Zaak not found: ' . $caseId);
-		}
-
-		return $this->normalizeToArray(value: $case);
-	}//end requireCase()
-
-	/**
-	 * The fields a transition writes: the status, the optional decision date
-	 * and notes, and the journal with the change appended.
-	 *
-	 * @param array<string, mixed>                $case   The case.
-	 * @param array<string, string|null>          $change The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private function statusChanges(array $case, array $change): array {
-		$changes = ['dsoStatus' => $change['newStatus']];
-		if ($change['besluitdatum'] !== null) {
-			$changes['besluitdatum'] = $change['besluitdatum'];
-		}
-
-		$entry = [
-			'type' => 'dsoStatusChanged',
-			'userId' => $change['userId'],
-			'oldStatus' => $change['oldStatus'],
-			'newStatus' => $change['newStatus'],
-		];
-		if ($change['notes'] !== null) {
-			$changes['dsoNotes'] = $change['notes'];
-			$entry['note'] = $change['notes'];
-		}
-
-		$changes[CaseJournal::FIELD] = $this->steps->journal->append(case: $case, entry: $entry)[CaseJournal::FIELD];
-
-		return $changes;
-	}//end statusChanges()
 
 	/**
 	 * One of this app's config values.
@@ -391,63 +332,12 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @throws \Exception When the user is not authorised to mutate the zaak
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function authorizeZaakMutation(array $case, IUser $user): void {
-		$uid = $user->getUID();
-		// The case schema declares `assignee`; the other two are older shapes.
-		$assignee = (string)($case['assignee'] ?? ($case['assigneeUserId'] ?? ($case['handler'] ?? '')));
-
-		if ($uid === $assignee) {
-			return;
-		}
-
-		try {
-			$groupManager = $this->container->get('OCP\IGroupManager');
-			if ($groupManager->isAdmin(userId: $uid) === true) {
-				return;
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Dossiq DsoCaseService: could not resolve IGroupManager for auth check: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
-		}
-
-		throw new Exception('Not authorized');
+		$this->guard->authorize(case: $case, user: $user);
 	}//end authorizeZaakMutation()
-
-	/**
-	 * Get the ObjectService lazily from the DI container.
-	 *
-	 * @return object The OpenRegister ObjectService
-	 *
-	 * No @throws: the service is injected (ADR-083), so this method only reads a
-	 * property and cannot throw. The stale `@throws \RuntimeException` described
-	 * the old lazy-container lookup that ADR-083 removed; PHPStan 2 reports it as
-	 * throws.unusedType.
-	 */
-	private function getObjectService(): object {
-		// Injected (ADR-083), so this cannot fail — a property read throws
-		// nothing, and phpstan reports the old try/catch as a dead catch.
-		// Absence is now a CONSTRUCTION failure on the route that needed the
-		// data, which is what ADR-083 rule 1 asks for.
-		return $this->objectService;
-	}//end getObjectService()
-
-	/**
-	 * Normalise an OpenRegister object (array or entity) to an associative array.
-	 *
-	 * ObjectService::findObject() returns either an array or an entity object
-	 * (which exposes jsonSerialize()); this collapses both into a predictable
-	 * array<string, mixed> so callers can use offset access safely.
-	 *
-	 * @param mixed $value The value returned by the ObjectService.
-	 *
-	 * @return array<string, mixed> The normalised array (empty when not coercible).
-	 */
-	private function normalizeToArray(mixed $value): array {
-		return ($this->objectToArrayOrNull(value: $value) ?? []);
-	}//end normalizeToArray()
 
 	/**
 	 * Check whether a given date is a working day.
@@ -462,50 +352,4 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	private function isWorkingDay(\DateTimeImmutable $date): bool {
 		return $this->workingDays->isWorkingDay(date: $date);
 	}//end isWorkingDay()
-
-	/**
-	 * Sync the vergunningaanvraag status to match the zaak's new status, and its
-	 * besluitdatum when given. Nothing is written when the vergunningaanvraag
-	 * schema is not configured or the vergunningaanvraag is not found.
-	 *
-	 * Best-effort: errors are logged but do not propagate to the caller.
-	 *
-	 * @param object                     $objectService The ObjectService instance
-	 * @param array<string, string|null> $change        The vergunningaanvraag UUID (requestRef), newStatus and the optional besluitdatum
-	 *
-	 * @return void
-	 */
-	private function syncPermitApplicationStatus(object $objectService, array $change): void {
-		try {
-			$requestSchema = $this->config(key: 'dso_vergunningaanvraag_schema');
-			if ($requestSchema === '') {
-				return;
-			}
-
-			$request = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: 'dso',
-				schema: $requestSchema,
-				id: $change['requestRef']
-			);
-			if ($request === null) {
-				return;
-			}
-
-			$request['status'] = $change['newStatus'];
-			if ($change['besluitdatum'] !== null) {
-				$request['besluitdatum'] = $change['besluitdatum'];
-			}
-
-			$objectService->saveObject(
-				object: $request,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dso', schema: $requestSchema))
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Dossiq DsoCaseService: could not sync vergunningaanvraag status: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID, 'permitApplicationRef' => $change['requestRef']]
-			);
-		}//end try
-	}//end syncPermitApplicationStatus()
 }//end class
