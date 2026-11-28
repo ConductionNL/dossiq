@@ -355,6 +355,7 @@ record. OpenRegister refuses a parent that references another schema
   finish, decide. Cite REQ-WRT-001 to REQ-WRT-005.
   - Written as `tests/e2e/document-review.spec.ts`, citing every scenario of `document-review` and REQ-WRT-W01.
     Not run (live pass, decision 139). The triage-rule test is red until 2.1 lands.
+  - First live runs 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development): 4 of 8 green after the spec sent the request headers on its reads (412 CSRF) and seeded case documents as `informatieobject` + `zaakinformatieobject`. Still red: the rule sets aside newsletters (0 of 5 marked), no verdict before every page (publish answers 422, the test expects 409), the recall sample (the 2,000-document seed outlives the test: "Request context disposed"), and the woo-verzoek case's Review tab (not found in 15 s). The page-by-page step also waits on Q-dossiq-L8-1.
 
 ## 8. Verify and deliver
 
