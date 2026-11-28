@@ -165,7 +165,13 @@ class ReviewBatches implements ReviewBatchesInterface {
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
 		$fields += ['filter' => $filter, 'assignee' => $assignee, 'status' => 'open'];
 		$batch = $this->store->save(batch: $fields);
-		$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $batch), documents: $documents);
+		try {
+			$this->stampReviews(caseId: $caseId, batchId: $this->batchIdOf(batch: $batch), documents: $documents);
+		} catch (Throwable $e) {
+			$this->withdraw(batch: $batch);
+			throw $e;
+		}
+
 		$assigned = $this->assign(batch: $batch, written: ['userId' => $userId] + $fields);
 
 		$progress = ['assessed' => 0, 'total' => count($documents)];
@@ -219,13 +225,71 @@ class ReviewBatches implements ReviewBatchesInterface {
 	private function stampReviews(string $caseId, string $batchId, array $documents): void {
 		$reviews = $this->reviews->forCase(caseId: $caseId);
 		$reviewDepth = $this->configuration->reviewDepth(caseId: $caseId);
-		foreach ($documents as $ref) {
-			$review = ($reviews[$ref] ?? ['case' => $caseId, 'documentRef' => $ref, 'relevance' => DocumentRelevance::UNMARKED]);
-			$review['batch'] = $batchId;
-			$review = $this->withDepth(review: $review, reviewDepth: $reviewDepth, ref: $ref);
-			$this->reviews->save(review: $review);
+		$stamped = [];
+		try {
+			foreach ($documents as $ref) {
+				$review = ($reviews[$ref] ?? ['case' => $caseId, 'documentRef' => $ref, 'relevance' => DocumentRelevance::UNMARKED]);
+				$review['batch'] = $batchId;
+				$review = $this->withDepth(review: $review, reviewDepth: $reviewDepth, ref: $ref);
+				$this->reviews->save(review: $review);
+				$stamped[] = $ref;
+			}
+		} catch (Throwable $e) {
+			$this->unstamp(reviews: array_intersect_key($reviews, array_flip($stamped)));
+			throw $e;
 		}
 	}//end stampReviews()
+
+	/**
+	 * Put back the reviews a refused batch was already written on.
+	 *
+	 * A review the batch created stays, pointing at the closed batch; a review
+	 * that existed gets its earlier row again.
+	 *
+	 * @param array<string, array<string, mixed>> $reviews The reviews as they were, by document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 */
+	private function unstamp(array $reviews): void {
+		foreach ($reviews as $ref => $review) {
+			try {
+				$this->reviews->save(review: $review);
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					'Dossiq: a review of a refused batch could not be put back',
+					['app' => AppIdentity::APP_ID, 'document' => (string)$ref, 'exception' => $e->getMessage()]
+				);
+			}
+		}
+	}//end unstamp()
+
+	/**
+	 * Close a batch whose reviews could not be written, so it releases its documents.
+	 *
+	 * The batch was stored before its reviews; when a review refuses the
+	 * write, the create is refused, and an open batch left behind would keep
+	 * its documents out of every other batch with no task for anyone. The
+	 * creator owns the batch, so closing it is theirs to do; a close that
+	 * fails too is logged and the refusal stands.
+	 *
+	 * @param array<string, mixed> $batch The stored batch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 */
+	private function withdraw(array $batch): void {
+		try {
+			$this->store->save(batch: ['status' => 'closed'] + $batch);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a refused Review batch could not be closed',
+				['app' => AppIdentity::APP_ID, 'batch' => $this->batchIdOf(batch: $batch), 'exception' => $e->getMessage()]
+			);
+		}
+	}//end withdraw()
 
 	/**
 	 * A review with the depth that applies to its document and the pages it requires.
