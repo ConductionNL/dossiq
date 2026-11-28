@@ -374,3 +374,14 @@ the card.
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
+
+### Requirement: The tickets card links to the party's tickets in pipelinq
+
+The Tickets card on a contact page and on an organisation page SHALL carry a header link "Alle <n> tickets bekijken"
+that opens pipelinq's ticket list on that party's tickets.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries with two open tickets
+- **WHEN** the reader follows "Alle 2 tickets bekijken"
+- **THEN** pipelinq opens its ticket list on her tickets
