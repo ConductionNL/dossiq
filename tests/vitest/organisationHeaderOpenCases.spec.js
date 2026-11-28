@@ -5,7 +5,7 @@
  * Board DqOrganisatie names the open cases in the header line, "· 1 lopende
  * zaak", not as a pill beside the legal form (DqContact keeps its pill).
  *
- * @spec openspec/changes/organisation-header-open-cases/specs/party-pages/spec.md#requirement-the-organisation-header-line-counts-its-open-cases
+ * @spec openspec/changes/archive/2026-11-28-organisation-header-open-cases/specs/party-pages/spec.md#requirement-the-organisation-header-line-counts-its-open-cases
  */
 
 import fs from 'fs'

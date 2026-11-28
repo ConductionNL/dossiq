@@ -312,3 +312,13 @@ opens the page's sidebar on its History tab.
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
 - **THEN** the sidebar opens on the History tab
+
+### Requirement: The organisation header line counts its open cases
+
+The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
+zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
+
+#### Scenario: DqOrganisatie
+
+- **GIVEN** Buurtvereniging Oost with one open case
+- **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
