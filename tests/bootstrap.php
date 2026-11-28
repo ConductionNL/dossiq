@@ -611,6 +611,10 @@ if (class_exists('\\OCA\\OpenRegister\\Exception\\FlowSignalRefused') === false)
 	include_once __DIR__ . '/Stubs/Exception/FlowSignalRefused.php';
 }
 
+if (class_exists('\\OCA\\OpenRegister\\Exception\\LockedException') === false) {
+	include_once __DIR__ . '/Stubs/Exception/LockedException.php';
+}
+
 if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\FlowRunSignalService') === false) {
 	include_once __DIR__ . '/Stubs/Service/Flow/FlowRunSignalService.php';
 }
