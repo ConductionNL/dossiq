@@ -39,6 +39,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -79,6 +85,12 @@ interface WooCaseObjectServiceStub {
  * Unit tests for WOOAssessmentController per-case authorization.
  *
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @covers \OCA\Dossiq\Service\CaseAccessGuard
  * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -183,19 +195,21 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'assignee' => 'alice', 'wooPublicationStatus' => $publicationStatus]);
 
-		return new WOOAssessmentController(
-			appName: 'dossiq',
-			request: $this->createMock(IRequest::class),
-			assessmentService: $this->assessmentService,
-			deadlineService: $this->deadlineService,
-			decisionService: $this->decisionService,
-			publicationService: $this->publicationService,
-			anonymisationAssist: $this->anonymisationAssist,
-			userSession: $this->userSession,
-			caseAccessGuard: $guard,
-			logger: $this->createMock(LoggerInterface::class),
-			l10n: $this->createMock(IL10N::class),
-			handlerActs: new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->createMock(originalClassName: IRequest::class),
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $guard,
+				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+				'l10n' => $this->createMock(IL10N::class),
+				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
+			]
 		);
 	}//end controllerFor()
 
@@ -495,4 +509,34 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$this->assertTrue($guard->hasCaseMutationAccess('case-1', $user));
 	}//end testAdminIsAuthorized()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

@@ -23,6 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
@@ -51,6 +57,12 @@ use Psr\Log\LoggerInterface;
  * Unit tests for WOOAssessmentController.
  *
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  *
  * @uses \OCA\Dossiq\Service\CaseAccessGuard
  * @uses \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
@@ -149,19 +161,21 @@ class WOOAssessmentControllerTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$this->controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
-			$this->handlerActs(),
+		$this->controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 	}//end setUp()
 
@@ -266,19 +280,21 @@ class WOOAssessmentControllerTest extends TestCase {
 			new WooRefusalGrounds(settingsService: $settings, logger: $this->logger),
 		);
 
-		return new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$service,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
-			$this->handlerActs(),
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $service,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 	}//end controllerOverTheRealList()
 
@@ -327,19 +343,21 @@ class WOOAssessmentControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $this->logger);
 		$service = new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: $reviews);
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$service,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
-			$this->handlerActs(),
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $service,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 
 		$response = $controller->bulkAssess('case-uuid-001');
@@ -492,21 +510,23 @@ class WOOAssessmentControllerTest extends TestCase {
 			->willThrowException(new \InvalidArgumentException('The letter is not a document of this case.'));
 		$letters->expects($this->never())->method('linkDecision');
 		$this->decisionService->expects($this->never())->method('assembleDecision');
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
-			$this->handlerActs(),
-			null,
-			$letters,
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+				'extensionNotice' => null,
+				'letters' => $letters,
+			]
 		);
 
 		$response = $controller->createDecision('case-a');
@@ -536,21 +556,23 @@ class WOOAssessmentControllerTest extends TestCase {
 			->with(['decisionId' => 'dec-1', 'draft' => null], 'io-9')->willReturn('io-9');
 		$this->decisionService->expects($this->once())->method('assembleDecision')
 			->with('case-a', [], 'io-9')->willReturn(['decisionId' => 'dec-1', 'draft' => null]);
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
-			$this->handlerActs(),
-			null,
-			$letters,
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+				'extensionNotice' => null,
+				'letters' => $letters,
+			]
 		);
 
 		$response = $controller->createDecision('case-a');
@@ -651,19 +673,21 @@ class WOOAssessmentControllerTest extends TestCase {
 			->with('Nothing can be published yet: no document is assessed as public.')
 			->willReturn('Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld.');
 
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$dutch,
-			$this->handlerActs(),
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $dutch,
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 
 		$response = $controller->publishDecision('case-uuid-001');
@@ -1146,4 +1170,34 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'bad decision'], $response->getData());
 	}//end testReviewRedactionProposalReadsSpansOnlyAsAList()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

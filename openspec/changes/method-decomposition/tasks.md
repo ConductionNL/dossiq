@@ -2542,6 +2542,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `IntakeRoleGateCopiesTest` (32 tests), which now build the helpers over the same doubles; the copies test hands
         the mail controller its gate through `IntakeEntries`. Own tests under `tests/Unit/Controller/Support/`:
         `IntakeEntriesTest` (2), `IntakeFilingActsTest` (2), `IntakeLogViewTest` (1) and `ForwardActsTest` (1).
+  - [x] 8fd `Controller/WOOAssessmentController` (2, suppressed: CouplingBetweenObjects 22 against 13, and
+        ExcessiveParameterList with 14 constructor parameters). One helper per act under `Controller/Support/`, each
+        injected, generic by name and taking four parameters or fewer: `AssessmentActs` (`bulkUpsert()`, a refusal at
+        its own status, an invalid one 400, an unstored ground 422), `TermExtensionActs` (`extend()` with the notice to
+        the requester, or the not-sent answer without a sender), `DecisionAssembly` (`assemble()`, the letter checked
+        and linked, the unseen pages refusal, a logged 500), `PublicationActs` (`requireHandlerToPublish()` and
+        `requireHandlerToWithdraw()`, run as the system for the case's handler at their steps, each refusal with its
+        sentence) and `RedactionAssistActs` (`propose()` and `review()`, a refusal at its own status, a logged 400),
+        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged. The controller
+        keeps the routes, the signed-in check, the request reading and the order of the checks; its constructor goes
+        from fourteen parameters to nine, and both suppressions are gone. phpmd: zero findings on the seven files under
+        both rulesets.
+        Characterisation, green before and after: `WOOAssessmentControllerTest`,
+        `WOOAssessmentControllerExtensionNoticeTest`, `WOOAssessmentControllerAuthorizationTest` and
+        `StatutoryTermParityTest` (60 tests), which now build the helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `AssessmentActsTest`, `TermExtensionActsTest`, `DecisionAssemblyTest`,
+        `PublicationActsTest`, `RedactionAssistActsTest` and `CaseChangeGateTest` (1 each).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
