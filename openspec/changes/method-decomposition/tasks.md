@@ -2398,7 +2398,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `TermijnTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
         `AccrualNoticeServiceTest` and the `Termijn`, `Pause` and `Deadline` suites. Own tests:
         `tests/Unit/Service/Termijn/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
-        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked).
+        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
+        moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
+        ceiling is unchanged.
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
