@@ -1,0 +1,98 @@
+<?php
+
+/**
+ * Unit tests for TermTimerConfigs: the engine arm configuration of a term's timer.
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Service\Termijn
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Termijn;
+
+use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Service\Term\ThresholdShares;
+use OCA\Dossiq\Service\Termijn\TermTimerConfigs;
+use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The arm configuration of a term's timer, through TermTimerConfigs.
+ *
+ * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+class TermTimerConfigsTest extends TestCase {
+	use MakesCaseDateNormaliser;
+
+	/**
+	 * The configurations, over the administered dates and the shipped shares.
+	 *
+	 * @return TermTimerConfigs The configurations.
+	 */
+	private function configs(): TermTimerConfigs {
+		return new TermTimerConfigs(dates: $this->caseDates(), shares: new ThresholdShares());
+	}//end configs()
+
+	/**
+	 * A beslistermijn spans its current deadline, keeps the seeded ladder and is anchored the day after its start.
+	 *
+	 * @return void
+	 */
+	public function testABeslistermijnSpansItsCurrentDeadline(): void {
+		$instance = [
+			'id' => 'ti-1',
+			'case' => 'Z/2026/1',
+			'deadlineDefinition' => 'td-ov',
+			'startDate' => '2026-06-01T10:00:00+00:00',
+			'endDateCurrent' => '2026-07-27',
+		];
+
+		$config = $this->configs()->beslistermijn(
+			instance: $instance,
+			definitie: ['standardDurationDays' => 56, 'countExtensions' => 2, 'legalBasis' => 'Wabo 3.9 lid 1'],
+			instanceId: 'ti-1',
+			start: new DateTimeImmutable(datetime: '2026-06-01T10:00:00+00:00')
+		);
+
+		$this->assertSame(expected: 'wettelijk', actual: $config['legalEffect']);
+		$this->assertSame(expected: ['value' => 56, 'unit' => 'calendarDays'], actual: $config['sla']);
+		$this->assertSame(expected: TermTimerConfigs::LADDER_DEFAULT, actual: $config['ladder']);
+		$this->assertSame(expected: 2, actual: $config['extensionMax']);
+		$this->assertSame(expected: '2026-06-02', actual: $config['anchorEventAt']->format('Y-m-d'));
+		$this->assertSame(expected: TermTimerConfigs::KIND_BESLISTERMIJN, actual: $config['metadata']['kind']);
+		$this->assertSame(expected: 'Wabo 3.9 lid 1', actual: $config['metadata']['basis']);
+	}//end testABeslistermijnSpansItsCurrentDeadline()
+
+	/**
+	 * A hersteltermijn is advisory, counts calendar days and chases on its offsets.
+	 *
+	 * @return void
+	 */
+	public function testAHersteltermijnIsAdvisory(): void {
+		$config = $this->configs()->hersteltermijn(
+			instance: ['id' => 'ti-1', 'case' => 'Z/2026/1'],
+			chase: ['days' => 14, 'offsets' => [7]]
+		);
+
+		$this->assertSame(expected: 'none', actual: $config['legalEffect']);
+		$this->assertSame(expected: ['value' => 14, 'unit' => 'calendarDays'], actual: $config['sla']);
+		$this->assertSame(expected: 'hersteltermijn_start', actual: $config['anchorEvent']);
+		$this->assertSame(expected: TermijnTimerServiceInterface::KIND_HERSTELTERMIJN, actual: $config['metadata']['kind']);
+		$this->assertSame(expected: 'AWB 4:5', actual: $config['metadata']['basis']);
+		$this->assertGreaterThanOrEqual(expected: 2, actual: count($config['escalationRules']));
+	}//end testAHersteltermijnIsAdvisory()
+}//end class

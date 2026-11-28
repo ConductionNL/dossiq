@@ -39,15 +39,10 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use OCA\Dossiq\Service\Term\ThresholdShares;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
+use OCA\Dossiq\Service\Termijn\EngineTimerCalls;
 use OCA\Dossiq\Service\Termijn\TermEndRoll;
+use OCA\Dossiq\Service\Termijn\TermTimerConfigs;
 use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
-use OCA\OpenRegister\Kernel\Contracts\TimerChange;
-use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
-use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
-use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
-use OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest;
-use OCA\OpenRegister\Service\Flow\Timer\TimerSuspension;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -87,12 +82,12 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const LADDER_DEFAULT = 'nl-termijn-default';
+	public const LADDER_DEFAULT = TermTimerConfigs::LADDER_DEFAULT;
 
 	/**
 	 * Metadata kinds.
 	 */
-	public const KIND_BESLISTERMIJN = 'beslistermijn';
+	public const KIND_BESLISTERMIJN = TermTimerConfigs::KIND_BESLISTERMIJN;
 
 	/**
 	 * Constructor.
@@ -114,18 +109,24 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 *        definition asks for them, and answers null when the calendar is absent.
 	 * @param TermEndRoll|null $endRoll The Algemene termijnenwet roll. Defaulted for
 	 *        the same reason as the three above it; built here when it was not wired.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
-		private readonly LoggerInterface $logger,
+		SettingsService $settingsService,
+		LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ?WorkingDayCalculator $fallbackCalendar = null,
 		private readonly ?TermCalendarGuard $calendarGuard = null,
 		private readonly ?ThresholdShares $thresholdShares = null,
-		private readonly ?WorkingDayRoll $roll = null,
+		?WorkingDayRoll $roll = null,
 		private readonly ?TermEndRoll $endRoll = null,
 	) {
-		$this->shares = ($thresholdShares ?? new ThresholdShares());
+		// The ladder shares compute and read nothing, so they are built here
+		// when not injected: an instance that did not wire them must not
+		// thereby ignore the ladders a case type declares.
+		$this->configs = new TermTimerConfigs(dates: $dates, shares: ($thresholdShares ?? new ThresholdShares()), roll: $roll);
+		$this->calls   = new EngineTimerCalls(settingsService: $settingsService, logger: $logger);
 		$this->ends = ($endRoll ?? new TermEndRoll(
 			settingsService: $settingsService,
 			logger: $logger,
@@ -195,13 +196,18 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	}//end rollTermEndFor()
 
 	/**
-	 * Resolves a declared ladder's rungs to offsets. Built here when it was
-	 * not injected: it computes and reads nothing, so an instance that did not
-	 * wire it must not thereby ignore the ladders a case type declares.
+	 * Builds the engine arm configuration of a term's timer.
 	 *
-	 * @var ThresholdShares
+	 * @var TermTimerConfigs
 	 */
-	private readonly ThresholdShares $shares;
+	private readonly TermTimerConfigs $configs;
+
+	/**
+	 * The engine timer calls: arm, suspend, resume, extend and cancel.
+	 *
+	 * @var EngineTimerCalls
+	 */
+	private readonly EngineTimerCalls $calls;
 
 	/**
 	 * Arm the beslistermijn timer for a TermijnInstance.
@@ -220,6 +226,7 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-a-term-is-late-only-from-the-day-after-its-last-day-everywhere-req-ote-05
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function armBeslistermijn(array $instance, array $definitie): ?string {
 		$instanceId = (string)($instance['id'] ?? '');
@@ -228,158 +235,11 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 			return null;
 		}
 
-		$run = new TimerArmRun(instance: $instance, definitie: $definitie, instanceId: $instanceId, start: $start);
-
-		return $this->arm(config: $this->beslistermijnConfig(run: $run), term: ['kind' => 'beslistermijn', 'instance' => $instanceId]);
+		return $this->calls->arm(
+			config: $this->configs->beslistermijn(instance: $instance, definitie: $definitie, instanceId: $instanceId, start: $start),
+			term: ['kind' => 'beslistermijn', 'instance' => $instanceId]
+		);
 	}//end armBeslistermijn()
-
-	/**
-	 * The engine configuration of a beslistermijn timer.
-	 *
-	 * @param TimerArmRun $run The term being armed.
-	 *
-	 * @return array<string, mixed> The configuration.
-	 */
-	private function beslistermijnConfig(TimerArmRun $run): array {
-		$config = (new TermTimerFields())->subject(instance: $run->instance, label: 'Beslistermijn') + [
-			'legalEffect' => 'wettelijk',
-			'sla' => $this->slaFor(run: $run),
-			'ladder' => self::LADDER_DEFAULT,
-			'extensionMax' => max(1, (int)($run->definitie['countExtensions'] ?? 1)),
-			'anchorEvent' => 'case_created',
-			'anchorEventAt' => $this->anchorFor(start: $run->start),
-			'metadata' => $this->beslistermijnMetadata(run: $run),
-		];
-
-		return $this->withDeclaredLadder(config: $config, run: $run);
-	}//end beslistermijnConfig()
-
-	/**
-	 * The metadata of a beslistermijn timer.
-	 *
-	 * @param TimerArmRun $run The term being armed.
-	 *
-	 * @return array<string, string> The metadata.
-	 */
-	private function beslistermijnMetadata(TimerArmRun $run): array {
-		return (new TermTimerFields())->metadata(instance: $run->instance, kind: self::KIND_BESLISTERMIJN) + [
-			'deadlineDefinition' => (string)($run->instance['deadlineDefinition'] ?? ''),
-			'basis' => (string)($run->definitie['legalBasis'] ?? 'AWB 4:13'),
-		];
-	}//end beslistermijnMetadata()
-
-	/**
-	 * The SLA of a beslistermijn timer, its value and its unit.
-	 *
-	 * The mode the definition declares decides BOTH halves of the SLA. A
-	 * value counted in calendar days under `unit: businessDays` would give
-	 * a ten working day term fourteen working days, which is two weeks the
-	 * case is not entitled to, so the unit never moves without the value.
-	 *
-	 * @param TimerArmRun $run The term being armed.
-	 *
-	 * @return array{value: int, unit: string} The SLA.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `TermDefinitions::countingModeOf()` is a
-	 *  pure function of the array handed to it: no state, no collaborators, and
-	 *  nothing resolved implicitly, so the hidden dependency this rule exists to
-	 *  catch is not present. Reading `countingMode` here instead would put the
-	 *  rule that decides calendar against working days in two places, and the two
-	 *  disagreeing is how a ten day term silently becomes fourteen. It was
-	 *  `TermijnService::countingModeOf()` until the definitions got their own
-	 *  class; injecting either is still not open, because TermijnService already
-	 *  depends on this one.
-	 */
-	private function slaFor(TimerArmRun $run): array {
-		$mode = TermDefinitions::countingModeOf(definitie: $run->definitie);
-		$slaUnit = WorkingDayRoll::UNIT_CALENDAR_DAYS;
-		if ($mode === WorkingDayRoll::MODE_WORKING_DAYS) {
-			$slaUnit = WorkingDayRoll::UNIT_BUSINESS_DAYS;
-		}
-
-		return [
-			'value' => $this->slaDaysFor(run: $run, mode: $mode),
-			'unit' => $slaUnit,
-		];
-	}//end slaFor()
-
-	/**
-	 * The configuration with the ladder the definition declares, when it declares one.
-	 *
-	 * A declared ladder REPLACES the seeded one rather than sitting beside
-	 * it. Two ladders on one timer is two escalations for one term, and
-	 * the whole reason a share is resolved here, at the one moment the
-	 * length of the term is known, is that the engine's ladder stays the
-	 * ladder. An extension re-arms this timer, so the shares are resolved
-	 * again from the new length.
-	 *
-	 * @param array<string, mixed> $config The configuration with the seeded ladder.
-	 * @param TimerArmRun          $run    The term being armed.
-	 *
-	 * @return array<string, mixed> The configuration.
-	 */
-	private function withDeclaredLadder(array $config, TimerArmRun $run): array {
-		$rules = $this->ladderRulesFor(run: $run, slaDays: $config['sla']['value']);
-		if ($rules !== []) {
-			unset($config['ladder']);
-			$config['escalationRules'] = $rules;
-		}
-
-		return $config;
-	}//end withDeclaredLadder()
-
-	/**
-	 * The escalation rules of the declared ladder, else the default rungs that fit the term.
-	 *
-	 * @param TimerArmRun $run     The term being armed.
-	 * @param int         $slaDays The term's length.
-	 *
-	 * @return array<int, array<string, mixed>> The rules, empty when the named ladder fits.
-	 */
-	private function ladderRulesFor(TimerArmRun $run, int $slaDays): array {
-		$rules = $this->shares->rulesFor(
-			ladder: (array)($run->definitie['escalationLadder'] ?? []),
-			slaDays: $slaDays
-		);
-		if ($rules === []) {
-			$rules = $this->shares->defaultRulesFor(
-				startDay: $this->dates->parse($this->dates->formatCalendarDate($run->start), 'startDate'),
-				end: $this->dates->tryParse($run->instance['endDateCurrent'] ?? null)
-			);
-		}
-
-		return $rules;
-	}//end ladderRulesFor()
-
-	/**
-	 * Where a beslistermijn timer counts from: the start of the day after the
-	 * term's start day.
-	 *
-	 * 🔴 NOT THE START MOMENT. Anchored at the moment a request arrived (say
-	 * 14:00) with an SLA spanning to the end date, the timer breached at 14:00
-	 * on the term's LAST day, and the fired listener marked the term exceeded
-	 * while it still had ten hours to run (REQ-TERM-DAY-001 says a term is
-	 * late only from the day after its last day). The Algemene termijnenwet
-	 * counts a term from the day after the event that starts it, so anchoring
-	 * there with the term's own length breaches at the start of the day after
-	 * the end day, and the ladder's shares, computed from the same length, do
-	 * not move.
-	 *
-	 * @param DateTimeImmutable $start The term's start.
-	 *
-	 * @return DateTimeImmutable The anchor, at midnight in the administered zone.
-	 *
-	 * @spec openspec/specs/termijn-binding/spec.md#requirement-a-term-is-late-only-from-the-day-after-its-last-day-everywhere-req-ote-05
-	 */
-	private function anchorFor(DateTimeImmutable $start): DateTimeImmutable {
-		$startDay = $this->dates->parse($this->dates->formatCalendarDate($start), 'startDate');
-
-		return $startDay->setDate(
-			(int)$startDay->format('Y'),
-			(int)$startDay->format('n'),
-			((int)$startDay->format('j') + 1)
-		);
-	}//end anchorFor()
 
 	/**
 	 * Arm the advisory hersteltermijn helper timer for a paused instance.
@@ -404,6 +264,7 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 * @return string|null The armed timer uuid, or null when the engine is unavailable.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function armHersteltermijn(array $instance, int $durationDays, array $chaseOffsets = []): ?string {
 		$instanceId = (string)($instance['id'] ?? '');
@@ -411,32 +272,10 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 			return null;
 		}
 
-		$config = $this->hersteltermijnConfig(instance: $instance, chase: ['days' => $durationDays, 'offsets' => $chaseOffsets]);
+		$config = $this->configs->hersteltermijn(instance: $instance, chase: ['days' => $durationDays, 'offsets' => $chaseOffsets]);
 
-		return $this->arm(config: $config, term: ['kind' => 'hersteltermijn', 'instance' => $instanceId]);
+		return $this->calls->arm(config: $config, term: ['kind' => 'hersteltermijn', 'instance' => $instanceId]);
 	}//end armHersteltermijn()
-
-	/**
-	 * The engine arm configuration of a hersteltermijn (AWB 4:5).
-	 *
-	 * @param array<string, mixed>                                $instance The TermijnInstance row.
-	 * @param array{days: int, offsets: array<int, int>}          $chase    How many calendar days the hersteltermijn runs,
-	 *                                                                      and the days before its end to chase on.
-	 *
-	 * @return array<string, mixed> The arm configuration.
-	 */
-	private function hersteltermijnConfig(array $instance, array $chase): array {
-		return (new TermTimerFields())->subject(instance: $instance, label: 'Hersteltermijn') + [
-			'legalEffect' => 'none',
-			'sla' => [
-				'value' => $chase['days'],
-				'unit' => 'calendarDays',
-			],
-			'escalationRules' => (new TermTimerFields())->pauseRules(offsets: $chase['offsets']),
-			'anchorEvent' => 'hersteltermijn_start',
-			'metadata' => (new TermTimerFields())->metadata(instance: $instance, kind: self::KIND_HERSTELTERMIJN) + ['basis' => 'AWB 4:5'],
-		];
-	}//end hersteltermijnConfig()
 
 	/**
 	 * Suspend the beslistermijn timer (opschorting, AWB 4:5).
@@ -452,21 +291,10 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 * @return bool True when the engine suspended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function suspendBeslistermijn(array $instance, string $reason, ?DateTimeImmutable $until): bool {
-		$timerId = (string)($instance['engineTimerId'] ?? '');
-		$engine = $this->engineFor(timerId: $timerId);
-		if ($engine === null) {
-			return false;
-		}
-
-		try {
-			$engine->suspend(new TimerSuspension(uuid: $timerId, reason: $reason, until: $until, basis: 'Awb 4:5'), FlowTimerAct::of(actor: null));
-			return true;
-		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'suspend', timerId: $timerId, error: $e);
-			return false;
-		}
+		return $this->calls->suspend(timerId: (string)($instance['engineTimerId'] ?? ''), reason: $reason, until: $until);
 	}//end suspendBeslistermijn()
 
 	/**
@@ -478,21 +306,10 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 * @return bool True when the engine resumed the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function resumeBeslistermijn(array $instance, string $reason): bool {
-		$timerId = (string)($instance['engineTimerId'] ?? '');
-		$engine = $this->engineFor(timerId: $timerId);
-		if ($engine === null) {
-			return false;
-		}
-
-		try {
-			$engine->resume(new TimerDecision(uuid: $timerId, reason: $reason), FlowTimerAct::of(actor: null));
-			return true;
-		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'resume', timerId: $timerId, error: $e);
-			return false;
-		}
+		return $this->calls->resume(timerId: (string)($instance['engineTimerId'] ?? ''), reason: $reason);
 	}//end resumeBeslistermijn()
 
 	/**
@@ -512,55 +329,16 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 * @return bool True when the engine extended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function extendBeslistermijn(array $instance, int $days, string $rationale, bool $supervisor): bool {
-		$timerId = (string)($instance['engineTimerId'] ?? '');
-		$engine = null;
-		if ($days > 0) {
-			$engine = $this->engineFor(timerId: $timerId);
-		}
-
-		if ($engine === null) {
-			return false;
-		}
-
-		return $this->extend(
-			engine: $engine,
-			extension: ['timerId' => $timerId, 'days' => $days, 'rationale' => $rationale, 'supervisor' => $supervisor]
+		return $this->calls->extendBy(
+			timerId: (string)($instance['engineTimerId'] ?? ''),
+			days: $days,
+			rationale: $rationale,
+			supervisor: $supervisor
 		);
 	}//end extendBeslistermijn()
-
-	/**
-	 * Extend the engine timer, through the supervisor override when asked; a refusal is logged.
-	 *
-	 * @param object                                                               $engine    The engine timer service.
-	 * @param array{timerId: string, days: int, rationale: string, supervisor: bool} $extension The timer, how many days the
-	 *                                                                                        deadline moves, the motivering
-	 *                                                                                        and whether it is the override.
-	 *
-	 * @return bool True when the engine extended the timer.
-	 */
-	private function extend(object $engine, array $extension): bool {
-		$timerId = $extension['timerId'];
-		try {
-			if ($extension['supervisor'] === true) {
-				$engine->extendWithOverride(
-					new TimerExtensionRequest(uuid: $timerId, amount: $extension['days'], unit: 'calendarDays', rationale: $extension['rationale']),
-					FlowTimerAct::of(actor: 'supervisor')
-				);
-				return true;
-			}
-
-			$engine->extend(
-				new TimerExtensionRequest(uuid: $timerId, amount: $extension['days'], unit: 'calendarDays', rationale: $extension['rationale']),
-				FlowTimerAct::of(actor: null)
-			);
-			return true;
-		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'extend', timerId: $timerId, error: $e);
-			return false;
-		}
-	}//end extend()
 
 	/**
 	 * Cancel every open timer of an instance, in the operation that made
@@ -572,140 +350,10 @@ class TermijnTimerService implements TermijnTimerServiceInterface {
 	 * @return int How many timers were cancelled.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function cancelForInstance(string $instanceId, string $reason): int {
-		$engine = $this->engineFor(timerId: $instanceId);
-		if ($engine === null) {
-			return 0;
-		}
-
-		try {
-			return (int)$engine->cancelForSubject(
-				subject: new TimerSubjectRef(type: 'object', uuid: $instanceId),
-				change: new TimerChange(reason: $reason, actor: null)
-			);
-		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'cancel', timerId: $instanceId, error: $e);
-			return 0;
-		}
+		return $this->calls->cancel(instanceId: $instanceId, reason: $reason);
 	}//end cancelForInstance()
 
-	/**
-	 * Arm one timer, returning the persisted uuid.
-	 *
-	 * @param array<string, mixed>                 $config The engine arm configuration.
-	 * @param array{kind: string, instance: string} $term   Which term kind and which instance, for logging.
-	 *
-	 * @return string|null The timer uuid, or null on an unavailable or refusing engine.
-	 */
-	private function arm(array $config, array $term): ?string {
-		$engine = $this->engine();
-		if ($engine === null) {
-			return null;
-		}
-
-		try {
-			$timer = $engine->arm(config: $config, actor: null);
-			$uuid = (string)$timer->getUuid();
-			$this->logger->info(
-				'Dossiq termijn: engine timer armed',
-				['kind' => $term['kind'], 'instance' => $term['instance'], 'timer' => $uuid]
-			);
-			return $uuid;
-		} catch (\Throwable $e) {
-			$this->logFailure(operation: 'arm ' . $term['kind'], timerId: $term['instance'], error: $e);
-			return null;
-		}
-	}//end arm()
-
-	/**
-	 * The SLA in calendar days: start to the CURRENT deadline when known,
-	 * else the definition's standard duration.
-	 *
-	 * @param TimerArmRun $run  The term being armed.
-	 * @param string      $mode Which days the term counts, calendar or working.
-	 *
-	 * @return int Calendar days, at least 1 (the engine refuses 0).
-	 */
-	private function slaDaysFor(TimerArmRun $run, string $mode): int {
-		$end = $this->dates->tryParse($run->instance['endDateCurrent'] ?? null);
-		if ($end !== null) {
-			// Both sides at day granularity in the administered zone. Reading
-			// one of them through the process zone is how a term lost a day
-			// between two servers.
-			$startDay = $this->dates->parse($this->dates->formatCalendarDate($run->start), 'startDate');
-			$days = $this->spanFor(from: $startDay, to: $end, mode: $mode);
-			if ($end >= $startDay && $days !== null && $days > 0) {
-				return $days;
-			}
-		}
-
-		return max(1, (int)($run->definitie['standardDurationDays'] ?? 1));
-	}//end slaDaysFor()
-
-	/**
-	 * The span between two dates in one counting mode, or null when working
-	 * days were asked for and the organisation calendar did not answer.
-	 *
-	 * Null rather than the calendar-day span, so the caller falls back to the
-	 * DECLARED duration instead of arming a working-day timer with a number
-	 * counted the other way.
-	 *
-	 * @param DateTimeImmutable $from The start.
-	 * @param DateTimeImmutable $to   The end.
-	 * @param string            $mode The declared mode.
-	 *
-	 * @return int|null The span.
-	 *
-	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
-	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
-	 */
-	private function spanFor(DateTimeImmutable $from, DateTimeImmutable $to, string $mode): ?int {
-		if ($mode !== WorkingDayRoll::MODE_WORKING_DAYS) {
-			return $this->dates->daysBetween(from: $from, to: $to);
-		}
-
-		return $this->roll?->daysBetween(from: $from, to: $to, mode: $mode);
-	}//end spanFor()
-
-	/**
-	 * Resolve the engine, or null when OpenRegister (or the timer stack) is absent.
-	 *
-	 * @return object|null The FlowTimerService.
-	 */
-	private function engine(): ?object {
-		return $this->settingsService->getOpenRegisterClass(self::ENGINE_CLASS);
-	}//end engine()
-
-	/**
-	 * The engine, for a call on one timer: none when the timer is not known.
-	 *
-	 * @param string $timerId The timer or instance the call is about.
-	 *
-	 * @return object|null The engine, or null when there is no timer or no engine.
-	 */
-	private function engineFor(string $timerId): ?object {
-		if ($timerId === '') {
-			return null;
-		}
-
-		return $this->engine();
-	}//end engineFor()
-
-	/**
-	 * Log a degraded engine call. The domain flow proceeds on case data;
-	 * the log line is the operator's signal that the clocks diverged.
-	 *
-	 * @param string $operation Which lifecycle call failed.
-	 * @param string $timerId The timer or instance involved.
-	 * @param \Throwable $error The failure.
-	 *
-	 * @return void
-	 */
-	private function logFailure(string $operation, string $timerId, \Throwable $error): void {
-		$this->logger->warning(
-			'Dossiq termijn: engine timer call failed, domain flow continues on case data',
-			['operation' => $operation, 'id' => $timerId, 'error' => $error->getMessage()]
-		);
-	}//end logFailure()
 }//end class

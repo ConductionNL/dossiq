@@ -1284,11 +1284,11 @@
       "reason": "`save()` answers `return null` when the write fails; the catch logs at error (\"TermInstanceStore persist failed\"), so a refused write and an absent record are the same answer. It was `TermijnService::save()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
-      "file": "lib/Service/TermijnTimerService.php",
+      "file": "lib/Service/Termijn/EngineTimerCalls.php",
       "method": "arm",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
+      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermijnTimerService::arm()` until the engine timer calls were split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Transfer/InternalHandover.php",
