@@ -246,6 +246,8 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 * @return mixed The rows as findAll() answers them.
 	 *
 	 * @throws RefusedException When the matrix store could not be read at all.
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
 	private function readMandateRows(object $objectService, string $tenantId): mixed {
 		return $this->readOrRefuse(
@@ -289,6 +291,8 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 * @return string|null Role name or null when unresolved.
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
 	public function resolveUserRole(string $tenantId, string $userId): ?string {
 		$objectService = $this->getObjectService();
@@ -415,6 +419,8 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 * @return mixed The rows as findAll() answers them.
 	 *
 	 * @throws Throwable When the membership lookup fails.
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
 	private function readMemberships(object $objectService, string $userId): mixed {
 		try {
