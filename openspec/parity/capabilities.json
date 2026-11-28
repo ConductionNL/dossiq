@@ -21377,7 +21377,7 @@
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access",
 					"openspec/specs/zgw-autorisaties-api"
 				],
 				"screen": {
@@ -21385,8 +21385,8 @@
 					"reason": "backend: ZGW authorisations"
 				},
 				"requirement": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
 				]
 			},
 			"evidence": {

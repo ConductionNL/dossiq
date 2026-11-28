@@ -837,7 +837,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return JSONResponse|null 401 response on failure, null on success
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
 	private function credentialRefusal(IRequest $request): ?JSONResponse {
 		try {
@@ -861,7 +861,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
 	 */
 	private static function notAuthenticated(string $detail): JSONResponse {
 		return new JSONResponse(
