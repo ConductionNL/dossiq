@@ -107,7 +107,7 @@ class StufProviderWriteListener implements IEventListener {
 			return null;
 		}
 
-		return $this->register->findOne(schema: StufRegisterAccessInterface::SCHEMA_ENDPOINT, filters: ['integriqSource' => $sourceId]);
+		return $this->register->endpointOfSource(sourceId: $sourceId);
 	}//end endpointOf()
 
 	/**

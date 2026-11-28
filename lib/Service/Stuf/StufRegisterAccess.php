@@ -150,6 +150,52 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	}//end findOne()
 
 	/**
+	 * The endpoint configured for an integriq StUF source, or null when none is.
+	 *
+	 * Read without RBAC and without the organisation filter. A StUF provider
+	 * request reaches dossiq through integriq's events with nobody signed in:
+	 * the sender is a case system that integriq authenticated against this
+	 * very source (its WS-Security UsernameToken), not a Nextcloud user. With
+	 * RBAC on, that anonymous request could not read the endpoint row (the
+	 * register admits dossiq staff and the background service only), so every
+	 * provider query and write went unanswered. The row is configuration, the
+	 * lookup key is the authenticated source id, and the case lookups beside it
+	 * already read this way.
+	 *
+	 * @param string $sourceId The integriq source id the event carries.
+	 *
+	 * @return array|null The endpoint as plain array, or null.
+	 *
+	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 */
+	public function endpointOfSource(string $sourceId): ?array {
+		if ($sourceId === '') {
+			return null;
+		}
+
+		try {
+			$objects = $this->readObjects(
+				schema: self::SCHEMA_ENDPOINT,
+				filters: ['integriqSource' => $sourceId],
+				limit: 1,
+				asConfiguration: true
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: 'StUF register findAll failed: {err}',
+				context: ['err' => $e->getMessage(), 'schema' => self::SCHEMA_ENDPOINT]
+			);
+			return null;
+		}
+
+		if (is_array(value: $objects) === false) {
+			return null;
+		}
+
+		return ($this->normaliseAll(objects: $objects)[0] ?? null);
+	}//end endpointOfSource()
+
+	/**
 	 * Find many objects matching the filter.
 	 *
 	 * @param string $schema The schema slug.
@@ -183,11 +229,12 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @param string               $schema  The schema.
 	 * @param array<string, mixed> $filters Extra filters.
-	 * @param int                  $limit   The maximum number of objects.
+	 * @param int                  $limit           The maximum number of objects.
+	 * @param bool                 $asConfiguration Read without RBAC and the organisation filter (endpointOfSource()).
 	 *
 	 * @return mixed The objects the object service answers.
 	 */
-	private function readObjects(string $schema, array $filters, int $limit): mixed {
+	private function readObjects(string $schema, array $filters, int $limit, bool $asConfiguration=false): mixed {
 		$service = $this->getObjectService();
 		if ($service === null) {
 			// A READ, so an empty list is the honest answer for an absent
@@ -196,12 +243,15 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 			return [];
 		}
 
-		return $service->findAll(
-			[
-				'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
-				'limit' => $limit,
-			]
-		);
+		$config = [
+			'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
+			'limit' => $limit,
+		];
+		if ($asConfiguration === true) {
+			return $service->findAll($config, _rbac: false, _multitenancy: false);
+		}
+
+		return $service->findAll($config);
 	}//end readObjects()
 
 	/**
