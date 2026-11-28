@@ -2773,3 +2773,13 @@ without a scope. The Rules tab SHALL ask for its own case type's rules.
 1. Should editing a published case type require unpublishing first, or can it be edited in-place with a warning?
 2. How should the system handle changes to a case type that affect existing cases (e.g., removing a status type that cases are currently at)?
 3. Should the `subCaseTypes` field enforce a tree structure (no cycles) and how is this validated?
+
+### Requirement: A case type names its handler
+
+A case type MAY declare `handlerLabel`. The case's report card SHALL label its handler row with it, and with
+"Behandelaar" when the case type declares none.
+
+#### Scenario: DqSociaalDomein
+
+- **GIVEN** the Melding Jeugdwet case type with `handlerLabel: "Regisseur"`
+- **THEN** De melding reads "Regisseur: Fatma Kaya"

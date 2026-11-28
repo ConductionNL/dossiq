@@ -704,7 +704,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/portal-change-proposals-on-the-case/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function proposeCaseChangeAction(): array {
 		return [
