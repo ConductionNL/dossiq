@@ -590,7 +590,12 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		self::assertArrayNotHasKey('portalTask', $request);
 		self::assertSame('avr-1', $request['id']);
 		self::assertSame(
-			[['Dossiq: the portal task was raised, but the request could not remember it', ['app' => 'dossiq', 'request' => 'avr-1', 'task' => 'task-1', 'error' => 'aanvullingsverzoek_not_written']]],
+			[
+				[
+					'Dossiq: the portal task was raised, but the request could not remember it',
+					['app' => 'dossiq', 'request' => 'avr-1', 'task' => 'task-1', 'error' => 'aanvullingsverzoek_not_written'],
+				],
+			],
 			$warnings
 		);
 	}//end testATaskThatCannotBeRememberedLeavesTheRequestAsWritten()
