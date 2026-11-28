@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * 401 before any controller runs. The consumer's applicatie then decides the
  * scope, whatever credential it used (403 when it does not cover the request).
  *
- * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+ * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
 class ZgwAuthMiddleware extends Middleware {
@@ -140,7 +140,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $methodName required by Middleware interface
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-every-credential-is-scoped-by-the-consumers-applicatie-req-paa-03
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-every-credential-is-scoped-by-the-consumers-applicatie-req-paa-03
 	 */
 	public function beforeController($controller, $methodName): void {
 		if (($controller instanceof ZgwController) === false) {
@@ -165,7 +165,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 *
 	 * @throws ZgwAuthException 401 when the request carries no credential or one that does not resolve.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
 	 */
 	private function consumerConfiguration(): array {
 		try {
@@ -194,7 +194,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 *
 	 * @return ZgwAuthException
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
 	 */
 	private function unauthenticated(string $message): ZgwAuthException {
 		return new ZgwAuthException(

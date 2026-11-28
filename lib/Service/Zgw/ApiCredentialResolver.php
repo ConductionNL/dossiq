@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+ * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use WeakMap;
 /**
  * Resolves a request's credential to an OpenRegister consumer and binds its user.
  *
- * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+ * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
  */
 class ApiCredentialResolver {
 
@@ -138,7 +138,7 @@ class ApiCredentialResolver {
 	 * @throws ZgwAuthValidationException When a credential is present but does not resolve;
 	 *                                    the message names the credential kind, never its value.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
 	public function resolve(IRequest $request): ?object {
 		$this->resolved ??= new WeakMap();
@@ -163,7 +163,7 @@ class ApiCredentialResolver {
 	 *
 	 * @return string The kind of credential that failed and why, without its value.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/tasks.md#2.2
 	 */
 	public static function refusalMessage(\Throwable $failure): string {
 		$message = $failure->getMessage();
@@ -214,7 +214,7 @@ class ApiCredentialResolver {
 	 *
 	 * @return string The key, or '' when none is presented.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
 	private function apiKeyOf(IRequest $request, string $authorization): string {
 		$apiKey = trim($request->getHeader(self::API_KEY_HEADER));
@@ -234,7 +234,7 @@ class ApiCredentialResolver {
 	 *
 	 * @throws ZgwAuthValidationException When the header comes from an untrusted proxy or does not resolve.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
 	private function certificateConsumerOf(IRequest $request): ?object {
 		$certHeader = trim($this->settings->getConfigValue(self::CERT_HEADER_KEY));

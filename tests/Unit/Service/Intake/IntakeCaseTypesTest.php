@@ -119,11 +119,54 @@ class IntakeCaseTypesTest extends TestCase {
 		}
 
 		$shipped = json_decode(IntakeCaseTypes::SHIPPED, true);
-		$this->assertSame(['createBezwaar', 'createKlacht'], array_keys($shipped));
+		$this->assertSame(expected: ['createBezwaar', 'createKlacht', 'startWooVerzoekAlgemeen'], actual: array_keys($shipped));
 		foreach ($shipped as $path => $identifier) {
 			$this->assertContains($identifier, $seeded, 'The case type ' . $path . ' opens is seeded.');
 		}
 	}//end testTheShippedDefaultNamesSeededCaseTypes()
+
+	/**
+	 * Of the versions that share an identifier, the one nothing supersedes is opened.
+	 *
+	 * 🔴 LIVE DEFECT (28 Nov): the first row was taken, so a portal Woo request
+	 * opened on version 1 although version 2 superseded it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	public function testTheCurrentVersionOfAnIdentifierIsOpened(): void {
+		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => '3', 'case_type_schema' => '7'][$key] ?? $default)
+		);
+		$settingsService->method('getObjectService')->willReturn(
+			new class {
+				/**
+				 * Two versions of the Woo case type, the superseded one first.
+				 *
+				 * @param array<string, mixed> $query         The query.
+				 * @param bool                 $_rbac         Whether RBAC applies.
+				 * @param bool                 $_multitenancy Whether multitenancy applies.
+				 *
+				 * @return array<int, array<string, mixed>> The rows.
+				 */
+				public function searchObjects(array $query, bool $_rbac = true, bool $_multitenancy = true): array {
+					if (($query['identifier'] ?? '') !== 'woo-verzoek') {
+						return [];
+					}
+
+					return [
+						['id' => 'v1-0000-4000-a000-000000000001', 'identifier' => 'woo-verzoek', 'supersededBy' => 'v2-0000-4000-a000-000000000002'],
+						['id' => 'v2-0000-4000-a000-000000000002', 'identifier' => 'woo-verzoek', 'supersededBy' => null],
+					];
+				}
+			}
+		);
+		$resolver = new IntakeCaseTypes(settingsService: $settingsService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$this->assertSame(expected: 'v2-0000-4000-a000-000000000002', actual: $resolver->caseTypeFor(path: 'startWooVerzoekAlgemeen'));
+	}//end testTheCurrentVersionOfAnIdentifierIsOpened()
 
 	/**
 	 * An instance points a path at its own case type; a uuid is taken as it is.
