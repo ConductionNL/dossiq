@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Money;
 /**
  * Key names only; no behaviour.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
  */
 final class MoneyConfigKeys {
 

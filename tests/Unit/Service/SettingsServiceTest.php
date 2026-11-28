@@ -301,7 +301,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 */
 	public function testARenamedMoneyKeyFallsBackToItsLegacyKey(): void {
 		$stored = ['dwangsom_uitbetaling_schema' => '42'];
