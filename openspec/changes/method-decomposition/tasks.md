@@ -2414,6 +2414,27 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Woo/WooContractRegistrarTest` pins each registrar's aliases in order and that each target implements
         its contract (4); `WiringRegistrarTest` holds the composite to all eight; dropping the delivery call from the
         composite turns it red (checked).
+  - [ ] 8ex `Controller/DrcController` (1, unsuppressed: CouplingBetweenObjects 23 against 13). Partly built: 23 to 14.
+        Every call on OpenRegister's object service for an object of a mapped schema (ten finds, seven saves, the delete of
+        a gebruiksrecht, the lock and the unlock) goes through `Service/Zgw/MappedObjectCalls` (`find()`, `save()`,
+        `delete()`, `lock()`, `unlock()`), so the six OpenRegister value objects and `LockedException` leave the controller;
+        `lock()` answers false where OpenRegister throws `LockedException`, which the controller answered as already locked
+        and still does. What points at a document moved to `Service/Zgw/DocumentReferences`: the relation search of a
+        delete (OIO, ZIO, BIO, exact before full text) with its drc-008a refusal when the search cannot run, and the
+        gebruiksrechten search of the drc-008 cascade and the drc-006 count, an unsearchable mapping answered as false or
+        null so the controller logs what it logged before. Bodies moved unchanged; the log lines and their order are kept.
+        The controller builds both in its constructor, so its constructor and the container are unchanged.
+        Characterisation, green before and after: every `Drc*` controller suite (`DrcGebruiksrechtScopeTest`,
+        `DrcRelationSearchGoldenTest`, `DrcDownloadLockContractTest`, `DrcFlatListAuditAndLockFallbackTest`,
+        `DrcEioUpdateGoldenTest` and the rest, 472 tests); treating an unsearchable count as zero turns
+        `DrcGebruiksrechtScopeTest` red (checked). Own tests: `tests/Unit/Service/Zgw/MappedObjectCallsTest` (4) and
+        `DocumentReferencesTest` (6). `tests/Stubs/Exception/LockedException.php` mirrors OpenRegister's exception, so the
+        already-locked answer is tested; `StubApiDriftTest` agrees with the real class.
+        Open: the last point. Each of the fourteen left belongs to one group (`EioUpdateRun` the update chain,
+        `EioDocument` the lock store and the usage rights indication, `DataDownloadResponse` the download's public return
+        type, `Http` and `AnonRateLimit` the endpoints), so moving any one group out adds its helper back. The next step
+        is the lock store (lock id in the data blob, the OpenRegister lock and its fallback) together with the update
+        chain's lock check, as one `DocumentLocks` collaborator, which takes `EioDocument` and `EioUpdateRun` out together.
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

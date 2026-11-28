@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Controller;
 /**
  * One lookup: the object service it searches through and the document it looks for.
  *
- * Built by {@see DrcController} only; it never leaves it.
+ * Built by {@see \OCA\Dossiq\Service\Zgw\DocumentReferences} only; it never leaves it.
  *
  * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
  */
