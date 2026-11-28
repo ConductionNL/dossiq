@@ -2501,6 +2501,24 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         guard and the token rules), which now builds the three helpers over the same doubles. Own tests under
         `tests/Unit/Controller/Support/`: `StoreEngineCallsTest` (2), `StoreItemInstallTest` (2) and
         `StoreRegistrySettingsTest` (2).
+  - [x] 8fb `Controller/IntakeTriageController` (2, suppressed: CouplingBetweenObjects 28 against 13, and
+        ExcessiveParameterList, 18 constructor parameters). One helper per concern, each injected, so a test can still
+        replace exactly one: `Controller/Support/IntakeDeclarationView` (`declarationOf()`, what a case type declares
+        for intake, read by the same readers the write enforces; null for an unknown case type),
+        `Controller/Support/TriageQueueView` (`page()`, the awake items of every sleepable outcome with their previews,
+        suggested cases and channels, and the counts), `Controller/Support/IntakeTriageActs` (`refuseCase()`,
+        `recordAdmissibility()`, `sleepUntil()`, `submitFanOut()`: each act with its refusal answered at its own status
+        and a failure as a logged 500) and `Controller/Support/CaseHandlerGate` (`handlerOf()`, the 401 and the 403 of
+        a caller who may not change the case). Bodies moved unchanged; one thing reads differently: a refused act's
+        log line now starts with `IntakeTriageActs:` where it started with `IntakeTriageController:`, because
+        `TranslatesRefusals` names the class that uses it. The controller keeps the routes, the intake-role gate (the
+        session and the policy stay injected, so `IntakeRoleGateCopiesTest` still reaches them) and the order of the
+        checks; its constructor goes from eighteen parameters to seven, and both suppressions are gone. phpmd: zero
+        findings on the five files under both rulesets.
+        Characterisation, green before and after: `IntakeTriageControllerTest` (the declaration with the real
+        readers, refusal, admissibility, the queue, sleep and fan-out), which now builds the four helpers over the
+        same doubles, and `IntakeRoleGateCopiesTest`; 23 tests together. Own tests under `tests/Unit/Controller/Support/`:
+        `CaseHandlerGateTest`, `IntakeDeclarationViewTest`, `IntakeTriageActsTest` and `TriageQueueViewTest` (1 each).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
