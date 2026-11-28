@@ -48,7 +48,8 @@ class CaseTypeIntake {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type.
 	 *
-	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string, requesterName: string, copy: array<string, string>}|array{}
+	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string,
+	 *                requesterName: string, copy: array<string, string>}|array{}
 	 *
 	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
@@ -98,10 +99,7 @@ class CaseTypeIntake {
 
 		$changes = array_merge($changes, $this->requesterNameChange(case: $case, config: $config, answers: $answers));
 
-		$subject = trim((string)($case['portalSubject'] ?? ''));
-		if ($config['party'] === true && $subject !== '' && trim((string)($case['portalParty'] ?? '')) === '') {
-			$changes['portalParty'] = 'subject:' . $subject;
-		}
+		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
 
 		if ($config['properties'] === true) {
 			$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
@@ -112,6 +110,25 @@ class CaseTypeIntake {
 
 		return $changes;
 	}//end changesFor()
+
+	/**
+	 * The requester's party, as the portal subject, when the intake names it and the case has none.
+	 *
+	 * @param array<string, mixed> $case   The case as received.
+	 * @param array<string, mixed> $config The case type's intake (configOf()).
+	 *
+	 * @return array<string, string> `portalParty`, or nothing.
+	 *
+	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function partyChange(array $case, array $config): array {
+		$subject = trim((string)($case['portalSubject'] ?? ''));
+		if ($config['party'] !== true || $subject === '' || trim((string)($case['portalParty'] ?? '')) !== '') {
+			return [];
+		}
+
+		return ['portalParty' => 'subject:' . $subject];
+	}//end partyChange()
 
 	/**
 	 * The requester's name as the case's `initiatorDisplayName`, from the answer the intake names.
