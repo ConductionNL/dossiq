@@ -306,7 +306,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @return array<string, mixed> The request, with `portalTask` when one was raised.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	private function raisePortalTask(array $written, string $userId): array {
 		if ($this->portalTask === null) {
@@ -366,7 +366,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @return array<string, mixed> The request, with `portalTask` when it was remembered.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	private function rememberTask(array $written, string $task): array {
 		$id = $this->requestId(written: $written);

@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+ * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * task is raised, so a task that cannot be written is logged, never turned
  * into a refusal of the question.
  *
- * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+ * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
  */
 class ResidentQuestionTask implements ResidentQuestionTaskInterface {
 
@@ -87,7 +87,7 @@ class ResidentQuestionTask implements ResidentQuestionTaskInterface {
 	 *
 	 * @return string|null The task's uuid, or null when none was raised.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function raise(array $question, string $actor): ?string {
 		$asked = new ResidentQuestion(question: $question);
@@ -136,7 +136,7 @@ class ResidentQuestionTask implements ResidentQuestionTaskInterface {
 	 *
 	 * @return bool Whether a task was closed.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function close(string $taskUuid, string $reason, string $source): bool {
 		$taskUuid = trim($taskUuid);
