@@ -63,9 +63,13 @@ describe('the case history in the reader\'s language', () => {
 		}
 	})
 
-	it('titles the card Case history, as the board does', () => {
+	/** @spec openspec/changes/archive/2026-11-28-history-note-card/specs/case-page/spec.md */
+	it('titles the card Historie van de zaak under the board\'s subtitle (DqZaakHistorie)', () => {
 		for (const content of contents) {
-			expect(content.title).toBe('Case history')
+			expect(content.title).toBe('History of the case')
+			expect(nl[content.title]).toBe('Historie van de zaak')
+			expect(content.subtitle).toBe('What happened, who did it and when, newest first')
+			expect(nl[content.subtitle]).toBe('Wat er gebeurde, wie het deed en wanneer, nieuwste bovenaan')
 		}
 	})
 })
