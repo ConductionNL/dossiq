@@ -40,6 +40,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StoreController;
+use OCA\Dossiq\Controller\Support\StoreEngineCalls;
+use OCA\Dossiq\Controller\Support\StoreItemInstall;
+use OCA\Dossiq\Controller\Support\StoreRegistrySettings;
 use OCA\Dossiq\Service\Support\ConfiguredRegistryService;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
@@ -141,16 +144,29 @@ class StoreControllerTest extends TestCase {
 			->getMock();
 
 		$this->actionAuthorizer = $this->createMock(StoreActionAuthorizer::class);
-		$this->controller = new StoreController(
-			$this->request,
-			$this->logger,
-			$this->userSession,
-			$this->appConfig,
-			$this->storeService,
-			$this->registry,
-			$this->actionAuthorizer
-		);
+		$this->controller = $this->controllerWith(actionAuthorizer: $this->actionAuthorizer);
 	}//end setUp()
+
+	/**
+	 * The controller over the doubles, with its three store helpers built from them.
+	 *
+	 * @param StoreActionAuthorizer|null $actionAuthorizer Decides who may publish; null, nobody may.
+	 *
+	 * @return StoreController
+	 */
+	private function controllerWith(?StoreActionAuthorizer $actionAuthorizer): StoreController {
+		return new StoreController(
+			request: $this->request,
+			userSession: $this->userSession,
+			engine: new StoreEngineCalls(
+				storeService: $this->storeService,
+				logger: $this->logger,
+				actionAuthorizer: $actionAuthorizer
+			),
+			itemInstall: new StoreItemInstall(registry: $this->registry, logger: $this->logger),
+			registrySettings: new StoreRegistrySettings(appConfig: $this->appConfig, registry: $this->registry)
+		);
+	}//end controllerWith()
 
 
 	/**
@@ -713,14 +729,7 @@ class StoreControllerTest extends TestCase {
 	public function testWithoutAnAuthorizerNobodyPublishes(): void {
 		$this->signIn();
 		$this->storeService->expects($this->never())->method('publish');
-		$controller = new StoreController(
-			$this->request,
-			$this->logger,
-			$this->userSession,
-			$this->appConfig,
-			$this->storeService,
-			$this->registry
-		);
+		$controller = $this->controllerWith(actionAuthorizer: null);
 
 		$response = $controller->publish();
 
