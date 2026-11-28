@@ -244,7 +244,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 		}
 
 		try {
-			$quota = $this->firstQuotaRow(rows: $objectService->findAll($this->quotaQuery(tenantId: $tenantId, quotaType: $quotaType)));
+			$quota = $this->firstQuotaRow(rows: $objectService->findAll($this->quotaQuery(tenantId: $tenantId, quotaType: $quotaType), _multitenancy: false));
 			if ($quota === null) {
 				return null;
 			}
@@ -541,7 +541,8 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: 'tenantQuota'),
 					uuid: $uuidArg
-				)
+				),
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: persistQuota failed', ['exception' => $e->getMessage()]);

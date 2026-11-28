@@ -249,7 +249,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 */
 	private function readMandateRows(object $objectService, string $tenantId): mixed {
 		return $this->readOrRefuse(
-			read: fn (): mixed => $objectService->findAll($this->mandateQuery(tenantId: $tenantId)),
+			read: fn (): mixed => $objectService->findAll($this->mandateQuery(tenantId: $tenantId), _multitenancy: false),
 			what: 'the mandate matrix for tenant ' . $tenantId,
 			rule: 'tenant-mandate-matrix-unreadable',
 			sentence: 'The mandate matrix could not be read, so this action cannot be checked right now.',
@@ -297,7 +297,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 		}
 
 		try {
-			return $this->firstRoleOf(rows: $objectService->findAll($this->tenantUserQuery(tenantId: $tenantId, userId: $userId)));
+			return $this->firstRoleOf(rows: $objectService->findAll($this->tenantUserQuery(tenantId: $tenantId, userId: $userId), _multitenancy: false));
 		} catch (Throwable $e) {
 			// Fail CLOSED: a backend error is NOT "no role". Surfacing it as a
 			// null role would let the mandate-matrix caller treat the lookup as
@@ -418,7 +418,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 */
 	private function readMemberships(object $objectService, string $userId): mixed {
 		try {
-			return $objectService->findAll($this->membershipQuery(userId: $userId));
+			return $objectService->findAll($this->membershipQuery(userId: $userId), _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: listTenantsForUser lookup failed (fail-closed)',
