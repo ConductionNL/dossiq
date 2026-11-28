@@ -34,11 +34,14 @@ final class ContactChannelChange {
 	 * @param string $subject The portal subject reference
 	 * @param string $organisation The organisation the event names, or ''
 	 * @param string $channel The portal channel
+	 * @param array<int, string> $owners Every name a case's owning organisation may carry for it: the name
+	 *                                   the event gives and, when that is a slug, the organisation's uuid
 	 */
 	public function __construct(
 		public readonly string $subject,
 		public readonly string $organisation,
 		public readonly string $channel,
+		public readonly array $owners = [],
 	) {
 	}//end __construct()
 }//end class

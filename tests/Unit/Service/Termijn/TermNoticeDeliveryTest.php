@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
  */
 
 declare(strict_types=1);
@@ -293,7 +293,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
 	public function testADueReminderIsMailedOnceWithTheUnsubscribeLink(): void {
 		[$notifications, $terms] = $this->notifications($this->instance(), $this->sender());
@@ -323,7 +323,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
 	public function testTheSecondReminderIsANewNotice(): void {
 		$second = array_merge($this->instance(), ['chasesSent' => 1, 'lastChasedAt' => '2026-09-06T09:00:00+02:00']);
@@ -341,7 +341,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 */
 	public function testAnOptedOutPersonIsNotMailedAndItIsLogged(): void {
 		$this->optOuts->optOut('burger@example.nl', 'case-1');
@@ -364,7 +364,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 */
 	public function testTheAcknowledgementIsStatutoryAndCarriesNoLink(): void {
 		$this->optOuts->optOut('burger@example.nl');
@@ -411,7 +411,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 */
 	public function testWithoutIntegriqTheNoticeIsRefusedAndRetriedLater(): void {
 		$this->dispatcher = new InMemoryEventDispatcher();
@@ -437,7 +437,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 */
 	public function testANonMailAddressIsRefused(): void {
 		[$notifications] = $this->notifications($this->instance(), $this->sender());
@@ -451,7 +451,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
 	public function testAMissingSenderAddressSendsNothingAndKeepsNoClaim(): void {
 		[$notifications] = $this->notifications($this->instance(), $this->sender(fromAddress: ''));
@@ -512,7 +512,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 */
 	public function testAnUnreachableMailAccountKeepsNoClaim(): void {
 		$gateway = new FakeMailGateway();

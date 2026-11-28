@@ -18,8 +18,8 @@
 
 ## 3. Admin link
 
-- [ ] 3.1 Dossiq's integrations tab (`src/manifest.json` page `Integrations`, board DqInstellingen) gets a link "API-sleutels beheren" to OpenRegister's key screen.
-  - Open: OpenRegister ships no consumer key screen yet (board `openregister/OrKoppelingen` is designed, not built; its frontend has no consumers page, only the `/api/consumers` resource). A link now would land on nothing; add it when that screen exists.
+- [x] 3.1 Dossiq's integrations tab (`src/manifest.json` page `Integrations`, board DqInstellingen) gets a link "API-sleutels beheren" to OpenRegister's key screen.
+  - OpenRegister now ships the screen: manifest page `consumers` (`/consumers`, admin, component `ConsumersIndex`, scoped-api-tokens 3.1). The link is a second header action `manage-api-keys` ("Manage API keys", nl "API-sleutels beheren") through the handler `openOpenRegisterConsumers`, which leaves the app for `/apps/openregister/consumers` (OpenRegister is in history mode, so a path, not `#/`). Guarded in `tests/vitest/integrationsPage.spec.js`. Live check of the landing page follows in the change's live pass.
 
 ## 4. Tests
 

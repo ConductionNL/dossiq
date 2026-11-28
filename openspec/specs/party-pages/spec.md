@@ -301,3 +301,163 @@ month, with the year only outside the current year.
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
+
+### Requirement: The side history card opens the full history
+
+The side "Historie" card on a contact page and on an organisation page SHALL end with "Historie bekijken", which
+opens the page's sidebar on its History tab.
+
+#### Scenario: DqContact
+
+- **GIVEN** the contact page of Sanne de Vries
+- **WHEN** the reader presses "Historie bekijken" in the side Historie card
+- **THEN** the sidebar opens on the History tab
+
+### Requirement: The organisation header line counts its open cases
+
+The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
+zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
+
+#### Scenario: DqOrganisatie
+
+- **GIVEN** Buurtvereniging Oost with one open case
+- **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
+
+### Requirement: The contacts list marks a protected resident beside the BSN
+
+The contacts list SHALL show a "Geheimhouding" pill beside the BSN of a resident whose data is protected, and none for
+other residents. The BSN cell SHALL wrap, so where the board's 211px column is narrower than the masked BSN and the
+pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
+
+#### Scenario: DqContacten
+
+- **GIVEN** Bram Smit with data protection
+- **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
+
+### Requirement: The date of birth is written out and the social history is stacked
+
+The contact page's Contact card SHALL write the date of birth with the month in full. The case page's social side
+history SHALL draw stacked rows: the action, then the moment and who under it.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries, born 14 March 1988
+- **THEN** the Contact card reads "14 maart 1988"
+
+### Requirement: The BSN and Tonen share one line
+
+The contact page's Identity card SHALL draw the BSN row as one line across the card: the label, the masked number and
+"Tonen".
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries
+- **THEN** "BSN", "*****4001" and "Tonen" are on one line
+
+### Requirement: The party overview shows tickets before the contact moments
+
+The Overview tab of a contact page and of an organisation page SHALL show, in this order, the contact or
+organisation card, the cases, the tickets, and the latest contact moments.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries's contact page
+- **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
+
+### Requirement: The organisation page shows its open ticket beside its open case
+
+With pipelinq installed, the organisation page's side column SHALL show "Open tickets" right after "Lopende zaken",
+with the organisation's first open ticket: its title, type, status pill and term. Without pipelinq it SHALL NOT show
+the card.
+
+#### Scenario: DqOrganisatie
+
+- **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
+- **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
+
+### Requirement: The tickets card links to the party's tickets in pipelinq
+
+The Tickets card on a contact page and on an organisation page SHALL carry a header link "Alle <n> tickets bekijken"
+that opens pipelinq's ticket list on that party's tickets.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries with two open tickets
+- **WHEN** the reader follows "Alle 2 tickets bekijken"
+- **THEN** pipelinq opens its ticket list on her tickets
+
+### Requirement: An organisation names its contact persons and its main contact
+
+An organisation SHALL be able to hold person parties in a contact role (Voorzitter, Secretaris, Penningmeester,
+Contactpersoon), exactly one of them as its main contact. The organisation page SHALL show the main contact with
+their role and correspondence address, and a link to all contact persons with their count.
+
+#### Scenario: DqOrganisatie
+
+- **GIVEN** Buurtvereniging Oost with Marja Verbeek as Voorzitter (main contact) and one more contact person
+- **THEN** the side card "Hoofdcontact" reads "MV Marja Verbeek, Voorzitter", her own e-mail address
+  (marja.verbeek@zuiddrecht.example, not the organisation's mailbox), and "Alle 2 contactpersonen"
+- **AND** that link opens the tab "Contactpersonen", which lists both by role
+
+### Requirement: The roles a contact person can hold are configuration
+
+The roles SHALL be declared on the organisation schema (`linkRoles`, and the roles its `person` party kind accepts),
+Voorzitter, Secretaris, Penningmeester and Contactpersoon out of the box. A role SHALL be added by configuration
+only, and a role the app has no word for SHALL show the label the schema declares.
+
+#### Scenario: the shipped roles
+
+- **GIVEN** a fresh install
+- **THEN** `kvkCompany` accepts person parties in the roles `chair`, `secretary`, `treasurer` and `contact`, labelled
+  Voorzitter, Secretaris, Penningmeester and Contactpersoon
+- @e2e exclude {register configuration, covered by PHPUnit on the register fragment}
+
+### Requirement: Only who may update the organisation may change its contact persons
+
+Linking, unlinking and replacing the main contact SHALL need the organisation's update right, enforced by OpenRegister
+on the server. A user who may only read the organisation SHALL be refused, and nothing SHALL change.
+
+#### Scenario: a reader cannot link or unlink
+
+- **GIVEN** a user who may read Buurtvereniging Oost but not update it
+- **WHEN** that user links a person as Penningmeester, or takes Marja off
+- **THEN** OpenRegister answers 403 and the contact persons are unchanged
+- @e2e exclude {authorization, covered by openregister PartyControllerTest and the dossiq register fragment test}
+
+### Requirement: A contact person may have no BSN
+
+A person party SHALL be valid with only a name and an address. A BSN, when given, SHALL still be checked.
+
+#### Scenario: Kees de Wit, secretary without a BSN
+
+- **GIVEN** a person with a name and an address and no BSN
+- **WHEN** the person is saved and linked to Buurtvereniging Oost as Secretaris
+- **THEN** the save succeeds and the contact persons tab lists Kees de Wit under Secretaris
+- @e2e exclude {register configuration, covered by PHPUnit on the register fragment}
+
+### Requirement: A handler adds and removes contact persons on the organisation
+
+The Contactpersonen tab SHALL let a user who may update the organisation add a contact person (somebody already
+known, or somebody new with a name, contact details and an address and no BSN) in one of the configured roles,
+optionally as the main contact, and remove a contact person from a role after a confirm.
+
+#### Scenario: Add a treasurer who is new
+
+- **GIVEN** Pieter on Buurtvereniging Oost's Contactpersonen tab
+- **WHEN** he chooses "Contactpersoon toevoegen", describes Ans Bos with her e-mail address, chooses Penningmeester
+  and confirms
+- **THEN** a person without a BSN is saved and listed under Penningmeester, and the tab counts 3
+- @e2e exclude {needs the nc-vue release with the manage widget; measured live after it}
+
+### Requirement: The BSN is shown through a logged server reveal
+
+A contact page SHALL receive a person's BSN masked, SHALL fetch the number from OpenRegister only when the reader
+presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHALL never be stored as a case's
+initiator number.
+
+#### Scenario: DqContact
+
+- **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
+- **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."
+- **WHEN** he presses Tonen
+- **THEN** the number shows and OpenRegister records one reveal

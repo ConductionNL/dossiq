@@ -158,6 +158,8 @@ $extra = [
     ['name' => 'settlement#forCase', 'url' => '/api/cases/{caseId}/settlements', 'verb' => 'GET'],
     // The executions of a case's grants with what the grant header actions need (grant-cases-from-application-to-settlement 1.2).
     ['name' => 'settlement#grantChain', 'url' => '/api/cases/{caseId}/grant-chain', 'verb' => 'GET'],
+    // The interim reports and recoveries of a case's grants, for the accountability cards (grant-cases-from-application-to-settlement 1.1b).
+    ['name' => 'settlement#accountability', 'url' => '/api/cases/{caseId}/grant-accountability', 'verb' => 'GET'],
     // A case's declared sessions and the ones it holds; plan one (complaints-are-a-case-type 2.3).
     ['name' => 'caseSession#index', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'GET'],
     ['name' => 'caseSession#create', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'POST'],

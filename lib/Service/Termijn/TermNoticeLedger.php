@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
 /**
  * Claims, outcomes and releases of term notices.
  *
- * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
  */
 class TermNoticeLedger {
 
@@ -78,7 +78,7 @@ class TermNoticeLedger {
 	 *
 	 * @throws DbException On any database failure other than the duplicate key.
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 *
 	 * @phpstan-impure It reads or writes the database.
 	 */
@@ -139,7 +139,7 @@ class TermNoticeLedger {
 	 *
 	 * @return array{outcome: string, at: int}|null The row.
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 *
 	 * @phpstan-impure It reads or writes the database.
 	 */
@@ -169,7 +169,7 @@ class TermNoticeLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 *
 	 * @phpstan-impure It reads or writes the database.
 	 */
@@ -189,7 +189,7 @@ class TermNoticeLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-sent-once-per-deadline-req-term-071
 	 *
 	 * @phpstan-impure It reads or writes the database.
 	 */

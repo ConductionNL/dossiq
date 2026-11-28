@@ -160,7 +160,8 @@
       "mandateEscalation": {
         "slug": "mandateEscalation",
         "icon": "ArrowUpBoldCircle",
-        "version": "1.0.0",
+        "version": "1.0.1",
+        "searchable": false,
         "title": "Mandaat Escalatie",
         "description": "Open escalation to a higher mandate holder.",
         "type": "object",

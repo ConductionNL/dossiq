@@ -32,7 +32,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/portal-contribution/spec.md
- * @spec openspec/changes/portal-case-list-declarations/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-portal-case-list-declarations/tasks.md
  */
 
 declare(strict_types=1);
@@ -119,7 +119,7 @@ class PortalCaseDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-list-declarations/specs/portal-contribution/spec.md#requirement-the-case-list-says-what-is-a-case-and-when-it-is-closed-req-portal-010
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-list-says-what-is-a-case-and-when-it-is-closed-req-portal-010
 	 */
 	public function testAWithdrawnWooRequestIsListedAsClosed(): void {
 		$seed = json_decode(
