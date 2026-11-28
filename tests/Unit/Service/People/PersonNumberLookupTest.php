@@ -35,6 +35,8 @@ class PersonNumberLookupTest extends TestCase {
 	 */
 	private array $recorded = [];
 
+	private object $objects;
+
 	/**
 	 * The lookup for a caller the guard allows or refuses.
 	 *
@@ -59,7 +61,11 @@ class PersonNumberLookupTest extends TestCase {
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
-			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+			/** @var array<int, array<string, mixed>> The searches asked for, with their scope. */
+			public array $searches = [];
+
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->searches[] = ['filters' => $filters, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 				if (($filters['citizenServiceNumber'] ?? '') === '999990639') {
 					throw new \RuntimeException('register unreachable');
 				}
@@ -68,9 +74,19 @@ class PersonNumberLookupTest extends TestCase {
 					return [];
 				}
 
-				return [['id' => 'p9', 'displayName' => 'Sanne de Vries', 'citizenServiceNumber' => '999990627', 'residence' => ['street' => 'Lindelaan']]];
+				return [['id' => 'p9', 'displayName' => 'Sanne de Vries', 'citizenServiceNumber' => '999990627', 'residence' => ['street' => 'Lindelaan']], ['id' => 'p-hidden']];
+			}
+
+			/** The read by id, under the caller's rights: p-hidden is a row the caller may not read. */
+			public function find(string $id, object $options): ?array {
+				if ($id !== 'p9') {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('not readable');
+				}
+
+				return ['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan'], '@self' => ['id' => 'p9', 'slug' => 'brp-999990627']];
 			}
 		};
+		$this->objects = $objects;
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
 		$settings->method('getConfigValue')->willReturn('dossiq');
@@ -98,9 +114,26 @@ class PersonNumberLookupTest extends TestCase {
 	public function testFindsThePersonAndRecordsIt(): void {
 		$people = $this->lookup(allowed: true)->find(user: $this->user(), bsn: self::BSN);
 
-		$this->assertSame([['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan']]], $people);
+		$this->assertSame([['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan'], '@self' => ['id' => 'p9']]], $people);
 		$this->assertSame(['answered ' . self::BSN], $this->recorded);
 	}//end testFindsThePersonAndRecordsIt()
+
+	/**
+	 * The BSN filter runs with row and property rights stood down, since OpenRegister
+	 * refuses a filter on a property a KCC employee may not read (live 28 Nov 2026);
+	 * the person is then read by id under the caller's rights, so a row the caller
+	 * may not read is left out and the slug that carries the number is not answered.
+	 *
+	 * @return void
+	 */
+	public function testTheFilterRunsUnscopedAndThePersonIsReadUnderTheCallersRights(): void {
+		$people = $this->lookup(allowed: true)->find(user: $this->user(), bsn: self::BSN);
+
+		$this->assertSame([['filters' => ['citizenServiceNumber' => self::BSN, '_limit' => 5], '_rbac' => false, '_multitenancy' => false]], $this->objects->searches);
+		$this->assertCount(1, $people);
+		$this->assertArrayNotHasKey('slug', $people[0]['@self']);
+		$this->assertStringNotContainsString(self::BSN, (string)json_encode($people));
+	}//end testTheFilterRunsUnscopedAndThePersonIsReadUnderTheCallersRights()
 
 	/**
 	 * A refused caller reads nothing; the refusal is recorded.
