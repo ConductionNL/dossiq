@@ -144,7 +144,7 @@ abstract class StufProviderQueryEvent extends Event {
 	 * @return void
 	 *
 	 * @spec openspec/specs/stuf-integration/spec.md#requirement-dossiq-answers-stuf-provider-questions-through-integriq
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
 	public function refuse(string $appId, string $reason, string $kind = self::REFUSAL_REFUSED): void {
 		if ($this->answeredBy !== null) {
@@ -203,7 +203,7 @@ abstract class StufProviderQueryEvent extends Event {
 	 *
 	 * @return string One of the REFUSAL_* constants; REFUSAL_REFUSED when not refused.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
 	public function getRefusalKind(): string {
 		return $this->refusalKind;
