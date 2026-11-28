@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IUserSession;
 use Override;
 use Throwable;
 
@@ -70,10 +71,12 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
+	 * @param SettingsService   $settingsService Bridge to OpenRegister and the configured schemas.
+	 * @param IUserSession|null $userSession     Tells a request nobody signed in to apart; null reads as the caller.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -118,7 +121,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 		}
 
 		try {
-			$found = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema));
+			$found = $this->findAsReader(objectService: $objectService, id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (Throwable $e) {
 			return [];
 		}
@@ -126,6 +129,36 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 		$this->kept[$key] = $this->asRow(value: $found);
 		return $this->kept[$key];
 	}//end readRow()
+
+	/**
+	 * Find one configuration row as the caller, or as the system when nobody is signed in.
+	 *
+	 * 🔴 A CASE THE PORTAL FILES IS SAVED WITH NOBODY SIGNED IN. Since decision
+	 * 179 portaliq writes a resident's case straight into the case schema, and
+	 * every listener on that save (opening defaults, the statutory term, the
+	 * case plan) reads the case type through here. OpenRegister refuses that
+	 * read for "Anonymous", so the case opened with no handling group and no
+	 * term (live, 28 Nov). A request with nobody signed in reads as the system
+	 * (REQ-CM-83). A signed-in caller keeps their own rights, so nothing is
+	 * ever widened for a person.
+	 *
+	 * @param object            $objectService OpenRegister's object service.
+	 * @param string            $id            The row's id.
+	 * @param ObjectFindOptions $options       The register and schema.
+	 *
+	 * @return mixed What OpenRegister found.
+	 *
+	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-read-or-write-with-nobody-signed-in-runs-as-the-system-req-cm-83
+	 */
+	private function findAsReader(object $objectService, string $id, ObjectFindOptions $options): mixed {
+		$read = static fn (): mixed => $objectService->find($id, $options);
+		if ($this->userSession === null || $this->userSession->getUser() !== null || method_exists($objectService, 'runAsSystem') === false) {
+			return $read();
+		}
+
+		return $objectService->runAsSystem($read);
+	}//end findAsReader()
 
 	/**
 	 * Rows of one schema belonging to one case type.
