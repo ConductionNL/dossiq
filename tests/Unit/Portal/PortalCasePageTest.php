@@ -71,6 +71,7 @@ class PortalCasePageTest extends TestCase {
 		$this->assertSame(
 			[
 				'tasks',
+				'citizenCase',
 				'steps',
 				'detail',
 				'documents',
@@ -320,6 +321,33 @@ class PortalCasePageTest extends TestCase {
 		);
 		$this->assertContains(needle: $cases['outcome']['labelField'], haystack: $cases['fields']);
 		$this->assertContains(needle: $cases['outcome']['descriptionField'], haystack: $cases['fields']);
+	}
+
+	/**
+	 * The outcome sits above the steps, as board ZaakAfgerond draws it: the
+	 * case screen as the outcome only, while the screen at the bottom keeps
+	 * the actions, which show no outcome.
+	 *
+	 * @dataProvider residentAudienceProvider
+	 *
+	 * @param string $audience The resident audience.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 */
+	public function testTheOutcomeSitsAboveTheSteps(string $audience): void {
+		$blocks = $this->pagesById(audience: $audience)['mijnZaken']['blocks'];
+		$types  = array_column($blocks, 'type');
+		$steps  = array_search('steps', $types, true);
+
+		$this->assertIsInt($steps);
+		$this->assertSame(
+			['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'],
+			$blocks[$steps - 1]
+		);
+		$screens = array_values(array_filter($blocks, static fn (array $block): bool => $block['type'] === 'citizenCase'));
+		$this->assertSame(['outcome', 'actions'], array_column($screens, 'display'));
 	}
 
 	/**

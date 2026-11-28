@@ -397,6 +397,7 @@ class PortalPages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
+	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
 		$blocks = [];
@@ -411,6 +412,11 @@ class PortalPages {
 			];
 		}
 
+		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
+		// ZaakAfgerond draws it: portaliq's case screen as the outcome only.
+		// It renders nothing until the case has ended. The case screen at
+		// the bottom keeps `display: actions`, which shows no outcome.
+		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
 		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
