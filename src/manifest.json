@@ -15744,6 +15744,7 @@
 						"sortable": false,
 						"filterable": false,
 						"width": "211px",
+						"cellClass": "cn-cell--wrap",
 						"formatter": "masked",
 						"pills": [
 							{
