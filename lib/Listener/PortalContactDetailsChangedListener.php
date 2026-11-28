@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\OrganisationLookup;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\EventDispatcher\Event;
@@ -69,11 +70,13 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register.
 	 * @param CaseTimelineInterface    $timeline        The one seam that writes a timeline entry.
 	 * @param LoggerInterface $logger          Where a failure is reported.
+	 * @param OrganisationLookup|null  $organisations   Translates the portal's organisation slug into the uuid a case carries.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTimelineInterface $timeline,
 		private readonly LoggerInterface $logger,
+		private readonly ?OrganisationLookup $organisations = null,
 	) {
 	}//end __construct()
 
@@ -103,7 +106,14 @@ class PortalContactDetailsChangedListener implements IEventListener {
 		}
 
 		try {
-			$this->follow(change: new ContactChannelChange(subject: $subject, organisation: $organisation, channel: $channel));
+			$this->follow(
+				change: new ContactChannelChange(
+					subject: $subject,
+					organisation: $organisation,
+					channel: $channel,
+					owners: $this->ownerNames(organisation: $organisation)
+				)
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'PortalContactDetailsChangedListener: the contact channel could not reach the running cases',
@@ -111,6 +121,40 @@ class PortalContactDetailsChangedListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Every name a case's owning organisation may carry for the organisation the event names.
+	 *
+	 * 🔴 THE PORTAL NAMES ITS ORGANISATION BY SLUG, A CASE CARRIES ITS UUID.
+	 * portaliq's account and its event say `zuiddrecht`; OpenRegister stamps
+	 * the organisation's uuid on the case. Compared as they come, no case was
+	 * ever running for the resident (live, 28 Nov: "By post" reached none of
+	 * them). A slug that names no organisation adds nothing, so a case is
+	 * still only matched to its own organisation.
+	 *
+	 * @param string $organisation The organisation the event names, slug or uuid.
+	 *
+	 * @return array<int, string> The names, the given one first.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 */
+	private function ownerNames(string $organisation): array {
+		if ($organisation === '' || $this->organisations === null) {
+			return [$organisation];
+		}
+
+		$mapper = $this->organisations->mapper(
+			logger: $this->logger,
+			failureMessage: 'PortalContactDetailsChangedListener: the organisation lookup is unavailable'
+		);
+		if ($mapper === null) {
+			return [$organisation];
+		}
+
+		$uuid = OrganisationLookup::uuidOfSlug(mapper: $mapper, slug: $organisation);
+
+		return array_values(array_unique(array_filter([$organisation, $uuid], static fn (string $name): bool => $name !== '')));
+	}//end ownerNames()
 
 	/**
 	 * Set the channel on every running case of the subject, as the system.
@@ -170,6 +214,8 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 * @param ContactChannelChange $change The portal subject and the organisation the event names, or ''.
 	 *
 	 * @return bool True when the channel should follow.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	private function isRunning(array $row, ContactChannelChange $change): bool {
 		$organisation = $change->organisation;
@@ -183,7 +229,12 @@ class PortalContactDetailsChangedListener implements IEventListener {
 
 		$owner = trim((string)(($row['@self'] ?? [])['organisation'] ?? ''));
 
-		return $organisation === '' || $owner === '' || $owner === $organisation;
+		$owners = $change->owners;
+		if ($owners === []) {
+			$owners = [$organisation];
+		}
+
+		return $organisation === '' || $owner === '' || in_array($owner, $owners, true) === true;
 	}//end isRunning()
 
 	/**
