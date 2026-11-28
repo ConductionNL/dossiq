@@ -316,7 +316,11 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 
 		$this->assertSame(expected: 'post', actual: $this->objects->cases['case-run']['communicationChannel']);
 		$this->assertSame(expected: 'email', actual: $this->objects->cases['case-ended']['communicationChannel'], message: 'an ended case is left alone');
-		$this->assertSame(expected: 'email', actual: $this->objects->cases['case-other-org']['communicationChannel'], message: 'another organisation is left alone');
+		$this->assertSame(
+			expected: 'email',
+			actual: $this->objects->cases['case-other-org']['communicationChannel'],
+			message: 'another organisation is left alone'
+		);
 	}//end testAPortalNamingItsOrganisationBySlugReachesTheCase()
 
 	/**

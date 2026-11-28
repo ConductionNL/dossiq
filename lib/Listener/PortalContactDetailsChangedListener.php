@@ -151,7 +151,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 			return [$organisation];
 		}
 
-		$uuid = OrganisationLookup::uuidOfSlug(mapper: $mapper, slug: $organisation);
+		$uuid = $this->organisations->uuidOfSlug(mapper: $mapper, slug: $organisation);
 
 		return array_values(array_unique(array_filter([$organisation, $uuid], static fn (string $name): bool => $name !== '')));
 	}//end ownerNames()

@@ -107,7 +107,7 @@ final class OrganisationLookup {
 	 *
 	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
-	public static function uuidOfSlug(object $mapper, string $slug): string {
+	public function uuidOfSlug(object $mapper, string $slug): string {
 		if ($slug === '' || method_exists($mapper, 'findBySlug') === false) {
 			return '';
 		}
@@ -119,8 +119,8 @@ final class OrganisationLookup {
 			return '';
 		}
 
-		// is_callable, not method_exists: an OpenRegister Organisation is a
-		// Nextcloud Entity, whose getters answer through __call.
+		// Called through is_callable, not method_exists: an OpenRegister
+		// Organisation is a Nextcloud Entity, whose getters answer through __call.
 		if (is_object($organisation) === false || is_callable([$organisation, 'getUuid']) === false) {
 			return '';
 		}
