@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Woo;
 
+use OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar;
 use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
 use OCA\Dossiq\Kernel\Contracts\WooCollectionInterface;
 use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
@@ -41,8 +43,6 @@ use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCA\Dossiq\Woo\WooCaseDocuments;
 use OCA\Dossiq\Woo\WooCollection;
 use OCA\Dossiq\Woo\WooCollectionQueries;
-use OCA\Dossiq\Woo\CollectionContractRegistrar;
-use OCA\Dossiq\Woo\DeliveryContractRegistrar;
 use OCA\Dossiq\Woo\WooContractRegistrar;
 use OCA\Dossiq\Woo\WooDeliveredSetVerifier;
 use OCA\Dossiq\Woo\WooDeliveredSetWriter;
@@ -58,8 +58,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Woo\WooContractRegistrar
- * @covers \OCA\Dossiq\Woo\CollectionContractRegistrar
- * @covers \OCA\Dossiq\Woo\DeliveryContractRegistrar
+ * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
+ * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
  */
 class WooContractRegistrarTest extends TestCase {
 
@@ -110,15 +110,18 @@ class WooContractRegistrarTest extends TestCase {
 	}//end aliasesOf()
 
 	/**
-	 * Every contract is aliased once, to its implementation, in order.
+	 * The component's own registrar binds the intake and the two reports, in order.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function testEveryContractIsAliasedToItsImplementationInOrder(): void {
-		self::assertSame(expected: self::EXPECTED, actual: $this->aliasesOf(registrar: new WooContractRegistrar(), expected: 14));
-	}//end testEveryContractIsAliasedToItsImplementationInOrder()
+	public function testTheComponentRegistrarBindsTheIntakeAndTheReports(): void {
+		self::assertSame(
+			expected: array_slice(array: self::EXPECTED, offset: 0, length: 3),
+			actual: $this->aliasesOf(registrar: new WooContractRegistrar(), expected: 3)
+		);
+	}//end testTheComponentRegistrarBindsTheIntakeAndTheReports()
 
 	/**
 	 * The collection registrar binds only the six contracts for gathering documents.
@@ -130,7 +133,7 @@ class WooContractRegistrarTest extends TestCase {
 	public function testTheCollectionRegistrarBindsOnlyItsSix(): void {
 		self::assertSame(
 			expected: array_slice(array: self::EXPECTED, offset: 3, length: 6),
-			actual: $this->aliasesOf(registrar: new CollectionContractRegistrar(), expected: 6)
+			actual: $this->aliasesOf(registrar: new DocumentCollectionContractRegistrar(), expected: 6)
 		);
 	}//end testTheCollectionRegistrarBindsOnlyItsSix()
 
@@ -144,7 +147,7 @@ class WooContractRegistrarTest extends TestCase {
 	public function testTheDeliveryRegistrarBindsOnlyItsFive(): void {
 		self::assertSame(
 			expected: array_slice(array: self::EXPECTED, offset: 9),
-			actual: $this->aliasesOf(registrar: new DeliveryContractRegistrar(), expected: 5)
+			actual: $this->aliasesOf(registrar: new DocumentDeliveryContractRegistrar(), expected: 5)
 		);
 	}//end testTheDeliveryRegistrarBindsOnlyItsFive()
 

@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar;
 use OCA\Dossiq\AppInfo\Registrar\WiringRegistrar;
 use OCA\Dossiq\Contribution\ContributionContractRegistrar;
 use OCA\Dossiq\Integration\IntegrationContractRegistrar;
@@ -47,7 +49,7 @@ use ReflectionClass;
 final class WiringRegistrarTest extends TestCase {
 
 	/**
-	 * The contract composite registers what the six component registrars register, in order.
+	 * The contract composite registers what the six component registrars and the two document registrars register, in order.
 	 *
 	 * @return void
 	 */
@@ -58,6 +60,10 @@ final class WiringRegistrarTest extends TestCase {
 		}
 
 		foreach ([new PortalContractRegistrar(), new ReviewContractRegistrar(), new WooContractRegistrar()] as $registrar) {
+			$registrar->register(context: $direct['context']);
+		}
+
+		foreach ([new DocumentCollectionContractRegistrar(), new DocumentDeliveryContractRegistrar()] as $registrar) {
 			$registrar->register(context: $direct['context']);
 		}
 

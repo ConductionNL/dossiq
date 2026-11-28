@@ -28,8 +28,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * Binds the Kernel contracts the Woo component implements, so callers in
  * other components get the same shared instance through the contract. This
  * one binds the intake of a request and the reports; gathering the documents
- * is bound by {@see CollectionContractRegistrar} and delivering them by
- * {@see DeliveryContractRegistrar}, which this one calls.
+ * and delivering them are bound by the composition root's
+ * DocumentCollectionContractRegistrar and DocumentDeliveryContractRegistrar.
  *
  * @category Woo
  * @package  OCA\Dossiq\Woo
@@ -53,7 +53,5 @@ class WooContractRegistrar {
 		$context->registerServiceAlias(WooReportReadLogInterface::class, WooReportReadLog::class);
 		$context->registerServiceAlias(WooRequestIntakeInterface::class, WooRequestIntake::class);
 		$context->registerServiceAlias(WooThroughputReportInterface::class, WooThroughputReport::class);
-		(new CollectionContractRegistrar())->register(context: $context);
-		(new DeliveryContractRegistrar())->register(context: $context);
 	}//end register()
 }//end class

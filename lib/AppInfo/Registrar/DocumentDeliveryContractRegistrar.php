@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Dossiq delivery contract registrar
+ * Dossiq document delivery contract registrar
  *
- * @category  Woo
- * @package   OCA\Dossiq\Woo
+ * @category  AppInfo
+ * @package   OCA\Dossiq\AppInfo\Registrar
  * @author    Conduction b.v. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Woo;
+namespace OCA\Dossiq\AppInfo\Registrar;
 
 use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetVerifierInterface;
 use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
@@ -25,23 +25,26 @@ use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
 use OCA\Dossiq\Kernel\Contracts\WooReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
+use OCA\Dossiq\Woo\WooDeliveredSetVerifier;
+use OCA\Dossiq\Woo\WooDeliveredSetWriter;
+use OCA\Dossiq\Woo\WooReceivedAnswers;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
  * Binds the Kernel contracts for delivering what was gathered: writing and
  * verifying the delivered set, the recorded delivery, the answers received
  * from the source, and returning a source's collection. Called by
- * {@see WooContractRegistrar}.
+ * {@see ComponentContractRegistrar} after the Woo component's own registrar.
  *
- * @category Woo
- * @package  OCA\Dossiq\Woo
+ * @category AppInfo
+ * @package  OCA\Dossiq\AppInfo\Registrar
  * @author   Conduction b.v. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
  * @spec exclude Composition root wiring, no functional requirement.
  */
-class DeliveryContractRegistrar {
+class DocumentDeliveryContractRegistrar {
 	/**
 	 * Alias each contract to its implementation.
 	 *
