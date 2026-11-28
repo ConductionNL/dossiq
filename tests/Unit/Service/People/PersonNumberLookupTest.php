@@ -35,6 +35,11 @@ class PersonNumberLookupTest extends TestCase {
 	 */
 	private array $recorded = [];
 
+	/**
+	 * The object service the lookup was given, to read back the searches it made.
+	 *
+	 * @var object
+	 */
 	private object $objects;
 
 	/**
@@ -55,16 +60,30 @@ class PersonNumberLookupTest extends TestCase {
 		});
 		$objects = new class {
 			/**
-			 * @param string               $register The register.
-			 * @param string               $schema   The schema.
-			 * @param array<string, mixed> $filters  The filters.
+			 * The searches asked for, with their scope.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $searches = [];
+
+			/**
+			 * The BSN search: p9 matches, and p-hidden, a row the caller may not read.
+			 *
+			 * @param string               $register      The register.
+			 * @param string               $schema        The schema.
+			 * @param array<string, mixed> $filters       The filters.
+			 * @param bool                 $_rbac         Whether row rights apply.
+			 * @param bool                 $_multitenancy Whether the organisation scope applies.
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
-			/** @var array<int, array<string, mixed>> The searches asked for, with their scope. */
-			public array $searches = [];
-
-			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
+			public function searchObjectsBySlug(
+				string $register,
+				string $schema,
+				array $filters = [],
+				bool $_rbac = true,
+				bool $_multitenancy = true,
+			): array {
 				$this->searches[] = ['filters' => $filters, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 				if (($filters['citizenServiceNumber'] ?? '') === '999990639') {
 					throw new \RuntimeException('register unreachable');
@@ -74,16 +93,31 @@ class PersonNumberLookupTest extends TestCase {
 					return [];
 				}
 
-				return [['id' => 'p9', 'displayName' => 'Sanne de Vries', 'citizenServiceNumber' => '999990627', 'residence' => ['street' => 'Lindelaan']], ['id' => 'p-hidden']];
+				return [
+					['id' => 'p9', 'displayName' => 'Sanne de Vries', 'citizenServiceNumber' => '999990627', 'residence' => ['street' => 'Lindelaan']],
+					['id' => 'p-hidden'],
+				];
 			}
 
-			/** The read by id, under the caller's rights: p-hidden is a row the caller may not read. */
-			public function find(string $id, object $options): ?array {
+			/**
+			 * The read by id, under the caller's rights: p-hidden is not readable.
+			 *
+			 * @param string $id      The object id.
+			 * @param object $options The find options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, object $options): array {
 				if ($id !== 'p9') {
 					throw new \OCP\AppFramework\Db\DoesNotExistException('not readable');
 				}
 
-				return ['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan'], '@self' => ['id' => 'p9', 'slug' => 'brp-999990627']];
+				return [
+					'id' => 'p9',
+					'displayName' => 'Sanne de Vries',
+					'residence' => ['street' => 'Lindelaan'],
+					'@self' => ['id' => 'p9', 'slug' => 'brp-999990627'],
+				];
 			}
 		};
 		$this->objects = $objects;
@@ -114,7 +148,8 @@ class PersonNumberLookupTest extends TestCase {
 	public function testFindsThePersonAndRecordsIt(): void {
 		$people = $this->lookup(allowed: true)->find(user: $this->user(), bsn: self::BSN);
 
-		$this->assertSame([['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan'], '@self' => ['id' => 'p9']]], $people);
+		$expected = [['id' => 'p9', 'displayName' => 'Sanne de Vries', 'residence' => ['street' => 'Lindelaan'], '@self' => ['id' => 'p9']]];
+		$this->assertSame(expected: $expected, actual: $people);
 		$this->assertSame(['answered ' . self::BSN], $this->recorded);
 	}//end testFindsThePersonAndRecordsIt()
 
@@ -129,10 +164,11 @@ class PersonNumberLookupTest extends TestCase {
 	public function testTheFilterRunsUnscopedAndThePersonIsReadUnderTheCallersRights(): void {
 		$people = $this->lookup(allowed: true)->find(user: $this->user(), bsn: self::BSN);
 
-		$this->assertSame([['filters' => ['citizenServiceNumber' => self::BSN, '_limit' => 5], '_rbac' => false, '_multitenancy' => false]], $this->objects->searches);
-		$this->assertCount(1, $people);
-		$this->assertArrayNotHasKey('slug', $people[0]['@self']);
-		$this->assertStringNotContainsString(self::BSN, (string)json_encode($people));
+		$search = ['filters' => ['citizenServiceNumber' => self::BSN, '_limit' => 5], '_rbac' => false, '_multitenancy' => false];
+		$this->assertSame(expected: [$search], actual: $this->objects->searches);
+		$this->assertCount(expectedCount: 1, haystack: $people);
+		$this->assertArrayNotHasKey(key: 'slug', array: $people[0]['@self']);
+		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode($people));
 	}//end testTheFilterRunsUnscopedAndThePersonIsReadUnderTheCallersRights()
 
 	/**
