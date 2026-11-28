@@ -64,4 +64,20 @@ interface SettlementOverviewInterface {
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	public function chainForCase(string $caseId): array;
+
+	/**
+	 * Every interim report of the case's executions, the latest period
+	 * first, every recovery its settlements proposed and the evidence
+	 * documents linked to its applications, interim reports and settlements,
+	 * so the case page can show what was accounted for and what is reclaimed.
+	 *
+	 * `empty` is true while the case has none of them, so a card can say so.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array{empty: bool, interimReports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, evidence: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	public function accountabilityForCase(string $caseId): array;
 }//end interface
