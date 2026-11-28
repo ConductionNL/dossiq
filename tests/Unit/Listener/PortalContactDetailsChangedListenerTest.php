@@ -272,10 +272,16 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 					throw new RuntimeException('no organisation with that slug');
 				}
 
+				// A getter through __call, as a Nextcloud Entity answers it.
 				return new class {
-					/** @return string The uuid. */
-					public function getUuid(): string {
-						return 'org-1';
+					/**
+					 * @param string            $name      The method.
+					 * @param array<int, mixed> $arguments Its arguments.
+					 *
+					 * @return mixed The field.
+					 */
+					public function __call(string $name, array $arguments): mixed {
+						return ['getUuid' => 'org-1'][$name] ?? null;
 					}
 				};
 			}

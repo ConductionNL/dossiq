@@ -119,7 +119,9 @@ final class OrganisationLookup {
 			return '';
 		}
 
-		if (is_object($organisation) === false || method_exists($organisation, 'getUuid') === false) {
+		// is_callable, not method_exists: an OpenRegister Organisation is a
+		// Nextcloud Entity, whose getters answer through __call.
+		if (is_object($organisation) === false || is_callable([$organisation, 'getUuid']) === false) {
 			return '';
 		}
 
