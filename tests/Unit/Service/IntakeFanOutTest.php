@@ -268,7 +268,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-list-declarations/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testEveryCaseCarriesTheBranchTheSubmissionWasFiledUnder(): void {
 		$this->fanOut()->submit(
