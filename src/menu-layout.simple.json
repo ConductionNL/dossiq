@@ -1193,7 +1193,7 @@
 											},
 											{
 												"label": "Destruction date",
-												"value": "{archiveActionDate|date}"
+												"value": "{@self._retention.disposalDate|date}"
 											},
 											{
 												"label": "Archive status after archiving",

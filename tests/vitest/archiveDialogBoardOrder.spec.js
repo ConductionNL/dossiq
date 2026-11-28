@@ -40,7 +40,7 @@ describe('the archive dialog in the board\'s order', () => {
 			for (const config of configs) {
 				expect(config.fieldsAfterNote).toBe(true)
 				const items = config.facts.flatMap((section) => section.items)
-				expect(items.find((item) => item.label === 'Destruction date').value).toBe('{archiveActionDate|date}')
+				expect(items.find((item) => item.label === 'Destruction date').value).toBe('{@self._retention.disposalDate|date}')
 			}
 		})
 	}
