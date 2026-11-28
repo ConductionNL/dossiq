@@ -568,7 +568,7 @@ class WooRequestIntakeTest extends TestCase {
 	 * the job right after; the job writes what the inline link wrote
 	 * (portal-submission-is-made-once REQ-PSM-002).
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 *
 	 * @return void
 	 */
