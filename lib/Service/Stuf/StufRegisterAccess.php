@@ -168,30 +168,18 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
+	#[\Override]
 	public function endpointOfSource(string $sourceId): ?array {
 		if ($sourceId === '') {
 			return null;
 		}
 
-		try {
-			$objects = $this->readConfiguration(
-				schema: self::SCHEMA_ENDPOINT,
-				filters: ['integriqSource' => $sourceId],
-				limit: 1
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: 'StUF register findAll failed: {err}',
-				context: ['err' => $e->getMessage(), 'schema' => self::SCHEMA_ENDPOINT]
-			);
-			return null;
-		}
+		$rows = $this->rows(
+			schema: self::SCHEMA_ENDPOINT,
+			read: fn (): mixed => $this->readConfiguration(schema: self::SCHEMA_ENDPOINT, filters: ['integriqSource' => $sourceId], limit: 1)
+		);
 
-		if (is_array(value: $objects) === false) {
-			return null;
-		}
-
-		return ($this->normaliseAll(objects: $objects)[0] ?? null);
+		return ($rows[0] ?? null);
 	}//end endpointOfSource()
 
 	/**
@@ -206,8 +194,23 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
 	public function findAll(string $schema, array $filters = [], int $limit = 100): array {
+		return $this->rows(
+			schema: $schema,
+			read: fn (): mixed => $this->readObjects(schema: $schema, filters: $filters, limit: $limit)
+		);
+	}//end findAll()
+
+	/**
+	 * The rows a read answers, each as a plain array; none when the read fails or answers no list.
+	 *
+	 * @param string   $schema The schema slug, for the log.
+	 * @param \Closure $read   The read.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function rows(string $schema, \Closure $read): array {
 		try {
-			$objects = $this->readObjects(schema: $schema, filters: $filters, limit: $limit);
+			$objects = $read();
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: 'StUF register findAll failed: {err}',
@@ -221,7 +224,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 		}
 
 		return $this->normaliseAll(objects: $objects);
-	}//end findAll()
+	}//end rows()
 
 	/**
 	 * Read the objects of a schema, or none when the register is absent.
