@@ -4,7 +4,8 @@
             "portaalBericht": {
                 "slug": "portaalBericht",
                 "icon": "MessageOutline",
-                "version": "1.1.0",
+                "version": "1.1.1",
+                "searchable": false,
                 "x-schema-org": "schema:Message",
                 "title": "Portaal Bericht",
                 "description": "A message sent by a citizen (burger/bedrijf/gemachtigde) to the case handler via the Mijn gemeente citizen portal, linked to a Dossiq case. Citizen identity (BSN/KvK) is a Nextcloud/DigiD session identity, never invented as a contact schema.",

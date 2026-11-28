@@ -10166,6 +10166,51 @@
                 }
             }
         },
+        "/cases/{caseId}/grant-accountability": {
+            "get": {
+                "operationId": "settlement-grant-accountability",
+                "summary": "The accountability of the case's grants",
+                "description": "The interim reports of the case's grant executions, the latest period first, with their assessment; the recoveries the settlements proposed, with the amount, what is paid back, the terms and the state; and the evidence documents linked to the case's applications, interim reports and settlements, with their kind, retention end and archive state. The case page's Interim reports, Recovery and Evidence cards read it. A case the user may not read answers 403 before anything is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "settlement"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/sessions": {
             "get": {
                 "operationId": "case-session-index",

@@ -8,7 +8,7 @@
  * The demo portal message and the three demo beschikkingen used to hold case
  * numbers ("zaak-2026-vth-09128", "zaak-2026-wmo-04832", ...).
  *
- * @spec openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'

@@ -7,7 +7,7 @@
  * toestemming.caseId holding a bare case uuid, so a search hit on one of them
  * opens its case.
  *
- * @spec openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'

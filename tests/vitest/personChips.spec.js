@@ -5,7 +5,7 @@
  * Boards DqTaken and DqContacten draw people as initials chips: 28px on the
  * task list, 36px grey on the contacts list.
  *
- * @spec openspec/changes/person-chips/specs/party-pages/spec.md#requirement-people-in-lists-are-initials-chips-as-the-boards-draw-them
+ * @spec openspec/changes/archive/2026-11-28-person-chips/specs/party-pages/spec.md#requirement-people-in-lists-are-initials-chips-as-the-boards-draw-them
  */
 
 import fs from 'fs'

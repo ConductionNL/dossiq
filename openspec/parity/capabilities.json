@@ -13690,7 +13690,7 @@
 				"requirement": [
 					"openspec/specs/termijn-pause-extension :: A pause names a reason that chases (REQ-TERM-011)"
 				],
-				"plan": "openspec/changes/termijn-notices-send"
+				"plan": "openspec/changes/archive/2026-11-28-termijn-notices-send"
 			},
 			"evidence": {
 				"openzaak": "openzaak@1.30.0 stores dates and sends ZGW notifications on change; no timed chasing",
@@ -17799,7 +17799,7 @@
 				"requirement": "openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)",
 				"plan": [
 					"openspec/changes/case-mail-through-the-mail-account-with-rfc-8058",
-					"openspec/changes/termijn-notices-send"
+					"openspec/changes/archive/2026-11-28-termijn-notices-send"
 				]
 			},
 			"evidence": {
