@@ -247,7 +247,10 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 		}
 
 		$first = ($rows[0] ?? []);
+		if (is_array($first) === false) {
+			return [];
+		}
 
-		return is_array($first) === true ? $first : [];
+		return $first;
 	}//end currentVersion()
 }//end class

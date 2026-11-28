@@ -646,8 +646,11 @@ class CitizenManifest implements CitizenManifestInterface {
 	 */
 	private function wooCaseType(): string {
 		$resolved = trim((string)($this->caseTypes['startWooVerzoekAlgemeen'] ?? ''));
+		if ($resolved === '') {
+			return WooRequestIntake::CASE_TYPE_ID;
+		}
 
-		return $resolved !== '' ? $resolved : WooRequestIntake::CASE_TYPE_ID;
+		return $resolved;
 	}//end wooCaseType()
 	/**
 	 * The one update a resident may make on their own case.
