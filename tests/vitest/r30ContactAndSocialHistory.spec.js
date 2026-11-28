@@ -6,7 +6,7 @@
  * 1988"); board DqSociaalDomein draws the side history as stacked rows, the
  * moment and who under the action.
  *
- * @spec openspec/changes/contact-birth-longdate-social-history-stacked/specs/party-pages/spec.md#requirement-the-date-of-birth-is-written-out-and-the-social-history-is-stacked
+ * @spec openspec/changes/archive/2026-11-28-contact-birth-longdate-social-history-stacked/specs/party-pages/spec.md#requirement-the-date-of-birth-is-written-out-and-the-social-history-is-stacked
  */
 
 import fs from 'fs'

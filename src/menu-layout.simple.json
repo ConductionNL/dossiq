@@ -3032,7 +3032,8 @@
 						"_note": "DqZaakHistorie: the history card draws no note form; its Add note brings the case-note-card under it into view. The content is the manifest's with `composer: separate`, and the audit trail link of r24/history-audit-trail-link, because a patch replaces the whole content key.",
 						"content": {
 							"manage": true,
-							"title": "Case history",
+							"title": "History of the case",
+							"subtitle": "What happened, who did it and when, newest first",
 							"exportName": "case-history",
 							"auditTrailLink": true,
 							"auditTrailTab": "audit",

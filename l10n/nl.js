@@ -4298,7 +4298,7 @@ OC.L10N.register(
         "high": "hoog",
         "Highest value": "Hoogste waarde",
         "Highest-priority follow-up type dispatched on submit": "Soort vervolgactie met de hoogste prioriteit die bij indienen wordt gestart",
-        "History": "Geschiedenis",
+        "History": "Historie",
         "History of status changes (JSON-encoded array)": "Historie van de statuswijzigingen (array in JSON)",
         "History of the case": "Historie van de zaak",
         "Hit policy": "Hit policy",

@@ -6,7 +6,7 @@
  * Board DqZaakHistorie: "Notitie toevoegen" is a card of its own under the
  * history card, and the history card keeps Add note without a form.
  *
- * @spec openspec/changes/history-note-card/specs/case-page/spec.md
+ * @spec openspec/changes/archive/2026-11-28-history-note-card/specs/case-page/spec.md
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
@@ -40,5 +40,11 @@ describe('DqZaakHistorie note card', () => {
 		const note = widget('case-note-card')
 		expect(note.content.title).toBe(note.title)
 		expect(note.content.subtitle).toBe(note.subtitle)
+	})
+
+	it('names the tab Historie, as every board draws it', () => {
+		const tab = widget('case-panels').content.tabs.find((entry) => entry.label === 'History')
+		expect(tab).toBeTruthy()
+		expect(nl.History).toBe('Historie')
 	})
 })
