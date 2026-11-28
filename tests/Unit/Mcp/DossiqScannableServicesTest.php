@@ -107,6 +107,27 @@ class DossiqScannableServicesTest extends TestCase {
 	}//end testTheListIsExactlyTheAttributedClasses()
 
 	/**
+	 * The list sits in the bound class itself as `Foo::class` constants.
+	 *
+	 * The orphaned-write-capability gate finds the reflected tool classes by
+	 * reading the class the alias binds; a list kept in another class made every
+	 * attributed write without a PHP caller look dead (AppointmentTools::scheduleAppointment).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 */
+	public function testTheListSitsInTheBoundClass(): void {
+		$this->assertSame(expected: DossiqScannableServices::CLASSES, actual: (new DossiqScannableServices())->getScannableServiceClasses());
+
+		$source = (string) file_get_contents(filename: dirname(path: __DIR__, levels: 3).'/lib/Mcp/DossiqScannableServices.php');
+		foreach (DossiqScannableServices::CLASSES as $class) {
+			$short = substr(string: $class, offset: (int) strrpos(haystack: $class, needle: '\\') + 1);
+			$this->assertMatchesRegularExpression(pattern: '/\\b'.$short.'::class\\b/', string: $source, message: $short.' is not listed in the bound class.');
+		}
+	}//end testTheListSitsInTheBoundClass()
+
+	/**
 	 * Every tool declares a description, a valid scope, a subject and an action,
 	 * and the reads declare themselves read-only.
 	 *

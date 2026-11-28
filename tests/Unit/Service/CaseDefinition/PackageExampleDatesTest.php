@@ -71,7 +71,7 @@ class PackageExampleDatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/investigation-steps-in-the-case-type/specs/case-page/spec.md
+	 * @spec openspec/specs/case-page/spec.md
 	 */
 	public function testFillsTokensInsideAJsonTextAnswer(): void {
 		$today = new DateTimeImmutable('2026-10-18 15:42', new DateTimeZone('Europe/Amsterdam'));
