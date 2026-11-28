@@ -12878,7 +12878,7 @@
 					"openspec/specs/admin-settings :: Status Type Management [MVP]"
 				],
 				"plan": [
-					"openspec/changes/case-type-status-field-lists-as-config",
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
 					"openspec/changes/status-type-phase"
 				]
 			},
@@ -19444,7 +19444,7 @@
 				],
 				"plan": [
 					"openspec/changes/case-type-handler-label",
-					"openspec/changes/case-type-status-field-lists-as-config"
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config"
 				]
 			},
 			"evidence": {
