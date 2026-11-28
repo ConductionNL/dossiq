@@ -5263,6 +5263,7 @@ OC.L10N.register(
         "Make any status transition, whichever group it is authorised for": "Elke statusovergang maken, voor welke groep die ook is toegestaan",
         "Make sure the objection advisory committee is held as a governance body, and note its id on the objection.": "Zorg dat de bezwaaradviescommissie als bestuursorgaan bestaat, en noteer haar id op het bezwaar.",
         "Make the batch": "Partij maken",
+        "Manage API keys": "API-sleutels beheren",
         "Manage fees in shillinq": "Leges beheren in shillinq",
         "Manage object types": "Objecttypen beheren",
         "Manage objections, appeals, decisions and BAC advice from a single overview.": "Beheer bezwaren, beroepen, beslissingen en BAC-adviezen vanuit één overzicht.",
