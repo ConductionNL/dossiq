@@ -151,7 +151,7 @@ class InformationRequestService {
 	}//end ask()
 
 	/**
-	 * Send the request letter and, when it went out, suspend the term.
+	 * Send the request letter and, when it went out, suspend the term; refuse first what the pause would refuse.
 	 *
 	 * @param InformationRequestRun                                                     $run     The case, its running term and the items.
 	 * @param array{recipient: string, days: int, rationale: string, pauseReason: string} $request Who it goes to, the days given,
@@ -161,12 +161,19 @@ class InformationRequestService {
 	 *               record: array<string, mixed>|null, error: string}
 	 *
 	 * @throws RefusedException When the case type refuses a suspension this long, or does not declare the reason named.
+	 *         Raised before the letter is sent.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	private function sendAndSuspend(InformationRequestRun $run, array $request): array {
 		$run->recipient = $request['recipient'];
 		$run->days = $request['days'];
 		$run->rationale = $request['rationale'];
 		$run->pauseReason = $request['pauseReason'];
+
+		// Nothing goes out that cannot be suspended: the pause's own checks run
+		// before the letter, so a refusal leaves the applicant unasked.
+		$this->pause->assertMayPause(termInstanceId: $run->instanceId, durationDays: $run->days, pauseReason: $run->pauseReason);
 
 		$failure = $this->sendRequestLetter(run: $run);
 		if ($failure !== null) {

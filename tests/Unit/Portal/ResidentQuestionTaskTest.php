@@ -32,7 +32,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+ * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
  */
 class ResidentQuestionTaskTest extends TestCase {
 
@@ -224,6 +224,25 @@ class ResidentQuestionTaskTest extends TestCase {
 			$register->errors(slug: 'aanvullingsverzoek', payload: ['portalTask' => '0b7c6f1e-2d4a-4c1b-9f0e-1a2b3c4d5e6f'], creating: false)
 		);
 	}//end testTheRequestSchemaTakesThePortalTask()
+
+	/**
+	 * Dossiq writes `portalTask` after the request exists, so the property is not readOnly.
+	 *
+	 * 🔴 LIVE DEFECT (28 Nov): OpenRegister refuses every update of a readOnly
+	 * property ("Cannot modify readOnly property: portalTask"), the app's own
+	 * included, so the request never remembered its task and answering the
+	 * request left "Vul uw aanvraag aan" open in the resident's portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 */
+	public function testThePortalTaskCanBeWrittenAfterTheRequestIsStored(): void {
+		$register = new RealSchemaValidator();
+		$property = $register->schemas['aanvullingsverzoek']['properties']['portalTask'];
+
+		$this->assertNotTrue(condition: ($property['readOnly'] ?? false), message: 'OpenRegister refuses an update of a readOnly property');
+	}//end testThePortalTaskCanBeWrittenAfterTheRequestIsStored()
 
 	/**
 	 * The task carries the trimmed subject, case, id and title, and the whole task is as pinned.

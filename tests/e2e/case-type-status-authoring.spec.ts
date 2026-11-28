@@ -7,16 +7,16 @@
  *
  * WHAT ONLY A BROWSER CAN SHOW HERE
  * ---------------------------------
- * `tests/vitest/statusTypeForm.spec.js` pins the mapping between a stored
- * status and the form, and `StatusTypeLookupTest`, `SetStatusHandlerTest` and
- * `StatusChecklistTest` pin the readers on the server. Each half is green on
- * its own. What none of them can show is the CHAIN a functional administrator
- * relies on: that the Statuses tab actually writes the colour, the role and
- * the checklist it offers, and that what it wrote is then read by the thing
- * it is for. A role nobody's flow can find, or a checklist item that never
- * becomes a task, looks exactly like a working form until a case arrives.
+ * `tests/vitest/caseTypeStatusFieldLists.spec.js` pins the manifest's
+ * Statuses list and its form, and `StatusTypeLookupTest`, `SetStatusHandlerTest`
+ * and `StatusChecklistTest` pin the readers on the server. Each half is green
+ * on its own. What none of them can show is the CHAIN a functional
+ * administrator relies on: that the Statuses list actually writes the colour,
+ * the role and the checklist it offers, and that what it wrote is then read by
+ * the thing it is for. A role nobody's flow can find, or a checklist item that
+ * never becomes a task, looks exactly like a working form until a case arrives.
  *
- * So each test drives the admin page for the part a person does, and then
+ * So each test drives the case type page for the part a person does, and then
  * asks the PRODUCT, not the form, whether it took:
  *
  *  - the role is read back by running a flow step that names only the role
@@ -27,14 +27,13 @@
  *  - the deadline is read back off a case filed through the New case dialog,
  *    not off the case type's blueprint, which is only the input to it.
  *
- * WHERE THE STATUSES TAB LIVES
- * ----------------------------
- * `StatusesTab` is mounted by `CaseTypeDetail` inside the Nextcloud admin
- * settings page (`/settings/admin/dossiq`), not by the in-app case type page:
- * that one renders the read-only blueprint widget. The admin page mounts
- * fourteen OpenRegister-backed sections and has been measured between ~7s and
- * 3.2 minutes under CI's `php -S`, which is why its load gets its own budget
- * and why the tests that use it carry a five-minute timeout.
+ * WHERE THE STATUSES LIVE
+ * -----------------------
+ * On the case type's own page (`/settings/case-types/<id>`), Statuses tab: the
+ * manifest's `case-type-statuses-editor` object list over nextcloud-vue
+ * (case-type-status-field-lists-as-config). A row is edited through its
+ * Actions menu, in the same form dialog as Add status; the checklist is a
+ * list inside that form, each item added in its own small form.
  *
  * LOCALE
  * ------
@@ -64,6 +63,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, openCaseTypeTab, tickCheckbox } from './helpers/nav.ts'
@@ -120,16 +120,6 @@ function writeHeaders(): Record<string, string> {
 }
 
 /**
- * Escape a literal for use inside a RegExp.
- *
- * @param text The literal.
- * @return The escaped literal.
- */
-function escapeRegExp(text: string): string {
-	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/**
  * Create one statusType of the authored case type.
  *
  * @param name  The status name, without the run prefix.
@@ -153,93 +143,122 @@ async function seedStatus(
 }
 
 /**
- * Open the authored case type's Statuses tab on its Case types page.
+ * Open the authored case type's Statuses list on its Case types page.
+ *
+ * The list is the manifest's `case-type-statuses-editor` object list
+ * (case-type-status-field-lists-as-config): its card is found by its own
+ * Add status button, which no other card on the page carries.
  *
  * @param page The Playwright page.
- * @return The statuses editor.
+ * @return The Statuses card.
  */
 async function openStatusesTab(page: Page): Promise<Locator> {
 	await openCaseTypeTab(page, authored.title, /^(Statuses|Statussen)/)
-	const admin = page.locator('.statuses-tab')
-	await expect(admin.locator('.statuses-tab__list')).toBeVisible({
+	const list = page.locator('.cn-widget-wrapper').filter({
+		has: page.getByRole('button', { name: /^(Add status|Status toevoegen)$/ }),
+	})
+	await expect(list.getByTestId('cn-object-list-table')).toBeVisible({
 		timeout: 30_000,
 	})
-	return admin
+	return list
 }
 
 /**
- * The view-mode row of one status on the Statuses tab.
+ * The row of one status in the Statuses list.
  *
- * @param admin The case type admin section.
- * @param name  The status name, without the run prefix.
+ * @param list The Statuses card.
+ * @param name The status name, without the run prefix.
  * @return The row.
  */
-function statusRow(admin: Locator, name: string): Locator {
-	return admin
-		.locator('.status-type-row:not(.status-type-row--editing)')
+function statusRow(list: Locator, name: string): Locator {
+	return list
+		.getByTestId('cn-object-row')
 		.filter({ hasText: `${RUN_PREFIX} ${name}` })
 }
 
 /**
- * Put one status in edit mode and return the edit form's row.
+ * The open status form, found by a field only the status form has.
  *
- * The edit row is found by its CLASS rather than by the status's name: in
- * edit mode the name sits in an input's value, which `hasText` cannot see.
- *
- * @param admin The case type admin section.
- * @param name  The status name, without the run prefix.
- * @return The row in edit mode.
+ * @param page The Playwright page.
+ * @return The dialog.
  */
-async function startEditing(admin: Locator, name: string): Promise<Locator> {
-	const full = escapeRegExp(`${RUN_PREFIX} ${name}`)
-	await statusRow(admin, name)
-		.getByRole('button', {
-			name: new RegExp(`^(Edit ${full}|${full} bewerken)$`),
-		})
-		.click()
-
-	const editing = admin.locator('.status-type-row--editing')
-	await expect(editing).toHaveCount(1)
-	return editing
+function statusForm(page: Page): Locator {
+	return page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="publicLabel"]') })
 }
 
 /**
- * Pick one option in an NcSelect, by the combobox's label.
+ * One field of a form dialog, by its schema key.
  *
- * @param page    The Playwright page.
- * @param scope   Where the select lives.
- * @param label   The select's accessible name.
- * @param option  The option's accessible name.
+ * @param dialog The form dialog.
+ * @param key    The property key.
+ * @return The field.
+ */
+function field(dialog: Locator, key: string): Locator {
+	return dialog.locator(`[data-cn-field="${key}"]`)
+}
+
+/**
+ * Open one status in the list's Edit form, through the row's Actions menu.
+ *
+ * @param page The Playwright page.
+ * @param list The Statuses card.
+ * @param name The status name, without the run prefix.
+ * @return The open form.
+ */
+async function startEditing(
+	page: Page,
+	list: Locator,
+	name: string,
+): Promise<Locator> {
+	const row = statusRow(list, name)
+	await expect(row).toHaveCount(1, { timeout: 30_000 })
+	await row.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+	await page.getByRole('menuitem', { name: /^(Edit|Bewerken)$/ }).click()
+
+	const dialog = statusForm(page)
+	await expect(dialog).toBeVisible({ timeout: 30_000 })
+	// The form opens on the stored row: the name is in, not a fresh form.
+	await expect(field(dialog, 'name').getByRole('textbox')).toHaveValue(
+		`${RUN_PREFIX} ${name}`,
+	)
+	return dialog
+}
+
+/**
+ * Pick one option in a select of the form, by the field's key.
+ *
+ * @param page   The Playwright page.
+ * @param dialog The form dialog.
+ * @param key    The property key.
+ * @param option The option's text.
  */
 async function pick(
 	page: Page,
-	scope: Locator,
-	label: RegExp,
+	dialog: Locator,
+	key: string,
 	option: RegExp,
 ): Promise<void> {
-	await scope.getByRole('combobox', { name: label }).click()
+	await field(dialog, key).getByRole('combobox').click()
 	// By TEXT, not by accessible name. NcSelect's default option splits its
 	// label into two spans for the ellipsis, and the accessible name joins
 	// them with a space: "In progress" computes as something like
-	// "In progr ess" and a name match never hits. The colour options render
-	// through their own slot and would match either way; the role options do
-	// not. textContent has no separator, so hasText sees what a reader sees.
-	await page.getByRole('option').filter({ hasText: option }).click()
+	// "In progr ess" and a name match never hits. textContent has no
+	// separator, so hasText sees what a reader sees.
+	await page.getByRole('option').filter({ hasText: option }).first().click()
 }
 
 /**
- * Save the edit form and wait for the row to fall back to view mode.
+ * Save the form and wait for it to close.
  *
- * @param editing The row in edit mode.
- * @param admin   The case type admin section.
+ * @param dialog The form dialog.
  */
-async function save(editing: Locator, admin: Locator): Promise<void> {
-	await editing.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
-	// Back in view mode is what a successful save looks like. A refused save
+async function save(dialog: Locator): Promise<void> {
+	await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
+	// A closed dialog is what a successful save looks like. A refused save
 	// keeps the form open with its error, so this wait fails naming that.
-	await expect(admin.locator('.status-type-row--editing')).toHaveCount(0, {
-		timeout: 30_000,
-	})
+	await expect(dialog).toBeHidden({ timeout: 30_000 })
 }
 
 /**
@@ -437,27 +456,24 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 	test('a colour and a role picked on the Statuses tab reach the row and a flow', async ({
 		page,
 	}) => {
-		const admin = await openStatusesTab(page)
+		const list = await openStatusesTab(page)
 
-		const editing = await startEditing(admin, 'In behandeling')
-		await pick(page, editing, /^(Colour|Kleur)$/, /^\s*(Orange|Oranje)\s*$/)
-		await pick(
-			page,
-			editing,
-			/^(Role|Rol)$/,
-			/^\s*(In progress|In behandeling)\s*$/,
-		)
-		await save(editing, admin)
+		const editing = await startEditing(page, list, 'In behandeling')
+		await pick(page, editing, 'colour', /^\s*(Orange|Oranje)\s*$/)
+		await pick(page, editing, 'role', /^\s*(In progress|In behandeling)\s*$/)
+		await save(editing)
 
-		// THEN the status row shows that colour.
-		const row = statusRow(admin, 'In behandeling')
-		await expect(row.locator('.status-type-row__swatch')).toHaveAttribute(
+		// THEN the status row shows that colour: the swatch beside the name
+		// and the colour's own label in its column.
+		const row = statusRow(list, 'In behandeling')
+		await expect(row.locator('.cn-cell-renderer__swatch-dot')).toHaveAttribute(
 			'style',
 			/--nl-color-orange\b/,
+			{ timeout: 30_000 },
 		)
-		await expect(row.locator('.status-type-row__role')).toHaveText(
-			/^\s*(In progress|In behandeling)\s*$/,
-		)
+		await expect(row.getByRole('cell').nth(1)).toHaveText(/^\s*(Orange|Oranje)\s*$/)
+		// The list draws no role column; the role is read back from the store
+		// below and, which is the point, by a flow.
 
 		// What the page wrote, which is what everything below reads.
 		const stored = await showObject(api, 'statusType', authored.progress)
@@ -515,22 +531,23 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 	test('the two applicant fields are offered on the status row, and what is typed is stored', async ({
 		page,
 	}) => {
-		const admin = await openStatusesTab(page)
-		const editing = await startEditing(admin, 'Toetsing')
+		const list = await openStatusesTab(page)
+		const editing = await startEditing(page, list, 'Toetsing')
 
 		// THEN both fields are offered, under a heading that says whose words
 		// they are. By ACCESSIBLE NAME rather than by testid: a field a screen
 		// reader cannot name is not offered to everybody who authors a case
-		// type, and a testid would pass on one that is unlabelled.
+		// type, and a testid would pass on one that is unlabelled. The name
+		// carries the form's "(optional)" after the label.
 		const label = editing.getByRole('textbox', {
-			name: /^(Public label|Publiek label)$/,
+			name: /^(Public label|Publiek label)\b/,
 		})
 		const description = editing.getByRole('textbox', {
-			name: /^(Public description|Publieke omschrijving)$/,
+			name: /^(Public description|Publieke omschrijving)\b/,
 		})
 		await expect(
 			editing.getByRole('heading', {
-				name: /^(What the applicant sees|Wat de aanvrager ziet)$/,
+				name: /^(For the applicant|Voor de aanvrager)$/,
 			}),
 		).toBeVisible()
 		await expect(label).toBeVisible()
@@ -545,7 +562,7 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 
 		await label.fill('We beoordelen uw aanvraag')
 		await description.fill('U hoeft nu niets te doen.')
-		await save(editing, admin)
+		await save(editing)
 
 		// What the page wrote. The form maps both directions, so a property
 		// missing from either would come back empty here.
@@ -554,10 +571,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		expect(String(stored.publicDescription)).toBe('U hoeft nu niets te doen.')
 
 		// AND reopening the row shows what was saved rather than a fresh form.
-		const reopened = await startEditing(admin, 'Toetsing')
+		const reopened = await startEditing(page, list, 'Toetsing')
 		await expect(
 			reopened.getByRole('textbox', {
-				name: /^(Public label|Publiek label)$/,
+				name: /^(Public label|Publiek label)\b/,
 			}),
 		).toHaveValue('We beoordelen uw aanvraag')
 	})
@@ -566,23 +583,34 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 	test('a required checklist item saved on a status becomes a task on the case', async ({
 		page,
 	}) => {
-		const admin = await openStatusesTab(page)
+		const list = await openStatusesTab(page)
 
-		const editing = await startEditing(admin, 'Toetsing')
-		await editing.getByTestId('status-type-checklist-add').click()
-		// Through the ROW rather than the per-field test ids: where a test id
-		// lands on an Nc input (wrapper or control) differs per component, and
-		// the row holds exactly one textbox and one checkbox.
-		const item = editing.locator('.status-type-form__checklist-row')
-		await expect(item).toHaveCount(1)
-		await item.getByRole('textbox').fill(CHECK_IDENTITY)
-		await tickCheckbox(item.getByRole('checkbox'))
-		await save(editing, admin)
+		const editing = await startEditing(page, list, 'Toetsing')
+		const checklist = field(editing, 'checklist')
+		await checklist
+			.getByRole('button', {
+				name: /^(Add a checklist item|Checklistpunt toevoegen)$/,
+			})
+			.click()
+		// The item opens in its own small form over the status form, found by
+		// the two fields only a checklist item has.
+		const item = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-cn-field="title"]') })
+			.filter({ has: page.locator('[data-cn-field="required"]') })
+		await expect(item).toBeVisible({ timeout: 15_000 })
+		await field(item, 'title').getByRole('textbox').fill(CHECK_IDENTITY)
+		// The switch's input sits under its label, which takes the click.
+		await tickCheckbox(field(item, 'required').getByRole('switch'))
+		await item.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		await expect(item).toBeHidden({ timeout: 15_000 })
 
-		// THEN the status row reports one checklist item.
-		await expect(
-			statusRow(admin, 'Toetsing').locator('.status-type-row__checklist'),
-		).toHaveText(/^\s*1 (checklist item|checklistpunt)\s*$/)
+		// THEN the status form lists the one item before it is saved.
+		await expect(checklist.getByTestId('cn-object-row')).toHaveCount(1)
+		await expect(checklist.getByTestId('cn-object-row')).toContainText(
+			CHECK_IDENTITY,
+		)
+		await save(editing)
 
 		// What the page wrote: one item, required, under the scenario's title.
 		const stored = await showObject(api, 'statusType', authored.review)
@@ -606,9 +634,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Work|Werk)$/ }).click()
+		// The case page's Tasks tab; its name carries the open count.
+		await strip.getByRole('tab', { name: /^(Tasks|Taken)\b/ }).first().click()
 		const panel = strip.locator('[role="tabpanel"]:not([hidden])')
-		await expect(panel.locator('.cn-tasks-widget')).toContainText(
+		await expect(panel).toContainText(
 			CHECK_IDENTITY,
 			{ timeout: 30_000 },
 		)
@@ -624,6 +653,9 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await dismissSupportDialog(page)
 		await page
 			.getByRole('button', { name: /^(New case|Nieuwe zaak)$/ })
+			// The navigation and the page header both carry one; either opens
+			// the same dialog.
+			.first()
 			.click({ timeout: 30_000 })
 		// The dialog ROOT: NcDialog renders its buttons in a footer beside the
 		// div that carries the test id.
@@ -649,7 +681,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			.locator('[data-cn-field="title"]')
 			.getByRole('textbox')
 			.fill(title)
-		await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		// The manifest names the confirm button (formConfirmLabel).
+		await dialog
+			.getByRole('button', { name: /^(Create case|Zaak aanmaken)$/ })
+			.click()
 
 		let filed: any = null
 		await expect(async () => {
@@ -657,7 +692,9 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			filed = rows.find((row) => String(row.title ?? '') === title) ?? null
 			expect(filed, 'the case should have been filed').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
-		cases.deadline = objectId(filed)
+		// Filed through the dialog, so tracked by hand: an untracked case keeps
+		// its case type from being removed at teardown.
+		cases.deadline = trackCreatedObject('case', objectId(filed))
 
 		// THEN the deadline is six weeks after the start date. Read off the
 		// stored case, because the deadline is materialised at save time; the

@@ -14,7 +14,13 @@ Filed and built 10 Oct 2026 by lane L2 (decision 169, Q-dossiq-L2-1).
 
 ## 3. Live
 
-- [ ] 3.1 Live: a handler asks on a case of Sanne de Vries; her portal task list shows "Vul uw aanvraag aan" due on the hersteltermijn; recording the answer removes it. (live pass, decision 139)
+- [x] 3.1 Live: a handler asks on a case of Sanne de Vries; her portal task list shows "Vul uw aanvraag aan" due on the hersteltermijn; recording the answer removes it. (live pass, decision 139)
+  - 28 Nov (own NC 34 + MariaDB, OpenRegister main, portaliq development, a resident dev session): case
+    2026-4846 (Woo-verzoek v2, the resident's) asked, sent, term suspended, hersteltermijn 2026-12-12. The
+    portal task list showed "Vul uw aanvraag aan" with `dueAt` at the end of 12-12-2026 (UTC: the sandbox
+    has no administrator time zone). Recording the answer removed it. Before this PR the request never
+    remembered its task, because `portalTask` was readOnly and OpenRegister refuses that update, so the
+    task stayed open. Tasks raised before the fix stay open on existing instances; close them by hand.
 
 ## 4. A partner organisation gets a task from the case
 

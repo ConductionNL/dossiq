@@ -142,6 +142,34 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	}//end registerPauze()
 
 	/**
+	 * Refuse, before anything is sent, a pause registerPauze() would refuse.
+	 *
+	 * 🔴 ASKING AND SUSPENDING ARE ONE ACT (Awb 4:5, 4:15). The request letter
+	 * goes out before the pause is registered, so a case type that forbids the
+	 * suspension used to be told only after the letter had left: the applicant
+	 * was asked, nothing was recorded and the term ran on (live, 28 Nov, the
+	 * Woo case type's first version). The same checks run here first, and
+	 * write nothing.
+	 *
+	 * @param string $termInstanceId Instance id.
+	 * @param int    $durationDays   Pause days requested.
+	 * @param string $pauseReason    The declared reason key, or ''.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the instance is missing or already paused.
+	 * @throws RefusedException When the case type forbids the suspension, forbids it this
+	 *         long, or does not declare the reason named.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function assertMayPause(string $termInstanceId, int $durationDays, string $pauseReason = ''): void {
+		$instance = $this->pausableInstance(termInstanceId: $termInstanceId);
+		$this->assertSuspensionAllowed(instance: $instance, durationDays: $durationDays);
+		$this->resolveReason(instance: $instance, key: $pauseReason);
+	}//end assertMayPause()
+
+	/**
 	 * Pause the instance the run names, when its case type allows it, and record the event.
 	 *
 	 * @param PauseRegistrationRun $run         The instance, the duration, the rationale and the document link.

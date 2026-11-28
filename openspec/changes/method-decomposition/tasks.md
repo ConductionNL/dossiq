@@ -2471,6 +2471,36 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `IntakeSourceRecords`, where it moved. Own tests: `tests/Unit/Service/Intake/IntakeSourceRecordsTest` (6),
         `AssigneeOrAdminGuardTest` (3) and `DsoCaseStepsTest` (2); dropping the decision date from the record sync turns
         `IntakeSourceRecordsTest` and the golden test red (checked).
+  - [x] 8ez `Controller/CaseFileEditorController` (1, suppressed: CouplingBetweenObjects 19 against 13). Finding the
+        file in the case's own store folder and refusing one the caller may not read (OpenRegister's restriction guard,
+        answered 503 without OpenRegister) or write (the document write gate) moved to `Controller/Support/CaseFileChecks`
+        (`caseFile()`, `fileRefusal()`); sharing the file for editing (OpenRegister's sharing handler with read and
+        update only), accepting the store's pending share for the caller and the editor link (the office editor's page
+        for an office document, else the Files app) moved to `Controller/Support/EditShare` (`share()`). Bodies moved
+        unchanged, the log lines still name the controller, and the controller's public constants now point at the
+        helpers' own. The controller keeps the route, the signed-in and case-change checks and the order of the checks;
+        it takes the two helpers by injection, so its constructor shrinks from ten parameters to five (the container
+        autowires both). Its suppression is gone; phpmd: zero findings on the three files under both rulesets.
+        Characterisation, green before and after: `CaseFileEditorControllerTest` (11, the accept, office and refusal
+        cases), which now builds the two helpers over the same doubles. Own tests:
+        `tests/Unit/Controller/Support/CaseFileChecksTest` (4: the case folder, no id, a failing store and a folder, no
+        restriction guard, the write gate asked for a document's file) and `EditShareTest` (2: a refused share answers
+        500 and is logged, the grant is read and update for the caller).
+  - [x] 8fa `Controller/StoreController` (1, suppressed: CouplingBetweenObjects 19 against 13). The calls on
+        OpenRegister's store engine moved to `Controller/Support/StoreEngineCalls`: dossiq's descriptor, `search()` (the
+        cards for a query and kind, an engine failure logged and answered as unreachable), `resolve()` (a failure logged
+        and answered as no item) and `publish()` (the publish-group refusal, everyone refused without an authorizer, and
+        the 400 without an item). Writing an item's components moved to `Controller/Support/StoreItemInstall`
+        (`install()`), with the `INSTALLABLE_SLUGS` security boundary and the identity strip of `asNewObject()`. Reading
+        and saving the registry connection moved to `Controller/Support/StoreRegistrySettings` (`read()` never carries
+        the token, `save()` leaves the stored token on an empty one, then records the Store card's status). Bodies moved
+        unchanged. The controller keeps the routes, their attributes, the anonymous 401s and the slug check; it takes
+        the three helpers by injection, so its constructor goes from seven parameters to five. Its suppression is gone;
+        phpmd: zero findings on the four files under both rulesets.
+        Characterisation, green before and after: `StoreControllerTest` (22: publish, search, install, the overwrite
+        guard and the token rules), which now builds the three helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `StoreEngineCallsTest` (2), `StoreItemInstallTest` (2) and
+        `StoreRegistrySettingsTest` (2).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

@@ -1,6 +1,6 @@
 # case-types Delta: case-type-status-field-lists-as-config
 
-**Status**: in-progress
+**Status**: done
 **Scope**: dossiq
 
 ## MODIFIED Requirements

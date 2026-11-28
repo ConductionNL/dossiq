@@ -71,6 +71,7 @@ class PortalCasePageTest extends TestCase {
 		$this->assertSame(
 			[
 				'tasks',
+				'citizenCase',
 				'steps',
 				'detail',
 				'documents',
@@ -303,7 +304,7 @@ class PortalCasePageTest extends TestCase {
 	 *
 	 * @dataProvider residentAudienceProvider
 	 *
-	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
 	 */
 	public function testTheCaseNamesItsOutcomeFields(string $audience): void {
 		$cases = null;
@@ -320,6 +321,33 @@ class PortalCasePageTest extends TestCase {
 		);
 		$this->assertContains(needle: $cases['outcome']['labelField'], haystack: $cases['fields']);
 		$this->assertContains(needle: $cases['outcome']['descriptionField'], haystack: $cases['fields']);
+	}
+
+	/**
+	 * The outcome sits above the steps, as board ZaakAfgerond draws it: the
+	 * case screen as the outcome only, while the screen at the bottom keeps
+	 * the actions, which show no outcome.
+	 *
+	 * @param string $audience The resident audience.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 *
+	 * @dataProvider residentAudienceProvider
+	 */
+	public function testTheOutcomeSitsAboveTheSteps(string $audience): void {
+		$blocks = $this->pagesById(audience: $audience)['mijnZaken']['blocks'];
+		$types  = array_column($blocks, 'type');
+		$steps  = array_search('steps', $types, true);
+
+		$this->assertIsInt(actual: $steps);
+		$this->assertSame(
+			expected: ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'],
+			actual: $blocks[$steps - 1]
+		);
+		$screens = array_values(array_filter($blocks, static fn (array $block): bool => $block['type'] === 'citizenCase'));
+		$this->assertSame(expected: ['outcome', 'actions'], actual: array_column($screens, 'display'));
 	}
 
 	/**
