@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -104,4 +105,26 @@ class CitizenManifestTest extends TestCase {
 		$this->assertContains('termNote', $cases['fields']);
 		$this->assertContains('resultLink', $cases['fields']);
 	}//end testTheCaseCollectionCarriesTheTermNoteAndTheResultLink()
+
+	/**
+	 * A Woo request without a dossier opens the current version the provider resolved, else the seeded one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	public function testTheWooRequestOpensTheCurrentVersion(): void {
+		$caseTypeOf = static function (CitizenManifest $manifest): string {
+			foreach ($manifest->actions() as $action) {
+				if (($action['id'] ?? '') === 'startWooVerzoekAlgemeen') {
+					return (string)($action['defaults']['caseType'] ?? '');
+				}
+			}
+
+			return '';
+		};
+
+		$this->assertSame(expected: 'ct-woo-v2', actual: $caseTypeOf(new CitizenManifest(caseTypes: ['startWooVerzoekAlgemeen' => ' ct-woo-v2 '])));
+		$this->assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
+	}//end testTheWooRequestOpensTheCurrentVersion()
 }//end class
