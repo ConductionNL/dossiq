@@ -32,6 +32,47 @@ function review(caseId: string, path: string): string {
 	return `/index.php/apps/dossiq/api/cases/${caseId}/review${path}`
 }
 
+/** The document types this run made, by name, so each is made once. */
+const documentTypes: Record<string, string> = {}
+
+/**
+ * A document type (informatieobjecttype), made once per run and name.
+ *
+ * @return Its id.
+ */
+async function documentType(api: APIRequestContext, token: string, name: string): Promise<string> {
+	if (documentTypes[name] === undefined) {
+		documentTypes[name] = objectId(await createObject(api, token, 'informatieobjecttype', {
+			description: `${RUN_PREFIX} ${name}`,
+			informatieobjectcategorie: 'incoming',
+			vertrouwelijkheidaanduiding: 'openbaar',
+		}))
+	}
+	return documentTypes[name]
+}
+
+/**
+ * A document on the case, as the review reads it: an informatieobject linked
+ * to the case through a zaakinformatieobject.
+ *
+ * @return The informatieobject.
+ */
+async function caseDocument(
+	api: APIRequestContext,
+	token: string,
+	caseId: string,
+	fields: Record<string, unknown> & { title: string },
+): Promise<any> {
+	const doc = await createObject(api, token, 'informatieobject', {
+		fileName: `${RUN_PREFIX}-${Math.random().toString(36).slice(2, 8)}.pdf`,
+		vertrouwelijkheidaanduiding: 'openbaar',
+		informatieobjecttype: await documentType(api, token, 'Document'),
+		...fields,
+	})
+	await createObject(api, token, 'zaakinformatieobject', { case: caseId, informatieobject: objectId(doc) })
+	return doc
+}
+
 /** A case type that reviews its documents, with exports sampled at five pages. */
 async function reviewingCaseType(
 	api: APIRequestContext,
@@ -68,8 +109,7 @@ async function caseWithDocuments(
 	const caseId = objectId(created)
 	const documents: string[] = []
 	for (const [n, relevance] of marks.entries()) {
-		const doc = await createObject(api, token, 'document', {
-			case: caseId,
+		const doc = await caseDocument(api, token, caseId, {
 			title: `Document ${n + 1}`,
 			pageCount: 3,
 			...extra,
@@ -228,21 +268,28 @@ test.describe('Document review', () => {
 		request,
 	}) => {
 		const token = await getRequestToken(request)
+		// The depth is keyed by the document's informatieobjecttype.
+		const exportType = await documentType(request, token, 'export')
+		const letterType = await documentType(request, token, 'brief')
+		const sampled = await createObject(request, token, 'caseType', {
+			title: `${RUN_PREFIX} Diepte`,
+			identifier: `${RUN_PREFIX.toLowerCase()}-diepte`,
+			isDraft: false,
+			documentReview: { enabled: true, reviewDepth: { [exportType]: { mode: 'sample', sampleSize: 5 } } },
+		})
 		const created = await seedCase(request, token, {
 			title: `${RUN_PREFIX} Diepte`,
-			caseType: await reviewingCaseType(request, token),
+			caseType: objectId(sampled),
 		})
 		const caseId = objectId(created)
-		const exportDoc = await createObject(request, token, 'document', {
-			case: caseId,
+		const exportDoc = await caseDocument(request, token, caseId, {
 			title: 'Export',
-			informatieobjecttype: 'export',
+			informatieobjecttype: exportType,
 			pageCount: 200,
 		})
-		const letter = await createObject(request, token, 'document', {
-			case: caseId,
+		const letter = await caseDocument(request, token, caseId, {
 			title: 'Brief',
-			informatieobjecttype: 'brief',
+			informatieobjecttype: letterType,
 			pageCount: 3,
 		})
 		for (const doc of [exportDoc, letter]) {
@@ -368,10 +415,7 @@ test.describe('Document review', () => {
 		const { caseId } = await caseWithDocuments(request, token, [])
 		const created: string[] = []
 		for (const relevance of marks) {
-			const doc = await createObject(request, token, 'document', {
-				case: caseId,
-				title: 'D',
-			})
+			const doc = await caseDocument(request, token, caseId, { title: 'D' })
 			created.push(objectId(doc))
 			await createObject(request, token, 'documentReview', {
 				case: caseId,
