@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Raises the invoice for a forfeited enforcement act.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 class ForfeitInvoiceRaiser implements ForfeitInvoiceRaiserInterface {
 	use SearchesObjects;
@@ -82,7 +82,7 @@ class ForfeitInvoiceRaiser implements ForfeitInvoiceRaiserInterface {
 	 *
 	 * @throws ForfeitInvoiceNotRaisedException When the case cannot be read or the finance app refuses.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function raise(array $action): ?string {
 		$run = $this->forfeitRun(action: $action);

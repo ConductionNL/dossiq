@@ -183,7 +183,7 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	 *
 	 * @return object|null The leaf provider.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function paymentLeaf(): ?object {
 		if ($this->appManager->isInstalled(self::MONEY_APP) === false) {
