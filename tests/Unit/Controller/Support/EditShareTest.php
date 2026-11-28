@@ -1,0 +1,143 @@
+<?php
+
+/**
+ * Unit tests for EditShare.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Files\Service\File {
+	if (class_exists(UserShareGrant::class) === false) {
+		/**
+		 * Stand-in for OpenRegister's grant: the node, the user and the permissions.
+		 */
+		final class UserShareGrant {
+			/**
+			 * Constructor.
+			 *
+			 * @param mixed  $node        The node.
+			 * @param string $userId      The user.
+			 * @param int    $permissions The permissions.
+			 */
+			public function __construct(
+				public readonly mixed $node,
+				public readonly string $userId,
+				public readonly int $permissions = 31,
+			) {
+			}
+		}
+	}
+}
+
+namespace OCA\Dossiq\Tests\Unit\Controller\Support {
+
+	use OCA\Dossiq\Controller\Support\EditShare;
+	use OCP\App\IAppManager;
+	use OCP\AppFramework\Http;
+	use OCP\Files\File;
+	use OCP\IURLGenerator;
+	use OCP\IUser;
+	use OCP\Share\IManager as IShareManager;
+	use PHPUnit\Framework\TestCase;
+	use Psr\Container\ContainerInterface;
+	use Psr\Log\LoggerInterface;
+	use RuntimeException;
+
+	/**
+	 * Tests the share of a file for editing and the link it answers.
+	 */
+	final class EditShareTest extends TestCase {
+
+		/**
+		 * A share the sharing handler refuses answers an error, logs it, and accepts nothing.
+		 *
+		 * @return void
+		 */
+		public function testARefusedShareAnswersAnErrorAndIsLogged(): void {
+			$shareManager = $this->createMock(IShareManager::class);
+			$shareManager->expects(self::never())->method('getSharesBy');
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturnCallback(
+				function (string $id) use ($shareManager) {
+					if ($id === EditShare::SHARING_HANDLER) {
+						throw new RuntimeException('no openregister');
+					}
+
+					return $shareManager;
+				}
+			);
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects(self::once())->method('warning');
+
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn('pieter');
+			$file = $this->createMock(File::class);
+			$file->method('getId')->willReturn(42);
+
+			$response = (new EditShare(
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				appManager: $this->createMock(IAppManager::class),
+				container: $container,
+				logger: $logger,
+			))->share(user: $user, node: $file);
+
+			self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+			self::assertSame('This file could not be opened for editing.', $response->getData()['error']);
+		}//end testARefusedShareAnswersAnErrorAndIsLogged()
+
+		/**
+		 * The grant is for the caller with read and update only, and the answer carries the file and its link.
+		 *
+		 * @return void
+		 */
+		public function testTheGrantIsReadAndUpdateForTheCaller(): void {
+			$handler = new class {
+				public array $grants = [];
+
+				public function shareFileWithUser(object $grant): void {
+					$this->grants[] = $grant;
+				}
+			};
+			$shareManager = $this->createMock(IShareManager::class);
+			$shareManager->method('getSharesBy')->willReturn([]);
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturnCallback(
+				fn (string $id) => ($id === EditShare::SHARING_HANDLER ? $handler : $shareManager)
+			);
+			$urls = $this->createMock(IURLGenerator::class);
+			$urls->method('linkToRoute')->with('files.View.showFile', ['fileid' => 7])->willReturn('/index.php/f/7');
+
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn('anna');
+			$file = $this->createMock(File::class);
+			$file->method('getId')->willReturn(7);
+			$file->method('getMimetype')->willReturn('text/plain');
+
+			$response = (new EditShare(
+				urlGenerator: $urls,
+				appManager: $this->createMock(IAppManager::class),
+				container: $container,
+				logger: $this->createMock(LoggerInterface::class),
+			))->share(user: $user, node: $file);
+
+			self::assertSame(['fileId' => 7, 'url' => '/index.php/f/7'], $response->getData());
+			self::assertCount(1, $handler->grants);
+			self::assertSame('anna', $handler->grants[0]->userId);
+			self::assertSame(3, $handler->grants[0]->permissions);
+		}//end testTheGrantIsReadAndUpdateForTheCaller()
+	}//end class
+}

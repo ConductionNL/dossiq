@@ -44,6 +44,8 @@ namespace OCA\OpenRegister\Files\Service\File {
 namespace OCA\Dossiq\Tests\Unit\Controller {
 
 	use OCA\Dossiq\Controller\CaseFileEditorController;
+	use OCA\Dossiq\Controller\Support\CaseFileChecks;
+	use OCA\Dossiq\Controller\Support\EditShare;
 	use OCP\App\IAppManager;
 	use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 	use OCA\Dossiq\Kernel\Contracts\DocumentWriteGateInterface;
@@ -172,14 +174,19 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 			return new CaseFileEditorController(
 				request: $this->createMock(IRequest::class),
 				caseAccessGuard: $this->guard,
-				writeGate: $this->writeGate,
-				documents: $this->documents,
-				rootFolder: $this->rootFolder,
 				userSession: $this->session,
-				urlGenerator: $urls,
-				appManager: $apps,
-				container: $container,
-				logger: $this->createMock(LoggerInterface::class),
+				fileChecks: new CaseFileChecks(
+					rootFolder: $this->rootFolder,
+					writeGate: $this->writeGate,
+					documents: $this->documents,
+					container: $container,
+				),
+				editShare: new EditShare(
+					urlGenerator: $urls,
+					appManager: $apps,
+					container: $container,
+					logger: $this->createMock(LoggerInterface::class),
+				),
 			);
 		}
 
