@@ -1,0 +1,194 @@
+<?php
+
+/**
+ * DrcDocumentLocks locks and unlocks a document, with the fallback through the object.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Controller\Support;
+
+use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCP\AppFramework\Http;
+use OCP\IL10N;
+use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Tests for DrcDocumentLocks.
+ *
+ * @covers \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses   \OCA\Dossiq\Controller\EioDocument
+ */
+class DrcDocumentLocksTest extends TestCase {
+
+	/**
+	 * The fake store.
+	 *
+	 * @var DrcFakeObjectService
+	 */
+	private DrcFakeObjectService $store;
+
+	/**
+	 * The shared ZGW service.
+	 *
+	 * @var ZgwServiceInterface&MockObject
+	 */
+	private ZgwServiceInterface $zgwService;
+
+	/**
+	 * The request the unlock reads.
+	 *
+	 * @var IRequest&MockObject
+	 */
+	private IRequest $request;
+
+	/**
+	 * The helper under test.
+	 *
+	 * @var DrcDocumentLocks
+	 */
+	private DrcDocumentLocks $locks;
+
+	/**
+	 * Build the helper over a store holding one unlocked document.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->zgwService->method('loadMappingConfig')->willReturn(['sourceRegister' => '5', 'sourceSchema' => '7']);
+		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+
+		$this->request = $this->createMock(IRequest::class);
+
+		$this->store = new DrcFakeObjectService();
+		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'Besluit', 'locked' => false, 'lockId' => ''];
+
+		$this->locks = new DrcDocumentLocks(zgwService: $this->zgwService, request: $this->request, l10n: $l10n, objects: new MappedObjectCalls());
+	}//end setUp()
+
+	/**
+	 * A lock goes through the lock system and its generated lockId is stored on the object.
+	 *
+	 * @return void
+	 */
+	public function testLockStoresTheGeneratedLockId(): void {
+		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$lockId = $response->getData()['lock'];
+		$this->assertSame(32, strlen($lockId));
+		$this->assertSame(['doc-1'], $this->store->locked);
+		$this->assertTrue($this->store->objects['doc-1']['locked']);
+		$this->assertSame($lockId, $this->store->objects['doc-1']['lockId']);
+	}//end testLockStoresTheGeneratedLockId()
+
+	/**
+	 * A locked document is not locked again.
+	 *
+	 * @return void
+	 */
+	public function testLockingALockedDocumentIsRefused(): void {
+		$this->store->objects['doc-1']['locked'] = true;
+		$this->store->objects['doc-1']['lockId'] = 'abc';
+
+		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('Document is already locked.', $response->getData()['detail']);
+		$this->assertSame([], $this->store->locked);
+		$this->assertSame([], $this->store->saves);
+	}//end testLockingALockedDocumentIsRefused()
+
+	/**
+	 * When the lock system fails, the lock is written into the object instead.
+	 *
+	 * @return void
+	 */
+	public function testLockFallsBackToTheObject(): void {
+		$this->store->lockFailure = new RuntimeException('No user session');
+
+		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($response->getData()['lock'], $this->store->objects['doc-1']['lockId']);
+		$this->assertSame('Besluit', $this->store->objects['doc-1']['title'], 'The fallback writes the whole object back.');
+	}//end testLockFallsBackToTheObject()
+
+	/**
+	 * An unlocked document cannot be unlocked.
+	 *
+	 * @return void
+	 */
+	public function testUnlockingAnUnlockedDocumentIsRefused(): void {
+		$response = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('Document is not locked.', $response->getData()['detail']);
+	}//end testUnlockingAnUnlockedDocumentIsRefused()
+
+	/**
+	 * The wrong lock without the forcing scope is refused; the right one unlocks and clears the object.
+	 *
+	 * @return void
+	 */
+	public function testUnlockNeedsTheLockOrTheForcingScope(): void {
+		$this->store->objects['doc-1']['locked'] = true;
+		$this->store->objects['doc-1']['lockId'] = 'abc';
+		$this->zgwService->method('consumerHasScope')->willReturn(false);
+		$this->zgwService->method('getRequestBody')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
+
+		$refused = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
+		$this->assertSame('incorrect-lock-id', $refused->getData()['invalidParams'][0]['code']);
+		$this->assertSame([], $this->store->unlocked);
+
+		$unlocked = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
+		$this->assertSame(Http::STATUS_NO_CONTENT, $unlocked->getStatus());
+		$this->assertSame(['doc-1'], $this->store->unlocked);
+		$this->assertFalse($this->store->objects['doc-1']['locked']);
+		$this->assertSame('', $this->store->objects['doc-1']['lockId']);
+	}//end testUnlockNeedsTheLockOrTheForcingScope()
+
+	/**
+	 * A consumer with geforceerd-bijwerken unlocks without the lock.
+	 *
+	 * @return void
+	 */
+	public function testForcedUnlockWithTheScope(): void {
+		$this->store->objects['doc-1']['locked'] = true;
+		$this->store->objects['doc-1']['lockId'] = 'abc';
+		$this->zgwService->method('getRequestBody')->willReturn([]);
+		$this->zgwService->expects($this->once())->method('consumerHasScope')
+			->with($this->request, 'documenten', 'geforceerd-bijwerken')
+			->willReturn(true);
+
+		$response = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+	}//end testForcedUnlockWithTheScope()
+}//end class

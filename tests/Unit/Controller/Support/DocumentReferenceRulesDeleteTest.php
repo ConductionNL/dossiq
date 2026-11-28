@@ -1,0 +1,138 @@
+<?php
+
+/**
+ * DocumentReferenceRules refuses deleting a document that related objects point at (drc-008a).
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Controller\Support;
+
+use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCP\AppFramework\Http;
+use OCP\IL10N;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Tests for DocumentReferenceRules: the delete refusal (drc-008a).
+ *
+ * @covers \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses   \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses   \OCA\Dossiq\Controller\EioRelationLookup
+ * @uses   \OCA\Dossiq\Service\Zgw\RelationSearch
+ * @uses   \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
+ * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ */
+class DocumentReferenceRulesDeleteTest extends TestCase {
+
+	/**
+	 * The fake store.
+	 *
+	 * @var DrcFakeObjectService
+	 */
+	private DrcFakeObjectService $store;
+
+	/**
+	 * The shared ZGW service.
+	 *
+	 * @var ZgwServiceInterface&MockObject
+	 */
+	private ZgwServiceInterface $zgwService;
+
+	/**
+	 * The guard under test.
+	 *
+	 * @var DocumentReferenceRules
+	 */
+	private DocumentReferenceRules $guard;
+
+	/**
+	 * Build the guard over a store with the three relation mappings.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$this->store = new DrcFakeObjectService();
+		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
+		$this->zgwService->method('getObjectService')->willReturn($this->store);
+		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
+			static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
+		);
+
+		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls());
+	}//end setUp()
+
+	/**
+	 * Without relations the document may go; each mapped schema was searched by uuid and by text.
+	 *
+	 * @return void
+	 */
+	public function testNoRelationsLetsTheDeleteThrough(): void {
+		$this->assertNull($this->guard->deleteRefusal(uuid: 'doc-1'));
+
+		$this->assertCount(6, $this->store->queries);
+		$this->assertSame('doc-1', $this->store->queries[0]['document']);
+		$this->assertSame('doc-1', $this->store->queries[1]['_search']);
+		$this->assertSame(
+			['objectinformatieobjecten', 'zaakinformatieobjecten', 'besluitinformatieobjecten'],
+			[$this->store->queries[0]['@schema'], $this->store->queries[2]['@schema'], $this->store->queries[4]['@schema']]
+		);
+	}//end testNoRelationsLetsTheDeleteThrough()
+
+	/**
+	 * A relation found by the full-text search refuses the delete.
+	 *
+	 * @return void
+	 */
+	public function testARelationRefusesTheDelete(): void {
+		$this->store->pages = [['results' => []], ['results' => [['id' => 'oio-1']]]];
+
+		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');
+
+		$this->assertNotNull($refusal);
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refusal->getStatus());
+		$this->assertSame('pending-relations', $refusal->getData()['invalidParams'][0]['code']);
+		$this->assertCount(2, $this->store->queries, 'The first relation found ends the search.');
+	}//end testARelationRefusesTheDelete()
+
+	/**
+	 * A search that cannot run refuses the delete with the rules' not-verified answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSearchRefusesTheDelete(): void {
+		$this->store->pages = [new RuntimeException('Register unreachable')];
+		$this->zgwService->expects($this->once())->method('buildValidationError')
+			->willReturnCallback(static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
+
+		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');
+
+		$this->assertNotNull($refusal);
+		$this->assertSame($refusal->getStatus(), $refusal->getData()['rule']);
+		$this->assertGreaterThanOrEqual(400, $refusal->getStatus());
+	}//end testAFailedSearchRefusesTheDelete()
+}//end class
