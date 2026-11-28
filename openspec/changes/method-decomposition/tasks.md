@@ -2382,6 +2382,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller suites. `ZaakdossierRegisterContextTest` now reads the register through `DossierRecords::context()`,
         where the reading moved. Own tests: `DossierRecordsTest` (7) and `UploadedDocumentWriterTest` (3); saving the
         upload without the record the file already has turns `UploadedDocumentWriterTest` red (checked).
+  - [x] 8ev `Service/TermijnTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
+        engine's FlowTimerService moved to `Service/Termijn/EngineTimerCalls`: `arm()` (with its log line), `suspend()`,
+        `resume()`, `extendBy()` (no days, no call; the supervisor path through `extendWithOverride()`) and `cancel()`, an
+        absent or refusing engine logged and answered as nothing done. The four `FlowTimerAct::of()` calls (four inherited
+        StaticAccess findings on development) are one private `act()` with the reason on its one suppression: the named
+        constructor takes the instant from the engine's own `FlowTimerValues`, which a plain `new` would bypass. The arm
+        configurations moved to `Service/Termijn/TermTimerConfigs`: `beslistermijn()` (the SLA in the mode the
+        definition declares, the declared or default ladder, the anchor on the day after the start day, the metadata)
+        and `hersteltermijn()`; `LADDER_DEFAULT` and `KIND_BESLISTERMIJN` now live there and the service's constants
+        point at them. Bodies otherwise moved unchanged. The service keeps the public surface, the end-date rolls, the
+        guards on an instance without an id or a start, and reading the engine timer id off the instance; it builds both
+        helpers in its constructor, so its constructor, interface and container are unchanged. Coupling 20 to 11 (calls
+        12, configs 8); phpmd: zero findings on the three files under both rulesets, four StaticAccess findings fewer.
+        Characterisation, green before and after: `TermijnTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
+        `AccrualNoticeServiceTest` and the `Termijn`, `Pause` and `Deadline` suites. Own tests:
+        `tests/Unit/Service/Termijn/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
+        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
