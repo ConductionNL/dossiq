@@ -78,6 +78,22 @@ describe('a case opens as its own page', () => {
 		expect(page('CaseDetail').referencePreview).toBe(true)
 	})
 
+	it('lists sub-cases where the library draws their summary', () => {
+		// nextcloud-vue (reference-preview-from-page) previews the first column
+		// of an object list whose rows open one detail page, unless that column
+		// draws itself with a widget or a formatter. A sub-cases list that
+		// routed per row, or led with a badge, would silently lose its card.
+		const related = (page('CaseDetail').config.widgets || []).find((w) => w.id === 'case-related-panel')
+		const subCases = related.content.sections.find((s) => s.widget && s.widget.id === 'case-sub-cases').widget
+		expect(subCases.type).toBe('object-list')
+		expect(subCases.content.rowRoute).toBe('CaseDetail')
+		expect(subCases.content.rowRouteField).toBeUndefined()
+		const first = subCases.content.columns[0]
+		expect(first.key).toBe('title')
+		expect(first.widget).toBeUndefined()
+		expect(first.formatter).toBeUndefined()
+	})
+
 	it('steps to the next and previous case of the list it was opened from', () => {
 		// nextcloud-vue lists navigation only for a detail page that opts in.
 		expect(page('CaseDetail').listNavigation).toBe(true)
