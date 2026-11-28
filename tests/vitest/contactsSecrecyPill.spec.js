@@ -5,7 +5,7 @@
  * Board DqContacten draws "Geheimhouding" beside the BSN of a resident whose
  * data is protected.
  *
- * @spec openspec/changes/contacts-secrecy-pill/specs/party-pages/spec.md#requirement-the-contacts-list-marks-a-protected-resident-beside-the-bsn
+ * @spec openspec/changes/archive/2026-11-28-contacts-secrecy-pill/specs/party-pages/spec.md#requirement-the-contacts-list-marks-a-protected-resident-beside-the-bsn
  */
 
 import fs from 'fs'
