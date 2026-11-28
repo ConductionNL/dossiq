@@ -125,7 +125,7 @@ class MailIntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $entryId): JSONResponse {
-		$entry = $this->entries->workable(entryId: $entryId);
+		$entry = $this->entries->requireWorkable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -149,7 +149,7 @@ class MailIntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function release(string $entryId): JSONResponse {
-		$entry = $this->entries->workable(entryId: $entryId);
+		$entry = $this->entries->requireWorkable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -174,7 +174,7 @@ class MailIntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function junk(string $entryId, bool $junk = false): JSONResponse {
-		$entry = $this->entries->workable(entryId: $entryId);
+		$entry = $this->entries->requireWorkable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -200,7 +200,7 @@ class MailIntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function bounce(string $entryId, string $address = '', string $reason = ''): JSONResponse {
-		$entry = $this->entries->workable(entryId: $entryId);
+		$entry = $this->entries->requireWorkable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -222,7 +222,7 @@ class MailIntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function move(string $entryId, string $target = '', string $note = ''): JSONResponse {
-		$entry = $this->entries->workable(entryId: $entryId);
+		$entry = $this->entries->requireWorkable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -274,12 +274,12 @@ class MailIntakeController extends Controller {
 		bool $addSender = false,
 		bool $notifyHandler = false,
 	): JSONResponse {
-		$refusal = $this->filing->refusal(caseId: $caseId, reason: $reason);
+		$refusal = $this->filing->requireFiling(caseId: $caseId, reason: $reason);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$entry = $this->entries->find(entryId: $entryId);
+		$entry = $this->entries->entryOrNull(entryId: $entryId);
 		if ($entry === null) {
 			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}

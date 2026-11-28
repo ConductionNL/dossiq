@@ -36,8 +36,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * The filing by hand of one intake log entry, and what refuses it.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — `FilterVerdict::accept()` is a named
- *  constructor of a value object, so a caller cannot build a half-built verdict.
+ * @SuppressWarnings(PHPMD.StaticAccess) — the filing by hand is an accept verdict
+ *  named after the dialog, built through `FilterVerdict::accept()` so the verdict
+ *  is never half-built.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -76,7 +77,7 @@ class ManualFilingActs {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function refusal(string $caseId, string $reason): ?JSONResponse {
+	public function requireFiling(string $caseId, string $reason): ?JSONResponse {
 		$refusal = $this->entries->refusal();
 		if ($refusal !== null) {
 			return $refusal;
@@ -95,7 +96,7 @@ class ManualFilingActs {
 		}
 
 		return $this->caseRead->refusal(caseId: trim($caseId));
-	}//end refusal()
+	}//end requireFiling()
 
 	/**
 	 * File the message on the picked case and record who, why and where it was before.

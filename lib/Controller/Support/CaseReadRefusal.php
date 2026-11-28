@@ -25,10 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 
 /**
  * Refuses a filing by hand on a case the caller may not read.

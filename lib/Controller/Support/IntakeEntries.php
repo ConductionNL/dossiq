@@ -107,19 +107,19 @@ class IntakeEntries {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function workable(string $entryId): array|JSONResponse {
+	public function requireWorkable(string $entryId): array|JSONResponse {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$entry = $this->find(entryId: $entryId);
+		$entry = $this->entryOrNull(entryId: $entryId);
 		if ($entry === null) {
 			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return $entry;
-	}//end workable()
+	}//end requireWorkable()
 
 	/**
 	 * One log entry, or null when there is none and when the log cannot answer.
@@ -138,13 +138,13 @@ class IntakeEntries {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function find(string $entryId): ?array {
+	public function entryOrNull(string $entryId): ?array {
 		try {
 			return $this->log->find(entryId: $entryId);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end find()
+	}//end entryOrNull()
 
 	/**
 	 * Rebuild the message one log entry recorded.

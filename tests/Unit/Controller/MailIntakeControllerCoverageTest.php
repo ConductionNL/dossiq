@@ -170,7 +170,7 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14T12:00:00+00:00'));
 
 		return $this->wire(
-			[
+			c: [
 				'request' => $this->createMock(originalClassName: IRequest::class),
 				'log' => $this->log,
 				'policy' => $policy,
@@ -182,7 +182,7 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 				'userSession' => $this->session,
 				'time' => $time,
 				'caseAccessGuard' => $this->caseAccessGuard,
-				'followUps' => $this->createMock(FilingFollowUpsInterface::class),
+				'followUps' => $this->createMock(originalClassName: FilingFollowUpsInterface::class),
 			]
 		);
 	}//end controller()

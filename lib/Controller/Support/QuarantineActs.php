@@ -35,8 +35,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * The release and junk corrections of one intake log entry.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — `FilterVerdict::accept()` is a named
- *  constructor of a value object, so a caller cannot build a half-built verdict.
+ * @SuppressWarnings(PHPMD.StaticAccess) — a release is an accept verdict named
+ *  `release`, built through `FilterVerdict::accept()` so the verdict is never
+ *  half-built.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md

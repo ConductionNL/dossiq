@@ -65,8 +65,8 @@ final class IntakeEntriesTest extends TestCase {
 		$log->method('find')->willThrowException(new RuntimeException('down'));
 		$entries = $this->entries(log: $log);
 
-		self::assertNull(actual: $entries->find(entryId: 'e-1'));
-		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $entries->workable(entryId: 'e-1')->getStatus());
+		self::assertNull(actual: $entries->entryOrNull(entryId: 'e-1'));
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $entries->requireWorkable(entryId: 'e-1')->getStatus());
 	}//end testAFailingLogFindsNothing()
 
 	/**

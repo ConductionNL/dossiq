@@ -184,14 +184,14 @@ final class MailIntakeControllerTest extends TestCase {
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14T12:00:00+00:00'));
 
 		return $this->wire(
-			[
-				'request' => $this->createMock(IRequest::class),
+			c: [
+				'request' => $this->createMock(originalClassName: IRequest::class),
 				'log' => $this->log,
 				'policy' => $this->policy,
 				'pipeline' => $pipeline,
 				'junkRules' => $junkRules,
-				'bounce' => $this->createMock(BounceAction::class),
-				'move' => $this->createMock(MoveAction::class),
+				'bounce' => $this->createMock(originalClassName: BounceAction::class),
+				'move' => $this->createMock(originalClassName: MoveAction::class),
 				'intake' => $this->intake,
 				'userSession' => $session,
 				'time' => $time,
@@ -574,19 +574,19 @@ final class MailIntakeControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$time = $this->createMock(ITimeFactory::class);
 		$controller = $this->wire(
-			[
-				'request' => $this->createMock(IRequest::class),
+			c: [
+				'request' => $this->createMock(originalClassName: IRequest::class),
 				'log' => $this->log,
 				'policy' => $this->policy,
-				'pipeline' => $this->createMock(FilterPipeline::class),
-				'junkRules' => $this->createMock(JunkRules::class),
-				'bounce' => $this->createMock(BounceAction::class),
-				'move' => $this->createMock(MoveAction::class),
+				'pipeline' => $this->createMock(originalClassName: FilterPipeline::class),
+				'junkRules' => $this->createMock(originalClassName: JunkRules::class),
+				'bounce' => $this->createMock(originalClassName: BounceAction::class),
+				'move' => $this->createMock(originalClassName: MoveAction::class),
 				'intake' => $this->intake,
 				'userSession' => $session,
 				'time' => $time,
 				'caseAccessGuard' => $guard,
-				'followUps' => $this->createMock(FilingFollowUpsInterface::class),
+				'followUps' => $this->createMock(originalClassName: FilingFollowUpsInterface::class),
 			]
 		);
 

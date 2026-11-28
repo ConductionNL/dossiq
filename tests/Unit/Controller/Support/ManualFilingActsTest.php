@@ -77,8 +77,8 @@ final class ManualFilingActsTest extends TestCase {
 			caseRead: new CaseReadRefusal(userSession: $session, caseAccessGuard: $guard),
 		);
 
-		self::assertSame(expected: ['message' => 'case_required'], actual: $acts->refusal(caseId: ' ', reason: 'r')?->getData());
-		self::assertSame(expected: ['message' => 'reason_required'], actual: $acts->refusal(caseId: 'c-1', reason: '')?->getData());
-		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->refusal(caseId: 'c-1', reason: 'r')?->getStatus());
+		self::assertSame(expected: ['message' => 'case_required'], actual: $acts->requireFiling(caseId: ' ', reason: 'r')?->getData());
+		self::assertSame(expected: ['message' => 'reason_required'], actual: $acts->requireFiling(caseId: 'c-1', reason: '')?->getData());
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: 'c-1', reason: 'r')?->getStatus());
 	}//end testAFilingNeedsACaseAReasonAndReadAccess()
 }//end class
