@@ -1244,7 +1244,7 @@ const registry = {
 		handler: openIntegriqConnections,
 		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
 	},
-	// @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+	// @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
 	openOpenRegisterConsumers: {
 		kind: 'handler',
 		handler: openOpenRegisterConsumers,

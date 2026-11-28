@@ -112,7 +112,7 @@ class ZgwAuthMiddlewareServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
 	 */
 	public function testUnreadableConsumersAreRefusedWith401(): void {
 		$resolver = $this->createMock(ApiCredentialResolver::class);

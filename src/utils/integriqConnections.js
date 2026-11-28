@@ -55,7 +55,7 @@ export const OPENREGISTER_CONSUMERS_PATH = '/apps/openregister/consumers'
  *
  * @return {void}
  *
- * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+ * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
  */
 export function openOpenRegisterConsumers() {
 	window.location.assign(generateUrl(OPENREGISTER_CONSUMERS_PATH))
