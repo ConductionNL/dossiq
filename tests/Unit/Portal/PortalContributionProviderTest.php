@@ -920,7 +920,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['Gegevens', false], [$detail['label'], $detail['timeline']]);
 		// The outcome above the steps, the actions at the bottom (board ZaakAfgerond).
 		$screens = array_values(array_filter($pages[1]['blocks'], static fn (array $block): bool => $block['type'] === 'citizenCase'));
-		$this->assertSame(['outcome', 'actions'], array_column($screens, 'display'));
+		$this->assertSame(expected: ['outcome', 'actions'], actual: array_column($screens, 'display'));
 		$this->assertSame('record', $pages[1]['record']['heading']);
 		$this->assertSame('cases', $pages[1]['record']['under']);
 	}//end testTheResidentPagesDeclareTheBoardKeys()
