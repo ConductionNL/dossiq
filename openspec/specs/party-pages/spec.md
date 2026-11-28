@@ -273,3 +273,12 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 #### Scenario: DqOrganisaties
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
+
+### Requirement: The organisations list abbreviates the legal form as the board does
+
+The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
+
+#### Scenario: DqOrganisaties
+
+- **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
+- **THEN** its Rechtsvorm reads "BV"
