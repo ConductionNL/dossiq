@@ -17940,6 +17940,48 @@
 		},
 		{
 			"registerSlug": "dossiq",
+			"schemaSlug": "caseBerichtenboxMessage",
+			"urlTemplate": "/apps/dossiq/cases/{caseId}",
+			"displayName": "Letter on a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "caseTakeover",
+			"urlTemplate": "/apps/dossiq/cases/{caseId}",
+			"displayName": "Takeover request on a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "caseShare",
+			"urlTemplate": "/apps/dossiq/cases/{caseId}",
+			"displayName": "Share of a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "caseFederatedShare",
+			"urlTemplate": "/apps/dossiq/cases/{caseId}",
+			"displayName": "Federated share of a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "milestoneRecord",
+			"urlTemplate": "/apps/dossiq/cases/{case}",
+			"displayName": "Milestone on a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "dispatch",
+			"urlTemplate": "/apps/dossiq/cases/{case}",
+			"displayName": "Dispatch on a case"
+		},
+		{
+			"registerSlug": "dossiq",
+			"schemaSlug": "permit",
+			"urlTemplate": "/apps/dossiq/cases/{case}",
+			"displayName": "Permit on a case"
+		},
+		{
+			"registerSlug": "dossiq",
 			"schemaSlug": "toestemming",
 			"urlTemplate": "/apps/dossiq/cases/{caseId}",
 			"displayName": "Consent on a case"
