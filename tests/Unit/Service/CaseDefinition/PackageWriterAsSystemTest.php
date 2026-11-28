@@ -126,7 +126,7 @@ class PackageWriterAsSystemTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/investigation-steps-in-the-case-type/specs/case-page/spec.md
+	 * @spec openspec/specs/case-page/spec.md
 	 */
 	public function testAnExampleCaseInALaterStatusIsWrittenAsTheSystem(): void {
 		$register = new class extends InMemoryRegister {

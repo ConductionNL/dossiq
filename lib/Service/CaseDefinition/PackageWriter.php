@@ -193,7 +193,7 @@ class PackageWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/investigation-steps-in-the-case-type/specs/case-page/spec.md
+	 * @spec openspec/specs/case-page/spec.md
 	 */
 	private function asSystem(RowTarget $target, callable $operation): void {
 		if (method_exists($target->objectService, 'runAsSystem') === true) {

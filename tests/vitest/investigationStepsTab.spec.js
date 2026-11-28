@@ -7,7 +7,7 @@
  * case type (a sensitive list-of-records answer) and the Onderzoek tab lists
  * and counts them from the case the page read.
  *
- * @spec openspec/changes/investigation-steps-in-the-case-type/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import fs from 'fs'
 import path from 'path'
