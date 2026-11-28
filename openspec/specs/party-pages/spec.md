@@ -282,3 +282,12 @@ The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal for
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
+
+### Requirement: People in lists are initials chips as the boards draw them
+
+The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
+grey initials chip.
+
+#### Scenario: DqContacten
+
+- **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
