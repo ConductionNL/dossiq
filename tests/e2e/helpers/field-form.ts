@@ -21,13 +21,15 @@ import { openCaseTypeTab } from './nav.ts'
  *
  * @param page  The Playwright page.
  * @param title The case type's title.
- * @return The field list widget.
+ * @return The Fields card.
  */
 export async function openFieldsTab(page: Page, title: string): Promise<Locator> {
 	await openCaseTypeTab(page, title, /^(Fields|Velden)/)
-	const panel = page.locator('.cn-object-list-widget').filter({ has: page.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }) })
-	await expect(panel.first()).toBeVisible({ timeout: 30_000 })
-	return panel.first()
+	// The card, not the list inside it: the Add field button sits in the
+	// card's header, beside the list rather than in it.
+	const panel = page.locator('.cn-widget-wrapper').filter({ has: page.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }) })
+	await expect(panel.last()).toBeVisible({ timeout: 30_000 })
+	return panel.last()
 }
 
 /**

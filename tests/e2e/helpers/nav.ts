@@ -274,8 +274,29 @@ export async function navToRoute(page: Page, route: string): Promise<void> {
 export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): Promise<void> {
 	await navToRoute(page, '/settings/case-types')
 	const row = page.getByRole('row').filter({ hasText: title })
+	// The list pages: an instance with the shipped set holds 30+ case types,
+	// so a run's own type is often not on the first page. Narrow the list by
+	// its search box rather than paging, which finds it on any instance.
+	const onFirstPage = await row
+		.first()
+		.waitFor({ state: 'visible', timeout: 15_000 })
+		.then(() => true)
+		.catch(() => false)
+	if (!onFirstPage) {
+		const search = page.getByPlaceholder(/^(Search a case type|Zoek een zaaktype)/)
+		if (await search.first().isVisible().catch(() => false)) {
+			await search.first().fill(title)
+		}
+	}
 	await expect(row.first(), `the case type list should offer ${title}`).toBeVisible({ timeout: 120_000 })
-	await row.first().getByText(title, { exact: true }).first().click()
+	// A row that opens its record carries a link over the whole row, which
+	// takes the click from the title under it; follow that link when present.
+	const link = row.first().getByTestId('cn-row-link')
+	if ((await link.count()) > 0) {
+		await link.first().click()
+	} else {
+		await row.first().getByText(title, { exact: true }).first().click()
+	}
 	await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, { timeout: 60_000 })
 	const strip = page.getByRole('tab', { name: tab })
 	await expect(strip.first()).toBeVisible({ timeout: 60_000 })
