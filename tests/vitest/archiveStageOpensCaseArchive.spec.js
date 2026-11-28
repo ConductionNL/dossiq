@@ -36,7 +36,7 @@ describe('the closed stage', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/archive-stage-opens-case-archive/tasks.md
+	 * @spec openspec/specs/case-archive-dialog/spec.md#requirement-one-archive-dialog-per-case
 	 */
 	it('reads the retention period and the destruction date from the same nomination', () => {
 		const items = simple.config.primaryActionByStage.closed.props.config.facts[0].items

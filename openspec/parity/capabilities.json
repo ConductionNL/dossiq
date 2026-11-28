@@ -15662,7 +15662,7 @@
 				"requirement": [
 					"openspec/specs/archief-edepot-handover :: SIP building and submission MUST run through the OpenRegister e-Depot pipeline"
 				],
-				"plan": "openspec/changes/archive-stage-opens-case-archive"
+				"plan": "openspec/changes/archive/2026-11-28-archive-stage-opens-case-archive"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/CaseExportService.php:44-55 writes case.xml (validated against appinfo/schema/case-export.xsd), files and audit logs per closed case; occ opencase:export-closed-cases and ExportClosedCasesJob; admin tab Eksporter lukkede sager at src/AdminSettings.vue:1740-1741 | round 2 drive: procest/opencase/round2/code-census.md:114 \"Archiving: closed-case XML export with XSD\"",
