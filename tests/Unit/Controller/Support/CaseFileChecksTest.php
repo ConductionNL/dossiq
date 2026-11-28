@@ -157,8 +157,8 @@ final class CaseFileChecksTest extends TestCase {
 			->with(self::anything(), 'doc-1')
 			->willReturn(null);
 
-		self::assertNull(actual: 
-			$this->checks(node: null, writeGate: $writeGate, document: 'doc-1')->fileRefusal(user: $this->createMock(originalClassName: IUser::class), fileId: 42)
-		);
+		$checks = $this->checks(node: null, writeGate: $writeGate, document: 'doc-1');
+
+		self::assertNull(actual: $checks->fileRefusal(user: $this->createMock(originalClassName: IUser::class), fileId: 42));
 	}//end testAFileOfADocumentAsksTheWriteGate()
 }//end class

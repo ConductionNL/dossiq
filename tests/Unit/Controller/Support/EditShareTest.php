@@ -106,8 +106,20 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 */
 		public function testTheGrantIsReadAndUpdateForTheCaller(): void {
 			$handler = new class {
+				/**
+				 * The grants the handler was given.
+				 *
+				 * @var array<int, object>
+				 */
 				public array $grants = [];
 
+				/**
+				 * Keep the grant.
+				 *
+				 * @param object $grant The grant.
+				 *
+				 * @return void
+				 */
 				public function shareFileWithUser(object $grant): void {
 					$this->grants[] = $grant;
 				}
@@ -116,7 +128,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 			$shareManager->method('getSharesBy')->willReturn([]);
 			$container = $this->createMock(originalClassName: ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
-				fn (string $id) => ($id === EditShare::SHARING_HANDLER ? $handler : $shareManager)
+				function (string $id) use ($handler, $shareManager) {
+					if ($id === EditShare::SHARING_HANDLER) {
+						return $handler;
+					}
+
+					return $shareManager;
+				}
 			);
 			$urls = $this->createMock(originalClassName: IURLGenerator::class);
 			$urls->method('linkToRoute')->with('files.View.showFile', ['fileid' => 7])->willReturn('/index.php/f/7');
