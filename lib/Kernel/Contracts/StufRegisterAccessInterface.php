@@ -91,7 +91,7 @@ interface StufRegisterAccessInterface {
 	 *
 	 * @return array|null The endpoint as plain array, or null.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
 	public function endpointOfSource(string $sourceId): ?array;
 }//end interface

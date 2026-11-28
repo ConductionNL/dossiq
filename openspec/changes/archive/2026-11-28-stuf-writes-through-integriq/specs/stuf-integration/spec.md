@@ -11,13 +11,21 @@ Dossiq SHALL carry out a case or document write only when it arrives on integriq
 `StufCaseMutationEvent` or `StufDocumentMutationEvent` with a generic operation, for an integriq
 source a `stufEndpoint` names in `integriqSource`. Dossiq SHALL expose no StUF write route of its
 own. An event without an operation SHALL be refused. A write on a source no endpoint names SHALL stay
-unanswered.
+unanswered. The sender is a case system integriq authenticated against its source, never a
+Nextcloud user, so dossiq SHALL read the endpoint of that source as configuration (without RBAC and
+the organisation filter); every other StUF register read keeps RBAC.
 
 #### Scenario: A mapped create is carried out
 
 - GIVEN an endpoint that names the source and accepts writes
 - WHEN integriq's event carries a `create` operation
 - THEN the writer gets the operation with the endpoint's mappings and the event is accepted
+
+#### Scenario: A request with nobody signed in finds its endpoint
+
+- GIVEN an endpoint row only dossiq staff and the background service may read
+- WHEN integriq dispatches a provider event for its source with nobody signed in
+- THEN dossiq finds the endpoint and answers the event
 
 #### Scenario: An event without an operation
 

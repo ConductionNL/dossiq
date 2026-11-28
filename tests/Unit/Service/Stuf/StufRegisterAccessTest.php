@@ -180,7 +180,7 @@ class StufRegisterAccessTest extends TestCase {
 	/**
 	 * A StUF sender is not a Nextcloud user: its endpoint is read as configuration.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
 	 */
 	public function testTheEndpointOfASourceIsReadWithoutRbacOrTheOrganisationFilter(): void {
 		$access = $this->access($this->objectService([self::entity(['id' => 'ep-1', 'integriqSource' => 'src-9'])]));
