@@ -63,6 +63,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, openCaseTypeTab, tickCheckbox } from './helpers/nav.ts'
@@ -633,9 +634,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Work|Werk)$/ }).click()
+		// The case page's Tasks tab; its name carries the open count.
+		await strip.getByRole('tab', { name: /^(Tasks|Taken)\b/ }).first().click()
 		const panel = strip.locator('[role="tabpanel"]:not([hidden])')
-		await expect(panel.locator('.cn-tasks-widget')).toContainText(
+		await expect(panel).toContainText(
 			CHECK_IDENTITY,
 			{ timeout: 30_000 },
 		)
@@ -690,7 +692,9 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			filed = rows.find((row) => String(row.title ?? '') === title) ?? null
 			expect(filed, 'the case should have been filed').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
-		cases.deadline = objectId(filed)
+		// Filed through the dialog, so tracked by hand: an untracked case keeps
+		// its case type from being removed at teardown.
+		cases.deadline = trackCreatedObject('case', objectId(filed))
 
 		// THEN the deadline is six weeks after the start date. Read off the
 		// stored case, because the deadline is materialised at save time; the
