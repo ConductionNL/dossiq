@@ -174,11 +174,10 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 		}
 
 		try {
-			$objects = $this->readObjects(
+			$objects = $this->readConfiguration(
 				schema: self::SCHEMA_ENDPOINT,
 				filters: ['integriqSource' => $sourceId],
-				limit: 1,
-				asConfiguration: true
+				limit: 1
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -229,12 +228,11 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @param string               $schema  The schema.
 	 * @param array<string, mixed> $filters Extra filters.
-	 * @param int                  $limit           The maximum number of objects.
-	 * @param bool                 $asConfiguration Read without RBAC and the organisation filter (endpointOfSource()).
+	 * @param int                  $limit   The maximum number of objects.
 	 *
 	 * @return mixed The objects the object service answers.
 	 */
-	private function readObjects(string $schema, array $filters, int $limit, bool $asConfiguration=false): mixed {
+	private function readObjects(string $schema, array $filters, int $limit): mixed {
 		$service = $this->getObjectService();
 		if ($service === null) {
 			// A READ, so an empty list is the honest answer for an absent
@@ -243,16 +241,43 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 			return [];
 		}
 
-		$config = [
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit));
+	}//end readObjects()
+
+	/**
+	 * Read configuration rows of a schema without RBAC and the organisation
+	 * filter, or none when the register is absent (endpointOfSource()).
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return mixed The objects the object service answers.
+	 */
+	private function readConfiguration(string $schema, array $filters, int $limit): mixed {
+		$service = $this->getObjectService();
+		if ($service === null) {
+			return [];
+		}
+
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit), _rbac: false, _multitenancy: false);
+	}//end readConfiguration()
+
+	/**
+	 * The findAll() query for a schema of the dossiq register.
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return array{filters: array<string, mixed>, limit: int}
+	 */
+	private function query(string $schema, array $filters, int $limit): array {
+		return [
 			'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
 			'limit' => $limit,
 		];
-		if ($asConfiguration === true) {
-			return $service->findAll($config, _rbac: false, _multitenancy: false);
-		}
-
-		return $service->findAll($config);
-	}//end readObjects()
+	}//end query()
 
 	/**
 	 * Normalise each object to its array form.
