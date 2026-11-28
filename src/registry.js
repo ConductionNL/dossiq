@@ -778,7 +778,7 @@ const registry = {
 	},
 
 	// --- Ask a partner, the CaseDetail `ask-partner` header action (capability-rows-said-and-planned T04). ---
-	// @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+	// Spec in ConductionNL/portaliq: openspec/specs/partner-tasks-in-the-portal/spec.md (REQ-PTP-002)
 	PartnerAskDialog: {
 		kind: 'modal',
 		component: PartnerAskDialog,
