@@ -23,3 +23,11 @@ running cases) and `WooVerzoek` (the request form on a page of its own), design-
 
 - [ ] 3.1 After merge, on an upgraded instance: a non-admin account in `behandelaars` lists an
   unassigned Woo request; a resident without a dossier opens the tile and sends a request.
+  - 28 Nov (own NC 34 + MariaDB, OpenRegister main 4d96808d, dossiq 0.4.47 upgraded to development,
+    portaliq development): the resident half passes. A citizen dev session on the default organisation gets
+    the overview's `cta` tile to the page `startWooVerzoekAlgemeen`, the create answers 200, and the case is
+    under Mijn zaken. The staff half passes only until OpenRegister's `GroupRightsReconciler` runs: right
+    after the upgrade `InstallShippedPackages`' second import wiped the team rule (fixed in this PR, proven
+    on a second 0.4.47 upgrade). OpenRegister's reconciler (REQ-RAH-003) strips it again after any app's import
+    and hourly, because the projected team rules are not in `declared_group_rights_dossiq`. That is queued
+    as a question for Ruben. Tick this task after it is resolved.
