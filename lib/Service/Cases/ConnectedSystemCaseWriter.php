@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
+ * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use RuntimeException;
  *
  * @psalm-type WriteOutcome = array{identifier?: string, refusal?: string, kind?: string}
  *
- * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
+ * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
  */
 class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 
@@ -116,7 +116,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @throws RuntimeException When the register is not configured or the store fails: nothing was decided.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-writes-as-the-service-account
 	 */
 	public function carryOut(array $operation, array $connection, string $system): array {
 		if (($connection['acceptsWrites'] ?? false) !== true || $system === '') {
@@ -161,7 +161,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @return array The outcome (WriteOutcome).
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
 	 */
 	private function create(ConnectedSystemWrite $write): array {
 		$operation = $write->operation;
@@ -189,7 +189,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @throws RuntimeException When the register is not configured, or the case could not be read back.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
 	 */
 	private function openUnlessKnown(ConnectedSystemWrite $write, array $caseType): array {
 		$external = self::text(value: ($write->operation['identifier'] ?? ''));
@@ -212,7 +212,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @return array<string, string> The case.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
 	 */
 	private function newCase(ConnectedSystemWrite $write, array $caseType): array {
 		$operation = $write->operation;
@@ -248,7 +248,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @throws RuntimeException When the case was written but could not be read back.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-case-opened-by-a-connected-system-keeps-its-origin
 	 */
 	private function storeNewCase(array $store, array $case): array {
 		[$objects, $register, $schema] = $store;
@@ -277,7 +277,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @return array The outcome (WriteOutcome).
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-changes-descriptive-fields-only
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-connected-system-changes-descriptive-fields-only
 	 */
 	private function update(array $operation, string $system): array {
 		$case = $this->findCase(identifier: self::text(value: ($operation['identifier'] ?? '')), system: $system);
@@ -310,7 +310,7 @@ class ConnectedSystemCaseWriter implements ConnectedSystemCaseWriterInterface {
 	 *
 	 * @return array The outcome (WriteOutcome).
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
 	 */
 	private function addDocument(ConnectedSystemWrite $write): array {
 		$operation = $write->operation;

@@ -81,4 +81,17 @@ interface StufRegisterAccessInterface {
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
 	public function findOne(string $schema, array $filters): ?array;
+
+	/**
+	 * The endpoint configured for an integriq StUF source, read as configuration
+	 * (no RBAC, no organisation filter): the provider request that asks is
+	 * anonymous, its sender authenticated by integriq against that source.
+	 *
+	 * @param string $sourceId The integriq source id.
+	 *
+	 * @return array|null The endpoint as plain array, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 */
+	public function endpointOfSource(string $sourceId): ?array;
 }//end interface
