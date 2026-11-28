@@ -40,12 +40,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\CaseHandlerGate;
+use OCA\Dossiq\Controller\Support\CaseIntakeActs;
 use OCA\Dossiq\Controller\Support\IntakeDeclarationView;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
-use OCA\Dossiq\Controller\Support\IntakeTriageActs;
+use OCA\Dossiq\Controller\Support\TriageItemActs;
 use OCA\Dossiq\Controller\Support\TriageQueueView;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -59,8 +59,8 @@ use OCP\IUserSession;
  * @psalm-suppress UnusedClass
  *
  * The declaration is IntakeDeclarationView, the queue TriageQueueView, the
- * acts IntakeTriageActs and the per-case admission CaseHandlerGate; each is
- * injected, so a test can still replace exactly one.
+ * acts CaseIntakeActs and TriageItemActs, and the admission CaseHandlerGate and
+ * IntakeRoleGate; each is injected, so a test can still replace exactly one.
  *
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  * @spec openspec/specs/semantic-case-intake/spec.md
@@ -73,22 +73,24 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @param IRequest              $request      Inbound request.
 	 * @param IUserSession          $userSession  The caller.
-	 * @param IntakePolicyInterface $policy       Who may run intake.
+	 * @param IntakeRoleGate        $roleGate     Who may run intake, and who the caller is.
 	 * @param CaseHandlerGate       $handlerGate  The caller who may change a case, or the refusal.
 	 * @param IntakeDeclarationView $declarations What a case type declares for intake.
 	 * @param TriageQueueView       $queueView    One page of the triage queue.
-	 * @param IntakeTriageActs      $acts         Refuse, judge admissibility, sleep and fan out.
+	 * @param CaseIntakeActs        $caseActs     Refuse a case, and judge its admissibility.
+	 * @param TriageItemActs        $itemActs     Sleep a triage item, and fan a submission out.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly IntakePolicyInterface $policy,
+		private readonly IntakeRoleGate $roleGate,
 		private readonly CaseHandlerGate $handlerGate,
 		private readonly IntakeDeclarationView $declarations,
 		private readonly TriageQueueView $queueView,
-		private readonly IntakeTriageActs $acts,
+		private readonly CaseIntakeActs $caseActs,
+		private readonly TriageItemActs $itemActs,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -148,7 +150,7 @@ class IntakeTriageController extends Controller {
 			return $user;
 		}
 
-		return $this->acts->refuseCase(caseId: $caseId, reason: $reason, user: $user);
+		return $this->caseActs->refuseCase(caseId: $caseId, reason: $reason, user: $user);
 	}//end refuse()
 
 	/**
@@ -176,7 +178,7 @@ class IntakeTriageController extends Controller {
 			return $user;
 		}
 
-		return $this->acts->recordAdmissibility(caseId: $caseId, judgement: ['verdict' => $verdict, 'reason' => $reason, 'user' => $user]);
+		return $this->caseActs->recordAdmissibility(caseId: $caseId, judgement: ['verdict' => $verdict, 'reason' => $reason, 'user' => $user]);
 	}//end judgeAdmissibility()
 
 	/**
@@ -225,7 +227,7 @@ class IntakeTriageController extends Controller {
 			return $refusal;
 		}
 
-		return $this->acts->sleepUntil(entryId: $entryId, sleep: ['until' => $until, 'reason' => $reason], actorId: $this->callerId());
+		return $this->itemActs->sleepUntil(entryId: $entryId, sleep: ['until' => $until, 'reason' => $reason], actorId: $this->callerId());
 	}//end sleepItem()
 
 	/**
@@ -251,7 +253,7 @@ class IntakeTriageController extends Controller {
 			return $refusal;
 		}
 
-		return $this->acts->submitFanOut(caseTypeId: $caseTypeId, form: ['submission' => $submission, 'submissionId' => $submissionId]);
+		return $this->itemActs->submitFanOut(caseTypeId: $caseTypeId, form: ['submission' => $submission, 'submissionId' => $submissionId]);
 	}//end fanOut()
 
 	/**
@@ -260,7 +262,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse|null A refusal, or null when the caller may proceed.
 	 */
 	private function requireIntakeRole(): ?JSONResponse {
-		return (new IntakeRoleGate(userSession: $this->userSession, policy: $this->policy))->refusal();
+		return $this->roleGate->refusal();
 	}//end requireIntakeRole()
 
 	/**
@@ -272,6 +274,6 @@ class IntakeTriageController extends Controller {
 	 * @return string The uid, or '' when there is no session.
 	 */
 	private function callerId(): string {
-		return (new IntakeRoleGate(userSession: $this->userSession, policy: $this->policy))->callerId();
+		return $this->roleGate->callerId();
 	}//end callerId()
 }//end class

@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Dossiq IntakeTriageActs
+ * Dossiq CaseIntakeActs
  *
- * The four acts an intake worker performs: refuse, judge admissibility, sleep and fan out.
+ * Refuses a case at intake and records its admissibility verdict, each answered as such.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -27,9 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AdmissibilityJudgementInterface;
-use OCA\Dossiq\Kernel\Contracts\IntakeFanOutInterface;
 use OCA\Dossiq\Kernel\Contracts\RefusalOutcomeInterface;
-use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -37,12 +35,12 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Runs one intake act and answers it, a refusal as its own status and a failure as a 500.
+ * Refuses a case at intake and records its admissibility verdict, each answered as such.
  *
  * @spec openspec/specs/kcc-routing/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
-class IntakeTriageActs {
+class CaseIntakeActs {
 
 	use TranslatesRefusals;
 
@@ -51,8 +49,6 @@ class IntakeTriageActs {
 	 *
 	 * @param RefusalOutcomeInterface         $refusal       Refusal as an outcome of routing.
 	 * @param AdmissibilityJudgementInterface $admissibility The admissibility verdict at intake.
-	 * @param TriageSleepInterface            $sleep         The triage sleep.
-	 * @param IntakeFanOutInterface           $fanOut        One submission, several cases.
 	 * @param LoggerInterface                 $logger        Logger.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -60,8 +56,6 @@ class IntakeTriageActs {
 	public function __construct(
 		private readonly RefusalOutcomeInterface $refusal,
 		private readonly AdmissibilityJudgementInterface $admissibility,
-		private readonly TriageSleepInterface $sleep,
-		private readonly IntakeFanOutInterface $fanOut,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -147,56 +141,4 @@ class IntakeTriageActs {
 			Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end admissibilityFailed()
-
-	/**
-	 * Put the triage item to sleep as the caller; a refusal is answered as such.
-	 *
-	 * @param string                               $entryId The triage item.
-	 * @param array{until: string, reason: string} $sleep   Until when, and why.
-	 * @param string                               $actorId Who puts it to sleep.
-	 *
-	 * @return JSONResponse The sleeping item, or the refusal.
-	 *
-	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 */
-	public function sleepUntil(string $entryId, array $sleep, string $actorId): JSONResponse {
-		try {
-			$record = $this->sleep->sleep(
-				entryId: $entryId,
-				until: $sleep['until'],
-				reason: $sleep['reason'],
-				actorId: $actorId
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'sleep triage item ' . $entryId, e: $e);
-		}
-
-		return new JSONResponse($record);
-	}//end sleepUntil()
-
-	/**
-	 * Fan the submission out over the case types its form names; a refusal is answered as such.
-	 *
-	 * @param string                                                        $caseTypeId The form's case type.
-	 * @param array{submission: array<string, mixed>, submissionId: string} $form       The submission, and its id.
-	 *
-	 * @return JSONResponse What was opened, or the refusal.
-	 *
-	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 */
-	public function submitFanOut(string $caseTypeId, array $form): JSONResponse {
-		try {
-			$result = $this->fanOut->submit(
-				formCaseTypeId: $caseTypeId,
-				submission: $form['submission'],
-				submissionId: $form['submissionId']
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'fan out submission ' . $form['submissionId'], e: $e);
-		}
-
-		return new JSONResponse($result);
-	}//end submitFanOut()
 }//end class

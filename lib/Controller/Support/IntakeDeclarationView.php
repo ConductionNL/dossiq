@@ -25,13 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\AssigneeNarrowingInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseClassificationInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
-use OCA\Dossiq\Kernel\Contracts\DuplicatePolicyInterface;
-use OCA\Dossiq\Kernel\Contracts\IntakeRequirementsInterface;
-use OCA\Dossiq\Kernel\Contracts\RefusalOutcomeInterface;
 use OCP\IUser;
 
 /**
@@ -45,24 +39,16 @@ class IntakeDeclarationView {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseTypeResolverInterface      $caseTypeResolver The effective case type.
-	 * @param IntakeRequirementsInterface    $requirements     What must be answered, and when.
-	 * @param CaseClassificationInterface    $classification   The facets and the access rule.
-	 * @param ClassificationSchemesInterface $schemes          The schemes this instance knows.
-	 * @param AssigneeNarrowingInterface     $narrowing        Who may hold the case.
-	 * @param DuplicatePolicyInterface       $duplicates       What this case type does about a case that already exists.
-	 * @param RefusalOutcomeInterface        $refusal          Refusal as an outcome of routing.
+	 * @param CaseTypeResolverInterface $caseTypeResolver The effective case type.
+	 * @param IntakeFormDeclarations    $form             What the form must ask.
+	 * @param IntakeRoutingDeclarations $routing          Where the case may go.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $caseTypeResolver,
-		private readonly IntakeRequirementsInterface $requirements,
-		private readonly CaseClassificationInterface $classification,
-		private readonly ClassificationSchemesInterface $schemes,
-		private readonly AssigneeNarrowingInterface $narrowing,
-		private readonly DuplicatePolicyInterface $duplicates,
-		private readonly RefusalOutcomeInterface $refusal,
+		private readonly IntakeFormDeclarations $form,
+		private readonly IntakeRoutingDeclarations $routing,
 	) {
 	}//end __construct()
 
@@ -83,19 +69,6 @@ class IntakeDeclarationView {
 			return null;
 		}
 
-		$classification = $this->classification->declarationFor(caseType: $caseType);
-
-		return [
-			'caseType' => $caseTypeId,
-			'intakeRequirements' => $this->requirements->declarationFor(caseType: $caseType),
-			'classification' => $classification,
-			'classificationValues' => $this->schemes->valuesOf(scheme: $classification['scheme']),
-			'schemeResolves' => $this->schemes->resolves(scheme: $classification['scheme']),
-			'assigneeNarrowing' => $this->narrowing->declarationFor(caseType: $caseType),
-			'narrowsNothing' => $this->narrowing->narrowsNothing(caseType: $caseType),
-			'refusalDestination' => $this->refusal->destinationFor(caseType: $caseType),
-			'canRefuse' => $this->refusal->canRefuse(caseType: $caseType),
-			'duplicatePolicy' => $this->duplicates->declarationFor(caseType: $caseType, user: $user),
-		];
+		return ['caseType' => $caseTypeId] + $this->form->formFor(caseType: $caseType) + $this->routing->routingFor(caseType: $caseType, user: $user);
 	}//end declarationOf()
 }//end class
