@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher;
 use OCA\Dossiq\Service\CaseDefinition\PackageWriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -116,4 +117,87 @@ class PackageWriterAsSystemTest extends TestCase {
 		self::assertSame(expected: 'success', actual: $result['status']);
 		self::assertSame(expected: 'Melding', actual: $this->register->row(schema: 'case', uuid: 'c-2')['title']);
 	}//end testANewCaseIsWritten()
+
+	/**
+	 * An example case drawn past its first status is written in the system context.
+	 *
+	 * OpenRegister refuses a create in a state other than the initial one unless
+	 * the write runs inside its system context; a package is a seed, so it does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-page/spec.md
+	 */
+	public function testAnExampleCaseInALaterStatusIsWrittenAsTheSystem(): void {
+		$register = new class extends InMemoryRegister {
+			/**
+			 * Whether a write runs in the system context.
+			 *
+			 * @var boolean
+			 */
+			public bool $inSystem = false;
+
+			/**
+			 * Run the operation as the system, as ObjectService::runAsSystem() does.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->inSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->inSystem = false;
+				}
+			}//end runAsSystem()
+
+			/**
+			 * Refuse a create past the initial status outside the system context.
+			 *
+			 * @param array<string, mixed> $object        The row.
+			 * @param ObjectSaveOptions    $options       Where it goes.
+			 * @param boolean              $_rbac         Whether access is checked.
+			 * @param boolean              $_multitenancy Whether the tenant is checked.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): array {
+				if ($this->inSystem === false && ($object['status'] ?? 'initial') !== 'initial') {
+					throw new \RuntimeException('A new object starts in "initial"; "' . $object['status'] . '" cannot be set when it is created.');
+				}
+
+				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}//end saveObject()
+		};
+
+		$settings = $this->getMockBuilder(className: SettingsService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['getObjectService', 'getConfigValue'])
+			->getMock();
+		$settings->method('getObjectService')->willReturn($register);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => match ($key) {
+				'register' => 'dossiq',
+				'case_schema' => 'case',
+				default => '',
+			}
+		);
+		$writer = new PackageWriter(logger: new NullLogger(), settings: $settings, matcher: new ExistingRowMatcher(logger: new NullLogger()));
+
+		$result = $writer->writePackage(
+			package: 'jeugdwet',
+			groups: [['schemaKey' => 'case_schema', 'rows' => [['id' => 'c-3', 'title' => 'Melding Jeugdwet gezin Oosthaven', 'status' => 'in-onderzoek']]]],
+		);
+
+		self::assertSame(expected: 'success', actual: $result['status'], message: (string)($result['message'] ?? ''));
+		self::assertSame(expected: 'in-onderzoek', actual: $register->row(schema: 'case', uuid: 'c-3')['status']);
+		self::assertFalse(condition: $register->inSystem);
+	}//end testAnExampleCaseInALaterStatusIsWrittenAsTheSystem()
 }//end class

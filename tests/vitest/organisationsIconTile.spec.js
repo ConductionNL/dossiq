@@ -4,7 +4,7 @@
  *
  * Board DqOrganisaties: each row's building icon sits on a teal tile.
  *
- * @spec openspec/changes/organisations-icon-tile/specs/party-pages/spec.md#requirement-the-organisations-list-draws-its-icon-on-a-teal-tile
+ * @spec openspec/changes/archive/2026-11-28-organisations-icon-tile/specs/party-pages/spec.md#requirement-the-organisations-list-draws-its-icon-on-a-teal-tile
  */
 
 import fs from 'fs'

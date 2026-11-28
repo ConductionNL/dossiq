@@ -255,3 +255,39 @@ The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an
 
 - **GIVEN** Ans Bos, Oosthavenweg 12, Zuiddrecht, in a 250px name column
 - **THEN** her row reads "Oosthavenweg 12, Zuiddrecht" in full
+
+### Requirement: The organisations list shows counts as pills and none as text
+
+The organisations list SHALL show a count of open cases or open tickets as a purple pill and an empty count as the
+muted text "Geen", in columns wide enough for their headers.
+
+#### Scenario: DqOrganisaties
+
+- **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
+- **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
+
+### Requirement: The organisations list draws its icon on a teal tile
+
+The organisations list SHALL draw each row's building icon on a teal tile.
+
+#### Scenario: DqOrganisaties
+
+- **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
+
+### Requirement: The organisations list abbreviates the legal form as the board does
+
+The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
+
+#### Scenario: DqOrganisaties
+
+- **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
+- **THEN** its Rechtsvorm reads "BV"
+
+### Requirement: People in lists are initials chips as the boards draw them
+
+The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
+grey initials chip.
+
+#### Scenario: DqContacten
+
+- **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
