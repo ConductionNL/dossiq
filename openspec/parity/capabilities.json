@@ -12053,7 +12053,7 @@
 				],
 				"plan": [
 					"openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one",
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/a-request-form-opens-the-case-at-once",
 					"openspec/changes/portal-submission-is-made-once",
 					"openspec/changes/resident-start-points-have-a-page",
@@ -15828,7 +15828,7 @@
 					"openspec/specs/people-on-the-case :: REQ-POC-001 A person linked to a case SHALL become a role record on that case"
 				],
 				"plan": [
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/colleague-party"
 				]
 			},

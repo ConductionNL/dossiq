@@ -106,7 +106,7 @@ class CaseTypeIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-request-names-its-requester/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
 	public function testARequesterNameIsWrittenOnlyWhenTheCaseHasNone(): void {
 		$intake = new CaseTypeIntake();

@@ -145,7 +145,7 @@ class CaseTypeIntake {
 	 *
 	 * @return array<string, string> `initiatorDisplayName`, or nothing.
 	 *
-	 * @spec openspec/changes/a-portal-request-names-its-requester/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
 	private function requesterNameChange(array $case, array $config, array $answers): array {
 		$answer = (string)($config['requesterName'] ?? '');
