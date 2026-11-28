@@ -653,7 +653,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @return array<int, string> The audience identifiers.
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 * @spec openspec/changes/portal-case-list-declarations/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-11-28-portal-case-list-declarations/tasks.md#1.1
 	 */
 	public function getAudiences(): array {
 		return ['supplier', 'citizen', 'client', 'business', 'inspector'];

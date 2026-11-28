@@ -5,7 +5,7 @@
  * Board DqSociaalDomein: the report card names the handler "Regisseur" for a
  * Jeugdwet case and "Behandelaar" elsewhere, from the case type's configuration.
  *
- * @spec openspec/changes/case-type-handler-label/specs/case-types/spec.md#requirement-a-case-type-names-its-handler
+ * @spec openspec/changes/archive/2026-11-28-case-type-handler-label/specs/case-types/spec.md#requirement-a-case-type-names-its-handler
  */
 
 import fs from 'fs'
