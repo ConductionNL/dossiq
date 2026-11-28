@@ -75,7 +75,7 @@ interface PipelinqGatewayInterface {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>>|null Tickets per reference, or null.
 	 *
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	public function ticketsByMasterEntity(array $refs, string $status): ?array;
 }//end interface
