@@ -185,7 +185,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 					urlGenerator: $urls,
 					appManager: $apps,
 					container: $container,
-					logger: $this->createMock(LoggerInterface::class),
+					logger: $this->createMock(originalClassName: LoggerInterface::class),
 				),
 			);
 		}

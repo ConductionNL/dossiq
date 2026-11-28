@@ -68,9 +68,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 		 * @return void
 		 */
 		public function testARefusedShareAnswersAnErrorAndIsLogged(): void {
-			$shareManager = $this->createMock(IShareManager::class);
+			$shareManager = $this->createMock(originalClassName: IShareManager::class);
 			$shareManager->expects(self::never())->method('getSharesBy');
-			$container = $this->createMock(ContainerInterface::class);
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				function (string $id) use ($shareManager) {
 					if ($id === EditShare::SHARING_HANDLER) {
@@ -80,23 +80,23 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 					return $shareManager;
 				}
 			);
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
 			$logger->expects(self::once())->method('warning');
 
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn('pieter');
-			$file = $this->createMock(File::class);
+			$file = $this->createMock(originalClassName: File::class);
 			$file->method('getId')->willReturn(42);
 
 			$response = (new EditShare(
-				urlGenerator: $this->createMock(IURLGenerator::class),
-				appManager: $this->createMock(IAppManager::class),
+				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+				appManager: $this->createMock(originalClassName: IAppManager::class),
 				container: $container,
 				logger: $logger,
 			))->share(user: $user, node: $file);
 
-			self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-			self::assertSame('This file could not be opened for editing.', $response->getData()['error']);
+			self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
+			self::assertSame(expected: 'This file could not be opened for editing.', actual: $response->getData()['error']);
 		}//end testARefusedShareAnswersAnErrorAndIsLogged()
 
 		/**
@@ -112,32 +112,32 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support {
 					$this->grants[] = $grant;
 				}
 			};
-			$shareManager = $this->createMock(IShareManager::class);
+			$shareManager = $this->createMock(originalClassName: IShareManager::class);
 			$shareManager->method('getSharesBy')->willReturn([]);
-			$container = $this->createMock(ContainerInterface::class);
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				fn (string $id) => ($id === EditShare::SHARING_HANDLER ? $handler : $shareManager)
 			);
-			$urls = $this->createMock(IURLGenerator::class);
+			$urls = $this->createMock(originalClassName: IURLGenerator::class);
 			$urls->method('linkToRoute')->with('files.View.showFile', ['fileid' => 7])->willReturn('/index.php/f/7');
 
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn('anna');
-			$file = $this->createMock(File::class);
+			$file = $this->createMock(originalClassName: File::class);
 			$file->method('getId')->willReturn(7);
 			$file->method('getMimetype')->willReturn('text/plain');
 
 			$response = (new EditShare(
 				urlGenerator: $urls,
-				appManager: $this->createMock(IAppManager::class),
+				appManager: $this->createMock(originalClassName: IAppManager::class),
 				container: $container,
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
 			))->share(user: $user, node: $file);
 
-			self::assertSame(['fileId' => 7, 'url' => '/index.php/f/7'], $response->getData());
-			self::assertCount(1, $handler->grants);
-			self::assertSame('anna', $handler->grants[0]->userId);
-			self::assertSame(3, $handler->grants[0]->permissions);
+			self::assertSame(expected: ['fileId' => 7, 'url' => '/index.php/f/7'], actual: $response->getData());
+			self::assertCount(expectedCount: 1, haystack: $handler->grants);
+			self::assertSame(expected: 'anna', actual: $handler->grants[0]->userId);
+			self::assertSame(expected: 3, actual: $handler->grants[0]->permissions);
 		}//end testTheGrantIsReadAndUpdateForTheCaller()
 	}//end class
 }
