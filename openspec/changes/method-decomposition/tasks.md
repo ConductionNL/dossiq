@@ -2414,7 +2414,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Woo/WooContractRegistrarTest` pins each registrar's aliases in order and that each target implements
         its contract (4); `WiringRegistrarTest` holds the composite to all eight; dropping the delivery call from the
         composite turns it red (checked).
-  - [ ] 8ex `Controller/DrcController` (1, unsuppressed: CouplingBetweenObjects 23 against 13). Partly built: 23 to 14.
+  - [x] 8ex `Controller/DrcController` (1, unsuppressed: CouplingBetweenObjects 23 against 13). Built in two steps, 23 to 14 to 13.
         Every call on OpenRegister's object service for an object of a mapped schema (ten finds, seven saves, the delete of
         a gebruiksrecht, the lock and the unlock) goes through `Service/Zgw/MappedObjectCalls` (`find()`, `save()`,
         `delete()`, `lock()`, `unlock()`), so the six OpenRegister value objects and `LockedException` leave the controller;
@@ -2430,13 +2430,29 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `DrcGebruiksrechtScopeTest` red (checked). Own tests: `tests/Unit/Service/Zgw/MappedObjectCallsTest` (4) and
         `DocumentReferencesTest` (6). `tests/Stubs/Exception/LockedException.php` mirrors OpenRegister's exception, so the
         already-locked answer is tested; `StubApiDriftTest` agrees with the real class.
-        Open: the last point. Each of the fourteen left belongs to one group (`EioUpdateRun` the update chain,
-        `EioDocument` the lock store and the usage rights indication, `DataDownloadResponse` the download's public return
-        type, `Http` and `AnonRateLimit` the endpoints), so moving any one group out adds its helper back: a lock store
-        collaborator takes `EioDocument` out and adds itself, and `EioUpdateRun` stays with the update chain, which calls
-        the controller's mapping, file and refusal helpers throughout. The last point needs the controller split by
-        resource (documents, locks, gebruiksrechten, bestandsdelen), the same verdict as ZrcController's class-level
-        findings in slice 6; that is a routing change, not a method move.
+        The last point (14 to 13). Of the fourteen, pdepend counted `mixed` as a type (`storeInhoud()`'s `$inhoud` and
+        `refuseUnforcedUnlock()`'s `$lockId`) and `EioUpdateRun`, `EioDocument` and `DocumentReferences` each for one
+        group; a trait's dependencies are not counted on the class that uses it. Four groups moved to
+        `Controller/Support/`, three of them replacing a type they take with them: `DrcDocumentUpdate` (PUT and PATCH:
+        the lock check, the rules, the save keeping the stored lock, the inhoud, the notification and the answer; takes
+        `EioUpdateRun`), `DrcDocumentLocks` (lock and unlock with their fallbacks and the forcing scope; takes
+        `EioDocument` and one `mixed`), `DocumentReferenceRules` (the drc-008a delete refusal, the drc-008 cascade and the
+        drc-006 indication; takes `DocumentReferences`, which it now builds) and `DrcLockCheck` (the stored lockId and
+        the drc-009 refusals of an update, built by the lock and the update helpers). The mapping and content methods
+        the update shares with create (`mapEioBody()`, `mapEioOut()`, `storeInhoud()` with the other `mixed`,
+        `documentFileName()`, `withFileFacts()`, `saveWholeEio()`, `resolveStoredFileId()`) are the trait
+        `Controller/Support/MapsAndStoresDocumentContent`, so the update chain no longer calls into the controller. Bodies
+        moved unchanged; the controller builds the three helpers in its constructor, so its constructor, the container
+        and the nine suites that build it are unchanged but for their `@uses` lines. Coupling 14 to 13 (update 8, locks
+        11, reference rules 9, lock check 9); 2,606 lines to 1,276; phpmd: zero findings on the six files under both
+        rulesets. The class-level ExcessiveClassComplexity, ExcessiveClassLength and TooMany(Public)Methods stay: those
+        need the split by resource.
+        Characterisation, green before and after: every `Drc*` controller suite and `DocumentReferencesTest` and
+        `MappedObjectCallsTest` (170 tests). Own tests under `tests/Unit/Controller/Support/` over
+        `DrcFakeObjectService`: `DrcLockCheckTest` (5), `DrcDocumentLocksTest` (6),
+        `DocumentReferenceRulesUsageRightsTest` (5), `DocumentReferenceRulesDeleteTest` (3) and `DrcDocumentUpdateTest`
+        (4); dropping the kept lockId from the update's save turns three tests red, two of them the existing controller
+        suites (checked).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

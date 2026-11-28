@@ -1,0 +1,195 @@
+<?php
+
+/**
+ * DrcDocumentUpdate runs a PUT or PATCH of a document: lock, rules, save, answer.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Controller\Support;
+
+use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
+use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
+use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Tests for DrcDocumentUpdate.
+ *
+ * @covers \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses   \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
+ * @uses   \OCA\Dossiq\Support\MapsZgwRows
+ * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses   \OCA\Dossiq\Controller\EioDocument
+ * @uses   \OCA\Dossiq\Controller\EioUpdateRun
+ */
+class DrcDocumentUpdateTest extends TestCase {
+
+	/**
+	 * The fake store.
+	 *
+	 * @var DrcFakeObjectService
+	 */
+	private DrcFakeObjectService $store;
+
+	/**
+	 * The shared ZGW service.
+	 *
+	 * @var ZgwServiceInterface&MockObject
+	 */
+	private ZgwServiceInterface $zgwService;
+
+	/**
+	 * The business rules.
+	 *
+	 * @var ZgwBusinessRulesServiceInterface&MockObject
+	 */
+	private ZgwBusinessRulesServiceInterface $rules;
+
+	/**
+	 * The helper under test.
+	 *
+	 * @var DrcDocumentUpdate
+	 */
+	private DrcDocumentUpdate $update;
+
+	/**
+	 * Build the helper over a store holding one locked document.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
+
+		$this->store = new DrcFakeObjectService();
+		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'old', 'locked' => true, 'lockId' => 'abc'];
+
+		$this->rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
+
+		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
+		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
+		$this->zgwService->method('getBusinessRulesService')->willReturn(value: $this->rules);
+		$this->zgwService->method('createInboundMapping')->willReturn(value: new \stdClass());
+		$this->zgwService->method('createOutboundMapping')->willReturn(value: new \stdClass());
+		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
+			callback: static fn (array $body): array => ['title' => $body['titel'] ?? null]
+		);
+		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
+			callback: static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => [
+				'url' => $baseUrl . '/' . $objectData['id'],
+				'titel' => $objectData['title'],
+			]
+		);
+		$this->zgwService->method('buildBaseUrl')->willReturn(value: 'https://x/documenten/api/v1/enkelvoudiginformatieobjecten');
+
+		$this->update = new DrcDocumentUpdate(
+			zgwService: $this->zgwService,
+			request: $this->createMock(originalClassName: IRequest::class),
+			l10n: $l10n,
+			objects: new MappedObjectCalls()
+		);
+	}//end setUp()
+
+	/**
+	 * An update that names the wrong lock is refused before the rules run and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAWrongLockIsRefusedBeforeTheRules(): void {
+		$this->zgwService->method('getRequestBody')->willReturn(value: ['titel' => 'new', 'lock' => 'nope']);
+		$this->rules->expects($this->never())->method('validate');
+
+		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: true);
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: 'incorrect-lock-id', actual: $response->getData()['invalidParams'][0]['code']);
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testAWrongLockIsRefusedBeforeTheRules()
+
+	/**
+	 * The rules' refusal is answered with its status.
+	 *
+	 * @return void
+	 */
+	public function testTheRulesRefusalIsAnswered(): void {
+		$this->zgwService->method('getRequestBody')->willReturn(value: ['titel' => 'new', 'lock' => 'abc']);
+		$this->zgwService->method('buildValidationError')->willReturn(value: ['detail' => 'refused']);
+		$this->rules->method('validate')->willReturn(value: ['valid' => false, 'status' => 400]);
+
+		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['detail' => 'refused'], actual: $response->getData());
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testTheRulesRefusalIsAnswered()
+
+	/**
+	 * An accepted PATCH is validated as a partial update, saved keeping the lock, announced and answered.
+	 *
+	 * @return void
+	 */
+	public function testAnAcceptedUpdateIsSavedAnnouncedAndAnswered(): void {
+		$body = ['titel' => 'new', 'lock' => 'abc'];
+		$this->zgwService->method('getRequestBody')->willReturn(value: $body);
+		$this->rules->expects($this->once())->method('validate')
+			->with('documenten', 'enkelvoudiginformatieobjecten', 'partial_update', $body)
+			->willReturn(value: ['valid' => true, 'enrichedBody' => $body]);
+		$this->zgwService->expects($this->once())->method('publishNotification')
+			->with('documenten', 'enkelvoudiginformatieobjecten', 'https://x/documenten/api/v1/enkelvoudiginformatieobjecten/doc-1', 'update');
+
+		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: true);
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'new', actual: $response->getData()['titel']);
+		$this->assertSame(expected: 'abc', actual: $this->store->objects['doc-1']['lockId']);
+		$this->assertTrue(condition: $this->store->objects['doc-1']['locked']);
+	}//end testAnAcceptedUpdateIsSavedAnnouncedAndAnswered()
+
+	/**
+	 * Without OpenRegister the update answers the service's unavailable response.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectServiceTheUpdateIsUnavailable(): void {
+		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService->method('getObjectService')->willReturn(value: null);
+		$zgwService->method('unavailableResponse')->willReturn(value: new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
+
+		$update = new DrcDocumentUpdate(
+			zgwService: $zgwService,
+			request: $this->createMock(originalClassName: IRequest::class),
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			objects: new MappedObjectCalls()
+		);
+
+		$response = $update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+	}//end testWithoutAnObjectServiceTheUpdateIsUnavailable()
+}//end class
