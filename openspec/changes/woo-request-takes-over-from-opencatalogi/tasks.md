@@ -169,6 +169,18 @@ are where local stubs lie).
     yet, and dossiq ships no test route by design. Switching the delivery target is the decision-179
     form-to-destination change the architect owns. Until then the provider method is covered by
     `tests/Unit/Portal/PortalContributionProviderTest.php` and `tests/Unit/Woo/WooRequestIntakeReceiveTest.php`.
+  - re-checked live 28 Nov 2026 (own NC 34.0.6 + MariaDB, OpenRegister main, dossiq, portaliq and
+    buildiq development): the blocker above is gone, but another one holds. `PortalWooRequestDelivery`
+    no longer exists; since decision 179 a portaliq form writes the case itself into the destination its
+    binding names (`destination: {register: dossiq, schema: case}`), so the path this task means is that
+    direct write, not `receiveWooRequest()`. A buildiq form onto `dossiq/case` with the Woo case type as
+    its preset stores fine, but portaliq refuses to publish the binding: `destination-not-public`,
+    "Schema \"case\" does not let a public visitor create objects" (the case schema's create rule is
+    `dossiq-medewerkers` and `dossiq-background-service`). The 28 Nov decision (b), portaliq writing the
+    resident's case for the organisation without the anonymous evaluation, covers the listeners on that
+    save (statutory term, case plan), not this publish check. Queued for Ruben in COORDINATOR-QUEUE.md
+    (28 Nov, b-humaniq). Until then no portal form can reach a dossiq case on a stock install, so the
+    deadline cannot be read back; the e2e is not written against a path that cannot be published.
 - [x] 6.2 Live check after merge on the dev instance: create two opencatalogi `wooRequest` objects
   (one running, one suspended), run `occ dossiq:case:import-records woo-verzoek`, and record the output,
   the two cases' `deadline`, the two FlowTimers' fire moments and the sources' `migratedTo`. Run it

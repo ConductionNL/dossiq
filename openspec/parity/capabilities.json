@@ -12477,7 +12477,7 @@
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: The journey raises the request and renders the checkout (REQ-SOPR-007)",
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: A fee schedule per type value (REQ-SOPR-006)"
 				],
-				"plan": "openspec/changes/case-money-is-configuration"
+				"plan": "openspec/changes/archive/2026-11-28-case-money-is-configuration"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 grep -il payment, betaling, mollie, stripe over lib and src returns nothing; no citizen intake exists to pay in | round 2 drive: procest/opencase/round2/code-census.md:109 \"Forms: none (no citizen forms).\"",
@@ -12878,7 +12878,7 @@
 					"openspec/specs/admin-settings :: Status Type Management [MVP]"
 				],
 				"plan": [
-					"openspec/changes/case-type-status-field-lists-as-config",
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
 					"openspec/changes/status-type-phase"
 				]
 			},
@@ -18212,7 +18212,7 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/archive/2026-11-25-notice-of-default-from-the-case",
-					"openspec/changes/case-money-is-configuration",
+					"openspec/changes/archive/2026-11-28-case-money-is-configuration",
 					"openspec/changes/penalty-is-a-stored-calculation"
 				],
 				"requirement": [
@@ -19444,7 +19444,7 @@
 				],
 				"plan": [
 					"openspec/changes/case-type-handler-label",
-					"openspec/changes/case-type-status-field-lists-as-config"
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config"
 				]
 			},
 			"evidence": {
@@ -21377,7 +21377,7 @@
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access",
 					"openspec/specs/zgw-autorisaties-api"
 				],
 				"screen": {
@@ -21385,8 +21385,8 @@
 					"reason": "backend: ZGW authorisations"
 				},
 				"requirement": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
 				]
 			},
 			"evidence": {

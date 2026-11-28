@@ -9,7 +9,7 @@
  * ---------------------------------
  * `tests/vitest/caseTypeAuthoringManifest.spec.js` pins that the register
  * declares a facetable `category` and that the manifest folders the index on
- * it, and `tests/vitest/propertiesTab.spec.js` pins the grouping the picker
+ * it, and `tests/vitest/fieldCatalogueDialog.spec.js` pins the grouping the picker
  * does. Both halves are green against JSON and a mounted component, and
  * neither can see the thing this change is actually for: that a category an
  * administrator typed comes back as a FOLDER, and that picking the folder
@@ -48,8 +48,9 @@ import {
 	objectId,
 	REGISTER,
 	RUN_PREFIX,
+	trackCreatedObject,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import { dismissSupportDialog, openCaseTypeTab, PAGE_LOAD } from './helpers/nav.ts'
 import { anonymousContext } from './helpers/principals.ts'
 import { expectRefused, NOT_FOUND } from './helpers/refusals.ts'
 
@@ -68,6 +69,9 @@ let token: string
 
 /** The ids of the four seeded attributes, by name. */
 const seeded: Record<string, string> = {}
+
+/** The case type whose Fields tab offers the catalogue picker. */
+const CASE_TYPE_TITLE = `${RUN_PREFIX} Catalogue picker`
 
 /**
  * Seed one property definition through the object API.
@@ -140,6 +144,13 @@ test.describe('The attribute catalogue is in folders', () => {
 		seeded[HOUSE_NUMBER] = await seedAttribute(HOUSE_NUMBER, ADDRESS)
 		seeded[AMOUNT] = await seedAttribute(AMOUNT, FINANCE)
 		seeded[REMARK] = await seedAttribute(REMARK)
+
+		const caseType = await createObject(api, token, 'caseType', {
+			title: CASE_TYPE_TITLE,
+			description: 'Throwaway caseType for attribute-catalogue-folders.',
+			isDraft: true,
+		})
+		trackCreatedObject('caseType', objectId(caseType))
 	})
 
 	test.afterAll(async () => {
@@ -172,7 +183,14 @@ test.describe('The attribute catalogue is in folders', () => {
 	test('the sidebar folders the catalogue, and picking one narrows it', async ({
 		page,
 	}) => {
+		// Narrowed to this run's attributes by the list's own search: the
+		// shipped set holds a hundred attributes and more, so "All" would page
+		// this run's rows out of sight. A folder then narrows within the search.
 		await openCatalogue(page)
+		await page
+			.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst)/)
+			.first()
+			.fill(RUN_PREFIX)
 
 		// The pane itself is asserted unconditionally: an absent folder
 		// sidebar is a manifest defect, not a stale facet, and skipping on it
@@ -238,32 +256,33 @@ test.describe('The attribute catalogue is in folders', () => {
 	test('the picker on a case type groups its attributes under their categories', async ({
 		page,
 	}) => {
-		// PropertiesTab is mounted by CaseTypeDetail inside the NEXTCLOUD
-		// admin settings page, not by the in-app case type route, which
-		// renders the read-only blueprint widget instead. The admin page
-		// mounts fourteen OpenRegister-backed sections and has been measured
-		// between ~7s and 3.2 minutes under CI's `php -S`, which is why this
-		// test carries its own budget.
-		test.setTimeout(300_000)
-		await page.goto('/settings/admin/dossiq', PAGE_LOAD)
-		await dismissSupportDialog(page)
-
-		const headings = page.locator('.properties-tab__group')
-		const found = await headings
-			.first()
-			.isVisible()
-			.catch(() => false)
-		test.skip(
-			found === false,
-			'no case type was open on the admin page, so the Properties tab did not mount its list',
-		)
+		// The picker is the Fields tab's "From the catalogue" dialog on the
+		// case type's own page (DqZaaktypeVelden "Attribuut kiezen uit de
+		// catalogus"; case-type-status-field-lists-as-config moved the fields
+		// off the admin page). It shows every shared attribute in its folder.
+		await openCaseTypeTab(page, CASE_TYPE_TITLE, /^(Fields|Velden)/)
+		await page
+			.getByRole('button', { name: /^(From the catalogue|Uit de catalogus)$/ })
+			.click({ timeout: 30_000 })
+		const picker = page.getByRole('dialog').filter({
+			has: page.getByTestId('cn-field-catalogue-option'),
+		})
+		await expect(picker).toBeVisible({ timeout: 30_000 })
 
 		// The group names ARE the stored categories, so this asserts the
-		// grouping and not a translation. Uncategorised is the one heading
-		// that is translated, and it is matched by the attribute under it
-		// rather than by its text.
-		const texts = await headings.allTextContents()
-		expect(texts.some((text) => text.includes(RUN_PREFIX))).toBe(true)
+		// grouping and not a translation: each heading this run wrote, with
+		// its own attributes underneath and the other folder's not.
+		const address = picker.getByRole('region', { name: ADDRESS })
+		const finance = picker.getByRole('region', { name: FINANCE })
+		await expect(address.getByRole('heading', { name: ADDRESS })).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(finance.getByRole('heading', { name: FINANCE })).toBeVisible()
+		await expect(address).toContainText(POSTCODE)
+		await expect(address).toContainText(HOUSE_NUMBER)
+		await expect(address).not.toContainText(AMOUNT)
+		await expect(finance).toContainText(AMOUNT)
+		await expect(finance).not.toContainText(POSTCODE)
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#attributes-by-folder

@@ -170,7 +170,7 @@ class PayoutCallbackControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 */
 	public function testASecretUnderTheOldKeyStillVerifies(): void {
 		$body = (string)json_encode(['reference' => 'REF-123', 'status' => 'paid']);
@@ -192,7 +192,7 @@ class PayoutCallbackControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testACallbackForAPayoutFinanceHoldsNeedsNoRow(): void {
 		$this->service->method('handleCallback')->willThrowException(new RuntimeException('No payout for reference'));

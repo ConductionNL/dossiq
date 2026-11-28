@@ -6,7 +6,7 @@
         "@self": {
           "register": "dossiq",
           "schema": "caseType",
-          "version": "2.0.0",
+          "version": "2.1.0",
           "slug": "woo-verzoek-v2"
         },
         "macros": [
@@ -400,6 +400,15 @@
         "id": "3c0f5a00-0000-4000-a000-00000000a002",
         "uuid": "3c0f5a00-0000-4000-a000-00000000a002",
         "identifier": "woo-verzoek",
+        "portalIntake": {
+          "answersAt": "wooRequest",
+          "origin": "portal",
+          "copy": {"onderwerp": "title", "omschrijving": "description"},
+          "party": true,
+          "properties": true,
+          "dossierAnswer": "collectionId",
+          "requesterName": "verzoekerNaam"
+        },
         "category": "Transparantie",
         "initialStatus": "3c0f5a00-0000-4000-a000-00000000b011",
         "workflowDefinition": "4e8ecf19-41c3-59d6-a3f9-9d451bcf025b",

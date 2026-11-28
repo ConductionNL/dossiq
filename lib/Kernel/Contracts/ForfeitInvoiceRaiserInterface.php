@@ -47,7 +47,7 @@ interface ForfeitInvoiceRaiserInterface {
 	 *
 	 * @throws ForfeitInvoiceNotRaisedException When the case cannot be read or the finance app refuses.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function raise(array $action): ?string;
 }//end interface
