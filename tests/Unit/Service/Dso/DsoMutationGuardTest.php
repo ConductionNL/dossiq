@@ -45,7 +45,7 @@ class DsoMutationGuardTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -60,12 +60,12 @@ class DsoMutationGuardTest extends TestCase {
 	 * @return DsoMutationGuard The guard.
 	 */
 	private function guard(array $admins, ?LoggerInterface $logger = null): DsoMutationGuard {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => in_array($userId, $admins, true));
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
 
-		return new DsoMutationGuard(container: $container, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new DsoMutationGuard(container: $container, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
 	}//end guard()
 
 	/**
@@ -81,7 +81,7 @@ class DsoMutationGuardTest extends TestCase {
 		$guard->authorize(case: ['handler' => 'alice'], user: $this->user(uid: 'alice'));
 		$guard->authorize(case: ['assignee' => 'alice'], user: $this->user(uid: 'admin'));
 
-		$this->addToAssertionCount(4);
+		$this->addToAssertionCount(count: 4);
 	}//end testTheAssigneeAndAnAdministratorPass()
 
 	/**
@@ -90,8 +90,8 @@ class DsoMutationGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyoneElseIsRefused(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Not authorized');
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: 'Not authorized');
 
 		$this->guard(admins: ['admin'])->authorize(case: ['assignee' => 'alice'], user: $this->user(uid: 'bob'));
 	}//end testAnyoneElseIsRefused()
@@ -102,15 +102,15 @@ class DsoMutationGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableGroupManagerRefuses(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no container'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq DsoCaseService: could not resolve IGroupManager for auth check: no container',
 			['app' => 'dossiq']
 		);
 
-		$this->expectExceptionMessage('Not authorized');
+		$this->expectExceptionMessage(message: 'Not authorized');
 		(new DsoMutationGuard(container: $container, logger: $logger))->authorize(case: [], user: $this->user(uid: 'bob'));
 	}//end testAnUnresolvableGroupManagerRefuses()
 }//end class

@@ -44,14 +44,14 @@ class DsoCaseStepsTest extends TestCase {
 	 * @return DsoCaseSteps The steps.
 	 */
 	private function steps(): DsoCaseSteps {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('handler-1');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DsoCaseSteps(
-			notifier: $this->createMock(DsoStatusChangeNotifier::class),
-			intakeCases: $this->createMock(DsoIntakeCasePayload::class),
+			notifier: $this->createMock(originalClassName: DsoStatusChangeNotifier::class),
+			intakeCases: $this->createMock(originalClassName: DsoIntakeCasePayload::class),
 			journal: new CaseJournal(userSession: $session),
 		);
 	}//end steps()
@@ -62,20 +62,33 @@ class DsoCaseStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangeWithDateAndNotesWritesBoth(): void {
-		$change = ['newStatus' => 'granted', 'oldStatus' => 'in_handling', 'besluitdatum' => '2026-11-28', 'notes' => 'Akkoord', 'userId' => 'u1'];
+		$change = [
+			'newStatus' => 'granted',
+			'oldStatus' => 'in_handling',
+			'besluitdatum' => '2026-11-28',
+			'notes' => 'Akkoord',
+			'userId' => 'u1',
+		];
 
 		$changes = $this->steps()->statusChanges(case: ['id' => 'case-1'], change: $change);
 
-		self::assertSame(['dsoStatus', 'besluitdatum', 'dsoNotes', CaseJournal::FIELD], array_keys($changes));
-		self::assertSame('granted', $changes['dsoStatus']);
-		self::assertSame('2026-11-28', $changes['besluitdatum']);
-		self::assertSame('Akkoord', $changes['dsoNotes']);
+		self::assertSame(expected: ['dsoStatus', 'besluitdatum', 'dsoNotes', CaseJournal::FIELD], actual: array_keys($changes));
+		self::assertSame(expected: 'granted', actual: $changes['dsoStatus']);
+		self::assertSame(expected: '2026-11-28', actual: $changes['besluitdatum']);
+		self::assertSame(expected: 'Akkoord', actual: $changes['dsoNotes']);
 
 		$entries = json_decode($changes[CaseJournal::FIELD], true);
-		self::assertCount(1, $entries);
+		self::assertCount(expectedCount: 1, haystack: $entries);
 		self::assertSame(
-			['type' => 'dsoStatusChanged', 'userId' => 'u1', 'oldStatus' => 'in_handling', 'newStatus' => 'granted', 'note' => 'Akkoord', 'by' => 'handler-1'],
-			array_diff_key($entries[0], ['at' => true])
+			expected: [
+				'type' => 'dsoStatusChanged',
+				'userId' => 'u1',
+				'oldStatus' => 'in_handling',
+				'newStatus' => 'granted',
+				'note' => 'Akkoord',
+				'by' => 'handler-1',
+			],
+			actual: array_diff_key($entries[0], ['at' => true])
 		);
 	}//end testAChangeWithDateAndNotesWritesBoth()
 
@@ -90,9 +103,9 @@ class DsoCaseStepsTest extends TestCase {
 
 		$changes = $this->steps()->statusChanges(case: $case, change: $change);
 
-		self::assertSame(['dsoStatus', CaseJournal::FIELD], array_keys($changes));
+		self::assertSame(expected: ['dsoStatus', CaseJournal::FIELD], actual: array_keys($changes));
 		$entries = json_decode($changes[CaseJournal::FIELD], true);
-		self::assertSame(['created', 'dsoStatusChanged'], array_column($entries, 'type'));
-		self::assertArrayNotHasKey('note', $entries[1]);
+		self::assertSame(expected: ['created', 'dsoStatusChanged'], actual: array_column($entries, 'type'));
+		self::assertArrayNotHasKey(key: 'note', array: $entries[1]);
 	}//end testABareChangeWritesTheStatusAndTheJournal()
 }//end class

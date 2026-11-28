@@ -56,7 +56,7 @@ class DsoCaseRecordsTest extends TestCase {
 			return $value;
 		}
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($value);
 
 		return $entity;
@@ -72,8 +72,13 @@ class DsoCaseRecordsTest extends TestCase {
 	 *
 	 * @return DsoCaseRecords The records.
 	 */
-	private function records(array $objects, array $config = ['dso_vergunningaanvraag_schema' => 'aanvraag'], ?LoggerInterface $logger = null, bool $saveFail = false): DsoCaseRecords {
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+	private function records(
+		array $objects,
+		array $config = ['dso_vergunningaanvraag_schema' => 'aanvraag'],
+		?LoggerInterface $logger = null,
+		bool $saveFail = false,
+	): DsoCaseRecords {
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			fn (int|string $id, mixed ...$rest): mixed => $this->asEntity(value: ($objects[$id] ?? null))
 		);
@@ -88,7 +93,7 @@ class DsoCaseRecordsTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -96,7 +101,7 @@ class DsoCaseRecordsTest extends TestCase {
 		return new DsoCaseRecords(
 			objectService: $objectService,
 			appConfig: $appConfig,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end records()
 
@@ -106,7 +111,7 @@ class DsoCaseRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireCaseNormalisesAnEntity(): void {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'case-1', 'dsoStatus' => 'submitted']);
 
 		$case = $this->records(objects: ['case-1' => $entity])->requireCase(
@@ -114,7 +119,7 @@ class DsoCaseRecordsTest extends TestCase {
 			where: ['register' => 'dossiq', 'schema' => 'case']
 		);
 
-		self::assertSame(['id' => 'case-1', 'dsoStatus' => 'submitted'], $case);
+		self::assertSame(expected: ['id' => 'case-1', 'dsoStatus' => 'submitted'], actual: $case);
 	}//end testRequireCaseNormalisesAnEntity()
 
 	/**
@@ -123,8 +128,8 @@ class DsoCaseRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireCaseRefusesAMissingCase(): void {
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Zaak not found: case-9');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Zaak not found: case-9');
 
 		$this->records(objects: [])->requireCase(caseId: 'case-9', where: ['register' => 'dossiq', 'schema' => 'case']);
 	}//end testRequireCaseRefusesAMissingCase()
@@ -137,10 +142,13 @@ class DsoCaseRecordsTest extends TestCase {
 	public function testRequirePermitApplicationReadsOrRefuses(): void {
 		$records = $this->records(objects: ['req-1' => ['id' => 'req-1', 'title' => 'Dakkapel']]);
 
-		self::assertSame(['id' => 'req-1', 'title' => 'Dakkapel'], $records->requirePermitApplication(permitApplicationId: 'req-1'));
+		self::assertSame(
+			expected: ['id' => 'req-1', 'title' => 'Dakkapel'],
+			actual: $records->requirePermitApplication(permitApplicationId: 'req-1')
+		);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Vergunningaanvraag not found: req-2');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Vergunningaanvraag not found: req-2');
 		$records->requirePermitApplication(permitApplicationId: 'req-2');
 	}//end testRequirePermitApplicationReadsOrRefuses()
 
@@ -154,7 +162,7 @@ class DsoCaseRecordsTest extends TestCase {
 			change: ['requestRef' => 'req-1', 'newStatus' => 'granted', 'besluitdatum' => '2026-11-28']
 		);
 
-		self::assertSame([['id' => 'req-1', 'status' => 'granted', 'besluitdatum' => '2026-11-28']], $this->saved);
+		self::assertSame(expected: [['id' => 'req-1', 'status' => 'granted', 'besluitdatum' => '2026-11-28']], actual: $this->saved);
 	}//end testSyncWritesTheStatusAndTheDecisionDate()
 
 	/**
@@ -168,7 +176,7 @@ class DsoCaseRecordsTest extends TestCase {
 		$this->records(objects: ['req-1' => ['id' => 'req-1']], config: [])->syncPermitApplicationStatus(change: $change);
 		$this->records(objects: [])->syncPermitApplicationStatus(change: $change);
 
-		self::assertSame([], $this->saved);
+		self::assertSame(expected: [], actual: $this->saved);
 	}//end testSyncWritesNothingWithoutSchemaOrRecord()
 
 	/**
@@ -177,7 +185,7 @@ class DsoCaseRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSyncLogsAFailedSave(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Dossiq DsoCaseService: could not sync vergunningaanvraag status: saveObject failed',
 			['app' => 'dossiq', 'permitApplicationRef' => 'req-1']
