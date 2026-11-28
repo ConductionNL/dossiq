@@ -2546,11 +2546,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         ExcessiveParameterList with 14 constructor parameters). One helper per act under `Controller/Support/`, each
         injected, generic by name and taking four parameters or fewer: `AssessmentActs` (`bulkUpsert()`, a refusal at
         its own status, an invalid one 400, an unstored ground 422), `TermExtensionActs` (`extend()` with the notice to
-        the requester, or the not-sent answer without a sender), `DecisionAssembly` (`assemble()`, the letter checked
+        the requester; an answer the term engine already gave, and the not-sent answer without a sender, now come from
+        `TermExtensionRule::extensionNoticeOf()`, which gave the same two answers already), `DecisionAssembly` (`assemble()`, the letter checked
         and linked, the unseen pages refusal, a logged 500), `PublicationActs` (`requireHandlerToPublish()` and
         `requireHandlerToWithdraw()`, run as the system for the case's handler at their steps, each refusal with its
         sentence) and `RedactionAssistActs` (`propose()` and `review()`, a refusal at its own status, a logged 400),
-        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged. The controller
+        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged but for that
+        notice reading. The controller
         keeps the routes, the signed-in check, the request reading and the order of the checks; its constructor goes
         from fourteen parameters to nine, and both suppressions are gone. phpmd: zero findings on the seven files under
         both rulesets.
