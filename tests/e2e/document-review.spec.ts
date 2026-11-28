@@ -117,7 +117,7 @@ test.describe('Document review', () => {
 			})
 		}
 
-		const summary = await (await request.get(review(caseId, '/summary'))).json()
+		const summary = await (await request.get(review(caseId, '/summary'), { headers: headers(token) })).json()
 		expect(summary.enabled).toBe(true)
 		expect(summary.relevance).toEqual({ unmarked: 1, inScope: 6, outOfScope: 3 })
 		expect(summary.verdicts.total).toBe(4)
@@ -208,7 +208,7 @@ test.describe('Document review', () => {
 		})
 		expect(second.status()).toBe(201)
 		const batches = (
-			await (await request.get(review(caseId, '/batches'))).json()
+			await (await request.get(review(caseId, '/batches'), { headers: headers(token) })).json()
 		).results
 		expect(batches.map((batch: any) => batch.progress)).toEqual([
 			{ assessed: 0, total: 2 },
@@ -346,7 +346,7 @@ test.describe('Document review', () => {
 			data: { targetRecall: 0.7, confidence: 0.95 },
 		})
 		expect(lowered.status()).toBe(409)
-		const recall = await (await request.get(review(caseId, '/recall'))).json()
+		const recall = await (await request.get(review(caseId, '/recall'), { headers: headers(token) })).json()
 		expect(recall.rule.targetRecall).toBe(0.8)
 	})
 
