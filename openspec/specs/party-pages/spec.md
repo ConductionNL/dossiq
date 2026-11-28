@@ -448,3 +448,16 @@ optionally as the main contact, and remove a contact person from a role after a 
   and confirms
 - **THEN** a person without a BSN is saved and listed under Penningmeester, and the tab counts 3
 - @e2e exclude {needs the nc-vue release with the manage widget; measured live after it}
+
+### Requirement: The BSN is shown through a logged server reveal
+
+A contact page SHALL receive a person's BSN masked, SHALL fetch the number from OpenRegister only when the reader
+presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHALL never be stored as a case's
+initiator number.
+
+#### Scenario: DqContact
+
+- **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
+- **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."
+- **WHEN** he presses Tonen
+- **THEN** the number shows and OpenRegister records one reveal

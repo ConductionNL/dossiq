@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
+ * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use Throwable;
  * finding a household's people by BSN) runs through this. On an OpenRegister
  * without explicit reveal the read simply runs.
  *
- * @spec openspec/changes/bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
+ * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
  */
 class TrustedRevealRead {
 
@@ -57,7 +57,7 @@ class TrustedRevealRead {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `\OCP\Server::get()` is the public container lookup for another app's service.
 	 *
-	 * @spec openspec/changes/bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
+	 * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
 	 */
 	public function run(callable $read): mixed {
 		$reveal = $this->reveal;
