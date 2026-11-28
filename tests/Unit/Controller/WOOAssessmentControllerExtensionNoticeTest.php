@@ -24,6 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\CaseFieldWriter;
@@ -59,6 +65,12 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @covers \OCA\Dossiq\Service\WOODeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @covers \OCA\Dossiq\Service\Termijn\ExtensionNotice
@@ -206,20 +218,22 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['reason', '', $reason]]);
 
-		return new WOOAssessmentController(
-			'dossiq',
-			$request,
-			$this->createMock(WOODocumentAssessmentService::class),
-			$deadlines,
-			$this->createMock(WOODecisionService::class),
-			$this->createMock(originalClassName: OutcomePublisher::class),
-			$this->createMock(WOOAnonymisationAssistService::class),
-			$session,
-			new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
-			$logger,
-			$this->createMock(IL10N::class),
-			$this->createMock(HandlerActsAsSystem::class),
-			$notice,
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $request,
+				'assessmentService' => $this->createMock(originalClassName: WOODocumentAssessmentService::class),
+				'deadlineService' => $deadlines,
+				'decisionService' => $this->createMock(originalClassName: WOODecisionService::class),
+				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: WOOAnonymisationAssistService::class),
+				'userSession' => $session,
+				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
+				'logger' => $logger,
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),
+				'extensionNotice' => $notice,
+			]
 		);
 	}//end controller()
 
@@ -295,4 +309,34 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		self::assertSame('no-channel', $records[0]['reasonCode']);
 		self::assertSame([], $this->mailed);
 	}//end testAnUnsentExtensionNoticeIsReportedButTheExtensionStands()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

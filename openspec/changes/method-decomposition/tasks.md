@@ -2524,6 +2524,43 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         policy; 23 tests together. Own tests under `tests/Unit/Controller/Support/`: `CaseHandlerGateTest` (1),
         `IntakeDeclarationViewTest` (2, the unknown case type and the key order), `CaseIntakeActsTest` (1),
         `TriageItemActsTest` (1) and `TriageQueueViewTest` (1).
+  - [x] 8fc `Controller/MailIntakeController` (3, suppressed: CouplingBetweenObjects 22 against 13, ExcessiveParameterList
+        with 12 constructor parameters, and StaticAccess). One helper per concern under `Controller/Support/`, each
+        injected and none taking more than four parameters: `IntakeEntries` (`requireWorkable()`, an entry gated on the
+        intake role; `entryOrNull()`, a failing log answered as no entry; the caller, the amend, the entry read as a
+        message with its authentication results, and `requireCaseReader()`, the 401 and the 403 of a case the caller may
+        not read), `IntakeLogView` (`page()`: the entries, the declared filter order and the junk rules),
+        `IntakeFilingActs` (`release()`, a message not in quarantine a 400; `markJunk()`, `markNotJunk()`;
+        `requireFiling()`, the case and the reason required; `fileByHand()`) and `ForwardActs` (`bounceEntry()`,
+        `moveEntry()`, a failed act a 400 that records nothing). The guards carry `require` names, so the IDOR gate
+        still sees each route's guard. The `StaticAccess` suppression moved with the named constructors to the helpers
+        that call them, with its reason. Bodies moved unchanged. The controller keeps the routes, the one `junk`
+        endpoint with its `BooleanArgumentFlag` reason, the filing dialog's choices (`FilingChoices`, now injected) and
+        the order of the checks; its constructor goes from twelve parameters to six, and three suppressions are gone.
+        phpmd: zero findings on the five files under both rulesets.
+        Characterisation, green before and after: `MailIntakeControllerTest`, `MailIntakeControllerCoverageTest` and
+        `IntakeRoleGateCopiesTest` (32 tests), which now build the helpers over the same doubles; the copies test hands
+        the mail controller its gate through `IntakeEntries`. Own tests under `tests/Unit/Controller/Support/`:
+        `IntakeEntriesTest` (2), `IntakeFilingActsTest` (2), `IntakeLogViewTest` (1) and `ForwardActsTest` (1).
+  - [x] 8fd `Controller/WOOAssessmentController` (2, suppressed: CouplingBetweenObjects 22 against 13, and
+        ExcessiveParameterList with 14 constructor parameters). One helper per act under `Controller/Support/`, each
+        injected, generic by name and taking four parameters or fewer: `AssessmentActs` (`bulkUpsert()`, a refusal at
+        its own status, an invalid one 400, an unstored ground 422), `TermExtensionActs` (`extend()` with the notice to
+        the requester; an answer the term engine already gave, and the not-sent answer without a sender, now come from
+        `TermExtensionRule::extensionNoticeOf()`, which gave the same two answers already), `DecisionAssembly` (`assemble()`, the letter checked
+        and linked, the unseen pages refusal, a logged 500), `PublicationActs` (`requireHandlerToPublish()` and
+        `requireHandlerToWithdraw()`, run as the system for the case's handler at their steps, each refusal with its
+        sentence) and `RedactionAssistActs` (`propose()` and `review()`, a refusal at its own status, a logged 400),
+        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged but for that
+        notice reading. The controller
+        keeps the routes, the signed-in check, the request reading and the order of the checks; its constructor goes
+        from fourteen parameters to nine, and both suppressions are gone. phpmd: zero findings on the seven files under
+        both rulesets.
+        Characterisation, green before and after: `WOOAssessmentControllerTest`,
+        `WOOAssessmentControllerExtensionNoticeTest`, `WOOAssessmentControllerAuthorizationTest` and
+        `StatutoryTermParityTest` (60 tests), which now build the helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `AssessmentActsTest`, `TermExtensionActsTest`, `DecisionAssemblyTest`,
+        `PublicationActsTest`, `RedactionAssistActsTest` and `CaseChangeGateTest` (1 each).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

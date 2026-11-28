@@ -31,6 +31,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use DateTime;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
 use OCA\Dossiq\Controller\MailIntakeController;
+use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\IntakeLogView;
+use OCA\Dossiq\Controller\Support\IntakeEntries;
+use OCA\Dossiq\Controller\Support\IntakeFilingActs;
+use OCA\Dossiq\Controller\Support\ForwardActs;
+use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
@@ -54,6 +60,11 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Controller\MailIntakeController
  * @uses \OCA\Dossiq\Controller\ManualFiling
+ * @uses \OCA\Dossiq\Controller\Support\FilingChoices
+ * @uses \OCA\Dossiq\Controller\Support\ForwardActs
+ * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
+ * @uses \OCA\Dossiq\Controller\Support\IntakeFilingActs
+ * @uses \OCA\Dossiq\Controller\Support\IntakeLogView
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
@@ -154,19 +165,21 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14T12:00:00+00:00'));
 
-		return new MailIntakeController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			log: $this->log,
-			policy: $policy,
-			pipeline: $pipeline,
-			junkRules: $junkRules,
-			bounce: $this->bounce,
-			move: $this->move,
-			intake: $this->intake,
-			userSession: $this->session,
-			time: $time,
-			caseAccessGuard: $this->caseAccessGuard,
-			followUps: $this->createMock(FilingFollowUpsInterface::class),
+		return $this->wire(
+			c: [
+				'request' => $this->createMock(originalClassName: IRequest::class),
+				'log' => $this->log,
+				'policy' => $policy,
+				'pipeline' => $pipeline,
+				'junkRules' => $junkRules,
+				'bounce' => $this->bounce,
+				'move' => $this->move,
+				'intake' => $this->intake,
+				'userSession' => $this->session,
+				'time' => $time,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'followUps' => $this->createMock(originalClassName: FilingFollowUpsInterface::class),
+			]
 		);
 	}//end controller()
 
@@ -381,4 +394,30 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		self::assertSame(expected: ['message' => 'unauthenticated'], actual: $response->getData());
 	}//end testFileOnCaseWhoseSessionEndsBeforeTheCaseCheckIsUnauthenticated()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The request, log, policy, pipeline, junkRules, bounce, move, intake,
+	 *                                userSession, time, caseAccessGuard and followUps.
+	 *
+	 * @return MailIntakeController
+	 */
+	private function wire(array $c): MailIntakeController {
+		$entries = new IntakeEntries(
+			log: $c['log'],
+			roleGate: new IntakeRoleGate(userSession: $c['userSession'], policy: $c['policy']),
+			userSession: $c['userSession'],
+			caseAccessGuard: $c['caseAccessGuard'],
+		);
+
+		return new MailIntakeController(
+			request: $c['request'],
+			entries: $entries,
+			logView: new IntakeLogView(log: $c['log'], pipeline: $c['pipeline'], junkRules: $c['junkRules']),
+			filing: new IntakeFilingActs(entries: $entries, intake: $c['intake'], time: $c['time']),
+			forward: new ForwardActs(entries: $entries, bounce: $c['bounce'], move: $c['move']),
+			choices: new FilingChoices(followUps: $c['followUps']),
+		);
+	}//end wire()
 }//end class
