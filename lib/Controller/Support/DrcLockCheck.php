@@ -27,7 +27,6 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\EioDocument;
 use OCA\Dossiq\Controller\EioUpdateRun;
-use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -45,14 +44,12 @@ final class DrcLockCheck {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service (the object service).
-	 * @param IL10N               $l10n       The localization service.
-	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param IL10N             $l10n    The localization service.
+	 * @param MappedObjectCalls $objects The calls on the object service for an object of a mapped schema.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 	) {
@@ -66,19 +63,20 @@ final class DrcLockCheck {
 	 * - drc-009d/e: Lock ID must be provided.
 	 * - drc-009h/i: Lock ID must match the stored lock.
 	 *
-	 * @param EioUpdateRun $run The update: the document, its mapping, the body and whether it is partial.
+	 * @param object       $objectService The OpenRegister ObjectService.
+	 * @param EioUpdateRun $run           The update: the document, its mapping, the body and whether it is partial.
 	 *
 	 * @return JSONResponse|null Error response if lock check fails, null if OK.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function updateRefusal(EioUpdateRun $run): ?JSONResponse {
+	public function updateRefusal(object $objectService, EioUpdateRun $run): ?JSONResponse {
 		// Drc-009a/b: Document must be locked to allow updates.
 		// Try OpenRegister's LockHandler first, then check the object data
 		// blob (used by lockFallback in JWT-only contexts).
 		$storedLockId = $this->storedLockId(
 			document: new EioDocument(
-				objectService: $this->zgwService->getObjectService(),
+				objectService: $objectService,
 				mappingConfig: $run->mappingConfig,
 				uuid: $run->uuid
 			)

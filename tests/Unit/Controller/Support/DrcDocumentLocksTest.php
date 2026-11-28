@@ -77,14 +77,14 @@ class DrcDocumentLocksTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
 
-		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
-		$this->zgwService->method('loadMappingConfig')->willReturn(['sourceRegister' => '5', 'sourceSchema' => '7']);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService->method(constraint: 'loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
+		$this->zgwService->method(constraint: 'getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$this->request = $this->createMock(IRequest::class);
+		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'Besluit', 'locked' => false, 'lockId' => ''];
@@ -100,12 +100,12 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testLockStoresTheGeneratedLockId(): void {
 		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$lockId = $response->getData()['lock'];
-		$this->assertSame(32, strlen($lockId));
-		$this->assertSame(['doc-1'], $this->store->locked);
-		$this->assertTrue($this->store->objects['doc-1']['locked']);
-		$this->assertSame($lockId, $this->store->objects['doc-1']['lockId']);
+		$this->assertSame(expected: 32, actual: strlen(string: $lockId));
+		$this->assertSame(expected: ['doc-1'], actual: $this->store->locked);
+		$this->assertTrue(condition: $this->store->objects['doc-1']['locked']);
+		$this->assertSame(expected: $lockId, actual: $this->store->objects['doc-1']['lockId']);
 	}//end testLockStoresTheGeneratedLockId()
 
 	/**
@@ -119,10 +119,10 @@ class DrcDocumentLocksTest extends TestCase {
 
 		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame('Document is already locked.', $response->getData()['detail']);
-		$this->assertSame([], $this->store->locked);
-		$this->assertSame([], $this->store->saves);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: 'Document is already locked.', actual: $response->getData()['detail']);
+		$this->assertSame(expected: [], actual: $this->store->locked);
+		$this->assertSame(expected: [], actual: $this->store->saves);
 	}//end testLockingALockedDocumentIsRefused()
 
 	/**
@@ -131,13 +131,13 @@ class DrcDocumentLocksTest extends TestCase {
 	 * @return void
 	 */
 	public function testLockFallsBackToTheObject(): void {
-		$this->store->lockFailure = new RuntimeException('No user session');
+		$this->store->lockFailure = new RuntimeException(message: 'No user session');
 
 		$response = $this->locks->lock(objectService: $this->store, uuid: 'doc-1');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame($response->getData()['lock'], $this->store->objects['doc-1']['lockId']);
-		$this->assertSame('Besluit', $this->store->objects['doc-1']['title'], 'The fallback writes the whole object back.');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: $response->getData()['lock'], actual: $this->store->objects['doc-1']['lockId']);
+		$this->assertSame(expected: 'Besluit', actual: $this->store->objects['doc-1']['title'], message: 'The fallback writes the whole object back.');
 	}//end testLockFallsBackToTheObject()
 
 	/**
@@ -148,8 +148,8 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testUnlockingAnUnlockedDocumentIsRefused(): void {
 		$response = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame('Document is not locked.', $response->getData()['detail']);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: 'Document is not locked.', actual: $response->getData()['detail']);
 	}//end testUnlockingAnUnlockedDocumentIsRefused()
 
 	/**
@@ -160,18 +160,18 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testUnlockNeedsTheLockOrTheForcingScope(): void {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
-		$this->zgwService->method('consumerHasScope')->willReturn(false);
-		$this->zgwService->method('getRequestBody')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
+		$this->zgwService->method(constraint: 'consumerHasScope')->willReturn(value: false);
+		$this->zgwService->method(constraint: 'getRequestBody')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
 
 		$refused = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
-		$this->assertSame('incorrect-lock-id', $refused->getData()['invalidParams'][0]['code']);
-		$this->assertSame([], $this->store->unlocked);
+		$this->assertSame(expected: 'incorrect-lock-id', actual: $refused->getData()['invalidParams'][0]['code']);
+		$this->assertSame(expected: [], actual: $this->store->unlocked);
 
 		$unlocked = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
-		$this->assertSame(Http::STATUS_NO_CONTENT, $unlocked->getStatus());
-		$this->assertSame(['doc-1'], $this->store->unlocked);
-		$this->assertFalse($this->store->objects['doc-1']['locked']);
-		$this->assertSame('', $this->store->objects['doc-1']['lockId']);
+		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $unlocked->getStatus());
+		$this->assertSame(expected: ['doc-1'], actual: $this->store->unlocked);
+		$this->assertFalse(condition: $this->store->objects['doc-1']['locked']);
+		$this->assertSame(expected: '', actual: $this->store->objects['doc-1']['lockId']);
 	}//end testUnlockNeedsTheLockOrTheForcingScope()
 
 	/**
@@ -182,13 +182,13 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testForcedUnlockWithTheScope(): void {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
-		$this->zgwService->method('getRequestBody')->willReturn([]);
-		$this->zgwService->expects($this->once())->method('consumerHasScope')
+		$this->zgwService->method(constraint: 'getRequestBody')->willReturn(value: []);
+		$this->zgwService->expects($this->once())->method(constraint: 'consumerHasScope')
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
-			->willReturn(true);
+			->willReturn(value: true);
 
 		$response = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
 
-		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $response->getStatus());
 	}//end testForcedUnlockWithTheScope()
 }//end class

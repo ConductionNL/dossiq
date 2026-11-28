@@ -140,16 +140,12 @@ final class DocumentReferenceRules {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function cascadeDelete(string $eioUuid): void {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
+		$source = $this->gebruiksrechtSource();
+		if ($source === null) {
 			return;
 		}
 
-		$grConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'gebruiksrechten');
-		if ($grConfig === null) {
-			return;
-		}
-
+		[$objectService, $grConfig] = $source;
 		$this->deleteGebruiksrechtenOrWarn(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid);
 	}//end cascadeDelete()
 
@@ -216,16 +212,12 @@ final class DocumentReferenceRules {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function clearWhenNoneRemain(string $eioUuid): void {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
+		$source = $this->gebruiksrechtSource();
+		if ($source === null) {
 			return;
 		}
 
-		$grConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'gebruiksrechten');
-		if ($grConfig === null) {
-			return;
-		}
-
+		[$objectService, $grConfig] = $source;
 		$this->clearIndicationWhenNoneRemain(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid);
 	}//end clearWhenNoneRemain()
 

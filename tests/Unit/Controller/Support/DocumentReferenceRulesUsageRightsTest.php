@@ -64,17 +64,21 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects[self::DOC] = ['id' => self::DOC, 'title' => 'Besluit', 'usageRightsIndication' => true];
 
-		$zgwService = $this->createMock(ZgwServiceInterface::class);
-		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgwService->method('loadMappingConfig')->willReturnCallback(
-			static fn (string $api, string $resource): array => match ($resource) {
+		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgwService->method(constraint: 'getObjectService')->willReturn(value: $this->store);
+		$zgwService->method(constraint: 'getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$zgwService->method(constraint: 'loadMappingConfig')->willReturnCallback(
+			callback: static fn (string $api, string $resource): array => match ($resource) {
 				'gebruiksrechten' => $grMapping,
 				default => ['sourceRegister' => '5', 'sourceSchema' => '7'],
 			}
 		);
 
-		return new DocumentReferenceRules(zgwService: $zgwService, l10n: $this->createMock(IL10N::class), objects: new MappedObjectCalls());
+		return new DocumentReferenceRules(
+			zgwService: $zgwService,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			objects: new MappedObjectCalls()
+		);
 	}//end usageRights()
 
 	/**
@@ -86,11 +90,11 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$rights = $this->usageRights();
 		$this->store->objects[self::DOC]['usageRightsIndication'] = null;
 
-		$rights->markFromCreated(response: new JSONResponse(['informatieobject' => 'https://x/enkelvoudiginformatieobjecten/' . self::DOC]));
+		$rights->markFromCreated(response: new JSONResponse(data: ['informatieobject' => 'https://x/enkelvoudiginformatieobjecten/' . self::DOC]));
 
-		$this->assertTrue($this->store->objects[self::DOC]['usageRightsIndication']);
-		$this->assertSame('Besluit', $this->store->objects[self::DOC]['title']);
-		$this->assertSame(self::DOC, $this->store->saves[0]['options']->uuid);
+		$this->assertTrue(condition: $this->store->objects[self::DOC]['usageRightsIndication']);
+		$this->assertSame(expected: 'Besluit', actual: $this->store->objects[self::DOC]['title']);
+		$this->assertSame(expected: self::DOC, actual: $this->store->saves[0]['options']->uuid);
 	}//end testACreatedGebruiksrechtMarksItsDocument()
 
 	/**
@@ -102,8 +106,8 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$rights = $this->usageRights();
 		$this->store->objects['gr-1'] = ['id' => 'gr-1', 'document' => 'https://x/' . self::DOC];
 
-		$this->assertSame(['informatieobjectUuid' => self::DOC], $rights->documentOf(uuid: 'gr-1'));
-		$this->assertNull($rights->documentOf(uuid: 'gr-missing'));
+		$this->assertSame(expected: ['informatieobjectUuid' => self::DOC], actual: $rights->documentOf(uuid: 'gr-1'));
+		$this->assertNull(actual: $rights->documentOf(uuid: 'gr-missing'));
 	}//end testDocumentOfAGebruiksrecht()
 
 	/**
@@ -115,11 +119,11 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		$rights = $this->usageRights();
 		$this->store->pages = [['results' => [['id' => 'gr-2']], 'total' => 1]];
 		$rights->clearWhenNoneRemain(eioUuid: self::DOC);
-		$this->assertTrue($this->store->objects[self::DOC]['usageRightsIndication'], 'One remains: kept.');
+		$this->assertTrue(condition: $this->store->objects[self::DOC]['usageRightsIndication'], message: 'One remains: kept.');
 
 		$this->store->pages = [['results' => [], 'total' => 0]];
 		$rights->clearWhenNoneRemain(eioUuid: self::DOC);
-		$this->assertNull($this->store->objects[self::DOC]['usageRightsIndication'], 'None remain: cleared.');
+		$this->assertNull(actual: $this->store->objects[self::DOC]['usageRightsIndication'], message: 'None remain: cleared.');
 	}//end testIndicationIsClearedWhenNoneRemain()
 
 	/**
@@ -132,8 +136,8 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		$rights->clearWhenNoneRemain(eioUuid: self::DOC);
 
-		$this->assertSame([], $this->store->queries);
-		$this->assertTrue($this->store->objects[self::DOC]['usageRightsIndication']);
+		$this->assertSame(expected: [], actual: $this->store->queries);
+		$this->assertTrue(condition: $this->store->objects[self::DOC]['usageRightsIndication']);
 	}//end testAnUnsearchableMappingLeavesTheIndication()
 
 	/**
@@ -147,7 +151,7 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		$rights->cascadeDelete(eioUuid: self::DOC);
 
-		$this->assertSame(['gr-1', 'gr-2'], $this->store->deleted);
-		$this->assertSame('%' . self::DOC . '%', $this->store->queries[0]['document']);
+		$this->assertSame(expected: ['gr-1', 'gr-2'], actual: $this->store->deleted);
+		$this->assertSame(expected: '%' . self::DOC . '%', actual: $this->store->queries[0]['document']);
 	}//end testCascadeDeleteRemovesEveryGebruiksrecht()
 }//end class

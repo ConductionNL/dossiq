@@ -103,7 +103,7 @@ class DrcFakeObjectService {
 	 */
 	public function find(int|string $id='', ?ObjectFindOptions $options=null): array {
 		if (isset($this->objects[(string)$id]) === false) {
-			throw new RuntimeException('Not found: ' . $id);
+			throw new RuntimeException(message: 'Not found: ' . $id);
 		}
 
 		return $this->objects[(string)$id];
@@ -203,7 +203,7 @@ class DrcFakeObjectService {
 	 * @throws \Throwable A queued failure.
 	 */
 	public function searchObjectsPaginated(array $query): array {
-		$page = array_shift($this->pages) ?? ['results' => [], 'total' => 0];
+		$page = array_shift(array: $this->pages) ?? ['results' => [], 'total' => 0];
 		if ($page instanceof \Throwable) {
 			throw $page;
 		}

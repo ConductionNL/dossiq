@@ -22,7 +22,6 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\EioDocument;
 use OCA\Dossiq\Controller\EioUpdateRun;
 use OCA\Dossiq\Controller\Support\DrcLockCheck;
-use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -68,13 +67,11 @@ class DrcLockCheckTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
-		$zgwService = $this->createMock(ZgwServiceInterface::class);
-		$zgwService->method('getObjectService')->willReturn($this->store);
-		$this->check = new DrcLockCheck(zgwService: $zgwService, l10n: $l10n, objects: new MappedObjectCalls());
+		$this->check = new DrcLockCheck(l10n: $l10n, objects: new MappedObjectCalls());
 	}//end setUp()
 
 	/**
@@ -101,16 +98,16 @@ class DrcLockCheckTest extends TestCase {
 	public function testStoredLockIdReadsTheObject(): void {
 		$document = new EioDocument(objectService: $this->store, mappingConfig: self::MAPPING, uuid: 'doc-1');
 
-		$this->assertNull($this->check->storedLockId(document: $document), 'A missing document is not locked.');
+		$this->assertNull(actual: $this->check->storedLockId(document: $document), message: 'A missing document is not locked.');
 
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => false, 'lockId' => ''];
-		$this->assertNull($this->check->storedLockId(document: $document));
+		$this->assertNull(actual: $this->check->storedLockId(document: $document));
 
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => true, 'lockId' => 'abc'];
-		$this->assertSame('abc', $this->check->storedLockId(document: $document));
+		$this->assertSame(expected: 'abc', actual: $this->check->storedLockId(document: $document));
 
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => 'true'];
-		$this->assertSame('entity-lock', $this->check->storedLockId(document: $document));
+		$this->assertSame(expected: 'entity-lock', actual: $this->check->storedLockId(document: $document));
 	}//end testStoredLockIdReadsTheObject()
 
 	/**
@@ -135,7 +132,7 @@ class DrcLockCheckTest extends TestCase {
 
 		$document = new EioDocument(objectService: $store, mappingConfig: self::MAPPING, uuid: 'doc-1');
 
-		$this->assertSame('from-lock-system', $this->check->storedLockId(document: $document));
+		$this->assertSame(expected: 'from-lock-system', actual: $this->check->storedLockId(document: $document));
 	}//end testStoredLockIdPrefersTheLockSystem()
 
 	/**
@@ -146,11 +143,11 @@ class DrcLockCheckTest extends TestCase {
 	public function testUpdateOfAnUnlockedDocumentIsRefused(): void {
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => false];
 
-		$refusal = $this->check->updateRefusal(run: $this->updateRun(body: ['lock' => 'x'], partial: false));
+		$refusal = $this->check->updateRefusal(objectService: $this->store, run: $this->updateRun(body: ['lock' => 'x'], partial: false));
 
-		$this->assertNotNull($refusal);
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $refusal->getStatus());
-		$this->assertSame('unlocked', $refusal->getData()['invalidParams'][0]['code']);
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'unlocked', actual: $refusal->getData()['invalidParams'][0]['code']);
 	}//end testUpdateOfAnUnlockedDocumentIsRefused()
 
 	/**
@@ -161,11 +158,12 @@ class DrcLockCheckTest extends TestCase {
 	public function testMissingLockIdIsRefusedPerMethod(): void {
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => true, 'lockId' => 'abc'];
 
-		$put = $this->check->updateRefusal(run: $this->updateRun(body: [], partial: false));
-		$this->assertSame(['name' => 'lock', 'code' => 'required'], array_intersect_key($put->getData()['invalidParams'][0], ['name' => 1, 'code' => 1]));
+		$put = $this->check->updateRefusal(objectService: $this->store, run: $this->updateRun(body: [], partial: false));
+		$invalid = $put->getData()['invalidParams'][0];
+		$this->assertSame(expected: ['lock', 'required'], actual: [$invalid['name'], $invalid['code']]);
 
-		$patch = $this->check->updateRefusal(run: $this->updateRun(body: [], partial: true));
-		$this->assertSame('missing-lock-id', $patch->getData()['invalidParams'][0]['code']);
+		$patch = $this->check->updateRefusal(objectService: $this->store, run: $this->updateRun(body: [], partial: true));
+		$this->assertSame(expected: 'missing-lock-id', actual: $patch->getData()['invalidParams'][0]['code']);
 	}//end testMissingLockIdIsRefusedPerMethod()
 
 	/**
@@ -176,10 +174,10 @@ class DrcLockCheckTest extends TestCase {
 	public function testLockIdMustMatch(): void {
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => true, 'lockId' => 'abc'];
 
-		$wrong = $this->check->updateRefusal(run: $this->updateRun(body: ['lock' => 'nope'], partial: true));
-		$this->assertSame('incorrect-lock-id', $wrong->getData()['invalidParams'][0]['code']);
+		$wrong = $this->check->updateRefusal(objectService: $this->store, run: $this->updateRun(body: ['lock' => 'nope'], partial: true));
+		$this->assertSame(expected: 'incorrect-lock-id', actual: $wrong->getData()['invalidParams'][0]['code']);
 
-		$this->assertNull($this->check->updateRefusal(run: $this->updateRun(body: ['lock' => 'abc'], partial: true)));
+		$this->assertNull(actual: $this->check->updateRefusal(objectService: $this->store, run: $this->updateRun(body: ['lock' => 'abc'], partial: true)));
 	}//end testLockIdMustMatch()
 
 }//end class

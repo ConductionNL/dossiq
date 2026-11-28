@@ -80,7 +80,7 @@ final class DrcDocumentLocks {
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 	) {
-		$this->lockCheck = new DrcLockCheck(zgwService: $zgwService, l10n: $l10n, objects: $objects);
+		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()
 
 	/**

@@ -74,7 +74,7 @@ final class DrcDocumentUpdate {
 		IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 	) {
-		$this->lockCheck = new DrcLockCheck(zgwService: $zgwService, l10n: $l10n, objects: $objects);
+		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()
 
 	/**
@@ -140,7 +140,7 @@ final class DrcDocumentUpdate {
 		$run->body = $this->zgwService->getRequestBody($this->request);
 
 		// Check document lock (drc-009).
-		$lockError = $this->lockCheck->updateRefusal(run: $run);
+		$lockError = $this->lockCheck->updateRefusal(objectService: $this->zgwService->getObjectService(), run: $run);
 		if ($lockError !== null) {
 			return $lockError;
 		}

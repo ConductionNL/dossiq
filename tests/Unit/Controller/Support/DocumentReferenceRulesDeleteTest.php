@@ -72,15 +72,15 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
 
 		$this->store = new DrcFakeObjectService();
-		$this->zgwService = $this->createMock(ZgwServiceInterface::class);
-		$this->zgwService->method('getObjectService')->willReturn($this->store);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
-			static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
+		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgwService->method(constraint: 'getObjectService')->willReturn(value: $this->store);
+		$this->zgwService->method(constraint: 'getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->zgwService->method(constraint: 'loadMappingConfig')->willReturnCallback(
+			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
 		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls());
@@ -92,14 +92,14 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRelationsLetsTheDeleteThrough(): void {
-		$this->assertNull($this->guard->deleteRefusal(uuid: 'doc-1'));
+		$this->assertNull(actual: $this->guard->deleteRefusal(uuid: 'doc-1'));
 
-		$this->assertCount(6, $this->store->queries);
-		$this->assertSame('doc-1', $this->store->queries[0]['document']);
-		$this->assertSame('doc-1', $this->store->queries[1]['_search']);
+		$this->assertCount(expectedCount: 6, haystack: $this->store->queries);
+		$this->assertSame(expected: 'doc-1', actual: $this->store->queries[0]['document']);
+		$this->assertSame(expected: 'doc-1', actual: $this->store->queries[1]['_search']);
 		$this->assertSame(
-			['objectinformatieobjecten', 'zaakinformatieobjecten', 'besluitinformatieobjecten'],
-			[$this->store->queries[0]['@schema'], $this->store->queries[2]['@schema'], $this->store->queries[4]['@schema']]
+			expected: ['objectinformatieobjecten', 'zaakinformatieobjecten', 'besluitinformatieobjecten'],
+			actual: [$this->store->queries[0]['@schema'], $this->store->queries[2]['@schema'], $this->store->queries[4]['@schema']]
 		);
 	}//end testNoRelationsLetsTheDeleteThrough()
 
@@ -113,10 +113,10 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 
 		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');
 
-		$this->assertNotNull($refusal);
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $refusal->getStatus());
-		$this->assertSame('pending-relations', $refusal->getData()['invalidParams'][0]['code']);
-		$this->assertCount(2, $this->store->queries, 'The first relation found ends the search.');
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'pending-relations', actual: $refusal->getData()['invalidParams'][0]['code']);
+		$this->assertCount(expectedCount: 2, haystack: $this->store->queries, message: 'The first relation found ends the search.');
 	}//end testARelationRefusesTheDelete()
 
 	/**
@@ -125,14 +125,14 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSearchRefusesTheDelete(): void {
-		$this->store->pages = [new RuntimeException('Register unreachable')];
-		$this->zgwService->expects($this->once())->method('buildValidationError')
-			->willReturnCallback(static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
+		$this->store->pages = [new RuntimeException(message: 'Register unreachable')];
+		$this->zgwService->expects($this->once())->method(constraint: 'buildValidationError')
+			->willReturnCallback(callback: static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
 
 		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');
 
-		$this->assertNotNull($refusal);
-		$this->assertSame($refusal->getStatus(), $refusal->getData()['rule']);
-		$this->assertGreaterThanOrEqual(400, $refusal->getStatus());
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: $refusal->getStatus(), actual: $refusal->getData()['rule']);
+		$this->assertGreaterThanOrEqual(expected: 400, actual: $refusal->getStatus());
 	}//end testAFailedSearchRefusesTheDelete()
 }//end class
