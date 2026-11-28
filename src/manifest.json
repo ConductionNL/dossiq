@@ -15632,6 +15632,12 @@
 						"label": "Add integration",
 						"icon": "PowerPlugOutline",
 						"handler": "openIntegriqConnections"
+					},
+					{
+						"id": "manage-api-keys",
+						"label": "Manage API keys",
+						"icon": "AccountKeyOutline",
+						"handler": "openOpenRegisterConsumers"
 					}
 				],
 				"defaultSort": {

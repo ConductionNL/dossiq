@@ -132,6 +132,32 @@ describe('the Integrations page', () => {
 		expect(nl['Add integration']).toBeTruthy()
 		expect(nl['Add integration']).not.toBe('Add integration')
 	})
+
+	// public-api-access-with-keys-and-certificates 3.1: keys are issued on
+	// OpenRegister's screen, dossiq links there and issues none itself.
+	it("links Manage API keys to OpenRegister's Consumers screen through a registered handler", () => {
+		const keys = (page.config.headerActions ?? []).find(
+			(a) => a.id === 'manage-api-keys',
+		)
+		expect(keys).toBeDefined()
+		expect(keys.label).toBe('Manage API keys')
+		expect(keys.handler).toBe('openOpenRegisterConsumers')
+		expect(integriqSource).toContain('export function openOpenRegisterConsumers(')
+		// History mode in OpenRegister: a path, not a `#/` fragment.
+		expect(integriqSource).toContain("'/apps/openregister/consumers'")
+		expect(registrySource).toMatch(
+			/\n\topenOpenRegisterConsumers: \{\n\t\tkind: 'handler',\n\t\thandler: openOpenRegisterConsumers,\n/,
+		)
+		expect(iconsSource).toContain(`\n\t${keys.icon},`)
+		expect(en['Manage API keys']).toBe('Manage API keys')
+		expect(nl['Manage API keys']).toBe('API-sleutels beheren')
+	})
+
+	it('offers no second place to issue keys', () => {
+		const ids = (page.config.headerActions ?? []).map((a) => a.id)
+		expect(ids).toEqual(['add-integration', 'manage-api-keys'])
+		expect(page.config.showAdd).toBe(false)
+	})
 })
 
 describe('the Integrations menu entry', () => {

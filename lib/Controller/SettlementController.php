@@ -103,6 +103,26 @@ class SettlementController extends Controller {
 	}//end grantChain()
 
 	/**
+	 * The interim reports and recoveries of the case's grants.
+	 *
+	 * A case the user may not read answers 403 before anything is read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	#[NoAdminRequired]
+	public function accountability(string $caseId): JSONResponse {
+		return $this->readFor(
+			caseId: $caseId,
+			read: fn (string $id): array => $this->overview->accountabilityForCase(caseId: $id),
+			failure: 'The accountability of this grant could not be read. Try again later.'
+		);
+	}//end accountability()
+
+	/**
 	 * Answer a read of the case for a reader of it, refusing anyone else first.
 	 *
 	 * @param string   $caseId  The case UUID, as routed.
