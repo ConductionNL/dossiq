@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
+ * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The register fragment, the Zuiddrecht example set and the organisation page.
  *
- * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
+ * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
  */
 class OrganisationContactPersonsTest extends TestCase {
 
@@ -83,7 +83,7 @@ class OrganisationContactPersonsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-the-roles-a-contact-person-can-hold-are-configuration
+	 * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-the-roles-a-contact-person-can-hold-are-configuration
 	 */
 	public function testTheOrganisationTakesContactPersonsInConfiguredRoles(): void {
 		$configuration = $this->schema(slug: 'kvkCompany')['configuration'];
@@ -108,7 +108,7 @@ class OrganisationContactPersonsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-only-who-may-update-the-organisation-may-change-its-contact-persons
+	 * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-only-who-may-update-the-organisation-may-change-its-contact-persons
 	 */
 	public function testOnlyWhoMayUpdateTheOrganisationChangesItsContactPersons(): void {
 		$this->assertArrayNotHasKey(
@@ -134,7 +134,7 @@ class OrganisationContactPersonsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-a-contact-person-may-have-no-bsn
+	 * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-a-contact-person-may-have-no-bsn
 	 */
 	public function testAContactPersonNeedsNoBsnAndCarriesOwnAddresses(): void {
 		$person = $this->schema(slug: 'brpPerson');
@@ -158,7 +158,7 @@ class OrganisationContactPersonsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
+	 * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
 	 */
 	public function testBuurtverenigingOostHasMarjaAsMainContactAndASecretary(): void {
 		$objects = $this->exampleRows(part: 'objects');
@@ -196,7 +196,7 @@ class OrganisationContactPersonsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
+	 * @spec openspec/changes/archive/2026-11-28-organisation-contact-persons/specs/party-pages/spec.md#requirement-an-organisation-names-its-contact-persons-and-its-main-contact
 	 */
 	public function testTheOrganisationPageDrawsTheMainContactAndTheTab(): void {
 		$page = null;
