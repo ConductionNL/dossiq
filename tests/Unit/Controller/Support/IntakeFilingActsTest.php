@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for QuarantineActs.
+ * Unit tests for IntakeFilingActs.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller\Support
@@ -24,8 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
-use OCA\Dossiq\Controller\Support\QuarantineActs;
+use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCP\AppFramework\Http;
@@ -35,9 +36,16 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests the release and the junk corrections of an intake log entry.
+ * Tests the release, the junk corrections and what refuses a filing by hand.
  */
-final class QuarantineActsTest extends TestCase {
+final class IntakeFilingActsTest extends TestCase {
+
+	/**
+	 * The case access guard the entries ask, when a test sets one.
+	 *
+	 * @var CaseAccessGuardInterface|null
+	 */
+	private ?CaseAccessGuardInterface $caseAccessGuard = null;
 
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
@@ -54,7 +62,12 @@ final class QuarantineActsTest extends TestCase {
 		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn(true);
 
-		return new IntakeEntries(log: $log, roleGate: new IntakeRoleGate(userSession: $session, policy: $policy));
+		return new IntakeEntries(
+			log: $log,
+			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
+			userSession: $session,
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+		);
 	}//end entries()
 
 	/**
@@ -73,7 +86,7 @@ final class QuarantineActsTest extends TestCase {
 		);
 		$intake = $this->createMock(originalClassName: InboundMailIntakeInterface::class);
 		$intake->expects($this->never())->method('fileOnCase');
-		$acts = new QuarantineActs(entries: $this->entries(log: $log), intake: $intake, time: $this->createMock(originalClassName: ITimeFactory::class));
+		$acts = new IntakeFilingActs(entries: $this->entries(log: $log), intake: $intake, time: $this->createMock(originalClassName: ITimeFactory::class));
 
 		self::assertSame(
 			expected: Http::STATUS_BAD_REQUEST,
@@ -85,4 +98,23 @@ final class QuarantineActsTest extends TestCase {
 			actual: $changes
 		);
 	}//end testOnlyQuarantineReleasesAndJunkIsQuarantined()
+
+	/**
+	 * A filing needs a case and a reason, and a case the caller may not read is a 403.
+	 *
+	 * @return void
+	 */
+	public function testAFilingNeedsACaseAReasonAndReadAccess(): void {
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$acts = new IntakeFilingActs(
+			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class)),
+			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+		);
+
+		self::assertSame(expected: ['message' => 'case_required'], actual: $acts->requireFiling(caseId: ' ', reason: 'r')?->getData());
+		self::assertSame(expected: ['message' => 'reason_required'], actual: $acts->requireFiling(caseId: 'c-1', reason: '')?->getData());
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: 'c-1', reason: 'r')?->getStatus());
+	}//end testAFilingNeedsACaseAReasonAndReadAccess()
 }//end class

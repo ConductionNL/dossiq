@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\IntakeTriageController;
 use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Controller\MailIntakeController;
 use OCA\Dossiq\Service\Email\IntakePolicy;
@@ -68,7 +69,8 @@ class IntakeRoleGateCopiesTest extends TestCase {
 
 		$controller = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$log = $this->createMock(originalClassName: IntakeLogInterface::class);
-		(function () use ($session, $policy, $log): void {
+		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		(function () use ($session, $policy, $log, $guard): void {
 			if (property_exists($this, 'roleGate') === true) {
 				$this->userSession = $session;
 				// The triage controller takes the gate itself, built over the same two.
@@ -79,7 +81,9 @@ class IntakeRoleGateCopiesTest extends TestCase {
 			// The mail intake controller reaches the gate through its log entries.
 			$this->entries = new IntakeEntries(
 				log: $log,
-				roleGate: new IntakeRoleGate(userSession: $session, policy: $policy)
+				roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
+				userSession: $session,
+				caseAccessGuard: $guard,
 			);
 		})->call($controller);
 

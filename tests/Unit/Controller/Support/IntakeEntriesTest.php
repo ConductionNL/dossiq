@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCP\AppFramework\Http;
@@ -36,6 +37,13 @@ use RuntimeException;
  * Tests reading an intake log entry for an intake worker.
  */
 final class IntakeEntriesTest extends TestCase {
+
+	/**
+	 * The case access guard the entries ask, when a test sets one.
+	 *
+	 * @var CaseAccessGuardInterface|null
+	 */
+	private ?CaseAccessGuardInterface $caseAccessGuard = null;
 
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
@@ -52,7 +60,12 @@ final class IntakeEntriesTest extends TestCase {
 		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
 		$policy->method('mayRunIntake')->willReturn(true);
 
-		return new IntakeEntries(log: $log, roleGate: new IntakeRoleGate(userSession: $session, policy: $policy));
+		return new IntakeEntries(
+			log: $log,
+			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
+			userSession: $session,
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+		);
 	}//end entries()
 
 	/**

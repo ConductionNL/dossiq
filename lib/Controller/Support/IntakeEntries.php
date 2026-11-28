@@ -25,14 +25,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IUserSession;
 use Throwable;
 
 /**
- * Reads and amends intake log entries for the caller the intake role admits.
+ * Reads and amends intake log entries for the caller the intake role admits, and
+ * refuses a case that caller may not read.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
  *  constructors and value-object factories (`InboundMessage::fromRow()`,
@@ -47,14 +50,18 @@ class IntakeEntries {
 	/**
 	 * Constructor.
 	 *
-	 * @param IntakeLogInterface $log      The intake log.
-	 * @param IntakeRoleGate     $roleGate Who may run intake, and who the caller is.
+	 * @param IntakeLogInterface       $log             The intake log.
+	 * @param IntakeRoleGate           $roleGate        Who may run intake, and who the caller is.
+	 * @param IUserSession             $userSession     The caller.
+	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, for the case a handler picks.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeLogInterface $log,
 		private readonly IntakeRoleGate $roleGate,
+		private readonly IUserSession $userSession,
+		private readonly CaseAccessGuardInterface $caseAccessGuard,
 	) {
 	}//end __construct()
 
@@ -196,4 +203,30 @@ class IntakeEntries {
 			'threading' => (string)($entry['threadingResult'] ?? ''),
 		];
 	}//end resultsOf()
+
+	/**
+	 * Refuse a caller who may not read the case.
+	 *
+	 * @param string $caseId The case, trimmed.
+	 *
+	 * @return JSONResponse|null A refusal, or null when the caller may read it.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function requireCaseReader(string $caseId): ?JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+			return new JSONResponse(
+				['message' => 'Not authorized', 'case' => $caseId],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return null;
+	}//end requireCaseReader()
 }//end class

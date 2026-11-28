@@ -31,14 +31,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use DateTime;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
 use OCA\Dossiq\Controller\MailIntakeController;
-use OCA\Dossiq\Controller\Support\QuarantineActs;
-use OCA\Dossiq\Controller\Support\ManualFilingActs;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
 use OCA\Dossiq\Controller\Support\IntakeLogView;
 use OCA\Dossiq\Controller\Support\IntakeEntries;
+use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Controller\Support\ForwardActs;
 use OCA\Dossiq\Controller\Support\FilingChoices;
-use OCA\Dossiq\Controller\Support\CaseReadRefusal;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
@@ -62,13 +60,11 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Controller\MailIntakeController
  * @uses \OCA\Dossiq\Controller\ManualFiling
- * @uses \OCA\Dossiq\Controller\Support\CaseReadRefusal
  * @uses \OCA\Dossiq\Controller\Support\FilingChoices
  * @uses \OCA\Dossiq\Controller\Support\ForwardActs
  * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
+ * @uses \OCA\Dossiq\Controller\Support\IntakeFilingActs
  * @uses \OCA\Dossiq\Controller\Support\IntakeLogView
- * @uses \OCA\Dossiq\Controller\Support\ManualFilingActs
- * @uses \OCA\Dossiq\Controller\Support\QuarantineActs
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
@@ -410,21 +406,17 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 	private function wire(array $c): MailIntakeController {
 		$entries = new IntakeEntries(
 			log: $c['log'],
-			roleGate: new IntakeRoleGate(userSession: $c['userSession'], policy: $c['policy'])
+			roleGate: new IntakeRoleGate(userSession: $c['userSession'], policy: $c['policy']),
+			userSession: $c['userSession'],
+			caseAccessGuard: $c['caseAccessGuard'],
 		);
 
 		return new MailIntakeController(
 			request: $c['request'],
 			entries: $entries,
 			logView: new IntakeLogView(log: $c['log'], pipeline: $c['pipeline'], junkRules: $c['junkRules']),
-			quarantine: new QuarantineActs(entries: $entries, intake: $c['intake'], time: $c['time']),
+			filing: new IntakeFilingActs(entries: $entries, intake: $c['intake'], time: $c['time']),
 			forward: new ForwardActs(entries: $entries, bounce: $c['bounce'], move: $c['move']),
-			filing: new ManualFilingActs(
-				entries: $entries,
-				intake: $c['intake'],
-				time: $c['time'],
-				caseRead: new CaseReadRefusal(userSession: $c['userSession'], caseAccessGuard: $c['caseAccessGuard'])
-			),
 			choices: new FilingChoices(followUps: $c['followUps']),
 		);
 	}//end wire()

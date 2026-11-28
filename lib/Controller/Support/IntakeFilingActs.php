@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Dossiq QuarantineActs
+ * Dossiq IntakeFilingActs
  *
- * Releases a quarantined message and corrects a junk verdict, each recorded on the log entry.
+ * Files a message by hand: a release from quarantine, a junk correction, or onto a case a handler picks.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Controller\ManualFiling;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
@@ -33,22 +34,22 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
- * The release and junk corrections of one intake log entry.
+ * The acts that put an intake log entry's message somewhere by hand, each recorded on the entry.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — a release is an accept verdict named
- *  `release`, built through `FilterVerdict::accept()` so the verdict is never
- *  half-built.
+ * @SuppressWarnings(PHPMD.StaticAccess) — a release and a filing by hand are accept
+ *  verdicts named after their act, built through `FilterVerdict::accept()` so the
+ *  verdict is never half-built.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
-class QuarantineActs {
+class IntakeFilingActs {
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IntakeEntries              $entries The log entries, the caller and the message of an entry.
-	 * @param InboundMailIntakeInterface $intake  The intake path, for a released or corrected message.
+	 * @param InboundMailIntakeInterface $intake  The intake path, for a released, corrected or filed message.
 	 * @param ITimeFactory               $time    Clock.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -169,4 +170,98 @@ class QuarantineActs {
 
 		return new JSONResponse(['junk' => false, 'outcome' => $outcome]);
 	}//end markNotJunk()
+
+	/**
+	 * Refuse a filing by hand the caller may not make, or that says too little.
+	 *
+	 * The intake role first; then a case and a reason; then whether THIS
+	 * caller may see THIS case.
+	 *
+	 * @param string $caseId The case the handler picked.
+	 * @param string $reason Why they overrode the match.
+	 *
+	 * @return JSONResponse|null A refusal, or null when the filing may go ahead.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function requireFiling(string $caseId, string $reason): ?JSONResponse {
+		$refusal = $this->entries->refusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		if (trim($caseId) === '') {
+			return new JSONResponse(['message' => 'case_required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if (trim($reason) === '') {
+			// The reason is REQUIRED, and that is a policy rather than
+			// validation theatre. This act overrides a decision the matcher
+			// made, and an override nobody accounted for is an audit finding
+			// waiting to happen.
+			return new JSONResponse(['message' => 'reason_required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return $this->entries->requireCaseReader(caseId: trim($caseId));
+	}//end requireFiling()
+
+	/**
+	 * File the message on the picked case and record who, why and where it was before.
+	 *
+	 * @param ManualFiling $filing The message being filed by hand.
+	 *
+	 * @return JSONResponse What happened.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function fileByHand(ManualFiling $filing): JSONResponse {
+		$previous = trim((string)($filing->entry['case'] ?? ''));
+
+		$outcome = $this->intake->fileOnCase(
+			message: $this->entries->messageOf(entry: $filing->entry),
+			verdict: FilterVerdict::accept(
+				filterName: 'file-on-case',
+				reason: $filing->reason
+			),
+			results: $this->entries->resultsOf(entry: $filing->entry),
+			caseId: $filing->caseId
+		);
+
+		$this->recordFiledByHand(filing: $filing, previous: $previous);
+
+		return new JSONResponse(
+			[
+				'filed' => true,
+				'case' => $filing->caseId,
+				'previousCase' => $previous,
+				'outcome' => $outcome,
+			]
+		);
+	}//end fileByHand()
+
+	/**
+	 * Record on the log entry who filed it by hand, when, why, and where it was before.
+	 *
+	 * @param ManualFiling $filing   The message filed by hand.
+	 * @param string       $previous The case it was on before, or ''.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function recordFiledByHand(ManualFiling $filing, string $previous): void {
+		$this->entries->amend(
+			entryId: $filing->entryId,
+			changes: [
+				'outcome' => IntakeLogInterface::OUTCOME_CASE,
+				'case' => $filing->caseId,
+				'reason' => $filing->reason,
+				'filedBy' => $this->entries->callerId(),
+				'filedAt' => $this->time->getDateTime()->format(DATE_ATOM),
+				'previousCase' => $previous,
+			]
+		);
+	}//end recordFiledByHand()
 }//end class

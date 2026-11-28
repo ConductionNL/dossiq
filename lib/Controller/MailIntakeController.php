@@ -38,9 +38,8 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Controller\Support\ForwardActs;
 use OCA\Dossiq\Controller\Support\IntakeEntries;
+use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Controller\Support\IntakeLogView;
-use OCA\Dossiq\Controller\Support\ManualFilingActs;
-use OCA\Dossiq\Controller\Support\QuarantineActs;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -51,9 +50,9 @@ use OCP\IRequest;
 /**
  * Reads the intake log and performs the two named acts on a message.
  *
- * The log page is IntakeLogView, an entry IntakeEntries, the release and junk
- * corrections QuarantineActs, forward and move ForwardActs, and the filing by
- * hand ManualFilingActs; each is injected, so a test can replace exactly one.
+ * The log page is IntakeLogView, an entry IntakeEntries, the release, the junk
+ * corrections and the filing by hand IntakeFilingActs, and forward and move
+ * ForwardActs; each is injected, so a test can replace exactly one.
  *
  * @psalm-suppress UnusedClass
  *
@@ -73,9 +72,8 @@ class MailIntakeController extends Controller {
 	 * @param IRequest         $request    Inbound request.
 	 * @param IntakeEntries    $entries    The log entries, gated on the intake role.
 	 * @param IntakeLogView    $logView    One page of the intake log.
-	 * @param QuarantineActs   $quarantine Release, and the junk corrections.
+	 * @param IntakeFilingActs $filing     Release, the junk corrections, and the filing by hand.
 	 * @param ForwardActs      $forward    Forward and move.
-	 * @param ManualFilingActs $filing     The filing by hand on a case a handler picks.
 	 * @param FilingChoices    $choices    The Link to case dialog's choices, run after a filing by hand.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -84,9 +82,8 @@ class MailIntakeController extends Controller {
 		IRequest $request,
 		private readonly IntakeEntries $entries,
 		private readonly IntakeLogView $logView,
-		private readonly QuarantineActs $quarantine,
+		private readonly IntakeFilingActs $filing,
 		private readonly ForwardActs $forward,
-		private readonly ManualFilingActs $filing,
 		private readonly FilingChoices $choices,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -154,7 +151,7 @@ class MailIntakeController extends Controller {
 			return $entry;
 		}
 
-		return $this->quarantine->release(entryId: $entryId, entry: $entry);
+		return $this->filing->release(entryId: $entryId, entry: $entry);
 	}//end release()
 
 	/**
@@ -180,10 +177,10 @@ class MailIntakeController extends Controller {
 		}
 
 		if ($junk === true) {
-			return $this->quarantine->markJunk(entryId: $entryId);
+			return $this->filing->markJunk(entryId: $entryId);
 		}
 
-		return $this->quarantine->markNotJunk(entryId: $entryId, entry: $entry);
+		return $this->filing->markNotJunk(entryId: $entryId, entry: $entry);
 	}//end junk()
 
 	/**
