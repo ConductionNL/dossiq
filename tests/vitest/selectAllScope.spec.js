@@ -116,7 +116,7 @@ describe('readListFilters', () => {
 	// search". `BulkSelectionResolver::resolveQuery()` passes the stored query
 	// into `ObjectService::searchObjects()`, so `_search` resolves there
 	// exactly as it does on the list.
-	// @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+	// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 	it('keeps the search term, which narrows the result', () => {
 		expect(
 			readListFilters({

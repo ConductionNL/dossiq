@@ -416,7 +416,7 @@ class WooRequestIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-request-names-its-requester/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
 	public function testTheCaseNamesWhoAsked(): void {
 		$named = $this->intake->start($this->request(['verzoekerNaam' => 'Sanne de Vries', 'verzoekerType' => 'burger']));

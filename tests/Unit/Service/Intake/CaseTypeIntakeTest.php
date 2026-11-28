@@ -31,6 +31,7 @@ class CaseTypeIntakeTest extends TestCase {
 			'party' => true,
 			'properties' => true,
 			'dossierAnswer' => 'collectionId',
+			'requesterName' => 'verzoekerNaam',
 		],
 	];
 
@@ -70,6 +71,7 @@ class CaseTypeIntakeTest extends TestCase {
 			actual: $changes['wooRequest']
 		);
 		$this->assertSame(expected: 'subject:sanne.devries', actual: $changes['portalParty']);
+		$this->assertSame(expected: 'Sanne de Vries', actual: $changes['initiatorDisplayName'], message: 'the Requester reads the name the resident gave');
 		$entry = ['propertyDefinition' => 'pd-1', 'name' => 'verzoekerNaam', 'value' => 'Sanne de Vries'];
 		$this->assertSame(expected: [$entry], actual: $changes['properties']);
 		$this->assertSame(expected: $changes['wooRequest'], actual: $asked, message: 'the properties read the completed answers');
@@ -98,6 +100,29 @@ class CaseTypeIntakeTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $changes);
 	}//end testWhatTheCaseHasIsKept()
+
+	/**
+	 * A requester name the case already has is kept, and an empty answer names nobody.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
+	 */
+	public function testARequesterNameIsWrittenOnlyWhenTheCaseHasNone(): void {
+		$intake = new CaseTypeIntake();
+		$config = $intake->configOf(caseType: self::WOO_TYPE);
+		$none   = static fn (array $answers): array => [];
+
+		$named = $intake->changesFor(
+			case: ['initiatorDisplayName' => 'Gemachtigde B.V.', 'wooRequest' => ['verzoekerNaam' => 'Sanne de Vries']],
+			config: $config,
+			propertiesOf: $none
+		);
+		$nameless = $intake->changesFor(case: ['wooRequest' => ['verzoekerNaam' => '  ']], config: $config, propertiesOf: $none);
+
+		$this->assertArrayNotHasKey(key: 'initiatorDisplayName', array: $named);
+		$this->assertArrayNotHasKey(key: 'initiatorDisplayName', array: $nameless);
+	}//end testARequesterNameIsWrittenOnlyWhenTheCaseHasNone()
 
 	/**
 	 * A case type without an intake changes nothing.

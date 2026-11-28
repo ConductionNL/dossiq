@@ -29,17 +29,19 @@
  * reached without list context must offer no step at all rather than guess an
  * order, so the negative is the assertion that carries the requirement.
  *
- * TWO TESTS BELOW ARE `fixme`, AND THE REASON IS NOT DOSSIQ'S CODE. Measured
+ * ONE TEST BELOW IS `fixme`, AND THE REASON IS NOT DOSSIQ'S CODE. Measured
  * against @conduction/nextcloud-vue 3.1.0, two of the five declarations this
- * change makes are read by nothing in the library yet:
+ * change made were read by nothing in the library:
  *
  *   - `listNavigation` is a prop on `CnDetailPage` with a default of null, and
  *     no code path passes it. `CnPageRenderer` mounts every manifest detail
  *     page and never sets it, so the next and previous controls cannot render
  *     for a manifest-driven app however the page is declared. REQ-CPL-02.
- *   - `pages[].referencePreview` validates against the v2 schema (2.33.0) and
- *     is read by no component. `CnReferencePreview` is exported and nothing
- *     mounts it from a page declaration. REQ-CPL-03.
+ *   - `pages[].referencePreview` validated against the v2 schema (2.33.0) and
+ *     was read by no component. Since nextcloud-vue#2445 and #2446 a record
+ *     list or object list whose rows open a detail page draws each row's
+ *     title as a CnReferencePreview on such a page, so the REQ-CPL-03 tests
+ *     run: the case page's Sub-cases list is where they read it.
  *
  * They are written out rather than deleted, and `fixme` rather than skipped,
  * so the day the library wires either one the missing half is a line to
@@ -73,6 +75,9 @@ let token = ''
 let caseTypeId = ''
 let caseTypeTitle = ''
 const seeded: string[] = []
+let subCaseId = ''
+const SUB_CASE_TITLE = `${RUN_PREFIX} deelzaak preview`
+const SUB_CASE_DESCRIPTION = `${RUN_PREFIX} inhoud die alleen de lezer van de deelzaak ziet`
 
 /**
  * The scroll container of the case list.
@@ -124,6 +129,15 @@ test.describe('A case opens beside the list it came from', () => {
 			})
 			seeded.push(objectId(row))
 		}
+		// One sub-case under the first seeded case, for the reference preview
+		// on its Related tab (REQ-CPL-03).
+		const sub = await seedCase(api, token, {
+			title: SUB_CASE_TITLE,
+			description: SUB_CASE_DESCRIPTION,
+			caseType: caseTypeId,
+			parentCase: seeded[0],
+		})
+		subCaseId = objectId(sub)
 	})
 
 	test.afterAll(async () => {
@@ -216,22 +230,65 @@ test.describe('A case opens beside the list it came from', () => {
 		).toHaveCount(0)
 	})
 
-	// FIXME once `pages[].referencePreview` mounts CnReferencePreview. See
-	// the note at the top of this file.
-	test.fixme('a related case is read without leaving @spec REQ-CPL-03', async ({
-		page,
-	}) => {
+	/**
+	 * Open the Related tab of the seeded parent case, where its sub-cases are
+	 * listed: an object list whose rows open the case page, which is where
+	 * `#CaseDetail`'s `referencePreview` reaches (nextcloud-vue
+	 * reference-preview-from-page).
+	 *
+	 * @param page The browser page.
+	 */
+	async function openSubCases(page: Page): Promise<void> {
 		await page.goto(`${APP_URL}cases/${seeded[0]}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await page.getByRole('tab', { name: /related|gerelateerd/i }).first().click()
+		const section = page.getByRole('button', { name: /sub-cases|deelzaken/i }).first()
+		if (await section.isVisible()) {
+			await section.click()
+		}
+	}
+
+	test('a related case is read without leaving @spec REQ-CPL-03', async ({
+		page,
+	}) => {
+		await openSubCases(page)
 		const here = page.url()
 
-		const reference = page.getByTestId('cn-reference-preview-trigger').first()
+		const reference = page
+			.getByTestId('cn-reference-preview-trigger')
+			.filter({ hasText: SUB_CASE_TITLE })
+			.first()
+		await expect(reference).toBeVisible(PAGE_LOAD)
 		await reference.hover()
-		await expect(
-			page.getByTestId('cn-reference-preview-card').first(),
-		).toBeVisible(PAGE_LOAD)
+		const card = page.getByTestId('cn-reference-preview-card').first()
+		await expect(card).toBeVisible(PAGE_LOAD)
+		await expect(card).toContainText(SUB_CASE_TITLE)
 		// The summary appears without navigating away, which is the whole
 		// point: the address must not have moved.
+		expect(page.url()).toBe(here)
+	})
+
+	test('a summary respects what the reader may see @spec REQ-CPL-03', async ({
+		page,
+	}) => {
+		// OpenRegister decides who may read a case; the preview asks it and
+		// nothing else. A refused read is what a case the reader may not open
+		// answers, so the card must then carry none of that case's content.
+		await page.route(`**/apps/openregister/api/objects/${REGISTER}/case/${subCaseId}*`, (route) =>
+			route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"Forbidden"}' }),
+		)
+		await openSubCases(page)
+		const here = page.url()
+
+		const reference = page
+			.getByTestId('cn-reference-preview-trigger')
+			.filter({ hasText: SUB_CASE_TITLE })
+			.first()
+		await expect(reference).toBeVisible(PAGE_LOAD)
+		await reference.focus()
+		const card = page.getByTestId('cn-reference-preview-card').first()
+		await expect(card).toBeVisible(PAGE_LOAD)
+		await expect(card).not.toContainText(SUB_CASE_DESCRIPTION)
 		expect(page.url()).toBe(here)
 	})
 

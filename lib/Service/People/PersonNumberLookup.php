@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+ * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * - every answered lookup is recorded, found or not;
  * - the answer names the person, never their number.
  *
- * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+ * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
  */
 class PersonNumberLookup implements PersonNumberLookupInterface {
 
@@ -78,7 +78,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read.
 	 *
-	 * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	public function find(IUser $user, string $bsn): ?array {
 		$bsn = trim($bsn);
@@ -94,7 +94,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 		$people = $this->people(bsn: $bsn);
 		$this->lookups->recordAnswer(user: $user, burgerId: $bsn);
 
-		return array_map(static fn (array $person): array => array_intersect_key($person, array_flip(self::SHOWN)), $people);
+		return array_map(static fn (array $person): array => self::answer(person: $person), $people);
 	}//end find()
 
 	/**
@@ -120,13 +120,43 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	}//end isBsn()
 
 	/**
+	 * What the answer holds of one person: the shown fields, without the object's
+	 * slug, which for the seeded BRP persons carries the BSN ("brp-999990627";
+	 * live 28 Nov 2026), so the answer names the person, never the number.
+	 *
+	 * @param array<string, mixed> $person The person as read.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 */
+	private static function answer(array $person): array {
+		$shown = array_intersect_key($person, array_flip(self::SHOWN));
+		if (isset($shown['@self']) === true && is_array($shown['@self']) === true) {
+			unset($shown['@self']['slug']);
+		}
+
+		return $shown;
+	}//end answer()
+
+	/**
 	 * The people with this BSN the caller may read.
+	 *
+	 * Two steps. The BSN filter runs trusted with row and property rights stood
+	 * down, because OpenRegister refuses a filter on a property the caller may
+	 * not read (the BSN is readable for dossiq-sensitive only) and a KCC employee
+	 * is not in that group; it yields only object ids. Each person is then read
+	 * by id under the caller's own rights, so the answer holds what the caller
+	 * may see and never the number (live 28 Nov 2026: the one-step trusted
+	 * search answered nobody for Daan Verbeek).
 	 *
 	 * @param string $bsn The BSN.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws Throwable When the register cannot be read; the caller answers that, not "nobody".
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	private function people(string $bsn): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -135,13 +165,28 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 			return [];
 		}
 
-		return (array)$this->trusted->run(
-			fn (): array => $this->searchObjectsAsArrays(
+		$matches = (array)$this->trusted->run(
+			fn (): array => $this->searchObjectsAsArraysUnscoped(
 				objectService: $objectService,
 				register: $register,
 				schema: 'brpPerson',
 				filters: ['citizenServiceNumber' => $bsn, '_limit' => 5]
 			)
 		);
+
+		$people = [];
+		foreach ($matches as $match) {
+			$id = (string)($match['id'] ?? '');
+			if ($id === '') {
+				continue;
+			}
+
+			$person = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: 'brpPerson', id: $id);
+			if ($person !== null) {
+				$people[] = $person;
+			}
+		}
+
+		return $people;
 	}//end people()
 }//end class
