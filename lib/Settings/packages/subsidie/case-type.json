@@ -39,7 +39,9 @@
       "case-overview-sections",
       "case-grant-decisions-card",
       "case-payment-schedule",
-      "case-settlement"
+      "case-settlement",
+      "case-grant-interim-reports",
+      "case-grant-recovery"
     ],
     "sideCards": [
       "side-payment-amounts",

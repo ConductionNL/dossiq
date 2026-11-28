@@ -66,6 +66,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 		self::SETTLEMENT_SCHEMA => 'subsidieuitvoering',
 		self::DECISION_SCHEMA => 'subsidieaanvraag',
 		self::INTERIM_REPORT_SCHEMA => 'subsidieuitvoering',
+		self::RECOVERY_SCHEMA => 'subsidieuitvoering',
 	];
 
 	/**
@@ -77,6 +78,11 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 * The schema of an interim report; it names the execution.
 	 */
 	public const INTERIM_REPORT_SCHEMA = 'interimReport';
+
+	/**
+	 * The schema of a recovery (terugvordering); it names the execution.
+	 */
+	public const RECOVERY_SCHEMA = 'terugvordering';
 
 	/**
 	 * The states of an interim report that mean it has been assessed.
@@ -157,6 +163,88 @@ class SettlementOverview implements SettlementOverviewInterface {
 			'executions' => $executions,
 		];
 	}//end chainForCase()
+
+	/**
+	 * What the grant's beneficiary has accounted for and what is reclaimed:
+	 * every interim report of the case's executions, the latest period first,
+	 * and every recovery the settlements proposed.
+	 *
+	 * Interim reports and recoveries hang off the execution, two references
+	 * away from the case, so this walks application and execution as
+	 * forCase() does. `empty` is true while the case has neither.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array{empty: bool, interimReports: list<array<string, mixed>>, recoveries: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	#[Override]
+	public function accountabilityForCase(string $caseId): array {
+		$reports    = [];
+		$recoveries = [];
+		foreach ($this->idsOf(rows: $this->rows(schema: self::APPLICATION_SCHEMA, value: $caseId)) as $applicationId) {
+			foreach ($this->idsOf(rows: $this->rows(schema: self::EXECUTION_SCHEMA, value: $applicationId)) as $executionId) {
+				foreach ($this->rows(schema: self::INTERIM_REPORT_SCHEMA, value: $executionId) as $report) {
+					$reports[] = $this->accountedReportOf(report: $report);
+				}
+
+				foreach ($this->rows(schema: self::RECOVERY_SCHEMA, value: $executionId) as $recovery) {
+					$recoveries[] = $this->recoveryOf(recovery: $recovery);
+				}
+			}
+		}
+
+		usort($reports, fn (array $left, array $right): int => strcmp((string)$right['periodEnd'], (string)$left['periodEnd']));
+
+		return [
+			'empty' => $reports === [] && $recoveries === [],
+			'interimReports' => $reports,
+			'recoveries' => $recoveries,
+		];
+	}//end accountabilityForCase()
+
+	/**
+	 * One interim report as the accountability card shows it: what the
+	 * assess action reads, plus the day it was assessed and the amount approved.
+	 *
+	 * @param array<string, mixed> $report The interim report row.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	private function accountedReportOf(array $report): array {
+		return array_merge(
+			$this->reportOf(report: $report),
+			[
+				'assessedOn' => substr((string)($report['beoordelingsdatum'] ?? ''), 0, 10),
+				'approvedAmount' => $this->amountOf(value: $report['approvedAmount'] ?? null),
+			]
+		);
+	}//end accountedReportOf()
+
+	/**
+	 * One recovery as the accountability card shows it.
+	 *
+	 * @param array<string, mixed> $recovery The recovery row.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	private function recoveryOf(array $recovery): array {
+		return [
+			'id' => $this->idOf(row: $recovery),
+			'number' => (string)($recovery['terugvorderingsnummer'] ?? ''),
+			'amount' => $this->amountOf(value: $recovery['amount'] ?? null),
+			'paidAmount' => $this->amountOf(value: $recovery['paidAmount'] ?? null),
+			'objectionPeriodEnd' => substr((string)($recovery['objectionPeriodEnd'] ?? ''), 0, 10),
+			'paymentTermEnd' => substr((string)($recovery['paymentTermEnd'] ?? ''), 0, 10),
+			'approved' => ($recovery['managerGoedgekeurd'] ?? false) === true,
+			'status' => (string)($recovery['status'] ?? 'draft'),
+		];
+	}//end recoveryOf()
 
 	/**
 	 * One execution as the grant actions read it.

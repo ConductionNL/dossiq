@@ -237,6 +237,101 @@ class SettlementOverviewTest extends TestCase {
 	}//end testWithoutAnExecutionTheChainIsEmpty()
 
 	/**
+	 * The accountability cards read every interim report of the case, the
+	 * latest period first, with its assessment, and every recovery with its
+	 * amounts, terms and state; another case's rows stay out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	public function testTheAccountabilityListsInterimReportsAndRecoveries(): void {
+		$this->seedChain();
+		$this->register->seed(
+			schema: 'interimReport',
+			id: 'report-2',
+			row: [
+				'subsidieuitvoering' => 'execution-1',
+				'rapportagenummer' => 'TR-2',
+				'rapportagePeriodEnd' => '2026-12-31',
+				'status' => 'approved',
+				'beoordelingsoordeel' => 'voldoende',
+				'beoordelingsdatum' => '2026-07-29T10:00:00+00:00',
+				'approvedAmount' => '4800',
+			]
+		);
+		$this->register->seed(
+			schema: 'terugvordering',
+			id: 'recovery-1',
+			row: [
+				'subsidieuitvoering' => 'execution-1',
+				'terugvorderingsnummer' => 'TV-2026-1',
+				'amount' => 5000,
+				'paidAmount' => '1250.5',
+				'objectionPeriodEnd' => '2026-08-12',
+				'paymentTermEnd' => '2026-09-09T00:00:00+00:00',
+				'managerGoedgekeurd' => true,
+				'status' => 'opgelegd',
+			]
+		);
+		$this->register->seed(schema: 'terugvordering', id: 'recovery-draft', row: ['subsidieuitvoering' => 'execution-1']);
+		$this->register->seed(schema: 'terugvordering', id: 'recovery-elsewhere', row: ['subsidieuitvoering' => 'execution-other']);
+
+		$result = $this->overview()->accountabilityForCase(caseId: 'case-1');
+
+		$this->assertFalse(condition: $result['empty']);
+		$this->assertSame(expected: ['report-2', 'report-1'], actual: array_column(array: $result['interimReports'], column_key: 'id'));
+		$this->assertSame(
+			expected: [
+				'id' => 'report-2',
+				'number' => 'TR-2',
+				'periodStart' => '',
+				'periodEnd' => '2026-12-31',
+				'status' => 'approved',
+				'opinion' => 'voldoende',
+				'assessed' => true,
+				'assessedOn' => '2026-07-29',
+				'approvedAmount' => 4800.0,
+			],
+			actual: $result['interimReports'][0]
+		);
+		$this->assertSame(expected: '', actual: $result['interimReports'][1]['assessedOn']);
+		$this->assertNull(actual: $result['interimReports'][1]['approvedAmount']);
+
+		$this->assertSame(expected: ['recovery-1', 'recovery-draft'], actual: array_column(array: $result['recoveries'], column_key: 'id'));
+		$this->assertSame(
+			expected: [
+				'id' => 'recovery-1',
+				'number' => 'TV-2026-1',
+				'amount' => 5000.0,
+				'paidAmount' => 1250.5,
+				'objectionPeriodEnd' => '2026-08-12',
+				'paymentTermEnd' => '2026-09-09',
+				'approved' => true,
+				'status' => 'opgelegd',
+			],
+			actual: $result['recoveries'][0]
+		);
+		$this->assertFalse(condition: $result['recoveries'][1]['approved']);
+		$this->assertSame(expected: 'draft', actual: $result['recoveries'][1]['status']);
+		$this->assertNull(actual: $result['recoveries'][1]['amount']);
+	}//end testTheAccountabilityListsInterimReportsAndRecoveries()
+
+	/**
+	 * A case without reports or recoveries, or without a case id, is empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	public function testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty(): void {
+		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => []];
+
+		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: 'case-1'));
+		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: ''));
+	}//end testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty()
+
+	/**
 	 * The rows the grant chain reads beside the settlements of setUp().
 	 *
 	 * @return void

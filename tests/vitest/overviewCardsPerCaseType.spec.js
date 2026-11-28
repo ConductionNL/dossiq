@@ -89,7 +89,7 @@ describe('overview cards per case type', () => {
 			expect(caseType.overviewCards).toBeUndefined()
 		}
 		const grant = packageCaseTypes('subsidie')[0]
-		expect(grant.overviewCards).toEqual(['case-overview-sections', 'case-grant-decisions-card', 'case-payment-schedule', 'case-settlement'])
+		expect(grant.overviewCards).toEqual(['case-overview-sections', 'case-grant-decisions-card', 'case-payment-schedule', 'case-settlement', 'case-grant-interim-reports', 'case-grant-recovery'])
 		for (const id of grant.overviewCards) {
 			expect(overview).toContain(id)
 		}

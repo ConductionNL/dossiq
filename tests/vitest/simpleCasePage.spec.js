@@ -584,6 +584,9 @@ describe('the tabs', () => {
 		added.push('case-payment-schedule')
 		// overview-cards-per-case-type: the settlement of a grant case, a card of the Overview tab.
 		added.push('case-settlement')
+		// grant-cases-from-application-to-settlement 1.1b: the interim reports and the recovery of a grant case, cards of the Overview tab.
+		added.push('case-grant-interim-reports')
+		added.push('case-grant-recovery')
 		added.push('case-overview-sections')
 		// tenders-run-on-the-tender-case-type: the lots and questions tabs, and the evaluation and award cards of Overview.
 		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award')
