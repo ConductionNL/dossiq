@@ -52,7 +52,7 @@ interface ZgwJwtValidatorInterface {
 	 * @throws ZgwAuthValidationException If the token is missing, malformed,
 	 *                                    or the signature/payload is invalid.
 	 *
-	 * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
 	 */
 	public function consumerFor(string $authorization): object;
 }//end interface

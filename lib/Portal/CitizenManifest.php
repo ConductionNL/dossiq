@@ -619,7 +619,10 @@ class CitizenManifest implements CitizenManifestInterface {
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
 			'scopeField' => 'portalSubject',
-			'defaults' => ['caseType' => WooRequestIntake::CASE_TYPE_ID, 'intakeChannel' => 'website'],
+			// The current version of the Woo case type when the provider found
+			// one, else the seeded first version (woo-request-intake: a request
+			// is filed on the version nothing has superseded).
+			'defaults' => ['caseType' => $this->wooCaseType(), 'intakeChannel' => 'website'],
 			'fieldMap' => self::WOO_FIELD_MAP,
 			'minTrust' => 'low',
 			'fields' => self::WOO_FIELDS,
@@ -633,6 +636,22 @@ class CitizenManifest implements CitizenManifestInterface {
 			'successMessage' => 'Uw Woo-verzoek is ontvangen. U vindt het onder Mijn zaken.',
 		];
 	}//end startWooVerzoekAlgemeenAction()
+
+	/**
+	 * The case type a Woo request without a dossier opens: the current version the provider resolved, else the seeded one.
+	 *
+	 * @return string The case type uuid.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	private function wooCaseType(): string {
+		$resolved = trim((string)($this->caseTypes['startWooVerzoekAlgemeen'] ?? ''));
+		if ($resolved === '') {
+			return WooRequestIntake::CASE_TYPE_ID;
+		}
+
+		return $resolved;
+	}//end wooCaseType()
 	/**
 	 * The one update a resident may make on their own case.
 	 *

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+ * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
  */
 
 declare(strict_types=1);
