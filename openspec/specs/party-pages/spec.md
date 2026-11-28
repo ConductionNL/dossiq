@@ -353,3 +353,13 @@ The contact page's Identity card SHALL draw the BSN row as one line across the c
 
 - **GIVEN** Sanne de Vries
 - **THEN** "BSN", "*****4001" and "Tonen" are on one line
+
+### Requirement: The party overview shows tickets before the contact moments
+
+The Overview tab of a contact page and of an organisation page SHALL show, in this order, the contact or
+organisation card, the cases, the tickets, and the latest contact moments.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne de Vries's contact page
+- **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
