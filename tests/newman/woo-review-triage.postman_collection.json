@@ -2,7 +2,7 @@
 	"info": {
 		"name": "woo-review-triage — the request is the authorisation container of its review records",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"description": "woo-review-triage tasks 6.1 and 6.2 (REQ-WRT-006). Folder `schemas` reads the seven review records back (documentReview, reviewBatch, triageRule, wooSearchPlan, wooExclusion, wooCollectionQuery, wooDeliveredSet) and asserts authorization.scope is private, no group reads them for all users, and no hierarchy key is declared. Folder `scoped` sets up two Woo cases and a reviewer in a batch of one, then lists documentReview, triageRule and reviewBatch through the OpenRegister API as that reviewer: only the own batch's review and batch are listed, no rule, nothing of the other case; the handler is the control. Setup provisions three accounts (handler, reviewer, colleague with the other batches), two throwaway Woo cases of the seeded Woo case type and three in-scope documents; teardown removes them.\n\n@newman exclude Runs on the live pass through tests/newman/run-all.sh (decision 139): it provisions accounts and needs the seeded Woo case type and OpenRegister's private scope and per-object grants, which the CI newman job (enable-newman false, newman-collection-path 'data') does not set up. See the comment on enable-newman in .github/workflows/code-quality.yml."
+		"description": "woo-review-triage tasks 6.1 and 6.2 (REQ-WRT-006). Folder `schemas` reads the seven review records back (documentReview, reviewBatch, triageRule, wooSearchPlan, wooExclusion, wooCollectionQuery, wooDeliveredSet) and asserts authorization.scope is private, no group reads them for all users, and no hierarchy key is declared. Folder `scoped` sets up two Woo cases and a reviewer in a batch of one, then lists documentReview, triageRule and reviewBatch through the OpenRegister API as that reviewer: only the own batch's review and batch are listed, no rule, nothing of the other case; the handler is the control. Setup provisions three accounts (handler, reviewer, colleague with the other batches), two throwaway Woo cases of the seeded Woo case type and three in-scope documents; teardown removes them. Every request sends its own basic auth and no cookies (protocolProfileBehavior.disableCookies): Newman keeps one cookie jar per run, and a session cookie of an earlier account would make Nextcloud answer as that account, so the reviewer's lists would read as someone else's.\n\n@newman exclude Runs on the live pass through tests/newman/run-all.sh (decision 139): it provisions accounts and needs the seeded Woo case type and OpenRegister's private scope and per-object grants, which the CI newman job (enable-newman false, newman-collection-path 'data') does not set up. See the comment on enable-newman in .github/workflows/code-quality.yml."
 	},
 	"event": [
 		{
@@ -105,7 +105,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "group dossiq-coordinators exists",
@@ -159,7 +162,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: handler",
@@ -223,7 +229,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "handler is staff",
@@ -277,7 +286,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: reviewer",
@@ -341,7 +353,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "reviewer is staff",
@@ -395,7 +410,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: colleague",
@@ -459,7 +477,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "colleague is staff",
@@ -513,7 +534,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document type",
@@ -569,7 +593,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 1",
@@ -625,7 +652,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 2",
@@ -681,7 +711,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 3",
@@ -737,7 +770,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "Woo case, handled by the handler",
@@ -793,7 +829,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "second Woo case, handled by the handler",
@@ -849,7 +888,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 1 on the case",
@@ -905,7 +947,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 1 in scope",
@@ -961,7 +1006,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 2 on the case",
@@ -1017,7 +1065,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 2 in scope",
@@ -1073,7 +1124,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 3 on the second case",
@@ -1129,7 +1183,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 3 in scope",
@@ -1185,7 +1242,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the reviewer reads the case through a share",
@@ -1236,7 +1296,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the colleague reads the case through a share",
@@ -1287,7 +1350,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the colleague reads the second case through a share",
@@ -1338,7 +1404,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the reviewer holds a batch of one: document 2",
@@ -1395,7 +1464,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the colleague holds a batch of document 1",
@@ -1452,7 +1524,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the colleague holds a batch of document 3 on the second case",
@@ -1509,7 +1584,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the handler adds a triage rule to the case",
@@ -1547,7 +1625,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"name\": \"{{run}} Nieuwsbrieven\",\n \"effect\": \"out\",\n \"conditions\": {\n  \"senderDomain\": \"nieuwsbrief.example\"\n }\n}"
+							"raw": "{\n \"name\": \"{{run}} Nieuwsbrieven\",\n \"effect\": \"out-of-scope\",\n \"conditions\": {\n  \"senderDomain\": \"nieuwsbrief.example\"\n }\n}"
 						}
 					},
 					"event": [
@@ -1565,7 +1643,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				}
 			]
 		},
@@ -1622,7 +1703,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				}
 			]
 		},
@@ -1676,7 +1760,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the reviewer lists no review of the other case (REQ-WRT-006)",
@@ -1724,7 +1811,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the reviewer lists no triage rule (REQ-WRT-006)",
@@ -1772,7 +1862,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "the reviewer lists only their own batch (REQ-WRT-006)",
@@ -1822,7 +1915,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "control: the handler lists every review of the case",
@@ -1872,7 +1968,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "control: the handler lists the rule",
@@ -1920,7 +2019,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				}
 			]
 		},
@@ -1968,7 +2070,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "batch",
@@ -2011,7 +2116,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "batch of the colleague",
@@ -2054,7 +2162,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "batch on the second case",
@@ -2097,7 +2208,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "scope mark 1",
@@ -2140,7 +2254,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "scope mark 2",
@@ -2183,7 +2300,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "scope mark 3",
@@ -2226,7 +2346,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "link 1",
@@ -2269,7 +2392,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "link 2",
@@ -2312,7 +2438,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "link 3",
@@ -2355,7 +2484,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "case",
@@ -2394,11 +2526,23 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('removed or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+									"// A case is archival (cases-are-archival-no-delete): OpenRegister refuses every HTTP delete with",
+									"// SCHEMA_ARCHIVAL_IMMUTABLE and only `occ openregister:objects:purge` removes it, which Newman cannot run.",
+									"// The run marker names the case, so a later purge finds it.",
+									"pm.test('removed, already gone, or kept as an archival record', () => {",
+									"\tif (pm.response.code === 403) {",
+									"\t\tpm.expect(pm.response.text()).to.include('SCHEMA_ARCHIVAL_IMMUTABLE');",
+									"\t\treturn;",
+									"\t}",
+									"\tpm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+									"});"
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "second case",
@@ -2437,11 +2581,23 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('removed or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+									"// A case is archival (cases-are-archival-no-delete): OpenRegister refuses every HTTP delete with",
+									"// SCHEMA_ARCHIVAL_IMMUTABLE and only `occ openregister:objects:purge` removes it, which Newman cannot run.",
+									"// The run marker names the case, so a later purge finds it.",
+									"pm.test('removed, already gone, or kept as an archival record', () => {",
+									"\tif (pm.response.code === 403) {",
+									"\t\tpm.expect(pm.response.text()).to.include('SCHEMA_ARCHIVAL_IMMUTABLE');",
+									"\t\treturn;",
+									"\t}",
+									"\tpm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+									"});"
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 1",
@@ -2484,7 +2640,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 2",
@@ -2527,7 +2686,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document 3",
@@ -2570,7 +2732,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "document type",
@@ -2613,7 +2778,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: handler",
@@ -2656,7 +2824,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: reviewer",
@@ -2699,7 +2870,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				},
 				{
 					"name": "account: colleague",
@@ -2742,7 +2916,10 @@
 								]
 							}
 						}
-					]
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
 				}
 			]
 		}

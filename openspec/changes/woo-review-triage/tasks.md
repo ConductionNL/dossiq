@@ -172,7 +172,7 @@ does not start before that change is merged. Do not declare `x-openregister-hier
 record. OpenRegister refuses a parent that references another schema
 (`HierarchyAnnotationValidator`, `hierarchy.foreign-reference`) and the schema then fails to import.
 
-- [ ] 6.1 Give the seven schemas of REQ-WRT-006 (those this change adds, and `wooSearchPlan`,
+- [x] 6.1 Give the seven schemas of REQ-WRT-006 (those this change adds, and `wooSearchPlan`,
   `wooExclusion`, `wooCollectionQuery` and `wooDeliveredSet` from earlier changes) the private
   authorization block of REQ-WRT-006, with no `x-openregister-hierarchy` key, and bump the register
   version (REQ-WRT-006).
@@ -200,7 +200,8 @@ record. OpenRegister refuses a parent that references another schema
     hierarchy key. All seven carry the private block on `development` (`86-woo-corpus.json`, `86-woo-delivered-set.json`,
     `87-document-review.json`). The collection carries `@newman exclude` like `woo-request-scoped-access`: it runs on the
     live pass through `tests/newman/run-all.sh`.
-- [ ] 6.2 Extend `WooAssessmentAccess::reconcile()` with the grant table of REQ-WRT-006, and call it
+  - Live 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development, `tests/e2e/ci-seed.sh`): `tests/newman/woo-review-triage.postman_collection.json` 107/107 assertions on two runs, folders `schemas` and `scoped` green. Two collection fixes came first: every request sends no cookies (Newman's one cookie jar per run made the reviewer's lists answer as an earlier account's session, which read as a leak; curl as the reviewer alone listed one batch, one review, no rule), and the rule create sends `effect: out-of-scope` (the route refuses `out`); the teardown accepts `SCHEMA_ARCHIVAL_IMMUTABLE` for the two cases.
+- [x] 6.2 Extend `WooAssessmentAccess::reconcile()` with the grant table of REQ-WRT-006, and call it
   after the create, in the same request, from every route that creates one of the seven: the gather
   add, the search plan save, the query record, the exclusion route, the rule create, the batch
   create and `OutcomePublisher::publish()`. The repair step of 1.1 does not call it. The
@@ -323,6 +324,7 @@ record. OpenRegister refuses a parent that references another schema
   - Newman folder `scoped` written, runs in nightly (26 Nov 2026, not verified): two Woo cases, the reviewer in a batch of
     one (document 2), a colleague holding document 1 and the second case's document; as the reviewer the OpenRegister API
     lists only the own batch's review and batch, no rule and nothing of the second case; the handler is the control.
+  - Live 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development, `tests/e2e/ci-seed.sh`): `tests/newman/woo-review-triage.postman_collection.json` 107/107 assertions on two runs, folders `schemas` and `scoped` green. Two collection fixes came first: every request sends no cookies (Newman's one cookie jar per run made the reviewer's lists answer as an earlier account's session, which read as a leak; curl as the reviewer alone listed one batch, one review, no rule), and the rule create sends `effect: out-of-scope` (the route refuses `out`); the teardown accepts `SCHEMA_ARCHIVAL_IMMUTABLE` for the two cases.
 - [x] 6.3 Every Woo route on these records checks `CaseAccessGuard` for the case (REQ-WRT-006).
   - unit: one test per controller, `testAUserWithoutAGrantOnTheCaseIsRefused`.
   - Built across the earlier rounds; checked in the second pass. Every controller that serves a Woo record of a
@@ -339,11 +341,12 @@ record. OpenRegister refuses a parent that references another schema
     Not per case, so not this guard: `CaseReviewerAccessController` (administrators only),
     `WooReportController` (a cross-case report behind its group check), and the portal controllers (the
     requester's own request).
-- [ ] 6.4 Live check after merge on the dev instance, with two Woo cases and a reviewer in a batch
+- [x] 6.4 Live check after merge on the dev instance, with two Woo cases and a reviewer in a batch
   of one: list `wooDocumentReview` through the OpenRegister API and through dossiq's routes, and
   record both answers in the PR. Both must hold only that batch's reviews. Then create a batch as a
   handler who is not a coordinator over a review someone else owns, and record that the answer
   counts it in `refused` (REQ-WRT-006).
+  - Live 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development; the dev instance's :8080 is refused by the e2e guard, so a disposable instance stood in). Two Woo cases from the Newman setup, the reviewer in a batch of one: OpenRegister `documentReview?case=` as the reviewer answers 1 review (their batch's), 0 for the other case; dossiq's `GET /api/cases/{id}/review/batches` answers only their batch (the handler, as control, both). A handler who is not a coordinator batched an administrator-owned review (reconciled first, so the handler may update it) to a colleague: the batch is stored with `access` `{status: reconciled, granted: 1, revoked: 0, refused: 8}` and the review keeps only the handler's grant, the safe state. Observed beside it: `GET /api/cases/{id}/review/summary` gives the reviewer case-wide counts and the outstanding document ids, not reviews. Found on the way and fixed in #7108: a create refused while writing a review left its batch open without a task, holding the document.
 
 ## 7. End to end
 
