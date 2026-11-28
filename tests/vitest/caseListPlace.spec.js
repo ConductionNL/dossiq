@@ -14,7 +14,7 @@
  * accepted by the eye; and a `permission` dropped from a split record reopens
  * an admin page at a second address that nobody thought to check.
  *
- * @spec openspec/changes/case-page-and-list-as-a-place/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-page-and-list-as-a-place/specs/case-management/spec.md
  */
 
 import fs from 'fs'
