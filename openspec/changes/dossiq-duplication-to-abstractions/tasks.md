@@ -348,8 +348,16 @@ programme and the reason wave 1 goes first.
 
       This cluster is therefore the FIRST to reach its done state, and it is
       the one row the proposal graded field-verified.
-- [ ] 2.8 (all three halves written; the form half has not run yet: live pass, decision 139) e2e: a task created by a transition, completed with a form, resuming
+- [x] 2.8 (all three halves written; the form half has not run yet: live pass, decision 139) e2e: a task created by a transition, completed with a form, resuming
       a suspended flow run.
+
+      **Live 28 Nov 2026** (help-dossiq, own sandbox: NC 34.0.6 + MariaDB + Redis, php -S,
+      OpenRegister main 31cf3a2a, dossiq development a1ad994b): `checklist-per-status`,
+      `task-completed-with-a-form` and `task-completion-resumes-the-run` 17/17 green. The first
+      run had every assertion green but the two run-specs' teardowns red: they purge their own
+      case by id, and `CaseDeleteGuardListener` refuses that (CLI purge included) while the
+      case's seeded statutory term runs. `purgeObject` now removes a case's `deadlineInstance`
+      rows first, the order `cleanupRunObjects` already used (`withTermsBeforeCases`).
 
       ALL THREE HALVES ARE NOW WRITTEN. The middle one was written on
       2026-10-10 once 2.5 was confirmed built, and has not run against an

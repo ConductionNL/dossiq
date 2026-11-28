@@ -466,11 +466,48 @@ export async function purgeObject(
 ): Promise<boolean> {
 	if (!id) return true
 
+	// A case holds while its statutory term runs (CaseDeleteGuardListener), and
+	// that guard refuses the CLI purge too, `--force` or not. `cleanupRunObjects`
+	// sweeps the terms first (`withTermsBeforeCases`); a spec that purges its
+	// own case by id gets the same order here.
+	if (schema === 'case') await purgeTermsOf(api, token, id)
+
 	if ((await httpPurge(api, token, schema, id)) === true) return true
 
 	await occPurge([id])
 
 	return (await stillResolves(api, schema, id)) === false
+}
+
+/**
+ * Purge the statutory terms (`deadlineInstance` rows) of one case.
+ *
+ * Seeding a case starts its term on the server, and the case cannot be
+ * removed while that term runs. The terms are the case's own residue, found by
+ * their `case` foreign key, not by content.
+ *
+ * @param api    Authenticated request context.
+ * @param token  CSRF request-token.
+ * @param caseId The case uuid.
+ */
+async function purgeTermsOf(
+	api: APIRequestContext,
+	token: string,
+	caseId: string,
+): Promise<void> {
+	const qs = new URLSearchParams({ case: caseId, _limit: '100' }).toString()
+	const res = await api
+		.get(`${API_BASE}/${REGISTER}/deadlineInstance?${qs}`)
+		.catch(() => null)
+	if (res === null || res.ok() === false) return
+
+	for (const row of unwrapList(await res.json())) {
+		// The filter is re-checked here: a grammar that drops the key answers
+		// with every term on the instance, and those are not ours to remove.
+		if (String(row?.case ?? '') !== caseId) continue
+		const termId = objectId(row)
+		if (termId !== '') await purgeObject(api, token, 'deadlineInstance', termId)
+	}
 }
 
 /**
