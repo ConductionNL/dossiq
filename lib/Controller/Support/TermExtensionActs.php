@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
 use OCA\Dossiq\Kernel\Contracts\WOODeadlineServiceInterface;
+use OCA\Dossiq\Service\Lifecycle\TermExtensionRule;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -38,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
 class TermExtensionActs {
+
+	use TermExtensionRule;
 
 	/**
 	 * Constructor.
@@ -93,23 +96,10 @@ class TermExtensionActs {
 	private function tellRequester(array $extended): array {
 		// The term engine already told the requester: every statutory
 		// extension does, in DeadlineExtensionService (decision 166). Its
-		// answer is passed on, and the requester is not told twice.
-		if (isset($extended['noticeStatus']) === true) {
-			return [
-				'noticeStatus' => (string)$extended['noticeStatus'],
-				'noticeChannel' => (string)($extended['noticeChannel'] ?? ''),
-				'noticeReasonCode' => (string)($extended['noticeReasonCode'] ?? ''),
-				'noticeReason' => (string)($extended['noticeReason'] ?? ''),
-			];
-		}
-
-		if ($this->extensionNotice === null) {
-			return [
-				'noticeStatus' => 'not-sent',
-				'noticeChannel' => '',
-				'noticeReasonCode' => 'notice-not-wired',
-				'noticeReason' => 'No sender is wired, so the requester was not told.',
-			];
+		// answer is passed on, and the requester is not told twice. Without a
+		// sender wired, the answer says the requester was not told.
+		if (isset($extended['noticeStatus']) === true || $this->extensionNotice === null) {
+			return $this->extensionNoticeOf(extended: $extended);
 		}
 
 		return $this->extensionNotice->tell(
