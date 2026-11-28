@@ -315,7 +315,68 @@ class SettlementOverviewTest extends TestCase {
 		$this->assertFalse(condition: $result['recoveries'][1]['approved']);
 		$this->assertSame(expected: 'draft', actual: $result['recoveries'][1]['status']);
 		$this->assertNull(actual: $result['recoveries'][1]['amount']);
+		$this->assertSame(expected: [], actual: $result['evidence']);
 	}//end testTheAccountabilityListsInterimReportsAndRecoveries()
+
+	/**
+	 * The evidence card reads the documents linked to the case's application,
+	 * its interim reports and its settlements, each once, with its kind, its
+	 * retention and its archive state; a document of another case stays out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	public function testTheAccountabilityListsTheEvidenceOfTheCase(): void {
+		$this->seedChain();
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-report',
+			row: [
+				'title' => 'tussenrapportage-2026.pdf',
+				'evidenceType' => 'voortgangsrapport',
+				'linkedIn' => 'interimReport',
+				'gekoppeldObjectRef' => 'report-1',
+				'retentionPeriodEnd' => '2033-12-31',
+				'fileHashSha256' => '3f9ac21e',
+			]
+		);
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-application',
+			row: ['title' => 'begroting.pdf', 'evidenceType' => 'budget', 'linkedIn' => 'request', 'gekoppeldObjectRef' => 'application-1', 'archiveStatus' => 'archived']
+		);
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-settlement',
+			row: ['title' => 'facturen.zip', 'evidenceType' => 'invoice', 'linkedIn' => 'determination', 'gekoppeldObjectRef' => 'settlement-2026']
+		);
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-elsewhere',
+			row: ['title' => 'other.pdf', 'evidenceType' => 'ander', 'linkedIn' => 'request', 'gekoppeldObjectRef' => 'application-other']
+		);
+
+		$evidence = $this->overview()->accountabilityForCase(caseId: 'case-1')['evidence'];
+
+		$this->assertSame(
+			expected: ['evidence-application', 'evidence-report', 'evidence-settlement'],
+			actual: array_column(array: $evidence, column_key: 'id')
+		);
+		$this->assertSame(
+			expected: [
+				'id' => 'evidence-report',
+				'title' => 'tussenrapportage-2026.pdf',
+				'sha256' => '3f9ac21e',
+				'kind' => 'voortgangsrapport',
+				'linkedIn' => 'interimReport',
+				'keepUntil' => '2033-12-31',
+				'archiveStatus' => 'active',
+			],
+			actual: $evidence[1]
+		);
+		$this->assertSame(expected: 'archived', actual: $evidence[0]['archiveStatus']);
+	}//end testTheAccountabilityListsTheEvidenceOfTheCase()
 
 	/**
 	 * A case without reports or recoveries, or without a case id, is empty.
@@ -325,7 +386,7 @@ class SettlementOverviewTest extends TestCase {
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty(): void {
-		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => []];
+		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => [], 'evidence' => []];
 
 		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: 'case-1'));
 		$this->assertSame(expected: $empty, actual: $this->overview()->accountabilityForCase(caseId: ''));

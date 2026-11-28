@@ -41,7 +41,8 @@
       "case-payment-schedule",
       "case-settlement",
       "case-grant-interim-reports",
-      "case-grant-recovery"
+      "case-grant-recovery",
+      "case-grant-evidence"
     ],
     "sideCards": [
       "side-payment-amounts",

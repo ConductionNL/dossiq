@@ -5,10 +5,11 @@
  *
  * Board DqSubsidie draws, under "Verantwoording en vaststelling", the
  * interim reports of a grant case with their assessment and the recovery
- * the settlement proposes. Both hang off the execution, two references away
- * from the case, so the two cards read GET /api/cases/{caseId}/grant-accountability,
- * where the server walks that chain. The subsidie case type lists both
- * cards after the settlement; they show on a case of the Subsidies folder,
+ * the settlement proposes, and under Bewijsstukken its evidence documents.
+ * They hang off the execution, two references away from the case, so the
+ * three cards read GET /api/cases/{caseId}/grant-accountability,
+ * where the server walks that chain. The subsidie case type lists the
+ * three cards after the settlement; they show on a case of the Subsidies folder,
  * as the other grant cards do.
  *
  * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
@@ -44,6 +45,7 @@ const page = buildProfiledManifest(
 
 const reports = page.widgets.find((widget) => widget.id === 'case-grant-interim-reports')
 const recovery = page.widgets.find((widget) => widget.id === 'case-grant-recovery')
+const evidence = page.widgets.find((widget) => widget.id === 'case-grant-evidence')
 const overview = page.widgets.find((widget) => widget.id === 'case-panels').content
 	.tabs[0].widgetIds
 const grant = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
@@ -54,7 +56,7 @@ const nl = readJson('l10n', 'nl.json').translations
 
 /**
  * Every string a card shows: its title, its empty and error text, its column
- * labels and values, and its state labels. A value that is one field alone
+ * labels and values, and its value labels. A value that is one field alone
  * is the field's own text, not a string to translate.
  *
  * @param {object} card The widget.
@@ -66,16 +68,16 @@ function stringsOf(card) {
 		card.content.emptyText,
 		card.content.errorText,
 		...card.content.columns.flatMap((column) => [column.label, ...[column.value].flat()]),
-		...Object.values(card.content.valueLabels.status),
+		...Object.values(card.content.valueLabels).flatMap((labels) => Object.values(labels)),
 	].filter((text) => !/^\{[^}]+\}$/.test(text))
 }
 
 describe('the accountability of a grant case', () => {
-	it('reads both lists from one route that exists', () => {
+	it('reads the three lists from one route that exists', () => {
 		expect(routes).toContain(
 			"'name' => 'settlement#accountability', 'url' => '/api/cases/{caseId}/grant-accountability', 'verb' => 'GET'",
 		)
-		for (const [card, list] of [[reports, 'interimReports'], [recovery, 'recoveries']]) {
+		for (const [card, list] of [[reports, 'interimReports'], [recovery, 'recoveries'], [evidence, 'evidence']]) {
 			expect(card.type).toBe('record-list')
 			expect(card.content.endpointSource).toEqual({
 				url: '/apps/dossiq/api/cases/@objectId/grant-accountability',
@@ -105,6 +107,19 @@ describe('the accountability of a grant case', () => {
 		expect(recovery.content.emptyText).toMatch(/^No recovery proposed\./)
 	})
 
+	it('draws each evidence document with its file, kind, retention and archive state', () => {
+		expect(evidence.content.columns.map((column) => column.label)).toEqual([
+			'File',
+			'Kind',
+			'Keep until',
+			'Archive',
+		])
+		const properties = register.bewijsstuk.properties
+		expect(Object.keys(evidence.content.valueLabels.kind).sort()).toEqual([...properties.evidenceType.enum].sort())
+		expect(Object.keys(evidence.content.valueLabels.archiveStatus).sort()).toEqual([...properties.archiveStatus.enum].sort())
+		expect(Object.keys(evidence.content.columns[3].tone.map).sort()).toEqual([...properties.archiveStatus.enum].sort())
+	})
+
 	it('labels and tones every state the schemas allow, and no other', () => {
 		for (const [card, schema] of [[reports, 'interimReport'], [recovery, 'terugvordering']]) {
 			const states = register[schema].properties.status.enum
@@ -114,8 +129,8 @@ describe('the accountability of a grant case', () => {
 		}
 	})
 
-	it('shows on a grant case, where the subsidie case type lists both after the settlement', () => {
-		for (const card of [reports, recovery]) {
+	it('shows on a grant case, where the subsidie case type lists the three after the settlement', () => {
+		for (const card of [reports, recovery, evidence]) {
 			expect(card.visibleWhen).toEqual({
 				field: '@context.caseType.category',
 				op: 'in',
@@ -125,11 +140,12 @@ describe('the accountability of a grant case', () => {
 		const settlement = overview.indexOf('case-settlement')
 		expect(overview.indexOf('case-grant-interim-reports')).toBe(settlement + 1)
 		expect(overview.indexOf('case-grant-recovery')).toBe(settlement + 2)
-		expect(grant.overviewCards.slice(-3)).toEqual(['case-settlement', 'case-grant-interim-reports', 'case-grant-recovery'])
+		expect(overview.indexOf('case-grant-evidence')).toBe(settlement + 3)
+		expect(grant.overviewCards.slice(-4)).toEqual(['case-settlement', 'case-grant-interim-reports', 'case-grant-recovery', 'case-grant-evidence'])
 	})
 
 	it('has every string in English and Dutch', () => {
-		for (const text of [...stringsOf(reports), ...stringsOf(recovery)]) {
+		for (const text of [...stringsOf(reports), ...stringsOf(recovery), ...stringsOf(evidence)]) {
 			expect(en[text], text).toBe(text)
 			expect(nl[text], text).toBeTruthy()
 		}
