@@ -304,7 +304,7 @@ class PortalCasePageTest extends TestCase {
 	 *
 	 * @dataProvider residentAudienceProvider
 	 *
-	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
 	 */
 	public function testTheCaseNamesItsOutcomeFields(string $audience): void {
 		$cases = null;
@@ -332,7 +332,7 @@ class PortalCasePageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
 	 *
 	 * @dataProvider residentAudienceProvider
 	 */
