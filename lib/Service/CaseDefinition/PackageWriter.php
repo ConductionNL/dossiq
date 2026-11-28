@@ -166,7 +166,9 @@ class PackageWriter {
 		$run = $this->newRun(target: $target, package: $package);
 
 		try {
-			$this->writeGroups(groups: $groups, run: $run);
+			$this->asSystem(target: $target, operation: function () use ($groups, &$run): void {
+				$this->writeGroups(groups: $groups, run: $run);
+			});
 		} catch (\Throwable $e) {
 			$this->undo(written: $run['written']);
 
@@ -175,6 +177,32 @@ class PackageWriter {
 
 		return $this->installed(package: $package, run: $run);
 	}//end writePackage()
+
+	/**
+	 * Run a package write in OpenRegister's system context when it has one.
+	 *
+	 * A package is a seed: its example cases carry the status and history the
+	 * example is drawn in, past the case type's first status. OpenRegister
+	 * refuses a create in any state but the initial one unless the write runs
+	 * inside its system context (a seed, an example set, a configuration
+	 * import), so without this every package whose examples start further on
+	 * (Jeugdwet, re-integratietraject) failed and wrote nothing.
+	 *
+	 * @param RowTarget $target    Where the rows go.
+	 * @param callable  $operation The write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/investigation-steps-in-the-case-type/specs/case-page/spec.md
+	 */
+	private function asSystem(RowTarget $target, callable $operation): void {
+		if (method_exists($target->objectService, 'runAsSystem') === true) {
+			$target->objectService->runAsSystem($operation);
+			return;
+		}
+
+		$operation();
+	}//end asSystem()
 
 	/**
 	 * The empty run state an install accumulates into.
