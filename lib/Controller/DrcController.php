@@ -2317,6 +2317,8 @@ class DrcController extends ZgwController {
 	 * @param EioUpdateRun $run The update: the document, its mapping and the body.
 	 *
 	 * @return array The saved document.
+	 *
+	 * @throws \Throwable When the object cannot be read or saved.
 	 */
 	private function saveEioKeepingItsLock(EioUpdateRun $run): array {
 		$uuid          = $run->uuid;

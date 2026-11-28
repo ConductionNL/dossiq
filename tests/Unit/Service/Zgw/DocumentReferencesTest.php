@@ -52,16 +52,39 @@ final class SearchTableObjectService {
 	public function __construct(private readonly array $answers = []) {
 	}
 
+	/**
+	 * The query: the register, schema and parameters as given.
+	 *
+	 * @param array $requestParams The argument.
+	 * @param mixed $register The argument.
+	 * @param mixed $schema The argument.
+	 *
+	 * @return array
+	 */
 	public function buildSearchQuery(array $requestParams, mixed $register, mixed $schema): array {
 		return ['register' => $register, 'schema' => $schema, 'params' => $requestParams];
 	}
 
+	/**
+	 * Record the search and answer it from the table.
+	 *
+	 * @param array $query The argument.
+	 *
+	 * @return array
+	 */
 	public function searchObjectsPaginated(array $query): array {
 		$this->searches[] = $query;
 		$key = $query['register'] . '|' . $query['schema'] . '|' . json_encode($query['params']);
 		return $this->answers[$key] ?? ['results' => [], 'total' => 0];
 	}
 
+	/**
+	 * Record the deleted uuid.
+	 *
+	 * @param ObjectDeletion $deletion The argument.
+	 *
+	 * @return void
+	 */
 	public function deleteObject(ObjectDeletion $deletion): void {
 		$this->deleted[] = $deletion->uuid;
 	}
@@ -104,8 +127,8 @@ final class DocumentReferencesTest extends TestCase {
 	 */
 	public function testTheFirstSchemaWithARelationAnswersExactBeforeFullText(): void {
 		$service = new SearchTableObjectService(answers: [
-			self::key('2', '20', ['_search' => self::DOC, '_limit' => 1]) => ['results' => [['id' => 'zio-1']]],
-			self::key('3', '30', ['document' => self::DOC, '_limit' => 1]) => ['results' => [['@self' => ['id' => 'bio-1']]]],
+			self::key(register: '2', schema: '20', params: ['_search' => self::DOC, '_limit' => 1]) => ['results' => [['id' => 'zio-1']]],
+			self::key(register: '3', schema: '30', params: ['document' => self::DOC, '_limit' => 1]) => ['results' => [['@self' => ['id' => 'bio-1']]]],
 		]);
 		$schemas = [
 			['register' => '1', 'schema' => '10'],
@@ -115,15 +138,15 @@ final class DocumentReferencesTest extends TestCase {
 
 		$ids = $this->references()->relationIds(objectService: $service, schemas: $schemas, eioUuid: self::DOC);
 
-		self::assertSame(['zio-1'], $ids);
+		self::assertSame(expected: ['zio-1'], actual: $ids);
 		self::assertSame(
-			[
+			expected: [
 				['1', ['document' => self::DOC, '_limit' => 1]],
 				['1', ['_search' => self::DOC, '_limit' => 1]],
 				['2', ['document' => self::DOC, '_limit' => 1]],
 				['2', ['_search' => self::DOC, '_limit' => 1]],
 			],
-			array_map(static fn (array $q): array => [$q['register'], $q['params']], $service->searches)
+			actual: array_map(static fn (array $q): array => [$q['register'], $q['params']], $service->searches)
 		);
 	}//end testTheFirstSchemaWithARelationAnswersExactBeforeFullText()
 
@@ -137,7 +160,9 @@ final class DocumentReferencesTest extends TestCase {
 	public function testNoRelationAnswersNone(): void {
 		$service = new SearchTableObjectService();
 
-		self::assertSame([], $this->references()->relationIds(objectService: $service, schemas: [['register' => '1', 'schema' => '10']], eioUuid: self::DOC));
+		$ids = $this->references()->relationIds(objectService: $service, schemas: [['register' => '1', 'schema' => '10']], eioUuid: self::DOC);
+
+		self::assertSame(expected: [], actual: $ids);
 	}//end testNoRelationAnswersNone()
 
 	/**
@@ -150,9 +175,9 @@ final class DocumentReferencesTest extends TestCase {
 	public function testAnUncheckedDeleteIsRefusedAsNotVerified(): void {
 		$refusal = $this->references()->relationCheckRefusal(uuid: self::DOC, cause: 'search down');
 
-		self::assertFalse($refusal['valid']);
-		self::assertGreaterThanOrEqual(400, $refusal['status']);
-		self::assertStringContainsString('drc-008a', $refusal['detail']);
+		self::assertFalse(condition: $refusal['valid']);
+		self::assertGreaterThanOrEqual(expected: 400, actual: $refusal['status']);
+		self::assertStringContainsString(needle: 'drc-008a', haystack: $refusal['detail']);
 	}//end testAnUncheckedDeleteIsRefusedAsNotVerified()
 
 	/**
@@ -164,7 +189,7 @@ final class DocumentReferencesTest extends TestCase {
 	 */
 	public function testTheUsageRightsOfADocumentAreDeleted(): void {
 		$service = new SearchTableObjectService(answers: [
-			self::key(4, 40, ['document' => '%' . self::DOC . '%', '_limit' => 100]) => [
+			self::key(register: 4, schema: 40, params: ['document' => '%' . self::DOC . '%', '_limit' => 100]) => [
 				'results' => [['id' => 'gr-1'], ['@self' => ['id' => 'gr-2']], ['title' => 'no id']],
 			],
 		]);
@@ -175,8 +200,8 @@ final class DocumentReferencesTest extends TestCase {
 			eioUuid: self::DOC
 		);
 
-		self::assertTrue($searched);
-		self::assertSame(['gr-1', 'gr-2'], $service->deleted);
+		self::assertTrue(condition: $searched);
+		self::assertSame(expected: ['gr-1', 'gr-2'], actual: $service->deleted);
 	}//end testTheUsageRightsOfADocumentAreDeleted()
 
 	/**
@@ -190,10 +215,10 @@ final class DocumentReferencesTest extends TestCase {
 		$service = new SearchTableObjectService();
 		$slugs = ['sourceRegister' => 'documenten', 'sourceSchema' => 'gebruiksrechten'];
 
-		self::assertFalse($this->references()->deleteUsageRightsOf(objectService: $service, grConfig: $slugs, eioUuid: self::DOC));
-		self::assertNull($this->references()->countUsageRightsOf(objectService: $service, grConfig: $slugs, eioUuid: self::DOC));
-		self::assertSame([], $service->searches);
-		self::assertSame([], $service->deleted);
+		self::assertFalse(condition: $this->references()->deleteUsageRightsOf(objectService: $service, grConfig: $slugs, eioUuid: self::DOC));
+		self::assertNull(actual: $this->references()->countUsageRightsOf(objectService: $service, grConfig: $slugs, eioUuid: self::DOC));
+		self::assertSame(expected: [], actual: $service->searches);
+		self::assertSame(expected: [], actual: $service->deleted);
 	}//end testAnUnsearchableMappingIsNotSearched()
 
 	/**
@@ -205,11 +230,14 @@ final class DocumentReferencesTest extends TestCase {
 	 */
 	public function testTheCountIsTheSearchTotal(): void {
 		$params = ['document' => self::DOC, '_limit' => 1];
-		$withTotal = new SearchTableObjectService(answers: [self::key(4, 40, $params) => ['results' => [['id' => 'a']], 'total' => 3]]);
-		$withoutTotal = new SearchTableObjectService(answers: [self::key(4, 40, $params) => ['results' => [['id' => 'a']]]]);
+		$withTotal = new SearchTableObjectService(
+			answers: [self::key(register: 4, schema: 40, params: $params) => ['results' => [['id' => 'a']], 'total' => 3]]
+		);
+		$withoutTotal = new SearchTableObjectService(answers: [self::key(register: 4, schema: 40, params: $params) => ['results' => [['id' => 'a']]]]);
 		$mapping = ['sourceRegister' => 4, 'sourceSchema' => 40];
 
-		self::assertSame(3, $this->references()->countUsageRightsOf(objectService: $withTotal, grConfig: $mapping, eioUuid: self::DOC));
-		self::assertSame(1, $this->references()->countUsageRightsOf(objectService: $withoutTotal, grConfig: $mapping, eioUuid: self::DOC));
+		self::assertSame(expected: 3, actual: $this->references()->countUsageRightsOf(objectService: $withTotal, grConfig: $mapping, eioUuid: self::DOC));
+		$rows = $this->references()->countUsageRightsOf(objectService: $withoutTotal, grConfig: $mapping, eioUuid: self::DOC);
+		self::assertSame(expected: 1, actual: $rows);
 	}//end testTheCountIsTheSearchTotal()
 }//end class

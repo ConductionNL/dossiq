@@ -242,16 +242,22 @@ final class DocumentReferences {
 	 * @return array<string> Array of object IDs
 	 */
 	private function extractIdsFromResults(array $result): array {
-		$ids = [];
-		foreach (($result['results'] ?? []) as $obj) {
-			$data = $this->objectToArray(row: $obj);
+		$ids = array_map(
+			fn (mixed $obj): mixed => $this->idOf(data: $this->objectToArray(row: $obj)),
+			$result['results'] ?? []
+		);
 
-			$id = $data['id'] ?? ($data['@self']['id'] ?? null);
-			if ($id !== null) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
+		return array_values(array_filter($ids, static fn (mixed $id): bool => $id !== null));
 	}//end extractIdsFromResults()
+
+	/**
+	 * The id of a stored row: its own, else the one in its metadata.
+	 *
+	 * @param array $data The row.
+	 *
+	 * @return mixed The id, null when the row carries none.
+	 */
+	private function idOf(array $data): mixed {
+		return $data['id'] ?? ($data['@self']['id'] ?? null);
+	}//end idOf()
 }//end class
