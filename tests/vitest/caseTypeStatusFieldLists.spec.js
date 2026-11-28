@@ -9,7 +9,7 @@
  * rules with an optional condition, the vocabulary-typed field form with its
  * choice list, and every field bound to a property the schema declares.
  *
- * @spec openspec/changes/case-type-status-field-lists-as-config/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
