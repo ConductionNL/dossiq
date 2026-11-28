@@ -16093,7 +16093,7 @@
 				],
 				"plan": [
 					"openspec/changes/bsn-exact-lookup",
-					"openspec/changes/bsn-reveal-logged"
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged"
 				]
 			},
 			"evidence": {
@@ -21971,7 +21971,7 @@
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page"
 				],
 				"plan": [
-					"openspec/changes/bsn-reveal-logged",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged",
 					"openspec/changes/social-history-people-and-files"
 				]
 			},
