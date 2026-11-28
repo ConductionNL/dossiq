@@ -30,7 +30,7 @@ use RuntimeException;
 class CaseTypeStoreAnonymousReadTest extends TestCase {
 
 	/**
-	 * An object service that refuses every read outside a system operation, as OpenRegister does for "Anonymous".
+	 * An object service that refuses an RBAC-checked read, as OpenRegister does for "Anonymous".
 	 *
 	 * @var object
 	 */
@@ -44,50 +44,29 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = new class {
 			/**
-			 * Whether a system operation is running.
+			 * The flags of every find, as [rbac, multitenancy].
 			 *
-			 * @var bool
+			 * @var array<int, array{0: bool, 1: bool}>
 			 */
-			public bool $asSystem = false;
+			public array $finds = [];
 
 			/**
-			 * How many system operations ran.
+			 * The row, or a refusal while RBAC applies.
 			 *
-			 * @var int
-			 */
-			public int $systemRuns = 0;
-
-			/**
-			 * The row, or a refusal outside a system operation.
-			 *
-			 * @param string $id      The id.
-			 * @param mixed  $options The find options.
+			 * @param string $id            The id.
+			 * @param mixed  $options       The find options.
+			 * @param bool   $_rbac         Whether RBAC applies.
+			 * @param bool   $_multitenancy Whether multitenancy applies.
 			 *
 			 * @return array<string, string>
 			 */
-			public function find(string $id, mixed $options = null): array {
-				if ($this->asSystem === false) {
+			public function find(string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->finds[] = [$_rbac, $_multitenancy];
+				if ($_rbac === true) {
 					throw new RuntimeException('Anonymous may not read this object');
 				}
 
 				return ['id' => $id, 'title' => 'Woo-verzoek'];
-			}
-
-			/**
-			 * Run the work as the system.
-			 *
-			 * @param callable $work The work.
-			 *
-			 * @return mixed What the work answers.
-			 */
-			public function runAsSystem(callable $work): mixed {
-				$this->asSystem = true;
-				$this->systemRuns++;
-				try {
-					return $work();
-				} finally {
-					$this->asSystem = false;
-				}
 			}
 		};
 	}//end setUp()
@@ -122,7 +101,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	}//end session()
 
 	/**
-	 * Nobody signed in, as on a portal save: the case type is read as the system.
+	 * Nobody signed in, as on a portal save: the case type is read past RBAC, inside the organisation.
 	 *
 	 * @return void
 	 *
@@ -132,7 +111,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 		$row = $this->store(session: $this->session(user: null))->readCaseType(caseTypeId: 'ct-woo');
 
 		$this->assertSame(expected: 'Woo-verzoek', actual: ($row['title'] ?? null));
-		$this->assertSame(expected: 1, actual: $this->objects->systemRuns);
+		$this->assertSame(expected: [[false, true]], actual: $this->objects->finds, message: 'RBAC off, multitenancy kept');
 	}//end testWithNobodySignedInTheCaseTypeIsReadAsTheSystem()
 
 	/**
@@ -148,7 +127,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 		$row = $this->store(session: $this->session(user: $user))->readCaseType(caseTypeId: 'ct-woo');
 
 		$this->assertSame(expected: [], actual: $row);
-		$this->assertSame(expected: 0, actual: $this->objects->systemRuns);
+		$this->assertSame(expected: [[true, true]], actual: $this->objects->finds);
 	}//end testASignedInCallerIsNeverElevated()
 
 	/**
@@ -160,6 +139,6 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 */
 	public function testWithoutASessionTheStoreReadsAsTheCaller(): void {
 		$this->assertSame(expected: [], actual: $this->store(session: null)->readCaseType(caseTypeId: 'ct-woo'));
-		$this->assertSame(expected: 0, actual: $this->objects->systemRuns);
+		$this->assertSame(expected: [[true, true]], actual: $this->objects->finds);
 	}//end testWithoutASessionTheStoreReadsAsTheCaller()
 }//end class

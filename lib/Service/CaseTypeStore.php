@@ -131,16 +131,20 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	}//end readRow()
 
 	/**
-	 * Find one configuration row as the caller, or as the system when nobody is signed in.
+	 * Find one configuration row as the caller, or past RBAC when nobody is signed in.
 	 *
 	 * 🔴 A CASE THE PORTAL FILES IS SAVED WITH NOBODY SIGNED IN. Since decision
 	 * 179 portaliq writes a resident's case straight into the case schema, and
 	 * every listener on that save (opening defaults, the statutory term, the
 	 * case plan) reads the case type through here. OpenRegister refuses that
 	 * read for "Anonymous", so the case opened with no handling group and no
-	 * term (live, 28 Nov). A request with nobody signed in reads as the system
-	 * (REQ-CM-83). A signed-in caller keeps their own rights, so nothing is
-	 * ever widened for a person.
+	 * term (live, 28 Nov). A request with nobody signed in reads its
+	 * configuration as the system would (REQ-CM-83): RBAC off, multitenancy
+	 * kept, so the read stays inside the organisation the portal acts for.
+	 * `runAsSystem()` is not enough here: inside portaliq's
+	 * `runForOrganisation()` OpenRegister keeps the anonymous RBAC (measured:
+	 * "not found in any magic table"). A signed-in caller keeps their own
+	 * rights, so nothing is ever widened for a person.
 	 *
 	 * @param object            $objectService OpenRegister's object service.
 	 * @param string            $id            The row's id.
@@ -152,12 +156,11 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-read-or-write-with-nobody-signed-in-runs-as-the-system-req-cm-83
 	 */
 	private function findAsReader(object $objectService, string $id, ObjectFindOptions $options): mixed {
-		$read = static fn (): mixed => $objectService->find($id, $options);
-		if ($this->userSession === null || $this->userSession->getUser() !== null || method_exists($objectService, 'runAsSystem') === false) {
-			return $read();
+		if ($this->userSession === null || $this->userSession->getUser() !== null) {
+			return $objectService->find($id, $options);
 		}
 
-		return $objectService->runAsSystem($read);
+		return $objectService->find($id, $options, _rbac: false, _multitenancy: true);
 	}//end findAsReader()
 
 	/**
