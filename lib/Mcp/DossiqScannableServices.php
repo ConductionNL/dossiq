@@ -31,7 +31,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Mcp;
 
-use OCA\Dossiq\Service\Registrar\ServiceRegistrar;
+use OCA\Dossiq\Service\ComplaintService;
+use OCA\Dossiq\Service\Mcp\AppointmentTools;
+use OCA\Dossiq\Service\Mcp\BeschikkingTools;
+use OCA\Dossiq\Service\Mcp\CaseTools;
+use OCA\Dossiq\Service\Mcp\IntakeTools;
+use OCA\Dossiq\Service\Mcp\ReportingTools;
+use OCA\Dossiq\Service\Mcp\TaskTools;
+use OCA\Dossiq\Service\Mcp\TermTools;
 use OCA\OpenRegister\Mcp\IMcpScannableServices;
 
 /**
@@ -47,6 +54,25 @@ class DossiqScannableServices implements IMcpScannableServices {
 	public const ALIAS = 'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::dossiq';
 
 	/**
+	 * The services whose `#[McpTool]`-attributed methods the AI Chat Companion
+	 * reflects, in scan order. Listed here, in the class the alias binds, as
+	 * `Foo::class` constants: the orphaned-write-capability gate reads the bound
+	 * class for them, so a tool listed elsewhere looks like a write nobody calls.
+	 *
+	 * @var list<class-string>
+	 */
+	public const CLASSES = [
+		ReportingTools::class,
+		CaseTools::class,
+		ComplaintService::class,
+		TermTools::class,
+		AppointmentTools::class,
+		BeschikkingTools::class,
+		IntakeTools::class,
+		TaskTools::class,
+	];
+
+	/**
 	 * The scannable classes.
 	 *
 	 * @return list<class-string>
@@ -54,6 +80,6 @@ class DossiqScannableServices implements IMcpScannableServices {
 	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
 	 */
 	public function getScannableServiceClasses(): array {
-		return ServiceRegistrar::MCP_SCANNABLE_SERVICES;
+		return self::CLASSES;
 	}//end getScannableServiceClasses()
 }//end class
