@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * One case per portal submission.
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class SubmissionMadeOnce {
@@ -72,7 +72,7 @@ class SubmissionMadeOnce {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function key(IRequest $request): string {
@@ -92,7 +92,7 @@ class SubmissionMadeOnce {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function replay(string $subjectRef, string $key): ?JSONResponse {
@@ -125,7 +125,7 @@ class SubmissionMadeOnce {
 	 *
 	 * @throws Throwable What the intake threw.
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function open(array $request, string $key): array {
@@ -151,7 +151,7 @@ class SubmissionMadeOnce {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function releaseKey(string $subjectRef, string $key): void {

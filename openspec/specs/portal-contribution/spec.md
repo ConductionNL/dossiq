@@ -899,3 +899,48 @@ request form for (portaliq `operate-show-per-case-type`, portaliq#907).
 - **GIVEN** a dossiq case type "Melding openbare ruimte" that no portal request form names
 - **WHEN** a portal administrator opens the case types of their portal
 - **THEN** "Melding openbare ruimte" MUST be listed under its title, and hiding it MUST keep its cases off "My cases" in that portal
+
+### Requirement: A repeated portal submission returns the first one's answer (REQ-PSM-001)
+
+A portal action endpoint that creates a record SHALL read the `Idempotency-Key` header portaliq relays, and SHALL treat a value that is not 16 to 128 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` as no key. With a key, the endpoint SHALL keep it per action and per resident (the verified `sub`, never the body). A send whose key belongs to a send that made a record SHALL answer that send's status and body and SHALL make nothing; a send whose key belongs to a send that is still being made SHALL answer 409 `{error: submission_processing}` and SHALL make nothing; a send that was refused SHALL let its key go. The same key from another resident or for another action SHALL be a key of its own. Without a key every send SHALL be a first send.
+
+#### Scenario: The resident sends again after a slow answer
+<!-- @e2e exclude The resend needs a forward that times out; pinned by PortalWooRequestSubmissionKeyTest::testASecondSendWithTheSameKeyGetsTheFirstCase. Live check: task 3.1. -->
+
+- **GIVEN** a Woo request sent with key K that made case 2026-0115
+- **WHEN** the resident sends the same answers again with key K
+- **THEN** the answer is 201 with case 2026-0115, and no second case exists
+
+#### Scenario: A resend while the first is still being made
+<!-- @e2e exclude A race; pinned by PortalWooRequestSubmissionKeyTest::testASendWhileTheFirstIsBusyIs409. -->
+
+- **GIVEN** a send with key K that is still writing its case
+- **WHEN** a second send with key K arrives
+- **THEN** it answers 409 `submission_processing` and makes nothing
+
+#### Scenario: A refused send can be corrected
+<!-- @e2e exclude Pinned by PortalWooRequestSubmissionKeyTest::testARefusedSendLetsTheKeyGo. -->
+
+- **GIVEN** a send with key K refused for an empty subject
+- **WHEN** the resident fills in the subject and sends again with key K
+- **THEN** the case is made
+
+### Requirement: The case collection MUST name its outcome fields
+
+The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPublicLabel` and `descriptionField` `resultPublicDescription`, and both fields SHALL be among the fields the collection projects, so the portal's case page shows what was decided and why on an ended case.
+
+#### Scenario: An ended case shows its outcome
+
+- **GIVEN** a resident's case on a final status with `resultPublicLabel` "Vergunning verleend" and an explanation in `resultPublicDescription`
+- **WHEN** the resident opens the case page
+- **THEN** the page shows "Uitkomst" with "Vergunning verleend" and the explanation above the status steps
+
+### Requirement: The case page MUST place the outcome above its steps
+
+The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board ZaakAfgerond).
+
+#### Scenario: The closed Woo request of the Zuiddrecht set
+
+- **GIVEN** Sanne de Vries's Woo request "Verlichting fietspad Lindelaan" on its final status with `resultPublicLabel` "Deels openbaar gemaakt"
+- **WHEN** she opens it from Mijn zaken, Afgerond
+- **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"

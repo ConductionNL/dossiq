@@ -48,7 +48,7 @@ interface PersonNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read.
 	 *
-	 * @spec openspec/changes/bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	public function find(IUser $user, string $bsn): ?array;
 }//end interface
