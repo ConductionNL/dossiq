@@ -90,7 +90,7 @@ class PayoutRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
 	 */
 	public function testTheLinkedObjectsReachFinance(): void {
 		$seen = null;
@@ -113,7 +113,7 @@ class PayoutRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testAHistoricalPayoutCarriesItsHistory(): void {
 		$seen = null;
@@ -137,7 +137,7 @@ class PayoutRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testTheReaderAsksFinanceForDossiqsPayouts(): void {
 		$asked = null;
@@ -167,7 +167,7 @@ class PayoutRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testMergedRowsAreFinancesPayoutsAndTheRowsFinanceDoesNotHold(): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);

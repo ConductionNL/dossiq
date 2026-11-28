@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service\Money;
 /**
  * The state of one forfeited penalty's invoice.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 final class ForfeitInvoiceRun {
 

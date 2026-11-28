@@ -316,7 +316,7 @@ class PayoutService implements PayoutServiceInterface {
 	 *
 	 * @throws RuntimeException When finance refuses the payout.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function raiseRowInFinance(array $row, array $history = []): array {
 		if ($this->payouts === null) {

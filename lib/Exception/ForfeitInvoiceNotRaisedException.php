@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * No invoice was raised. The code says why: `store-unreadable` or `finance-refused`.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 class ForfeitInvoiceNotRaisedException extends RuntimeException {
 
@@ -72,7 +72,7 @@ class ForfeitInvoiceNotRaisedException extends RuntimeException {
 	 *
 	 * @return string The code.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function getReasonCode(): string {
 		return $this->reasonCode;
@@ -83,7 +83,7 @@ class ForfeitInvoiceNotRaisedException extends RuntimeException {
 	 *
 	 * @return string The case id.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function getCaseId(): string {
 		return $this->caseId;

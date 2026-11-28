@@ -42,7 +42,7 @@ interface PayoutReaderInterface {
 	 *
 	 * @return bool True when finance answers with it.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function holds(string $reference): bool;
 }//end interface

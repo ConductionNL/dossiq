@@ -149,7 +149,7 @@ class PayoutController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for prepare(); behaviour covered by the prepare() tests.
 	 */

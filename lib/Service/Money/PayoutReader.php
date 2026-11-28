@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+ * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 /**
  * Asks the finance app for dossiq's payouts.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+ * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
  */
 class PayoutReader implements PayoutReaderInterface {
 	/**
@@ -71,7 +71,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null The payouts, or null when no finance app answers.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function payouts(array $correlationIds = [], int $paidInYear = 0): ?array {
 		if (class_exists(PayablesRequestedEvent::class) === false) {
@@ -103,7 +103,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function mergedRows(array $storedRows, int $paidInYear = 0): array {
 		$payouts = $this->payouts(paidInYear: $paidInYear);
@@ -138,7 +138,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows; none without a finance app.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function rowsForCalculation(string $calculationId): array {
 		$rows = [];
@@ -157,7 +157,7 @@ class PayoutReader implements PayoutReaderInterface {
 	 *
 	 * @return bool True when finance answers with it.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function holds(string $reference): bool {
 		foreach (($this->payouts() ?? []) as $payout) {

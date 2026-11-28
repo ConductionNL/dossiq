@@ -193,7 +193,7 @@ class AmountObjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/changes/archive/2026-11-28-case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testAPayoutOnlyFinanceHoldsIsWithdrawnAndRaisedAgain(): void {
 		unset($this->objects->store['dwangsomUitbetaling']['u-1']);
