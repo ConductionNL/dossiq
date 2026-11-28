@@ -13148,7 +13148,7 @@
 					}
 				],
 				"widgetsSection": {
-					"_note": "pipelinq kcc-report-top-occupancy-forecast-export, board DqRapportages: the KCC report read from pipelinq's reporting routes, drawn under the report cards. Dossiq counts nothing here (Ruben, 6 Nov). The tiles read /kpis for the period; the top 10, occupancy and forecast also take the channel and employee filters. Not yet drawn: the Team filter (pipelinq exposes no list of its teams, which are Nextcloud groups) and the contact volume per channel (its /channels answer is a map the chart cannot read yet).",
+					"_note": "pipelinq kcc-report-top-occupancy-forecast-export, board DqRapportages: the KCC report read from pipelinq's reporting routes, drawn under the report cards. Dossiq counts nothing here (Ruben, 6 Nov). The tiles read /kpis and the channel bars /channels for the period; the top 10, occupancy and forecast also take the channel and employee filters. Not yet drawn: the Team filter (pipelinq exposes no list of its teams, which are Nextcloud groups).",
 					"title": "KCC volume and SLA",
 					"description": "For team leads: how customer contact is going and what capacity next week needs",
 					"requiresApp": "pipelinq",
@@ -13195,6 +13195,10 @@
 								{
 									"value": "chat",
 									"label": "Chat"
+								},
+								{
+									"value": "social",
+									"label": "Social media"
 								}
 							]
 						},
@@ -13347,6 +13351,31 @@
 						}
 					},
 					{
+						"id": "kcc-channels",
+						"type": "chart",
+						"title": "Contact volume per channel",
+						"content": {
+							"chartKind": "bar-list",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/rapportage/channels",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								},
+								"responsePath": "distribution",
+								"entries": true,
+								"entriesName": "Contacts",
+								"entryLabels": {
+									"telefoon": "Phone",
+									"email": "Email",
+									"balie": "Desk",
+									"chat": "Chat",
+									"social": "Social media"
+								}
+							}
+						}
+					},
+					{
 						"id": "kcc-top-subjects",
 						"type": "chart",
 						"title": "Top 10 topics",
@@ -13422,7 +13451,7 @@
 				"layout": [
 					{
 						"id": "1",
-						"widgetId": "kcc-top-subjects",
+						"widgetId": "kcc-channels",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 4,
@@ -13430,18 +13459,26 @@
 					},
 					{
 						"id": "2",
-						"widgetId": "kcc-occupancy",
+						"widgetId": "kcc-top-subjects",
 						"gridX": 4,
 						"gridY": 0,
-						"gridWidth": 8,
+						"gridWidth": 4,
 						"gridHeight": 5
 					},
 					{
 						"id": "3",
+						"widgetId": "kcc-occupancy",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "4",
 						"widgetId": "kcc-forecast",
 						"gridX": 0,
 						"gridY": 5,
-						"gridWidth": 6,
+						"gridWidth": 4,
 						"gridHeight": 4
 					}
 				],
