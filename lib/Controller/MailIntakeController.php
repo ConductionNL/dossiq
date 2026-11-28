@@ -36,46 +36,29 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\FilingChoices;
-use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\ForwardActs;
+use OCA\Dossiq\Controller\Support\IntakeEntries;
+use OCA\Dossiq\Controller\Support\IntakeLogView;
+use OCA\Dossiq\Controller\Support\ManualFilingActs;
+use OCA\Dossiq\Controller\Support\QuarantineActs;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
-use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
-use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
-use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
-use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
-use OCA\Dossiq\Kernel\Contracts\JunkRulesInterface;
-use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
-use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
-use OCA\Dossiq\Service\Email\InboundMessage;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Throwable;
 
 /**
  * Reads the intake log and performs the two named acts on a message.
  *
+ * The log page is IntakeLogView, an entry IntakeEntries, the release and junk
+ * corrections QuarantineActs, forward and move ForwardActs, and the filing by
+ * hand ManualFilingActs; each is injected, so a test can replace exactly one.
+ *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) — the surface reaches every
- *  part of the intake path by design; each collaborator knows only its own.
- *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
- *
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) — the surface reaches every part of
- *  the intake path by design, and each collaborator is injected rather than resolved
- *  so a test can replace exactly one of them.
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — `junk` is one endpoint because a
  *  correction is one act in both directions, and the request body carries the
@@ -85,49 +68,28 @@ use Throwable;
 class MailIntakeController extends Controller {
 
 	/**
-	 * How many entries one page of the log holds.
-	 */
-	private const PAGE_SIZE = 100;
-
-	/**
-	 * The Link to case dialog's choices, run after a filing by hand.
-	 *
-	 * @var FilingChoices
-	 */
-	private readonly FilingChoices $choices;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest          $request     Inbound request.
-	 * @param IntakeLogInterface         $log         The intake log.
-	 * @param IntakePolicyInterface      $policy      Who may run intake, and the per-case-type policy.
-	 * @param FilterPipelineInterface    $pipeline    The declared filter order.
-	 * @param JunkRulesInterface         $junkRules   The readable junk rules.
-	 * @param BounceActionInterface      $bounce      The doorzendplicht act.
-	 * @param MoveActionInterface        $move        The mailbox act.
-	 * @param InboundMailIntakeInterface $intake      The intake path, for a released message.
-	 * @param IUserSession      $userSession The caller.
-	 * @param ITimeFactory      $time        Clock.
-	 * @param CaseAccessGuardInterface   $caseAccessGuard Per-case authorization, for the case a handler picks.
-	 * @param FilingFollowUpsInterface   $followUps       The Link to case dialog's choices: the sender as a party, the handler told.
+	 * @param IRequest         $request    Inbound request.
+	 * @param IntakeEntries    $entries    The log entries, gated on the intake role.
+	 * @param IntakeLogView    $logView    One page of the intake log.
+	 * @param QuarantineActs   $quarantine Release, and the junk corrections.
+	 * @param ForwardActs      $forward    Forward and move.
+	 * @param ManualFilingActs $filing     The filing by hand on a case a handler picks.
+	 * @param FilingChoices    $choices    The Link to case dialog's choices, run after a filing by hand.
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly IntakeLogInterface $log,
-		private readonly IntakePolicyInterface $policy,
-		private readonly FilterPipelineInterface $pipeline,
-		private readonly JunkRulesInterface $junkRules,
-		private readonly BounceActionInterface $bounce,
-		private readonly MoveActionInterface $move,
-		private readonly InboundMailIntakeInterface $intake,
-		private readonly IUserSession $userSession,
-		private readonly ITimeFactory $time,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
-		FilingFollowUpsInterface $followUps,
+		private readonly IntakeEntries $entries,
+		private readonly IntakeLogView $logView,
+		private readonly QuarantineActs $quarantine,
+		private readonly ForwardActs $forward,
+		private readonly ManualFilingActs $filing,
+		private readonly FilingChoices $choices,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->choices = new FilingChoices(followUps: $followUps);
 	}//end __construct()
 
 	/**
@@ -139,6 +101,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse The entries, or 403 when the caller lacks the intake role.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $sender = '', string $outcome = ''): JSONResponse {
@@ -147,22 +110,7 @@ class MailIntakeController extends Controller {
 			return $refusal;
 		}
 
-		$filters = ['_limit' => self::PAGE_SIZE];
-		if ($sender !== '') {
-			$filters['sender'] = InboundMessage::addressIn(value: $sender);
-		}
-
-		if ($outcome !== '') {
-			$filters['outcome'] = $outcome;
-		}
-
-		return new JSONResponse(
-			[
-				'results' => $this->log->search(filters: $filters),
-				'filterOrder' => $this->pipeline->declaredOrder(),
-				'junkRules' => $this->junkRules->rules(),
-			]
-		);
+		return new JSONResponse($this->logView->page(sender: $sender, outcome: $outcome));
 	}//end index()
 
 	/**
@@ -173,10 +121,11 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse The entry, 403 without the intake role, 404 when it is gone.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $entryId): JSONResponse {
-		$entry = $this->workableEntry(entryId: $entryId);
+		$entry = $this->entries->workable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
@@ -196,64 +145,17 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What the released message became.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function release(string $entryId): JSONResponse {
-		$entry = $this->workableEntry(entryId: $entryId);
+		$entry = $this->entries->workable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
 
-		if ((string)($entry['outcome'] ?? '') !== IntakeLogInterface::OUTCOME_QUARANTINED) {
-			return new JSONResponse(['message' => 'not_quarantined'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$outcome = $this->fileReleased(entry: $entry);
-		$this->markReleased(entryId: $entryId);
-
-		return new JSONResponse(['released' => true, 'outcome' => $outcome]);
+		return $this->quarantine->release(entryId: $entryId, entry: $entry);
 	}//end release()
-
-	/**
-	 * File a quarantined message on its case, accepted by hand.
-	 *
-	 * @param array<string, mixed> $entry The quarantined intake log entry.
-	 *
-	 * @return string The outcome the intake answered.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function fileReleased(array $entry): string {
-		return $this->intake->fileOnCase(
-			message: $this->messageOf(entry: $entry),
-			verdict: FilterVerdict::accept(
-				filterName: 'release',
-				reason: 'Released by hand after a failing sender-authentication verdict.'
-			),
-			results: $this->resultsOf(entry: $entry),
-			caseId: (string)($entry['case'] ?? '')
-		);
-	}//end fileReleased()
-
-	/**
-	 * Record on the intake log entry that it was released, by whom and when.
-	 *
-	 * @param string $entryId The intake log entry.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function markReleased(string $entryId): void {
-		$this->log->amend(
-			entryId: $entryId,
-			changes: [
-				'outcome' => IntakeLogInterface::OUTCOME_RELEASED,
-				'releasedBy' => $this->callerId(),
-				'releasedAt' => $this->time->getDateTime()->format(DATE_ATOM),
-			]
-		);
-	}//end markReleased()
 
 	/**
 	 * Correct a junk verdict, in either direction.
@@ -268,37 +170,20 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What the corrected message became.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function junk(string $entryId, bool $junk = false): JSONResponse {
-		$entry = $this->workableEntry(entryId: $entryId);
+		$entry = $this->entries->workable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
 
 		if ($junk === true) {
-			$this->log->amend(
-				entryId: $entryId,
-				changes: [
-					'outcome' => IntakeLogInterface::OUTCOME_QUARANTINED,
-					'junkRule' => 'corrected-by-' . $this->callerId(),
-					'reason' => 'Marked as junk by hand.',
-				]
-			);
-
-			return new JSONResponse(['junk' => true]);
+			return $this->quarantine->markJunk(entryId: $entryId);
 		}
 
-		$outcome = $this->intake->process(message: $this->messageOf(entry: $entry));
-		$this->log->amend(
-			entryId: $entryId,
-			changes: [
-				'junkRule' => '',
-				'reason' => 'Marked as not junk by ' . $this->callerId() . ' and sent back through the pipeline.',
-			]
-		);
-
-		return new JSONResponse(['junk' => false, 'outcome' => $outcome]);
+		return $this->quarantine->markNotJunk(entryId: $entryId, entry: $entry);
 	}//end junk()
 
 	/**
@@ -311,61 +196,17 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse Whether it was sent.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function bounce(string $entryId, string $address = '', string $reason = ''): JSONResponse {
-		$entry = $this->workableEntry(entryId: $entryId);
+		$entry = $this->entries->workable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
 
-		return $this->bounceEntry(entry: $entry, forward: ['entryId' => $entryId, 'address' => $address, 'reason' => $reason]);
+		return $this->forward->bounceEntry(entry: $entry, forward: ['entryId' => $entryId, 'address' => $address, 'reason' => $reason]);
 	}//end bounce()
-
-	/**
-	 * Send the entry's message on, and answer whether it was sent.
-	 *
-	 * @param array<string, mixed>                                $entry   The workable entry.
-	 * @param array{entryId: string, address: string, reason: string} $forward The entry, the address it goes to and why.
-	 *
-	 * @return JSONResponse Whether it was sent.
-	 */
-	private function bounceEntry(array $entry, array $forward): JSONResponse {
-		$result = $this->bounce->bounce(
-			message: $this->messageOf(entry: $entry),
-			toAddress: $forward['address'],
-			reason: $forward['reason'],
-			actorId: $this->callerId(),
-			results: $this->resultsOf(entry: $entry)
-		);
-		return $this->bounced(result: $result, forward: $forward);
-	}//end bounceEntry()
-
-	/**
-	 * Log a sent bounce on its entry and answer it, or answer that it failed.
-	 *
-	 * @param array<string, mixed>                                $result  What the bounce answered.
-	 * @param array{entryId: string, address: string, reason: string} $forward The entry, the address it went to and why.
-	 *
-	 * @return JSONResponse Whether it was sent.
-	 */
-	private function bounced(array $result, array $forward): JSONResponse {
-		if ($result['sent'] === false) {
-			return new JSONResponse(['message' => 'bounce_failed'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$this->log->amend(
-			entryId: $forward['entryId'],
-			changes: [
-				'outcome' => IntakeLogInterface::OUTCOME_FORWARDED,
-				'forwardedTo' => InboundMessage::addressIn(value: $forward['address']),
-				'forwardedBy' => $this->callerId(),
-				'forwardedReason' => $forward['reason'],
-			]
-		);
-
-		return new JSONResponse(['sent' => true, 'entryId' => $result['entryId']]);
-	}//end bounced()
 
 	/**
 	 * File a message in another folder of the same account.
@@ -377,60 +218,17 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse Whether the mail server confirmed it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function move(string $entryId, string $target = '', string $note = ''): JSONResponse {
-		$entry = $this->workableEntry(entryId: $entryId);
+		$entry = $this->entries->workable(entryId: $entryId);
 		if ($entry instanceof JSONResponse) {
 			return $entry;
 		}
 
-		return $this->moveEntry(entry: $entry, filing: ['entryId' => $entryId, 'target' => $target, 'note' => $note]);
+		return $this->forward->moveEntry(entry: $entry, filing: ['entryId' => $entryId, 'target' => $target, 'note' => $note]);
 	}//end move()
-
-	/**
-	 * File the entry's message in the target folder, and answer whether the mail server confirmed it.
-	 *
-	 * @param array<string, mixed>                               $entry  The workable entry.
-	 * @param array{entryId: string, target: string, note: string} $filing The entry, the folder it goes to and why.
-	 *
-	 * @return JSONResponse Whether the mail server confirmed it.
-	 */
-	private function moveEntry(array $entry, array $filing): JSONResponse {
-		$result = $this->move->move(
-			message: $this->messageOf(entry: $entry),
-			target: $filing['target'],
-			note: $filing['note'],
-			actorId: $this->callerId(),
-			results: $this->resultsOf(entry: $entry)
-		);
-		return $this->moved(result: $result, filed: ['entryId' => $filing['entryId'], 'target' => $filing['target']]);
-	}//end moveEntry()
-
-	/**
-	 * Log a confirmed move on its entry and answer it, or answer that it failed.
-	 *
-	 * @param array<string, mixed>                   $result What the move answered.
-	 * @param array{entryId: string, target: string} $filed  The entry, and the folder it went to.
-	 *
-	 * @return JSONResponse Whether the mail server confirmed it.
-	 */
-	private function moved(array $result, array $filed): JSONResponse {
-		if ($result['moved'] === false) {
-			return new JSONResponse(['message' => 'move_failed'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$this->log->amend(
-			entryId: $filed['entryId'],
-			changes: [
-				'outcome' => IntakeLogInterface::OUTCOME_MOVED,
-				'movedTo' => $filed['target'],
-				'movedBy' => $this->callerId(),
-			]
-		);
-
-		return new JSONResponse(['moved' => true, 'entryId' => $result['entryId']]);
-	}//end moved()
 
 	/**
 	 * File a logged message on a case a handler picked.
@@ -466,6 +264,7 @@ class MailIntakeController extends Controller {
 	 * @return JSONResponse What happened.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function fileOnCase(
@@ -475,12 +274,12 @@ class MailIntakeController extends Controller {
 		bool $addSender = false,
 		bool $notifyHandler = false,
 	): JSONResponse {
-		$refusal = $this->fileOnCaseRefusal(caseId: $caseId, reason: $reason);
+		$refusal = $this->filing->refusal(caseId: $caseId, reason: $reason);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$entry = $this->entryOrNull(entryId: $entryId);
+		$entry = $this->entries->find(entryId: $entryId);
 		if ($entry === null) {
 			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
@@ -491,7 +290,7 @@ class MailIntakeController extends Controller {
 		$filing->caseId = trim($caseId);
 		$filing->reason = $reason;
 
-		$response = $this->fileByHand(filing: $filing);
+		$response = $this->filing->fileByHand(filing: $filing);
 		$response->setData(
 			array_merge(
 				(array)$response->getData(),
@@ -507,123 +306,6 @@ class MailIntakeController extends Controller {
 	}//end fileOnCase()
 
 	/**
-	 * Refuse a filing by hand the caller may not make, or that says too little.
-	 *
-	 * The intake role first; then a case and a reason; then whether THIS
-	 * caller may see THIS case.
-	 *
-	 * @param string $caseId The case the handler picked.
-	 * @param string $reason Why they overrode the match.
-	 *
-	 * @return JSONResponse|null A refusal, or null when the filing may go ahead.
-	 *
-	 * @spec openspec/specs/case-email-integration/spec.md
-	 */
-	private function fileOnCaseRefusal(string $caseId, string $reason): ?JSONResponse {
-		$refusal = $this->requireIntakeRole();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		if (trim($caseId) === '') {
-			return new JSONResponse(['message' => 'case_required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if (trim($reason) === '') {
-			// The reason is REQUIRED, and that is a policy rather than
-			// validation theatre. This act overrides a decision the matcher
-			// made, and an override nobody accounted for is an audit finding
-			// waiting to happen.
-			return new JSONResponse(['message' => 'reason_required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		return $this->caseReadRefusal(caseId: trim($caseId));
-	}//end fileOnCaseRefusal()
-
-	/**
-	 * Refuse a caller who may not read the case.
-	 *
-	 * @param string $caseId The case, trimmed.
-	 *
-	 * @return JSONResponse|null A refusal, or null when the caller may read it.
-	 *
-	 * @spec openspec/specs/case-email-integration/spec.md
-	 */
-	private function caseReadRefusal(string $caseId): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(
-				['message' => 'Not authorized', 'case' => $caseId],
-				Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end caseReadRefusal()
-
-	/**
-	 * File the message on the picked case and record who, why and where it was before.
-	 *
-	 * @param ManualFiling $filing The message being filed by hand.
-	 *
-	 * @return JSONResponse What happened.
-	 *
-	 * @spec openspec/specs/case-email-integration/spec.md
-	 */
-	private function fileByHand(ManualFiling $filing): JSONResponse {
-		$previous = trim((string)($filing->entry['case'] ?? ''));
-
-		$outcome = $this->intake->fileOnCase(
-			message: $this->messageOf(entry: $filing->entry),
-			verdict: FilterVerdict::accept(
-				filterName: 'file-on-case',
-				reason: $filing->reason
-			),
-			results: $this->resultsOf(entry: $filing->entry),
-			caseId: $filing->caseId
-		);
-
-		$this->recordFiledByHand(filing: $filing, previous: $previous);
-
-		return new JSONResponse(
-			[
-				'filed' => true,
-				'case' => $filing->caseId,
-				'previousCase' => $previous,
-				'outcome' => $outcome,
-			]
-		);
-	}//end fileByHand()
-
-	/**
-	 * Record on the log entry who filed it by hand, when, why, and where it was before.
-	 *
-	 * @param ManualFiling $filing   The message filed by hand.
-	 * @param string       $previous The case it was on before, or ''.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/case-email-integration/spec.md
-	 */
-	private function recordFiledByHand(ManualFiling $filing, string $previous): void {
-		$this->log->amend(
-			entryId: $filing->entryId,
-			changes: [
-				'outcome' => IntakeLogInterface::OUTCOME_CASE,
-				'case' => $filing->caseId,
-				'reason' => $filing->reason,
-				'filedBy' => $this->callerId(),
-				'filedAt' => $this->time->getDateTime()->format(DATE_ATOM),
-				'previousCase' => $previous,
-			]
-		);
-	}//end recordFiledByHand()
-
-	/**
 	 * Refuse a caller who is not the intake role.
 	 *
 	 * @return JSONResponse|null A refusal, or null when the caller may proceed.
@@ -631,55 +313,8 @@ class MailIntakeController extends Controller {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function requireIntakeRole(): ?JSONResponse {
-		return (new IntakeRoleGate(userSession: $this->userSession, policy: $this->policy))->refusal();
+		return $this->entries->refusal();
 	}//end requireIntakeRole()
-
-	/**
-	 * The entry an intake act works on, or the refusal: the intake role first, then the entry.
-	 *
-	 * @param string $entryId The entry.
-	 *
-	 * @return array<string, mixed>|JSONResponse The entry, or the 401, 403 or 404.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function workableEntry(string $entryId): array|JSONResponse {
-		$refusal = $this->requireIntakeRole();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$entry = $this->entryOrNull(entryId: $entryId);
-		if ($entry === null) {
-			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return $entry;
-	}//end workableEntry()
-
-	/**
-	 * One log entry, or null when there is none and when the log cannot answer.
-	 *
-	 * 🔴 THE TRY/CATCH IS HERE SO EVERY ENDPOINT INHERITS IT. `IntakeLog::find()`
-	 * already answers null rather than throwing, but it reaches an object store
-	 * this app does not own, and a store that starts throwing must turn into a
-	 * readable 404 on the log surface rather than a 500 with a stack trace in it.
-	 * One place to catch it is also one place to change when that stops being the
-	 * right answer.
-	 *
-	 * @param string $entryId The entry.
-	 *
-	 * @return array<string, mixed>|null The entry, or null.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function entryOrNull(string $entryId): ?array {
-		try {
-			return $this->log->find(entryId: $entryId);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end entryOrNull()
 
 	/**
 	 * The caller's user id.
@@ -692,55 +327,6 @@ class MailIntakeController extends Controller {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function callerId(): string {
-		return (new IntakeRoleGate(userSession: $this->userSession, policy: $this->policy))->callerId();
+		return $this->entries->callerId();
 	}//end callerId()
-
-	/**
-	 * Rebuild the message one log entry recorded.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return InboundMessage The message.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function messageOf(array $entry): InboundMessage {
-		$message = InboundMessage::fromRow(
-			row: [
-				'accountId' => (int)($entry['accountId'] ?? 0),
-				'mailbox' => (string)($entry['mailbox'] ?? ''),
-				'uid' => (int)($entry['uid'] ?? 0),
-				'messageId' => (string)($entry['mailMessageId'] ?? ''),
-				'subject' => (string)($entry['subject'] ?? ''),
-				'from' => (string)($entry['sender'] ?? ''),
-				'to' => (string)($entry['recipient'] ?? ''),
-				'sentAt' => (string)($entry['sentAt'] ?? ''),
-			]
-		);
-
-		$original = (string)($entry['original'] ?? '');
-		if ($original === '') {
-			return $message;
-		}
-
-		return $message->withSource(source: $original);
-	}//end messageOf()
-
-	/**
-	 * The four authentication results one log entry recorded.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return array<string, string> The results.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function resultsOf(array $entry): array {
-		return [
-			'spf' => (string)($entry['spfResult'] ?? ''),
-			'dkim' => (string)($entry['dkimResult'] ?? ''),
-			'dmarc' => (string)($entry['dmarcResult'] ?? ''),
-			'threading' => (string)($entry['threadingResult'] ?? ''),
-		];
-	}//end resultsOf()
 }//end class

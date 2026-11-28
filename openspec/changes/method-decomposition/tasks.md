@@ -2524,6 +2524,25 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         policy; 23 tests together. Own tests under `tests/Unit/Controller/Support/`: `CaseHandlerGateTest` (1),
         `IntakeDeclarationViewTest` (2, the unknown case type and the key order), `CaseIntakeActsTest` (1),
         `TriageItemActsTest` (1) and `TriageQueueViewTest` (1).
+  - [x] 8fc `Controller/MailIntakeController` (3, suppressed: CouplingBetweenObjects 22 against 13, ExcessiveParameterList
+        with 12 constructor parameters, and StaticAccess). One helper per concern under `Controller/Support/`, each
+        injected and none taking more than four parameters: `IntakeEntries` (an entry found and gated on the intake role,
+        a failing log answered as no entry, the caller, the amend, and the entry read as a message with its
+        authentication results), `IntakeLogView` (`page()`: the entries, the declared filter order and the junk rules),
+        `QuarantineActs` (`release()`, a message not in quarantine a 400; `markJunk()` and `markNotJunk()`),
+        `ForwardActs` (`bounceEntry()`, `moveEntry()`, a failed act a 400 that records nothing), `ManualFilingActs`
+        (`refusal()`: the intake role, the case and the reason required, then `CaseReadRefusal`; `fileByHand()`) and
+        `CaseReadRefusal` (the 401 and the 403 of a case the caller may not read). The `StaticAccess` suppression moved
+        with the named constructors to the helpers that call them, with its reason. Bodies moved unchanged. The
+        controller keeps the routes, the one `junk` endpoint with its `BooleanArgumentFlag` reason, the filing dialog's
+        choices (`FilingChoices`, now injected) and the order of the checks; its constructor goes from twelve
+        parameters to seven, and three suppressions are gone. phpmd: zero findings on the seven files under both
+        rulesets.
+        Characterisation, green before and after: `MailIntakeControllerTest`, `MailIntakeControllerCoverageTest` and
+        `IntakeRoleGateCopiesTest` (32 tests), which now build the helpers over the same doubles; the copies test hands
+        the mail controller its gate through `IntakeEntries`. Own tests under `tests/Unit/Controller/Support/`:
+        `IntakeEntriesTest` (2), `IntakeLogViewTest`, `QuarantineActsTest`, `ForwardActsTest` and
+        `ManualFilingActsTest` (1 each).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

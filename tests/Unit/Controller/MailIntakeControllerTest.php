@@ -37,6 +37,14 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\Dossiq\Controller\MailIntakeController;
+use OCA\Dossiq\Controller\Support\QuarantineActs;
+use OCA\Dossiq\Controller\Support\ManualFilingActs;
+use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\IntakeLogView;
+use OCA\Dossiq\Controller\Support\IntakeEntries;
+use OCA\Dossiq\Controller\Support\ForwardActs;
+use OCA\Dossiq\Controller\Support\FilingChoices;
+use OCA\Dossiq\Controller\Support\CaseReadRefusal;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Email\BounceAction;
@@ -59,6 +67,13 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\MailIntakeController
  * @covers \OCA\Dossiq\Controller\ManualFiling
+ * @uses \OCA\Dossiq\Controller\Support\CaseReadRefusal
+ * @uses \OCA\Dossiq\Controller\Support\FilingChoices
+ * @uses \OCA\Dossiq\Controller\Support\ForwardActs
+ * @uses \OCA\Dossiq\Controller\Support\IntakeEntries
+ * @uses \OCA\Dossiq\Controller\Support\IntakeLogView
+ * @uses \OCA\Dossiq\Controller\Support\ManualFilingActs
+ * @uses \OCA\Dossiq\Controller\Support\QuarantineActs
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  *
@@ -168,19 +183,21 @@ final class MailIntakeControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14T12:00:00+00:00'));
 
-		return new MailIntakeController(
-			$this->createMock(IRequest::class),
-			$this->log,
-			$this->policy,
-			$pipeline,
-			$junkRules,
-			$this->createMock(BounceAction::class),
-			$this->createMock(MoveAction::class),
-			$this->intake,
-			$session,
-			$time,
-			$this->caseAccessGuard,
-			$this->followUps,
+		return $this->wire(
+			[
+				'request' => $this->createMock(IRequest::class),
+				'log' => $this->log,
+				'policy' => $this->policy,
+				'pipeline' => $pipeline,
+				'junkRules' => $junkRules,
+				'bounce' => $this->createMock(BounceAction::class),
+				'move' => $this->createMock(MoveAction::class),
+				'intake' => $this->intake,
+				'userSession' => $session,
+				'time' => $time,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'followUps' => $this->followUps,
+			]
 		);
 	}//end controller()
 
@@ -556,19 +573,21 @@ final class MailIntakeControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$time = $this->createMock(ITimeFactory::class);
-		$controller = new MailIntakeController(
-			$this->createMock(IRequest::class),
-			$this->log,
-			$this->policy,
-			$this->createMock(FilterPipeline::class),
-			$this->createMock(JunkRules::class),
-			$this->createMock(BounceAction::class),
-			$this->createMock(MoveAction::class),
-			$this->intake,
-			$session,
-			$time,
-			$guard,
-			$this->createMock(FilingFollowUpsInterface::class),
+		$controller = $this->wire(
+			[
+				'request' => $this->createMock(IRequest::class),
+				'log' => $this->log,
+				'policy' => $this->policy,
+				'pipeline' => $this->createMock(FilterPipeline::class),
+				'junkRules' => $this->createMock(JunkRules::class),
+				'bounce' => $this->createMock(BounceAction::class),
+				'move' => $this->createMock(MoveAction::class),
+				'intake' => $this->intake,
+				'userSession' => $session,
+				'time' => $time,
+				'caseAccessGuard' => $guard,
+				'followUps' => $this->createMock(FilingFollowUpsInterface::class),
+			]
 		);
 
 		$response = $controller->fileOnCase('entry-1', 'case-114', 'Hoort hier.');
@@ -603,4 +622,34 @@ final class MailIntakeControllerTest extends TestCase {
 			$this->amended
 		);
 	}//end testFileOnCaseAmendsTheEntryExactly()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The request, log, policy, pipeline, junkRules, bounce, move, intake,
+	 *                                userSession, time, caseAccessGuard and followUps.
+	 *
+	 * @return MailIntakeController
+	 */
+	private function wire(array $c): MailIntakeController {
+		$entries = new IntakeEntries(
+			log: $c['log'],
+			roleGate: new IntakeRoleGate(userSession: $c['userSession'], policy: $c['policy'])
+		);
+
+		return new MailIntakeController(
+			request: $c['request'],
+			entries: $entries,
+			logView: new IntakeLogView(log: $c['log'], pipeline: $c['pipeline'], junkRules: $c['junkRules']),
+			quarantine: new QuarantineActs(entries: $entries, intake: $c['intake'], time: $c['time']),
+			forward: new ForwardActs(entries: $entries, bounce: $c['bounce'], move: $c['move']),
+			filing: new ManualFilingActs(
+				entries: $entries,
+				intake: $c['intake'],
+				time: $c['time'],
+				caseRead: new CaseReadRefusal(userSession: $c['userSession'], caseAccessGuard: $c['caseAccessGuard'])
+			),
+			choices: new FilingChoices(followUps: $c['followUps']),
+		);
+	}//end wire()
 }//end class
