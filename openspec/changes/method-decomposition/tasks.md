@@ -2432,9 +2432,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         already-locked answer is tested; `StubApiDriftTest` agrees with the real class.
         Open: the last point. Each of the fourteen left belongs to one group (`EioUpdateRun` the update chain,
         `EioDocument` the lock store and the usage rights indication, `DataDownloadResponse` the download's public return
-        type, `Http` and `AnonRateLimit` the endpoints), so moving any one group out adds its helper back. The next step
-        is the lock store (lock id in the data blob, the OpenRegister lock and its fallback) together with the update
-        chain's lock check, as one `DocumentLocks` collaborator, which takes `EioDocument` and `EioUpdateRun` out together.
+        type, `Http` and `AnonRateLimit` the endpoints), so moving any one group out adds its helper back: a lock store
+        collaborator takes `EioDocument` out and adds itself, and `EioUpdateRun` stays with the update chain, which calls
+        the controller's mapping, file and refusal helpers throughout. The last point needs the controller split by
+        resource (documents, locks, gebruiksrechten, bestandsdelen), the same verdict as ZrcController's class-level
+        findings in slice 6; that is a routing change, not a method move.
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
