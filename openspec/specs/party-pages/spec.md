@@ -273,3 +273,52 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 #### Scenario: DqOrganisaties
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
+
+### Requirement: The organisations list abbreviates the legal form as the board does
+
+The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
+
+#### Scenario: DqOrganisaties
+
+- **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
+- **THEN** its Rechtsvorm reads "BV"
+
+### Requirement: People in lists are initials chips as the boards draw them
+
+The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
+grey initials chip.
+
+#### Scenario: DqContacten
+
+- **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
+
+### Requirement: A party's side cards spell the month out
+
+The Historie, Identiteit and Bereikbaar via cards of a contact or organisation page SHALL write dates as day and full
+month, with the year only outside the current year.
+
+#### Scenario: DqContact
+
+- **GIVEN** Sanne's record was last changed on 3 October of this year
+- **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
+
+### Requirement: The side history card opens the full history
+
+The side "Historie" card on a contact page and on an organisation page SHALL end with "Historie bekijken", which
+opens the page's sidebar on its History tab.
+
+#### Scenario: DqContact
+
+- **GIVEN** the contact page of Sanne de Vries
+- **WHEN** the reader presses "Historie bekijken" in the side Historie card
+- **THEN** the sidebar opens on the History tab
+
+### Requirement: The organisation header line counts its open cases
+
+The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
+zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
+
+#### Scenario: DqOrganisatie
+
+- **GIVEN** Buurtvereniging Oost with one open case
+- **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"

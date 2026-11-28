@@ -45,19 +45,7 @@ const FRAGMENT_DIR = path.resolve(__dirname, '../../lib/Settings/register.d')
  * link, anything else `searchable: false`. Until then they stay searchable and
  * open OpenRegister's own page. The list may only shrink.
  */
-const PENDING_CASE_LINK = [
-	'caseBerichtenboxMessage',
-	'caseFederatedActivity',
-	'caseFederatedShare',
-	'caseShare',
-	'caseTakeover',
-	'dispatch',
-	'mailIntakeEntry',
-	'mandateEscalation',
-	'milestoneRecord',
-	'permit',
-	'portaalBericht',
-]
+const PENDING_CASE_LINK = []
 
 /**
  * Every schema dossiq ships, merged the way the runtime merges them: the
