@@ -732,8 +732,9 @@ built when the adapter, its DI binding and its tests ship. A card SHALL NOT
 offer Open settings for a section that does not exist. A seed SHALL NOT claim
 Configured: only a save or a probe may set it.
 
-A connection that IS built and IS called, and that reaches nothing until a tier
-key is set, SHALL read Not configured and its message SHALL name the key.
+A connection that IS called, and that reaches nothing until a setting is made,
+SHALL read Not configured and its message SHALL name the setting and where it
+lives.
 
 A connection served by a MOCK adapter SHALL read Simulated, and its message
 SHALL say so in words a reader understands without opening the code. Simulated
@@ -758,12 +759,13 @@ making.
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the seeded Integrations page
-- **AND** `integration.brp.mode` at its `log` default
 - **WHEN** the admin reads the BRP card
 - **THEN** it SHALL show Not configured
-- **AND** its message SHALL name `integration.brp.mode`
+- **AND** its message SHALL say the conflict-of-interest check reads family relations from Integriq's BRP source
+- **AND** its message SHALL name `relationFields`, the setting on that source
+- **AND** its message SHALL NOT name `integration.brp.mode`, which nothing reads any more
 - **AND** its message SHALL NOT say the connection is not built
-- **AND** it SHALL NOT offer Open settings, because no admin section writes that key
+- **AND** it SHALL NOT offer Open settings, because no admin section in dossiq writes that setting
 
 #### Scenario: A fresh instance claims nothing
 @e2e tests/e2e/integrations-page.spec.ts
@@ -980,7 +982,8 @@ Simulated (hydra#673, contract D4 rule 3). The connections dossiq probes itself,
 the store, SHALL declare no config keys.
 
 BRP SHALL be declared with an `unconfiguredMessage` that names
-`integration.brp.mode`, so REQ-ADMIN-019's BRP promise holds on the registry.
+`relationFields`, the setting on Integriq's BRP source, so REQ-ADMIN-019's BRP
+promise holds on the registry.
 
 **Feature tier**: MVP
 
@@ -1012,10 +1015,9 @@ BRP SHALL be declared with an `unconfiguredMessage` that names
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the declaration integriq synced
-- **AND** `integration.brp.mode` at its `log` default
 - **WHEN** the admin reads the BRP row
 - **THEN** it SHALL read Not configured
-- **AND** its message SHALL name `integration.brp.mode`
+- **AND** its message SHALL name `relationFields`
 - **AND** it SHALL NOT offer Open settings
 
 #### Scenario: KvK reads Not available and says why
