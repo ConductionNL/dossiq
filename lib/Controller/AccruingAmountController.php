@@ -321,7 +321,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for show(); behaviour covered by the show() tests.
 	 */
@@ -338,7 +338,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for settle(); behaviour covered by the settle() tests.
 	 */
@@ -355,7 +355,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for objection(); behaviour covered by the objection() tests.
 	 */
@@ -372,7 +372,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for reconsider(); behaviour covered by the reconsider() tests.
 	 */
