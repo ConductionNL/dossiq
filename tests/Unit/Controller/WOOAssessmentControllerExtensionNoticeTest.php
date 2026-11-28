@@ -230,7 +230,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 				'userSession' => $session,
 				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
 				'logger' => $logger,
-				'l10n' => $this->createMock(IL10N::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),
 				'extensionNotice' => $notice,
 			]

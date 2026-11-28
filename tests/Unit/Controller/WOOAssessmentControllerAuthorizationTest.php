@@ -207,7 +207,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 				'userSession' => $this->userSession,
 				'caseAccessGuard' => $guard,
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-				'l10n' => $this->createMock(IL10N::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
 			]
 		);

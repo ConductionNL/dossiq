@@ -415,7 +415,7 @@ class StatutoryTermParityTest extends TestCase {
 				'userSession' => $this->signedIn(),
 				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
-				'l10n' => $this->createMock(IL10N::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
 			]
 		);
