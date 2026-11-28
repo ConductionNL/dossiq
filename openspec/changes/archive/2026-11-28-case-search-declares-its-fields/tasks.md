@@ -39,6 +39,14 @@ Tier: V1. Kind: code. Rows 9.2, 9.1, 9.12. Consumer half of openregister
 - [x] 6.1 `tests/e2e/case-search-declares-its-fields.spec.ts`, tagged and
   not run locally; `openspec validate case-search-declares-its-fields
   --strict`.
-- [ ] 7.1 Re-rate rows 9.2, 9.1 and 9.12 when nextcloud-vue#1176 lands the
+- [x] 7.1 Re-rate rows 9.2, 9.1 and 9.12 when nextcloud-vue#1176 lands the
   missing-value chip. (dependency built by lane L1, decision 156:
   ConductionNL/nextcloud-vue#1430; re-rate after it lands and dossiq is on that release) The lens ships without it; the sidebar chip does not.
+  - Re-read 28 Nov 2026: nextcloud-vue#1430 is in the release dossiq is on
+    (^2.246.0 since dossiq#7082; `CnIndexSidebar`/`CnFacetSidebar` offer
+    "No value (N)", sent as `<property>_isnull=true`). 9.2 stays `yes`, now
+    with the chip cited in its `built.evidence` in
+    `openspec/parity/capabilities.json`. 9.1 and 9.12 stay `partial`: their
+    gap is the unified search's engine tasks without a provider
+    (openregister), which the chip does not change. Ratings themselves are
+    re-issued from the corpus (market-intelligence), not edited here.
