@@ -212,10 +212,11 @@ class WorkQueueControllerTest extends TestCase {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function testIndexWithRowsIdsAnswersEachCaseAsItsId(): void {
-		$this->userSession->method('getUser')->willReturn($this->mockUser('jan'));
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'jan'));
+		$caseRow = ['id' => 'case-1', 'title' => 'Dijk', 'description' => str_repeat(string: 'x', times: 500)];
 		$this->workQueueService->method('computeQueue')->willReturn(
 			[
-				['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => ['id' => 'case-1', 'title' => 'Dijk', 'description' => str_repeat('x', 500)]],
+				['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => $caseRow],
 				['id' => 'task-1', 'itemType' => 'task', 'score' => 20.0, 'case' => 'case-9'],
 				['id' => 'case-2', 'itemType' => 'case', 'score' => 3.0, 'case' => ['title' => 'No id']],
 			]
@@ -223,9 +224,10 @@ class WorkQueueControllerTest extends TestCase {
 
 		$items = $this->controller->index(rows: 'ids')->getData()['items'];
 
-		self::assertSame(['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => ['id' => 'case-1']], $items[0]);
-		self::assertSame('case-9', $items[1]['case']);
-		self::assertSame(['id' => 'case-2'], $items[2]['case']);
+		$expected = ['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => ['id' => 'case-1']];
+		self::assertSame(expected: $expected, actual: $items[0]);
+		self::assertSame(expected: 'case-9', actual: $items[1]['case']);
+		self::assertSame(expected: ['id' => 'case-2'], actual: $items[2]['case']);
 	}//end testIndexWithRowsIdsAnswersEachCaseAsItsId()
 
 	/**
@@ -236,11 +238,11 @@ class WorkQueueControllerTest extends TestCase {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function testIndexWithoutRowsKeepsTheWholeCaseRows(): void {
-		$this->userSession->method('getUser')->willReturn($this->mockUser('jan'));
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'jan'));
 		$queue = [['id' => 'case-1', 'itemType' => 'case', 'case' => ['id' => 'case-1', 'title' => 'Dijk']]];
 		$this->workQueueService->method('computeQueue')->willReturn($queue);
 
-		self::assertSame($queue, $this->controller->index(rows: 'all')->getData()['items']);
+		self::assertSame(expected: $queue, actual: $this->controller->index(rows: 'all')->getData()['items']);
 	}//end testIndexWithoutRowsKeepsTheWholeCaseRows()
 
 	/**
