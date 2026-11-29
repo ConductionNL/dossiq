@@ -71,10 +71,11 @@ export function field(dialog: Locator, key: string): Locator {
 export async function pick(page: Page, dialog: Locator, key: string, option: RegExp): Promise<void> {
 	await field(dialog, key).getByRole('combobox').click()
 	// An option may carry its group before the value ("composite · array",
-	// as the property type picker draws OpenRegister's vocabulary). An
-	// anchored pattern then matches the value after the separator too.
+	// as the property type picker draws OpenRegister's vocabulary), or an
+	// empty group as leading space (" markdown", the format picker). An
+	// anchored pattern then matches the value after either.
 	const body = option.source.replace(/^\^/, '').replace(/\$$/, '')
-	const grouped = new RegExp(`(?:^|·\\s*)(?:${body})$`, option.flags)
+	const grouped = new RegExp(`(?:^\\s*|·\\s*)(?:${body})\\s*$`, option.flags)
 	// Visible only: a picker closed earlier in the same form keeps its options
 	// in the DOM, and the first match can be one of those.
 	await page.getByRole('option').filter({ hasText: grouped, visible: true }).first().click()
