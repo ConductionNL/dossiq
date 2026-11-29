@@ -90,26 +90,30 @@ test.describe('My Work spec coverage', () => {
 	}
 
 	// @e2e openspec/specs/my-work/spec.md#one-list-most-urgent-first
-	test('opens as one list of rows, with Cards one click away and no table', async ({ page }) => {
+	// Board DqAanMijToegewezen (built, layout match 0 %, compdiff r45) draws
+	// the list as cards, with Table, Cards, Board and Map in the view choice
+	// and Cards selected; the same cases as a table are one click away.
+	test('opens as one list of cards, most urgent first, with the table one click away', async ({ page }) => {
 		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
 		await openMyWork(page)
 
-		// The DEFAULT is the claim, so nothing is clicked before it is read:
-		// the seeded case arrives as a row, not as a card, and no table.
-		const row = page.locator('.cn-object-row', { hasText: TITLE })
-		await expect(row, 'Assigned to me must open as a list of rows').toBeVisible({ timeout: 60_000 })
-		await expect(page.locator('.cn-object-card', { hasText: TITLE })).toHaveCount(0)
+		// The DEFAULT is the claim, so nothing is clicked before it is read.
+		const card = page.locator('.cn-object-card', { hasText: TITLE })
+		await expect(card, 'Assigned to me must open as cards, as the board draws it').toBeVisible({ timeout: 60_000 })
 		await expect(page.locator('table')).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /^Table$/ })).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /Cards/ }).first()).toBeVisible()
+		await expect(page.getByRole('button', { name: /^(Cards|Kaarten)$/ })).toHaveAttribute('aria-pressed', 'true')
+		await expect(page.getByText(/most urgent first|meest urgente eerst/).first()).toBeVisible()
+
+		await page.getByRole('button', { name: /^(Table|Tabel)$/ }).click()
+		await expect(page.locator('table').getByText(TITLE)).toBeVisible({ timeout: 30_000 })
 	})
 
 	// @e2e openspec/specs/my-work/spec.md#row-fields
-	test('a row shows the identifier and title of the case', async ({ page }) => {
+	test('a card shows the identifier and title of the case', async ({ page }) => {
 		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
 		await openMyWork(page)
-		const row = page.locator('.cn-object-row', { hasText: TITLE })
-		await expect(row).toHaveCount(1, { timeout: 60_000 })
-		await expect(row).toContainText(identifier)
+		const card = page.locator('.cn-object-card', { hasText: TITLE })
+		await expect(card).toHaveCount(1, { timeout: 60_000 })
+		await expect(card).toContainText(identifier)
 	})
 })
