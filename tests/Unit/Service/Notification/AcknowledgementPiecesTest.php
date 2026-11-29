@@ -57,6 +57,24 @@ class AcknowledgementPiecesTest extends TestCase {
 	}//end testTheCaseSaysWhetherItIsADraftAndWhatItsDutyIs()
 
 	/**
+	 * A duty met by hand names the person, how, and a parseable moment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testADutyMetByHandNamesWhoHowAndWhen(): void {
+		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: 'behandelaar', how: 'Per post', status: 'met');
+
+		$this->assertSame(expected: ['required', 'status', 'metBy', 'metAt', 'metHow'], actual: array_keys($duty));
+		$this->assertTrue(condition: $duty['required']);
+		$this->assertSame(expected: 'met', actual: $duty['status']);
+		$this->assertSame(expected: 'behandelaar', actual: $duty['metBy']);
+		$this->assertSame(expected: 'Per post', actual: $duty['metHow']);
+		$this->assertNotFalse(condition: \DateTimeImmutable::createFromFormat(\DATE_ATOM, $duty['metAt']));
+	}//end testADutyMetByHandNamesWhoHowAndWhen()
+
+	/**
 	 * How receipt was confirmed is trimmed; saying nothing is refused as unprocessable.
 	 *
 	 * @return void

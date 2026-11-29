@@ -29,6 +29,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AcknowledgementDelivery;
+use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
+use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\AcknowledgementTerms;
 use OCA\Dossiq\Service\AcknowledgementDeclaration;
 use OCA\Dossiq\Service\Term\TermNoticeSources;
@@ -120,6 +122,8 @@ class AcknowledgementCaseStore {
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
  * @uses \OCA\Dossiq\Service\Notification\AcknowledgementRefusals
  * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
  * @covers \OCA\Dossiq\Service\AcknowledgementTerms
  * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
  * @uses \OCA\Dossiq\Service\Support\LetterDays
@@ -238,7 +242,11 @@ class AcknowledgementDutyTest extends TestCase {
 		$noticeTerms->method('getTermijnInstance')->willReturnCallback(fn (): ?array => $this->term);
 
 		return new AcknowledgementService(
-			settingsService: $settings,
+			cases: new AcknowledgementCaseRecord(
+				settingsService: $settings,
+				writer: new CaseFieldWriter(),
+				logger: $logger,
+			),
 			caseTypes: new AcknowledgementDeclaration(
 				caseTypeResolver: $resolver,
 				store: $store,
@@ -259,10 +267,9 @@ class AcknowledgementDutyTest extends TestCase {
 			delivery: new AcknowledgementDelivery(
 				contacts: new CaseContactDirectory(),
 				portal: new PortalContributionProvider(),
-				writer: new CaseFieldWriter(),
 			),
 			logger: $logger,
-			timeline: $this->timeline,
+			lines: new AcknowledgementTimelineLines(timeline: $this->timeline),
 		);
 	}//end service()
 

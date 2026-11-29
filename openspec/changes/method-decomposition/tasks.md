@@ -2712,3 +2712,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         and its conclusion, the audit packet and the successors). Own tests, under `tests/Unit/Service/DecisionDocument/`:
         `DecisionDocumentSendingTest` (3, over the real dispatch and objection term), `DecisionSignatureRequestTest` (6)
         and `DecisionDocumentArchiveTest` (3).
+  - [x] 8fq `AcknowledgementService` (1, suppressed: CouplingBetweenObjects 17 against 13; its reason said one
+        acknowledgement needs six collaborators and that a split would spread one duty over several files). The
+        duty stays in the service; two things it only carried move out, bodies unchanged, into
+        `Service/Notification/`. `AcknowledgementCaseRecord` reads the case (the register and case schema from the
+        settings, the indeterminate refusal on a read that throws, the refusal of an unconfigured register) and
+        writes the duty and the outbound record through `CaseFieldWriter`, logging a write that cannot land.
+        `AcknowledgementTimelineLines` writes the public "Ontvangstbevestiging verzonden" line and the internal
+        "niet verzonden" line. The duty a person records by hand is shaped by `AcknowledgementOnCase::metByHand()`,
+        beside the duty block it already reads. `AcknowledgementDelivery` lost its `writer`, which only the case
+        writes used. The constructor changed: `settingsService` became `cases`, `timeline` became `lines`;
+        `AcknowledgementServiceInterface` and every caller are unchanged. Nothing registers the service by hand, the
+        container wires it; the three test files that build it got the new arguments, no assertion changed. Coupling
+        17 to 13; phpmd: zero findings on the service and `lib/Service/Notification` under both rulesets; the
+        suppression is gone (165 to 164). Characterisation, green before and after: the 83 tests of
+        `AcknowledgementServiceGoldenTest`, `AcknowledgementDutyTest`, `AcknowledgementDispatchJobServiceAccountTest`
+        and the other `Acknowledg*` suites. Dropping the sent line or the not-sent line from the service turns them
+        red (checked). Own tests: `tests/Unit/Service/Notification/AcknowledgementCaseRecordTest` (4),
+        `AcknowledgementTimelineLinesTest` (2), and one more in `AcknowledgementPiecesTest` for `metByHand()`.

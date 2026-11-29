@@ -43,37 +43,24 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AcknowledgementServiceInterface;
+use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
 use OCA\Dossiq\Service\Notification\AcknowledgementOnCase;
 use OCA\Dossiq\Service\Notification\AcknowledgementRefusals;
+use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
-use OCA\Dossiq\Service\Support\RefusesWhenIndeterminate;
-use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Timeline\CaseTimeline;
-use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Confirms receipt, records it on the case, and shows the duty when it fails.
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One acknowledgement needs the
- * declaration on the case type, the statutory term, the notifier, the contact
- * directory, the portal's field list and the field writer. Splitting the class
- * to lower the count would spread one statutory duty over several files, which
- * is the thing this change exists to stop.
- *
  * @spec openspec/specs/burger-notifications/spec.md
  */
 class AcknowledgementService implements AcknowledgementServiceInterface {
-
-	use RefusesWhenIndeterminate;
-	use SearchesObjects;
 
 	/**
 	 * The version of the acknowledgement template these records were rendered from.
@@ -123,20 +110,22 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService             $settingsService   Bridge to OpenRegister and the configured schemas.
-	 * @param AcknowledgementDeclaration $caseTypes The case type resolver and store, and the case type's acknowledgement declaration.
-	 * @param AcknowledgementTerms $terms The term instances and the term notifications.
-	 * @param AcknowledgementDelivery $delivery The case contacts, the portal contribution and the case field writer.
-	 * @param LoggerInterface             $logger            The logger.
-	 * @param CaseTimeline                $timeline          The one seam that writes a timeline entry.
+	 * @param AcknowledgementCaseRecord    $cases     The case read, and the writes of the duty and the record on it.
+	 * @param AcknowledgementDeclaration   $caseTypes The case type resolver and store, and the case type's acknowledgement declaration.
+	 * @param AcknowledgementTerms         $terms     The term instances and the term notifications.
+	 * @param AcknowledgementDelivery      $delivery  The case contacts and the portal contribution.
+	 * @param LoggerInterface              $logger    The logger.
+	 * @param AcknowledgementTimelineLines $lines     The sent and not-sent lines on the case timeline.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly AcknowledgementCaseRecord $cases,
 		private readonly AcknowledgementDeclaration $caseTypes,
 		private readonly AcknowledgementTerms $terms,
 		private readonly AcknowledgementDelivery $delivery,
 		private readonly LoggerInterface $logger,
-		private readonly CaseTimeline $timeline,
+		private readonly AcknowledgementTimelineLines $lines,
 	) {
 	}//end __construct()
 
@@ -159,7 +148,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
 	public function acknowledge(string $caseId, int $attempt = 1): array {
-		$case = $this->readableCase(caseId: $caseId, sentence: 'We could not read the case, so receipt could not be confirmed.');
+		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so receipt could not be confirmed.');
 		$caseType = $this->caseTypeOf(case: $case);
 
 		$settled = $this->nothingToSend(caseId: $caseId, case: $case, caseType: $caseType);
@@ -177,26 +166,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return ['sent' => true, 'duty' => $met, 'record' => (array)($dispatch['record'] ?? []), 'payload' => $payload];
 	}//end acknowledge()
-
-	/**
-	 * The case, read, or a refusal naming why it could not be.
-	 *
-	 * @param string $caseId   The case UUID.
-	 * @param string $sentence What the refusal tells the person.
-	 *
-	 * @return array<string, mixed> The case.
-	 *
-	 * @throws RefusedException When the case cannot be read.
-	 *
-	 * @spec openspec/specs/burger-notifications/spec.md
-	 */
-	private function readableCase(string $caseId, string $sentence): array {
-		return $this->readCase(caseId: $caseId) ?? throw new RefusedException(
-			rule: 'acknowledgement-register-not-configured',
-			sentence: $sentence,
-			status: RefusedException::STATUS_INDETERMINATE,
-		);
-	}//end readableCase()
 
 	/**
 	 * Send the acknowledgement and return the sender's payload.
@@ -303,30 +272,14 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @return void
 	 */
 	private function recordMet(array $ack, array $met): void {
-		$this->write(caseId: $ack['caseId'], changes: ['acknowledgementDuty' => $met]);
+		$this->cases->write(caseId: $ack['caseId'], changes: ['acknowledgementDuty' => $met]);
 
 		$declaration = $this->caseTypes->declaration;
 		if ($met['channel'] !== RequesterNoticeSender::CHANNEL_EMAIL && $declaration->sendsEmailCopy(caseType: $ack['caseType']) === true) {
 			$this->sendEmailCopy(ack: $ack);
 		}
 
-		// PUBLIC, because the acknowledgement is the one message on this path
-		// the applicant has already received. Withholding its own line from
-		// the timeline the portal reads would tell a citizen nothing was sent
-		// on the very act the law requires be sent to them. Written only here,
-		// after a transport took it, with the transport's own moment.
-		$this->timeline->record(
-			caseId: $ack['caseId'],
-			kind: TimelineKinds::ACKNOWLEDGEMENT,
-			message: 'Ontvangstbevestiging verzonden',
-			fields: [
-				'channel' => (string)$met['channel'],
-				'recipient' => (string)$met['recipient'],
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'sentAt' => $met['sentAt'],
-			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
-		);
+		$this->lines->sent(caseId: $ack['caseId'], met: $met);
 
 		$this->logger->info(
 			'Dossiq acknowledgement: receipt of case {case} confirmed through {channel}',
@@ -380,7 +333,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		if ($this->caseTypes->declaration->owesAcknowledgement(case: $case, caseType: $caseType) === false) {
 			$duty = ['required' => false, 'status' => self::STATUS_NOT_REQUIRED];
-			$this->write(caseId: $caseId, changes: ['acknowledgementDuty' => $duty]);
+			$this->cases->write(caseId: $caseId, changes: ['acknowledgementDuty' => $duty]);
 
 			return ['sent' => false, 'reason' => 'not-required', 'duty' => $duty];
 		}
@@ -409,36 +362,10 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function notSent(string $caseId, NoticeNotSentException $notice): RefusedException {
-		$this->recordNotSent(caseId: $caseId, notice: $notice);
+		$this->lines->notSent(caseId: $caseId, notice: $notice);
 
 		return (new AcknowledgementRefusals())->notSent(notice: $notice);
 	}//end notSent()
-
-	/**
-	 * Put an internal line on the case saying the acknowledgement went out through no transport.
-	 *
-	 * @param string $caseId The case UUID.
-	 * @param NoticeNotSentException $notice What the sender answered.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
-	 */
-	private function recordNotSent(string $caseId, NoticeNotSentException $notice): void {
-		$delivery = $notice->getDelivery();
-		$code = $notice->getReasonCode();
-
-		$this->timeline->record(
-			caseId: $caseId, kind: TimelineKinds::ACKNOWLEDGEMENT, message: 'Ontvangstbevestiging niet verzonden',
-			fields: [
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'reasonCode' => $code,
-				'reason' => $notice->getMessage(),
-				'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
-			],
-			visibility: CaseTimeline::INTERNAL,
-		);
-	}//end recordNotSent()
 
 	/**
 	 * Record that an attempt failed, and whether any are left.
@@ -461,7 +388,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		[$status, $outcome] = $this->failureState(more: $more);
 
 		$duty = ['required' => true, 'status' => $status, 'attempts' => $attempt, 'lastError' => $sentence];
-		$this->write(caseId: $caseId, changes: ['acknowledgementDuty' => $duty]);
+		$this->cases->write(caseId: $caseId, changes: ['acknowledgementDuty' => $duty]);
 
 		$this->logger->warning(
 			'Dossiq acknowledgement: attempt {attempt} for case {case} failed, {outcome}',
@@ -510,15 +437,14 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function recordMetAnotherWay(string $caseId, string $how, string $recordedBy): array {
-		$case = $this->readableCase(caseId: $caseId, sentence: 'We could not read the case, so nothing was recorded.');
+		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so nothing was recorded.');
 		$how = (new AcknowledgementRefusals())->howStated(how: $how);
 
-		$metAt = (new DateTimeImmutable())->format('c');
-		$duty = ['required' => true, 'status' => self::STATUS_MET, 'metBy' => $recordedBy, 'metAt' => $metAt, 'metHow' => $how];
+		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: $recordedBy, how: $how, status: self::STATUS_MET);
 
-		$record = $this->recordedByHand(caseData: $case, metAt: $metAt);
+		$record = $this->recordedByHand(caseData: $case, metAt: (string)$duty['metAt']);
 
-		$this->write(
+		$this->cases->write(
 			caseId: $caseId,
 			changes: [
 				'acknowledgementDuty' => $duty,
@@ -562,7 +488,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function dutyFor(string $caseId): array {
-		$case = $this->readCase(caseId: $caseId);
+		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {
 			return [];
 		}
@@ -698,93 +624,4 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		return array_values($existing);
 	}//end appendRecord()
 
-	/**
-	 * Read one case.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<string, mixed>|null The case row, or null when the register is not configured.
-	 *
-	 * @throws RefusedException When the register is configured but the read fails.
-	 */
-	private function readCase(string $caseId): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
-
-		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
-			return null;
-		}
-
-		// 🔴 A READ THAT THREW IS NOT A CASE WITHOUT A DUTY. Answering null here
-		// made "the register is down" and "this case owes no acknowledgement"
-		// the same sentence, and the second one closes a statutory duty. The
-		// refusal carries 503, which is neither yes nor no.
-		return $this->readOrRefuse(
-			read: fn (): ?array => $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-			),
-			what: 'case ' . $caseId . ' for its acknowledgement of receipt',
-			rule: 'acknowledgement-case-unreadable',
-			sentence: 'We could not read the case, so we cannot say whether receipt was confirmed.',
-		);
-	}//end readCase()
-
-	/**
-	 * Apply changes to the stored case.
-	 *
-	 * Through {@see CaseFieldWriter} and never a full save: the duty and the
-	 * record are this service's own two fields, and a full save from a stale
-	 * read would erase whatever a handler wrote while the send was queued.
-	 *
-	 * @param string               $caseId  The case UUID.
-	 * @param array<string, mixed> $changes The fields this service owns.
-	 *
-	 * @return void
-	 */
-	private function write(string $caseId, array $changes): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
-
-		if ($this->isConfigured(objectService: $objectService, register: $register, schema: $schema) === false) {
-			$this->logger->error(
-				'Dossiq acknowledgement: the register is not configured, so case {case} records nothing',
-				['case' => $caseId],
-			);
-
-			return;
-		}
-
-		try {
-			$this->delivery->writer->write(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				case: ['id' => $caseId],
-				changes: $changes,
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq acknowledgement: case {case} could not record the acknowledgement',
-				['case' => $caseId, 'reason' => $e->getMessage()],
-			);
-		}
-	}//end write()
-
-	/**
-	 * Whether the object service, register and case schema are all there to write to.
-	 *
-	 * @param object|null $objectService OpenRegister's object service.
-	 * @param string      $register      The register id.
-	 * @param string      $schema        The case schema id.
-	 *
-	 * @return bool
-	 */
-	private function isConfigured(?object $objectService, string $register, string $schema): bool {
-		return $objectService !== null && $register !== '' && $schema !== '';
-	}//end isConfigured()
 }//end class
