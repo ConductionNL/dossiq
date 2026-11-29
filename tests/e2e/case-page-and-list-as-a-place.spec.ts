@@ -52,6 +52,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -104,12 +105,18 @@ function listBody(page: Page) {
 }
 
 /**
- * The last row of this run's seeded cases.
+ * The last row the list shows.
+ *
+ * Any case will do: what is under test is the list keeping its place. The
+ * seeded cases make sure there are enough rows to scroll, but they are not
+ * necessarily on the first page: the Queue lists the oldest open cases first,
+ * twenty to a page, so on an instance with older open cases a fresh run's own
+ * rows are on a later page.
  *
  * @param page The browser page.
  */
-function lastSeededRow(page: Page) {
-	return page.locator(ROWS).filter({ hasText: new RegExp(RUN_PREFIX) }).last()
+function lastRow(page: Page) {
+	return page.locator(ROWS).last()
 }
 
 /**
@@ -180,7 +187,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
 
-		const row = lastSeededRow(page)
+		const row = lastRow(page)
 		await row.scrollIntoViewIfNeeded()
 		const before = await scrollOffset(page)
 		expect(
@@ -204,7 +211,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
 
-		const row = lastSeededRow(page)
+		const row = lastRow(page)
 		await row.scrollIntoViewIfNeeded()
 		const before = await scrollOffset(page)
 		await row.click()
@@ -268,7 +275,8 @@ test.describe('A case opens beside the list it came from', () => {
 	async function openSubCases(page: Page): Promise<void> {
 		await page.goto(`${APP_URL}cases/${seeded[0]}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: /related|gerelateerd/i }).first().click()
+		// REQ-CDV-16: Related is under More, not on the five-tab strip.
+		await openCaseTab(page, /^(Related|Gerelateerd)/)
 		const section = page.getByRole('button', { name: /sub-cases|deelzaken/i }).first()
 		if (await section.isVisible()) {
 			await section.click()
