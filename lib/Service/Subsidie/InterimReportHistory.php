@@ -55,6 +55,11 @@ class InterimReportHistory {
 	use SearchesObjects;
 
 	/**
+	 * The schema slug of an interim report; it names the execution.
+	 */
+	private const INTERIM_REPORT_SCHEMA = 'interimReport';
+
+	/**
 	 * The schema slug of an execution; it names the application.
 	 */
 	private const EXECUTION_SCHEMA = 'subsidieUitvoering';
@@ -144,6 +149,12 @@ class InterimReportHistory {
 	 */
 	public function caseOf(array $report): string {
 		$executionId = (string)($report['subsidieuitvoering'] ?? '');
+		if ($executionId === '') {
+			// An assessment answers with what it wrote; the report itself names the execution.
+			$stored      = $this->read(schema: self::INTERIM_REPORT_SCHEMA, id: $this->idOf(row: $report));
+			$executionId = (string)($stored['subsidieuitvoering'] ?? '');
+		}
+
 		$execution   = $this->read(schema: self::EXECUTION_SCHEMA, id: $executionId);
 		$application = $this->read(schema: self::APPLICATION_SCHEMA, id: (string)($execution['subsidieaanvraag'] ?? ''));
 
@@ -180,8 +191,11 @@ class InterimReportHistory {
 	 */
 	private function numberOf(array $report): string {
 		$number = trim((string)($report['rapportagenummer'] ?? ''));
+		if ($number === '') {
+			return $this->idOf(row: $report);
+		}
 
-		return $number !== '' ? $number : $this->idOf(row: $report);
+		return $number;
 	}//end numberOf()
 
 	/**

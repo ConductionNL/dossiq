@@ -181,7 +181,7 @@ class VaststellingFinalizeTest extends TestCase {
 
 		$result = $service->finalize('vst-1', 100000.0, 80000.0, 80000.0);
 
-		self::assertSame((new \DateTimeImmutable())->format('Y-m-d'), $result['determination']['determinationDate']);
+		self::assertSame(expected: (new \DateTimeImmutable())->format('Y-m-d'), actual: $result['determination']['determinationDate']);
 	}//end testSettlingRecordsTheSettlementDate()
 
 	/**
@@ -195,7 +195,7 @@ class VaststellingFinalizeTest extends TestCase {
 
 		$result = $service->finalize('vst-1', 100000.0, 80000.0, 80000.0);
 
-		self::assertSame('2026-03-01', $result['determination']['determinationDate']);
+		self::assertSame(expected: '2026-03-01', actual: $result['determination']['determinationDate']);
 	}//end testAnExistingSettlementDateIsKept()
 
 	/**
