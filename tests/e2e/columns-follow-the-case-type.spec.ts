@@ -40,7 +40,9 @@ import { expect, test } from '@playwright/test'
 import { getRequestToken, REGISTER } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
-const APP_URL = `/apps/${REGISTER}/#/cases`
+// The app routes by path (vue-router history mode); a `#/cases` address lands
+// on the start page.
+const APP_URL = `/apps/${REGISTER}/cases`
 const CASE_TYPES = `/index.php/apps/openregister/api/objects/${REGISTER}/caseType`
 
 /** The permit whose reader wants the decision date and the procedure. */
@@ -78,8 +80,12 @@ test.describe('a case type carries its own columns', () => {
 		expect(res.ok(), `the case type list answered ${res.status()}`).toBeTruthy()
 		const body = await res.json()
 		const rows = body.results ?? body.data ?? []
+		// The shipped type names itself by `identifier`; the record carries
+		// no slug of its own.
 		const permit = rows.find(
-			(r: any) => r.slug === PERMIT_SLUG || r['@self']?.slug === PERMIT_SLUG,
+			(r: any) => r.identifier === PERMIT_SLUG
+				|| r.slug === PERMIT_SLUG
+				|| r['@self']?.slug === PERMIT_SLUG,
 		)
 
 		expect(
@@ -102,11 +108,14 @@ test.describe('a case type carries its own columns', () => {
 		await page.goto(APP_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const allTypes = await headerLabels(page)
-		expect(
-			allTypes,
-			'the All cases header does not show the page columns, so nothing can be compared against it',
-		).toContain('Status')
+		// The list draws its table once the first page has answered; read the
+		// header after that, not while the spinner is up.
+		await expect
+			.poll(async () => await headerLabels(page), {
+				message: 'the All cases header does not show the page columns, so nothing can be compared against it',
+				timeout: 60_000,
+			})
+			.toContain('Status')
 
 		await page
 			.getByRole('button', { name: 'Omgevingsvergunning Bouwactiviteit' })

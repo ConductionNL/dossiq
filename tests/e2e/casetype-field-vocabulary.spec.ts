@@ -160,8 +160,10 @@ test.describe('case type field vocabulary', () => {
 
 		// The choices are required while the switch is on and no concept
 		// scheme is set, so an empty list does not save.
+		// The form refuses by not letting Create be pressed while a required
+		// field is empty; nothing is stored.
 		await choiceListOn(dialog)
-		await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		await expect(dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ })).toBeDisabled()
 		await expect(dialog.locator('[data-testid-phase="result"]')).toHaveCount(0)
 		expect(await stored(request, name)).toBeUndefined()
 

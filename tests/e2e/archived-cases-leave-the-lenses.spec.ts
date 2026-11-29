@@ -22,7 +22,7 @@
  * default list, which is exactly the property under test, so the teardown
  * clears the marker first and deletes afterwards.
  *
- * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

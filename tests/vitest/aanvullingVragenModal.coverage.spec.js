@@ -36,7 +36,7 @@ vi.mock('../../src/services/caseTermsApi.js', () => ({ requestInformation: vi.fn
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max'],
+		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading'],
 		emits: ['update:modelValue', 'close', 'click'],
 		render() {
 			return h('div', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.() ?? [])

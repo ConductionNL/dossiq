@@ -240,6 +240,7 @@
                 "defaults": {
                     "direction": "inbound"
                 },
+                "createdAtField": "sentAt",
                 "requiredFields": [
                     "body"
                 ],
