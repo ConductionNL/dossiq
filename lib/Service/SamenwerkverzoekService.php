@@ -28,6 +28,8 @@ use Exception;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
+use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCA\Dossiq\Service\Support\SavedObjectArray;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -70,6 +72,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
 	 * @param ActiveOrganisationProfileInterface|null $organisation The handler's active organisation, the initiating
 	 *        competent authority when the case names none.
+	 * @param CaseTimelineInterface|null $timeline The case history a started collaboration is recorded on.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -80,6 +83,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?ActiveOrganisationProfileInterface $organisation = null,
+		private readonly ?CaseTimelineInterface $timeline = null,
 	) {
 		$this->saves = new SavedObjectArray();
 	}//end __construct()
@@ -179,9 +183,29 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 		);
 
 		$this->announceInitiated(created: $created, samenwerkverzoek: $samenwerkverzoek);
+		$this->recordStarted(samenwerkverzoek: $samenwerkverzoek);
 
 		return $created;
 	}//end saveAndAnnounce()
+
+	/**
+	 * Record a started collaboration on the case history.
+	 *
+	 * @param array<string,mixed> $samenwerkverzoek The samenwerkverzoek as submitted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	private function recordStarted(array $samenwerkverzoek): void {
+		$requested = (string)$samenwerkverzoek['requestedCompetentAuthority'];
+		$this->timeline?->record(
+			caseId: (string)$samenwerkverzoek['caseId'],
+			kind: TimelineKindsInterface::MESSAGE,
+			message: 'Collaboration requested through the DSO from ' . $requested,
+			fields: ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => $requested],
+		);
+	}//end recordStarted()
 
 	/**
 	 * Respond to a pending samenwerkverzoek.

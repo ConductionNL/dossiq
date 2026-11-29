@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "dossiq package: dso-intake",
-    "description": "Reads back what the settings-only package dso-intake did on a clean instance with integriq: the package's version record in the shipped-set ledger, the DSO intake setup check reporting a schema, and that schema being integriq's dso_verzoek. Run by .github/workflows/packages.yml.",
+    "description": "Reads back what the settings-only package dso-intake did on a clean instance with integriq: the package's version record in the shipped-set ledger, the DSO intake setup check reporting a schema, and that schema being integriq's dso_verzoek. Run by .github/workflows/packages.yml. Then the DSO acts on a case (REQ-VAS-DSO-01, vth-cases-run-end-to-end 4.2): a forward to another competent authority and a collaboration request through dossiq's DSO routes, each recorded on the case history. dossiq hands the forward to its listeners as an event and stores the collaboration request; it makes no outbound call to the DSO itself, so these calls need no DSO mock.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -31,6 +31,18 @@
     {
       "key": "adminPass",
       "value": "admin"
+    },
+    {
+      "key": "dsoCaseType",
+      "value": ""
+    },
+    {
+      "key": "dsoCaseId",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
     }
   ],
   "item": [
@@ -132,6 +144,240 @@
             "exec": [
               "pm.test('schema reachable (200)', () => pm.response.to.have.status(200));",
               "pm.test('its slug is dso_verzoek', () => pm.expect(pm.response.json().slug).to.eql('dso_verzoek'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a published case type to put the DSO case on",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/caseType?isDraft=false&_limit=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('case types readable (200)', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json().results || [];",
+              "pm.test('at least one published case type', () => pm.expect(rows.length).to.be.above(0));",
+              "pm.collectionVariables.set('dsoCaseType', rows[0].id || rows[0]['@self'].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a case that came in through the DSO",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n \"title\": \"Newman DSO-aanvraag\",\n \"caseType\": \"{{dsoCaseType}}\",\n \"dsoStatus\": \"submitted\",\n \"competentAuthority\": \"gm-newman\",\n \"assignee\": \"{{adminUser}}\",\n \"startDate\": \"{{today}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// REQ-VAS-DSO-01: a permit case that came in through the DSO, handled by the caller.",
+              "pm.collectionVariables.set('today', new Date().toISOString().slice(0, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('case created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('dsoCaseId', body.id || body['@self'].id);",
+              "pm.test('the case carries its DSO status', () => pm.expect(body.dsoStatus).to.eql('submitted'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "forwarding without a destination is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/dossiq/api/dso/cases/{{dsoCaseId}}/doorsturen",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n \"reason\": \"Niet bevoegd\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400, the case is not forwarded to nowhere', () => pm.response.to.have.status(400));",
+              "pm.test('names what is missing', () => pm.expect(pm.response.json().error).to.eql('targetBevoegdGezag is required'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the handler forwards the case to another competent authority",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/dossiq/api/dso/cases/{{dsoCaseId}}/doorsturen",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n \"targetBevoegdGezag\": \"gm0518\",\n \"reason\": \"Niet bevoegd\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('forwarded (200)', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('the answer names the receiving authority', () => {",
+              "    pm.expect(body.status).to.eql('doorgestuurd');",
+              "    pm.expect(body.targetBevoegdGezag).to.eql('gm0518');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the handler starts a collaboration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/dossiq/api/dso/cases/{{dsoCaseId}}/samenwerking",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n \"requestedCompetentAuthority\": \"Waterschap Amstel\",\n \"rationale\": \"Het waterdeel van de aanvraag\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('collaboration requested (201)', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('the request names who asks and who is asked', () => {",
+              "    pm.expect(body.status).to.eql('requested');",
+              "    pm.expect(body.initiatorCompetentAuthority).to.eql('gm-newman');",
+              "    pm.expect(body.requestedCompetentAuthority).to.eql('Waterschap Amstel');",
+              "    pm.expect(body.caseId).to.eql(pm.collectionVariables.get('dsoCaseId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the case history records the forward and the collaboration",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{dsoCaseId}}/timeline"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('history readable (200)', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "const rows = Array.isArray(body) ? body : (body.results || []);",
+              "const messages = rows.filter(r => r.kind === 'bericht').map(r => r.message);",
+              "pm.test('the forward is on the history', () => pm.expect(messages).to.include('Forwarded through the DSO to gm0518: Niet bevoegd'));",
+              "pm.test('the collaboration is on the history', () => pm.expect(messages).to.include('Collaboration requested through the DSO from Waterschap Amstel'));"
             ]
           }
         }

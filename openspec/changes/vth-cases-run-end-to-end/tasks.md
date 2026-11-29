@@ -21,6 +21,7 @@
 
 - [x] 4.1 `tests/e2e/package-admin-tab.spec.ts`: both scenarios of REQ-VAS-PKG-01.
   - Written, runs in nightly (`tests/e2e/package-admin-tab.spec.ts`, #6685); not run here, the live pass owns it.
-- [ ] 4.2 Newman: forward and collaborate calls against the DSO mock in `tests/integration/packages/dso-intake.postman_collection.json`.
+- [x] 4.2 Newman: forward and collaborate calls against the DSO mock in `tests/integration/packages/dso-intake.postman_collection.json`.
+  - Six requests added (29 Nov 2026), run live with Newman on a sandbox (NC 34.0.6, MariaDB, OpenRegister main): 13/13 assertions green for the DSO acts; the three read-backs before them need integriq and the dso-intake package, which `packages.yml` installs. dossiq makes no outbound DSO call for these acts (the forward is an event for its listeners, the collaboration a stored `samenwerkverzoek`), so no mock is involved. The run found two reds, fixed here: every collaboration answered 500 (`initiatorCompetentAuthority` is required and was never set; now the case's `competentAuthority`, else the handler's organisation, else 422), and neither act reached the case history (both now an internal `bericht` entry on the DSO channel).
 - [ ] 4.3 Live pass against DqVthInstellingen, DqZaaktypen and DqInspectie.
 - [ ] 4.4 `openspec/parity/capabilities.json` row 11.56: built when 1 to 3 are live.

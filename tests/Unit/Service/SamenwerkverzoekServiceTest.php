@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Service\SamenwerkverzoekService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -227,7 +228,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return SamenwerkverzoekService
 	 */
-	private function serviceOver(array $case, ?string $organisation, ?array &$saved): SamenwerkverzoekService {
+	private function serviceOver(array $case, ?string $organisation, ?array &$saved, ?CaseTimelineInterface $timeline = null): SamenwerkverzoekService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($this->entity($case));
 		$objects->method('saveObject')->willReturnCallback(
@@ -252,6 +253,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 			logger: $this->logger,
 			objectService: $objects,
 			organisation: $profile,
+			timeline: $timeline,
 		);
 	}//end serviceOver()
 
@@ -270,6 +272,27 @@ class SamenwerkverzoekServiceTest extends TestCase {
 		$this->assertSame('Gemeente Zuiddrecht', $saved['initiatorCompetentAuthority']);
 		$this->assertSame('Waterschap Amstel', $saved['requestedCompetentAuthority']);
 	}//end testTheInitiatorIsTheActiveOrganisationWhenTheCaseNamesNone()
+
+	/**
+	 * A started collaboration is recorded on the case history as an outbound DSO message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testAStartedCollaborationIsRecordedOnTheCaseHistory(): void {
+		$saved = null;
+		$timeline = $this->createMock(CaseTimelineInterface::class);
+		$timeline->expects($this->once())->method('record')->with(
+			'zaak-1',
+			'bericht',
+			'Collaboration requested through the DSO from Waterschap Amstel',
+			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel'],
+		);
+
+		$this->serviceOver(case: ['id' => 'zaak-1', 'competentAuthority' => 'gm0518'], organisation: null, saved: $saved, timeline: $timeline)
+			->initiateSamenwerking(caseId: 'zaak-1', aangezochtGezag: 'Waterschap Amstel', rationale: '');
+	}//end testAStartedCollaborationIsRecordedOnTheCaseHistory()
 
 	/**
 	 * With neither the case nor an organisation naming one, nothing is saved and the refusal says why.

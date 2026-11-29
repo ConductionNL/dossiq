@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
@@ -375,6 +376,13 @@ class DsoControllerContractTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
+	 * The case history mock.
+	 *
+	 * @var CaseTimelineInterface|MockObject
+	 */
+	private CaseTimelineInterface $timeline;
+
+	/**
 	 * The LoggerInterface mock.
 	 *
 	 * @var LoggerInterface|MockObject
@@ -396,6 +404,7 @@ class DsoControllerContractTest extends TestCase {
 		$this->doorsturenNotifier = $this->createMock(DsoDoorsturenNotifier::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->timeline = $this->createMock(CaseTimelineInterface::class);
 	}//end setUp()
 
 	/**
@@ -415,6 +424,7 @@ class DsoControllerContractTest extends TestCase {
 				dsoCaseService: $this->dsoCaseService,
 				decisionService: $this->decisionService,
 				doorsturenNotifier: $this->doorsturenNotifier,
+				timeline: $this->timeline,
 			),
 			samenwerking: new CooperationRequestActions(repository: $this->repository, samenwerkService: $this->samenwerkService),
 			userSession: $this->userSession,
@@ -583,6 +593,29 @@ class DsoControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'targetBevoegdGezag is required'], $response->getData());
 	}//end testDoorsturenRejectsAMissingTargetBevoegdGezagWith400()
+
+	/**
+	 * A forward is recorded on the case history as an outbound DSO message naming the receiving authority.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testDoorsturenRecordsTheForwardOnTheCaseHistory(): void {
+		$this->signIn();
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1']);
+		$this->timeline->expects($this->once())->method('record')->with(
+			'zaak-1',
+			'bericht',
+			'Forwarded through the DSO to gm0518: niet bevoegd',
+			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => 'gm0518'],
+		);
+
+		$response = $this->controllerWith(content: '{"targetBevoegdGezag":"gm0518","reason":"niet bevoegd"}')
+			->doorsturen(caseId: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testDoorsturenRecordsTheForwardOnTheCaseHistory()
 
 	/**
 	 * A collaboration nobody can be named the initiator of answers the refusal's 422 and sentence, not a 500.
