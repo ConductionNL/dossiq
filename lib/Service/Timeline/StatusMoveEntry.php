@@ -93,12 +93,10 @@ class StatusMoveEntry {
 	 * @param string|null          $comment    What the mover said about it.
 	 * @param array<string, mixed> $record     The statusRecord just written.
 	 * @param string               $actor      Who the caller says made the move, '' when it did not say.
-	 * @param string               $via        How the actor made it: '' by hand, `assistant` on confirming the assistant's proposal.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function record(
 		string $caseId,
@@ -108,7 +106,6 @@ class StatusMoveEntry {
 		?string $comment,
 		array $record,
 		string $actor = '',
-		string $via = '',
 	): void {
 		if ($caseId === '' || $toStatus === '') {
 			return;
@@ -116,7 +113,7 @@ class StatusMoveEntry {
 
 		$this->recordMove(
 			caseId: $caseId,
-			move: ['to' => $toStatus, 'from' => $fromStatus, 'label' => $label, 'comment' => $comment, 'record' => $record, 'actor' => $actor, 'via' => $via]
+			move: ['to' => $toStatus, 'from' => $fromStatus, 'label' => $label, 'comment' => $comment, 'record' => $record, 'actor' => $actor]
 		);
 	}//end record()
 
@@ -125,10 +122,12 @@ class StatusMoveEntry {
 	 *
 	 * @param string               $caseId The case that moved.
 	 * @param array<string, mixed> $move   The `to` and `from` statusTypes, the transition's `label`, the mover's `comment`,
-	 *                                     the statusRecord just written as `record`, the `actor` the caller named and
-	 *                                     `via`, how that actor made it.
+	 *                                     the statusRecord just written as `record` and the `actor` the caller named.
 	 *
 	 * @return void
+	 *
+	 * The record says how the actor made the move (`via`, REQ-CRS-24): the
+	 * entry carries it in its fields, and the handler's sentence names it.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
@@ -136,6 +135,7 @@ class StatusMoveEntry {
 	private function recordMove(string $caseId, array $move): void {
 		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
 		$record = $move['record'];
+		$via = (string)($record['via'] ?? '');
 		$fields = [
 			'from' => $move['from'],
 			'to' => $move['to'],
@@ -144,14 +144,14 @@ class StatusMoveEntry {
 			'label' => $move['label'],
 			'statusRecordId' => (string)($record['id'] ?? ($record['@self']['id'] ?? '')),
 		];
-		if ((string)($move['via'] ?? '') !== '') {
-			$fields['via'] = (string)$move['via'];
+		if ($via !== '') {
+			$fields['via'] = $via;
 		}
 
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKinds::STATUS_CHANGE,
-			message: $this->sentence(move: $move, publicLabel: $publicLabel),
+			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
 			fields: $fields,
 			visibility: $this->visibility(publicLabel: $publicLabel),
 		);
@@ -206,45 +206,20 @@ class StatusMoveEntry {
 			return 'Status: ' . $publicLabel;
 		}
 
-		return $this->handlerSentence(move: $move) . $this->viaSuffix(via: (string)($move['via'] ?? ''));
-	}//end sentence()
+		$suffix = '';
+		if ((string)($move['via'] ?? '') === self::VIA_ASSISTANT) {
+			$suffix = ' (via de assistent)';
+		}
 
-	/**
-	 * The handler's sentence for a move: from which status to which.
-	 *
-	 * @param array<string, mixed> $move The statusType entered as `to`, the one left as `from` ('' on a first status).
-	 *
-	 * @return string The sentence.
-	 *
-	 * @spec openspec/specs/case-history-surface/spec.md
-	 */
-	private function handlerSentence(array $move): string {
 		$to = $this->statusName(statusTypeId: (string)$move['to']);
 		$from = $this->statusName(statusTypeId: (string)$move['from']);
 
 		if ($from === '') {
-			return 'Status gezet op ' . $to;
+			return 'Status gezet op ' . $to . $suffix;
 		}
 
-		return 'Status gewijzigd van ' . $from . ' naar ' . $to;
-	}//end handlerSentence()
-
-	/**
-	 * What the sentence adds for a move made through the assistant.
-	 *
-	 * @param string $via How the actor made the move, '' by hand.
-	 *
-	 * @return string ` (via de assistent)`, or '' for a move made by hand.
-	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
-	 */
-	private function viaSuffix(string $via): string {
-		if ($via === self::VIA_ASSISTANT) {
-			return ' (via de assistent)';
-		}
-
-		return '';
-	}//end viaSuffix()
+		return 'Status gewijzigd van ' . $from . ' naar ' . $to . $suffix;
+	}//end sentence()
 
 	/**
 	 * The administered name of a statusType, or its id when the name is not readable.

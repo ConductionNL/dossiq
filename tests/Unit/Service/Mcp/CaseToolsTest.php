@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\Mcp\CaseTools;
 use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCP\IGroupManager;
@@ -160,26 +161,41 @@ class CaseToolsTest extends TestCase {
 	public function testTransitionOnACaseTheCallerMayNotChangeIsRefusedBeforeTheEngine(): void {
 		$user = $this->user(uid: 'henk');
 		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('c-1', $user)->willReturn(false);
-		$this->transitions->expects($this->never())->method('execute');
+		$this->transitions->expects($this->never())->method('executeAsked');
 
 		$this->assertSame('forbidden', $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-1')['error']);
 	}//end testTransitionOnACaseTheCallerMayNotChangeIsRefusedBeforeTheEngine()
 
+	/**
+	 * The move runs as the caller, with their rights, and is asked as made through the assistant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
 	public function testTransitionRunsTheEngineAsTheCaller(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
 		$answer = ['status' => 'ok', 'statusRecord' => ['id' => 'sr-1'], 'dispatchedActions' => [], 'failedActions' => [], 'version' => 4];
-		$this->transitions->expects($this->once())->method('execute')
-			->with('c-1', 't-close', null, 'henk', 'rt-granted', 'assistant')
-			->willReturn($answer);
+		$asked  = [];
+		$this->transitions->expects($this->once())->method('executeAsked')->willReturnCallback(
+			static function (TransitionAsk $ask, ?string $comment) use (&$asked, $answer): array {
+				$asked = [$ask->caseId, $ask->transitionId, $ask->userId, $ask->resultTypeId, $ask->via(), $comment];
+				return $answer;
+			}
+		);
 
-		$this->assertSame($answer, $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-close', resultTypeId: 'rt-granted'));
+		$this->assertSame(
+			expected: $answer,
+			actual: $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-close', resultTypeId: 'rt-granted')
+		);
+		$this->assertSame(expected: ['c-1', 't-close', 'henk', 'rt-granted', 'assistant', null], actual: $asked);
 	}//end testTransitionRunsTheEngineAsTheCaller()
 
 	public function testAFailedGuardComesBackAsAnEnvelope(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->transitions->method('execute')->willThrowException(new GuardFailedException([['guard' => 'documents-complete', 'passed' => false]]));
+		$this->transitions->method('executeAsked')->willThrowException(new GuardFailedException([['guard' => 'documents-complete', 'passed' => false]]));
 
 		$result = $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-1');
 
@@ -190,7 +206,7 @@ class CaseToolsTest extends TestCase {
 	public function testARefusalCarriesItsRuleAndSentence(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->transitions->method('execute')->willThrowException(new RefusedException(rule: 'transition-unauthorized', sentence: 'You may not make this move.'));
+		$this->transitions->method('executeAsked')->willThrowException(new RefusedException(rule: 'transition-unauthorized', sentence: 'You may not make this move.'));
 
 		$this->assertSame(
 			['error' => 'transition-unauthorized', 'message' => 'You may not make this move.'],
@@ -270,7 +286,7 @@ class CaseToolsTest extends TestCase {
 	public function testNoSessionTransitionsNothing(): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->transitions->expects($this->never())->method('execute');
+		$this->transitions->expects($this->never())->method('executeAsked');
 
 		$this->assertSame(
 			['error' => 'not_authenticated', 'message' => 'No user session.'],
@@ -281,7 +297,7 @@ class CaseToolsTest extends TestCase {
 	public function testABlankTransitionIsRefusedBeforeTheEngine(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->transitions->expects($this->never())->method('execute');
+		$this->transitions->expects($this->never())->method('executeAsked');
 
 		$this->assertSame(
 			['error' => 'transition_required', 'message' => 'Name the transition to make.'],

@@ -19,6 +19,14 @@ namespace OCA\Dossiq\Service\Transitions;
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 final class TransitionAsk {
+
+	/**
+	 * How the actor made the move; '' by hand.
+	 *
+	 * @var string
+	 */
+	private string $via = '';
+
 	/**
 	 * Constructor.
 	 *
@@ -26,16 +34,39 @@ final class TransitionAsk {
 	 * @param string      $transitionId The transition's id.
 	 * @param string      $userId       The acting user's UID.
 	 * @param string|null $resultTypeId The result a closing transition carries.
-	 * @param string      $via          How the actor made the move: '' by hand, `assistant` on confirming the assistant's proposal.
-	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function __construct(
 		public readonly string $caseId,
 		public readonly string $transitionId,
 		public readonly string $userId,
 		public readonly ?string $resultTypeId,
-		public readonly string $via = '',
 	) {
 	}//end __construct()
+
+	/**
+	 * This ask, made through the assistant or another way than by hand on a screen.
+	 *
+	 * @param string $via `assistant` when the actor confirmed the assistant's proposal.
+	 *
+	 * @return self A copy that carries `via`.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function withVia(string $via): self {
+		$copy = clone $this;
+		$copy->via = $via;
+
+		return $copy;
+	}//end withVia()
+
+	/**
+	 * How the actor made the move: '' by hand, `assistant` on confirming the assistant's proposal.
+	 *
+	 * @return string The via.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function via(): string {
+		return $this->via;
+	}//end via()
 }//end class

@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -167,13 +168,16 @@ class CaseTools implements CaseToolsInterface {
 	 */
 	private function transitioned(IUser $user, array $move): array {
 		try {
-			return $this->transitions->execute(
+			$ask = new TransitionAsk(
 				caseId: $move['caseId'],
 				transitionId: $move['transitionId'],
-				comment: $this->orNull(value: $move['comment']),
 				userId: $user->getUID(),
 				resultTypeId: $this->orNull(value: $move['resultTypeId']),
-				via: StatusMoveEntry::VIA_ASSISTANT,
+			);
+
+			return $this->transitions->executeAsked(
+				ask: $ask->withVia(via: StatusMoveEntry::VIA_ASSISTANT),
+				comment: $this->orNull(value: $move['comment']),
 			);
 		} catch (GuardFailedException $e) {
 			return [

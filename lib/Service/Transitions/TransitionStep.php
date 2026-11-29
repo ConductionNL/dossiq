@@ -99,7 +99,7 @@ final class TransitionStep {
 			'label' => (string)($this->transition['label'] ?? ''),
 			'comment' => $comment,
 			'actor' => $this->ask->userId,
-			'via' => $this->ask->via,
+			'via' => $this->ask->via(),
 			'evaluatedGuards' => $evaluatedGuards,
 			'noWorkflowTemplate' => false,
 		];

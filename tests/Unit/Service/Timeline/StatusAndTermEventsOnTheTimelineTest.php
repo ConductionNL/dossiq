@@ -176,13 +176,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: 'Stukken compleet',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => 'Stukken compleet',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame(1, $this->writes);
@@ -213,13 +214,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler', publicLabel: 'In behandeling');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: 'Stukken compleet',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => 'Stukken compleet',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('public', $this->seen['visibility']);
@@ -242,13 +244,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: '',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => '',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('internal', $this->seen['visibility']);
@@ -271,14 +274,15 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'session-user');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
-			actor: 'named-mover',
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+				'actor' => 'named-mover',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('named-mover', $this->seen['fields']['actor']);
@@ -299,13 +303,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('Status gewijzigd van Intake naar Behandeling', $this->seen['message']);
@@ -328,13 +333,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$record = $store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame(1, $this->writes);

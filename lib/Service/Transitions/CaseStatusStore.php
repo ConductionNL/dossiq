@@ -148,17 +148,18 @@ class CaseStatusStore {
 	}//end saveCase()
 
 	/**
-	 * Write a statusRecord row for a transition.
+	 * Write a statusRecord row for a move, and its timeline entry.
 	 *
-	 * @param string $caseId Case UUID.
-	 * @param string $toStatus Target statusType UUID.
-	 * @param string $fromStatus Prior statusType UUID.
-	 * @param string $label Transition label.
-	 * @param string|null $comment Free-form comment.
-	 * @param array<int, array<string, mixed>> $evaluatedGuards Guard snapshots.
-	 * @param bool $noWorkflowTemplate Flag for free-form transitions.
-	 * @param string $actor Who made the move, or the empty string when the caller names nobody.
-	 * @param string $via How the actor made it: '' by hand, `assistant` on confirming the assistant's proposal.
+	 * The move comes whole, so what a record says about a move travels as one
+	 * value from every mover: the guarded transition, the admin free-form
+	 * move, the ending acts and a reopen.
+	 *
+	 * @param array<string, mixed> $move    `caseId`, `toStatus` and `fromStatus` (statusType UUIDs, '' for none),
+	 *                                      `label`, `comment` (string or null), `actor` (who made the move, '' or
+	 *                                      absent when the caller names nobody) and `via` (`assistant` when the
+	 *                                      actor confirmed the assistant's proposal, '' or absent by hand).
+	 * @param array<string, mixed> $verdict `evaluatedGuards` (the guard snapshots) and `noWorkflowTemplate` (the
+	 *                                      flag for a free-form move).
 	 *
 	 * @return array<string, mixed> The written statusRecord.
 	 *
@@ -167,20 +168,9 @@ class CaseStatusStore {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
-	public function writeStatusRecord(
-		string $caseId,
-		string $toStatus,
-		string $fromStatus,
-		string $label,
-		?string $comment,
-		array $evaluatedGuards,
-		bool $noWorkflowTemplate,
-		string $actor = '',
-		string $via = '',
-	): array {
-		$move = ['caseId' => $caseId, 'toStatus' => $toStatus, 'fromStatus' => $fromStatus];
-		$move += ['label' => $label, 'comment' => $comment, 'actor' => $actor, 'via' => $via];
-		$record = $this->saveStatusRecord(move: $move, verdict: ['evaluatedGuards' => $evaluatedGuards, 'noWorkflowTemplate' => $noWorkflowTemplate]);
+	public function writeStatusRecord(array $move, array $verdict): array {
+		$move += ['actor' => '', 'via' => ''];
+		$record = $this->saveStatusRecord(move: $move, verdict: $verdict);
 		$this->recordMoveEntry(move: $move, record: $record);
 
 		return $record;
@@ -256,7 +246,6 @@ class CaseStatusStore {
 			comment: $move['comment'],
 			record: $record,
 			actor: $move['actor'],
-			via: $move['via'],
 		);
 	}//end recordMoveEntry()
 

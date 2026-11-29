@@ -158,8 +158,8 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	}//end testAFirstStatusIsSetRatherThanChanged()
 
 	/**
-	 * A move made through the assistant names it on the handler's line and in
-	 * its fields; a public line keeps its public words; a move by hand has no via.
+	 * A move whose record says it went through the assistant names that on the
+	 * handler's line and in its fields; a move by hand has no via.
 	 *
 	 * @return void
 	 *
@@ -174,9 +174,8 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 			fromStatus: 'st-new',
 			label: 'Oppakken',
 			comment: null,
-			record: ['id' => 'record-1'],
+			record: ['id' => 'record-1', 'via' => StatusMoveEntry::VIA_ASSISTANT],
 			actor: 'henk',
-			via: StatusMoveEntry::VIA_ASSISTANT,
 		);
 		$this->statusEntry()->record(
 			caseId: 'case-1',
@@ -188,11 +187,11 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 			actor: 'henk',
 		);
 
-		self::assertSame('Status gewijzigd van Nieuw naar In behandeling (via de assistent)', $this->calls[0]['message']);
-		self::assertSame('henk', $this->calls[0]['fields']['actor']);
-		self::assertSame('assistant', $this->calls[0]['fields']['via']);
-		self::assertSame('Status gewijzigd van Nieuw naar In behandeling', $this->calls[1]['message']);
-		self::assertArrayNotHasKey('via', $this->calls[1]['fields']);
+		self::assertSame(expected: 'Status gewijzigd van Nieuw naar In behandeling (via de assistent)', actual: $this->calls[0]['message']);
+		self::assertSame(expected: 'henk', actual: $this->calls[0]['fields']['actor']);
+		self::assertSame(expected: 'assistant', actual: $this->calls[0]['fields']['via']);
+		self::assertSame(expected: 'Status gewijzigd van Nieuw naar In behandeling', actual: $this->calls[1]['message']);
+		self::assertArrayNotHasKey(key: 'via', array: $this->calls[1]['fields']);
 	}//end testAMoveThroughTheAssistantIsMarkedOnTheHandlersLine()
 
 	/**
@@ -203,24 +202,23 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAPublicLineThroughTheAssistantKeepsItsPublicWords(): void {
-		$statuses = $this->createMock(StatusTypeLookup::class);
+		$statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
 		$statuses->method('announcedLabelOf')->willReturn('In behandeling');
 		$this->statuses = $statuses;
 
 		$this->statusEntry()->record(
 			caseId: 'case-1',
 			toStatus: 'st-busy',
-			fromStatus: 'st-new',
+			fromStatus: '',
 			label: 'Oppakken',
 			comment: null,
-			record: ['id' => 'record-1'],
+			record: ['id' => 'record-1', 'via' => StatusMoveEntry::VIA_ASSISTANT],
 			actor: 'henk',
-			via: StatusMoveEntry::VIA_ASSISTANT,
 		);
 
-		self::assertSame('Status: In behandeling', $this->calls[0]['message']);
-		self::assertSame('assistant', $this->calls[0]['fields']['via']);
-		self::assertSame(CaseTimeline::PUBLIC_ENTRY, $this->calls[0]['visibility']);
+		self::assertSame(expected: 'Status: In behandeling', actual: $this->calls[0]['message']);
+		self::assertSame(expected: 'assistant', actual: $this->calls[0]['fields']['via']);
+		self::assertSame(expected: CaseTimeline::PUBLIC_ENTRY, actual: $this->calls[0]['visibility']);
 	}//end testAPublicLineThroughTheAssistantKeepsItsPublicWords()
 
 	/**
