@@ -29,7 +29,7 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 const SETTINGS = '/index.php/settings/admin/dossiq'
 
 test.describe('Texts and access in the admin settings', () => {
-	// @e2e openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#scenario-cors-is-pointed-elsewhere
+	// @e2e openspec/specs/admin-settings/spec.md#cors-is-pointed-elsewhere
 	test('the allowed websites are a pointer to the portal app, with no field', async ({
 		page,
 	}) => {
