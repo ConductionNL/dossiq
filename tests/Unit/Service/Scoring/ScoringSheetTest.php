@@ -142,6 +142,32 @@ class ScoringSheetTest extends TestCase {
 	}//end testScoringAppliesTheFormulaAndStoresTheEvaluatorsEvaluation()
 
 	/**
+	 * A new evaluation is created in its lifecycle's initial state and then handed in.
+	 *
+	 * OpenRegister refuses a create in any state but the lifecycle's initial one
+	 * (lifecycle-invalid-initial), so storing it as submitted failed every first
+	 * score with 503 (seen live in the aanbesteding package collection).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	public function testANewEvaluationStartsInDraftAndIsThenSubmitted(): void {
+		$result = $this->sheet()->score(caseId: 'tender-1', submissionId: 'bid-b', scores: ['quality' => 70], userId: 'eva');
+
+		$writes = array_values(
+			array_filter(
+				$this->register->writes,
+				static fn (array $write): bool => $write[1] === 'evaluation' && $write[2] === $result['evaluationId']
+			)
+		);
+		$this->assertCount(2, $writes, 'one create, one hand-in');
+		$this->assertSame('draft', $writes[0][3]['state'], 'created in the initial state');
+		$this->assertSame('submitted', $writes[1][3]['state'], 'then submitted');
+		$this->assertSame(74.0, $writes[1][3]['weightedTotal'], 'the hand-in keeps the score');
+	}//end testANewEvaluationStartsInDraftAndIsThenSubmitted()
+
+	/**
 	 * Scoring the same bid again changes the evaluator's evaluation instead of adding one.
 	 *
 	 * @return void
