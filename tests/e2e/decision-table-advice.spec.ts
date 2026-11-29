@@ -232,7 +232,7 @@ test.describe("Advice from the case type's decision table", () => {
 		test.skip(skipReason !== '', skipReason)
 	})
 
-	// @e2e openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#scenario-the-handler-accepts-the-recommended-intervention
+	// @e2e openspec/specs/enforcement-lhs/spec.md#the-handler-accepts-the-recommended-intervention
 	test('the handler accepts the recommended intervention and the case lists it', async ({ page }) => {
 		const caseId = await enforcementCase('accept')
 		const dialog = await askOnThePage(page, caseId)
@@ -266,7 +266,7 @@ test.describe("Advice from the case type's decision table", () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#scenario-an-override-needs-a-reason
+	// @e2e openspec/specs/enforcement-lhs/spec.md#an-override-needs-a-reason
 	test('the server refuses a deviation without a reason and records nothing', async () => {
 		const caseId = await enforcementCase('override api')
 		const advice = await recommend(caseId)
@@ -284,7 +284,7 @@ test.describe("Advice from the case type's decision table", () => {
 		expect(String(after.outcome ?? ''), 'the refused choice was not stored').toBe('')
 	})
 
-	// @e2e openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#scenario-an-override-needs-a-reason
+	// @e2e openspec/specs/enforcement-lhs/spec.md#an-override-needs-a-reason
 	test('the dialog shows the refusal when the handler deviates without a reason', async ({ page }) => {
 		const caseId = await enforcementCase('override page')
 		const dialog = await askOnThePage(page, caseId)
@@ -303,7 +303,7 @@ test.describe("Advice from the case type's decision table", () => {
 		expect(stored.every((row: any) => String(row.outcome ?? '') === ''), 'no outcome was recorded').toBe(true)
 	})
 
-	// @e2e openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#scenario-a-case-type-without-a-decision-table-shows-no-action
+	// @e2e openspec/specs/enforcement-lhs/spec.md#a-case-type-without-a-decision-table-shows-no-action
 	test('a case whose type names no decision table shows no advice action', async ({ page }) => {
 		const caseType = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Zonder beslistabel`,

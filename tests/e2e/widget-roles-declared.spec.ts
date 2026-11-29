@@ -21,7 +21,7 @@
  *
  * Runs against the nightly instance, not in the build loop.
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 import { expect, test } from '@playwright/test'

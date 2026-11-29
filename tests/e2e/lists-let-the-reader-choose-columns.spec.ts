@@ -23,7 +23,7 @@
  * THE HEADER IS READ AS A SET OF LABELS, never by position or count: the Cases
  * index is a shared list on a shared instance.
  *
- * @spec openspec/changes/lists-let-the-reader-choose-columns/specs/case-search-and-lists/spec.md
+ * @spec openspec/specs/case-search-and-lists/spec.md
  */
 
 import type { BrowserContext, Locator, Page } from '@playwright/test'
@@ -158,7 +158,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 		}
 	})
 
-	// @e2e openspec/changes/lists-let-the-reader-choose-columns/specs/case-search-and-lists/spec.md#a-column-is-turned-off-and-on-again
+	// @e2e openspec/specs/case-search-and-lists/spec.md#a-column-is-turned-off-and-on-again
 	test('the Cases list drops the Type column and brings it back', async () => {
 		const page = await handlerContext.newPage()
 		await page.goto(CASES_URL, PAGE_LOAD)

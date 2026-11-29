@@ -31,7 +31,7 @@
  * the sidebar rather than at the instance underneath it. `beforeAll` probes
  * each predicate by behaviour and names it if it is missing.
  *
- * @spec openspec/changes/task-search-fields/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

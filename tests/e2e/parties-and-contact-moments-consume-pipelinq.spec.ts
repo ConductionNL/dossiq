@@ -74,7 +74,7 @@ test.describe('pipelinq on the case', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-logged-call-reaches-both-records
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-logged-call-reaches-both-records
 	test('a call logged from the case page reaches dossiq and pipelinq', async ({
 		page,
 	}) => {
@@ -110,7 +110,7 @@ test.describe('pipelinq on the case', () => {
 		}).toPass({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#one-call-on-three-cases-appears-on-each
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#one-call-on-three-cases-appears-on-each
 	test('a moment filed on a second case shows on both, with the shared line', async ({
 		page,
 	}) => {
@@ -149,7 +149,7 @@ test.describe('pipelinq on the case', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-subsidy-case-type-declares-two-kinds
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-subsidy-case-type-declares-two-kinds
 	test('a case type declares its kinds in order and pipelinq holds them', async () => {
 		test.skip(!pipelinqHere, 'pipelinq is not installed on this instance')
 
@@ -184,7 +184,7 @@ test.describe('pipelinq on the case', () => {
 		expect(after.accepted, 'read back in the declared order').toEqual(declared)
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-case-already-in-a-programme-is-refused-with-the-holder-named
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-case-already-in-a-programme-is-refused-with-the-holder-named
 	test('a case already under a programme is refused with the holder named', async () => {
 		test.skip(!pipelinqHere, 'pipelinq is not installed on this instance')
 

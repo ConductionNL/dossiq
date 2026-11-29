@@ -30,7 +30,7 @@
  * add residue to somebody's case load without making any assertion here
  * stronger.
  *
- * @spec openspec/changes/dwell-time-on-the-working-calendar/specs/doorlooptijd-dashboard/spec.md
+ * @spec openspec/specs/doorlooptijd-dashboard/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
