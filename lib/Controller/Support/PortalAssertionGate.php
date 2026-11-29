@@ -44,6 +44,20 @@ use Throwable;
 class PortalAssertionGate {
 
 	/**
+	 * The brute-force bucket a rejected portal assertion counts against.
+	 *
+	 * @var string
+	 */
+	public const THROTTLE_ACTION = 'dossiq_portal_assertion';
+
+	/**
+	 * The audiences a resident arrives as (a DigiD or eIDAS login is `client`).
+	 *
+	 * @var array<int, string>
+	 */
+	public const RESIDENTS = ['citizen', 'client'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalAssertionVerifier $verifier  Verifies portaliq's assertion.

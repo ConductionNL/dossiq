@@ -50,26 +50,12 @@ class PortalFeeController extends Controller {
 	use ReadsStringParams;
 
 	/**
-	 * The brute-force bucket a rejected assertion counts against.
-	 *
-	 * @var string
-	 */
-	private const THROTTLE_ACTION = 'dossiq_portal_assertion';
-
-	/**
-	 * The audiences a resident arrives as.
-	 *
-	 * @var array<int, string>
-	 */
-	private const AUDIENCES = ['citizen', 'client'];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param string           $appName  The app name.
-	 * @param IRequest         $request  The request.
-	 * @param PortalAssertionGate $gate  Verifies the portal assertion.
-	 * @param PortalFeePayment $payments Raises the fee in shillinq.
+	 * @param string              $appName  The app name.
+	 * @param IRequest            $request  The request.
+	 * @param PortalAssertionGate $gate     Verifies the portal assertion.
+	 * @param PortalFeePayment    $payments Raises the fee in shillinq.
 	 */
 	public function __construct(
 		string $appName,
@@ -90,9 +76,13 @@ class PortalFeeController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[BruteForceProtection(action: PortalAssertionGate::THROTTLE_ACTION)]
 	public function pay(): JSONResponse {
-		$claims = $this->gate->claimsFor(request: $this->request, audiences: self::AUDIENCES, throttleAction: self::THROTTLE_ACTION);
+		$claims = $this->gate->claimsFor(
+			request: $this->request,
+			audiences: PortalAssertionGate::RESIDENTS,
+			throttleAction: PortalAssertionGate::THROTTLE_ACTION
+		);
 		if ($claims instanceof JSONResponse) {
 			return $claims;
 		}
