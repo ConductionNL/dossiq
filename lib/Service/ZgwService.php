@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
@@ -205,6 +206,20 @@ class ZgwService implements ZgwServiceInterface {
 	private $consumerMapper = null;
 
 	/**
+	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022); null without it.
+	 *
+	 * @var DecidiqDecisionStore|null
+	 */
+	private ?DecidiqDecisionStore $besluitStore = null;
+
+	/**
+	 * The besluiten decidiq holds, read before the local schema (REQ-BRC-023); null without them.
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $besluitRecords = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
@@ -215,7 +230,6 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
 	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
-	 * @param DecidiqDecisionStore|null $besluitStore Where a new besluit goes when decidiq carries it (REQ-BRC-022)
 	 *
 	 * @return void
 	 */
@@ -228,7 +242,6 @@ class ZgwService implements ZgwServiceInterface {
 		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
 		private readonly ?CommunicationChannel $channels = null,
-		private readonly ?DecidiqDecisionStore $besluitStore = null,
 	) {
 		$container = \OC::$server;
 
@@ -250,6 +263,16 @@ class ZgwService implements ZgwServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ZgwService: ObjectService not available',
+				['exception' => $e->getMessage()]
+			);
+		}
+
+		try {
+			$this->besluitStore   = $container->get(DecidiqDecisionStore::class);
+			$this->besluitRecords = $container->get(DecidiqBesluitRecords::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'ZgwService: the decidiq besluit store is not available',
 				['exception' => $e->getMessage()]
 			);
 		}
@@ -1135,6 +1158,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse The paginated list
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function listMapped(ResourceRoute $route, array $mappingConfig): JSONResponse {
 		$params = $route->request->getParams();
@@ -1142,8 +1166,8 @@ class ZgwService implements ZgwServiceInterface {
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
-		$searchParams = array_merge($filters, ['_limit' => $pageSize, '_offset' => (($page - 1) * $pageSize)]);
-		$result = $this->searchPage(searchParams: $searchParams, mappingConfig: $mappingConfig);
+		$window = ['offset' => (($page - 1) * $pageSize), 'limit' => $pageSize];
+		$result = $this->listedPage(route: $route, filters: $filters, window: $window, mappingConfig: $mappingConfig);
 
 		$objects = $result['results'] ?? [];
 		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
@@ -1151,6 +1175,67 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->pageResponse(mapped: $mapped, totalCount: $result['total'] ?? count($objects), params: $params, baseUrl: $baseUrl);
 	}//end listMapped()
+
+	/**
+	 * One page of a resource: of the mapped schema, or of both besluit stores, decidiq first.
+	 *
+	 * @param ResourceRoute $route         The route.
+	 * @param array         $filters       The translated filters.
+	 * @param array         $window        The `offset` and `limit` of the page.
+	 * @param array         $mappingConfig The mapping configuration
+	 *
+	 * @return array The paginated search result (`results`, `total`)
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function listedPage(ResourceRoute $route, array $filters, array $window, array $mappingConfig): array {
+		$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
+		if ($records === null) {
+			return $this->searchPage(
+				searchParams: array_merge($filters, ['_limit' => $window['limit'], '_offset' => $window['offset']]),
+				mappingConfig: $mappingConfig
+			);
+		}
+
+		return $records->pageOverBothStores(
+			filters: $filters,
+			offset: $window['offset'],
+			limit: $window['limit'],
+			localSearch: fn (array $params): array => $this->searchPage(searchParams: $params, mappingConfig: $mappingConfig)
+		);
+	}//end listedPage()
+
+	/**
+	 * The decidiq besluit records when this route reads both besluit stores, else null.
+	 *
+	 * Null without decidiq, for any resource but besluiten, and when the mapping
+	 * already points at decidiq's schema (REQ-BRC-020): then there is one store.
+	 *
+	 * @param ResourceRoute $route         The route.
+	 * @param array         $mappingConfig The mapping configuration
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
+		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+			return null;
+		}
+
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
+		$records = ($this->besluitRecords ?? null);
+		if ($records === null || $records->available() === false) {
+			return null;
+		}
+
+		if ($records->isDecidiqSchema(schema: (string)($mappingConfig['sourceSchema'] ?? '')) === true) {
+			return null;
+		}
+
+		return $records;
+	}//end besluitRecordsFor()
 
 	/**
 	 * The page number and page size a list request asks for, clamped.
@@ -1507,10 +1592,12 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return mixed The stored object, or the store failure or 404 answer
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function findShown(ResourceRoute $route, array $mappingConfig): mixed {
 		try {
-			$object = $this->objectService->find(
+			$object = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
+			$object ??= $this->objectService->find(
 				id: $route->uuid,
 				options: new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],
@@ -1700,8 +1787,15 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param array         $data  The English data to save
 	 *
 	 * @return JSONResponse The updated object
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function storeUpdated(ResourceWrite $write, array $data): JSONResponse {
+		$records = $this->besluitRecordsFor(route: $write->route, mappingConfig: $write->mapping);
+		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
+			// The besluit is held in decidiq (REQ-BRC-023): the correction is stored there.
+			return $this->updatedResponse(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
+		}
+
 		$object = $this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
@@ -1791,10 +1885,12 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param string $operation What the request asks (`ZGW delete`), for the log
 	 *
 	 * @return array|JSONResponse The object as an array, or the 404, 403 or 503 answer
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function readExisting(ResourceRoute $route, array $mappingConfig, string $operation): array|JSONResponse {
 		try {
-			$existing = $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
+			$existing = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
+			$existing ??= $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->storeFailureResponse(error: $e, operation: $operation, object: $route->objectLabel());
 		}

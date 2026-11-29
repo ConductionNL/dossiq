@@ -28,7 +28,8 @@
  * `tests/e2e/case-documents.spec.ts` seeds exactly that, through the same
  * `helpers/fixtures.ts` used here. So three of the four are real tests below,
  * and the fourth (REQ-ZAK-006b) is no longer cited in this file at all — its
- * live home is `case-documents.spec.ts`, which does open a version panel.
+ * live home is `document-version-restore-final.spec.ts`, which marks a
+ * three-times-written document final and opens its version panel.
  *
  * Two of the three assert the SERVER rather than the screen. Executable
  * screening happens in `DossierUploadHandler::isExecutable()` before a byte is
@@ -132,8 +133,8 @@ test.describe('document-zaakdossier spec coverage', () => {
 	// REQ-ZAK-006b IS NO LONGER CITED HERE. It is a refusal (restore must be
 	// disabled on a `definitief` document) and this body never runs, so the
 	// citation was a claim nothing backed. Its live home is
-	// `tests/e2e/case-documents.spec.ts`, which seeds a final document and opens
-	// its version panel. Re-declaring the anchor on a fixme'd body would only
+	// `tests/e2e/document-version-restore-final.spec.ts`, which seeds a final
+	// document with two earlier versions and opens its version panel. Re-declaring the anchor on a fixme'd body would only
 	// put the scenario back where this audit found it.
 	//
 	// REQ-ZAK-006a stays quarantined, but the reason has MOVED and saying so is
@@ -684,59 +685,19 @@ test.describe('document-zaakdossier — the guards that refuse', () => {
 		}
 	})
 
+	// The scenario was rewritten when documents came to live on the case: a
+	// dropped file is STORED AND LISTED before any dialog opens, and the row's
+	// Document properties opens the metadata dialog on the file's record with
+	// the derived defaults filled in. This test used to assert the retired
+	// flow (a dialog before upload, Upload disabled until the type was
+	// chosen), the opposite of what the scenario now says, so it was red
+	// against the current app and its citation claimed nothing true
+	// (e2e-citation-integrity 1.7).
 	// @e2e openspec/specs/document-zaakdossier/spec.md#req-zak-005a-drag-drop-triggers-metadata-dialog-before-upload
-	test('the metadata dialog lists every selected file and issues no upload while required fields are empty', async ({
+	test('a dropped file is stored and listed before any dialog, and Document properties opens on its record with the derived defaults', async ({
 		page,
 	}) => {
-		// WATCH THE WIRE, not the register. "MUST NOT close or upload" is a claim
-		// about whether a request is made, and `DossierTab.performUpload()` keeps
-		// the dialog open and shows "Upload failed" when a POST is refused
-		// downstream. Counting stored rows would therefore confuse "the dialog
-		// refused to send" with "it sent and storage said no", which are opposite
-		// outcomes for this requirement.
-		let uploads = 0
-		page.on('request', (req) => {
-			if (
-				req.method() === 'POST'
-				&& req.url().includes(`/api/cases/${dialogCaseId}/dossier`)
-			) {
-				uploads++
-			}
-		})
-
-		// What each request CARRIED is read from the form as it is built, not
-		// off the wire. Chromium does not expose the body of a multipart request
-		// that contains a File, so `request.postData()` answers an empty string
-		// for exactly the requests this test is about. Recording each
-		// `FormData.append` observes the app's own payload without changing it.
-		await page.addInitScript(() => {
-			const record: Array<{ name: string; value: string }> = []
-			;(window as any).__dossierForm = record
-			const append = FormData.prototype.append
-			FormData.prototype.append = function (
-				this: FormData,
-				name: string,
-				value: any,
-				...rest: any[]
-			) {
-				record.push({
-					name,
-					value:
-						typeof value === 'string'
-							? value
-							: String(value?.name ?? ''),
-				})
-				return (append as any).call(this, name, value, ...rest)
-			}
-		})
-		const appended = () =>
-			page.evaluate(
-				() =>
-					(window as any).__dossierForm as Array<{
-						name: string
-						value: string
-					}>,
-			)
+		const name = `${RUN_PREFIX}-aanvraag.pdf`
 
 		await page.goto(`/apps/${REGISTER}/cases/${dialogCaseId}`)
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
@@ -744,69 +705,54 @@ test.describe('document-zaakdossier — the guards that refuse', () => {
 		})
 		const panel = await openCasePanel(page, 'documents')
 
-		// The drop zone and the upload button share `openMetadataDialog()`, so
-		// driving the hidden file input exercises the same handler a real drop
-		// does, and unlike a synthetic DataTransfer it works everywhere.
 		await panel.locator('input[type="file"]').setInputFiles([
-			{ name: 'aanvraag.pdf', mimeType: 'application/pdf', buffer: PDF_BYTES },
-			{ name: 'bijlage.pdf', mimeType: 'application/pdf', buffer: PDF_BYTES },
+			{ name, mimeType: 'application/pdf', buffer: PDF_BYTES },
 		])
 
-		const dialog = page.locator('.dossier-metadata-dialog')
-		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		// "showing both filenames" — asserted, not assumed.
-		await expect(dialog).toContainText('aanvraag.pdf')
-		await expect(dialog).toContainText('bijlage.pdf')
-
-		const upload = dialog.getByRole('button', { name: /^(Upload|Uploaden)$/ })
-		// PRESENT, THEN DISABLED. Asserting only `toBeDisabled()` on a locator
-		// that matches nothing is the shape this audit kept finding: a dialog with
-		// no Upload button at all would satisfy it.
-		await expect(upload).toHaveCount(1)
+		// Stored and listed: the row is there, read back from the folder.
+		const row = panel.locator(
+			`[data-testid="cn-files-browser-row"][data-name="${name}"]`,
+		)
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		// Before any dialog: the drop opened none.
 		await expect(
-			upload,
-			'the dialog must refuse to upload while the document type and the '
-				+ 'confidentiality are unset',
-		).toBeDisabled()
+			page.locator('.dossier-metadata-dialog'),
+			'no dialog may open on the drop',
+		).toHaveCount(0)
 
-		// And it must not act on being pressed anyway. `force` skips the
-		// actionability wait, so this genuinely delivers the click rather than
-		// timing out on a disabled control, which means a build that enabled the
-		// button early would send here and redden the two assertions after it.
-		await upload.click({ force: true })
+		// The record behind the row carries the derived defaults.
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(
+						`/index.php/apps/dossiq/api/cases/${dialogCaseId}/dossier`,
+						{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
+					)
+					const body = res.ok() ? await res.json() : {}
+					const rows: any[] = Array.isArray(body?.informatieobjecten)
+						? body.informatieobjecten
+						: []
+					return rows.find((r) => r.fileName === name)?.title ?? null
+				},
+				{ timeout: 30_000, message: 'the file must gain its record' },
+			)
+			.toBe(name.replace(/\.pdf$/, ''))
+
+		// Document properties opens the dialog on THIS file's record, filled in.
+		await row.locator('.cn-files-browser__col-actions button').first().click()
+		await page
+			.getByTestId('cn-files-browser-host-action-document-properties')
+			.click()
+		await expect(page.getByTestId('document-properties-file')).toHaveText(
+			name,
+			{ timeout: 15_000 },
+		)
+		await expect(page.getByTestId('document-properties-missing')).toHaveCount(0)
 		await expect(
-			dialog,
-			'the dialog MUST NOT close until the required fields are filled',
-		).toBeVisible()
-		expect(
-			uploads,
-			'no upload may be sent while the dialog is still incomplete',
-		).toBe(0)
-
-		// Filling the required fields releases it, which is what tells a working
-		// refusal apart from a dialog that is simply broken. Choosing the type
-		// also defaults the confidentiality from it, so this one pick satisfies
-		// both required fields.
-		await dialog.getByRole('combobox').first().click()
-		await page.getByRole('option').filter({ hasText: documentTypeTitle }).click()
-		await expect(upload).toBeEnabled({ timeout: 15_000 })
-		await upload.click()
-
-		// "a single informatieobjecttype selection MUST apply to both files".
-		// `performUpload` posts once per file with the shared metadata, so both
-		// requests must carry the one type that was picked.
-		await expect.poll(() => uploads, { timeout: 60_000 }).toBe(2)
-		const form = await appended()
-		const metadata = form.filter((entry) => entry.name === 'metadata')
-		expect(metadata).toHaveLength(2)
-		for (const entry of metadata) {
-			expect(JSON.parse(entry.value).informatieobjecttype).toBe(documentTypeId)
-		}
-		expect(
-			form
-				.filter((entry) => entry.name === 'files')
-				.map((entry) => entry.value),
-		).toEqual(['aanvraag.pdf', 'bijlage.pdf'])
+			page
+				.locator('.dossier-metadata-dialog')
+				.getByRole('textbox', { name: /^(Title|Titel)$/ }),
+		).toHaveValue(name.replace(/\.pdf$/, ''))
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#req-zak-008c-bulk-status-transition-returns-per-document-result

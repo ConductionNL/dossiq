@@ -270,6 +270,8 @@ class CaseSplitStore {
 	 * @return array<string, mixed> The case.
 	 *
 	 * @throws RefusedException When it cannot be read.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function requireCase(string $caseId): array {
 		return $this->dossierRegister->requireCase(

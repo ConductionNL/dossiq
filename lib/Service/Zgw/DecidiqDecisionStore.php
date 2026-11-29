@@ -230,7 +230,7 @@ class DecidiqDecisionStore {
 			$found = $found->jsonSerialize();
 		}
 
-		return self::asBesluit(decision: $found);
+		return $this->asBesluit(decision: $found);
 	}//end readBack()
 
 	/**
@@ -242,7 +242,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
-	public static function asBesluit(array $decision): array {
+	public function asBesluit(array $decision): array {
 		$besluit = array_intersect_key($decision, array_flip(['id', 'uuid', '@self']));
 		foreach (array_merge(self::READ_BACK, array_flip(self::RECORD_FIELDS)) as $from => $to) {
 			if (isset($decision[$from]) === true && $decision[$from] !== '') {

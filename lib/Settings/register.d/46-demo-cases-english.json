@@ -7,11 +7,11 @@
 	"components": {
 		"objects": [
 			{
-				"@self": { "register": "dossiq", "schema": "caseType", "slug": "building-permit-type", "version": "1.2.1" },
+				"@self": { "register": "dossiq", "schema": "caseType", "slug": "building-permit-type", "version": "1.2.2" },
 				"title": { "nl": "Bouwaanvraag", "en": "Building Permit" },
 				"colour": "teal",
 				"icon": "OfficeBuildingOutline",
-				"category": "Permits",
+				"category": "Vergunningen",
 				"identifier": "building-permit",
 				"description": { "nl": "Aanvragen voor een omgevingsvergunning om te bouwen: nieuwbouw, uitbreidingen en verbouwingen.", "en": "Environmental building permits (Baugenehmigung): construction, extensions and alterations." },
 				"purpose": { "nl": "Aanvragen behandelen voor nieuwbouw, uitbreidingen en verbouwingen in de fysieke leefomgeving.", "en": "Handling applications for construction, extensions and alterations in the physical environment." },
@@ -33,11 +33,11 @@
 			{ "@self": { "register": "dossiq", "schema": "statusType", "version": "1.1.0", "slug": "bp-completed" }, "name": { "nl": "Afgehandeld", "en": "Completed" }, "description": { "nl": "De zaak is afgehandeld en gearchiveerd.", "en": "Case completed and archived." }, "caseType": "@ref:caseType:building-permit-type", "order": 4, "isFinal": true, "colour": "green", "hiddenInLists": true, "publicLabel": { "nl": "Afgehandeld", "en": "Completed" }, "publicDescription": { "nl": "Uw aanvraag is afgehandeld.", "en": "Your application has been handled." } },
 
 			{
-				"@self": { "register": "dossiq", "schema": "caseType", "slug": "grant-application-type", "version": "1.2.1" },
+				"@self": { "register": "dossiq", "schema": "caseType", "slug": "grant-application-type", "version": "1.2.2" },
 				"title": { "nl": "Subsidieverzoek", "en": "Grant application" },
 				"colour": "teal",
 				"icon": "CashMultiple",
-				"category": "Grants",
+				"category": "Subsidies",
 				"identifier": "grant-application",
 				"description": { "nl": "Aanvragen voor subsidies van de overheid.", "en": "Applications for public grants and subsidies (Förderantrag)." },
 				"purpose": { "nl": "Aanvragen voor subsidies van de overheid behandelen.", "en": "Handling applications for public grants and subsidies." },
@@ -60,11 +60,11 @@
 			{ "@self": { "register": "dossiq", "schema": "statusType", "version": "1.1.0", "slug": "grant-completed" }, "name": { "nl": "Afgehandeld", "en": "Completed" }, "description": { "nl": "De zaak is afgehandeld en gearchiveerd.", "en": "Case completed and archived." }, "caseType": "@ref:caseType:grant-application-type", "order": 5, "isFinal": true, "colour": "green", "hiddenInLists": true, "publicLabel": { "nl": "Afgehandeld", "en": "Completed" }, "publicDescription": { "nl": "Uw aanvraag is afgehandeld.", "en": "Your application has been handled." } },
 
 			{
-				"@self": { "register": "dossiq", "schema": "caseType", "slug": "citizen-complaint-type", "version": "1.2.1" },
+				"@self": { "register": "dossiq", "schema": "caseType", "slug": "citizen-complaint-type", "version": "1.2.2" },
 				"title": { "nl": "Klacht van een inwoner", "en": "Citizen Complaint" },
 				"colour": "orange",
 				"icon": "MessageAlertOutline",
-				"category": "Complaints",
+				"category": "Klachten en meldingen",
 				"identifier": "citizen-complaint",
 				"description": { "nl": "Klachten van inwoners over de dienstverlening van de overheid.", "en": "Complaints submitted by citizens about public services (Bürgerbeschwerde)." },
 				"purpose": { "nl": "Klachten van inwoners over de dienstverlening behandelen.", "en": "Handling complaints from citizens about public services." },
@@ -86,11 +86,11 @@
 			{ "@self": { "register": "dossiq", "schema": "statusType", "version": "1.1.0", "slug": "complaint-completed" }, "name": { "nl": "Afgehandeld", "en": "Completed" }, "description": { "nl": "De zaak is afgehandeld en gearchiveerd.", "en": "Case completed and archived." }, "caseType": "@ref:caseType:citizen-complaint-type", "order": 4, "isFinal": true, "colour": "green", "hiddenInLists": true, "publicLabel": { "nl": "Afgehandeld", "en": "Completed" }, "publicDescription": { "nl": "Uw klacht is afgehandeld.", "en": "Your complaint has been handled." } },
 
 			{
-				"@self": { "register": "dossiq", "schema": "caseType", "slug": "foi-request-type", "version": "1.2.1" },
+				"@self": { "register": "dossiq", "schema": "caseType", "slug": "foi-request-type", "version": "1.2.2" },
 				"title": { "nl": "Informatieverzoek", "en": "Freedom of Information Request" },
 				"colour": "red",
 				"icon": "FileDocumentOutline",
-				"category": "Information requests",
+				"category": "Transparantie",
 				"identifier": "foi-request",
 				"description": { "nl": "Verzoeken om toegang tot overheidsinformatie.", "en": "Requests for access to government information (IFG / Informationsfreiheitsgesetz)." },
 				"purpose": { "nl": "Verzoeken van inwoners en pers om toegang tot officiële documenten behandelen.", "en": "Handling citizen and press requests for access to official documents." },

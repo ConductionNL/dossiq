@@ -234,6 +234,71 @@ describe('PortalMessageDialog', () => {
 	})
 })
 
+describe('attachments on the handler message (REQ-PORTAL-RT-01)', () => {
+	beforeEach(() => {
+		mockGet.mockReset()
+		mockPost.mockReset()
+		mockGet.mockResolvedValue({ data: CASE })
+		mockPost.mockResolvedValue({ data: { id: 'msg-9' } })
+	})
+
+	it('offers the same file kinds the resident may send back', () => {
+		const wrapper = mountDialog()
+		const input = wrapper.find('[data-testid="portal-message-files"]')
+
+		expect(input.exists()).toBe(true)
+		expect(input.attributes('accept')).toBe('.pdf,.jpg,.jpeg,.png,.doc,.docx,.odt')
+	})
+
+	it('puts the picked files in the folder of the message just written', async () => {
+		const wrapper = mountDialog()
+		await flushPromises()
+
+		const file = new File(['%PDF-1.4'], 'tekening.pdf', { type: 'application/pdf' })
+		wrapper.vm.pickFiles({ target: { files: [file] } })
+		wrapper.vm.form.content = 'Wilt u de tekening aanvullen?'
+		await wrapper.vm.send()
+		await flushPromises()
+
+		expect(mockPost).toHaveBeenCalledTimes(2)
+		const [url, body] = mockPost.mock.calls[1]
+		expect(url).toBe('/apps/openregister/api/objects/dossiq/portaalBericht/msg-9/files-multipart')
+		expect(body.getAll('files[]')).toEqual([file])
+		expect(wrapper.emitted('close')).toBeTruthy()
+	})
+
+	it('uploads nothing when no file is picked', async () => {
+		const wrapper = mountDialog()
+		await flushPromises()
+
+		wrapper.vm.form.content = 'Within two weeks.'
+		await wrapper.vm.send()
+		await flushPromises()
+
+		expect(mockPost).toHaveBeenCalledTimes(1)
+	})
+
+	it('says so when the message went but its files did not, and stays open', async () => {
+		mockPost.mockImplementation(async (url) => {
+			if (url.endsWith('/files-multipart')) {
+				throw new Error('413')
+			}
+			return { data: { id: 'msg-9' } }
+		})
+		const wrapper = mountDialog()
+		await flushPromises()
+
+		wrapper.vm.pickFiles({ target: { files: [new File(['x'], 'big.pdf')] } })
+		wrapper.vm.form.content = 'Wilt u de tekening aanvullen?'
+		await wrapper.vm.send()
+		await flushPromises()
+
+		expect(wrapper.emitted('sent')).toBeTruthy()
+		expect(wrapper.vm.error).toBe('The message was sent, but its attachments could not be added.')
+		expect(wrapper.emitted('close')).toBeFalsy()
+	})
+})
+
 describe('the Message the applicant header action', () => {
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
 	const action = caseDetail.config.headerActions.find(

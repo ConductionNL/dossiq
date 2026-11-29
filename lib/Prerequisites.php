@@ -255,6 +255,8 @@ final class Prerequisites {
 	 * that must agree and are typed separately eventually do not.
 	 *
 	 * @return int The minimum as PHP_VERSION_ID.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public static function phpMinVersionId(): int {
 		[$major, $minor] = array_pad(

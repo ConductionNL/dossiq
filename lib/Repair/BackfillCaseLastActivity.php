@@ -119,6 +119,8 @@ class BackfillCaseLastActivity implements IRepairStep {
 	 * The step's name in the upgrade output.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/specs/case-last-activity-at/spec.md
 	 */
 	public function getName(): string {
 		return 'Date the last activity of existing cases (lastActivityAt)';

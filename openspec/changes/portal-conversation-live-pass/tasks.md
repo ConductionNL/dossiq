@@ -11,10 +11,30 @@ portaliq, then the row update.
       (`src/dialogs/PortalMessageDialog.vue`), open it as the resident in the
       portal inbox, reply, and check the read stamp and the contact moment on
       the case's contact tab (REQ-PORTAL-RT-01)
-- [ ] 1.2 Run `tests/e2e/portal-conversation-on-the-case.spec.ts` against
+      29 Nov 2026 walk, live lane sandbox (NC 34.0.6 MariaDB, OpenRegister main
+      ac28fe08, portaliq and dossiq development, resident via portaliq
+      dev-login): the handler's message from More > Message the applicant
+      reaches the resident's inbox with body, date and its file (`_files`);
+      opening and Mark as read stamps `readByRecipientAt`; the reply is
+      written onto the case. Open: the reply reached neither the timeline
+      (fixed, #7207, merged) nor the Contact tab (its thread reads `contactmoment`
+      only; QUESTION queued 29 Nov), and the dialog could not attach a file
+      (fixed, #7212). Stays open until the Contact tab question is settled.
+- [x] 1.2 Run `tests/e2e/portal-conversation-on-the-case.spec.ts` against
       :8080 and record the exit code here
+      29 Nov 2026, live lane sandbox (NC 34.0.6, MariaDB, php -S, OpenRegister
+      main, dossiq development 7423f610): exit 0, 1 passed (20.7 s). It was red
+      on three stale selectors, fixed in the spec to the app: the case tab is
+      `History` (was `Case history`), the timeline is the library's
+      `cn-timeline-*` (was `case-timeline-*`, reply is the `reply` action
+      `cn-timeline-action-reply-<id>`), and NcTextArea carries the test id on
+      the textarea itself.
 - [ ] 1.3 Each defect the pass finds gets its own fix PR with a test that
       fails before the fix; list the PR numbers here
+      #7207 (a resident's portal reply reaches the case timeline;
+      CaseTimelineTest red before the fix), #7212 (the handler attaches files
+      to a portal message; portalMessageDialog.spec.js). The Contact tab
+      defect waits on the queued question.
 
 ## 2. Close the row
 
