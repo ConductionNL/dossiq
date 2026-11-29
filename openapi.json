@@ -26247,6 +26247,48 @@
                 }
             }
         },
+        "/subsidies/terugvorderingen/{recoveryId}/opleggen": {
+            "post": {
+                "operationId": "grant-recovery-impose",
+                "summary": "Impose a recovery the settlement proposed (the manager approves the draft)",
+                "description": "Impose a recovery the settlement proposed: the draft becomes opgelegd with managerGoedgekeurd set, and its objection and payment terms run from today. Only a draft can be imposed. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "subsidie"
+                ],
+                "parameters": [
+                    {
+                        "name": "recoveryId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The terugvordering id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/subsidies/{id}/beschikking": {
             "post": {
                 "operationId": "subsidie-create-beschikking",
