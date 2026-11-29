@@ -165,9 +165,15 @@ red; put the failing line in the PR body. Double OpenRegister classes with
 
 ## 6. Live
 
-- [ ] 6.1 Live check after merge on the dev instance: run the reconcile route, then as an unassigned
+- [x] 6.1 Live check after merge on the dev instance: run the reconcile route, then as an unassigned
   user, as the assignee and as a coordinator, read one assessment of a Woo case through the
   OpenRegister API, and record the three answers in the PR.
+  - 29 Nov (own NC 34.0.6 + MariaDB, OpenRegister main a55c0826, dossiq development 77bd048b): a
+    `woo-verzoek` case assigned to `wh`, one `wooDocumentAssessment` on it made by admin, three
+    `dossiq-medewerkers` accounts (`wo` unassigned, `wh` the assignee, `wc` also in
+    `dossiq-coordinators`). `POST /api/cases/reviewer-access/reconcile` as admin answered
+    `reconciled`, 2 cases, 1 granted, 0 refused. `GET` of the assessment: `wo` 404, `wh` 200, `wc` 200;
+    the assessment list: `wo` 0 rows, `wh` and `wc` 1 row each.
 
 ## 7. Verify and deliver
 
