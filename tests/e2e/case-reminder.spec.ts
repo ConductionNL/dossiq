@@ -35,7 +35,7 @@
  * notification on a real person's screen, which is residue this repository has
  * been bitten by before.
  *
- * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

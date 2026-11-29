@@ -23,7 +23,7 @@
  * through its own endpoint or asserts the queued state, and `expect.poll` waits
  * on the STORED case rather than on a spinner.
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  *
  * @e2e REQ-TERM-020 an aanvraag arrives through the portal
  * @e2e REQ-TERM-020 an aanvraag arrives by mail

@@ -75,10 +75,15 @@ const TRANSITION = 'tdch-start'
  */
 const TASK_TITLE = `${RUN_PREFIX} Beoordeel het dossier`
 
-/** The lens chips on the Tasks index, in either language. */
+/**
+ * The lens chips on the Tasks index, in either language. They are toggle
+ * buttons (aria-pressed), and the Tasks index carries the Cases index's six
+ * lenses with the same labels (manifest quickFilters, one-case-list): the
+ * reader's own lens is "My cases" (`scope: assigned`).
+ */
 const CHIPS = {
 	all: /^(All|Alle)$/,
-	mine: /^(Mine|Van mij)$/,
+	mine: /^(My cases|Mijn zaken)$/,
 }
 
 let api: APIRequestContext
@@ -175,6 +180,14 @@ async function cancelEngineTasks(): Promise<void> {
 async function openTasks(page: Page): Promise<void> {
 	await page.goto(TASKS_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
+	// Board DqTaken opens on this month's deadlines (manifest defaultFilters
+	// dueAt, a removable chip). A task seeded ten working days out falls in
+	// the next month, and with no row the list draws no table; clear it.
+	const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		.or(page.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
+	if (await clearAll.first().isVisible({ timeout: 15_000 }).catch(() => false)) {
+		await clearAll.first().click()
+	}
 	await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 }
 
@@ -301,11 +314,11 @@ test.describe('A task created on a case goes to the case handler', () => {
 		// row is there under Mine, and All is where the run started, so a lens
 		// that answered nothing at all cannot satisfy this on its own.
 		await openTasks(page)
-		await expect(page.getByRole('tab', { name: CHIPS.all })).toHaveAttribute(
-			'aria-selected',
+		await expect(page.getByRole('button', { name: CHIPS.all })).toHaveAttribute(
+			'aria-pressed',
 			'true',
 		)
-		await page.getByRole('tab', { name: CHIPS.mine }).click()
+		await page.getByRole('button', { name: CHIPS.mine }).click()
 		await expect(
 			page.getByRole('row').filter({ hasText: TASK_TITLE }).first(),
 		).toBeVisible({ timeout: 30_000 })

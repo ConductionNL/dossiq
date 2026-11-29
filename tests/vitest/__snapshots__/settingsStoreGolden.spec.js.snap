@@ -24,14 +24,7 @@ exports[`settings store > fetches and saves as before 1`] = `
       },
       "asked": [
         {
-          "init": {
-            "headers": {
-              "Content-Type": "application/json",
-              "OCS-APIREQUEST": "true",
-              "requesttoken": "token-1",
-            },
-            "method": "GET",
-          },
+          "method": "GET",
           "url": "/index.php/apps/dossiq/api/settings",
         },
       ],
@@ -53,14 +46,7 @@ exports[`settings store > fetches and saves as before 1`] = `
       },
       "asked": [
         {
-          "init": {
-            "headers": {
-              "Content-Type": "application/json",
-              "OCS-APIREQUEST": "true",
-              "requesttoken": "token-1",
-            },
-            "method": "GET",
-          },
+          "method": "GET",
           "url": "/index.php/apps/dossiq/api/settings",
         },
       ],
@@ -80,14 +66,7 @@ exports[`settings store > fetches and saves as before 1`] = `
       "answer": null,
       "asked": [
         {
-          "init": {
-            "headers": {
-              "Content-Type": "application/json",
-              "OCS-APIREQUEST": "true",
-              "requesttoken": "token-1",
-            },
-            "method": "GET",
-          },
+          "method": "GET",
           "url": "/index.php/apps/dossiq/api/settings",
         },
       ],
@@ -105,14 +84,7 @@ exports[`settings store > fetches and saves as before 1`] = `
       "answer": null,
       "asked": [
         {
-          "init": {
-            "headers": {
-              "Content-Type": "application/json",
-              "OCS-APIREQUEST": "true",
-              "requesttoken": "token-1",
-            },
-            "method": "GET",
-          },
+          "method": "GET",
           "url": "/index.php/apps/dossiq/api/settings",
         },
       ],
