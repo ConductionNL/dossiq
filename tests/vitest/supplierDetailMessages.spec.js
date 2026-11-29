@@ -20,7 +20,14 @@ const pages = read('src/manifest.d/70-privacy-and-procurement.json').pages
 const detail = pages.find((page) => page.id === 'SupplierDetail')
 const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 const register = read('lib/Settings/dossiq_register.json')
-const findSchema = (node, name) => {
+/**
+ * The schema of that name anywhere in the register.
+ *
+ * @param {object} node Register (or part of it) to search.
+ * @param {string} name Schema slug.
+ * @return {object|null} The schema.
+ */
+function findSchema(node, name) {
 	if (!node || typeof node !== 'object') {
 		return null
 	}
