@@ -13133,7 +13133,22 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Decision letters on this case": "Beschikkingen van deze zaak",
+        "In order of issue, with what holds and what was replaced": "In volgorde van afgifte, met wat nog geldt en wat vervangen is",
+        "Amending decision letter {amendmentReference}": "Wijzigingsbeschikking {amendmentReference}",
+        "Withdrawing decision letter {withdrawalReference}": "Intrekkingsbeschikking {withdrawalReference}",
+        "Decision letter {decisionReference}": "Beschikking {decisionReference}",
+        "Draft, own number · started from {draftOf} on {draftStartedOn|date}": "Concept, eigen nummer · gestart vanuit {draftOf} op {draftStartedOn|date}",
+        "Issued {issuedOn|date} · signed": "Afgegeven {issuedOn|date} · ondertekend",
+        "In force now": "Geldt nu",
+        "Replaced by {replacedBy}": "Vervangen door {replacedBy}",
+        "Replaced": "Vervangen",
+        "Start a correction": "Correctie starten",
+        "The correction could not be started": "De correctie kon niet worden gestart",
+        "No decision letters on this case yet": "Nog geen beschikkingen op deze zaak",
+        "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.": "Een beschikking geldt zolang geen latere haar vervangt. Een correctie op een ondertekende beschikking begint als concept met een eigen nummer; de lijst toont dan het origineel als vervangen.",
+        "You may not read this case": "U mag deze zaak niet inzien"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -13258,6 +13258,21 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Decision letters on this case": "Decision letters on this case",
+        "In order of issue, with what holds and what was replaced": "In order of issue, with what holds and what was replaced",
+        "Amending decision letter {amendmentReference}": "Amending decision letter {amendmentReference}",
+        "Withdrawing decision letter {withdrawalReference}": "Withdrawing decision letter {withdrawalReference}",
+        "Decision letter {decisionReference}": "Decision letter {decisionReference}",
+        "Draft, own number · started from {draftOf} on {draftStartedOn|date}": "Draft, own number · started from {draftOf} on {draftStartedOn|date}",
+        "Issued {issuedOn|date} · signed": "Issued {issuedOn|date} · signed",
+        "In force now": "In force now",
+        "Replaced by {replacedBy}": "Replaced by {replacedBy}",
+        "Replaced": "Replaced",
+        "Start a correction": "Start a correction",
+        "The correction could not be started": "The correction could not be started",
+        "No decision letters on this case yet": "No decision letters on this case yet",
+        "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
+        "You may not read this case": "You may not read this case"
     }
 }

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Beschikking;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,8 @@ use RuntimeException;
  * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class BeschikkingRepository {
+
+	use SearchesObjects;
 	/**
 	 * Constructor.
 	 *
@@ -93,6 +96,41 @@ class BeschikkingRepository {
 			return null;
 		}
 	}//end find()
+
+	/**
+	 * The beschikkingen of one case, as the caller may read them.
+	 *
+	 * A case holds a handful (a first beschikking and its corrections), so one
+	 * page of 100 is all of them.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The stored beschikkingen; empty when storage is unconfigured or the read fails.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	public function findByCase(string $caseId): array {
+		$objectService = $this->settingsService->getObjectService();
+		[$register, $schema] = $this->resolveRegisterSchema();
+		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
+			return [];
+		}
+
+		try {
+			return $this->searchObjectsAsArrays(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['caseId' => $caseId, '_limit' => 100],
+			);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'BeschikkingService: reading the case\'s beschikkingen failed',
+				['exception' => $e->getMessage(), 'caseId' => $caseId],
+			);
+			return [];
+		}
+	}//end findByCase()
 
 	/**
 	 * Load a beschikking or throw.

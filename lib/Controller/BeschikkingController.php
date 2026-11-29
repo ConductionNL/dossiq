@@ -72,7 +72,7 @@ class BeschikkingController extends Controller {
 	 * @param BeschikkingServiceInterface $decisionService The beschikking service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case mutation access, for issuing a successor.
+	 * @param CaseAccessGuardInterface $accessGuard Per-case access: read for the chain, mutation for issuing a successor.
 	 */
 	public function __construct(
 		string $appName,
@@ -84,6 +84,32 @@ class BeschikkingController extends Controller {
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
+
+	/**
+	 * The beschikkingen of a case in issue order, each saying whether it is in
+	 * force, replaced (and by which number) or a draft (board DqZaakBesluiten
+	 * "Beschikkingen van deze zaak").
+	 *
+	 * @param string $id The case UUID.
+	 *
+	 * @return JSONResponse `{results}`; 401 anonymous, 403 without read access to the case.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	public function chain(string $id): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+			return new JSONResponse(['error' => 'You may not read this case'], Http::STATUS_FORBIDDEN);
+		}
+
+		return new JSONResponse(['results' => $this->decisionService->chainOf(caseId: $id)]);
+	}//end chain()
 
 	/**
 	 * Compose a new beschikking from zaakdata. [T05]

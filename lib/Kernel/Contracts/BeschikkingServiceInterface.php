@@ -99,6 +99,18 @@ interface BeschikkingServiceInterface {
 	public function find(string $decisionId): ?array;
 
 	/**
+	 * The beschikkingen of a case in issue order, each saying whether it is in
+	 * force, replaced (and by which number) or a draft.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<int, array<string, string>> The chain rows.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	public function chainOf(string $caseId): array;
+
+	/**
 	 * Issue a successor to a signed beschikking.
 	 *
 	 * @param string               $originalId The beschikking being corrected or withdrawn.
