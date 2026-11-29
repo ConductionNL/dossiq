@@ -162,7 +162,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * row that appears behind the service's back is not seen, a ledger write
 	 * through the service is.
 	 *
-	 * @spec openspec/changes/setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */
