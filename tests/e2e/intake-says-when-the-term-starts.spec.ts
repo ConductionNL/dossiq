@@ -20,10 +20,10 @@
  * green as passing. `registrationDate` is what the stamp reads, so the run
  * chooses the day rather than the clock choosing it.
  *
- * ⚠️ NOT RUN IN THIS PHASE. The integration branch defers Playwright to the
- * nightly; this spec is written, tagged and left for it. The same scenarios
- * are watched against a fake engine calendar by IntakeTermStartTest and
- * IntakeConfirmationTextTest.
+ * Run live on 29 Nov 2026 (NC 34, OpenRegister main): 4/4, twice. The same
+ * scenarios are watched against a fake engine calendar by IntakeTermStartTest
+ * and IntakeConfirmationTextTest. The portal's own confirmation screen is
+ * portaliq's (src/site/components/forms/confirmation.js, momentLines).
  *
  * @spec openspec/specs/burger-notifications/spec.md
  */
@@ -138,6 +138,12 @@ test.describe('@spec REQ-TERM-040 when the clock starts', () => {
 })
 
 test.describe('@spec REQ-TERM-041 what the applicant is told', () => {
+	// The term starts at midnight in the office's timezone. A browser in UTC
+	// (the CI runner, the sandbox) writes Monday 00:00 Amsterdam as Sunday
+	// 23:00 and shows the Sunday, so the page is read the way a Dutch
+	// handler reads it.
+	test.use({ timezoneId: 'Europe/Amsterdam' })
+
 	test('the case page names when it arrived and when the clock started', async ({
 		page,
 	}) => {
@@ -146,16 +152,27 @@ test.describe('@spec REQ-TERM-041 what the applicant is told', () => {
 		await page.goto(`/apps/${REGISTER}/cases/${objectId(stamped)}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await page
-			.getByRole('tab', { name: /^(Communication|Communicatie)$/ })
-			.click()
-		const panel = page.locator('[data-testid="case-detail"]')
+		// The received moment, the flag and the term start are rows of the
+		// Contact tab ("Received at", "Received outside working hours", "Term
+		// starts at": the case schema's titles). The open panel is addressed,
+		// not the page: the side cards carry "Started" and a start date too.
+		await page.getByRole('tab', { name: /^Contact\b/ }).click()
+		const panel = page.locator(
+			'.cn-tabs__content > [role="tabpanel"]:not([hidden])',
+		)
 
 		// BOTH MOMENTS OR NEITHER. A page showing only the start would read as
 		// "your clock starts Monday" with nothing saying why, which is the
-		// same confusion in the other direction.
-		await expect(panel).toContainText('08-03-2026')
-		await expect(panel).toContainText('09-03-2026')
+		// same confusion in the other direction. The dates are matched in the
+		// formats the page writes them in, in either locale.
+		await expect(panel).toContainText(/Received at|Ontvangen op/, {
+			timeout: 20_000,
+		})
+		await expect(panel).toContainText(
+			/Received outside working hours|Buiten werktijd ontvangen/,
+		)
+		await expect(panel).toContainText(/Mar 8, 2026|8 mrt\.? 2026|08-03-2026/)
+		await expect(panel).toContainText(/Mar 9, 2026|9 mrt\.? 2026|09-03-2026/)
 	})
 
 	// THE MAIL BODY IS NOT PROBED HERE, and the reason is mechanical rather

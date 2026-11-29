@@ -46,6 +46,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -132,7 +133,8 @@ function textInput(scope: Locator, testId: string): Locator {
  */
 async function openReview(page: Page, caseId: string): Promise<void> {
 	await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-	await page.getByRole('tab', { name: 'Review' }).click()
+	// Review folds into the strip's overflow menu (menu-layout.simple.json, `overflow: true`).
+	await openCaseTab(page, /^Review$/)
 	await expect(page.getByTestId('document-review-status')).toBeVisible(PAGE_LOAD)
 }
 
@@ -155,7 +157,8 @@ async function addRule(
 	const dialog = page.getByTestId('triage-rule-dialog')
 	await expect(dialog).toBeVisible(PAGE_LOAD)
 	await textInput(dialog, 'triage-rule-name').fill(rule.name)
-	await dialog.locator(`[data-testid="triage-rule-effect-${rule.effect}"]`).first().click()
+	// The library radio hides its input; choose it by its role and label.
+	await dialog.getByRole('radio', { name: rule.effect === 'out' ? 'Not relevant' : 'Relevant', exact: true }).check({ force: true })
 	await textInput(dialog, 'triage-rule-senderDomain').fill(rule.senderDomain)
 	const saved = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/triage/rules`))
 	await dialog.getByTestId('triage-rule-save').click()
@@ -260,7 +263,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 				['reviewBatch', 'case'],
 				['triageRule', 'case'],
 			]) {
-				const res = await api.get(`${OBJECTS}/${schema}?${field}=${caseId}&_limit=200`)
+				const res = await api.get(`${OBJECTS}/${schema}?${field}=${caseId}&_limit=200`, { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
 				const rows = res.ok() ? (((await res.json())?.results ?? []) as any[]) : []
 				serverMade.push(...rows.map((row): [string, string] => [schema, objectId(row)]))
 			}
@@ -303,7 +306,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		const rows = page.getByTestId('document-review-rule-row')
 		await expect(rows).toHaveCount(2, PAGE_LOAD)
 		await expect(rows.filter({ hasText: NEWSLETTER_RULE }).getByTestId('document-review-rule-conditions')).toHaveText(
-			`sender domain is ${NEWSLETTER_DOMAIN}`,
+			`Sender domain is ${NEWSLETTER_DOMAIN}`,
 		)
 
 		const apply = page.getByTestId('document-review-apply-rules')
@@ -367,6 +370,10 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await makeBatch(async (dialog) => {
 			await textInput(dialog, 'review-batch-name').fill('Teruggehaald')
 			await textInput(dialog, `review-batch-${HANDLER_FIELD}`).fill(SECOND_REVIEWER)
+			// Every open document starts ticked (ReviewBatchDialog): untick the two in Gemeentepost.
+			for (const ref of municipal) {
+				await dialog.getByRole('checkbox', { name: ref }).uncheck({ force: true })
+			}
 			await dialog.getByRole('checkbox', { name: overturned }).check({ force: true })
 		})
 		for (const made of batches) {

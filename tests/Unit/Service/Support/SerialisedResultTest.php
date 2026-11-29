@@ -45,8 +45,8 @@ class SerialisedResultTest extends TestCase {
 			}//end jsonSerialize()
 		};
 
-		self::assertSame(['a' => 1], SerialisedResult::rowOf(value: ['a' => 1]));
-		self::assertSame(['id' => 'abc'], SerialisedResult::rowOf(value: $entity));
+		self::assertSame(expected: ['a' => 1], actual: (new SerialisedResult())->rowOf(value: ['a' => 1]));
+		self::assertSame(expected: ['id' => 'abc'], actual: (new SerialisedResult())->rowOf(value: $entity));
 	}//end testRowOfReadsArraysAndSerialisableObjects()
 
 	/**
@@ -64,11 +64,25 @@ class SerialisedResultTest extends TestCase {
 			}//end jsonSerialize()
 		};
 
-		self::assertNull(SerialisedResult::rowOf(value: 'text'));
-		self::assertNull(SerialisedResult::rowOf(value: new \stdClass()));
-		self::assertNull(SerialisedResult::rowOf(value: $scalarSerialiser));
-		self::assertSame([], SerialisedResult::arrayOf(value: null));
-		self::assertSame([], SerialisedResult::arrayOf(value: $scalarSerialiser));
-		self::assertSame(['b' => 2], SerialisedResult::arrayOf(value: ['b' => 2]));
+		self::assertNull(actual: (new SerialisedResult())->rowOf(value: 'text'));
+		self::assertNull(actual: (new SerialisedResult())->rowOf(value: new \stdClass()));
+		self::assertNull(actual: (new SerialisedResult())->rowOf(value: $scalarSerialiser));
+		self::assertSame(expected: [], actual: (new SerialisedResult())->arrayOf(value: null));
+		self::assertSame(expected: [], actual: (new SerialisedResult())->arrayOf(value: $scalarSerialiser));
+		self::assertSame(expected: ['b' => 2], actual: (new SerialisedResult())->arrayOf(value: ['b' => 2]));
 	}//end testWhatIsNoRowIsNullOrEmpty()
+
+	/**
+	 * Both readings are instance methods, so no caller reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testBothReadingsAreInstanceMethods(): void {
+		foreach (['rowOf', 'arrayOf'] as $method) {
+			$reflection = new \ReflectionMethod(objectOrMethod: SerialisedResult::class, method: $method);
+			self::assertFalse(condition: $reflection->isStatic(), message: $method.' is static');
+		}
+	}//end testBothReadingsAreInstanceMethods()
 }//end class

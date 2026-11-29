@@ -38,28 +38,22 @@ final class ObjectAuditEvents {
 	/**
 	 * The event for one entry on an object.
 	 *
-	 * @param ObjectEntity         $object    The object the entry is about.
-	 * @param string               $action    The audit action.
-	 * @param array<string, mixed> $context   What the entry records.
-	 * @param string|null          $actorId   The actor the entry names; null records the session user.
-	 * @param string|null          $actorName The actor's display name.
+	 * @param ObjectEntity                                $object  The object the entry is about.
+	 * @param string                                      $action  The audit action.
+	 * @param array<string, mixed>                        $context What the entry records.
+	 * @param array{id?: string|null, name?: string|null} $actor   The actor the entry names, by id and display name;
+	 *                                                             without an id it records the session user.
 	 *
 	 * @return ObjectAuditEvent The event.
 	 *
-	 * @spec exclude builds an OpenRegister value object; the behaviour belongs to each caller's spec
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(
-		ObjectEntity $object,
-		string $action,
-		array $context = [],
-		?string $actorId = null,
-		?string $actorName = null,
-	): ObjectAuditEvent {
+	public function eventFor(ObjectEntity $object, string $action, array $context = [], array $actor = []): ObjectAuditEvent {
 		return new ObjectAuditEvent(
 			object: $object,
 			action: $action,
 			context: $context,
-			options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actorId, name: $actorName))
+			options: new ObjectAuditEventOptions(actor: new NamedActor(id: ($actor['id'] ?? null), name: ($actor['name'] ?? null)))
 		);
-	}//end of()
+	}//end eventFor()
 }//end class

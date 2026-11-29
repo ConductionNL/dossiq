@@ -90,9 +90,11 @@ class TermStatusClockListener implements IEventListener {
 	 * @param Event $event The dispatched OpenRegister event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function reconcileFrom(Event $event): void {
-		$caseData = EventObjectPayload::firstOf(event: $event, methods: ['getNewObject', 'getObject']);
+		$caseData = (new EventObjectPayload())->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
 		if ($caseData === null || $this->isCaseSchema(object: $caseData) === false) {
 			return;
 		}

@@ -32,9 +32,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
+use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCP\IUser;
 
 /**
@@ -59,6 +61,7 @@ class GuardedCaseActions {
 	 * @param DsoCaseServiceInterface               $dsoCaseService     The DSO case service.
 	 * @param BeschikkingGenerationServiceInterface $decisionService    The beschikking generation service.
 	 * @param DsoDoorsturenNotifierInterface        $doorsturenNotifier The doorsturen event dispatcher.
+	 * @param CaseTimelineInterface|null            $timeline           The case history a forward is recorded on.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -67,6 +70,7 @@ class GuardedCaseActions {
 		private readonly DsoCaseServiceInterface $dsoCaseService,
 		private readonly BeschikkingGenerationServiceInterface $decisionService,
 		private readonly DsoDoorsturenNotifierInterface $doorsturenNotifier,
+		private readonly ?CaseTimelineInterface $timeline = null,
 	) {
 		$this->fields = new RequestBodyFields();
 	}//end __construct()
@@ -157,7 +161,7 @@ class GuardedCaseActions {
 	}//end beschikking()
 
 	/**
-	 * Announce that the case goes to another bevoegd gezag.
+	 * Announce that the case goes to another bevoegd gezag, and record it on the case history.
 	 *
 	 * @param array<string, mixed> $case   The case, as read.
 	 * @param string               $caseId The case id.
@@ -168,14 +172,29 @@ class GuardedCaseActions {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	public function forward(array $case, string $caseId, array $body, string $userId): void {
+		$target = (string)($body['targetBevoegdGezag'] ?? '');
+		$reason = (string)($body['reason'] ?? '');
 		$this->doorsturenNotifier->dispatchDoorgestuurd(
 			case: $case,
 			caseId: $caseId,
-			targetBevoegdGezag: (string)($body['targetBevoegdGezag'] ?? ''),
-			reason: (string)($body['reason'] ?? ''),
+			targetBevoegdGezag: $target,
+			reason: $reason,
 			userId: $userId
+		);
+
+		$message = 'Forwarded through the DSO to ' . $target;
+		if (trim($reason) !== '') {
+			$message .= ': ' . trim($reason);
+		}
+
+		$this->timeline?->record(
+			caseId: $caseId,
+			kind: TimelineKindsInterface::MESSAGE,
+			message: $message,
+			fields: ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => $target],
 		);
 	}//end forward()
 }//end class

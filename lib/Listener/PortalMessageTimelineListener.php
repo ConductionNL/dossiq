@@ -224,8 +224,10 @@ class PortalMessageTimelineListener implements IEventListener {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it cannot be read.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function payload(Event $event): ?array {
-		return EventObjectPayload::of(event: $event);
+		return (new EventObjectPayload())->payloadOf(event: $event);
 	}//end payload()
 }//end class

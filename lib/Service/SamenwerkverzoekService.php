@@ -88,17 +88,20 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @param string $caseId The UUID of the zaak
 	 * @param string $aangezochtGezag The requested authority identifier
 	 * @param string $rationale The reason for requesting cooperation
+	 * @param string $initiator The OIN or name of the competent authority that asks
 	 *
 	 * @return array<string,mixed> The created samenwerkverzoek object
 	 *
 	 * @throws \RuntimeException When the zaak cannot be found
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	public function initiateSamenwerking(
 		string $caseId,
 		string $aangezochtGezag,
 		string $rationale,
+		string $initiator = '',
 	): array {
 		$store = ['objectService' => $this->getObjectService(), 'register' => $this->configString(key: 'register', default: '')];
 		$case = $this->requireCase(store: $store, caseId: $caseId);
@@ -109,6 +112,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 
 		$samenwerkverzoek = [
 			'caseId' => $caseId,
+			'initiatorCompetentAuthority' => $initiator,
 			'permitApplicationRef' => $requestRef,
 			'requestedCompetentAuthority' => $aangezochtGezag,
 			'rationale' => $rationale,

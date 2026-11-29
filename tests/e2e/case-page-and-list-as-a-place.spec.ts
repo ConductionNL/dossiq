@@ -63,6 +63,7 @@ import {
 	seedCase,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import { orApiPattern } from './helpers/orApiPath.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const CASES_URL = `${APP_URL}cases`
@@ -309,7 +310,7 @@ test.describe('A case opens beside the list it came from', () => {
 		// OpenRegister decides who may read a case; the preview asks it and
 		// nothing else. A refused read is what a case the reader may not open
 		// answers, so the card must then carry none of that case's content.
-		await page.route(`**/apps/openregister/api/objects/${REGISTER}/case/${subCaseId}*`, (route) =>
+		await page.route(orApiPattern(`objects/${REGISTER}/case/${subCaseId}`), (route) =>
 			route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"Forbidden"}' }),
 		)
 		await openSubCases(page)

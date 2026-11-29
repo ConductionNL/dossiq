@@ -2567,7 +2567,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         so the class names thirteen classes again. No behaviour changes. phpmd: zero findings on the file under both
         rulesets. Characterisation, green before and after: `StufRegisterAccessTest` (15), plus
         `testAFailingListReadIsLoggedAndReadsAsEmpty` for the read `rows()` catches on the list path.
-  - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
+  - [x] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
         green, but it was dropped before push. Each renamed call site of the six static helpers carries a development
@@ -2591,3 +2591,32 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
           Left: `EventObjectPayload::of()`, whose class also serves the static `firstOf()` and `fromValue()` to five
           other callers, and `ObjectAuditEvents::of()`, whose five parameters count as a new unit finding under a new
           name; it needs a parameter object for the actor first.
+    - [x] 8dt3 `EventObjectPayload` is a stateless instance too: `payloadOf()` (was `of()`), `firstOf()` and
+          `fromValue()`, called as `(new EventObjectPayload())->...` at their ten call sites, which lose their
+          StaticAccess finding; one more `ShortMethodName` goes. No behaviour changes. Characterisation, green before
+          and after: `EventObjectPayloadTest`, `EventObjectPayloadFirstOfTest`, `ResultRowCopiesTest` and the
+          listener suites. Left of 8dt: `ObjectAuditEvents::of()` (see 8dt2).
+    - [x] 8dt4 `ObjectAuditEvents::eventFor()` (was the static `of()`): the actor is one `{id, name}` shape instead of
+          two parameters, so the builder takes four parameters and stays under the unit bound under its new name. Its
+          seven call sites build it inline and lose their StaticAccess finding; the last `ShortMethodName` goes, so all
+          ten of 8dt are done. No behaviour changes: each caller passes the same id and display name as before.
+          Characterisation, green before and after: `ObjectAuditEventsTest` (the named actor and the session user)
+          and the suites of the seven callers.
+  - [x] 8ff `Controller/DrcController` (4 suppressed: ExcessiveClassComplexity 118 against 50, ExcessiveClassLength 1215
+        lines, TooManyMethods 45, TooManyPublicMethods 13). One helper per act under `Controller/Support/`, built in the
+        constructor over the one `MappedObjectCalls` like the three already there: `DrcChunkedUpload` (the parts marker,
+        the parts a create or a read lists, and receiving one part up to the merge), `DrcDocumentCreate` (rules, save,
+        inline content, notification), `DrcDocumentRemoval` (a document or a usage right, and the clean-up after) and
+        `DrcDocumentDownload`. Bodies moved unchanged; three one-line wrappers (`flatArrayErrorResponse`,
+        `loggedBadRequest`, `mapFlatArrayObjects`) are inlined at their callers. The controller keeps the routes, the
+        token and scope checks and the order of the checks: 626 lines, complexity under 50, 21 methods, so
+        ExcessiveClassComplexity, ExcessiveClassLength and TooManyMethods are gone. TooManyPublicMethods stays (one per
+        route), and CouplingBetweenObjects is now suppressed with its reason: 17, seven of them the helpers it delegates
+        to. Four suppressions become two. phpmd: zero findings on the five files under both rulesets.
+        Characterisation, green before and after: the nine Drc controller suites (171 tests). Own tests:
+        `tests/Unit/Controller/Support/DrcDocumentHelpersTest.php` (4).
+  - [x] 8fg `Support/SerialisedResult` (22 unsuppressed StaticAccess findings, the largest group left on development). Like
+        8dt2, the reader is a stateless instance: `rowOf()` and `arrayOf()` are instance methods, called as
+        `(new SerialisedResult())->...` at their 22 call sites, which lose their StaticAccess finding. No behaviour changes.
+        Characterisation, green before and after: `SerialisedResultTest` (plus one test that neither reading is static)
+        and the suites of the 22 callers.

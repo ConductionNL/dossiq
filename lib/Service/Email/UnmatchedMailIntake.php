@@ -380,8 +380,10 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 	 * @param mixed $row The answer.
 	 *
 	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function normaliseObjectRow(mixed $row): array {
-		return SerialisedResult::arrayOf(value: $row);
+		return (new SerialisedResult())->arrayOf(value: $row);
 	}//end normaliseObjectRow()
 }//end class

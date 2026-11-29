@@ -49,11 +49,11 @@ class EventObjectPayloadFirstOfTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['id' => 'new'],
-			actual: EventObjectPayload::firstOf(event: $event, methods: ['getMissing', 'getText', 'getNewObject', 'getObject'])
+			actual: (new EventObjectPayload())->firstOf(event: $event, methods: ['getMissing', 'getText', 'getNewObject', 'getObject'])
 		);
 		$this->assertSame(
 			expected: ['id' => 'obj'],
-			actual: EventObjectPayload::firstOf(event: $event, methods: ['getObject', 'getNewObject'])
+			actual: (new EventObjectPayload())->firstOf(event: $event, methods: ['getObject', 'getNewObject'])
 		);
 	}//end testTheFirstReadableGetterAnswers()
 
@@ -65,8 +65,8 @@ class EventObjectPayloadFirstOfTest extends TestCase {
 	public function testNoReadableGetterAnswersNull(): void {
 		$event = $this->event();
 
-		$this->assertNull(actual: EventObjectPayload::firstOf(event: $event, methods: []));
-		$this->assertNull(actual: EventObjectPayload::firstOf(event: $event, methods: ['getMissing', 'getText']));
+		$this->assertNull(actual: (new EventObjectPayload())->firstOf(event: $event, methods: []));
+		$this->assertNull(actual: (new EventObjectPayload())->firstOf(event: $event, methods: ['getMissing', 'getText']));
 	}//end testNoReadableGetterAnswersNull()
 
 	/**
@@ -75,10 +75,10 @@ class EventObjectPayloadFirstOfTest extends TestCase {
 	 * @return void
 	 */
 	public function testFromValueReadsEachShape(): void {
-		$this->assertSame(expected: ['a' => 1], actual: EventObjectPayload::fromValue(object: ['a' => 1]));
-		$this->assertSame(expected: ['id' => 'obj'], actual: EventObjectPayload::fromValue(object: $this->entity(data: ['id' => 'obj'])));
-		$this->assertNull(actual: EventObjectPayload::fromValue(object: $this->entity(data: 'text')));
-		$this->assertNull(actual: EventObjectPayload::fromValue(object: 42));
+		$this->assertSame(expected: ['a' => 1], actual: (new EventObjectPayload())->fromValue(object: ['a' => 1]));
+		$this->assertSame(expected: ['id' => 'obj'], actual: (new EventObjectPayload())->fromValue(object: $this->entity(data: ['id' => 'obj'])));
+		$this->assertNull(actual: (new EventObjectPayload())->fromValue(object: $this->entity(data: 'text')));
+		$this->assertNull(actual: (new EventObjectPayload())->fromValue(object: 42));
 	}//end testFromValueReadsEachShape()
 
 	/**

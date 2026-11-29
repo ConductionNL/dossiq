@@ -189,8 +189,10 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 * @return array<string, mixed>|null The object as an array, or null when it cannot be coerced.
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $obj): ?array {
-		return SerialisedResult::rowOf(value: $obj);
+		return (new SerialisedResult())->rowOf(value: $obj);
 	}//end toArray()
 }//end class

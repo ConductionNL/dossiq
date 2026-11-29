@@ -429,6 +429,8 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 * @param string $actor The user id that decided.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function fallbackRecord(object $entity, array $context, string $actor): void {
 		$mapper = $this->settingsService->getOpenRegisterClass(class: CaseRecycleService::AUDIT_MAPPER);
@@ -441,12 +443,11 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 		}
 
 		try {
-			$mapper->recordObjectEvent(event: ObjectAuditEvents::of(
+			$mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
 				object: $entity,
 				action: self::DESTROY_ACTION,
 				context: $context,
-				actorId: $actor,
-				actorName: ($this->userSession->getUser()?->getDisplayName() ?? 'System')
+				actor: ['id' => $actor, 'name' => ($this->userSession->getUser()?->getDisplayName() ?? 'System')]
 			));
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: could not record the destruction: ' . $e->getMessage());

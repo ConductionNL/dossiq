@@ -139,6 +139,8 @@ class WooReportReadLog implements WooReportReadLogInterface {
 	 * @return void
 	 *
 	 * @throws RefusedException When the entry cannot be written.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function recordOn(array $target, array $read): void {
 		[$objectService, $mapper, $register, $schema] = $target;
@@ -146,12 +148,11 @@ class WooReportReadLog implements WooReportReadLogInterface {
 		$readerId = $context['reader'];
 		try {
 			$case = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
-			$mapper->recordObjectEvent(event: ObjectAuditEvents::of(
+			$mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
 				object: $case,
 				action: self::ACTION_THROUGHPUT,
 				context: $context,
-				actorId: $readerId,
-				actorName: $readerId,
+				actor: ['id' => $readerId, 'name' => $readerId],
 			));
 		} catch (Throwable $e) {
 			$this->logger->error(

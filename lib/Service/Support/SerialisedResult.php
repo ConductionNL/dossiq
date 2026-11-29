@@ -46,9 +46,11 @@ final class SerialisedResult {
 	 * @return array<mixed>|null The row; null when the value serialises to no array.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function rowOf(mixed $value): ?array {
-		return (new self())->objectToArrayOrNull(value: $value);
+	public function rowOf(mixed $value): ?array {
+		return $this->objectToArrayOrNull(value: $value);
 	}//end rowOf()
 
 	/**
@@ -59,8 +61,10 @@ final class SerialisedResult {
 	 * @return array<mixed> The row, or an empty array.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function arrayOf(mixed $value): array {
-		return (self::rowOf(value: $value) ?? []);
+	public function arrayOf(mixed $value): array {
+		return ($this->rowOf(value: $value) ?? []);
 	}//end arrayOf()
 }//end class

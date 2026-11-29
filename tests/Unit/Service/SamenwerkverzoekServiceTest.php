@@ -171,7 +171,8 @@ class SamenwerkverzoekServiceTest extends TestCase {
 			->with(
 				$this->callback(
 					function (array $obj) {
-						return ($obj['status'] ?? '') === 'requested';
+						return ($obj['status'] ?? '') === 'requested'
+							&& ($obj['initiatorCompetentAuthority'] ?? '') === 'gemeente-zuiddrecht';
 					}
 				),
 				$this->anything(),
@@ -208,7 +209,8 @@ class SamenwerkverzoekServiceTest extends TestCase {
 		$result = $this->service->initiateSamenwerking(
 			caseId: 'zaak-uuid-1',
 			aangezochtGezag: 'gemeente-haarlem',
-			rationale: 'Bevoegdheidsgrens.'
+			rationale: 'Bevoegdheidsgrens.',
+			initiator: 'gemeente-zuiddrecht',
 		);
 
 		$this->assertSame('requested', $result['status']);

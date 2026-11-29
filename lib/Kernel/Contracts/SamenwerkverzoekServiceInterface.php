@@ -64,6 +64,7 @@ interface SamenwerkverzoekServiceInterface {
 	 * @param string $caseId The UUID of the zaak
 	 * @param string $aangezochtGezag The requested authority identifier
 	 * @param string $rationale The reason for requesting cooperation
+	 * @param string $initiator The OIN or name of the competent authority that asks
 	 *
 	 * @return array<string,mixed> The created samenwerkverzoek object
 	 *
@@ -75,6 +76,7 @@ interface SamenwerkverzoekServiceInterface {
 		string $caseId,
 		string $aangezochtGezag,
 		string $rationale,
+		string $initiator = '',
 	): array;
 
 	/**

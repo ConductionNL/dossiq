@@ -46,14 +46,16 @@ final class EventObjectPayload {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(Event $event): ?array {
+	public function payloadOf(Event $event): ?array {
 		if (method_exists($event, 'getObject') === false) {
 			return null;
 		}
 
-		return self::fromValue(object: $event->getObject());
-	}//end of()
+		return $this->fromValue(object: $event->getObject());
+	}//end payloadOf()
 
 	/**
 	 * The payload of the first of the event's getters that answers one.
@@ -67,14 +69,16 @@ final class EventObjectPayload {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function firstOf(Event $event, array $methods): ?array {
+	public function firstOf(Event $event, array $methods): ?array {
 		foreach ($methods as $method) {
 			if (method_exists($event, $method) === false) {
 				continue;
 			}
 
-			$payload = self::fromValue(object: $event->{$method}());
+			$payload = $this->fromValue(object: $event->{$method}());
 			if ($payload !== null) {
 				return $payload;
 			}
@@ -91,8 +95,10 @@ final class EventObjectPayload {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function fromValue(mixed $object): ?array {
-		return SerialisedResult::rowOf(value: $object);
+	public function fromValue(mixed $object): ?array {
+		return (new SerialisedResult())->rowOf(value: $object);
 	}//end fromValue()
 }//end class

@@ -381,8 +381,10 @@ class CapacityGuard implements GuardEvaluatorInterface {
 	 * @param mixed $row The row.
 	 *
 	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function arrayOf(mixed $row): array {
-		return SerialisedResult::arrayOf(value: $row);
+		return (new SerialisedResult())->arrayOf(value: $row);
 	}//end arrayOf()
 }//end class
