@@ -113,6 +113,10 @@ let noRequesterCaseId = ''
  * @param value  The identifying number.
  * @param body   The row to create when none exists.
  */
+// A person is found by `displayName`, not by `citizenServiceNumber`: the BSN
+// is shown only on request, so OpenRegister refuses a filter on it (400 "is
+// shown only on request, so it cannot be filtered or sorted on") and a list
+// row carries it masked.
 async function ensureParty(
 	schema: string,
 	field: string,
@@ -143,8 +147,8 @@ test.describe('The requester on the case', () => {
 
 		protectedPersonId = await ensureParty(
 			'brpPerson',
-			'citizenServiceNumber',
-			PROTECTED.bsn,
+			'displayName',
+			PROTECTED.name,
 			{
 				citizenServiceNumber: PROTECTED.bsn,
 				name: { givenNames: 'Jan', namePrefix: 'de', surname: 'Cuykelaer' },
@@ -182,8 +186,8 @@ test.describe('The requester on the case', () => {
 
 		plainPersonId = await ensureParty(
 			'brpPerson',
-			'citizenServiceNumber',
-			PLAIN.bsn,
+			'displayName',
+			PLAIN.name,
 			{
 				citizenServiceNumber: PLAIN.bsn,
 				name: { givenNames: 'Stephan', namePrefix: '', surname: 'Janssen' },
