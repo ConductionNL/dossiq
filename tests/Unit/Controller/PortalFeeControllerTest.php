@@ -28,6 +28,7 @@ use OCA\Dossiq\Controller\PortalFeeController;
 use OCA\Dossiq\Controller\Support\PortalAssertionGate;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Service\Money\PortalFeePayment;
+use OCA\Dossiq\Service\Money\PortalFeeStatus;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -38,12 +39,15 @@ use Psr\Log\LoggerInterface;
 class PortalFeeControllerTest extends TestCase {
 	private PortalFeePayment&MockObject $payments;
 
+	private PortalFeeStatus&MockObject $statuses;
+
 	private function controller(string $assertion, array $body): PortalFeeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(fn (string $name): string => ($name === PortalAssertionVerifier::HEADER) ? $assertion : '');
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 		$this->payments = $this->createMock(PortalFeePayment::class);
+		$this->statuses = $this->createMock(PortalFeeStatus::class);
 
 		return new PortalFeeController(
 			appName: 'dossiq',
@@ -54,6 +58,7 @@ class PortalFeeControllerTest extends TestCase {
 				logger: $this->createMock(LoggerInterface::class),
 			),
 			payments: $this->payments,
+			statuses: $this->statuses,
 		);
 	}//end controller()
 
@@ -111,4 +116,29 @@ class PortalFeeControllerTest extends TestCase {
 
 		self::assertSame([409, ['error' => 'nothing_to_pay']], [$response->getStatus(), $response->getData()]);
 	}//end testARefusalKeepsItsStatus()
+
+	public function testTheStatusIsReadForTheAssertedSubjectAndReference(): void {
+		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['reference' => '2026-0042', 'subjectRef' => 'subj-mallory']);
+		$this->statuses->expects(self::once())->method('status')
+			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], '2026-0042')
+			->willReturn(['status' => 200, 'body' => ['reference' => '2026-0042', 'paymentState' => 'paid', 'paymentStateCheckedAt' => 'now']]);
+
+		$response = $controller->status();
+
+		self::assertSame([200, 'paid'], [$response->getStatus(), $response->getData()['paymentState']]);
+	}//end testTheStatusIsReadForTheAssertedSubjectAndReference()
+
+	public function testTheStatusWithoutAValidAssertionIs401(): void {
+		$controller = $this->controller('not-a-jwt', ['reference' => '2026-0042']);
+		$this->statuses->expects(self::never())->method('status');
+
+		self::assertSame(401, $controller->status()->getStatus());
+	}//end testTheStatusWithoutAValidAssertionIs401()
+
+	public function testTheStatusRefusesASupplier(): void {
+		$controller = $this->controller(PortalAssertionVerifierTest::mint(['audience' => 'supplier']), ['reference' => '2026-0042']);
+		$this->statuses->expects(self::never())->method('status');
+
+		self::assertSame(403, $controller->status()->getStatus());
+	}//end testTheStatusRefusesASupplier()
 }//end class

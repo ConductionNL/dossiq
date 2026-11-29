@@ -50,4 +50,25 @@ class CitizenManifestPayFeeTest extends TestCase {
 
 		$this->assertNotContains(CitizenManifest::PAY_FEE_ACTION, array_column(($supplier['actions'] ?? []), 'id'));
 	}//end testASupplierIsNotOfferedIt()
+
+	/**
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 */
+	public function testAResidentsPortalCanReadTheFeeStateLive(): void {
+		foreach (['client', 'citizen'] as $audience) {
+			$contribution = (new PortalContributionProvider())->getContribution(['audience' => $audience]);
+			$actions = array_column($contribution['actions'], null, 'id');
+			$action = ($actions[CitizenManifest::FEE_STATUS_ACTION] ?? null);
+
+			$this->assertNotNull($action, $audience . ' is offered feeStatus');
+			$this->assertSame('/index.php/apps/dossiq/api/portal/fee/status', $action['endpoint']);
+			$this->assertSame('POST', $action['method']);
+			$this->assertSame('substantial', $action['minTrust'], 'the same trust as paying');
+			$this->assertSame(['reference'], $action['fields']);
+			$this->assertArrayNotHasKey('theme', $action);
+		}
+
+		$supplier = (new PortalContributionProvider())->getContribution(['audience' => 'supplier']);
+		$this->assertNotContains(CitizenManifest::FEE_STATUS_ACTION, array_column(($supplier['actions'] ?? []), 'id'));
+	}//end testAResidentsPortalCanReadTheFeeStateLive()
 }//end class

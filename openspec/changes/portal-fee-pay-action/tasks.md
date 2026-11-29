@@ -20,6 +20,11 @@ Tier: V1. Kind: code. Half: portaliq `intake-pay-on-submit`, buildiq `forms-fee-
 
 - [x] 3.1 (`docs/Features/portal-fee-payment.md`, listed in `docs/Features/README.md`) A section in `docs/` for administrators: name `payFee` as the case type's `portalFee.payAction`, grant dossiq `payment.request` in shillinq's `paymentActionApps`.
 
+## 5. Live payment state for the return page (coordinator 29 Nov 2026, b-buildiq question, option c)
+
+- [x] 5.1 (built: `lib/Service/Money/PortalFeeStatus.php`, `PortalFeeController::status()`, route `portalFee#status` `POST /api/portal/fee/status`, `CitizenManifest::feeStatusAction()`, goldens regenerated, additions only) `feeStatus` answers the live `paymentState` of the subject's own case through `CasePaymentReader::stateOf()` (REQ-PFP-002). Portaliq's status reads it (portaliq lane).
+  - unit: `PortalFeeStatusTest` (live state over the stored projection, stale stays stale, someone else's case 404 unread, low trust 403, bad reference 400, failing case read 503), `PortalFeeControllerTest` (status for the asserted subject, 401, supplier 403), `CitizenManifestPayFeeTest::testAResidentsPortalCanReadTheFeeStateLive`
+
 ## 4. Live check
 
 - [ ] 4.1 (live pass, decision 139) buildiq `forms-fee-on-submit` T07: a form with a fee of 25 EUR on the dev portal, signed in at `substantial`, submits, shows "Pay €25.00 now", and returns as paid with integriq's `log` provider.
