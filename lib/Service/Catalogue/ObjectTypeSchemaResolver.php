@@ -142,6 +142,8 @@ class ObjectTypeSchemaResolver {
 	 * @param string $objectUrl The URL.
 	 *
 	 * @return bool True for an OpenRegister objects URL.
+	 *
+	 * @spec openspec/specs/catalogue/spec.md
 	 */
 	public function namesSchema(string $objectUrl): bool {
 		return self::schemaNamedIn(objectUrl: $objectUrl) !== '';
@@ -153,6 +155,8 @@ class ObjectTypeSchemaResolver {
 	 * @param string $objectUrl The URL.
 	 *
 	 * @return string The schema id or slug.
+	 *
+	 * @spec openspec/specs/catalogue/spec.md
 	 */
 	public static function schemaNamedIn(string $objectUrl): string {
 		return (self::segmentsOf(objectUrl: $objectUrl)['schema'] ?? '');
@@ -262,6 +266,8 @@ class ObjectTypeSchemaResolver {
 	 * @param array<string, mixed> $properties The schema's properties.
 	 *
 	 * @return array<int, string> The views.
+	 *
+	 * @spec openspec/specs/catalogue/spec.md
 	 */
 	public static function viewsOf(array $properties): array {
 		foreach ($properties as $property) {
