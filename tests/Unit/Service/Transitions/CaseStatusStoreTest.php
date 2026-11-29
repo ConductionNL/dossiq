@@ -189,14 +189,8 @@ class CaseStatusStoreTest extends TestCase {
 		);
 
 		$record = $this->store($moveEntry)->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 's2',
-			fromStatus: 's1',
-			label: 'Approve',
-			comment: 'looks fine',
-			evaluatedGuards: [['type' => 'role', 'passed' => true]],
-			noWorkflowTemplate: false,
-			actor: 'alice',
+			move: ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => 'looks fine', 'actor' => 'alice'],
+			verdict: ['evaluatedGuards' => [['type' => 'role', 'passed' => true]], 'noWorkflowTemplate' => false],
 		);
 
 		$this->assertSame(['id' => 'rec-1'], $record);
@@ -221,16 +215,35 @@ class CaseStatusStoreTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A move given whole with a via says so on its record and hands the record to the timeline.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveMadeThroughTheAssistantIsRecordedAsSuch(): void {
+		$this->objects->saveResult = ['id' => 'rec-2', 'via' => 'assistant'];
+		$moveEntry = $this->createMock(originalClassName: StatusMoveEntry::class);
+		$moveEntry->expects($this->once())->method('record')->with(
+			'case-1', 's2', 's1', 'Approve', null, ['id' => 'rec-2', 'via' => 'assistant'], 'alice',
+		);
+
+		$move   = ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null];
+		$record = $this->store(moveEntry: $moveEntry)->writeStatusRecord(
+			move: ($move + ['actor' => 'alice', 'via' => 'assistant']),
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
+		);
+
+		$this->assertSame(expected: ['id' => 'rec-2', 'via' => 'assistant'], actual: $record);
+		$this->assertSame(expected: 'alice', actual: $this->objects->calls[0][1]['actor']);
+		$this->assertSame(expected: 'assistant', actual: $this->objects->calls[0][1]['via']);
+	}//end testAMoveMadeThroughTheAssistantIsRecordedAsSuch()
+
 	public function testWriteStatusRecordOmitsAnEmptyActorOriginAndComment(): void {
 		$this->store()->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 's2',
-			fromStatus: '',
-			label: 'Start',
-			comment: '',
-			evaluatedGuards: [],
-			noWorkflowTemplate: true,
-			actor: '   ',
+			move: ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => '', 'label' => 'Start', 'comment' => '', 'actor' => '   '],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 
 		$this->assertSame(
@@ -242,7 +255,8 @@ class CaseStatusStoreTest extends TestCase {
 				'dispatchedActions' => [],
 				'noWorkflowTemplate' => true,
 			],
-			$this->objects->calls[0][1]
+			$this->objects->calls[0][1],
+			'a move made by hand carries no via'
 		);
 	}
 
@@ -251,7 +265,10 @@ class CaseStatusStoreTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('status_record_schema_not_configured');
 
-		$this->store()->writeStatusRecord('case-1', 's2', 's1', 'Go', null, [], false);
+		$this->store()->writeStatusRecord(
+			move: ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Go', 'comment' => null],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
+		);
 	}
 
 	public function testWriteStatusRecordRefusesWithoutStorage(): void {
@@ -259,7 +276,10 @@ class CaseStatusStoreTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('storage_unavailable');
 
-		$this->store()->writeStatusRecord('case-1', 's2', 's1', 'Go', null, [], false);
+		$this->store()->writeStatusRecord(
+			move: ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Go', 'comment' => null],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
+		);
 	}
 
 	public function testUpdateStatusRecordSavesOrReturnsTheRecordUnchanged(): void {

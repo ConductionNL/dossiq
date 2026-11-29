@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\StatusTransitionService;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -154,19 +155,28 @@ class CaseTools implements CaseToolsInterface {
 	/**
 	 * Make the transition as the user, translating a blocked or refused move into an error envelope.
 	 *
+	 * The move runs as the user who confirmed it, with their rights, and is
+	 * recorded as made through the assistant (REQ-CRS-24).
+	 *
 	 * @param IUser                 $user The user the move is made as.
 	 * @param array<string, string> $move The `caseId`, `transitionId`, `comment` and `resultTypeId` as the tool received them.
 	 *
 	 * @return array<string, mixed> The engine's answer, or an error envelope.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function transitioned(IUser $user, array $move): array {
 		try {
-			return $this->transitions->execute(
+			$ask = new TransitionAsk(
 				caseId: $move['caseId'],
 				transitionId: $move['transitionId'],
-				comment: $this->orNull(value: $move['comment']),
 				userId: $user->getUID(),
 				resultTypeId: $this->orNull(value: $move['resultTypeId']),
+			);
+
+			return $this->transitions->executeAsked(
+				ask: $ask->withVia(via: TransitionAsk::VIA_ASSISTANT),
+				comment: $this->orNull(value: $move['comment']),
 			);
 		} catch (GuardFailedException $e) {
 			return [
