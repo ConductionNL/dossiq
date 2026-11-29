@@ -80,6 +80,17 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	private const BASELINE_STORE = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore';
 
 	/**
+	 * OpenRegister's store of the rules an app projects at runtime (REQ-RPG-001).
+	 *
+	 * Its `GroupRightsReconciler` reconciles every app's declared groups against
+	 * the rights the app declared, and strips any other rule for them, after
+	 * any app's import and hourly. The team rules this projector writes are
+	 * not in the register JSON, so unless they are declared here they are
+	 * stripped as soon as the reconciler runs.
+	 */
+	private const RUNTIME_RIGHTS = 'OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface';
+
+	/**
 	 * The app config key that lists every team the projector has written a rule for.
 	 */
 	public const MANAGED_TEAMS_KEY = 'case_team_access_managed_teams';
@@ -220,6 +231,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	private function projectOnto($schemaMapper, $schema): bool {
 		$caseTypes = $this->caseTypeTeams();
 		$desired = $this->rules->block(shipped: $this->shippedBlock(), caseTypes: $caseTypes);
+		$this->declareRuntimeRights(block: $desired);
 		$live = ($schema->getAuthorization() ?? []);
 		$managed = $this->managedTeams(current: $caseTypes);
 		$block = $this->mergedBlock(desired: $desired, against: ['live' => $live, 'managed' => $managed]);
@@ -233,6 +245,54 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 
 		return $changed;
 	}//end projectOnto()
+
+	/**
+	 * Declare the projected block to OpenRegister as rights dossiq holds at runtime.
+	 *
+	 * Declared before the schema is written and on every projection, also when
+	 * the block on the schema is unchanged, so an instance that was projected
+	 * before OpenRegister had this store gets its declaration on the next run.
+	 * Optional like the other OpenRegister services the projector reads: an
+	 * OpenRegister without the store has no reconciler that strips the rules.
+	 * A store that throws is logged and does not stop the write.
+	 *
+	 * @param array<string, mixed> $block The block the rules ask for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 */
+	private function declareRuntimeRights(array $block): void {
+		// Asked for, not checked with `has()`: OpenRegister binds the contract
+		// in ITS app container, which Nextcloud's container reaches on `get()`
+		// for an `OCA\OpenRegister\` name and does not report on `has()`. Live,
+		// `has()` answered false on an OpenRegister that has the store, so
+		// nothing was declared. A lookup that fails is an OpenRegister without
+		// the store, which has no reconciler to strip the rules either.
+		try {
+			$store = $this->container->get(self::RUNTIME_RIGHTS);
+		} catch (Throwable) {
+			return;
+		}
+
+		if (is_object($store) === false || method_exists($store, 'declare') === false) {
+			return;
+		}
+
+		try {
+			$store->declare(
+				appId: AppIdentity::APP_ID,
+				kind: 'schema',
+				slug: self::CASE_SCHEMA_SLUG,
+				authorization: $block,
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: could not declare the handling team rules to OpenRegister; its reconciler may strip them',
+				['exception' => $e->getMessage()]
+			);
+		}
+	}//end declareRuntimeRights()
 
 	/**
 	 * The merged authorization block, with kept-local and restored rules reported.

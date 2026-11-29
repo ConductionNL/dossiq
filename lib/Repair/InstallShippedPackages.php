@@ -232,7 +232,7 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	private function reapplyAccessRules(IOutput $output): void {
