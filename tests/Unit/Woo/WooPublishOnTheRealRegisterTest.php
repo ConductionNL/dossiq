@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
@@ -60,6 +61,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -220,7 +223,7 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
 				urlGenerator: $urls
 			),
-			caseDocuments: $this->documents,
+			sources: new PublicationSources(settingsService: $this->settings, caseDocuments: $this->documents),
 		);
 
 		$published = $service->publish(self::CASE);

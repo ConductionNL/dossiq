@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\WOODecisionService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
@@ -78,6 +79,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
@@ -270,10 +273,13 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
 				urlGenerator: $urls
 			),
-			caseDocuments: new WooCaseDocuments(
+			sources: new PublicationSources(
 				settingsService: $this->settings,
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				caseDocuments: new WooCaseDocuments(
+					settingsService: $this->settings,
+					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					logger: $this->createMock(originalClassName: LoggerInterface::class)
+				),
 			),
 		);
 
