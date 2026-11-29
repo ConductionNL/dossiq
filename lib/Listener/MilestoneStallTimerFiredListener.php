@@ -69,20 +69,22 @@ class MilestoneStallTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;
 		}
 
-		$metadata = TimerFire::metadataFrom(event: $event, source: MilestoneStallTimerInterface::METADATA_SOURCE);
+		$metadata = (new TimerFire())->metadataFrom(event: $event, source: MilestoneStallTimerInterface::METADATA_SOURCE);
 		$caseId   = (string) ($metadata['caseId'] ?? '');
-		if ($metadata === null || $caseId === '' || TimerFire::isBreach(event: $event) === false) {
+		if ($metadata === null || $caseId === '' || (new TimerFire())->isBreach(event: $event) === false) {
 			return;
 		}
 
 		$identifier = (string) ($metadata['milestoneIdentifier'] ?? '');
-		$failure    = TimerFire::runAsAccount(
+		$failure    = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->notifyIfStalled(caseId: $caseId, identifier: $identifier)
 		);

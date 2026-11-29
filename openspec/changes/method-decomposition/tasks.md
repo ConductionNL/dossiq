@@ -2620,7 +2620,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `(new SerialisedResult())->...` at their 22 call sites, which lose their StaticAccess finding. No behaviour changes.
         Characterisation, green before and after: `SerialisedResultTest` (plus one test that neither reading is static)
         and the suites of the 22 callers.
-  - [x] 8fh Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
+  - [x] 8fh `Listener/Support/TimerFire` (15 unsuppressed StaticAccess findings). As in 8fg: `metadataFrom()`, `isBreach()`
+        and `runAsAccount()` are instance methods, called as `(new TimerFire())->...` in the six timer listeners, whose 15
+        call sites lose their StaticAccess finding. No behaviour changes. Characterisation, green before and after:
+        `TimerFireTest` (plus one test that none of the three is static) and the six timer listener suites.
+  - [x] 8fi Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
         instance: `WooStartFromListener::payload()`, `BezwaarLifecycleListener::extractObject()` and
         `DocumentJoinHomingListener::payload()` call `(new EventObjectPayload())->...`, so PHPMD reports nothing for
         the rule without them. Found by lifting every `@SuppressWarnings(PHPMD.*)` in `lib/` one at a time against

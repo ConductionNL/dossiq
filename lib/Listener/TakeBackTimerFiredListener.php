@@ -70,6 +70,8 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
@@ -84,7 +86,7 @@ class TakeBackTimerFiredListener implements IEventListener {
 		$caseId   = (string) $metadata['caseId'];
 		$routedTo = (string) $metadata['routedTo'];
 		$routedAt = (string) ($metadata['routedAt'] ?? '');
-		$failure  = TimerFire::runAsAccount(
+		$failure  = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->router->takeBack(caseId: $caseId, routedTo: $routedTo, routedAt: $routedAt)
 		);
@@ -99,13 +101,15 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 * @param FlowTimerFiredEvent $event The fire.
 	 *
 	 * @return array<string, mixed>|null The metadata, carrying a case and where it was routed, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function takeBackFire(FlowTimerFiredEvent $event): ?array {
-		$metadata = TimerFire::metadataFrom(event: $event, source: TakeBackWindowInterface::METADATA_SOURCE);
+		$metadata = (new TimerFire())->metadataFrom(event: $event, source: TakeBackWindowInterface::METADATA_SOURCE);
 		if ($metadata === null
 			|| (string) ($metadata['caseId'] ?? '') === ''
 			|| (string) ($metadata['routedTo'] ?? '') === ''
-			|| TimerFire::isBreach(event: $event) === false
+			|| (new TimerFire())->isBreach(event: $event) === false
 		) {
 			return null;
 		}
