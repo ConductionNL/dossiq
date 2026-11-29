@@ -178,7 +178,7 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Files|Bestanden)$/ }).click()
+		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 
 		const row = page.locator(`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`)
 		await expect(row).toBeVisible({ timeout: 30_000 })
