@@ -52,7 +52,7 @@ interface AccruingAmountSettlerInterface {
 	 *
 	 * @throws RuntimeException When the store is not configured or a save fails.
 	 *
-	 * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+	 * @spec openspec/specs/accruing-amount/spec.md
 	 */
 	public function settle(
 		string $schemaConfigKey,
