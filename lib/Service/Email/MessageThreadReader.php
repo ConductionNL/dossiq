@@ -207,16 +207,23 @@ class MessageThreadReader {
 	 * The header names its own offset, so no zone is chosen here: the moment
 	 * is read in the offset it names and written out from its timestamp.
 	 *
+	 * Parsed with `date_create_immutable_from_format()`, the function form of
+	 * `DateTimeImmutable::createFromFormat()` with the same answers (false
+	 * for a value the format does not read), so the class is not reached
+	 * statically.
+	 *
 	 * @param string $value The header value.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function date(string $value): string {
 		$value = trim((string)preg_replace('/\s*\([^)]*\)\s*$/', '', $value));
 		foreach (self::DATE_FORMATS as $format) {
-			$moment = DateTimeImmutable::createFromFormat($format, $value);
+			$moment = date_create_immutable_from_format($format, $value);
 			if ($moment instanceof DateTimeImmutable) {
-				return DateTimeImmutable::createFromFormat('U', (string)$moment->getTimestamp())->format(DateTimeInterface::ATOM);
+				return date_create_immutable_from_format('U', (string)$moment->getTimestamp())->format(DateTimeInterface::ATOM);
 			}
 		}
 

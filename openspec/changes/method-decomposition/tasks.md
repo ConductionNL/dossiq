@@ -2738,3 +2738,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         builds the sweep the same way. `ApiCredentialResolver::refusalMessage()` (2 more findings) was left: its two callers
         mock the resolver in their tests, so an instance method there would be stubbed; it needs its own class, which
         raises the callers' coupling, so it is a slice of its own.
+  - [x] 8fs `ApiCredentialResolver::refusalMessage()` leaves the resolver (2 unsuppressed StaticAccess findings, in
+        `ZgwService::credentialRefusal()` and `ZgwAuthMiddleware::consumerConfiguration()`; the slice 8fr left open). The
+        refusal text and its message table move unchanged to the stateless `Service/Zgw/CredentialRefusal::messageFor()`,
+        which both callers build as `(new CredentialRefusal())->messageFor()`, so the mocked resolver in their tests no
+        longer decides the text. phpmd on development: 13 findings to 11; no coupling finding on either caller. The ten
+        refusal cases move from `ApiCredentialResolverTest` to `CredentialRefusalTest` (11 tests, seen red with the expired
+        line broken). Green before and after: `tests/Unit/Service/Zgw` and `tests/Unit/Middleware` (434 tests) and the
+        `ZgwService` suites; the full suite's failing set is development's.
+  - [x] 8ft `Email/MessageThreadReader::date()` (1 unsuppressed StaticAccess finding on `\DateTimeImmutable`). Both
+        `createFromFormat()` calls become `date_create_immutable_from_format()`, its function form with the same
+        answers (false for a value the format does not read), so a `Date` header reads exactly as before. phpmd: zero
+        findings on the class under both rulesets. Green before and after: `MessageThreadReaderTest` (the UTC date and the
+        unreadable one), `CaseMailThreadsTest` and `WooGatherAddTest` (32 tests).
+  - [x] 8fu `composer phpstan` was red on development with one finding, `function.alreadyNarrowedType` on the
+        `method_exists($options, 'withWooCase')` guard in `FilinqRedactionClient::anonymizeOptions()`: phpstan reads the
+        filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
+        no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
+        `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
