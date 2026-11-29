@@ -486,15 +486,25 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 				+ 'cannot be started in the last minute of the day',
 		).toBeGreaterThan(Date.now())
 
+		// 🔴 A DEADLINE FAR OUT, NOT NONE. The inbox has no text or object
+		// filter and pages 20 rows sorted `-dueAt`, where an undated task sorts
+		// LAST: behind every dated task this run and earlier runs seeded, it
+		// fell off page one and the All, Mine and Closed lenses read as empty
+		// (live, 29 Nov 2026). Sixty days out heads that sort and stays outside
+		// every window a lens asks for, exactly as no deadline did.
+		const farOut = instant(60, 9)
+
 		tasks['task-mine'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-mine`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: ME,
 			state: 'active',
 		})
 		tasks['task-other'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-other`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: OTHER,
 			state: 'active',
 		})
@@ -505,6 +515,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		tasks['task-unclaimed'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-unclaimed`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			state: 'available',
 			candidateUsers: [ME],
 		})
@@ -514,6 +525,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		tasks['task-done'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-done`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: ME,
 			state: 'active',
 		})
@@ -936,8 +948,11 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// owns: skipping the whole test on an old engine used to take
 		// dossiq's own claim down with openregister's. Probed by behaviour in
 		// `beforeAll`, never off a version string.
-		const asked = inboxQueries(page)
+		// Listening starts after the default window is gone: that first
+		// request carries a `dueAfter` of its own (the month), and it is not
+		// the lens's.
 		await visitTasks(page)
+		const asked = inboxQueries(page)
 		await chooseLens(page, CHIPS.dueThisWeek)
 
 		// 🔴 THE REQUEST FIRST, THE ROW AFTER. See the Overdue test below for
@@ -1105,6 +1120,34 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		return dialog
 	}
 
+	/**
+	 * Rehearse the bulk action, then commit it, the way the dialog asks.
+	 *
+	 * The dialog is two steps since the bulk job moved onto the library's
+	 * CnBulkJobProgress: "See what would happen" (`bulk-rehearse`) writes
+	 * nothing and reads back what every case would get, and only the job's
+	 * own commit (`bulk-job-commit`) acts. The act is done once the job says
+	 * how many cases it applied: the dialog's result card for a transition
+	 * (`bulk-result`), the job's applied count for the other modes.
+	 *
+	 * @param dialog  The open bulk dialog.
+	 * @param applied How many cases the job must apply.
+	 * @return Resolves when the job has applied them.
+	 */
+	async function rehearseAndCommit(dialog: Locator, applied: number): Promise<void> {
+		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
+		await expect(rehearse).toBeEnabled({ timeout: 20_000 })
+		await rehearse.click()
+
+		const commit = dialog.locator('[data-testid="bulk-job-commit"]')
+		await expect(commit, 'the rehearsal comes back with a commit').toBeVisible({ timeout: 30_000 })
+		await commit.click()
+
+		const done = dialog.locator('[data-testid="bulk-result"], [data-testid="bulk-job-count-applied"]').first()
+		await expect(done).toBeVisible({ timeout: 60_000 })
+		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`))
+	}
+
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
 	//
 	// 🔴 STILL NO ANCHOR, AND THE MISSING HALF IS NAMED RATHER THAN GLOSSED.
@@ -1136,13 +1179,8 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Quarterly clean-up')
 
-		const execute = dialog.locator('[data-testid="bulk-execute"]')
-		await expect(execute).toBeEnabled({ timeout: 20_000 })
-		await execute.click()
-
-		await expect(
-			dialog.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/2 of 2|2 van 2/, { timeout: 30_000 })
+		await rehearseAndCommit(dialog, 2)
+		await expect(dialog.locator('[data-testid="bulk-result"]')).toContainText(/2 of 2|2 van 2/)
 
 		// The engine ran for both cases, not just the dialog's counter.
 		for (const key of ['bulk-a', 'bulk-b']) {
@@ -1155,17 +1193,19 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('no reason, no execute', async ({ page }) => {
 		const dialog = await openBulkAction(page, ['suspend-me'], 'suspend')
 
-		// The preview has come back and the case is ready; the only thing
-		// missing is the reason, and that alone keeps Execute disabled.
-		await expect(
-			dialog.locator('[data-testid="bulk-preview-summary"]'),
-		).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.locator('[data-testid="bulk-execute"]')).toBeDisabled()
+		// The suspension's own field (the days) is filled by default; the only
+		// thing missing is the reason, and that alone keeps the first step,
+		// "See what would happen", disabled. Nothing can be committed before
+		// it, so no reason means no execute.
+		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
+		await expect(dialog.locator('[data-testid="bulk-days"]')).toBeVisible({ timeout: 30_000 })
+		await expect(rehearse).toBeDisabled()
+		await expect(dialog.locator('[data-testid="bulk-job-commit"]')).toHaveCount(0)
 
 		await dialog
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Awaiting documents')
-		await expect(dialog.locator('[data-testid="bulk-execute"]')).toBeEnabled()
+		await expect(rehearse).toBeEnabled()
 	})
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
@@ -1182,10 +1222,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await suspend
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Awaiting documents')
-		await suspend.locator('[data-testid="bulk-execute"]').click()
-		await expect(
-			suspend.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(suspend, 1)
 
 		// The case itself records the suspension, with the reason: the
 		// journal on the case is what the case page reads to say it is
@@ -1207,10 +1244,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await resume
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Documents received')
-		await resume.locator('[data-testid="bulk-execute"]').click()
-		await expect(
-			resume.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(resume, 1)
 
 		await expect
 			.poll(
@@ -1241,11 +1275,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 		await dialog.locator('[data-testid="bulk-new-deadline"]').fill(day(20))
 		await dialog.locator('[data-testid="bulk-reason"]').fill('Complex case')
-		await dialog.locator('[data-testid="bulk-execute"]').click()
-
-		await expect(
-			dialog.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(dialog, 1)
 
 		await expect
 			.poll(
