@@ -40,6 +40,8 @@ final class InheritedRowValues {
 	 * @param mixed $value The value.
 	 *
 	 * @return boolean True when it is null, an empty string or an empty array.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function isEmpty(mixed $value): bool {
 		if ($value === null || $value === []) {
@@ -60,6 +62,8 @@ final class InheritedRowValues {
 	 * @param array<int, array<string, mixed>> $rows The rows a type declares.
 	 *
 	 * @return bool True when the rows hold both.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function isWholeLifecycle(array $rows): bool {
 		$final = array_filter($rows, static fn (array $row): bool => (($row['isFinal'] ?? false) === true));
