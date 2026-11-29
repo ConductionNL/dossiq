@@ -318,8 +318,13 @@ class WorkingDayRoll {
 		}
 
 		try {
-			return $this->calculator->add(
-				new SlaAddition(start: $start, value: (float)$days, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
+			// The engine answers an instant on the calendar's clock; the end is the DAY it names.
+			return (new CalendarDay())->dayNamed(
+				answered: $this->calculator->add(
+					new SlaAddition(start: $start, value: (float)$days, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
+				),
+				calendar: $this->calendar,
+				asked: $start->getTimezone()
 			);
 		} catch (Throwable $e) {
 			$this->logger?->warning(
