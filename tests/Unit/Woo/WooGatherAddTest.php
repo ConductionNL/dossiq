@@ -714,7 +714,7 @@ class WooGatherAddTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	public function testAPickWithoutAPlanCustodianIsRefusedAlone(): void {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/a.pdf', fileId: 11, content: 'a');
@@ -741,7 +741,7 @@ class WooGatherAddTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	public function testProvenanceCarriesCustodianAndSystem(): void {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/a.pdf', fileId: 11, content: 'a');
@@ -759,7 +759,7 @@ class WooGatherAddTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
 	public function testADuplicateIsListedNotAdded(): void {
 		$this->userFiles[11] = $this->fileDouble(path: '/pjansen/files/Ruimte/notulen.pdf', fileId: 11, content: 'dezelfde bytes');
@@ -784,7 +784,7 @@ class WooGatherAddTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
 	public function testAnUnreadablePickIsRecorded(): void {
 		$results = $this->service()->addPicks(caseId: self::CASE_ID, picks: [['source' => 'microsoft365', 'custodian' => 'Wethouder Ruimte', 'key' => 'message:9', 'location' => 'Postvak']], terms: 't', user: $this->user, custodians: self::CUSTODIANS);

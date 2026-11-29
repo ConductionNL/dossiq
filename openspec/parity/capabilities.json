@@ -12879,7 +12879,7 @@
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {
@@ -17391,9 +17391,9 @@
 					"openspec/changes/woo-request-scoped-access",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi",
 					"openspec/changes/woo-requester-notices-really-go-out",
-					"openspec/changes/woo-request-corpus-collection",
+					"openspec/changes/archive/2026-11-29-woo-request-corpus-collection",
 					"openspec/changes/woo-review-triage",
-					"openspec/changes/woo-review-recall-and-stopping",
+					"openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping",
 					"openspec/changes/woo-review-reports"
 				]
 			},
@@ -18374,7 +18374,7 @@
 				],
 				"plan": [
 					"openspec/changes/case-type-pins-are-views",
-					"openspec/changes/saved-filters-manage-and-defaults"
+					"openspec/changes/archive/2026-11-29-saved-filters-manage-and-defaults"
 				]
 			},
 			"evidence": {
@@ -19058,7 +19058,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {

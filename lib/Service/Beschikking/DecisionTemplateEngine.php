@@ -153,8 +153,9 @@ class DecisionTemplateEngine {
 	 * @return string|null The source slug.
 	 *
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function vendorSlugOf(string $engine): ?string {
+	public function vendorSlugOf(string $engine): ?string {
 		if (str_starts_with($engine, self::VENDOR_PREFIX) === false) {
 			return null;
 		}
@@ -175,8 +176,9 @@ class DecisionTemplateEngine {
 	 * @return string The display name; the slug itself for an unknown source.
 	 *
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function vendorName(string $slug): string {
+	public function vendorName(string $slug): string {
 		return (self::VENDOR_NAMES[$slug] ?? $slug);
 	}//end vendorName()
 

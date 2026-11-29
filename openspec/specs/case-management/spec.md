@@ -5159,34 +5159,36 @@ The Objects page SHALL be an `index` page over the case object schema with the A
 - **WHEN** a user opens Objects
 - **THEN** the add button reads "Add case object" and not the generic "Add Item"
 
-### Requirement: A case opens beside its list, which keeps its position (REQ-CPL-01)
+### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
 
-`#Cases` and `#Queue` SHALL declare that a case opens beside the list. The
-list SHALL keep its scroll position and its selection while a case is
-open. No other dossiq page SHALL declare it. dossiq SHALL ship no split
-view component.
+A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
+boards DqWachtrij and DqZaak draw it (round 6, 9 Oct 2026). Going back to the
+list, by the browser's Back or the breadcrumb, SHALL bring the list back at
+its scroll position and with its selection. No dossiq page SHALL declare a
+split view, and dossiq SHALL ship no split view component.
 
 #### Scenario: the queue does not scroll back to the top
 @e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
 
 - **GIVEN** a handler scrolled to the fortieth case in the queue
 - **WHEN** they open that case
+- **THEN** the case SHALL open as its own page
+- **WHEN** they go back to the queue
 - **THEN** the list SHALL still be at the fortieth case
-- **AND** the case SHALL be readable beside it
 
 #### Scenario: closing the case leaves the list where it was
 @e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
 
-- **GIVEN** a case open beside a scrolled list
-- **WHEN** the handler closes it
+- **GIVEN** a case opened from a scrolled list
+- **WHEN** the handler goes back to the list
 - **THEN** the list SHALL be unchanged
 
-#### Scenario: a page nobody triages from does not declare it
-@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares it on no page anybody merely browses"
+#### Scenario: no page declares a side-by-side case
+@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
 
-- **GIVEN** the case types page
-- **WHEN** its manifest is read
-- **THEN** it SHALL NOT declare a side-by-side case
+- **GIVEN** the app's manifest
+- **WHEN** its pages are read
+- **THEN** no page SHALL declare a split view
 
 ### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
 

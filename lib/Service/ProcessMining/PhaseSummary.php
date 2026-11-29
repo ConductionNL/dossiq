@@ -222,7 +222,7 @@ class PhaseSummary {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Column => statistics.
 	 *
-	 * @spec openspec/changes/status-type-phase/specs/process-mining/spec.md#requirement-days-per-phase-groups-statuses-by-their-phase
+	 * @spec openspec/specs/process-mining/spec.md#requirement-days-per-phase-groups-statuses-by-their-phase
 	 */
 	private function columnsOf(array $stats): array {
 		$phased = array_filter($stats, static fn (array $stat): bool => (string)($stat['statusPhase'] ?? '') !== '') !== [];

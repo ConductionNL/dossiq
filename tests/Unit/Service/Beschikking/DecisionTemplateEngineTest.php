@@ -136,11 +136,27 @@ class DecisionTemplateEngineTest extends TestCase {
 	 * @return void
 	 */
 	public function testVendorSlugAndName(): void {
-		$this->assertSame('xential', DecisionTemplateEngine::vendorSlugOf('vendor:xential'));
-		$this->assertNull(DecisionTemplateEngine::vendorSlugOf('filinq'));
-		$this->assertNull(DecisionTemplateEngine::vendorSlugOf('vendor:'));
-		$this->assertSame('SmartDocuments', DecisionTemplateEngine::vendorName('smartdocuments'));
-		$this->assertSame('Xential', DecisionTemplateEngine::vendorName('xential'));
-		$this->assertSame('acme', DecisionTemplateEngine::vendorName('acme'));
+		$engines = $this->engines(kinds: null);
+
+		$this->assertSame(expected: 'xential', actual: $engines->vendorSlugOf(engine: 'vendor:xential'));
+		$this->assertNull(actual: $engines->vendorSlugOf(engine: 'filinq'));
+		$this->assertNull(actual: $engines->vendorSlugOf(engine: 'vendor:'));
+		$this->assertSame(expected: 'SmartDocuments', actual: $engines->vendorName(slug: 'smartdocuments'));
+		$this->assertSame(expected: 'Xential', actual: $engines->vendorName(slug: 'xential'));
+		$this->assertSame(expected: 'acme', actual: $engines->vendorName(slug: 'acme'));
 	}//end testVendorSlugAndName()
+
+	/**
+	 * The vendor slug and name are read on the instance the adapter holds, so
+	 * neither is static (method-decomposition: no StaticAccess at the call site).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheVendorReadersAreInstanceMethods(): void {
+		foreach (['vendorSlugOf', 'vendorName'] as $method) {
+			$this->assertFalse(condition: (new \ReflectionMethod(DecisionTemplateEngine::class, $method))->isStatic(), message: $method);
+		}
+	}//end testTheVendorReadersAreInstanceMethods()
 }//end class

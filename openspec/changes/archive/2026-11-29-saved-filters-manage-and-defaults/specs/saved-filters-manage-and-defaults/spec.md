@@ -32,7 +32,7 @@ The menu item "Verwijderen" SHALL say "Ook bij wie het is gedeeld". The dialog "
 
 - **GIVEN** your saved view, added to the left menu
 - **WHEN** you press "Verwijderen"
-- **THEN** the dialog SHALL read "De weergave verdwijnt uit uw lijst en uit het menu links. De zaken zelf blijven staan. Dit kunt u niet ongedaan maken."
+- **THEN** the dialog SHALL read "De weergave <naam> verdwijnt uit uw lijst en uit het menu links. De zaken zelf blijven staan. Dit kunt u niet ongedaan maken.", naming the view as board DqFilterVerwijderen draws it
 - **WHEN** you press "Weergave verwijderen"
 - **THEN** the view SHALL be gone from the side panel and the left menu
 - **AND** the cases SHALL be unchanged

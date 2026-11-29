@@ -24,8 +24,7 @@
  * left menu is the admin's `cn_saved_view_menu` preference; it is read before
  * the run and written back as it was, so no pinned entry outlives the run.
  *
- * RUN LIVE 2026-11-29 (own Nextcloud 34 + MariaDB, OpenRegister main, dossiq development):
- * 7 passed, the board-wording test stays fixme (task 1/2).
+ * RUN LIVE 2026-11-29 (own Nextcloud 34 + MariaDB, OpenRegister main, dossiq development).
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -332,7 +331,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-rename-and-keep-the-criteria
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-rename-and-keep-the-criteria
 	test('a rename that keeps the criteria shows in the panel and the left menu, and the criteria stay', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Termijn deze week`)
@@ -360,7 +359,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(stored.query.filters).toEqual(QUERY.filters)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-replace-the-criteria
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-replace-the-criteria
 	test('replacing the criteria stores what the list shows now, and says the colleague sees it at once', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Gedeeld`, [{ user: COLLEAGUE, mode: 'read' }])
@@ -381,7 +380,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(seen?.query?.search, 'the colleague reads the new criteria straight away').toBe(current)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('a confirmed delete takes the view out of the panel and the left menu, and leaves the cases', async ({ page }) => {
 		trackDossiqErrors(page)
 		const caseType = await ensureCaseType(api, token)
@@ -410,9 +409,8 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(objectId(stillThere), 'the cases themselves stay').toBe(objectId(kept))
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('the delete confirm reads the sentence the board words', async ({ page }) => {
-		test.fixme(true, 'task 1/2 open: nextcloud-vue words the confirm "Wat erin staat, blijft bestaan", not "De zaken zelf blijven staan", and names the view')
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Zin`)
 
@@ -421,12 +419,16 @@ test.describe('A saved view is managed from the side panel', () => {
 		await manageEntry(page, 'delete', id).click()
 		const dialog = deleteDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await expect(dialog).toContainText(
-			'De weergave verdwijnt uit uw lijst en uit het menu links. De zaken zelf blijven staan. Dit kunt u niet ongedaan maken.',
-		)
+		// The board's sentence (DqFilterVerwijderen): the view named in it, then what stays in the
+		// Cases page's words (nextcloud-vue savedViewDeleteStays, "The cases themselves stay.").
+		const name = `${RUN_PREFIX} Zin`
+		await expect(dialog, 'the confirm reads the board\'s sentence').toContainText(new RegExp(
+			`(The view "${name}" leaves your list and the menu on the left\\. The cases themselves stay\\. This cannot be undone\\.`
+			+ `|De weergave "${name}" verdwijnt uit uw lijst en uit het menu links\\. De zaken zelf blijven staan\\. Dit kunt u niet ongedaan maken\\.)`,
+		))
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
 	test('cancelling the delete keeps the view', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Blijft`)
@@ -443,7 +445,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(await readView(id), 'the view is still stored').not.toBeNull()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view
 	test('a shipped view offers only a copy, and the copy is the reader\'s own to edit and share', async ({ page }) => {
 		trackDossiqErrors(page)
 		const before = new Set(await viewIds())
@@ -474,7 +476,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		await expect(manageEntry(page, 'share', copyId), 'the copy can be shared').toBeVisible()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-add-to-the-menu
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-add-to-the-menu
 	test('Add to menu puts the view under My views in the left menu, and the entry opens the list with its criteria', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} In het menu`)
@@ -501,7 +503,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(menu, 'the menu is stored for the user').toContain(`"${id}"`)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
 	test('Remove from menu takes the entry out of the left menu and keeps the view', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Uit het menu`)

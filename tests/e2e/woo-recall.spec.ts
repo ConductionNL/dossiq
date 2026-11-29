@@ -36,7 +36,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-review-recall-and-stopping/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/tasks.md#task-4.1
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

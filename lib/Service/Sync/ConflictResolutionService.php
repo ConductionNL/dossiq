@@ -106,12 +106,16 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return ConflictResolutionOutcome The status and body to answer with.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function resolve(string $id, string $resolution, string $userId): ConflictResolutionOutcome {
 		$objectService = $this->settings->getObjectService();
 		$register = $this->settings->getConfigValue(key: 'register');
 		if ($objectService === null || $register === '') {
-			return ConflictResolutionOutcome::refused(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is niet beschikbaar.');
+			return new ConflictResolutionOutcome(
+				status: Http::STATUS_SERVICE_UNAVAILABLE,
+				body: ['message' => 'OpenRegister is niet beschikbaar.']
+			);
 		}
 
 		$request = new ConflictResolutionRequest(
@@ -139,6 +143,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return array<string, mixed>|ConflictResolutionOutcome The conflict record, or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function openConflict(ConflictResolutionRequest $request): array|ConflictResolutionOutcome {
 		try {
@@ -149,12 +154,18 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 				id: $request->id
 			);
 		} catch (Throwable $e) {
-			return ConflictResolutionOutcome::refused(status: Http::STATUS_NOT_FOUND, message: 'Dit conflict bestaat niet.');
+			return new ConflictResolutionOutcome(
+				status: Http::STATUS_NOT_FOUND,
+				body: ['message' => 'Dit conflict bestaat niet.']
+			);
 		}
 
 		$data = $this->dataOf(object: $record);
 		if (is_string($data['resolution'] ?? null) === true && $data['resolution'] !== '') {
-			return ConflictResolutionOutcome::refused(status: Http::STATUS_CONFLICT, message: 'Dit conflict is al opgelost.');
+			return new ConflictResolutionOutcome(
+				status: Http::STATUS_CONFLICT,
+				body: ['message' => 'Dit conflict is al opgelost.']
+			);
 		}
 
 		return $data;
@@ -190,6 +201,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return ConflictResolutionOutcome The status and body to answer with.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function markResolved(ConflictResolutionRequest $request, array $data): ConflictResolutionOutcome {
 		$id = $request->id;
@@ -209,9 +221,9 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 				'Dossiq: the conflict record could not be marked resolved',
 				['exception' => $e->getMessage(), 'id' => $id]
 			);
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_INTERNAL_SERVER_ERROR,
-				message: 'Het conflict kon niet als opgelost worden opgeslagen.'
+				body: ['message' => 'Het conflict kon niet als opgelost worden opgeslagen.']
 			);
 		}
 
@@ -230,6 +242,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed>      $data    The conflict record.
 	 *
 	 * @return ConflictResolutionOutcome|null The refusal, or null once written.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writeDeviceValues(ConflictResolutionRequest $request, array $data): ?ConflictResolutionOutcome {
 		$target = $this->writableTarget(objectService: $request->objectService, data: $data);
@@ -242,9 +255,9 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 		$refreshed = $this->refreshedServerVersion(data: $data, fields: $fields, current: $current);
 		if ($refreshed !== null) {
 			$this->storeServerVersion(request: $request, refreshed: $refreshed);
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_CONFLICT,
-				message: 'Op kantoor is de tekst intussen opnieuw gewijzigd. Kies opnieuw.'
+				body: ['message' => 'Op kantoor is de tekst intussen opnieuw gewijzigd. Kies opnieuw.']
 			);
 		}
 
@@ -278,29 +291,30 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed> $data          The conflict record.
 	 *
 	 * @return object|ConflictResolutionOutcome The target, or the refusal.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writableTarget(object $objectService, array $data): object {
 		[$targetRegister, $targetSchema, $targetId] = $this->targetOf(data: $data);
 		if ($targetId === '' || $targetRegister === '' || $targetSchema === '') {
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_UNPROCESSABLE_ENTITY,
-				message: 'Dit conflict noemt geen object om de tekst op te schrijven.'
+				body: ['message' => 'Dit conflict noemt geen object om de tekst op te schrijven.']
 			);
 		}
 
 		try {
 			$target = $this->read(objectService: $objectService, register: $targetRegister, schema: $targetSchema, id: $targetId);
 		} catch (Throwable $e) {
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_NOT_FOUND,
-				message: 'Het object van dit conflict bestaat niet.'
+				body: ['message' => 'Het object van dit conflict bestaat niet.']
 			);
 		}
 
 		if ($this->updateRight->allows(object: $target, schema: $targetSchema) === false) {
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_FORBIDDEN,
-				message: 'U mag dit object niet wijzigen.'
+				body: ['message' => 'U mag dit object niet wijzigen.']
 			);
 		}
 
@@ -401,6 +415,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed>      $changes The changes to write.
 	 *
 	 * @return ConflictResolutionOutcome|null The refusal, or null once written.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writeOntoTarget(ConflictResolutionRequest $request, array $data, array $changes): ?ConflictResolutionOutcome {
 		[$targetRegister, $targetSchema, $targetId] = $this->targetOf(data: $data);
@@ -417,9 +432,9 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 				'Dossiq: the device values could not be written onto the target',
 				['exception' => $e->getMessage(), 'id' => $request->id]
 			);
-			return ConflictResolutionOutcome::refused(
+			return new ConflictResolutionOutcome(
 				status: Http::STATUS_INTERNAL_SERVER_ERROR,
-				message: 'De tekst kon niet worden opgeslagen.'
+				body: ['message' => 'De tekst kon niet worden opgeslagen.']
 			);
 		}
 

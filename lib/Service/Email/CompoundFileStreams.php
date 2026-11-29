@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Service\Email;
 /**
  * The root-level streams of a Compound File Binary file, by name.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
  */
 final class CompoundFileStreams {
 
@@ -123,7 +123,7 @@ final class CompoundFileStreams {
 	 *
 	 * @return array<string, string> Stream name to its bytes; empty when the bytes are no compound file or cannot be read.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function rootStreams(string $bytes): array {
 		if (strlen($bytes) < 512 || str_starts_with($bytes, self::SIGNATURE) === false) {

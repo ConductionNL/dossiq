@@ -2660,3 +2660,33 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         in the method itself, so no class gains a method. Their 4 unsuppressed StaticAccess findings go. No behaviour
         changes. Characterisation, green before and after: `OrganisationLookupTest` and the tenant migration, tenant
         resolver, partner migration and satellite orphan scan suites.
+  - [x] 8fn The last StaticAccess findings on two of dossiq's own classes. `ConflictResolutionOutcome::refused()` is gone:
+        the nine refusals in `ConflictResolutionService` build the outcome with its constructor and put the message under
+        `message`, as `refused()` did, so the answer is the same. `DecisionTemplateEngine::vendorSlugOf()` and
+        `vendorName()` are instance methods, which `FilinqTemplateEngineAdapter::renderFailure()` calls on the engine it
+        already holds. Their 11 unsuppressed StaticAccess findings go. No behaviour changes. Characterisation, green before
+        and after: `ConflictResolutionServiceTest`, `ConflictRecordControllerTest`, `DecisionTemplateEngineTest` and
+        `FilinqTemplateEngineAdapterTest`. The adapter test now stubs only `engineFor()`, so a failed vendor render reads
+        the real vendor name. Own tests: `ConflictResolutionOutcomeTest` (no static method) and
+        `DecisionTemplateEngineTest::testTheVendorReadersAreInstanceMethods`. Left on purpose:
+        `ApiCredentialResolver::refusalMessage()`. Seven suites mock the resolver, and an instance method on a mock
+        answers an empty message, so changing it needs those suites rewritten first.
+  - [x] 8fo `Publication/OutcomePublisher` (1, suppressed: CouplingBetweenObjects 17 against 13; its reason said
+        thirteen and was stale). What must hold before a publish goes out moved to the new
+        `Publication/PublishPreconditions`: the unseen pages, and the refusal of a delivery (an unreadable or restricted
+        file first, then an empty set unless the case records that nothing can be disclosed). The container wires it with
+        the two optional readers the publisher took before. The decision's publication record moved to
+        `Publication/DecisionPublicationRecord` (the published record, the withdrawn mark, and the save in the configured
+        register and decision schema, the ones both paths read the decision from), so the publisher no longer builds
+        OpenRegister's option objects. The decision-writer allowlist of `LocalDecisionAuthoringTest` moved with the
+        save to `DecisionPublicationRecord`, which still matches both of its detectors. The publisher now takes
+        `PublicationSources` in place of the case-documents reader it only passed on. Coupling 17 to 13; phpmd: zero
+        findings in `lib/Service/Publication` under both rulesets; the suppression is gone (168 to 167). The constructor
+        changed: `pagesSeen` and `nothingToDisclose` became `preconditions`, `caseDocuments` became `sources`. Nothing
+        registers the publisher by hand, the container wires it; four test files that built it got the new arguments, no
+        assertion changed. Characterisation, green before and after: the 73 publish and withdraw tests of
+        `WooPublicationServiceTest`, `WooPublicationJourneyTest`, `WooPublicationDeliveredSetTest`, `OutcomePublisherTest`,
+        `WooPublicationFieldsShippedTest`, `WooWritesMatchTheRealSchemasTest`, `WooPublishOnTheRealRegisterTest` and
+        `WooPublicationCarriesItsDocumentsTest`. Skipping the delivery refusal or the unseen pages in the publisher turns
+        them red (checked). Own tests: `tests/Unit/Service/Publication/PublishPreconditionsTest` (3) and
+        `DecisionPublicationRecordTest` (3).

@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.4.73-unstable.20261129025539</version>
+    <version>0.4.75-unstable.20261129073050</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -745,6 +745,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  idempotent, non-fatal. Post-migration only: a fresh install
                  imports the rows with their category. -->
             <step>OCA\Dossiq\Repair\CopyShippedPublicationCategories</step>
+            <!-- status-type-phase: a status type the register ships names its
+                 phase; the import leaves a stored row alone, so one stored
+                 before the property existed has none and the process analysis
+                 draws it as its own column. Writes only a row without a phase,
+                 found by its shipped slug; idempotent, non-fatal. Post-migration
+                 only: a fresh install imports the rows with their phase. -->
+            <step>OCA\Dossiq\Repair\CopyShippedStatusPhases</step>
             <!-- simple-case-page: existing cases get `statusRole`, the role of
                  the status they sit in. OpenRegister computes it on save, so a
                  case saved before the field existed has none. Writes one field
@@ -993,6 +1000,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               ReconcileCaseRecordGrants      grants the people on existing cases their private records; a fresh install has none
               BackfillWooPublicationState       shows the publication state on existing Woo cases; a fresh install has none
               CopyShippedPublicationCategories  copies a shipped category onto a stored decision type; a fresh install imports it with the row
+              CopyShippedStatusPhases           copies a shipped phase onto a stored status type; a fresh install imports it with the row
               MigrateCaseTeamsToGroups          moves existing cases from a role to its group; a fresh install has none
               BackfillCaseCustody               opens the first holding of existing cases; a fresh install has none
               BackfillCaseStatusRole            fills statusRole on existing cases; a fresh install has none

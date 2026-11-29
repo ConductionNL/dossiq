@@ -44,7 +44,7 @@ interface WooSearchPlansInterface {
 	 *
 	 * @return array<int, string> The names.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	public function custodianNames(array $plan): array;
 
@@ -58,7 +58,7 @@ interface WooSearchPlansInterface {
 	 *
 	 * @return array<string, mixed>|null The plan row.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function planOf(string $caseId): ?array;
 
@@ -78,7 +78,7 @@ interface WooSearchPlansInterface {
 	 *
 	 * @throws WooCorpusRefused When the plan is incomplete, or names a template the caller cannot use.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function record(string $caseId, array $input, string $userId, string $startedFrom=''): array;
 
@@ -89,7 +89,7 @@ interface WooSearchPlansInterface {
 	 *
 	 * @return array<string, mixed>|null The plan row.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function recorded(string $caseId): ?array;
 
@@ -103,7 +103,7 @@ interface WooSearchPlansInterface {
 	 * @return array<string, mixed>|null The new configuration, null when `$from` names neither a case
 	 *                                   with a configuration nor a template the caller may use.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
 	public function startFrom(string $caseId, string $from): ?array;
 
@@ -112,7 +112,7 @@ interface WooSearchPlansInterface {
 	 *
 	 * @return string The configured schema id, '' when the schema is not configured.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
 	public function templateSchema(): string;
 }//end interface

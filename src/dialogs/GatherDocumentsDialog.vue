@@ -409,7 +409,7 @@ export default {
 		 * The recorded search plan: its custodians, period and terms prefill the search.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		async loadPlan() {
 			try {
@@ -432,7 +432,7 @@ export default {
 		 *
 		 * @param {object|null} plan The recorded plan, or null.
 		 * @return {void}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		prefillFromPlan(plan) {
 			const prefill = planPrefill(plan)
@@ -449,7 +449,7 @@ export default {
 		 * @param {object} source The source.
 		 * @param {Array<object>} rows The rows it answered.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 		 */
 		async recordQuery(source, rows) {
 			try {

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use InvalidArgumentException;
  * log space so a sample of thousands does not overflow. No statistics
  * library: none is in composer.lock.
  *
- * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
  */
 class RecallEstimator {
 
@@ -57,7 +57,7 @@ class RecallEstimator {
 	 *
 	 * @throws InvalidArgumentException When the inputs describe no sample.
 	 *
-	 * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
 	public function upperBound(int $k, int $n, float $confidence): float {
 		if ($n < 1 || $k < 0 || $k > $n || $confidence <= 0.0 || $confidence >= 1.0) {
@@ -98,7 +98,7 @@ class RecallEstimator {
 	 *
 	 * @throws InvalidArgumentException When the inputs describe no estimate.
 	 *
-	 * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
 	 */
 	public function estimate(int $found, int $nullSetSize, int $k, int $n, float $confidence): array {
 		$inputs = ['found' => $found, 'nullSetSize' => $nullSetSize, 'k' => $k, 'n' => $n, 'confidence' => $confidence];

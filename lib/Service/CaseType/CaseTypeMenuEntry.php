@@ -57,7 +57,7 @@ class CaseTypeMenuEntry {
 	 * @return array{id: string, title: string, icon?: string, description?: string} The row.
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-carries-a-colour-and-an-icon
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	public function publicRow(array $row): array {
 		$public = ['id' => $row['id'], 'title' => $row['title']];
@@ -128,7 +128,7 @@ class CaseTypeMenuEntry {
 	 *
 	 * @return string|null The UUID, or null when none is resolvable.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#requirement-a-pinned-case-type-is-a-view-of-the-case-list
 	 */
 	public function uuidOf(array $object): ?string {
 		$self = ($object['@self'] ?? null);

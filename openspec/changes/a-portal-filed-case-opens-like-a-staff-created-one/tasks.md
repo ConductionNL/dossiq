@@ -8,6 +8,9 @@
   - Files: lib/Service/Intake/SystemCaseStore.php, lib/Woo/WooRequestIntake.php
 - [x] 1.4 Test through the real caller, `WooRequestIntake::start()`, ending at the real acknowledgement listener
   - Test: tests/Unit/Woo/PortalFiledCaseOpensLikeAStaffCaseTest.php
+- [x] 1.6 The case schema grants create to `app:portaliq` (decision 29 Nov 2026, option (a); OpenRegister half openregister#11435, `runForOrganisationAsApp`), create only
+  - Files: lib/Settings/register.d/99-case-create-by-portaliq.json
+  - Test: tests/Unit/Settings/CaseCreateByPortaliqRuleTest.php
 - [ ] 1.5 Live: file a Woo request on :8080 after the upgrade and see the receipt mail and the case in the `behandelaars` list (needs the dossiq #3865 upgrade there)
   - 28 Nov (own NC 34 + MariaDB, OpenRegister main 4d96808d, portaliq development): since decision 179
     portaliq writes the case itself, inside `runForOrganisation()` with nobody signed in, so `SystemCaseStore`
