@@ -240,7 +240,7 @@ class StufRegisterAccessTest extends TestCase {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function testAFailingListReadIsLoggedAndReadsAsEmpty(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'StUF register findAll failed: {err}',
 			['err' => 'down', 'schema' => 'zaaksysteemMapping']
