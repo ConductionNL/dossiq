@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Term;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Service\TermijnTimerService;
@@ -258,7 +259,7 @@ class TermCarryOver {
 			return '';
 		}
 
-		return (new \DateTimeImmutable($current))->modify(sprintf('+%d days', ($missing * $carried->days)))->format('Y-m-d');
+		return (new DateTimeImmutable($current))->modify(sprintf('+%d days', ($missing * $carried->days)))->format('Y-m-d');
 	}//end extendedEnd()
 
 	/**

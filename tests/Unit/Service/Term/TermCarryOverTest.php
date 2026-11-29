@@ -223,16 +223,20 @@ class TermCarryOverTest extends TestCase {
 			}
 		);
 		$this->timers->expects(self::once())->method('armBeslistermijn')
-			->with(self::callback(static fn (array $instance): bool => $instance['endDateCurrent'] === '2026-03-23'), [])
+			->with(self::callback(callback: static fn (array $instance): bool => $instance['endDateCurrent'] === '2026-03-23'), [])
 			->willReturn('t3');
 		$this->timers->expects(self::once())->method('suspendBeslistermijn')->willReturn(true);
 
 		$mapped = $this->mapped(open: true, suspended: true, deadline: '', extensions: 1);
 		$answer = $this->term()->carry(caseId: 'case-1', term: $mapped, definitionSlug: 'type-a', extensionDays: 14);
 
-		self::assertSame(TermCarryOver::CARRIED, $answer['outcome']);
-		self::assertSame('2026-03-23', $patches[0]['endDateCurrent'], 'The fresh end 2026-03-09 plus the one carried extension of 14 days.');
-		self::assertSame(1, $patches[0]['countExtensions']);
+		self::assertSame(expected: TermCarryOver::CARRIED, actual: $answer['outcome']);
+		self::assertSame(
+			expected: '2026-03-23',
+			actual: $patches[0]['endDateCurrent'],
+			message: 'The fresh end 2026-03-09 plus the one carried extension of 14 days.'
+		);
+		self::assertSame(expected: 1, actual: $patches[0]['countExtensions']);
 	}//end testASuspendedRequestWithoutAnEndKeepsItsExtension()
 
 	/**
@@ -257,7 +261,7 @@ class TermCarryOverTest extends TestCase {
 
 		$this->term()->carry(caseId: 'case-1', term: $this->mapped(open: true, suspended: true, deadline: '', extensions: 1), definitionSlug: 'type-a', extensionDays: 14);
 
-		self::assertArrayNotHasKey('endDateCurrent', $patches[0], 'The end the instance already has is left as it is.');
+		self::assertArrayNotHasKey(key: 'endDateCurrent', array: $patches[0], message: 'The end the instance already has is left as it is.');
 	}//end testAnExtensionAlreadyCountedDoesNotMoveTheEndTwice()
 
 	/**
