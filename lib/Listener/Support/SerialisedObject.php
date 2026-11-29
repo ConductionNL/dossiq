@@ -46,6 +46,8 @@ final class SerialisedObject {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public static function fromEvent(Event $event, array $methods): ?array {
 		foreach ($methods as $method) {
@@ -53,7 +55,7 @@ final class SerialisedObject {
 				continue;
 			}
 
-			$object = self::of(value: $event->{$method}());
+			$object = self::fromValue(value: $event->{$method}());
 			if ($object !== null) {
 				return $object;
 			}
@@ -70,8 +72,10 @@ final class SerialisedObject {
 	 * @return array<string, mixed>|null Null when it is none of those.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(mixed $value): ?array {
+	public static function fromValue(mixed $value): ?array {
 		if (is_array($value) === true) {
 			return $value;
 		}
@@ -86,7 +90,7 @@ final class SerialisedObject {
 		}
 
 		return self::called(value: $value, method: 'toArray');
-	}//end of()
+	}//end fromValue()
 
 	/**
 	 * What one of the value's methods answers, when that is an array.

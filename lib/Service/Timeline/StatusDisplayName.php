@@ -53,8 +53,10 @@ final class StatusDisplayName {
 	 * @return string The name to show.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function of(string $statusTypeId): string {
+	public function nameOf(string $statusTypeId): string {
 		if ($statusTypeId === '') {
 			return '';
 		}
@@ -70,5 +72,5 @@ final class StatusDisplayName {
 		}
 
 		return $name;
-	}//end of()
+	}//end nameOf()
 }//end class

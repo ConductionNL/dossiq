@@ -25,6 +25,9 @@ use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
+use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -90,38 +93,53 @@ class BulkHandoffTest extends TestCase {
 			public array $calls = [];
 
 			/**
+			 * The action call, as OpenRegister's service builds it.
+			 *
+			 * @param string               $actionId   The action.
+			 * @param array<string, mixed> $parameters The parameters.
+			 *
+			 * @return BulkJobActionCall The call.
+			 */
+			public function actionCall(string $actionId, array $parameters): BulkJobActionCall {
+				return new BulkJobActionCall(actionId: $actionId, parameters: $parameters);
+			}
+
+			/**
+			 * The selection, as OpenRegister's service builds it.
+			 *
+			 * @param array<string, mixed> $criteria   The criteria.
+			 * @param int|null             $registerId The register.
+			 * @param int|null             $schemaId   The schema.
+			 *
+			 * @return BulkJobSelection The selection.
+			 */
+			public function selection(array $criteria, ?int $registerId, ?int $schemaId): BulkJobSelection {
+				return new BulkJobSelection(criteria: $criteria, registerId: $registerId, schemaId: $schemaId);
+			}
+
+			/**
 			 * Record the hand-off and answer a previewed job.
 			 *
-			 * @param string               $actionId      The action.
-			 * @param array<string, mixed> $parameters    The parameters.
-			 * @param array<string, mixed> $selection     The selection.
-			 * @param string|null          $justification The reason.
-			 * @param string               $actorUid      The actor.
-			 * @param int|null             $registerId    The register.
-			 * @param int|null             $schemaId      The schema.
+			 * The real service's one entry point since OpenRegister replaced
+			 * its seven-argument `create()`: a double that kept the old
+			 * method passed while every bulk act answered 500 live.
+			 *
+			 * @param BulkJobRequest $request The action, the selection, the actor and the reason.
 			 *
 			 * @return array<string, mixed> The previewed job.
 			 */
-			public function create(
-				string $actionId,
-				array $parameters,
-				array $selection,
-				?string $justification,
-				string $actorUid,
-				?int $registerId,
-				?int $schemaId,
-			): array {
+			public function createFromRequest(BulkJobRequest $request): array {
 				$this->calls[] = [
-					'actionId' => $actionId,
-					'parameters' => $parameters,
-					'selection' => $selection,
-					'justification' => $justification,
-					'actorUid' => $actorUid,
-					'registerId' => $registerId,
-					'schemaId' => $schemaId,
+					'actionId' => $request->call->actionId,
+					'parameters' => $request->call->parameters,
+					'selection' => $request->selection->criteria,
+					'justification' => $request->justification,
+					'actorUid' => $request->actorUid,
+					'registerId' => $request->selection->registerId,
+					'schemaId' => $request->selection->schemaId,
 				];
 
-				return ['id' => 7, 'state' => 'previewed', 'total' => count(($selection['ids'] ?? []))];
+				return ['id' => 7, 'state' => 'previewed', 'total' => count(($request->selection->criteria['ids'] ?? []))];
 			}
 		};
 

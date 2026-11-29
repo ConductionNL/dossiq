@@ -75,7 +75,7 @@ class CreatedCaseRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedRecordOfTheSchemaWithACaseIsReturned(): void {
-		$payload = $this->reader()->of($this->created(['case' => 'case-1', 'channel' => 'phone']));
+		$payload = $this->reader()->payloadOf(event: $this->created(record: ['case' => 'case-1', 'channel' => 'phone']));
 
 		$this->assertSame(
 			['@self' => ['id' => 'cm-1', 'schema' => 'contactmoment'], 'case' => 'case-1', 'channel' => 'phone'],
@@ -91,9 +91,9 @@ class CreatedCaseRecordTest extends TestCase {
 	public function testEverythingElseIsIgnored(): void {
 		$reader = $this->reader();
 
-		$this->assertNull($reader->of($this->created(['case' => 'case-1'], 'note')));
-		$this->assertNull($reader->of($this->created([])));
-		$this->assertNull($reader->of($this->created(['case' => '   '])));
-		$this->assertNull($reader->of(new Event()));
+		$this->assertNull(actual: $reader->payloadOf(event: $this->created(record: ['case' => 'case-1'], schema: 'note')));
+		$this->assertNull(actual: $reader->payloadOf(event: $this->created(record: [])));
+		$this->assertNull(actual: $reader->payloadOf(event: $this->created(record: ['case' => '   '])));
+		$this->assertNull(actual: $reader->payloadOf(event: new Event()));
 	}//end testEverythingElseIsIgnored()
 }//end class

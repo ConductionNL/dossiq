@@ -71,6 +71,16 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	private const JOB_MAPPER = 'OCA\OpenRegister\Db\BulkJobMapper';
 
 	/**
+	 * The request a job is created from: the action, the selection, the actor
+	 * and the reason, as `BulkJobService::createFromRequest()` takes it.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-bulk-act-is-handed-to-a-job-and-reports-per-row-req-blk-01
+	 */
+	private const JOB_REQUEST = 'OCA\OpenRegister\Service\BulkJob\BulkJobRequest';
+
+	/**
 	 * The actions dossiq offers over cases, and whether each needs a reason.
 	 *
 	 * Read by the catalogue endpoint so a caller sees dossiq's own without
@@ -152,19 +162,29 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 * @return array<string, mixed> The previewed job, as the job serialises itself.
 	 *
 	 * @throws RuntimeException When OpenRegister is not available.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-bulk-act-is-handed-to-a-job-and-reports-per-row-req-blk-01
 	 */
 	private function createJob(string $actionId, array $request): array {
 		$service = $this->jobService();
 		[$registerId, $schemaId] = $this->scope();
 
-		$job = $service->create(
-			actionId: $actionId,
-			parameters: $request['parameters'],
-			selection: $request['selection'],
-			justification: $request['justification'],
-			actorUid: $request['actorUid'],
-			registerId: $registerId,
-			schemaId: $schemaId,
+		// OpenRegister takes ONE request object (`createFromRequest`). The
+		// seven-argument `create()` this used to call is gone from its
+		// BulkJobService, and every bulk act answered 500 "could not be
+		// started" live (29 Nov 2026) while the unit double still had it.
+		$requestClass = self::JOB_REQUEST;
+		if (class_exists($requestClass) === false) {
+			throw new RuntimeException('OpenRegister bulk jobs are not available');
+		}
+
+		$job = $service->createFromRequest(
+			request: new $requestClass(
+				call: $service->actionCall(actionId: $actionId, parameters: $request['parameters']),
+				selection: $service->selection(criteria: $request['selection'], registerId: $registerId, schemaId: $schemaId),
+				actorUid: $request['actorUid'],
+				justification: $request['justification'],
+			)
 		);
 
 		return $this->asArray(job: $job);

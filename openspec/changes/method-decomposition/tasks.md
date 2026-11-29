@@ -2574,3 +2574,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         StaticAccess finding on that line, and the diff check counts a finding on a touched line as new: 29 phpmd
         findings that block. The static helpers have to become injected collaborators first, which is the StaticAccess
         work (150 findings), not a rename.
+    - [x] 8dt1 The five whose call sites carry no StaticAccess finding, renamed by what they answer: the instance
+          `CreatedCaseRecord::payloadOf()`, `IntakeObligationKinds::kindsOf()`, `StatusDisplayName::nameOf()` and
+          `ZgwRuleCall::matches()`, and the static `SerialisedObject::fromValue()`, whose one outside caller
+          (`ObjectUpdatePayload::payloadArray()`) already carries its StaticAccess reason and whose own call is
+          `self::`. No behaviour changes; five of the ten `ShortMethodName` findings are gone. Characterisation, green
+          before and after: `CreatedCaseRecordTest`, `SerialisedObjectTest`, `StatusDisplayNameTest`,
+          `ZgwRuleCallTest`, `IntakeObligationsTest`, the status timeline suites and the ZGW rules dispatcher suites.
+          Left: the five static helpers (`CastArray`, `ObjectArray`, `ReferenceId`, `EventObjectPayload`,
+          `ObjectAuditEvents`), whose call sites wait on the StaticAccess work above.

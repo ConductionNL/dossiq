@@ -135,6 +135,8 @@ class ZgwRulesDispatcher {
 	 * @return array The validation result
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function dispatchZrc(ZgwRuleCall $call): array {
 		if ($call->resource === 'zaakinformatieobjecten') {
@@ -142,19 +144,19 @@ class ZgwRulesDispatcher {
 		}
 
 		return match (true) {
-			$call->is('zaken', 'create')
+			$call->matches('zaken', 'create')
 				=> $this->zrcRules->rulesZakenCreate($call->body),
-			$call->is('zaken', 'update')
+			$call->matches('zaken', 'update')
 				=> $this->zrcRules->rulesZakenUpdate($call->body, $call->existingObject),
-			$call->is('zaken', 'patch')
+			$call->matches('zaken', 'patch')
 				=> $this->zrcRules->rulesZakenPatch($call->body, $call->existingObject),
-			$call->is('statussen', 'create')
+			$call->matches('statussen', 'create')
 				=> $this->zrcRules->rulesStatussenCreate($call->body),
-			$call->is('resultaten', 'create')
+			$call->matches('resultaten', 'create')
 				=> $this->zrcRules->rulesResultatenCreate($call->body),
-			$call->is('rollen', 'create')
+			$call->matches('rollen', 'create')
 				=> $this->zrcRules->rulesRollenCreate($call->body),
-			$call->is('zaakeigenschappen', 'create')
+			$call->matches('zaakeigenschappen', 'create')
 				=> $this->zrcRules->rulesZaakeigenschappenCreate($call->body),
 			default => $this->isValid(body: $call->body),
 		};
@@ -186,16 +188,18 @@ class ZgwRulesDispatcher {
 	 * @return array The validation result
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function dispatchZtc(ZgwRuleCall $call): array {
 		return match (true) {
-			$call->is('zaaktypen', 'create')
+			$call->matches('zaaktypen', 'create')
 				=> $this->ztcRules->rulesZaaktypenCreate($call->body),
-			$call->is('besluittypen', 'create')
+			$call->matches('besluittypen', 'create')
 				=> $this->ztcRules->rulesBesluittypenCreate($call->body),
-			$call->is('zaaktype-informatieobjecttypen', 'create')
+			$call->matches('zaaktype-informatieobjecttypen', 'create')
 				=> $this->ztcRules->rulesZaaktypeinformatieobjecttypenCreate($call->body),
-			$call->is('resultaattypen', 'create')
+			$call->matches('resultaattypen', 'create')
 				=> $this->rtoRules->rulesResultaattypenCreate($call->body),
 			default => $this->isValid(body: $call->body),
 		};
@@ -209,18 +213,20 @@ class ZgwRulesDispatcher {
 	 * @return array The validation result
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function dispatchDrc(ZgwRuleCall $call): array {
 		return match (true) {
-			$call->is('enkelvoudiginformatieobjecten', 'create')
+			$call->matches('enkelvoudiginformatieobjecten', 'create')
 				=> $this->drcRules->rulesEnkelvoudiginformatieobjectenCreate($call->body),
-			$call->is('enkelvoudiginformatieobjecten', 'update')
+			$call->matches('enkelvoudiginformatieobjecten', 'update')
 				=> $this->drcRules->rulesEnkelvoudiginformatieobjectenUpdate($call->body, $call->existingObject),
-			$call->is('enkelvoudiginformatieobjecten', 'patch')
+			$call->matches('enkelvoudiginformatieobjecten', 'patch')
 				=> $this->drcRules->rulesEnkelvoudiginformatieobjectenPatch($call->body, $call->existingObject),
-			$call->is('enkelvoudiginformatieobjecten', 'destroy')
+			$call->matches('enkelvoudiginformatieobjecten', 'destroy')
 				=> $this->drcRules->rulesEnkelvoudiginformatieobjectenDestroy($call->body, $call->existingObject),
-			$call->is('objectinformatieobjecten', 'create')
+			$call->matches('objectinformatieobjecten', 'create')
 				=> $this->drcRules->rulesObjectinformatieobjectenCreate($call->body),
 			default => $this->isValid(body: $call->body),
 		};
@@ -234,16 +240,18 @@ class ZgwRulesDispatcher {
 	 * @return array The validation result
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function dispatchBrc(ZgwRuleCall $call): array {
 		return match (true) {
-			$call->is('besluiten', 'create')
+			$call->matches('besluiten', 'create')
 				=> $this->brcRules->rulesBesluitenCreate($call->body),
-			$call->is('besluiten', 'update')
+			$call->matches('besluiten', 'update')
 				=> $this->brcRules->rulesBesluitenUpdate($call->body, $call->existingObject),
-			$call->is('besluiten', 'patch')
+			$call->matches('besluiten', 'patch')
 				=> $this->brcRules->rulesBesluitenPatch($call->body, $call->existingObject),
-			$call->is('besluitinformatieobjecten', 'create')
+			$call->matches('besluitinformatieobjecten', 'create')
 				=> $this->brcRules->rulesBesluitinformatieobjectenCreate($call->body),
 			default => $this->isValid(body: $call->body),
 		};

@@ -223,9 +223,11 @@ class IntakeObligations {
 	 * @param array<string, mixed> $case   The case as it was stored.
 	 *
 	 * @return int How many obligations were placed.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function placeAs(string $caseId, array $case): int {
-		$kinds  = $this->kinds->of(case: $case);
+		$kinds  = $this->kinds->kindsOf(case: $case);
 		$placed = 0;
 		foreach ($this->cases->entries(case: $case) as $entry) {
 			$kind = trim((string)($entry['kind'] ?? ''));
@@ -396,9 +398,11 @@ class IntakeObligations {
 	 * @param string               $reason       Why it was not met.
 	 *
 	 * @return bool False when a withdrawal could not be written.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function applyUnmetRule(array $case, string $kind, string $obligationId, string $reason): bool {
-		$rule = (string)($this->kinds->of(case: $case)[$kind]['whenUnmet'] ?? ObligationDeclaration::WHEN_UNMET_STAY);
+		$rule = (string)($this->kinds->kindsOf(case: $case)[$kind]['whenUnmet'] ?? ObligationDeclaration::WHEN_UNMET_STAY);
 		if ($rule !== ObligationDeclaration::WHEN_UNMET_WITHDRAW) {
 			return true;
 		}
