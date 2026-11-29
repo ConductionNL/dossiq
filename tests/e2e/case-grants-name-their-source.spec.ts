@@ -43,6 +43,7 @@ import {
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	updateObject,
 } from './helpers/fixtures.ts'
 
 /** The register cases live in. */
@@ -100,8 +101,9 @@ test.describe('A case names the source of every grant on it', () => {
 			'an empty catalogue and a missing catalogue render identically',
 		).toBeGreaterThan(0)
 		for (const permission of published.permissions) {
+			// OpenRegister names the right `verb` (it was `action`).
 			expect(
-				permission.action,
+				permission.verb ?? permission.action,
 				'a verb with no name cannot be shown to a person',
 			).toBeTruthy()
 			expect(
@@ -209,11 +211,10 @@ test.describe('A case names the source of every grant on it', () => {
 	// the editor showing a matrix the store never kept.
 	// @e2e case-access-control::a-case-type-grants-per-department-role-and-confidentiality
 	test('a department may see the ordinary cases and not the confidential ones', async () => {
-		const updated = await api.put(
-			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${caseTypeId}`,
-			{
-				headers: { requesttoken: token, 'Content-Type': 'application/json' },
-				data: {
+		// A PUT replaces the object and is validated whole (a case type
+		// without its title is refused), so the row is merged onto the stored
+		// case type rather than sent alone.
+		const stored = await updateObject(api, token, 'caseType', caseTypeId, {
 					rightsMatrix: [
 						{
 							department: `${RUN_PREFIX} Vergunningen`,
@@ -222,13 +223,7 @@ test.describe('A case names the source of every grant on it', () => {
 							actions: ['read', 'list'],
 						},
 					],
-				},
-			},
-		)
-
-		expect(updated.status(), await updated.text()).toBeLessThan(300)
-
-		const stored = await updated.json()
+				})
 		const row = stored.rightsMatrix?.[0]
 		expect(
 			row,
@@ -267,16 +262,9 @@ test.describe('A case names the source of every grant on it', () => {
 		).toBeLessThan(300)
 		const groupId = objectId(await group.json())
 
-		const joined = await api.put(
-			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${caseTypeId}`,
-			{
-				headers: { requesttoken: token, 'Content-Type': 'application/json' },
-				data: { caseTypeGroup: groupId },
-			},
-		)
-
-		expect(joined.status(), await joined.text()).toBeLessThan(300)
-		const stored = await joined.json()
+		const stored = await updateObject(api, token, 'caseType', caseTypeId, {
+			caseTypeGroup: groupId,
+		})
 		expect(
 			stored.caseTypeGroup,
 			'a membership the store dropped means every type needs its own grant again',

@@ -98,6 +98,14 @@ test.describe('Claim and release a case', () => {
 	}
 
 	/**
+	 * A row of the case list. The Queue and Cases pages draw their cases as an
+	 * object list (one `.cn-object-list__item` per case, its overflow button
+	 * inside); a table view draws `tbody tr`. The Queue's side panel is a table
+	 * too, but holds case types, never a seeded case title.
+	 */
+	const LIST_ROWS = '.cn-object-list__item, tbody tr'
+
+	/**
 	 * The assignee stored on a case right now.
 	 *
 	 * @param api An authenticated request context.
@@ -154,7 +162,7 @@ test.describe('Claim and release a case', () => {
 		// The queue is `assignee IS NULL` + `isFinalStatus false`, so the
 		// seeded case is on it by construction.
 		await page.goto(`/apps/${REGISTER}/queue`, PAGE_LOAD)
-		const row = page.locator('tbody tr').filter({ hasText: title })
+		const row = page.locator(LIST_ROWS).filter({ hasText: title })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 
 		// The overflow trigger is the only button in the row-actions cell.
@@ -181,11 +189,11 @@ test.describe('Claim and release a case', () => {
 		// page's own filter.
 		await expect(row).toHaveCount(0, { timeout: 30_000 })
 
-		// And it is on Cases under Mine.
+		// And it is on Cases under My cases.
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
-		await chooseLens(page, /^(Mine|Van mij)$/)
+		await chooseLens(page, /^(My cases|Mijn zaken)$/)
 		await expect(
-			page.locator('tbody tr').filter({ hasText: title }),
+			page.locator(LIST_ROWS).filter({ hasText: title }),
 		).toHaveCount(1, { timeout: 30_000 })
 
 		expect(errors, errors.join('\n')).toEqual([])
@@ -213,7 +221,7 @@ test.describe('Claim and release a case', () => {
 
 		await page.goto(`/apps/${REGISTER}/queue`, PAGE_LOAD)
 		await expect(
-			page.locator('tbody tr').filter({ hasText: `${RUN_PREFIX} Claim mine` }),
+			page.locator(LIST_ROWS).filter({ hasText: `${RUN_PREFIX} Claim mine` }),
 		).toHaveCount(1, { timeout: 30_000 })
 
 		expect(errors, errors.join('\n')).toEqual([])

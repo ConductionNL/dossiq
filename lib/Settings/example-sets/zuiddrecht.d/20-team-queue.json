@@ -65,6 +65,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"status": {
 					"schema": "statusType",
 					"where": {
@@ -115,8 +136,27 @@
 					"omschrijving": "De heer De Wit vraagt de ramingen, offertes en raadsstukken over de kosten van het nieuwe zwembad.",
 					"periodeVan": "{{date:-730}}",
 					"periodeTot": "{{date:-2}}",
-					"origin": "portal"
-				}
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:keesdewit.displayName}}",
+					"verzoekerEmail": "{{cast:keesdewit.email}}"
+				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Kosten nieuw zwembad"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:keesdewit.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:keesdewit.email}}"
+					}
+				]
 			}
 		},
 		{

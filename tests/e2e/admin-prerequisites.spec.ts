@@ -40,6 +40,13 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 /** The dossiq admin settings page. */
 const SETTINGS = '/index.php/settings/admin/dossiq'
 
+/**
+ * The tab the Prerequisites section is on. The admin page is tabbed with the
+ * open tab in the address fragment (admin-settings-tabs) and its tabs render
+ * lazily, so the block exists only once the Advanced tab is open.
+ */
+const PREREQUISITES = `${SETTINGS}#advanced`
+
 /** An account with no administrator rights. */
 const HANDLER = 'e2e-prereq-handler'
 
@@ -95,7 +102,7 @@ test.describe('The Prerequisites block', () => {
 	test('an optional app that is absent is listed with what it unlocks', async ({
 		page,
 	}) => {
-		await page.goto(SETTINGS, PAGE_LOAD)
+		await page.goto(PREREQUISITES, PAGE_LOAD)
 
 		const block = page.getByTestId('prerequisites-block')
 		await expect(block).toBeVisible({ timeout: 30_000 })
@@ -124,7 +131,7 @@ test.describe('The Prerequisites block', () => {
 	test('the block reports what the server read, not a browser guess', async ({
 		page,
 	}) => {
-		await page.goto(SETTINGS, PAGE_LOAD)
+		await page.goto(PREREQUISITES, PAGE_LOAD)
 		await expect(page.getByTestId('prerequisites-block')).toBeVisible({
 			timeout: 30_000,
 		})

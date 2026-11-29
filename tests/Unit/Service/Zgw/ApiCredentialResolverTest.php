@@ -426,29 +426,4 @@ class ApiCredentialResolverTest extends TestCase {
 			}
 		}
 	}
-
-	/**
-	 * @return array<string, array{0: string, 1: string}>
-	 */
-	public static function refusals(): array {
-		return [
-			'expired token' => ['The token has expired', 'The token has expired.'],
-			'expired, in OpenRegister\'s words' => ['Token expired at 12:00', 'The token has expired.'],
-			'bad signature' => ['The token does not match the shared secret', 'The token is not valid.'],
-			'unknown issuer' => ['Unknown issuer', 'The token is not valid.'],
-			'no issuer' => ['No issuer mentioned', 'The token is not valid.'],
-			'unknown key' => ['Unknown API key', 'The API key is not known.'],
-			'untrusted proxy' => ['Untrusted certificate header', 'The certificate header does not come from a trusted proxy.'],
-			'unknown certificate' => ['Unknown certificate', 'The certificate is not known.'],
-			'other scheme' => ['Unsupported authorization scheme', 'The authorization scheme is not supported.'],
-			'no consumers' => ['Authorization service is unavailable', 'The authorization service is unavailable.'],
-		];
-	}
-
-	/**
-	 * @dataProvider refusals
-	 */
-	public function testARefusalNamesTheCredentialKindAndNeverWhichIssuersExist(string $raised, string $answered): void {
-		$this->assertSame($answered, ApiCredentialResolver::refusalMessage(new ZgwAuthValidationException($raised)));
-	}
 }

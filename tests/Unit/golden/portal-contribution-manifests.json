@@ -169,6 +169,13 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
                     }
                 },
                 "timeline": {
@@ -484,6 +491,13 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
                     }
                 },
                 "timeline": {
@@ -1568,6 +1582,13 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
                     }
                 },
                 "timeline": {
@@ -2652,6 +2673,13 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
                     }
                 },
                 "timeline": {

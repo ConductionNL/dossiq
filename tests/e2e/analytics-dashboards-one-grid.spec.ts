@@ -27,8 +27,8 @@ import {
 /** The three analytics dashboards and the heading each page type supplies. */
 const DASHBOARDS: Array<{ route: string; heading: RegExp }> = [
 	{ route: TermijnDashboard, heading: /^(Deadline monitoring|Termijnbewaking)$/ },
-	{ route: '/doorlooptijd', heading: /^(Processing time|Doorlooptijd)$/ },
-	{ route: ProcessMiningDashboard, heading: /^(Process mining|Procesanalyse)$/ },
+	{ route: '/doorlooptijd', heading: /^(Lead time|Doorlooptijd)$/ },
+	{ route: ProcessMiningDashboard, heading: /^(Process analysis|Procesanalyse)$/ },
 ]
 
 test.describe('analytics dashboards share one render path', () => {
@@ -46,7 +46,9 @@ test.describe('analytics dashboards share one render path', () => {
 				'one dashboard page host, not one nested in a widget',
 			).toHaveCount(1, { timeout: 15000 })
 
-			const headings = host.getByRole('heading', { level: 2 })
+			// The page heading is the page's one h1; widget titles sit a level
+			// below it (h2), so the outline is page > widget.
+			const headings = page.getByRole('heading', { level: 1 })
 			await expect(headings.filter({ hasText: heading })).toHaveCount(1)
 			// No widget renders a page-level heading of its own.
 			await expect(headings).toHaveCount(1)
