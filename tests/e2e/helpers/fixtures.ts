@@ -771,13 +771,18 @@ export async function uploadFixtureFile(
 	name: string,
 	user = process.env.NC_USER ?? 'admin',
 ): Promise<number> {
-	const put = await api.put(`/remote.php/dav/files/${encodeURIComponent(user)}/${encodeURIComponent(name)}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/pdf' },
-		data: Buffer.from(`%PDF-1.4\n% ${name} fixture\n%%EOF\n`),
-	})
+	const put = await api.put(
+		`/remote.php/dav/files/${encodeURIComponent(user)}/${encodeURIComponent(name)}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/pdf' },
+			data: Buffer.from(`%PDF-1.4\n% ${name} fixture\n%%EOF\n`),
+		},
+	)
 	expect(put.ok(), `upload ${name} -> ${put.status()}`).toBeTruthy()
 	// Nextcloud answers the file id of a PUT in OC-FileId: the id, zero-padded, then the instance id.
-	const id = Number(put.headers()['oc-fileid']?.replace(/^0+/, '').replace(/oc.*$/, '') ?? 0)
+	const id = Number(
+		put.headers()['oc-fileid']?.replace(/^0+/, '').replace(/oc.*$/, '') ?? 0,
+	)
 	expect(id, `the fixture file ${name} has an id`).toBeGreaterThan(0)
 	return id
 }
@@ -929,7 +934,12 @@ export async function seedCase(
 	// properties decoded, and a PUT of them back is refused by validation.
 	const { status, ...atCreate } = fields
 	const created = await createCase(api, token, atCreate)
-	if (status === undefined || status === null || status === '' || created.status === status) {
+	if (
+		status === undefined
+		|| status === null
+		|| status === ''
+		|| created.status === status
+	) {
 		return created
 	}
 	const id = objectId(created)
@@ -1812,6 +1822,7 @@ async function sweepPrefix(
 			matched.push(id)
 		}
 		if (matched.length === 0) continue
+		if (schema === 'case') childCasesFirst(matched, rows)
 
 		// 🔴 ONE `occ` PER SCHEMA, NOT ONE PER ROW. Every archival row used to
 		// cost its own `occ openregister:objects:purge` process, and each one
@@ -1851,6 +1862,42 @@ async function sweepPrefix(
 	}
 
 	return survivors
+}
+
+/**
+ * Order case ids so a sub-case is removed before the case it belongs to.
+ *
+ * A parent case with a live sub-case is refused by the purge, so a parent
+ * listed before its child survived the sweep while the child went, and the
+ * afterAll failed on "plaats 00" in case-page-and-list-as-a-place (live, 29
+ * Nov). Sorted by depth below the root, deepest first; ties keep their order.
+ *
+ * @param ids  The case ids to remove, sorted in place.
+ * @param rows The case rows they came from.
+ */
+function childCasesFirst(ids: string[], rows: any[]): void {
+	const parentOf = new Map<string, string>()
+	for (const row of rows) {
+		const parent = String(row.parentCase ?? '')
+		if (parent !== '') parentOf.set(objectId(row), parent)
+	}
+	const depth = (id: string): number => {
+		let level = 0
+		const seen = new Set<string>()
+		for (
+			let at = parentOf.get(id);
+			at !== undefined && seen.has(at) === false;
+			at = parentOf.get(at)
+		) {
+			seen.add(at)
+			level++
+		}
+		return level
+	}
+	const order = new Map(ids.map((id, index) => [id, index]))
+	ids.sort(
+		(a, b) => depth(b) - depth(a) || (order.get(a) ?? 0) - (order.get(b) ?? 0),
+	)
 }
 
 /**
