@@ -13,7 +13,7 @@
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
  * {@see BeschikkingRepository}, the authority rules in {@see MandaatVerifier},
- * the export in {@see AuditPacketBuilder}, and the Awb 6:7 objection period in
+ * the export in {@see \OCA\Dossiq\Service\Beschikking\AuditPacketBuilder}, and the Awb 6:7 objection period in
  * {@see BezwaarTermijnScheduler}.
  *
  * Special-category identifiers (BSN) are never logged raw; only masked.
@@ -42,22 +42,15 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\Beschikking\BeschikkingArchive;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
 use OCA\Dossiq\Service\Beschikking\SuccessorRequest;
 use OCA\Dossiq\Service\Beschikking\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
-use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
-use OCA\Dossiq\Service\People\CoordinatorRequirement;
-use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
-use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use RuntimeException;
 
 /**
@@ -65,19 +58,15 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Fourteen, two over the
- * threshold. The last to join is `DocumentSeriesNumberer` (decision 167): the
- * number is written by compose() itself, so no composed beschikking can exist
- * without one. The one that first crossed it is `CoordinatorRequirement`: the seat
- * a case type may insist on before its besluit is signed. The alternatives
- * were both worse. Checking it in the controller instead leaves the rule on
- * ONE door, so a second caller of `onderteken()` signs without it, and a rule
- * that can be walked around is not a rule. Folding the collaborators into a
- * parameter object hides the dependency list rather than shortening it, which
- * is the reasoning {@see AcknowledgementService} already records for the same
- * trade. The fourteen are each injected and each named, so the class is
- * readable even where it is wide.
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) Same list, same reason.
+ * Sending a beschikking ({@see BeschikkingSending}) and asking for its
+ * signature ({@see BeschikkingSignatureRequest}) are classes of their own, as
+ * is what is kept of it, the archived copy and the audit packet
+ * ({@see BeschikkingArchive}) (method-decomposition slice 8fp); the service keeps the lifecycle order,
+ * the mandate, the number and the successors. `CoordinatorRequirement`, the
+ * seat a case type may insist on, is checked inside the signature request, so
+ * every caller of `onderteken()` still meets it.
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 class BeschikkingService implements BeschikkingServiceInterface {
 
@@ -105,48 +94,38 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	public const SUCCESSOR_KINDS = SuccessorRequest::KINDS;
 
 	/**
-	 * A signing request filinq took and has not concluded.
-	 */
-	public const SIGNING_REQUESTED = 'requested';
-
-	/**
-	 * The recorder of a send's outcome, see {@see sendRecorder()}.
+	 * A signing request filinq took and has not concluded. Kept as an alias;
+	 * the signature request owns it.
 	 *
-	 * @var BeschikkingSendRecorder|null
+	 * @var string
 	 */
-	private ?BeschikkingSendRecorder $sendRecorder = null;
+	public const SIGNING_REQUESTED = BeschikkingSignatureRequest::REQUESTED;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param StateMachineService $stateMachine The state-machine guard.
-	 * @param BeschikkingDelivery $delivery Sends the decision notice through a real transport.
+	 * @param BeschikkingSending $sending Sends the beschikking and, only when a transport took it, marks it sent.
+	 * @param BeschikkingSignatureRequest $signatureRequest Asks filinq for the signature.
+	 * @param BeschikkingArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
-	 * @param DocumentSigningRequester $signingRequester Asks filinq for the signature.
-	 * @param ArchivalAdapterInterface $archivalAdapter The OpenRegister archival adapter.
 	 * @param BeschikkingRepository $repository Beschikking persistence.
 	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
-	 * @param AuditPacketBuilder $auditPacket Verifiable audit-pakket assembly.
-	 * @param BezwaarTermijnScheduler $bezwaarScheduler Awb 6:7 bezwaartermijn scheduling.
-	 * @param CoordinatorRequirement $coordinator The second seat a case type may insist on before signing.
-	 * @param CaseTimeline $timeline The one seam that writes a timeline entry.
-	 * @param CaseRemedy $remedy The remedy this case's decisions carry, and the clock they start.
+	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
-		private readonly BeschikkingDelivery $delivery,
+		private readonly BeschikkingSending $sending,
+		private readonly BeschikkingSignatureRequest $signatureRequest,
+		private readonly BeschikkingArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
-		private readonly DocumentSigningRequester $signingRequester,
-		private readonly ArchivalAdapterInterface $archivalAdapter,
 		private readonly BeschikkingRepository $repository,
 		private readonly MandaatVerifier $mandateVerifier,
-		private readonly AuditPacketBuilder $auditPacket,
-		private readonly BezwaarTermijnScheduler $bezwaarScheduler,
-		private readonly CoordinatorRequirement $coordinator,
-		private readonly CaseTimeline $timeline,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
 	) {
@@ -387,44 +366,10 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *                          signing_unavailable when filinq is absent or did not take the request.
 	 *
 	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
-
-		$this->requireTransition(current: $current, target: 'signed');
-
-		if ((string)($decision['signing']['state'] ?? '') === self::SIGNING_REQUESTED) {
-			throw new RuntimeException('signing_in_progress');
-		}
-
-		// BEFORE THE SIGNATURE IS ASKED FOR, not after. A signature is minted at
-		// a provider and countersigned onto the file; refusing afterwards would
-		// leave a signed document behind a refused act, which is worse than
-		// either outcome on its own.
-		$this->coordinator->requireSeatFilled(caseId: (string)($decision['caseId'] ?? ''));
-
-		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
-		$answer = $this->signingRequester->request(
-			subjectId: $decisionId,
-			subjectLabel: (string)($decision['reference'] ?? $decisionId),
-			fileId: $fileId,
-			signerUserIds: [$signatory],
-		);
-		if ($answer['requested'] === false) {
-			throw new RuntimeException('signing_unavailable');
-		}
-
-		$decision['signing'] = [
-			'state' => self::SIGNING_REQUESTED,
-			'requestId' => $answer['requestId'],
-			'requestedAt' => (new DateTimeImmutable())->format('c'),
-			'level' => $answer['level'],
-			'tspProvider' => $tspProvider,
-			'signatory' => $signatory,
-		];
-
-		return $this->repository->save(decision: $decision);
+		return $this->signatureRequest->request(decisionId: $decisionId, tspProvider: $tspProvider, signatory: $signatory);
 	}//end onderteken()
 
 	/**
@@ -446,145 +391,11 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function verzend(string $decisionId, string $actor): array {
-		$run = new BeschikkingSendRun(decisionId: $decisionId, actor: $actor);
-		$this->prepareSending(run: $run);
-		$this->dispatch(run: $run);
-
-		$saved = $this->markSent(run: $run);
-		$this->startObjectionTerm(run: $run);
-
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$run->current,
-			'sent',
-			['actor' => $actor, 'actorType' => 'employee', 'trigger' => 'manual'],
-		);
-
-		$this->sendRecorder()->delivered(run: $run, saved: $saved);
-
-		return $saved;
+		return $this->sending->send(decisionId: $decisionId, actor: $actor);
 	}//end verzend()
-
-	/**
-	 * Read the beschikking, refuse a send its status does not allow, and read the declared term.
-	 *
-	 * @param BeschikkingSendRun $run The send.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException On a missing beschikking or invalid transition.
-	 */
-	private function prepareSending(BeschikkingSendRun $run): void {
-		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
-		$run->current = (string)($run->decision['currentStatus'] ?? '');
-
-		if ($this->stateMachine->validateTransition($run->current, 'sent') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-
-		// The term the CASE TYPE declares, when it declares one, read BEFORE
-		// the besluit is dispatched: a read that fails after the letter went
-		// out would leave a sent decision with no stored term. Falling back to
-		// the scheduler's six weeks keeps every case type that declares nothing
-		// behaving exactly as it did.
-		$run->declaredDays = $this->remedy->termDaysFor(caseId: (string)($run->decision['caseId'] ?? ''));
-	}//end prepareSending()
-
-	/**
-	 * Hand the beschikking to the transport; refuse when no transport took it.
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking read.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When no transport took the beschikking.
-	 */
-	private function dispatch(BeschikkingSendRun $run): void {
-		$run->dispatch = $this->delivery->deliver(decision: $run->decision, decisionId: $run->decisionId);
-		if (($run->dispatch['status'] ?? '') !== RequesterNoticeSender::STATUS_SENT) {
-			throw $this->sendRecorder()->notSent(run: $run);
-		}
-	}//end dispatch()
-
-	/**
-	 * Store the beschikking as sent today, with the objection term that day starts.
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking dispatched.
-	 *
-	 * @return array<string, mixed> The saved beschikking.
-	 */
-	private function markSent(BeschikkingSendRun $run): array {
-		$run->announcedOn = (new DateTimeImmutable())->format('Y-m-d');
-		$run->term = $this->bezwaarScheduler->computeTermijn(
-			bekendmaking: $run->announcedOn,
-			termDays: $run->declaredDays,
-		);
-
-		return $this->repository->save(decision: $this->sentDecision(run: $run));
-	}//end markSent()
-
-	/**
-	 * The beschikking as sent: what the transport answered, the day and the term.
-	 *
-	 * @param BeschikkingSendRun $run The send, its term computed.
-	 *
-	 * @return array<string, mixed> The beschikking to save.
-	 */
-	private function sentDecision(BeschikkingSendRun $run): array {
-		$decision = $run->decision;
-
-		// What the transport answered, not a channel we picked: the channel
-		// that took it and the message id it gave back.
-		$decision['dispatch'] = [
-			'notificationChannel' => (string)($run->dispatch['channel'] ?? ''),
-			'messageId' => (string)($run->dispatch['messageId'] ?? ''),
-			'sentAt' => (string)($run->dispatch['sentAt'] ?? ''),
-		];
-		$decision['announcementDate'] = $run->announcedOn;
-		$decision['objectionTermEndDate'] = $run->term['endDate'];
-		$decision['reminderDate'] = $run->term['herinnering'];
-		$decision['currentStatus'] = 'sent';
-
-		return $decision;
-	}//end sentDecision()
-
-	/**
-	 * Start the objection term: the trigger that fires the reminder, and the clock on the case.
-	 *
-	 * The trigger is the scheduling record that fires a reminder; the term
-	 * instance is what the CASE answers "is this decision still open to
-	 * bezwaar" from, without anybody doing arithmetic against a date on a
-	 * document (REQ-DEC-04).
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking saved.
-	 *
-	 * @return void
-	 */
-	private function startObjectionTerm(BeschikkingSendRun $run): void {
-		$this->bezwaarScheduler->createBezwaarTrigger(
-			decisionId: $run->decisionId,
-			bekendmaking: $run->announcedOn,
-			endDate: $run->term['endDate'],
-			herinnering: $run->term['herinnering'],
-		);
-
-		$caseId = (string)($run->decision['caseId'] ?? '');
-		$this->remedy->bindTerm(caseId: $caseId, decisionId: $run->decisionId, sentOn: new DateTimeImmutable($run->announcedOn));
-		$this->remedy->recordSent(caseId: $caseId, sentOn: new DateTimeImmutable($run->announcedOn));
-	}//end startObjectionTerm()
-
-	/**
-	 * The recorder of a send's outcome on the case timeline, built on first use.
-	 *
-	 * @return BeschikkingSendRecorder
-	 */
-	private function sendRecorder(): BeschikkingSendRecorder {
-		$this->sendRecorder ??= new BeschikkingSendRecorder(timeline: $this->timeline);
-
-		return $this->sendRecorder;
-	}//end sendRecorder()
 
 	/**
 	 * Field-edit a beschikking, honouring the immutability contract. [T11]
@@ -646,7 +457,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	/**
 	 * Assemble and PKCS#7-sign the verifiable audit-pakket ZIP. [T10]
 	 *
-	 * Delegates to {@see AuditPacketBuilder::build()}.
+	 * Delegates to {@see BeschikkingArchive::auditPacket()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *
@@ -655,11 +466,10 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException On a missing beschikking or when ZIP support is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function exportAuditPacket(string $decisionId): string {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-
-		return $this->auditPacket->build(decisionId: $decisionId, decision: $decision);
+		return $this->archive->auditPacket(decisionId: $decisionId);
 	}//end exportAuditPacket()
 
 	/**
@@ -672,66 +482,11 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function archive(string $decisionId): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
-
-		$this->requireTransition(current: $current, target: 'archived');
-
-		$metadata = $this->tmloMetadata(decision: $decision);
-
-		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
-		$result = $this->archivalAdapter->ingest($decisionId, $fileId, $metadata);
-
-		$decision['archive'] = $this->archiveRecord(result: $result, metadata: $metadata);
-		$decision['currentStatus'] = 'archived';
-
-		$saved = $this->repository->save(decision: $decision);
-		$this->stateMachine->logTransition($decisionId, $current, 'archived', ['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic']);
-
-		return $saved;
+		return $this->archive->archive(decisionId: $decisionId);
 	}//end archive()
-
-	/**
-	 * The TMLO metadata the beschikking is archived with.
-	 *
-	 * @param array<string, mixed> $decision The beschikking.
-	 *
-	 * @return array<string, string> The TMLO metadata.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 */
-	private function tmloMetadata(array $decision): array {
-		return [
-			'schema' => 'TMLO-1.2',
-			'identificatieKenmerk' => (string)($decision['reference'] ?? ''),
-			'aggregatieniveau' => 'Archiefstuk',
-			'creatieDatum' => (string)(($decision['mandateGranted']['approvedDate'] ?? '')),
-			'announcementDate' => (string)($decision['announcementDate'] ?? ''),
-			'vertrouwelijkheid' => 'vertrouwelijk',
-			'bewaartermijn' => 'P15Y',
-		];
-	}//end tmloMetadata()
-
-	/**
-	 * The `archive` record of an ingested beschikking.
-	 *
-	 * @param array<string, mixed>  $result   What the archive answered.
-	 * @param array<string, string> $metadata The TMLO metadata.
-	 *
-	 * @return array<string, mixed> The archive record.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 */
-	private function archiveRecord(array $result, array $metadata): array {
-		return [
-			'archivedOn' => (new DateTimeImmutable())->format('c'),
-			'archiveId' => (string)$result['archiveId'],
-			'tmloMetadata' => $metadata,
-			'destructionDate' => (string)$result['destructionDate'],
-		];
-	}//end archiveRecord()
 
 	/**
 	 * Issue a successor to a signed beschikking.

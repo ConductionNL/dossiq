@@ -2690,3 +2690,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `WooPublicationCarriesItsDocumentsTest`. Skipping the delivery refusal or the unseen pages in the publisher turns
         them red (checked). Own tests: `tests/Unit/Service/Publication/PublishPreconditionsTest` (3) and
         `DecisionPublicationRecordTest` (3).
+  - [x] 8fp `BeschikkingService` (2, suppressed: CouplingBetweenObjects 20 against 13, and ExcessiveParameterList, 13
+        constructor arguments against 10; the reason said fourteen and was stale). Three acts leave as classes of their own
+        under `Service/Beschikking/`, bodies moved unchanged: `BeschikkingSending` (`send()`: the status check, the
+        declared term read before dispatch, the transport, the term and the clock, the timeline lines; it owns
+        `BeschikkingSendRecorder` and `BeschikkingSendRun`), `BeschikkingSignatureRequest` (`request()`: the status check,
+        the open-request refusal, the coordinator's seat before filinq is asked, the `signing` record; it owns the
+        `REQUESTED` constant, which the service keeps as the alias `SIGNING_REQUESTED` that `SigningConclusionRecorder`
+        reads) and `BeschikkingArchive` (`archive()` with its TMLO metadata and archive record, and `auditPacket()`). The
+        service keeps compose, the mandate approval, field edits, the number and the successors; `verzend()`,
+        `onderteken()`, `archive()` and `exportAuditPacket()` delegate, so `BeschikkingServiceInterface` and every caller
+        are unchanged. The constructor changed: delivery, scheduler, timeline, coordinator, signing requester, archival
+        adapter and audit packet builder became `sending`, `signatureRequest` and `archive`; it takes ten arguments and
+        couples to 13. Nothing registers the service by hand, the container wires it; the one test file that builds it
+        got the new arguments, no assertion changed. Both suppressions are gone (167 to 165). phpmd: zero findings on the
+        four files under both rulesets.
+        Characterisation, green before and after: `BeschikkingServiceTest` (27 tests over compose, the full lifecycle,
+        the sent and not-sent lines, the transport's message id, the term on the declared days, signing through filinq
+        and its conclusion, the audit packet and the successors). Own tests:
+        `tests/Unit/Service/Beschikking/BeschikkingSendingTest` (3), `BeschikkingSignatureRequestTest` (6) and
+        `BeschikkingArchiveTest` (3).
