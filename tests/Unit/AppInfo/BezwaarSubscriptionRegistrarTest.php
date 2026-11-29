@@ -110,7 +110,7 @@ class BezwaarSubscriptionRegistrarTest extends TestCase {
 			],
 			$added
 		);
-		self::assertCount(4, $warnings);
+		self::assertCount(expectedCount: 4, haystack: $warnings);
 		self::assertSame(
 			'OpenRegister ObjectEventSubscription unavailable: ' . BezwaarLegalHoldListener::class
 			. ' fell back to an UNFILTERED registration for ' . ObjectCreatedEvent::class

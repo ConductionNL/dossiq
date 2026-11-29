@@ -189,8 +189,13 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 
 		$entity = new ObjectEntity();
 		$entity->setObject($object);
-		$event = ($updated === true) ? new ObjectUpdatedEvent($entity) : new ObjectCreatedEvent($entity);
-		(new BezwaarLegalHoldListener($container, $resolver, $logger))->handle($event);
+		$event = new ObjectCreatedEvent($entity);
+		if ($updated === true) {
+			$event = new ObjectUpdatedEvent($entity);
+		}
+
+		$listener = new BezwaarLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
+		$listener->handle(event: $event);
 	}//end created()
 
 	/**
@@ -294,7 +299,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-p', 'status' => 'Received']);
 
 		$this->assertSame(
-			[
+			expected: 			[
 				'find case-w false false',
 				'has case-w',
 				'release case-w: Awb-procedure (objectionProceeding) afgehandeld — archivering hervat',
@@ -310,7 +315,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 				'has case-p',
 				'place case-p: Awb-procedure (objectionProceeding) geregistreerd — archivering opgeschort',
 			],
-			$this->calls
+			actual: $this->calls
 		);
 	}//end testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing()
 }//end class
