@@ -139,10 +139,12 @@ class ApprovalSource extends RegisterBackedSource {
 	 * @param string               $id  The row's id.
 	 *
 	 * @return QueueItem
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['case'] ?? ''));
-		$route = WaitingRequestRows::routeOf(
+		$route = $this->waitingRows()->routeOf(
 			case: $case,
 			caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case], 'hash' => '#' . self::ADVICE_TAB]
 		);

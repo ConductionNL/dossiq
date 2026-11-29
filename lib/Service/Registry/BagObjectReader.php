@@ -92,17 +92,20 @@ class BagObjectReader implements BagObjectReaderInterface {
 			return self::unanswered(reason: self::REASON_UNREACHABLE);
 		}
 
-		return self::normalised(answer: $answer);
+		return $this->normalised(answer: $answer, leaf: $leaf);
 	}//end read()
 
 	/**
 	 * Integriq's answer in the shape this class promises, whatever came back.
 	 *
-	 * @param mixed $answer What integriq's read returned.
+	 * @param mixed        $answer What integriq's read returned.
+	 * @param IntegriqLeaf $leaf   The leaf the answer came through, which words an unavailable answer.
 	 *
 	 * @return array{available:bool,reason:string,found:bool,simulated:bool}
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function normalised(mixed $answer): array {
+	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false
 			|| is_bool($answer['available'] ?? null) === false
 			|| is_bool($answer['found'] ?? null) === false
@@ -114,7 +117,7 @@ class BagObjectReader implements BagObjectReaderInterface {
 		$simulated = (($answer['simulated'] ?? true) !== false);
 
 		if ($answer['available'] === false) {
-			$reason = IntegriqLeaf::unavailableReason(answer: $answer);
+			$reason = $leaf->unavailableReason(answer: $answer);
 
 			return ['available' => false, 'reason' => $reason, 'found' => false, 'simulated' => $simulated];
 		}
