@@ -681,15 +681,15 @@ export async function chooseSort(page: Page, label: string): Promise<void> {
  * Assert the order the index sidebar's Sort section names as current.
  *
  * An endpoint-ranked order (Urgency) is a fixed entry, which the section
- * names in a sentence, "Now: by <label>.", lower case.
+ * names as "Current order: <label>".
  *
  * @param page The Playwright page.
  * @param label The option's label.
  */
 export async function expectSort(page: Page, label: string): Promise<void> {
 	const section = await openSortSection(page)
-	// The sidebar names the sort inside a sentence ("Now: by urgency."), so
-	// the option's label is matched without regard to case.
-	const pattern = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(pattern, { timeout: 30_000 })
+	// The line reads as a sentence ("Now: by urgency. ..."), so the label is
+	// matched without regard to case.
+	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
 }

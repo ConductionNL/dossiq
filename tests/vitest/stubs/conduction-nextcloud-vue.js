@@ -57,6 +57,34 @@ export function useObjectStore() {
 }
 
 export const filesPlugin = () => ({})
+
+/** In-flight settings reads per URL, as the library's `sharedSettingsRead` keeps them. */
+const settingsReadsInFlight = new Map()
+
+/**
+ * Stand-in for `sharedSettingsRead(url, request, { fresh })`: the same
+ * in-flight sharing as the library (a settled read is never reused).
+ *
+ * @param {string} url The URL as requested.
+ * @param {Function} request Sends the GET.
+ * @param {object} [options] Options.
+ * @param {boolean} [options.fresh] Send a new request even when one is in flight.
+ * @return {Promise<unknown>} The response.
+ */
+export function sharedSettingsRead(url, request, { fresh = false } = {}) {
+	if (!fresh && settingsReadsInFlight.has(url)) {
+		return settingsReadsInFlight.get(url)
+	}
+	const promise = Promise.resolve().then(request)
+	settingsReadsInFlight.set(url, promise)
+	const forget = () => {
+		if (settingsReadsInFlight.get(url) === promise) {
+			settingsReadsInFlight.delete(url)
+		}
+	}
+	promise.then(forget, forget)
+	return promise
+}
 export const auditTrailsPlugin = () => ({})
 export const relationsPlugin = () => ({})
 
