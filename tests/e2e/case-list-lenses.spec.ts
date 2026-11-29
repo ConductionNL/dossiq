@@ -181,6 +181,27 @@ async function visit(page: Page, url: string): Promise<void> {
 }
 
 /**
+ * Opens the Tasks index with every task in reach.
+ *
+ * Board DqTaken opens the list on this month's deadlines, as a removable
+ * "Due by" chip (`defaultFilters.dueAt`). That window drops every task
+ * without a deadline, and near a month's end it drops the ones due in the
+ * coming days too. The lens tests are about the chips, so the default window
+ * is removed first, the way a reader would: with the chip's own remove button.
+ *
+ * @param page The page under test.
+ * @return Resolves when the list has redrawn without the window.
+ */
+async function visitTasks(page: Page): Promise<void> {
+	await visit(page, TASKS_URL)
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	const remove = page.getByRole('button', { name: /^Remove filter: Due by/ })
+	await expect(remove).toBeVisible({ timeout: 15_000 })
+	await remove.click()
+	await expect(remove).toHaveCount(0, { timeout: 15_000 })
+}
+
+/**
  * The Cases table, once it has rendered.
  *
  * @param page The page.
@@ -322,7 +343,10 @@ function inboxQueries(page: Page): URLSearchParams[] {
 	const seen: URLSearchParams[] = []
 	page.on('request', (request) => {
 		const url = request.url()
-		if (url.includes('/api/flow-tasks') === true) {
+		// The inbox is OpenRegister's versioned route (`/api/v1/flow-tasks`)
+		// today; the unversioned spelling is kept so an older engine still
+		// counts.
+		if (/\/api\/(v1\/)?flow-tasks/.test(url) === true) {
 			seen.push(new URL(url).searchParams)
 		}
 	})
@@ -741,11 +765,13 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// The stat tile is the widget whose COUNT the Overdue chip
 		// reproduces, so its link is the one that must carry that chip's
 		// filter, key for key.
-		await visit(page, APP_URL)
+		// The stat tiles sit on the Dashboard page; the app's own `/` is My
+		// work, which carries no Overdue tile.
+		await visit(page, `${APP_URL}dashboard`)
 
 		const tile = page.locator('[aria-label="kpi-overdue"]')
 		await expect(tile).toBeVisible({ timeout: 30_000 })
-		await tile.click()
+		await tile.locator('a.cn-stat-widget').click()
 
 		await casesTable(page)
 		await expect(page).toHaveURL(/\/cases\?/, { timeout: 15_000 })
@@ -773,8 +799,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#all-is-the-default-lens-on-tasks-mine-is-one-click-away
 	test('the Tasks index lands on All and offers Mine', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await expectLensActive(page, CHIPS.all)
 		await listSettled(page, 'task-other')
@@ -788,8 +813,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#unclaimed-shows-tasks-nobody-holds
 	test('Unclaimed on Tasks shows the open task nobody holds', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.unclaimed)
 		await listSettled(page, 'task-unclaimed')
@@ -802,8 +826,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#all-shows-every-task
 	test('All on Tasks shows the completed task too', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.all)
 		await listSettled(page, 'task-other')
@@ -817,8 +840,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('Closed on Tasks shows the completed task and not the open one', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.closed)
 		await listSettled(page, 'task-done')
@@ -829,8 +851,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('Overdue on Tasks leaves out the task due later today', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.overdue)
 		await listSettled(page, 'task-overdue')
@@ -856,8 +877,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 				+ 'endpoint in beforeAll, not read off a version string.',
 		)
 
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.dueThisWeek)
 		await listSettled(page, 'task-this-week')
@@ -874,8 +894,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('the task row shows the priority REQ-TASK-004 has always asked for', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		// `caseTask.priority` is `facetable`, so it was always reachable
 		// through the sidebar and never present in the row a handler reads.
@@ -918,8 +937,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// dossiq's own claim down with openregister's. Probed by behaviour in
 		// `beforeAll`, never off a version string.
 		const asked = inboxQueries(page)
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 		await chooseLens(page, CHIPS.dueThisWeek)
 
 		// 🔴 THE REQUEST FIRST, THE ROW AFTER. See the Overdue test below for
@@ -999,8 +1017,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		page,
 	}) => {
 		const asked = inboxQueries(page)
-		await visit(page, TASKS_URL)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 		await chooseLens(page, CHIPS.overdue)
 
 		// 🔴 THE REQUEST IS READ BEFORE ANY ROW IS WAITED FOR, AND THE ORDER
@@ -1079,7 +1096,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			await tickCheckbox(row(page, key).first().getByRole('checkbox'))
 		}
 
-		const strip = page.locator('[data-testid="cn-selection-strip"]')
+		const strip = page.locator('[data-testid="cn-bulk-band"]')
 		await expect(strip).toBeVisible({ timeout: 15_000 })
 		await strip.locator(`[data-testid="cn-bulk-action-${actionId}"]`).click()
 
@@ -1263,7 +1280,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await listSettled(page, 'mine-far')
 		await tickCheckbox(row(page, 'mine-far').first().getByRole('checkbox'))
 
-		const strip = page.locator('[data-testid="cn-selection-strip"]')
+		const strip = page.locator('[data-testid="cn-bulk-band"]')
 		await expect(strip).toBeVisible({ timeout: 15_000 })
 		for (const id of [
 			'reassign',
