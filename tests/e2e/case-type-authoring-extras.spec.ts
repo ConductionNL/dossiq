@@ -674,8 +674,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		).toHaveCount(0)
 	})
 
-	// @e2e openspec/specs/property-definition-management/spec.md
-	// Scenario: A shared attribute appears on every type
+	// @e2e openspec/specs/property-definition-management/spec.md#a-shared-attribute-appears-on-every-type
 	test('an attribute saved without a case type is listed on every type, marked Shared', async ({
 		page,
 	}) => {
