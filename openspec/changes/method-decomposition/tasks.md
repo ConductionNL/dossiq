@@ -2583,3 +2583,10 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
           `ZgwRuleCallTest`, `IntakeObligationsTest`, the status timeline suites and the ZGW rules dispatcher suites.
           Left: the five static helpers (`CastArray`, `ObjectArray`, `ReferenceId`, `EventObjectPayload`,
           `ObjectAuditEvents`), whose call sites wait on the StaticAccess work above.
+    - [x] 8dt2 Four of the five static helpers are stateless instances, called as `(new X())->name()` the way
+          `StatusDisplayName` and `CreatedCaseRecord` already are: `CastArray::toArray()`, `ObjectArray::toArray()`,
+          `ReferenceId::idOf()` and `ObjectAuditEvents::eventFor()`. That takes the StaticAccess finding off each of
+          their 28 call sites instead of renaming it onto a touched line, and four more `ShortMethodName` findings go.
+          No behaviour changes. Characterisation, green before and after: `ReferencedUuidAndCastArrayTest`,
+          `ObjectAuditEventsTest` and the suites of every caller. Left: `EventObjectPayload::of()`, whose class also
+          serves the static `firstOf()` and `fromValue()` to five other callers; it moves with those.

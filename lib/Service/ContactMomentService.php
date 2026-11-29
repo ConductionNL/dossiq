@@ -559,8 +559,10 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @param mixed $result The ObjectService result (entity or array).
 	 *
 	 * @return array<string, mixed> The normalised record.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function normalize($result): array {
-		return CastArray::of(value: $result);
+		return (new CastArray())->toArray(value: $result);
 	}//end normalize()
 }//end class

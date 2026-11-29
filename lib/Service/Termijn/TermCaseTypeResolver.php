@@ -309,9 +309,11 @@ class TermCaseTypeResolver {
 	 * @param mixed $value A uuid string, or an array carrying `id`/`uuid`.
 	 *
 	 * @return string The id, or the empty string.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function ref(mixed $value): string {
-		return ReferenceId::of(value: $value);
+		return (new ReferenceId())->idOf(value: $value);
 	}//end ref()
 
 }//end class

@@ -502,6 +502,8 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 * @param array<string, mixed>|null $window The window it came back inside.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function recordRestore(object $entity, ?array $window): void {
 		$mapper = $this->settingsService->getOpenRegisterClass(class: self::AUDIT_MAPPER);
@@ -513,7 +515,7 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 
 		try {
 			$context = self::restoreContext(entity: $entity, restoring: ['window' => $window, 'actor' => $actor]);
-			$event = ObjectAuditEvents::of(object: $entity, action: self::RESTORE_ACTION, context: $context, actorId: $actor, actorName: $actorName);
+			$event = (new ObjectAuditEvents())->eventFor(object: $entity, action: self::RESTORE_ACTION, context: $context, actorId: $actor, actorName: $actorName);
 			$mapper->recordObjectEvent(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the case was restored but the record could not be written: ' . $e->getMessage());

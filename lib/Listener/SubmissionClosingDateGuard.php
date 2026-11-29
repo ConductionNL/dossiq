@@ -98,6 +98,8 @@ class SubmissionClosingDateGuard implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
@@ -116,7 +118,7 @@ class SubmissionClosingDateGuard implements IEventListener {
 			return;
 		}
 
-		$closingDay = $this->closingDayOf(caseId: ReferenceId::of(value: ($submission[$fields['case']] ?? null)), field: $fields['closesOn']);
+		$closingDay = $this->closingDayOf(caseId: (new ReferenceId())->idOf(value: ($submission[$fields['case']] ?? null)), field: $fields['closesOn']);
 		if ($closingDay === null) {
 			return;
 		}

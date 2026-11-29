@@ -307,11 +307,13 @@ class CaseAccessPurposeService implements CaseAccessPurposeServiceInterface {
 	 * @return void
 	 *
 	 * @throws RefusedException When the entry cannot be written.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function write(CaseVisit $visit, array $entry): void {
 		['action' => $action, 'context' => $context] = $entry;
 		try {
-			$visit->mapper->recordObjectEvent(event: ObjectAuditEvents::of(
+			$visit->mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
 				object: $visit->case,
 				action: $action,
 				context: array_merge(['reader' => $visit->readerId, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)], $context),

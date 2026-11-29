@@ -197,6 +197,8 @@ class StoppingRuleMet {
 	 * @return void
 	 *
 	 * @throws RefusedException When the entry cannot be written.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function audit(string $caseId, array $context, string $userId): void {
 		$objectService = $this->settingsService->getObjectService();
@@ -210,7 +212,7 @@ class StoppingRuleMet {
 		try {
 			$case = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
 			$mapper->recordObjectEvent(
-				event: ObjectAuditEvents::of(object: $case, action: self::ACTION, context: $context, actorId: $userId, actorName: $userId)
+				event: (new ObjectAuditEvents())->eventFor(object: $case, action: self::ACTION, context: $context, actorId: $userId, actorName: $userId)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
