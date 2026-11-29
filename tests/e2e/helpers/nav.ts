@@ -284,7 +284,12 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		.then(() => true)
 		.catch(() => false)
 	if (!onFirstPage) {
-		const search = page.getByPlaceholder(/^(Search a case type|Zoek een zaaktype)/)
+		// The list's own search box (nextcloud-vue's "Search in this list");
+		// the older page-specific placeholders stay for instances on an older
+		// nextcloud-vue.
+		const search = page.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
 		if (await search.first().isVisible().catch(() => false)) {
 			await search.first().fill(title)
 		}
@@ -299,9 +304,31 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		await row.first().getByText(title, { exact: true }).first().click()
 	}
 	await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, { timeout: 60_000 })
+	// The page draws its editors either as tabs or, as the manifest's
+	// CaseTypeDetail does now, as titled cards down one grid (Statuses,
+	// Fields, Phases and tasks, ...). Click the tab when there is a strip;
+	// otherwise bring the card of that title into view, scrolling so a card
+	// that mounts when near the viewport is there.
 	const strip = page.getByRole('tab', { name: tab })
-	await expect(strip.first()).toBeVisible({ timeout: 60_000 })
-	await strip.first().click()
+	// The card's heading is the whole label: "Statuses, results and
+	// attributes" (the blueprint) must not pass for "Statuses".
+	const whole = new RegExp(tab.source.endsWith('$') ? tab.source : `${tab.source}$`, tab.flags)
+	const card = page.locator('.cn-widget-wrapper').filter({
+		has: page.getByRole('heading', { name: whole }),
+	})
+	await expect(strip.or(card).first()).toBeAttached({ timeout: 60_000 }).catch(() => {})
+	if (await strip.first().isVisible().catch(() => false)) {
+		await strip.first().click()
+		return
+	}
+	for (let i = 0; i < 12 && (await card.count()) === 0; i++) {
+		await page.mouse.wheel(0, 1500)
+		await page.waitForTimeout(400)
+	}
+	await expect(card.first(), `the case type page should carry a ${tab} card or tab`).toBeAttached({
+		timeout: 60_000,
+	})
+	await card.first().scrollIntoViewIfNeeded()
 }
 
 /**

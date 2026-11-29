@@ -59,9 +59,6 @@ import {
 } from './helpers/flows.ts'
 import { navToRoute } from './helpers/nav.ts'
 
-/** The seeded case that is INCOMPLETE, and should carry the applicant loop's run. */
-const INCOMPLETE_CASE = 'Schuur Molenweg 3'
-
 /** The widget's root, as CnFlowRunsWidget renders it. */
 const WIDGET = '.cn-flow-runs-widget'
 
@@ -69,13 +66,35 @@ const WIDGET = '.cn-flow-runs-widget'
 const ROW = '.cn-flow-runs-widget__row'
 
 /** The widget title as the manifest declares it, in either locale the instance may run. */
-const TITLE = /Flow runs|Flow-uitvoeringen/
+const TITLE = /^(Flows|Flow runs|Flow-uitvoeringen)$/
 
 /** The never-ran line, in either locale. */
 const NEVER_RAN = /No flows have run yet|Er is nog geen flow uitgevoerd/
 
 /** The rows the widget shows at most, mirroring the manifest's `content.limit`. */
 const LIMIT = 5
+
+/**
+ * The ids of the case types whose case page draws the Flows card.
+ *
+ * The Flows card is one of the case type's overview cards: the case page
+ * draws it when the type names no overview cards at all, or names this one
+ * (menu-layout `case-flow-runs.visibleWhen`). A type that picked other cards
+ * (a Wmo-melding shows only its summary) draws no runs widget at all.
+ */
+async function typesShowingFlows(api: APIRequestContext): Promise<Set<string>> {
+	const types = await listObjects(api, 'caseType')
+	return new Set(
+		types
+			.filter((type) => {
+				const cards = (type as Record<string, unknown>).overviewCards
+				return !Array.isArray(cards)
+					|| cards.length === 0
+					|| cards.includes('case-flow-runs')
+			})
+			.map((type) => objectId(type)),
+	)
+}
 
 /**
  * Every run on the instance the caller may read, with its subject.
@@ -139,18 +158,25 @@ test.describe('Case detail — flow runs widget', () => {
 	test('the case detail page renders the runs widget under its title', async ({
 		page,
 	}) => {
-		await navToRoute(page, '/cases')
+		// A case of its own. The demo caseload ("Schuur Molenweg 3" and its
+		// siblings) is only planted on an instance that opted into demo data,
+		// and the CI seed skips demo data, so a test that opened a demo case
+		// had nothing to open there.
+		const showsFlows = await typesShowingFlows(page.request)
+		const caseType = (await adoptableCaseTypes(page.request)).find((type) =>
+			showsFlows.has(objectId(type)))
+		expect(
+			caseType,
+			'No published case type draws the Flows card on its case page.',
+		).toBeTruthy()
 
-		const body = page.locator('body')
-		await expect(body).not.toContainText('Internal Server Error')
-		await expect(
-			body,
-			`The seeded case "${INCOMPLETE_CASE}" is missing, so there is no case to open.`,
-		).toContainText(INCOMPLETE_CASE, { timeout: 15000 })
+		const token = await getRequestToken(page.request)
+		const seeded = await seedCase(page.request, token, {
+			title: `${RUN_PREFIX} Flow runs card`,
+			caseType: objectId(caseType),
+		})
 
-		await page.getByText(INCOMPLETE_CASE).first().click()
-
-		await expect(page.locator(WIDGET)).toBeVisible({ timeout: 15000 })
+		await openCase(page, objectId(seeded))
 		// The card heading is the manifest title run through the app's
 		// catalogue: English or Dutch, never a raw key and never absent.
 		await expect(page.getByRole('heading', { name: TITLE })).toBeVisible()
@@ -369,31 +395,30 @@ test.describe('Case detail — flow runs widget', () => {
 					&& url.searchParams.get('run') === seeded.run,
 			)
 
-			// The run is inspected: the sidebar shows the run, not the flow.
-			const sidebar = page.getByTestId('run-detail-sidebar')
+			// The run is inspected: the board's inspector shows the run summary,
+			// not the flow. (The flow page is CnFlowBoard now; the run panel it
+			// draws is `flow-run-summary`, where CnFlowDetail had a
+			// `run-detail-sidebar`.)
+			const summary = page.getByTestId('flow-run-summary')
 			await expect(
-				sidebar,
+				summary,
 				'The flow page must open with the run inspected.',
 			).toBeVisible({ timeout: 15000 })
 
-			// And the canvas holds the graph the run executed. The banner only
-			// appears once the page has read the run's version and loaded that
-			// version's graph, so it is the evidence of the pin. Save being
-			// disabled is not: a published flow locks the canvas either way.
-			const banner = page.getByTestId('flow-message-viewing-version')
-			await expect(
-				banner,
-				'The canvas must say it shows the version this run used.',
-			).toBeVisible({ timeout: 15000 })
-			await expect(banner).toContainText(String(seeded.version))
-			// Not an empty canvas: both steps of the pinned graph are drawn.
+			// And the board is on the run, not on the flow: its path ends in the
+			// run. The board draws no separate "viewing version" banner when the
+			// run's version is the flow's current one, which is the only version
+			// this suite publishes.
+			const path = page.getByTestId('flow-board-path')
+			await expect(path).toContainText(/Run \d{4}-\d{2}-\d{2}/)
+			// Not an empty canvas: both steps of the graph the run executed are drawn.
 			await expect(page.locator('.cn-flow-detail__node')).toHaveCount(2)
 
-			// The way back closes the run, and the banner goes with it: it
-			// belonged to the run, not to the flow.
-			await page.getByTestId('run-back').click()
-			await expect(banner).toHaveCount(0)
-			await expect(sidebar).toHaveCount(0)
+			// The way back closes the run: the summary goes, and the path is the
+			// flow's again.
+			await page.getByTestId('flow-run-back').click()
+			await expect(summary).toHaveCount(0)
+			await expect(path).not.toContainText(/Run \d{4}-\d{2}-\d{2}/)
 		})
 	})
 
@@ -407,10 +432,15 @@ test.describe('Case detail — flow runs widget', () => {
 			'No cases on this instance: nothing to open.',
 		).toBeGreaterThan(0)
 
-		const quiet = cases.find((c) => !withRuns.has(objectId(c)))
+		const showsFlows = await typesShowingFlows(page.request)
+
+		const quiet = cases.find(
+			(c) => !withRuns.has(objectId(c))
+				&& showsFlows.has(String((c as Record<string, unknown>).caseType ?? '')),
+		)
 		expect(
 			quiet,
-			'Every case on this instance carries a run; the never-ran state has nothing to render on.',
+			'No case without a run whose case type shows the Flows card; the never-ran state has nothing to render on.',
 		).toBeTruthy()
 
 		const widget = await openCase(page, objectId(quiet))

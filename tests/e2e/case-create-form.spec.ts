@@ -222,6 +222,20 @@ test.describe('New case dialog', () => {
 	 *
 	 * @param page The Playwright page.
 	 */
+	/**
+	 * The label of one of the case type's questions.
+	 *
+	 * By label, not by text: while a required question is empty the dialog's
+	 * footer names it too ("Fill in: Title, Plafond"), so a text match finds
+	 * two elements and refuses in strict mode.
+	 *
+	 * @param dialog The New case dialog.
+	 * @param name The question's label.
+	 */
+	function questionLabel(dialog, name: string) {
+		return dialog.getByTestId('cn-form-field-label').filter({ hasText: name })
+	}
+
 	async function openDialog(page) {
 		await page.goto(DASHBOARD_URL)
 		await expect(page).not.toHaveURL(/login/, { timeout: 15000 })
@@ -286,11 +300,11 @@ test.describe('New case dialog', () => {
 		const dialog = await openDialog(page)
 
 		// Nothing before a case type is chosen: the questions belong to a type.
-		await expect(dialog.getByText(CEILING)).toHaveCount(0)
+		await expect(questionLabel(dialog, CEILING)).toHaveCount(0)
 
 		await chooseCaseType(page, dialog)
 
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 		await expect(dialog.getByText(AUDIENCE)).toBeVisible()
 	})
 
@@ -307,7 +321,7 @@ test.describe('New case dialog', () => {
 			.getByRole('textbox')
 			.fill(title)
 		await chooseCaseType(page, dialog)
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 
 		const ceilingField = dialog
 			.locator('[data-cn-field]')
@@ -441,7 +455,7 @@ test.describe('New case dialog', () => {
 		// The case type's questions arriving is the signal that the prefill
 		// ran; without waiting for it this asserts on a form that has not
 		// changed yet and passes whatever the prefill would have done.
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 		await expect(titleInput).toHaveValue(typed)
 	})
 
@@ -457,7 +471,7 @@ test.describe('New case dialog', () => {
 			.getByRole('textbox')
 			.fill(title)
 		await chooseCaseType(page, dialog)
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 
 		// A handler filing a case does not choose its status, so the form must
 		// not show one.
@@ -496,7 +510,7 @@ test.describe('New case dialog', () => {
 		// Title prefills from the case type, so once a type is chosen the only
 		// unanswered required field left is the type's own required question.
 		await chooseCaseType(page, dialog)
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 		await expect(create).toBeDisabled()
 
 		const ceilingField = dialog
@@ -561,14 +575,16 @@ test.describe('New case dialog', () => {
 	}) => {
 		const dialog = await openDialog(page)
 		await chooseCaseType(page, dialog)
-		await expect(dialog.getByText(CEILING)).toBeVisible({ timeout: 15000 })
+		await expect(questionLabel(dialog, CEILING)).toBeVisible({ timeout: 15000 })
 
 		// The identifier-shaped definition seeded below renders in sentence
 		// case. Real dossiq data carries names like auditorsStatementThreshold,
 		// which used to reach the form verbatim.
-		await expect(
-			dialog.getByText(IDENTIFIER_LABEL, { exact: true }),
-		).toBeVisible()
+		// The large form marks an optional question "(optional)" after its
+		// label; the words before it are what this test is about.
+		await expect(questionLabel(dialog, IDENTIFIER_LABEL)).toHaveText(
+			/^\s*Auditors statement threshold(\s*\(optional\))?\s*$/,
+		)
 	})
 	// @e2e openspec/specs/friendly-case-create-form/spec.md#parent-case-is-an-edit-time-field
 	test('keeps parent case off the create form and on the case itself', async ({

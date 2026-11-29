@@ -358,7 +358,12 @@ class BezwaarLegalHoldListener implements IEventListener {
 	 */
 	private function resolveCaseId(string $schemaSlug, array $payload): string {
 		if ($schemaSlug === 'bezwaarDecision') {
-			$objectionId = (string)($payload['objectionProceeding'] ?? '');
+			// The decision names its proceeding in `bezwaar` (the schema's
+			// required `$ref` to objectionProceeding). Only `objectionProceeding`
+			// was read, which no decision carries, so a decided objection never
+			// released its hold and the case could never be removed (found live
+			// 29 Nov 2026). The old key stays as a fallback.
+			$objectionId = (string)($payload['bezwaar'] ?? $payload['objectionProceeding'] ?? '');
 			if ($objectionId === '') {
 				return '';
 			}

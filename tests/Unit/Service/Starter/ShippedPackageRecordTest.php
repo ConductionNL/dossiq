@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Starter\ShippedSets;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 use OCA\Dossiq\Service\Support\TranslatedText;
+use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -182,6 +183,75 @@ final class ShippedPackageRecordTest extends TestCase {
 	}//end testTheInstalledVersionIsReadOnceAndAWriteReadsAgain()
 
 	/**
+	 * The first ask reads the whole ledger once and answers every set from it,
+	 * a set with no row included; a write reads it again.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOneLedgerReadAnswersEverySet(): void {
+		$register = new CountingRegister();
+		[$harness, $shipped] = $this->over(register: $register);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '1.9.0']);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w2', row: ['set' => 'pkg-woo', 'setVersion' => '1.10.0']);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'v1', row: ['set' => 'pkg-vth', 'setVersion' => '2.0.0']);
+
+		self::assertSame(expected: '1.10.0', actual: $shipped->installedVersion(set: 'pkg-woo'));
+		self::assertSame(expected: '2.0.0', actual: $shipped->installedVersion(set: 'pkg-vth'));
+		self::assertSame(expected: '', actual: $shipped->installedVersion(set: 'pkg-never'));
+		self::assertSame(expected: [['_limit' => 5000]], actual: $register->searches[self::LEDGER_SCHEMA]);
+
+		$shipped->recordPackage(set: 'pkg-never', version: '0.1.0', digest: 'abc');
+		self::assertSame(expected: '0.1.0', actual: $shipped->installedVersion(set: 'pkg-never'));
+	}//end testOneLedgerReadAnswersEverySet()
+
+	/**
+	 * A whole-ledger read that fills its page may be cut short: each set then
+	 * reads its own rows, and gets the same answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFullLedgerPageFallsBackToOneReadPerSet(): void {
+		$register = new CountingRegister();
+		$register->pages = true;
+		[$harness, $shipped] = $this->over(register: $register);
+		for ($i = 0; $i < 5000; $i++) {
+			$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'v'.$i, row: ['set' => 'pkg-vth', 'setVersion' => '1.0.0']);
+		}
+
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '3.1.0']);
+
+		self::assertSame(expected: '3.1.0', actual: $shipped->installedVersion(set: 'pkg-woo'));
+		self::assertSame(expected: '1.0.0', actual: $shipped->installedVersion(set: 'pkg-vth'));
+		self::assertSame(
+			expected: [['_limit' => 5000], ['set' => 'pkg-woo', '_limit' => 500], ['set' => 'pkg-vth', '_limit' => 500]],
+			actual: $register->searches[self::LEDGER_SCHEMA]
+		);
+	}//end testAFullLedgerPageFallsBackToOneReadPerSet()
+
+	/**
+	 * A harness and a service over this register.
+	 *
+	 * @param InMemoryRegister $register The register.
+	 *
+	 * @return array{0: StarterStoreHarness, 1: ShippedConfigurationService}
+	 */
+	private function over(InMemoryRegister $register): array {
+		$harness = new StarterStoreHarness(test: $this, register: $register);
+		$shipped = new ShippedConfigurationService(
+			store: $harness->store,
+			sets: new ShippedSets(),
+			fingerprint: new ShippedFingerprint(),
+			logger: new NullLogger(),
+		);
+
+		return [$harness, $shipped];
+	}//end over()
+
+	/**
 	 * The ledger is available when its schema is configured, and not otherwise.
 	 *
 	 * @return void
@@ -310,4 +380,37 @@ final class ShippedPackageRecordTest extends TestCase {
 
 		self::assertNull(actual: $shipped->overview(targetSchema: 'caseType', objectsKey: 'case_type_schema'));
 	}//end testAnUnreachableLedgerGivesNoOverview()
+}//end class
+
+/**
+ * The in-memory register, remembering the filters of every search per schema.
+ */
+class CountingRegister extends InMemoryRegister {
+
+	/**
+	 * The filters of every search, by schema slug.
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	public array $searches = [];
+
+	/**
+	 * @param string               $register      Ignored.
+	 * @param string               $schema        The schema slug.
+	 * @param array<string, mixed> $filters       Equality filters.
+	 * @param bool                 $_rbac         Passed on.
+	 * @param bool                 $_multitenancy Passed on.
+	 *
+	 * @return array<int, array<string, mixed>> The matching rows.
+	 */
+	public function searchObjectsBySlug(
+		string $register,
+		string $schema,
+		array $filters = [],
+		bool $_rbac = true,
+		bool $_multitenancy = true,
+	): array {
+		$this->searches[$schema][] = $filters;
+		return parent::searchObjectsBySlug(register: $register, schema: $schema, filters: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
+	}//end searchObjectsBySlug()
 }//end class

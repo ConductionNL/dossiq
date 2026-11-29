@@ -24,5 +24,15 @@ if (class_exists(MetricsEngine::class) === false) {
 	 * Renders an adopter's declared metrics.
 	 */
 	class MetricsEngine {
+		/**
+		 * Render the declared metrics as Prometheus text.
+		 *
+		 * @param object $manifest The adopter's observability manifest.
+		 *
+		 * @return string
+		 */
+		public function render(object $manifest): string {
+			return '';
+		}//end render()
 	}//end class
 }//end if

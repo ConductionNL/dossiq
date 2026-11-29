@@ -143,4 +143,35 @@ class DecisionLetterChainTest extends TestCase {
 		$this->assertSame(expected: '', actual: $chain[0]['replacedBy']);
 		$this->assertSame(expected: [], actual: (new DecisionLetterChain())->rowsOf(rows: []));
 	}//end testAnUnknownSuccessorStillReplacesAndNoRowsIsNoChain()
+
+	/**
+	 * Corrections made within the same second still follow what they correct,
+	 * whatever their numbers; a loop in the data does not hang the read.
+	 *
+	 * @return void
+	 */
+	public function testACorrectionMadeInTheSameSecondStillFollowsWhatItCorrects(): void {
+		$second = '2026-11-29T18:40:44+00:00';
+		$chain = (new DecisionLetterChain())->rowsOf(
+			rows: [
+				['id' => 'c', 'reference' => 'B-2026-000004', 'supersedes' => 'b', 'currentStatus' => 'signed', '@self' => ['created' => $second]],
+				['id' => 'a', 'reference' => 'Z-1', 'supersededBy' => 'b', 'currentStatus' => 'signed', '@self' => ['created' => $second]],
+				[
+					'id' => 'b', 'reference' => 'B-2026-000003', 'supersedes' => 'a', 'supersededBy' => 'c', 'currentStatus' => 'signed',
+					'@self' => ['created' => $second],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['a', 'b', 'c'], actual: array_column($chain, 'id'));
+		$this->assertArrayNotHasKey(key: 'depth', array: $chain[0]);
+
+		$loop = (new DecisionLetterChain())->rowsOf(
+			rows: [
+				['id' => 'x', 'reference' => 'B-1', 'supersedes' => 'y', '@self' => ['created' => $second]],
+				['id' => 'y', 'reference' => 'B-2', 'supersedes' => 'x', '@self' => ['created' => $second]],
+			]
+		);
+		$this->assertCount(expectedCount: 2, haystack: $loop);
+	}//end testACorrectionMadeInTheSameSecondStillFollowsWhatItCorrects()
 }//end class
