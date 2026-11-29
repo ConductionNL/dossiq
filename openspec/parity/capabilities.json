@@ -19355,7 +19355,7 @@
 				},
 				"spec": "openspec/specs/case-hours-via-humaniq-leaf",
 				"requirement": "openspec/specs/case-hours-via-humaniq-leaf :: REQ-HRS-001, the hours surface on a case is a leaf placement",
-				"plan": "openspec/changes/hours-card-board-look"
+				"plan": "openspec/changes/archive/2026-11-29-hours-card-board-look"
 			},
 			"evidence": {
 				"openzaak": "openzaak@1.30.0 the same grep over src/openzaak finds nothing; no time model in the ZGW Zaken API",
@@ -21518,6 +21518,7 @@
 					"openspec/specs/ai-assistance",
 					"openspec/specs/mcp-integration",
 					"openspec/specs/ai-oversight-log",
+					"openspec/specs/ai-oversight",
 					"openspec/specs/case-assistant-via-hermiq"
 				],
 				"screen": {
@@ -21531,9 +21532,9 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/ai-activity-rows-and-download",
+					"openspec/changes/archive/2026-11-29-ai-activity-rows-and-download",
 					"openspec/changes/ai-features-on-the-case-consume-hermiq",
-					"openspec/changes/assistant-card-board",
+					"openspec/changes/archive/2026-11-29-assistant-card-board",
 					"openspec/changes/hermiq-ai-tooling"
 				]
 			},
