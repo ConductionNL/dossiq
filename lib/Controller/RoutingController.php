@@ -235,8 +235,10 @@ class RoutingController extends Controller {
 	 * @param mixed $value The value
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return ObjectArray::of(value: $value);
+		return (new ObjectArray())->toArray(value: $value);
 	}//end toArray()
 }//end class

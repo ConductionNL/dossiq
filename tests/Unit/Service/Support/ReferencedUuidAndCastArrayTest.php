@@ -46,16 +46,16 @@ final class ReferencedUuidAndCastArrayTest extends TestCase {
 	}//end testAPlainReferenceReadsOnlyTheId()
 
 	public function testAnyValueCastsToAnArray(): void {
-		$this->assertSame(['a' => 1], CastArray::of(['a' => 1]));
-		$this->assertSame(['b' => 2], CastArray::of(new class implements \JsonSerializable {
+		$this->assertSame(expected: ['a' => 1], actual: (new CastArray())->toArray(value: ['a' => 1]));
+		$this->assertSame(expected: ['b' => 2], actual: (new CastArray())->toArray(value: new class implements \JsonSerializable {
 			public function jsonSerialize(): array {
 				return ['b' => 2];
 			}
 		}));
 		$object = new \stdClass();
 		$object->c = 3;
-		$this->assertSame(['c' => 3], CastArray::of($object));
-		$this->assertSame([], CastArray::of('text'));
-		$this->assertSame([], CastArray::of(null));
+		$this->assertSame(expected: ['c' => 3], actual: (new CastArray())->toArray(value: $object));
+		$this->assertSame(expected: [], actual: (new CastArray())->toArray(value: 'text'));
+		$this->assertSame(expected: [], actual: (new CastArray())->toArray(value: null));
 	}//end testAnyValueCastsToAnArray()
 }//end class

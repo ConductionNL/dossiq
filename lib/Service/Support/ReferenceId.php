@@ -42,8 +42,10 @@ final class ReferenceId {
 	 * @return string The trimmed id, or an empty string.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(mixed $value): string {
+	public function idOf(mixed $value): string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
 		}
@@ -53,5 +55,5 @@ final class ReferenceId {
 		}
 
 		return trim($value);
-	}//end of()
+	}//end idOf()
 }//end class

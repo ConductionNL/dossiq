@@ -73,8 +73,10 @@ final class OpenRegisterObjects {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function toArray(mixed $result): array {
-		return CastArray::of(value: $result);
+		return (new CastArray())->toArray(value: $result);
 	}//end toArray()
 }//end class

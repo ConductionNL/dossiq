@@ -42,8 +42,10 @@ final class CastArray {
 	 * @return array<mixed> The array.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(mixed $value): array {
+	public function toArray(mixed $value): array {
 		if (is_array($value) === true) {
 			return $value;
 		}
@@ -57,5 +59,5 @@ final class CastArray {
 		}
 
 		return [];
-	}//end of()
+	}//end toArray()
 }//end class
