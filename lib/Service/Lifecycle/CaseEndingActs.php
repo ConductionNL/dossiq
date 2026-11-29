@@ -635,13 +635,14 @@ class CaseEndingActs {
 		$this->store->saveCase(case: $case);
 
 		$this->store->writeStatusRecord(
-			caseId: $ending['caseId'],
-			toStatus: $ending['status'],
-			fromStatus: $ending['from'],
-			label: ucfirst($ending['act']),
-			comment: $ending['reason'],
-			evaluatedGuards: [],
-			noWorkflowTemplate: true,
+			move: [
+				'caseId' => $ending['caseId'],
+				'toStatus' => $ending['status'],
+				'fromStatus' => $ending['from'],
+				'label' => ucfirst($ending['act']),
+				'comment' => $ending['reason'],
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 	}//end writeEnding()
 

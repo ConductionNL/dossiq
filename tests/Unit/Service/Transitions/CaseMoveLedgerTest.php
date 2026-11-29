@@ -84,8 +84,8 @@ class CaseMoveLedgerTest extends TestCase {
 			}
 		);
 		$store->method('writeStatusRecord')->willReturnCallback(
-			function (...$arguments): array {
-				$this->seen[] = ['writeStatusRecord', $arguments];
+			function (array $move, array $verdict): array {
+				$this->seen[] = ['writeStatusRecord', $move, $verdict];
 				return ['id' => 'rec-1'];
 			}
 		);
@@ -238,6 +238,22 @@ class CaseMoveLedgerTest extends TestCase {
 	}//end testTheSaveCarriesTheStatusAndTheVersionRead()
 
 	/**
+	 * A move made through the assistant carries its via to the store.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveThroughTheAssistantIsWrittenWhole(): void {
+		$record = $this->ledger()->record(caseId: 'case-1', move: (self::MOVE + ['via' => 'assistant']));
+
+		$this->assertSame(expected: ['id' => 'rec-1'], actual: $record);
+		$this->assertSame(expected: 'writeStatusRecord', actual: $this->seen[0][0]);
+		$this->assertSame(expected: 'jan', actual: $this->seen[0][1]['actor']);
+		$this->assertSame(expected: 'assistant', actual: $this->seen[0][1]['via']);
+	}//end testAMoveThroughTheAssistantIsWrittenWhole()
+
+	/**
 	 * The record is written from the move, and the actions run with the move and the record as context.
 	 *
 	 * @return void
@@ -250,8 +266,20 @@ class CaseMoveLedgerTest extends TestCase {
 
 		$this->assertSame(['id' => 'rec-1'], $record);
 		$this->assertSame(
-			['case-1', 'st-closed', 'st-open', 'Besluiten', 'Klaar.', [['type' => 'role', 'passed' => true]], false, 'jan'],
-			$this->seen[0][1]
+			expected: [
+				'caseId'     => 'case-1',
+				'toStatus'   => 'st-closed',
+				'fromStatus' => 'st-open',
+				'label'      => 'Besluiten',
+				'comment'    => 'Klaar.',
+				'actor'      => 'jan',
+				'via'        => '',
+			],
+			actual: $this->seen[0][1]
+		);
+		$this->assertSame(
+			expected: ['evaluatedGuards' => [['type' => 'role', 'passed' => true]], 'noWorkflowTemplate' => false],
+			actual: $this->seen[0][2]
 		);
 		$this->assertSame([['type' => 'notify', 'ok' => true]], $dispatched);
 		$this->assertSame(
