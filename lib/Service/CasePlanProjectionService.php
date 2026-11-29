@@ -49,6 +49,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use UnexpectedValueException;
+use Override;
 
 /**
  * Converts a published `caseModel` into an OpenRegister case-plan definition
@@ -222,6 +223,7 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
+	#[Override]
 	public function projectForCase(string $caseId, string $caseTypeId): array {
 		$caseType = $this->findCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === null) {

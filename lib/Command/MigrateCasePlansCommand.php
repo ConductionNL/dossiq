@@ -31,6 +31,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Runs the drain for the named cases, or for every CMMN case.
@@ -57,6 +58,7 @@ class MigrateCasePlansCommand extends Command {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:cmmn:migrate-case-plans')
 			->setDescription(
@@ -91,6 +93,7 @@ class MigrateCasePlansCommand extends Command {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 		$reports = $this->migrate(input: $input, dryRun: $dryRun);

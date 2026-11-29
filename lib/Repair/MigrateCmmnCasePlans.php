@@ -29,6 +29,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Runs the drain on upgrade. Logs and continues: an upgrade never stops on
@@ -57,6 +58,7 @@ class MigrateCmmnCasePlans implements IRepairStep {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move Dossiq CMMN case plans into OpenRegister plan items';
 	}//end getName()
@@ -70,6 +72,7 @@ class MigrateCmmnCasePlans implements IRepairStep {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$reports = $this->migration->migrateAll(dryRun: false);
