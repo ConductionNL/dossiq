@@ -40,12 +40,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Money;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -128,6 +130,38 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	}//end stateOf()
 
 	/**
+	 * The leaf's envelope of the requests on the case.
+	 *
+	 * Read as dossiq itself where shillinq offers it (`listAsApp`, REQ-SOPR-012):
+	 * the requests dossiq raises with `createAsApp` are written as the system,
+	 * so the resident's portal (no user) and the projection job (a service
+	 * account outside the request's organisation) do not see them under their
+	 * own rights and would read `notRequired` for a paid case. Where dossiq is
+	 * not granted `payment.request` (403), or shillinq is older, the read
+	 * falls back to the caller's own rights as before.
+	 *
+	 * @param object $leaf   The leaf provider.
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return mixed The envelope.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-2
+	 */
+	private function requestsOf(object $leaf, string $caseId): mixed {
+		if (method_exists($leaf, 'listAsApp') === true) {
+			try {
+				return $leaf->listAsApp(AppIdentity::APP_ID, self::CASE_REGISTER, self::CASE_SCHEMA, $caseId);
+			} catch (RuntimeException $e) {
+				if (str_starts_with($e->getMessage(), '403') === false) {
+					throw $e;
+				}
+			}
+		}
+
+		return $leaf->list(new ObjectRef(register: self::CASE_REGISTER, schema: self::CASE_SCHEMA, id: $caseId));
+	}//end requestsOf()
+
+	/**
 	 * The case's payment state as the leaf lists it, stale when it cannot be read.
 	 *
 	 * @param object $leaf   The leaf provider.
@@ -140,7 +174,7 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	private function readState(object $leaf, array $read): array {
 		['caseId' => $caseId, 'now' => $now] = $read;
 		try {
-			$answer = $leaf->list(new ObjectRef(register: self::CASE_REGISTER, schema: self::CASE_SCHEMA, id: $caseId));
+			$answer = $this->requestsOf(leaf: $leaf, caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the payment state of a case could not be read from shillinq',

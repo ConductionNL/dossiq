@@ -96,6 +96,17 @@ named change is archived.
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
     `pages-task-panel-beside-case-tabs`, REQ-BQTP-003).
+    > Partly done 29 Nov 2026: the case page asks the leaf on the case
+    > (`src/services/servedPageLayout.js`, read by the `detail` page type
+    > `src/components/case/ServedLayoutDetailPage.js` where a page declares
+    > `config.servedLayout`, as CaseDetail now does) and moves the task list:
+    > `none` shows none, `tab` a tab of its own after the last named tab, `side`
+    > a side-column card shown beside the named tabs (matched on a tab's id,
+    > widget id or label). Without buildiq or an answer the manifest stands.
+    > Test: tests/vitest/servedPageLayout.spec.js. Left: `collapsed`. The card
+    > carries `collapsible` and `collapsed`, but nextcloud-vue folds only
+    > dashboard cards; CnDetailPage's side column renders the card open until
+    > its widget host reads those two keys.
   - [ ] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).
