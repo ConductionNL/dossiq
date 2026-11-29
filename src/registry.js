@@ -133,6 +133,7 @@ const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
 const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
 const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
+const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDialog.vue'), 'GrantRecoverDialog')
 const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
 const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
 const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
@@ -484,6 +485,13 @@ const registry = {
 		component: GrantSettleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `grant-settle` header action (REQ-SUB-CASE-01). Lists the case's settlements not determined yet with the granted amount, the advances and the actual costs as stored (GET /api/cases/{caseId}/grant-chain), and posts the three figures to POST /api/subsidies/vaststellingen/{id}/vast; the server settles and proposes a draft recovery when the advances exceed the settled amount, which the dialog reports.",
+	},
+	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	GrantRecoverDialog: {
+		kind: 'modal',
+		component: GrantRecoverDialog,
+		propsSchema: {},
+		_note: "CaseDetail `grant-recover` header action (REQ-SUB-CASE-01). Lists the case's recoveries still waiting for the manager (GET /api/cases/{caseId}/grant-accountability) and posts the chosen one to POST /api/subsidies/terugvorderingen/{id}/opleggen; the server imposes it with the objection and payment terms from today, and the dialog says when it is due.",
 	},
 	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
