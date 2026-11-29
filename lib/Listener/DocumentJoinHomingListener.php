@@ -106,8 +106,6 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it cannot be read.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EventObjectPayload is a stateless reader.
-	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function payload(Event $event): ?array {
