@@ -214,7 +214,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
 	test('the other case type is offered, and its statuses are asked for', async ({
 		playwright,
@@ -251,7 +251,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	/**
 	 * 🔴 `requiredAtStatus` has to survive the register for this to be real.
 	 *
-	 * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
 	test('the missing property the target requires is named before anything moves', async ({
 		playwright,
@@ -296,7 +296,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	/**
 	 * 🔴 A handler outside `dossiq-coordinators` is refused, naming the rule.
 	 *
-	 * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
 	test('a handler outside the coordinators is refused by the endpoint', async ({
 		playwright,
@@ -349,7 +349,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 	/**
 	 * 🔴 The point of the whole change: the type moves and the number does not.
 	 *
-	 * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-coordinator-may-rebind-a-running-case-with-a-mapping-and-a-reason-req-zv-07
 	 */
 	test('the case is rebound with its answers, and keeps its number', async ({
 		playwright,

@@ -271,7 +271,12 @@ test.describe('A blind second review of a Woo request', () => {
 
 		// Only the handler is granted under hideOthers; the handler made them, so nobody holds a user grant.
 		for (const id of assessments) {
-			const shares = await admin.get(`${OBJECTS}/wooDocumentAssessment/${id}/shares`)
+			// The admin context carries the session cookie, not OCS-APIRequest, and
+			// OpenRegister's shares route is CSRF-guarded: without the header it
+			// answers 412 before it reads anything.
+			const shares = await admin.get(`${OBJECTS}/wooDocumentAssessment/${id}/shares`, {
+				headers: { 'OCS-APIRequest': 'true' },
+			})
 			expect(shares.ok(), `list the grants on ${id} -> ${shares.status()}`).toBeTruthy()
 			const grantees = (((await shares.json())?.results ?? []) as any[]).map((grant) => grant.sharedWith)
 			expect(grantees).not.toContain(SECOND_REVIEWER)
