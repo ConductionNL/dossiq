@@ -309,9 +309,14 @@ test.describe('The case number and the follows that replaced the star', () => {
 
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		// Found by search, not by paging: a rig that has run the suite before
+		// holds more cases than the first page shows.
+		await page
+			.getByPlaceholder(/^(Search by case|Zoek op zaak)/)
+			.fill(`${RUN_PREFIX} favourite rowStar`)
 
 		const row = page
-			.getByRole('row', { name: new RegExp(`favourite rowStar`) })
+			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite rowStar`) })
 			.first()
 		await expect(row).toBeVisible()
 
@@ -374,7 +379,8 @@ test.describe('The case number and the follows that replaced the star', () => {
 
 		await star(cases.starred)
 
-		await page.goto(APP_URL, PAGE_LOAD)
+		// The app opens on My work; the tiles are on the Dashboard page.
+		await page.goto(`${APP_URL}dashboard`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		await expect(page.getByText('Cases you follow').first()).toBeVisible()
