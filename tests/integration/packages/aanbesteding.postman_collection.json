@@ -353,7 +353,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/termijnDefinitie/0b94015f-42f0-56b8-9fd8-f9f7fecae070"
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/0b94015f-42f0-56b8-9fd8-f9f7fecae070"
       },
       "event": [
         {
@@ -448,7 +448,7 @@
         "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case",
         "body": {
           "mode": "raw",
-          "raw": "{\"title\": \"Newman tender chain\", \"caseType\": \"d2b26387-ec33-533a-bd75-4ded3719a932\", \"status\": \"f7d821cb-59f6-52b4-bc18-772734ad5336\", \"identifier\": \"NEWMAN-TENDER-{{$timestamp}}\", \"impact\": \"medium\", \"urgency\": \"medium\", \"intakeChannel\": \"manual\", \"properties\": [{\"propertyDefinition\": \"a4936ffd-1ac0-53b7-81b1-c361e68b13a3\", \"name\": \"sluiting\", \"value\": \"{{tenderClosing}}\"}, {\"propertyDefinition\": \"49eb18e1-e586-521a-995e-58223c022c01\", \"name\": \"scoringFormula\", \"value\": \"price-quality\"}, {\"propertyDefinition\": \"6b3e461d-5f1c-5bc6-9e2d-c1dccba50198\", \"name\": \"maxPoints\", \"value\": 100}, {\"propertyDefinition\": \"bc458f42-9dc5-5e42-bad3-6c309d3c37dd\", \"name\": \"qualityWeight\", \"value\": 0.6}, {\"propertyDefinition\": \"2ded9613-2333-5734-ae72-9d1acd66e910\", \"name\": \"priceWeight\", \"value\": 0.4}]}",
+          "raw": "{\"title\": \"Newman tender chain\", \"caseType\": \"d2b26387-ec33-533a-bd75-4ded3719a932\", \"identifier\": \"NEWMAN-TENDER-{{$timestamp}}\", \"impact\": \"medium\", \"urgency\": \"medium\", \"intakeChannel\": \"manual\", \"properties\": [{\"propertyDefinition\": \"a4936ffd-1ac0-53b7-81b1-c361e68b13a3\", \"name\": \"sluiting\", \"value\": \"{{tenderClosing}}\"}, {\"propertyDefinition\": \"49eb18e1-e586-521a-995e-58223c022c01\", \"name\": \"scoringFormula\", \"value\": \"price-quality\"}, {\"propertyDefinition\": \"6b3e461d-5f1c-5bc6-9e2d-c1dccba50198\", \"name\": \"maxPoints\", \"value\": \"100\"}, {\"propertyDefinition\": \"bc458f42-9dc5-5e42-bad3-6c309d3c37dd\", \"name\": \"qualityWeight\", \"value\": \"0.6\"}, {\"propertyDefinition\": \"2ded9613-2333-5734-ae72-9d1acd66e910\", \"name\": \"priceWeight\", \"value\": \"0.4\"}]}",
           "options": {
             "raw": {
               "language": "json"
@@ -474,6 +474,63 @@
       ]
     },
     {
+      "name": "tender chain: the case moves to evaluation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the case moves to evaluation (200)', () => pm.response.to.have.status(200));",
+              "pm.test('the case is in evaluation', () => pm.expect(pm.response.json().status).to.eql('f7d821cb-59f6-52b4-bc18-772734ad5336'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"f7d821cb-59f6-52b4-bc18-772734ad5336\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{tenderCaseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "dossiq",
+            "case",
+            "{{tenderCaseId}}"
+          ]
+        }
+      }
+    },
+    {
       "name": "tender chain: register a bid received on the closing day",
       "request": {
         "method": "POST",
@@ -494,7 +551,7 @@
         "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/bid",
         "body": {
           "mode": "raw",
-          "raw": "{\"tender\": \"{{tenderCaseId}}\", \"case\": \"{{tenderCaseId}}\", \"supplier\": \"{{tenderSupplierId}}\", \"submittedAt\": \"{{tenderClosing}}T09:00:00+00:00\", \"submissionRef\": \"NEWMAN-A\", \"priceAmount\": 80000, \"responses\": {}, \"state\": \"admissible\"}",
+          "raw": "{\"tender\": \"{{tenderCaseId}}\", \"case\": \"{{tenderCaseId}}\", \"supplier\": \"{{tenderSupplierId}}\", \"submittedAt\": \"{{tenderClosing}}T09:00:00+00:00\", \"submissionRef\": \"NEWMAN-A\", \"priceAmount\": 80000, \"responses\": {}}",
           "options": {
             "raw": {
               "language": "json"
@@ -520,6 +577,63 @@
       ]
     },
     {
+      "name": "tender chain: bid NEWMAN-A is found admissible",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the bid is found admissible (200)', () => pm.response.to.have.status(200));",
+              "pm.test('the bid is admissible', () => pm.expect(pm.response.json().state).to.eql('admissible'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"state\": \"admissible\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/bid/{{tenderBidA}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "dossiq",
+            "bid",
+            "{{tenderBidA}}"
+          ]
+        }
+      }
+    },
+    {
       "name": "tender chain: register a second bid",
       "request": {
         "method": "POST",
@@ -540,7 +654,7 @@
         "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/bid",
         "body": {
           "mode": "raw",
-          "raw": "{\"tender\": \"{{tenderCaseId}}\", \"case\": \"{{tenderCaseId}}\", \"supplier\": \"{{tenderSupplierId}}\", \"submittedAt\": \"{{tenderClosing}}T10:00:00+00:00\", \"submissionRef\": \"NEWMAN-B\", \"priceAmount\": 100000, \"responses\": {}, \"state\": \"admissible\"}",
+          "raw": "{\"tender\": \"{{tenderCaseId}}\", \"case\": \"{{tenderCaseId}}\", \"supplier\": \"{{tenderSupplierId}}\", \"submittedAt\": \"{{tenderClosing}}T10:00:00+00:00\", \"submissionRef\": \"NEWMAN-B\", \"priceAmount\": 100000, \"responses\": {}}",
           "options": {
             "raw": {
               "language": "json"
@@ -564,6 +678,63 @@
           }
         }
       ]
+    },
+    {
+      "name": "tender chain: bid NEWMAN-B is found admissible",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the bid is found admissible (200)', () => pm.response.to.have.status(200));",
+              "pm.test('the bid is admissible', () => pm.expect(pm.response.json().state).to.eql('admissible'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"state\": \"admissible\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/bid/{{tenderBidB}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "dossiq",
+            "bid",
+            "{{tenderBidB}}"
+          ]
+        }
+      }
     },
     {
       "name": "tender chain: a bid after the closing date is refused, naming the date",
@@ -789,7 +960,7 @@
         "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case",
         "body": {
           "mode": "raw",
-          "raw": "{\"title\": \"Newman tender standstill\", \"caseType\": \"d2b26387-ec33-533a-bd75-4ded3719a932\", \"status\": \"c6314335-bd99-5577-af9a-4520bf3bfa15\", \"identifier\": \"NEWMAN-TENDER-AWARD-{{$timestamp}}\", \"impact\": \"medium\", \"urgency\": \"medium\", \"intakeChannel\": \"manual\", \"properties\": [{\"propertyDefinition\": \"a4936ffd-1ac0-53b7-81b1-c361e68b13a3\", \"name\": \"sluiting\", \"value\": \"{{tenderClosing}}\"}, {\"propertyDefinition\": \"2c8f83ac-a7e2-5817-8570-dac4ae7e861e\", \"name\": \"opschortendeTermijnEinde\", \"value\": \"{{tenderStandstillEnd}}\"}]}",
+          "raw": "{\"title\": \"Newman tender standstill\", \"caseType\": \"d2b26387-ec33-533a-bd75-4ded3719a932\", \"identifier\": \"NEWMAN-TENDER-AWARD-{{$timestamp}}\", \"impact\": \"medium\", \"urgency\": \"medium\", \"intakeChannel\": \"manual\", \"properties\": [{\"propertyDefinition\": \"a4936ffd-1ac0-53b7-81b1-c361e68b13a3\", \"name\": \"sluiting\", \"value\": \"{{tenderClosing}}\"}, {\"propertyDefinition\": \"2c8f83ac-a7e2-5817-8570-dac4ae7e861e\", \"name\": \"opschortendeTermijnEinde\", \"value\": \"{{tenderStandstillEnd}}\"}]}",
           "options": {
             "raw": {
               "language": "json"
@@ -813,6 +984,63 @@
           }
         }
       ]
+    },
+    {
+      "name": "tender chain: the case moves to award sent",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the case moves to award sent (200)', () => pm.response.to.have.status(200));",
+              "pm.test('the case is in award sent', () => pm.expect(pm.response.json().status).to.eql('c6314335-bd99-5577-af9a-4520bf3bfa15'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"c6314335-bd99-5577-af9a-4520bf3bfa15\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{tenderAwardCaseId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "dossiq",
+            "case",
+            "{{tenderAwardCaseId}}"
+          ]
+        }
+      }
     },
     {
       "name": "tender chain: making the award final waits for the standstill",
