@@ -25,6 +25,10 @@ Tier: V1. Kind: code. Half: portaliq `intake-pay-on-submit`, buildiq `forms-fee-
 - [x] 5.1 (built: `PortalFeePayment::status()` (`lib/Service/Money/PortalFeePayment.php`), `PortalFeeController::status()`, route `portalFee#status` `POST /api/portal/fee/status`, `CitizenManifest::feeStatusAction()`, goldens regenerated, additions only) `feeStatus` answers the live `paymentState` of the subject's own case through `CasePaymentReader::stateOf()` (REQ-PFP-002). Portaliq's status reads it (portaliq lane).
   - unit: `PortalFeePaymentStatusTest` (live state over the stored projection, stale stays stale, someone else's case 404 unread, low trust 403, bad reference 400, failing case read 503), `PortalFeeControllerTest` (status for the asserted subject, 401, supplier 403), `CitizenManifestPayFeeTest::testAResidentsPortalCanReadTheFeeStateLive`
 
+- [x] 5.2 (found live 29 Nov 2026 in the T07 walk: `feeStatus` answered `notRequired` for a paid case) `CasePaymentReader` reads the case's requests as dossiq itself through shillinq's `listAsApp` (shillinq `payer-returns-to-the-raising-app` task 4, REQ-SOPR-012). The fee `createAsApp` raises is written as the system, so `list()` under the portal's anonymous request, or under the projection job's service account outside the request's organisation, saw no request at all. A 403 (dossiq not granted `payment.request`) or an older shillinq falls back to `list()`. Any other failure is stale.
+  - files: `lib/Service/Money/CasePaymentReader.php`
+  - unit: `CasePaymentReaderTest::testTheCaseIsReadAsDossiqWhereShillinqOffersIt`, `testWithoutTheGrantTheReadFallsBackToTheCallersRights`, `testAFailingAppReadIsStale`
+
 ## 4. Live check
 
 - [ ] 4.1 (live pass, decision 139) buildiq `forms-fee-on-submit` T07: a form with a fee of 25 EUR on the dev portal, signed in at `substantial`, submits, shows "Pay €25.00 now", and returns as paid with integriq's `log` provider.
