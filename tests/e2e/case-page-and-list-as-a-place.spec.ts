@@ -91,6 +91,14 @@ const SUB_CASE_DESCRIPTION = `${RUN_PREFIX} inhoud die alleen de lezer van de de
  * locator found the side card and no case rows at all.
  */
 const LIST = '[data-testid="cn-object-list"], .cn-object-list'
+
+/**
+ * The list's next/previous step, by the name CnDetailPage gives it ("Next
+ * record in the list", "This is the last record in the list"). A bare /next/
+ * also matched the "What now?" card's "Next step" button, which shows once
+ * the case's checklist has loaded (live, 29 Nov).
+ */
+const LIST_STEP = /record in the list|in de lijst/i
 const ROWS = '[data-testid="cn-object-row"], .cn-object-row'
 
 /**
@@ -135,7 +143,14 @@ async function scrollOffset(page: Page): Promise<number> {
 		)
 		let node: HTMLElement | null = list as HTMLElement | null
 		while (node) {
-			if (node.scrollHeight > node.clientHeight + 1) {
+			// Overflowing content alone is not a scroller: the Queue's row-card
+			// list overflows its own box while the page column scrolls, and
+			// reading the list then gave 0 on a scrolled page (live, 29 Nov).
+			const overflowY = getComputedStyle(node).overflowY
+			if (
+				['auto', 'scroll', 'overlay'].includes(overflowY)
+				&& node.scrollHeight > node.clientHeight + 1
+			) {
 				return node.scrollTop
 			}
 			node = node.parentElement
@@ -187,6 +202,11 @@ test.describe('A case opens beside the list it came from', () => {
 		await page.goto(QUEUE_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
+		// The list mounts before its rows arrive; measured on an empty list
+		// the scroll offset is 0 and the run proves nothing (live, 29 Nov).
+		await expect
+			.poll(() => page.locator(ROWS).count(), PAGE_LOAD)
+			.toBeGreaterThan(10)
 
 		const row = lastRow(page)
 		await row.scrollIntoViewIfNeeded()
@@ -196,13 +216,24 @@ test.describe('A case opens beside the list it came from', () => {
 			'the queue never scrolled, so this run cannot tell a kept position from a lost one',
 		).toBeGreaterThan(0)
 
-		await row.click()
-		await expect(page).toHaveURL(/\/queue\/split\//, PAGE_LOAD)
+		// Round 6 (9 Oct, boards DqWachtrij/DqZaak): no board draws a split
+		// pane, a row opens the case as its own page (caseListPlace.spec.js
+		// pins that no page declares splitView). The position the requirement
+		// asks for is the one the handler comes back to.
+		// The Queue draws row cards with a checkbox, and a body click on a
+		// selectable row selects it; the case opens from the row's own menu.
+		await row.getByRole('button', { name: /^(Actions for|Acties voor)/ }).click()
+		await page.getByRole('menuitem', { name: /^(View|Bekijken)$/ }).click()
+		await expect(page).toHaveURL(/\/cases\/[0-9a-f-]{36}/, PAGE_LOAD)
+		await expect(page).not.toHaveURL(/\/split\//)
 
-		// The list is still mounted AND still where it was. Either half alone
-		// passes on a page that re-rendered the list from scratch.
-		await expect(listBody(page)).toBeVisible()
-		expect(await scrollOffset(page)).toBe(before)
+		await page.goBack()
+		// /queue is the team-queue view of the case list (RETIRED_ROUTES).
+		await expect(page).toHaveURL(/savedView=default:team-queue/, PAGE_LOAD)
+		// The list is back AND still where it was. Either half alone passes on
+		// a page that re-rendered the list from the top.
+		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
+		await expect.poll(() => scrollOffset(page), PAGE_LOAD).toBe(before)
 	})
 
 	test('closing the case leaves the list where it was @spec REQ-CPL-01', async ({
@@ -215,15 +246,15 @@ test.describe('A case opens beside the list it came from', () => {
 		const row = lastRow(page)
 		await row.scrollIntoViewIfNeeded()
 		const before = await scrollOffset(page)
-		await row.click()
-		await expect(page).toHaveURL(/\/cases\/split\//, PAGE_LOAD)
+		await row.locator('[data-testid="cn-row-link"]').first().click()
+		await expect(page).toHaveURL(/\/cases\/[0-9a-f-]{36}/, PAGE_LOAD)
 
-		await page
-			.getByRole('button', { name: /close|sluiten/i })
-			.first()
-			.click()
+		// The case is its own page (see the test above), so closing it is
+		// going back to the list.
+		await page.goBack()
 		await expect(page).toHaveURL(/\/cases(\?|$)/, PAGE_LOAD)
-		expect(await scrollOffset(page)).toBe(before)
+		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
+		await expect.poll(() => scrollOffset(page), PAGE_LOAD).toBe(before)
 	})
 
 	// FIXME once the library hands `listNavigation` to a manifest-mounted
@@ -244,10 +275,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await expect(page).toHaveURL(/\/cases\/split\//, PAGE_LOAD)
 		await expect(page).toHaveURL(new RegExp(`caseType=${caseTypeId}`), PAGE_LOAD)
 
-		await page
-			.getByRole('button', { name: /next|volgende/i })
-			.first()
-			.click()
+		await page.getByRole('button', { name: LIST_STEP }).first().click()
 		// Still inside the filter: the next record is of the seeded case type.
 		await expect(page.getByText(caseTypeTitle).first()).toBeVisible(PAGE_LOAD)
 	})
@@ -260,9 +288,7 @@ test.describe('A case opens beside the list it came from', () => {
 		// offering no step at all.
 		await page.goto(`${APP_URL}cases/${seeded[0]}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(
-			page.getByRole('button', { name: /next|volgende/i }),
-		).toHaveCount(0)
+		await expect(page.getByRole('button', { name: LIST_STEP })).toHaveCount(0)
 	})
 
 	/**
@@ -278,7 +304,9 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		// REQ-CDV-16: Related is under More, not on the five-tab strip.
 		await openCaseTab(page, /^(Related|Gerelateerd)/)
-		const section = page.getByRole('button', { name: /sub-cases|deelzaken/i }).first()
+		const section = page
+			.getByRole('button', { name: /sub-cases|deelzaken/i })
+			.first()
 		if (await section.isVisible()) {
 			await section.click()
 		}
@@ -310,8 +338,14 @@ test.describe('A case opens beside the list it came from', () => {
 		// OpenRegister decides who may read a case; the preview asks it and
 		// nothing else. A refused read is what a case the reader may not open
 		// answers, so the card must then carry none of that case's content.
-		await page.route(orApiPattern(`objects/${REGISTER}/case/${subCaseId}`), (route) =>
-			route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"Forbidden"}' }),
+		await page.route(
+			orApiPattern(`objects/${REGISTER}/case/${subCaseId}`),
+			(route) =>
+				route.fulfill({
+					status: 403,
+					contentType: 'application/json',
+					body: '{"message":"Forbidden"}',
+				}),
 		)
 		await openSubCases(page)
 		const here = page.url()
