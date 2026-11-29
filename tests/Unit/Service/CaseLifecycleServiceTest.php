@@ -389,13 +389,8 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->store->expects($this->once())
 			->method('writeStatusRecord')
 			->with(
-				caseId: 'case-1',
-				toStatus: 'st-received',
-				fromStatus: 'st-done',
-				label: 'Reopened',
-				comment: 'Nieuw feit',
-				evaluatedGuards: [],
-				noWorkflowTemplate: true,
+				move: ['caseId' => 'case-1', 'toStatus' => 'st-received', 'fromStatus' => 'st-done', 'label' => 'Reopened', 'comment' => 'Nieuw feit'],
+				verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 			)
 			->willReturn(['id' => 'rec-1']);
 

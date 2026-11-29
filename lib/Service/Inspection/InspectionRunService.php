@@ -39,6 +39,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Task\TaskAnswer;
+use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use RuntimeException;
 use Throwable;
 
@@ -124,6 +127,8 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 * @return array<string, mixed> The run, as {@see runsForCase()} answers one.
 	 *
 	 * @throws RuntimeException When the OpenRegister task layer is not available.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	private function completeRun(InspectionRunStart $start, array $answers): array {
 		$tasks = $this->settingsService->getOpenRegisterClass(class: self::TASK_SERVICE);
@@ -132,14 +137,21 @@ class InspectionRunService implements InspectionRunServiceInterface {
 		}
 
 		$task = $tasks->create(data: $this->taskData(start: $start), actor: $start->actor);
-		$completed = $tasks->complete(
+		// OpenRegister's completion verb takes one TaskAnswer (outcome, comment,
+		// and the responses and evidence as its payload); the older
+		// complete(...) with loose arguments is gone from TaskService.
+		$completed = $tasks->completeWithAnswer(
 			uuid: (string)$task->getUuid(),
-			outcome: $this->answers->outcome(snapshot: $start->template, answers: $answers),
-			resultText: null,
-			comment: $this->stringOrNull(value: ($start->payload['remarks'] ?? null)),
+			answer: new TaskAnswer(
+				outcome: $this->answers->outcome(snapshot: $start->template, answers: $answers),
+				resultText: null,
+				comment: $this->stringOrNull(value: ($start->payload['remarks'] ?? null)),
+				payload: new TaskAnswerPayload(
+					responses: $this->answers->responsesByItem(answers: $answers),
+					evidence: $this->answers->evidenceReferences(answers: $answers)
+				),
+			),
 			actor: $start->actor,
-			responses: $answers,
-			evidence: $this->answers->evidence(answers: $answers),
 		);
 
 		return $this->asRun(task: $completed->jsonSerialize());
@@ -360,14 +372,29 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	/**
 	 * The template with this uuid, or null when it is not a template uuid.
 	 *
+	 * Read unscoped: a template is configuration, read here only after the
+	 * caller passed the case guard. The case's assignee need not be able to
+	 * read templates (an inspector outside every group cannot), and a lookup
+	 * under their rights answered "Unknown checklist template" to the very
+	 * person the case is assigned to (live pass, inspection-checklists-onto-task 4.4).
+	 *
 	 * @param array{0: object, 1: string} $store      OpenRegister's object service and the register id.
 	 * @param string                      $templateId The template uuid, or an older checklist uuid.
 	 *
 	 * @return array<string, mixed>|null The template.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	private function templateById(array $store, string $templateId): ?array {
 		try {
-			$template = $this->findObjectAsArray(objectService: $store[0], register: $store[1], schema: InspectionTemplateMapper::SCHEMA, id: $templateId);
+			$template = $this->objectToArrayOrNull(
+				value: $store[0]->find(
+					$templateId,
+					new ObjectFindOptions(register: $store[1], schema: InspectionTemplateMapper::SCHEMA),
+					_rbac: false,
+					_multitenancy: false
+				)
+			);
 		} catch (Throwable) {
 			// Not a template uuid; the older-checklist lookup below decides.
 			$template = null;
@@ -385,10 +412,12 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	 * @return array<string, mixed> The template.
 	 *
 	 * @throws RuntimeException When nothing answers to it.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	private function templateFoldedFrom(array $store, string $templateId): array {
 		foreach (['inspectieChecklist/', 'inspectionChecklist/'] as $prefix) {
-			$found = $this->searchObjectsAsArrays(
+			$found = $this->searchObjectsAsArraysUnscoped(
 				objectService: $store[0],
 				register: $store[1],
 				schema: InspectionTemplateMapper::SCHEMA,
