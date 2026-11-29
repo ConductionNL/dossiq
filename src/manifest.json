@@ -2895,6 +2895,7 @@
 							"rowPath": "case",
 							"carry": ["deadlineTier", "score"],
 							"annotate": true,
+							"annotateParams": { "rows": "ids" },
 							"searchFields": ["title", "identifier", "description"],
 							"failedNote": "Ordered by deadline: the urgency could not be computed."
 						}
