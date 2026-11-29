@@ -9,6 +9,10 @@
  * this finds the resident's own case by that reference, asks shillinq to
  * raise a `leges` payment request on it and hands back shillinq's checkout.
  *
+ * The same resident's portal reads the fee's state live through `status()`
+ * (action `feeStatus`) on the page the payer returns to, so "paid" shows
+ * without waiting for the hourly projection (coordinator 29 Nov 2026).
+ *
  * NOTHING HERE OWNS MONEY (REQ-DQM-001, REQ-DQM-004). The request, its
  * checkout link and its state are shillinq's; the case's `paymentState` is
  * projected from shillinq as for every other request. Dossiq stores nothing.
@@ -82,6 +86,13 @@ class PortalFeePayment {
 	private const DESCRIPTION_MAX = 255;
 
 	/**
+	 * The longest reference looked up for a fee's state.
+	 *
+	 * @var int
+	 */
+	private const REFERENCE_MAX = 255;
+
+	/**
 	 * The longest return address passed on.
 	 *
 	 * @var int
@@ -92,7 +103,7 @@ class PortalFeePayment {
 	 * Constructor.
 	 *
 	 * @param PortalFeeCases    $cases    Finds the resident's own case.
-	 * @param CasePaymentReader $payments Gives shillinq's payment leaf.
+	 * @param CasePaymentReader $payments Gives shillinq's payment leaf and reads a case's state.
 	 * @param LoggerInterface   $logger   Records why a fee could not be raised.
 	 */
 	public function __construct(
@@ -139,6 +150,51 @@ class PortalFeePayment {
 
 		return $this->raise(case: $case, asked: $asked);
 	}//end pay()
+
+	/**
+	 * The live payment state of the subject's case with this reference.
+	 *
+	 * @param array{subject: string, trust: string} $holder    Who asks: the asserted subject and their level of assurance.
+	 * @param string                                $reference The reference the resident was shown.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 */
+	public function status(array $holder, string $reference): array {
+		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
+			return self::answer(status: 403, error: 'forbidden');
+		}
+
+		$reference = trim($reference);
+		if ($reference === '' || mb_strlen($reference) > self::REFERENCE_MAX) {
+			return self::answer(status: 400, error: 'invalid');
+		}
+
+		try {
+			$case = $this->cases->ownCase(subjectRef: (string)($holder['subject'] ?? ''), reference: $reference);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: the case a resident asks the fee state of could not be read', ['exception' => $e]);
+			return self::answer(status: 503, error: 'payment_unavailable');
+		}
+
+		$caseId = (string)($case['id'] ?? '');
+		if ($caseId === '') {
+			return self::answer(status: 404, error: 'not_found');
+		}
+
+		$state = $this->payments->stateOf(caseId: $caseId);
+
+		return [
+			'status' => 200,
+			'body' => [
+				'reference' => (string)($case['identifier'] ?? $reference),
+				'paymentState' => $state['paymentState'],
+				'paymentStateCheckedAt' => $state['paymentStateCheckedAt'],
+			],
+		];
+	}//end status()
 
 	/**
 	 * The fee as asked, or null when it cannot be raised as sent.

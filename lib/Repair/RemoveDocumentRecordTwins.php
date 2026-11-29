@@ -72,6 +72,8 @@ class RemoveDocumentRecordTwins implements IRepairStep {
 
 	/**
 	 * @return string The step's name.
+	 *
+	 * @spec openspec/specs/document-projection/spec.md
 	 */
 	public function getName(): string {
 		return 'Keep one Dossiq document record per file';

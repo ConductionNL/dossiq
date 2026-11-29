@@ -61,6 +61,8 @@ class CaseMergeRelink {
 	 * @param string $toId   The survivor.
 	 *
 	 * @return array<int, array{schema: string, id: string}> The moves, for a reversal.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function move(string $fromId, string $toId): array {
 		$moves = [];
@@ -131,6 +133,8 @@ class CaseMergeRelink {
 	 * @param string            $toId  The case they belong to again.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function moveBack(array $moves, string $toId): void {
 		$fields = [];

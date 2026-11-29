@@ -41,7 +41,7 @@ use Throwable;
  * It replaces ReportCommunicationChannelValues, which only listed the values
  * and was never registered.
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 class NormaliseCommunicationChannelValues implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -96,6 +96,8 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 * The name the upgrade log prints.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function getName(): string {
 		return 'Turn every Dossiq case communication channel into a channel slug';
@@ -108,7 +110,7 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->convert(target: $target, output: $output));

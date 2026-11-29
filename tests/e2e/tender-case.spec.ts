@@ -233,6 +233,21 @@ test.describe('A tender is worked end to end on its case page', () => {
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-refused
+	/**
+	 * Move a seeded record along its declared lifecycle. OpenRegister starts a
+	 * new bid in `received` and a new evaluation in `draft` and refuses a create
+	 * that names a later state (422 lifecycle-invalid-initial), so a fixture
+	 * that needs one further along creates it in the initial state and then
+	 * PATCHes the state alone, as `seedCase` does for a case's status.
+	 */
+	async function moveTo(schema: string, id: string, state: string): Promise<void> {
+		const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/${schema}/${id}`, {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			data: { state },
+		})
+		expect(res.ok(), `move ${schema} ${id} to ${state} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	}
+
 	test('a bid registered after the closing date is refused, naming that date', async () => {
 		const closing = day(-1)
 		const caseId = await tenderCase('late bid', 'Inschrijving', { sluiting: closing })
@@ -300,16 +315,18 @@ test.describe('A tender is worked end to end on its case page', () => {
 				submissionRef: b.ref,
 				priceAmount: b.price,
 				responses: { kwaliteit: 'Plan van aanpak' },
-				state: 'admissible',
+				state: 'received',
 			})
-			await createObject(api, token, 'evaluation', {
+			await moveTo('bid', objectId(bid), 'admissible')
+			const evaluation = await createObject(api, token, 'evaluation', {
 				bid: objectId(bid),
 				tender: caseId,
 				evaluator: `${RUN_PREFIX} panel`,
 				criterionScores: { kwaliteit: b.quality, prijs: b.price },
 				weightedTotal: b.total,
-				state: 'submitted',
+				state: 'draft',
 			})
+			await moveTo('evaluation', objectId(evaluation), 'submitted')
 		}
 
 		const expected = [...scored].sort((x, y) => y.total - x.total).map((b) => b.ref)
@@ -321,10 +338,13 @@ test.describe('A tender is worked end to end on its case page', () => {
 		const rows = card.locator('tr, [role="row"], li').filter({ hasText: RUN_PREFIX })
 		await expect(rows, 'the card lists every evaluated bid').toHaveCount(scored.length, { timeout: 30_000 })
 
-		const shown = (await rows.allInnerTexts()).map(
-			(text) => scored.find((b) => text.includes(b.ref))?.ref ?? '',
+		// Retrying, in order: the Bid column first shows the reference it points
+		// at and resolves the bid's name a moment later, so a one-shot read of
+		// the row texts can land before the names are there.
+		await expect(rows, 'highest total first').toHaveText(
+			expected.map((ref) => new RegExp(ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
+			{ timeout: 30_000 },
 		)
-		expect(shown, 'highest total first').toEqual(expected)
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
@@ -388,9 +408,18 @@ async function openRanking(page: Page, caseId: string) {
 	const card = page
 		.locator('[data-testid="cn-section-case-tender-ranking"]')
 		.or(
+			// The widget's own wrapper, found by its subtitle. Not any element whose
+			// class merely contains "card": the detail page itself carries
+			// `cn-detail-page--card-buttons-regular`, and that matched first, so the
+			// rows of every table on the page (the bids list, the breadcrumb) were
+			// counted as ranking rows.
 			page
-				.locator('section, .cn-card, .cn-detail-card, [class*="card"]')
-				.filter({ hasText: 'Every bid with the total its scoring formula gives, highest first' }),
+				.locator('.cn-widget-wrapper')
+				.filter({
+					has: page
+						.getByTestId('cn-widget-wrapper-subtitle')
+						.filter({ hasText: 'Every bid with the total its scoring formula gives, highest first' }),
+				}),
 		)
 		.first()
 	await expect(card, 'the Evaluation card renders on the tender Overview').toBeVisible({ timeout: 45_000 })

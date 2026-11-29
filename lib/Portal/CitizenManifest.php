@@ -60,6 +60,13 @@ class CitizenManifest implements CitizenManifestInterface {
 	public const PAY_FEE_ACTION = 'payFee';
 
 	/**
+	 * The action portaliq's return page reads a fee's live payment state through.
+	 *
+	 * @var string
+	 */
+	public const FEE_STATUS_ACTION = 'feeStatus';
+
+	/**
 	 * The case field holding the branch number a company filed under.
 	 */
 	public const BRANCH_FIELD = 'portalBranch';
@@ -485,6 +492,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->permitPlateAction(),
 			$this->answerQuestionAction(),
 			$this->payFeeAction(),
+			$this->feeStatusAction(),
 		];
 
 		// A filing whose case type is unknown on this instance is not offered:
@@ -527,6 +535,38 @@ class CitizenManifest implements CitizenManifestInterface {
 			'submitLabel' => 'Betalen',
 		];
 	}//end payFeeAction()
+
+	/**
+	 * The live payment state of the resident's own case, for the page the
+	 * payer returns to after the checkout (coordinator 29 Nov 2026, option c).
+	 *
+	 * Portaliq's status asks it with the reference it showed; dossiq reads
+	 * the state from shillinq live through `CasePaymentReader::stateOf()`,
+	 * so "paid" shows without waiting for the hourly projection. Same
+	 * audiences and trust as `payFee`. No theme, no visible field: it is
+	 * not something a resident starts.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 */
+	private function feeStatusAction(): array {
+		return [
+			'id' => self::FEE_STATUS_ACTION,
+			'label' => 'Betaalstatus',
+			'audiences' => ['citizen', 'client'],
+			'endpoint' => '/index.php/apps/dossiq/api/portal/fee/status',
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => ['reference'],
+			'requiredFields' => ['reference'],
+			'fieldConfigs' => [
+				'reference' => ['visible' => false],
+			],
+			'submitLabel' => 'Betaalstatus',
+		];
+	}//end feeStatusAction()
 
 	/**
 	 * The requester answers a question of `vragenAanU` (woo-dossier-shared-with-the-requester REQ-WDS-001).

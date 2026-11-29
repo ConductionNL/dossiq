@@ -28,7 +28,7 @@ use ReflectionClass;
  * Asserted from the caller: the mapping class is only worth something if
  * ZgwService runs it on a zaak and leaves other resources alone.
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 class ZgwCommunicationChannelBoundaryTest extends TestCase {
 

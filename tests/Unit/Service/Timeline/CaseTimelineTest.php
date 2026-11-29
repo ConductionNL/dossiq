@@ -497,6 +497,46 @@ class CaseTimelineTest extends TestCase {
 	}//end testASignedInHandlerIsNeverElevated()
 
 	/**
+	 * A resident's reply written by the portal (no Nextcloud user, and a case
+	 * OpenRegister only finds unscoped) still reaches the case: the case is read
+	 * as the app, so the entry is written rather than lost to "not found in any
+	 * magic table" (found live 29 Nov 2026).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 */
+	public function testAPortalWriteWithoutAUserReadsTheCaseUnscoped(): void {
+		$this->objects->noUser = true;
+
+		$id = $this->timeline(userSession: $this->session(signedIn: false))->record(
+			caseId: 'case-1',
+			kind: TimelineKinds::PORTAL_MESSAGE_IN,
+			message: 'Re: Tekening',
+		);
+
+		$this->assertNotSame(expected: '', actual: $id);
+		$this->assertSame(expected: [['rbac' => false, 'multitenancy' => false]], actual: $this->objects->scopes);
+	}//end testAPortalWriteWithoutAUserReadsTheCaseUnscoped()
+
+	/**
+	 * Control: a signed-in handler's entry reads the case with their own rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 */
+	public function testASignedInWriteReadsTheCaseScoped(): void {
+		$this->timeline(userSession: $this->session(signedIn: true))->record(
+			caseId: 'case-1',
+			kind: TimelineKinds::CONTACTMOMENT,
+			message: 'Gebeld',
+		);
+
+		$this->assertSame(expected: [['rbac' => true, 'multitenancy' => true]], actual: $this->objects->scopes);
+	}//end testASignedInWriteReadsTheCaseScoped()
+
+	/**
 	 * The happy path carries the kind, the visibility and the fields through.
 	 *
 	 * @return void

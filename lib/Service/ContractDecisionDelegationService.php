@@ -248,6 +248,26 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	}//end raiseDecision()
 
 	/**
+	 * Raise a Decision that records one already taken, such as a ZGW besluit.
+	 *
+	 * The caller fills the request's subject, actor and payload (title, text,
+	 * decisionDate and the `record` block decidiq writes as a taken decision).
+	 * Same seam and same rule as raiseDecision(): FAILS CLOSED when decidiq is
+	 * unavailable or did not handle the event.
+	 *
+	 * @param DelegatedDecisionRequest $request The filled request.
+	 *
+	 * @return string The decidiq decision id.
+	 *
+	 * @throws RuntimeException When decidiq is unavailable or the Decision could not be created.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	public function raiseRecordedDecision(DelegatedDecisionRequest $request): string {
+		return $this->dispatchDecisionRequest(request: $request);
+	}//end raiseRecordedDecision()
+
+	/**
 	 * Fill the request with its subject, actor and payload, and dispatch it.
 	 *
 	 * @param DelegatedDecisionRequest                                                                     $request The request.

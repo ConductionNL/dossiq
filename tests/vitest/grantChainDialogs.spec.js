@@ -16,6 +16,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import GrantRecoverDialog from '../../src/dialogs/GrantRecoverDialog.vue'
 import GrantSettleDialog from '../../src/dialogs/GrantSettleDialog.vue'
 import InterimReportAssessDialog from '../../src/dialogs/InterimReportAssessDialog.vue'
 import InterimReportRecordDialog from '../../src/dialogs/InterimReportRecordDialog.vue'
@@ -53,6 +54,7 @@ const STUBS = {
 	FileChartOutline: true,
 	ClipboardCheckOutline: true,
 	ScaleBalance: true,
+	CashRefund: true,
 }
 
 const EXECUTION = {
@@ -235,6 +237,75 @@ describe('grant dialogs', () => {
 	})
 })
 
+const RECOVERIES = [
+	{ id: 'recovery-1', number: 'TV-1', amount: 5000, paidAmount: 0, approved: false, status: 'draft' },
+	{ id: 'recovery-0', number: 'TV-0', amount: 300, paidAmount: 0, approved: true, status: 'opgelegd' },
+]
+
+describe('imposing a proposed recovery', () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+		mockGet.mockResolvedValue({ data: { empty: false, interimReports: [], recoveries: RECOVERIES, evidence: [] } })
+		mockPost.mockResolvedValue({ data: { id: 'recovery-1', status: 'opgelegd', managerGoedgekeurd: true, paymentTermEnd: '2026-12-28' } })
+	})
+
+	it('imposes the only draft recovery of the case and says when it is due', async () => {
+		const wrapper = await mountDialog(GrantRecoverDialog)
+
+		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/grant-accountability')
+		expect(wrapper.vm.recoveryId).toBe('recovery-1')
+		expect(wrapper.find('[data-testid="grant-recover-recovery"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="grant-recover-summary"]').text()).toMatch(/^TV-1 · .*5.000/)
+
+		await wrapper.find('[data-testid="grant-recover-submit"]').trigger('click')
+		await flushPromises()
+
+		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/subsidies/terugvorderingen/recovery-1/opleggen', {})
+		expect(mockSuccess).toHaveBeenCalledWith('Recovery imposed. It is due on 2026-12-28.')
+		expect(wrapper.emitted('done')).toHaveLength(1)
+		expect(wrapper.emitted('close')).toHaveLength(1)
+	})
+
+	it('offers a picker when two drafts wait, and imposes nothing until one is chosen', async () => {
+		mockGet.mockResolvedValue({ data: { recoveries: [RECOVERIES[0], { ...RECOVERIES[0], id: 'recovery-2', number: '' }] } })
+		const wrapper = await mountDialog(GrantRecoverDialog)
+
+		expect(wrapper.vm.recoveryId).toBeNull()
+		expect(wrapper.vm.recoveryOptions.map((option) => option.id)).toEqual(['recovery-1', 'recovery-2'])
+		expect(wrapper.vm.recoveryOptions[1].label).toMatch(/^Recovery · /)
+		expect(wrapper.find('[data-testid="grant-recover-submit"]').attributes('disabled')).toBeDefined()
+		await wrapper.vm.impose()
+		expect(mockPost).not.toHaveBeenCalled()
+	})
+
+	it('says so when no recovery waits for the manager', async () => {
+		mockGet.mockResolvedValue({ data: { recoveries: [RECOVERIES[1]] } })
+		const wrapper = await mountDialog(GrantRecoverDialog)
+
+		expect(wrapper.find('[data-testid="grant-recover-empty"]').exists()).toBe(true)
+	})
+
+	it('keeps a refusal in the dialog as the server words it, also for the read', async () => {
+		mockPost.mockRejectedValue({ response: { data: { error: 'Alleen een concept-terugvordering kan worden opgelegd' } } })
+		let wrapper = await mountDialog(GrantRecoverDialog)
+		await wrapper.find('[data-testid="grant-recover-submit"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="grant-recover-error"]').text()).toBe('Alleen een concept-terugvordering kan worden opgelegd')
+		expect(wrapper.emitted('close')).toBeUndefined()
+
+		mockGet.mockRejectedValue({ response: { data: { message: 'You may not read this case.' } } })
+		wrapper = await mountDialog(GrantRecoverDialog)
+		expect(wrapper.find('[data-testid="grant-recover-error"]').text()).toBe('You may not read this case.')
+	})
+
+	it('says an imposed recovery without a due date in one sentence', async () => {
+		const wrapper = await mountDialog(GrantRecoverDialog)
+
+		expect(wrapper.vm.outcomeOf({})).toBe('Recovery imposed.')
+	})
+})
+
 describe('grant header actions', () => {
 	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
@@ -243,6 +314,7 @@ describe('grant header actions', () => {
 		'interim-report-record': 'InterimReportRecordDialog',
 		'interim-report-assess': 'InterimReportAssessDialog',
 		'grant-settle': 'GrantSettleDialog',
+		'grant-recover': 'GrantRecoverDialog',
 	}
 
 	it.each(Object.entries(ACTIONS))('%s opens %s for the case on a grant case type that is not archived', (id, target) => {

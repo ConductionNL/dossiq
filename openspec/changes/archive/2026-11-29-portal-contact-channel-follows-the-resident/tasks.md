@@ -25,8 +25,13 @@ Tier: V1. Kind: code. Half: portaliq `identity-profile-page`.
     built: `lib/Service/Notification/PaperPostChannel.php` renders the notice as a letter PDF through Filinq,
     files it on the case and writes a "Print and post: <subject>" task for the case's handler and team;
     `RequesterNoticeSender` tries it first when `communicationChannel` is `post` and falls through on a
-    refusal (REQ-PORTAL-018). Tests: `PaperPostChannelTest`, `RequesterNoticeSenderPaperPostTest`.
+    refusal (REQ-PORTAL-025). Tests: `PaperPostChannelTest`, `RequesterNoticeSenderPaperPostTest`.
 
 ## 4. Validation
 
-- [ ] 4.1 `openspec validate portal-contact-channel-follows-the-resident --strict`, `npm run lint`, `composer check:strict` once before push.
+- [x] 4.1 `openspec validate portal-contact-channel-follows-the-resident --strict`, `npm run lint`, `composer check:strict` once before push.
+  - 29 Nov (help-dossiq-2, #7189): `composer check:strict` once (failures the same set as on development, none in
+    touched code), `npm run lint` (2 errors, both on development), hydra diff check clean on touched lines. The
+    openspec CLI is not installed in the cloud sandbox; the delta was checked by hand on archive: REQ-PORTAL-017
+    and -018 were already taken in `openspec/specs/portal-contribution/spec.md`, so the slug requirement is
+    synced as REQ-PORTAL-024 and the post requirement as REQ-PORTAL-025.

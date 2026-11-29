@@ -98,6 +98,8 @@ class CaseMergeRule {
 	 * The declared relink pairs.
 	 *
 	 * @return array<int, array<string, mixed>> Each with a `schema` slug and a `field`.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function relinkDeclarations(): array {
 		$declared = ($this->rule()['x-dossiq-relink'] ?? []);
