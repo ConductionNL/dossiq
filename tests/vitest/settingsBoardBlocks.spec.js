@@ -46,7 +46,7 @@ describe('the search index facts', () => {
 
 	it('reads the indexed rows by the schema slugs OpenRegister answers, not by a plural kind', () => {
 		// OpenRegister keys `indexed` by schema slug; dossiq's are `case` and `document`.
-		expect(indexedText({ case: 1180, caseType: 4 })).toBe('1180 cases')
+		expect(indexedText({ case: 118, caseType: 4 })).toBe('118 cases')
 		expect(indexedText({ document: 7 })).toBe('7 documents')
 		// The plural keys are not what OpenRegister sends, so they name nothing.
 		expect(indexedText({ cases: 12, documents: 31 })).toBe('nothing yet')

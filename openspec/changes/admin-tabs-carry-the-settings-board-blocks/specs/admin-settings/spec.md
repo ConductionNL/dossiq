@@ -29,9 +29,9 @@ After the Kadaster card the tab SHALL show one table of every statutory term (ba
 #### Scenario: Indexed counts by the schema slugs OpenRegister answers
 @e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
 
-- **GIVEN** OpenRegister answers a run and `indexed` with `case` 1180 and `document` 7, keyed by schema slug
+- **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
 - **WHEN** an administrator opens Integrations
-- **THEN** Indexed reads "1180 cases, 7 documents", and a slug other than `case` or `document` is not named
+- **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
 
 #### Scenario: Update now
 @e2e exclude Needs OpenRegister's run endpoint.
