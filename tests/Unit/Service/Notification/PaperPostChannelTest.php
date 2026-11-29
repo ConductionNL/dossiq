@@ -167,7 +167,8 @@ final class PaperPostChannelTest extends TestCase {
 		self::assertSame(expected: 'Wij hebben uw aanvraag ontvangen.', actual: $this->requests[0]['template']);
 		self::assertSame(expected: 'case-1', actual: $this->requests[0]['object']['id']);
 
-		self::assertSame(expected: ['case-1', 42, 'Ontvangstbevestiging van uw aanvraag'], actual: [$this->filed[0]['caseId'], $this->filed[0]['fileId'], $this->filed[0]['title']]);
+		$filed = $this->filed[0];
+		self::assertSame(expected: ['case-1', 42, 'Ontvangstbevestiging van uw aanvraag'], actual: [$filed['caseId'], $filed['fileId'], $filed['title']]);
 		self::assertTrue(condition: $this->filed[0]['metadata'][GeneratedDocumentFilerInterface::FILED_BY_CALLER]);
 		self::assertSame(expected: 'outgoing', actual: $this->filed[0]['metadata']['direction']);
 

@@ -48,7 +48,8 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 */
 	private function sender(PaperPostChannel&MockObject $paper, int $mails): RequesterNoticeSender {
 		$email = $this->createMock(originalClassName: TermNoticeSender::class);
-		$email->expects(self::exactly(count: $mails))->method('send')->willReturn(value: ['messageId' => 'mail-1', 'sentOn' => '2026-11-29T18:00:00+00:00']);
+		$email->expects(self::exactly(count: $mails))->method('send')
+			->willReturn(value: ['messageId' => 'mail-1', 'sentOn' => '2026-11-29T18:00:00+00:00']);
 
 		return new RequesterNoticeSender(email: $email, paperPost: $paper);
 	}//end sender()
@@ -63,7 +64,12 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 		$paper->expects(self::once())->method('deliver')
 			->willReturn(value: ['sent' => true, 'messageId' => 'print-task:task-1', 'sentAt' => '2026-11-29T18:00:00+00:00']);
 
-		$result = $this->sender(paper: $paper, mails: 0)->send(case: self::CASE, template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement');
+		$result = $this->sender(paper: $paper, mails: 0)->send(
+			case: self::CASE,
+			template: 'ontvangstbevestiging',
+			rendered: ['subject' => 'S', 'body' => 'B'],
+			moment: 'acknowledgement'
+		);
 
 		self::assertSame(expected: 'sent', actual: $result['status']);
 		self::assertSame(expected: 'post', actual: $result['channel']);
@@ -82,7 +88,12 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 			value: ['sent' => false, 'reasonCode' => 'paper-post-no-letter', 'reason' => 'Filinq is not installed, so no letter for post can be made.']
 		);
 
-		$result = $this->sender(paper: $paper, mails: 1)->send(case: self::CASE, template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement');
+		$result = $this->sender(paper: $paper, mails: 1)->send(
+			case: self::CASE,
+			template: 'ontvangstbevestiging',
+			rendered: ['subject' => 'S', 'body' => 'B'],
+			moment: 'acknowledgement'
+		);
 
 		self::assertSame(expected: 'sent', actual: $result['status']);
 		self::assertSame(expected: 'email', actual: $result['channel']);
