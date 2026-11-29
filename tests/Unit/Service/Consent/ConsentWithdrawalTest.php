@@ -83,7 +83,11 @@ class ConsentWithdrawalTest extends TestCase {
 			 */
 			public function find(string $id, ?ObjectFindOptions $options = null): array {
 				if ($id === 'refused') {
-					throw new RuntimeException('Access denied');
+					throw new RuntimeException('Access denied', 403);
+				}
+
+				if ($id === 'broken') {
+					throw new RuntimeException('Database gone');
 				}
 
 				return ($this->consents[$id] ?? throw new DoesNotExistException('not found'));
@@ -104,7 +108,7 @@ class ConsentWithdrawalTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
@@ -119,13 +123,13 @@ class ConsentWithdrawalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsentWithoutAnEndIsWithdrawnToday(): void {
-		$service = $this->withdrawal(['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'recipientParties' => ['GGD']]]);
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'recipientParties' => ['GGD']]]);
 
 		$result = $service->withdraw(caseId: 'case-1', consentId: 'k1', today: new DateTimeImmutable('2026-11-29'));
 
-		$this->assertSame(ConsentWithdrawal::WITHDRAWN, $result['outcome']);
-		$this->assertSame([['k1', ['withdrawn' => true, 'validTo' => '2026-11-29']]], $this->store->patches);
-		$this->assertTrue($result['consent']['withdrawn']);
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $result['outcome']);
+		$this->assertSame(expected: [['k1', ['withdrawn' => true, 'validTo' => '2026-11-29']]], actual: $this->store->patches);
+		$this->assertTrue(condition: $result['consent']['withdrawn']);
 	}//end testAConsentWithoutAnEndIsWithdrawnToday()
 
 	/**
@@ -134,15 +138,15 @@ class ConsentWithdrawalTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEndMovesToTodayOnlyWhenItRanLater(): void {
-		$service = $this->withdrawal([]);
+		$service = $this->withdrawal(consents: []);
 
 		$this->assertSame(
-			['withdrawn' => true, 'validTo' => '2026-11-29'],
-			$service->changesFor(consent: ['validTo' => '2027-04-06'], today: '2026-11-29')
+			expected: ['withdrawn' => true, 'validTo' => '2026-11-29'],
+			actual: $service->changesFor(consent: ['validTo' => '2027-04-06'], today: '2026-11-29')
 		);
 		$this->assertSame(
-			['withdrawn' => true],
-			$service->changesFor(consent: ['validTo' => '2026-10-01'], today: '2026-11-29')
+			expected: ['withdrawn' => true],
+			actual: $service->changesFor(consent: ['validTo' => '2026-10-01'], today: '2026-11-29')
 		);
 	}//end testTheEndMovesToTodayOnlyWhenItRanLater()
 
@@ -152,27 +156,41 @@ class ConsentWithdrawalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsentOfAnotherCaseIsNotFound(): void {
-		$service = $this->withdrawal(['k1' => ['id' => 'k1', 'caseId' => 'case-2']]);
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-2']]);
 
 		$result = $service->withdraw(caseId: 'case-1', consentId: 'k1');
 
-		$this->assertSame(ConsentWithdrawal::NOT_FOUND, $result['outcome']);
-		$this->assertNull($result['consent']);
-		$this->assertSame([], $this->store->patches);
+		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $result['outcome']);
+		$this->assertNull(actual: $result['consent']);
+		$this->assertSame(expected: [], actual: $this->store->patches);
 	}//end testAConsentOfAnotherCaseIsNotFound()
 
 	/**
-	 * A consent that does not exist, or that the user may not read, is not found.
+	 * A consent that does not exist, or that cannot be read, is not found.
 	 *
 	 * @return void
 	 */
 	public function testAMissingOrRefusedConsentIsNotFound(): void {
-		$service = $this->withdrawal([]);
+		$service = $this->withdrawal(consents: []);
 
-		$this->assertSame(ConsentWithdrawal::NOT_FOUND, $service->withdraw(caseId: 'case-1', consentId: 'nope')['outcome']);
-		$this->assertSame(ConsentWithdrawal::NOT_FOUND, $service->withdraw(caseId: 'case-1', consentId: 'refused')['outcome']);
-		$this->assertSame(ConsentWithdrawal::NOT_FOUND, $service->withdraw(caseId: '', consentId: 'k1')['outcome']);
+		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $service->withdraw(caseId: 'case-1', consentId: 'nope')['outcome']);
+		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $service->withdraw(caseId: 'case-1', consentId: 'broken')['outcome']);
+		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $service->withdraw(caseId: '', consentId: 'k1')['outcome']);
 	}//end testAMissingOrRefusedConsentIsNotFound()
+
+	/**
+	 * A read OpenRegister refuses this user is forbidden, not missing.
+	 *
+	 * @return void
+	 */
+	public function testAReadOpenRegisterRefusesIsForbidden(): void {
+		$service = $this->withdrawal(consents: []);
+
+		$result = $service->withdraw(caseId: 'case-1', consentId: 'refused');
+
+		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $result['outcome']);
+		$this->assertSame(expected: [], actual: $this->store->patches);
+	}//end testAReadOpenRegisterRefusesIsForbidden()
 
 	/**
 	 * A consent that says it cannot be withdrawn is refused and left as it is.
@@ -180,12 +198,12 @@ class ConsentWithdrawalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsentThatCannotBeWithdrawnIsRefused(): void {
-		$service = $this->withdrawal(['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'withdrawalPossible' => false]]);
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'withdrawalPossible' => false]]);
 
 		$result = $service->withdraw(caseId: 'case-1', consentId: 'k1');
 
-		$this->assertSame(ConsentWithdrawal::NOT_WITHDRAWABLE, $result['outcome']);
-		$this->assertSame([], $this->store->patches);
+		$this->assertSame(expected: ConsentWithdrawal::NOT_WITHDRAWABLE, actual: $result['outcome']);
+		$this->assertSame(expected: [], actual: $this->store->patches);
 	}//end testAConsentThatCannotBeWithdrawnIsRefused()
 
 	/**
@@ -194,12 +212,12 @@ class ConsentWithdrawalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnConsentIsNotWrittenAgain(): void {
-		$service = $this->withdrawal(['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'withdrawn' => true, 'validTo' => '2026-10-09']]);
+		$service = $this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1', 'withdrawn' => true, 'validTo' => '2026-10-09']]);
 
 		$result = $service->withdraw(caseId: 'case-1', consentId: 'k1');
 
-		$this->assertSame(ConsentWithdrawal::WITHDRAWN, $result['outcome']);
-		$this->assertSame([], $this->store->patches);
-		$this->assertSame('2026-10-09', $result['consent']['validTo']);
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $result['outcome']);
+		$this->assertSame(expected: [], actual: $this->store->patches);
+		$this->assertSame(expected: '2026-10-09', actual: $result['consent']['validTo']);
 	}//end testAWithdrawnConsentIsNotWrittenAgain()
 }//end class

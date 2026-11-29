@@ -10,8 +10,9 @@
  * next share with that party. Nothing else on the consent changes.
  *
  * The consent is read and written as the signed-in user, so OpenRegister's
- * RBAC decides who may withdraw; a consent of another case answers as not
- * found, the same as one that does not exist.
+ * RBAC decides who may withdraw: a read or write it refuses is FORBIDDEN. A
+ * consent of another case answers as not found, the same as one that does
+ * not exist.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Consent
@@ -64,6 +65,16 @@ class ConsentWithdrawal {
 	public const NOT_WITHDRAWABLE = 'not-withdrawable';
 
 	/**
+	 * OpenRegister refused this user the read or the write of the consent.
+	 */
+	public const FORBIDDEN = 'forbidden';
+
+	/**
+	 * The exception OpenRegister refuses a read or a write with.
+	 */
+	private const NOT_AUTHORIZED = 'OCA\\OpenRegister\\Exception\\NotAuthorizedException';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
@@ -99,8 +110,11 @@ class ConsentWithdrawal {
 
 		try {
 			$consent = $this->findObjectAsArray(objectService: $objectService, register: $registerId, schema: $schema, id: $consentId);
-		} catch (Throwable) {
-			// A read OpenRegister refuses this user reads as no consent, never as why.
+		} catch (Throwable $e) {
+			if ($this->isRefusal(error: $e) === true) {
+				return ['outcome' => self::FORBIDDEN, 'consent' => null];
+			}
+
 			$consent = null;
 		}
 
@@ -117,10 +131,29 @@ class ConsentWithdrawal {
 			return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
 		}
 
-		$stored = $this->patchObjectAsArray(objectService: $objectService, register: $registerId, schema: $schema, id: $consentId, changes: $changes);
+		try {
+			$stored = $this->patchObjectAsArray(objectService: $objectService, register: $registerId, schema: $schema, id: $consentId, changes: $changes);
+		} catch (Throwable $e) {
+			if ($this->isRefusal(error: $e) === true) {
+				return ['outcome' => self::FORBIDDEN, 'consent' => null];
+			}
+
+			throw $e;
+		}
 
 		return ['outcome' => self::WITHDRAWN, 'consent' => ($stored ?? array_replace($consent, $changes))];
 	}//end withdraw()
+
+	/**
+	 * Whether OpenRegister refused this user: its NotAuthorizedException, or a failure carrying 403.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return bool
+	 */
+	private function isRefusal(Throwable $error): bool {
+		return is_a($error, self::NOT_AUTHORIZED) === true || $error->getCode() === 403;
+	}//end isRefusal()
 
 	/**
 	 * The fields a withdrawal writes: none when it already is, null when it may not be.

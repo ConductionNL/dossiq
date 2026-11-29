@@ -27,8 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseConsentController;
 use OCA\Dossiq\Service\Consent\ConsentWithdrawal;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,35 +42,31 @@ class CaseConsentControllerTest extends TestCase {
 	 * The controller over a withdrawal double.
 	 *
 	 * @param ConsentWithdrawal $withdrawal The withdrawal.
-	 * @param bool $signedIn Whether a user is signed in.
 	 *
 	 * @return CaseConsentController
 	 */
-	private function controller(ConsentWithdrawal $withdrawal, bool $signedIn = true): CaseConsentController {
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
-
+	private function controller(ConsentWithdrawal $withdrawal): CaseConsentController {
 		return new CaseConsentController(
 			appName: 'dossiq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createMock(originalClassName: IRequest::class),
 			withdrawal: $withdrawal,
-			userSession: $session,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controller()
 
 	/**
-	 * A withdrawal double answering one outcome.
+	 * The status the route answers when the withdrawal answers this outcome.
 	 *
 	 * @param string $outcome The outcome.
 	 *
-	 * @return ConsentWithdrawal
+	 * @return int The HTTP status.
 	 */
-	private function answering(string $outcome): ConsentWithdrawal {
-		$withdrawal = $this->createMock(ConsentWithdrawal::class);
-		$withdrawal->method('withdraw')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
-		return $withdrawal;
-	}//end answering()
+	private function statusFor(string $outcome): int {
+		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
+		$withdrawal->method('withdraw')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
+
+		return $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k')->getStatus();
+	}//end statusFor()
 
 	/**
 	 * A withdrawn consent answers 200 with the consent.
@@ -80,38 +74,27 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnConsentAnswers200(): void {
-		$withdrawal = $this->createMock(ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
 		$withdrawal->expects($this->once())->method('withdraw')
 			->with('case-1', 'k1')
 			->willReturn(['outcome' => ConsentWithdrawal::WITHDRAWN, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'case-1', consentId: 'k1');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertTrue($response->getData()['consent']['withdrawn']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertTrue(condition: $response->getData()['consent']['withdrawn']);
 	}//end testAWithdrawnConsentAnswers200()
 
 	/**
-	 * Not found answers 404, a consent that cannot be withdrawn 409.
+	 * Not found answers 404, a consent that cannot be withdrawn 409, a refusal by OpenRegister 403.
 	 *
 	 * @return void
 	 */
 	public function testRefusalsAnswerTheirOwnStatus(): void {
-		$this->assertSame(404, $this->controller(withdrawal: $this->answering(ConsentWithdrawal::NOT_FOUND))->withdraw(caseId: 'c', consentId: 'k')->getStatus());
-		$this->assertSame(409, $this->controller(withdrawal: $this->answering(ConsentWithdrawal::NOT_WITHDRAWABLE))->withdraw(caseId: 'c', consentId: 'k')->getStatus());
+		$this->assertSame(expected: 404, actual: $this->statusFor(outcome: ConsentWithdrawal::NOT_FOUND));
+		$this->assertSame(expected: 409, actual: $this->statusFor(outcome: ConsentWithdrawal::NOT_WITHDRAWABLE));
+		$this->assertSame(expected: 403, actual: $this->statusFor(outcome: ConsentWithdrawal::FORBIDDEN));
 	}//end testRefusalsAnswerTheirOwnStatus()
-
-	/**
-	 * Without a user nothing is withdrawn.
-	 *
-	 * @return void
-	 */
-	public function testWithoutAUserNothingIsWithdrawn(): void {
-		$withdrawal = $this->createMock(ConsentWithdrawal::class);
-		$withdrawal->expects($this->never())->method('withdraw');
-
-		$this->assertSame(401, $this->controller(withdrawal: $withdrawal, signedIn: false)->withdraw(caseId: 'c', consentId: 'k')->getStatus());
-	}//end testWithoutAUserNothingIsWithdrawn()
 
 	/**
 	 * An unconfigured register answers 503 with the reason.
@@ -119,12 +102,12 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredRegisterAnswers503(): void {
-		$withdrawal = $this->createMock(ConsentWithdrawal::class);
+		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
 		$withdrawal->method('withdraw')->willThrowException(new RuntimeException('Dossier register not configured'));
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');
 
-		$this->assertSame(503, $response->getStatus());
-		$this->assertSame('Dossier register not configured', $response->getData()['error']);
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: 'Dossier register not configured', actual: $response->getData()['error']);
 	}//end testAnUnconfiguredRegisterAnswers503()
 }//end class

@@ -33,7 +33,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -51,7 +50,6 @@ class CaseConsentController extends Controller {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
 	 * @param ConsentWithdrawal $withdrawal Ends a consent today.
-	 * @param IUserSession $userSession The session.
 	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return void
@@ -60,7 +58,6 @@ class CaseConsentController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ConsentWithdrawal $withdrawal,
-		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -69,20 +66,19 @@ class CaseConsentController extends Controller {
 	/**
 	 * Withdraw one consent of the case, as the signed-in user.
 	 *
+	 * `NoAdminRequired` still requires a signed-in user: Nextcloud answers an
+	 * anonymous request before it reaches this method.
+	 *
 	 * @param string $caseId The case.
 	 * @param string $consentId The consent.
 	 *
 	 * @return JSONResponse 200 with the consent; 404 when the case holds no such consent for this user;
-	 *                      409 when the consent cannot be withdrawn; 401 without a user.
+	 *                      409 when the consent cannot be withdrawn; 403 when OpenRegister refuses this user.
 	 *
 	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
 	#[NoAdminRequired]
 	public function withdraw(string $caseId, string $consentId): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		try {
 			$result = $this->withdrawal->withdraw(caseId: $caseId, consentId: $consentId);
 		} catch (RuntimeException $e) {
@@ -95,6 +91,7 @@ class CaseConsentController extends Controller {
 		return match ($result['outcome']) {
 			ConsentWithdrawal::WITHDRAWN => new JSONResponse(['consent' => $result['consent']]),
 			ConsentWithdrawal::NOT_WITHDRAWABLE => new JSONResponse(['error' => 'This consent cannot be withdrawn.'], Http::STATUS_CONFLICT),
+			ConsentWithdrawal::FORBIDDEN => new JSONResponse(['error' => 'You may not withdraw this consent.'], Http::STATUS_FORBIDDEN),
 			default => new JSONResponse(['error' => 'This case holds no such consent.'], Http::STATUS_NOT_FOUND),
 		};
 	}//end withdraw()
