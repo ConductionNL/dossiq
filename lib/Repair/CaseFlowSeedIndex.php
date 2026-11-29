@@ -83,6 +83,8 @@ class CaseFlowSeedIndex {
 	 * @param array<string,mixed> $data The decoded seed.
 	 *
 	 * @return string The version, `0` when the seed names none.
+	 *
+	 * @spec openspec/specs/case-flow-human-steps/spec.md
 	 */
 	public function seedVersion(array $data): string {
 		$version = trim((string)($data['version'] ?? ''));

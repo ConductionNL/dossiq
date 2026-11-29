@@ -223,6 +223,8 @@ class EmailTemplateVersionListener implements IEventListener {
 	 * @param array<string, mixed> $after  The state being saved.
 	 *
 	 * @return bool True when the wording changed.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public static function wordingChanged(array $before, array $after): bool {
 		foreach (self::WORDING as $field) {

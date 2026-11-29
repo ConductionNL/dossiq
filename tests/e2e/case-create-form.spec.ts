@@ -225,7 +225,10 @@ test.describe('New case dialog', () => {
 	async function openDialog(page) {
 		await page.goto(DASHBOARD_URL)
 		await expect(page).not.toHaveURL(/login/, { timeout: 15000 })
-		await page.getByRole('button', { name: 'New case', exact: true }).click()
+		// The page header's action, by testid: the navigation carries its own
+		// "New case" button (cn-action-nav-new-case), so a role-and-name match
+		// finds two and refuses in strict mode.
+		await page.getByTestId('cn-action-new-case').click()
 		// The dialog ROOT, not the phase div that carries the testid: NcDialog
 		// renders its buttons in a footer slot beside that div, so a locator
 		// scoped to the testid finds the fields but never Create or Cancel.

@@ -574,6 +574,29 @@
                     }
                 },
                 "submitLabel": "Betalen"
+            },
+            {
+                "id": "feeStatus",
+                "label": "Betaalstatus",
+                "audiences": [
+                    "citizen",
+                    "client"
+                ],
+                "endpoint": "/index.php/apps/dossiq/api/portal/fee/status",
+                "method": "POST",
+                "minTrust": "substantial",
+                "fields": [
+                    "reference"
+                ],
+                "requiredFields": [
+                    "reference"
+                ],
+                "fieldConfigs": {
+                    "reference": {
+                        "visible": false
+                    }
+                },
+                "submitLabel": "Betaalstatus"
             }
         ],
         "collections": [
@@ -1753,6 +1776,29 @@
                     }
                 },
                 "submitLabel": "Betalen"
+            },
+            {
+                "id": "feeStatus",
+                "label": "Betaalstatus",
+                "audiences": [
+                    "citizen",
+                    "client"
+                ],
+                "endpoint": "/index.php/apps/dossiq/api/portal/fee/status",
+                "method": "POST",
+                "minTrust": "substantial",
+                "fields": [
+                    "reference"
+                ],
+                "requiredFields": [
+                    "reference"
+                ],
+                "fieldConfigs": {
+                    "reference": {
+                        "visible": false
+                    }
+                },
+                "submitLabel": "Betaalstatus"
             }
         ],
         "collections": [

@@ -221,7 +221,7 @@ Schema.org annotation: `schema:Offer`.
 | `submittedAt` | datetime | Yes | Auto-set on receipt (may be set by openconnector inbound event) |
 | `submissionRef` | string | No | External system reference (Mercell bid ID, Negometrix submission ID) |
 | `priceAmount` | number | No | Bid price (excl. BTW) where the procedure exposes price |
-| `responses` | object | Yes | Per-criterion supplier responses (free-form by criterion key) |
+| `responses` | object | No | Per-criterion supplier responses (free-form by criterion key); empty when a bid is registered, filled as the answers are entered |
 | `documents` | array | No | docudesk URIs of supplier-uploaded bid documents |
 | `state` | enum | Yes | `received`, `admissible`, `inadmissible`, `excluded`, `evaluated`, `withdrawn` |
 | `admissibilityNotes` | string | No | Operator narrative for the admissibility decision |

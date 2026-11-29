@@ -74,6 +74,8 @@ class TakeoverStore {
 	 * @param array<string, mixed> $filters The filters.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function rows(array $filters): array {
 		try {
@@ -104,6 +106,8 @@ class TakeoverStore {
 	 * @return array<string, mixed> The stored request.
 	 *
 	 * @throws RefusedException When it could not be stored.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function write(array $record, ?string $uuid): array {
 		unset($record['@self'], $record['id'], $record['uuid']);
@@ -167,6 +171,8 @@ class TakeoverStore {
 	 * @return array<string, mixed> The case.
 	 *
 	 * @throws RefusedException When it cannot be read.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function requireCase(string $caseId): array {
 		return $this->dossierRegister->requireCase(
@@ -183,6 +189,8 @@ class TakeoverStore {
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function writeCase(array $case, array $changes): void {
 		$caseId = $this->uuidOf(row: $case);

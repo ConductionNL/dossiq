@@ -583,16 +583,13 @@ describe('Inspect, for an administrator', () => {
 		expect(registryDeclares('CaseRawDataDialog', 'modal')).toBe(true)
 	})
 
-	it('sends the flow runs to the OpenRegister runs page, filtered to this case', () => {
-		expect(headerAction('case-inspect-runs').type).toBe('navigate')
-		expect(headerAction('case-inspect-runs').target).toContain(
-			'/apps/openregister/#/flows/runs',
-		)
-		// `{objectId}`, the spelling the library interpolates. `{id}` resolved to
-		// nothing and reached the address bar as those four characters.
-		expect(headerAction('case-inspect-runs').target).toContain(
-			'subjectUuid={objectId}',
-		)
+	it('opens the flow runs of this case in a dialog, not a route OpenRegister does not have', () => {
+		// The old target, /apps/openregister/#/flows/runs?subjectUuid=…, landed on
+		// OpenRegister's start page: its router uses HTML5 history and has no runs
+		// list per subject (REQ-CRS-27).
+		expect(headerAction('case-inspect-runs').type).toBe('open-modal')
+		expect(headerAction('case-inspect-runs').target).toBe('CaseFlowRunsDialog')
+		expect(registryDeclares('CaseFlowRunsDialog', 'modal')).toBe(true)
 	})
 
 	it('labels both entries in sentence case, with no em-dash', () => {
