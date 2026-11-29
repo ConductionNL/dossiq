@@ -782,17 +782,17 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$this->runtime = self::runtimeStore();
 		$projector = $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]]);
 
-		$this->assertTrue($projector->reapply());
-		$this->assertFalse($projector->reapply());
+		$this->assertTrue(condition: $projector->reapply());
+		$this->assertFalse(condition: $projector->reapply());
 
-		$this->assertCount(2, $this->runtime->declared);
+		$this->assertCount(expectedCount: 2, haystack: $this->runtime->declared);
 		$first = $this->runtime->declared[0];
-		$this->assertSame(['dossiq', 'schema', 'case'], [$first['appId'], $first['kind'], $first['slug']]);
+		$this->assertSame(expected: ['dossiq', 'schema', 'case'], actual: [$first['appId'], $first['kind'], $first['slug']]);
 		$this->assertContains(
-			['group' => 'behandelaars', 'match' => ['caseType' => ['$in' => ['ct-woo']]]],
-			$first['authorization']['read']
+			needle: ['group' => 'behandelaars', 'match' => ['caseType' => ['$in' => ['ct-woo']]]],
+			haystack: $first['authorization']['read']
 		);
-		$this->assertSame($this->schema->authorization['read'], $first['authorization']['read']);
+		$this->assertSame(expected: $this->schema->authorization['read'], actual: $first['authorization']['read']);
 	}//end testTheTeamRulesAreDeclaredAsRuntimeRights()
 
 	/**
@@ -805,10 +805,12 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	public function testAThrowingRuntimeStoreKeepsTheSchemaWrite(): void {
 		$this->runtime = self::runtimeStore(throws: true);
 
-		$this->assertTrue($this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
-		$this->assertSame(1, $this->mapper->writes);
-		$this->assertNotEmpty(
-			array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'could not declare the handling team rules'))
+		$this->assertTrue(condition: $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
+		$this->assertSame(expected: 1, actual: $this->mapper->writes);
+		$declareWarnings = array_filter(
+			array: $this->warnings,
+			callback: static fn (string $w): bool => str_contains(haystack: $w, needle: 'could not declare the handling team rules')
 		);
+		$this->assertNotEmpty(actual: $declareWarnings);
 	}//end testAThrowingRuntimeStoreKeepsTheSchemaWrite()
 }//end class
