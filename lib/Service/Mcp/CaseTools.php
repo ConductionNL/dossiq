@@ -36,7 +36,6 @@ use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\StatusTransitionService;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
-use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
@@ -176,7 +175,7 @@ class CaseTools implements CaseToolsInterface {
 			);
 
 			return $this->transitions->executeAsked(
-				ask: $ask->withVia(via: StatusMoveEntry::VIA_ASSISTANT),
+				ask: $ask->withVia(via: TransitionAsk::VIA_ASSISTANT),
 				comment: $this->orNull(value: $move['comment']),
 			);
 		} catch (GuardFailedException $e) {

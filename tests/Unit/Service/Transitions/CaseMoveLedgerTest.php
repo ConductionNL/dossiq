@@ -266,10 +266,21 @@ class CaseMoveLedgerTest extends TestCase {
 
 		$this->assertSame(['id' => 'rec-1'], $record);
 		$this->assertSame(
-			['caseId' => 'case-1', 'toStatus' => 'st-closed', 'fromStatus' => 'st-open', 'label' => 'Besluiten', 'comment' => 'Klaar.', 'actor' => 'jan', 'via' => ''],
-			$this->seen[0][1]
+			expected: [
+				'caseId'     => 'case-1',
+				'toStatus'   => 'st-closed',
+				'fromStatus' => 'st-open',
+				'label'      => 'Besluiten',
+				'comment'    => 'Klaar.',
+				'actor'      => 'jan',
+				'via'        => '',
+			],
+			actual: $this->seen[0][1]
 		);
-		$this->assertSame(['evaluatedGuards' => [['type' => 'role', 'passed' => true]], 'noWorkflowTemplate' => false], $this->seen[0][2]);
+		$this->assertSame(
+			expected: ['evaluatedGuards' => [['type' => 'role', 'passed' => true]], 'noWorkflowTemplate' => false],
+			actual: $this->seen[0][2]
+		);
 		$this->assertSame([['type' => 'notify', 'ok' => true]], $dispatched);
 		$this->assertSame(
 			[

@@ -21,6 +21,13 @@ namespace OCA\Dossiq\Service\Transitions;
 final class TransitionAsk {
 
 	/**
+	 * A move the actor confirmed after the assistant proposed it.
+	 *
+	 * @var string
+	 */
+	public const VIA_ASSISTANT = 'assistant';
+
+	/**
 	 * How the actor made the move; '' by hand.
 	 *
 	 * @var string

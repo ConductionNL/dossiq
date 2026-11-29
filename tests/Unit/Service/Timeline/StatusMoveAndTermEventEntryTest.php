@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
 use OCA\Dossiq\Service\Timeline\TermEventEntry;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -174,7 +175,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 			fromStatus: 'st-new',
 			label: 'Oppakken',
 			comment: null,
-			record: ['id' => 'record-1', 'via' => StatusMoveEntry::VIA_ASSISTANT],
+			record: ['id' => 'record-1', 'via' => TransitionAsk::VIA_ASSISTANT],
 			actor: 'henk',
 		);
 		$this->statusEntry()->record(
@@ -187,7 +188,10 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 			actor: 'henk',
 		);
 
-		self::assertSame(expected: 'Status gewijzigd van Nieuw naar In behandeling (via de assistent)', actual: $this->calls[0]['message']);
+		self::assertSame(
+			expected: 'Status gewijzigd van Nieuw naar In behandeling (via de assistent)',
+			actual: $this->calls[0]['message']
+		);
 		self::assertSame(expected: 'henk', actual: $this->calls[0]['fields']['actor']);
 		self::assertSame(expected: 'assistant', actual: $this->calls[0]['fields']['via']);
 		self::assertSame(expected: 'Status gewijzigd van Nieuw naar In behandeling', actual: $this->calls[1]['message']);
@@ -212,7 +216,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 			fromStatus: '',
 			label: 'Oppakken',
 			comment: null,
-			record: ['id' => 'record-1', 'via' => StatusMoveEntry::VIA_ASSISTANT],
+			record: ['id' => 'record-1', 'via' => TransitionAsk::VIA_ASSISTANT],
 			actor: 'henk',
 		);
 

@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Timeline;
 
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCP\IUserSession;
 
 /**
@@ -47,13 +48,6 @@ use OCP\IUserSession;
  * @spec openspec/specs/case-history-surface/spec.md
  */
 class StatusMoveEntry {
-
-	/**
-	 * A move the actor confirmed after the assistant proposed it.
-	 *
-	 * @var string
-	 */
-	public const VIA_ASSISTANT = 'assistant';
 
 	/**
 	 * The name a status is shown under.
@@ -207,7 +201,7 @@ class StatusMoveEntry {
 		}
 
 		$suffix = '';
-		if ((string)($move['via'] ?? '') === self::VIA_ASSISTANT) {
+		if ((string)($move['via'] ?? '') === TransitionAsk::VIA_ASSISTANT) {
 			$suffix = ' (via de assistent)';
 		}
 

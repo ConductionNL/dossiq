@@ -195,7 +195,9 @@ class CaseToolsTest extends TestCase {
 	public function testAFailedGuardComesBackAsAnEnvelope(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->transitions->method('executeAsked')->willThrowException(new GuardFailedException([['guard' => 'documents-complete', 'passed' => false]]));
+		$this->transitions->method('executeAsked')->willThrowException(
+			new GuardFailedException(failedGuards: [['guard' => 'documents-complete', 'passed' => false]])
+		);
 
 		$result = $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-1');
 
@@ -206,7 +208,9 @@ class CaseToolsTest extends TestCase {
 	public function testARefusalCarriesItsRuleAndSentence(): void {
 		$this->user(uid: 'henk');
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->transitions->method('executeAsked')->willThrowException(new RefusedException(rule: 'transition-unauthorized', sentence: 'You may not make this move.'));
+		$this->transitions->method('executeAsked')->willThrowException(
+			new RefusedException(rule: 'transition-unauthorized', sentence: 'You may not make this move.')
+		);
 
 		$this->assertSame(
 			['error' => 'transition-unauthorized', 'message' => 'You may not make this move.'],
