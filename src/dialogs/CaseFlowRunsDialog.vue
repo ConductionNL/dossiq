@@ -65,12 +65,6 @@
 				{{ error }}
 			</p>
 		</div>
-
-		<template #actions>
-			<NcButton data-testid="case-flow-runs-close" @click="$emit('close')">
-				{{ t('dossiq', 'Close') }}
-			</NcButton>
-		</template>
 	</CnDialog>
 </template>
 
@@ -79,7 +73,6 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
 import { loadOnMount } from '../mixins/loadOnMount.js'
@@ -93,7 +86,7 @@ const RUN_LIMIT = 50
 export default {
 	name: 'CaseFlowRunsDialog',
 
-	components: { NcButton, CnDialog, NcLoadingIcon },
+	components: { CnDialog, NcLoadingIcon },
 
 	mixins: [caseDialogFromRoute, loadOnMount],
 
