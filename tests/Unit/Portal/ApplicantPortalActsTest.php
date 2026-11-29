@@ -273,12 +273,12 @@ class ApplicantPortalActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseIsReadAsTheAppForAWriteAndAWithdrawal(): void {
-		$this->acts()->recordWrite('case-1', 'amendment', ['phone'], '2026-09-27T10:00:00+02:00');
-		$this->assertSame(['rbac' => false, 'multitenancy' => false], $this->store->flags);
+		$this->acts()->recordWrite(caseId: 'case-1', act: 'amendment', fields: ['phone'], occurredAt: '2026-09-27T10:00:00+02:00');
+		$this->assertSame(expected: ['rbac' => false, 'multitenancy' => false], actual: $this->store->flags);
 
 		$this->store->flags = [];
-		$this->acts()->recordWithdrawal('case-1', 'ingetrokken', 'reden', '2026-09-27T10:00:00+02:00');
-		$this->assertSame(['rbac' => false, 'multitenancy' => false], $this->store->flags);
+		$this->acts()->recordWithdrawal(caseId: 'case-1', status: 'ingetrokken', reason: 'reden', occurredAt: '2026-09-27T10:00:00+02:00');
+		$this->assertSame(expected: ['rbac' => false, 'multitenancy' => false], actual: $this->store->flags);
 	}//end testTheCaseIsReadAsTheAppForAWriteAndAWithdrawal()
 
 	/**
