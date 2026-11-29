@@ -68,13 +68,27 @@ test.describe('Merge two cases into one', () => {
 
 		// A party on each half, so the merge has something to move and the
 		// survivor's own rows can be shown to be left alone.
+		// A role names its role type and its participant: both are required
+		// by the role schema, and a row without them is refused (400).
+		const roleType = objectId(
+			await createObject(api, token, 'roleType', {
+				name: `${RUN_PREFIX} Aanvrager`,
+				description: 'Throwaway role type seeded by case-merge.spec.',
+				caseType: caseTypeId,
+				genericRole: 'initiator',
+			}),
+		)
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager duplicaat`,
+			roleType,
 			case: cases.duplicate,
+			participant: 'admin',
 		})
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager overlevende`,
+			roleType,
 			case: cases.survivor,
+			participant: 'admin',
 		})
 
 		await api.dispose()
