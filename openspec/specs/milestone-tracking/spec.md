@@ -21,8 +21,6 @@ note: >-
 
 ## Purpose
 
-@e2e exclude Milestone tracking is V1; milestone API endpoints are covered by PHPUnit, not Playwright.
-
 Translate technical workflow state into business-friendly milestone markers per case: configurable milestone definitions per case type, per-case progress aggregation (reached/total/percentage), explicit marking (with origin), reversal (with audit reason), and a placeholder hook for cross-case duration analytics.
 
 ## Requirements
@@ -376,7 +374,6 @@ move every item downstream of it.
 - **THEN** its date SHALL be the cumulative offset from the case start, as it is today
 
 #### Scenario: A cycle is refused when the case type is saved
-@e2e exclude unit; CycleRefusedTest
 
 - **GIVEN** three milestone definitions that depend on each other in a circle
 - **WHEN** the case type is saved

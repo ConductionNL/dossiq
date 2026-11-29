@@ -185,7 +185,6 @@ source and the date it was administered.
 - **THEN** the held area SHALL be Noord
 
 #### Scenario: An address outside every boundary uses the fallback
-@e2e exclude unit; CaseAreaResolutionTest
 
 - **GIVEN** an address that falls in no administered boundary
 - **WHEN** the case is routed
