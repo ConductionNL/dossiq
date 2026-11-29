@@ -41,6 +41,8 @@ use Throwable;
 
 /**
  * Raises the fee of a resident's case in shillinq and returns its checkout.
+ *
+ * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeePayment {
 
@@ -113,7 +115,13 @@ class PortalFeePayment {
 			return self::answer(status: 400, error: 'invalid');
 		}
 
-		$case = $this->cases->ownCase(subjectRef: (string)($holder['subject'] ?? ''), reference: $asked['reference']);
+		try {
+			$case = $this->cases->ownCase(subjectRef: (string)($holder['subject'] ?? ''), reference: $asked['reference']);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: the case a resident asks to pay for could not be read', ['exception' => $e]);
+			return self::answer(status: 503, error: 'payment_unavailable');
+		}
+
 		if ($case === null || (string)($case['id'] ?? '') === '') {
 			return self::answer(status: 404, error: 'not_found');
 		}

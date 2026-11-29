@@ -36,11 +36,11 @@ namespace OCA\Dossiq\Service\Money;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The resident's own case by the reference they quote.
+ *
+ * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeeCases {
 	use SearchesObjects;
@@ -63,11 +63,9 @@ class PortalFeeCases {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The register, the case schema and the object service.
-	 * @param LoggerInterface $logger          Records a store that cannot be read.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -174,11 +172,13 @@ class PortalFeeCases {
 	}//end uuidOf()
 
 	/**
-	 * Cases matching the filters, read regardless of the caller; none when the store cannot be read.
+	 * Cases matching the filters, read regardless of the caller; none without a store.
 	 *
 	 * @param array<string, string> $filters The filters.
 	 *
 	 * @return array<int, mixed>
+	 *
+	 * @throws \Throwable When the store cannot be read; the pay service answers that as unavailable.
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
@@ -190,16 +190,11 @@ class PortalFeeCases {
 			return [];
 		}
 
-		try {
-			return $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ($filters + ['_limit' => 2])
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq: the case a resident asks to pay for could not be read', ['exception' => $e]);
-			return [];
-		}
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ($filters + ['_limit' => 2])
+		);
 	}//end rows()
 }//end class

@@ -45,6 +45,8 @@ use OCP\IRequest;
 
 /**
  * The portal's pay action for a fee.
+ *
+ * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeeController extends Controller {
 	use ReadsStringParams;

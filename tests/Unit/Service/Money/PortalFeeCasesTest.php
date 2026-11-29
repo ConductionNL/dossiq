@@ -27,7 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use OCA\Dossiq\Service\Money\PortalFeeCases;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 final class PortalFeeCasesTest extends TestCase {
 	/**
@@ -37,12 +36,12 @@ final class PortalFeeCasesTest extends TestCase {
 	 * @param bool                             $honourFilters Whether the store applies the filters.
 	 */
 	private function finder(array $cases, bool $honourFilters = true): PortalFeeCases {
-		return new class($cases, $honourFilters, $this->createMock(SettingsService::class), $this->createMock(LoggerInterface::class)) extends PortalFeeCases {
+		return new class($cases, $honourFilters, $this->createMock(SettingsService::class)) extends PortalFeeCases {
 			/** @var array<int, array<string, mixed>> */
 			public array $searches = [];
 
-			public function __construct(private array $stored, private bool $honour, SettingsService $settings, LoggerInterface $logger) {
-				parent::__construct(settingsService: $settings, logger: $logger);
+			public function __construct(private array $stored, private bool $honour, SettingsService $settings) {
+				parent::__construct(settingsService: $settings);
 			}
 
 			protected function rows(array $filters): array {
@@ -121,6 +120,6 @@ final class PortalFeeCasesTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(null);
 
-		self::assertNull((new PortalFeeCases(settingsService: $settings, logger: $this->createMock(LoggerInterface::class)))->ownCase(subjectRef: 'subject-ref-anna', reference: '2026-0042'));
+		self::assertNull((new PortalFeeCases(settingsService: $settings))->ownCase(subjectRef: 'subject-ref-anna', reference: '2026-0042'));
 	}//end testWithoutAStoreNothingIsFound()
 }//end class

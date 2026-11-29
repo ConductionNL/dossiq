@@ -124,6 +124,15 @@ final class PortalFeePaymentTest extends TestCase {
 		self::assertSame([404, ['error' => 'not_found']], [$result['status'], $result['body']]);
 	}//end testSomeoneElsesCaseIsNotFoundAndNothingIsRaised()
 
+	public function testACaseStoreThatCannotBeReadIsUnavailable(): void {
+		$this->cases->method('ownCase')->willThrowException(new RuntimeException('database gone'));
+		$this->payments->expects(self::never())->method('paymentLeaf');
+
+		$result = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
+
+		self::assertSame([503, ['error' => 'payment_unavailable']], [$result['status'], $result['body']]);
+	}//end testACaseStoreThatCannotBeReadIsUnavailable()
+
 	public function testAPaidCaseHasNothingToPay(): void {
 		$this->ownCase(['paymentState' => 'paid']);
 		$this->payments->expects(self::never())->method('paymentLeaf');
