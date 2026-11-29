@@ -190,12 +190,13 @@ test.describe('The handler asks for missing information from the case page', () 
 		)
 		expect(first.ok(), 'the colleague’s ask must succeed').toBeTruthy()
 
-		await form.getByTestId('aanvulling-vragen-items').locator('textarea').fill('Huurcontract')
-		await form.getByTestId('aanvulling-vragen-recipient').locator('input').fill('aanvrager@example.org')
-		await form.getByTestId('aanvulling-vragen-days').locator('input').fill('14')
+		// The test ids sit on the textarea and input elements themselves
+		// (NcTextArea / NcTextField pass them through), not on a wrapper.
+		await form.getByTestId('aanvulling-vragen-items').fill('Huurcontract')
+		await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
+		await form.getByTestId('aanvulling-vragen-days').fill('14')
 		await form
 			.getByTestId('aanvulling-vragen-rationale')
-			.locator('textarea')
 			.fill(`${RUN_PREFIX} de tweede vraag`)
 
 		const refusal = page.waitForResponse(
