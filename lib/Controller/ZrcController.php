@@ -1667,7 +1667,7 @@ class ZrcController extends ZgwController {
 	 */
 	private function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
 		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
-		$zioScope = ZgwSearchScope::fromMapping(mappingConfig: $zioConfig);
+		$zioScope = $this->searchScopeOf(mappingConfig: $zioConfig);
 		if ($zioConfig !== null && $zioScope === null) {
 			return $this->unsearchableZioRefusal(uuid: $uuid);
 		}
@@ -2486,15 +2486,12 @@ class ZrcController extends ZgwController {
 	 * @param string $ioUrl The informatieobject URL.
 	 *
 	 * @return ZgwSearchScope|null
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
 	 */
 	private function oioDeleteScope(array $oioConfig, string $ioUrl): ?ZgwSearchScope {
 		// An unsearchable scope answers with an empty page and no error
 		// ({@see ZgwSearchScope}), which reads as "there is no OIO to
 		// delete" and leaves the DRC link behind. Name it instead.
-		$oioScope = ZgwSearchScope::fromMapping(mappingConfig: $oioConfig);
+		$oioScope = $this->searchScopeOf(mappingConfig: $oioConfig);
 		if ($oioScope === null) {
 			$this->zgwService->getLogger()->error(
 				'zrc-005b: objectinformatieobject mapping has no searchable register/schema, '
@@ -2505,6 +2502,23 @@ class ZrcController extends ZgwController {
 
 		return $oioScope;
 	}//end oioDeleteScope()
+
+	/**
+	 * The searchable scope of a ZGW mapping, or null when it cannot be searched.
+	 *
+	 * @param array<string, mixed>|null $mappingConfig The stored ZGW mapping, or null.
+	 *
+	 * @return ZgwSearchScope|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
+	 *  constructor on a value object, not a service call. Injecting it would put a
+	 *  collaborator in four controllers to answer one question about their own config.
+	 */
+	private function searchScopeOf(?array $mappingConfig): ?ZgwSearchScope {
+		return ZgwSearchScope::fromMapping(mappingConfig: $mappingConfig);
+	}//end searchScopeOf()
 
 	/**
 	 * Delete every ObjectInformatieObject that links the zaak and the informatieobject.
