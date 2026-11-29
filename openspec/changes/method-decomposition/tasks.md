@@ -2638,3 +2638,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `SchemaMembershipTest`, `FlowMigrationSummaryTest`, `ReferencedUuidAndCastArrayTest`, `StoredArrayCopiesTest`,
         `RowListCopiesTest` and the suites of the callers. Own test: `StatelessReadersTest` (the two `from()` readings
         directly, and no method of the five is static). `phpmd.suppressWarnings` 174 to 171.
+  - [x] 8fk Five more stateless classes without a constructor are instances, as in 8fg: `Kcc/RoutingRuleOrder`,
+        `Listener/Support/SerialisedObject`, `Controller/Support/SignedIn`, `Middleware/Support/StandardProtocolPaths` and
+        `Routing/RoutingNote`. Every call site calls them as `(new X())->...`; their 11 unsuppressed StaticAccess findings
+        go, and three StaticAccess suppressions that only covered `SerialisedObject` or `StandardProtocolPaths` are
+        removed (`phpmd.suppressWarnings` 171 to 168). `ApiPathAliases` stays static, since `appinfo/routes.php` calls it
+        outside any container. No behaviour changes. Characterisation, green before and after: `RoutingRuleOrderTest`,
+        `SerialisedObjectTest`, `CallerGatesTest`, `OpenApiDocumentTest`, `RoutingNoteTest` and the suites of the callers.
+        `StatelessReadersTest` now also holds these five to no static method.

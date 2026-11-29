@@ -46,8 +46,10 @@ final class SignedIn {
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function refusal(IUserSession $session): ?JSONResponse {
+	public function refusal(IUserSession $session): ?JSONResponse {
 		if ($session->getUser() === null) {
 			return new JSONResponse(
 				['error' => 'Authentication required'],

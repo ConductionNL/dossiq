@@ -1,8 +1,7 @@
 <?php
 
 /**
- * The stateless readers are instances: StoredArray, RowList, ReferencedUuid,
- * SchemaMembership and FlowMigrationSummary
+ * The stateless readers are instances, so no caller reaches them statically
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Support
@@ -23,8 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
+use OCA\Dossiq\Controller\Support\SignedIn;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Listener\Support\SerialisedObject;
+use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
+use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
+use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
@@ -37,6 +41,11 @@ use ReflectionClass;
  * @covers \OCA\Dossiq\Service\Support\ReferencedUuid
  * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
  * @covers \OCA\Dossiq\Service\Flow\FlowMigrationSummary
+ * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
+ * @covers \OCA\Dossiq\Service\Routing\RoutingNote
+ * @covers \OCA\Dossiq\Listener\Support\SerialisedObject
+ * @covers \OCA\Dossiq\Controller\Support\SignedIn
+ * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -74,7 +83,7 @@ final class StatelessReadersTest extends TestCase {
 	}//end testAStoredListReadsAsItsRows()
 
 	/**
-	 * No public method of the five readers is static, so no caller reaches them statically.
+	 * No method of the stateless readers is static, so no caller reaches them statically.
 	 *
 	 * @return void
 	 *
@@ -87,6 +96,11 @@ final class StatelessReadersTest extends TestCase {
 			ReferencedUuid::class,
 			SchemaMembership::class,
 			FlowMigrationSummary::class,
+			RoutingRuleOrder::class,
+			RoutingNote::class,
+			SerialisedObject::class,
+			SignedIn::class,
+			StandardProtocolPaths::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {

@@ -60,12 +60,14 @@ class RoutingEngine {
 	 * @return array<string, mixed>|null The routing result, or null when unmatched.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-03
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function evaluate(array $rules, array $contactMoment, ?\DateTimeImmutable $now = null): ?array {
 		$now = ($now ?? new DateTimeImmutable());
 
 		return $this->firstMatch(
-			enabled: RoutingRuleOrder::enabledByPriority(rules: $rules),
+			enabled: (new RoutingRuleOrder())->enabledByPriority(rules: $rules),
 			moment: ['contactMoment' => $contactMoment, 'now' => $now]
 		);
 	}//end evaluate()
@@ -155,6 +157,8 @@ class RoutingEngine {
 	 *                                                                                                        and the reference time.
 	 *
 	 * @return bool True when the condition matches.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function conditionMatches(array $condition, array $probe): bool {
 		$contactMoment = $probe['contactMoment'];
@@ -174,7 +178,7 @@ class RoutingEngine {
 			case 'channel':
 				return (((string)($contactMoment['channel'] ?? '')) === $value);
 			case 'customer_type':
-				return (RoutingRuleOrder::customerType(contactMoment: $contactMoment) === $value);
+				return ((new RoutingRuleOrder())->customerType(contactMoment: $contactMoment) === $value);
 			case 'time_of_day':
 				return $this->timeOfDayMatches(value: $value, now: $now);
 			case 'day_of_week':

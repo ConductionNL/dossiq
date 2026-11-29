@@ -159,9 +159,9 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @return bool True for a request on the app's own API.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) StandardProtocolPaths is a pure lookup that routes.php shares, outside any container.
-	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isApiRequest(): bool {
 		$path = $this->request->getPathInfo();
@@ -169,7 +169,7 @@ class ApiContractMiddleware extends Middleware {
 			return false;
 		}
 
-		return StandardProtocolPaths::matches(path: $path) === false;
+		return (new StandardProtocolPaths())->matches(path: $path) === false;
 	}//end isApiRequest()
 
 	/**
