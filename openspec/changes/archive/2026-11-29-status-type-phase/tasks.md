@@ -1,0 +1,5 @@
+- [x] statusType.phase (schema 1.8.0, register 0.20.73)
+- [x] DwellTimeAnalyzer carries statusPhase/statusFinal
+- [x] PhaseSummary groups by phase, falls back to the status name
+- [x] seeded status types get the five phases (register, register.d, packages)
+- [x] existing installs: re-import (DQ-DATA). A re-import does not reach them: OpenRegister's register import creates a shipped object once and leaves a stored one alone, also when the stored import version is older (seen live: a status type blanked of its phase kept none after `occ maintenance:repair` at 0.20.108 and at a forced 0.20.72). So the new repair step `CopyShippedStatusPhases` (post-migration) copies the phase the register and its fragments ship onto each stored status type found by its shipped slug, only while the row names none; it never creates a row. Test: `tests/Unit/Repair/CopyShippedStatusPhasesTest.php` (4). Live 2026-11-29 on NC 34.0.6 + MariaDB, OpenRegister main, Zuiddrecht set: Omgevingsvergunning's "In behandeling" without a phase got Beoordeling on the first repair run ("Copied the phase onto 1 stored status type(s)."), the second run copied 0.

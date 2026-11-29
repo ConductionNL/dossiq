@@ -501,7 +501,7 @@ class DwellTimeAnalyzer {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/status-type-phase/specs/process-mining/spec.md#requirement-days-per-phase-groups-statuses-by-their-phase
+	 * @spec openspec/specs/process-mining/spec.md#requirement-days-per-phase-groups-statuses-by-their-phase
 	 */
 	private function statusPhase(string $statusId, array $statusTypeIndex): string {
 		if (isset($statusTypeIndex[$statusId]) === false) {
