@@ -66,7 +66,7 @@ export function durationText(seconds) {
  * @param {object|null} indexed Counts by schema slug (`case`, `document`).
  * @return {string} The counts, or "nothing yet".
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 export function indexedText(indexed) {
 	const parts = []

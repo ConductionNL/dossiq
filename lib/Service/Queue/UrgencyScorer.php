@@ -249,7 +249,7 @@ class UrgencyScorer {
 	 *
 	 * @return array<string, mixed> The result, with `scoreBreakdown.residentWait`.
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function withResidentWait(array $scoring, bool $waiting, UrgencyProfile $profile): array {
 		$breakdown = $scoring['scoreBreakdown'];

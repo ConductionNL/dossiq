@@ -270,7 +270,7 @@ class SettingsControllerWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function testAnUnknownTimeZoneAnswers400NamingIt(): void {
 		$this->request->method('getParams')->willReturn(['timezone' => 'Mars/Olympus']);

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+ * @spec openspec/specs/tenant-configuration/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+ * @spec openspec/specs/tenant-configuration/spec.md
  */
 class DisplaySettingsInitialStateListener implements IEventListener {
 	public const DEFAULT_DATE_FORMAT = 'DD-MM-YYYY';
@@ -64,7 +64,7 @@ class DisplaySettingsInitialStateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ((new OwnPageRender())->matches(event: $event) === false) {

@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for PublicationDateRule.
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/vth-admin-settings/spec.md
+ * @spec openspec/specs/vth-admin-settings/spec.md
  */
 class PublicationDateRuleTest extends TestCase {
 
