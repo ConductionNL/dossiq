@@ -65,7 +65,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		planId = objectId(
@@ -87,6 +92,15 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 			status: 'support-loopt',
 			handlerId: 'bram',
 			supportRequest: 'Vader vraagt om begeleiding',
+			// Both required on every social-domain case (register.d/50-sociaal-domein):
+			// the youth team is the data-driven ground for access, and a case
+			// cannot be saved without its GDPR article 9 block.
+			districtTeam: 'Wijkteam Noord',
+			gdprClassification: {
+				categories: ['gezinssituatie'],
+				justification: 'artikel-9-2-h-avg',
+				retentionTermYears: 20,
+			},
 		})
 	})
 
@@ -99,7 +113,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const school = await api.post(`${planUrl(planId)}/goals`, {
@@ -170,7 +189,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const refused = await api.post(`${planUrl(planId)}/interventions`, {
@@ -194,7 +218,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const late = await api.post(`${planUrl(planId)}/interventions`, {
@@ -230,7 +259,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		expect((await (await api.get(planUrl(planId))).json()).dueForReview).toBe(
@@ -261,7 +295,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const refused = await api.post(
@@ -287,7 +326,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const answered = await api.post(
@@ -327,7 +371,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		await api.post('/index.php/apps/dossiq/api/cross-domain/lookup', {
