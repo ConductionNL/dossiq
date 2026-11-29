@@ -219,7 +219,7 @@ class CaseTimeline implements CaseTimelineInterface {
 		$data = $entry['data'];
 		$writer = $this->writer();
 
-		$object = $coordinates->objectService->find($caseId, new ObjectFindOptions(register: $coordinates->register, schema: $coordinates->schema));
+		$object = $this->caseToWriteOn(coordinates: $coordinates, caseId: $caseId);
 		if ($object === null) {
 			$this->soften(context: ['kind' => (string)$data['kind'], 'case' => $caseId, 'reason' => 'the case could not be read']);
 			return '';
@@ -238,6 +238,36 @@ class CaseTimeline implements CaseTimelineInterface {
 
 		return (string)$written[0]->getUuid();
 	}//end writeEntry()
+
+	/**
+	 * The case an entry hangs on, read with the caller's rights or, with nobody
+	 * signed in, as the app.
+	 *
+	 * A write with nobody signed in already runs in OpenRegister's system scope
+	 * ({@see recordEntry()}), but a portal request (a resident's reply, written
+	 * by portaliq for its organisation) still read the case under RBAC and
+	 * multitenancy and found nothing: "not found in any magic table", so the
+	 * reply never reached the timeline or the contact tab (found live
+	 * 29 Nov 2026, portal-conversation-live-pass 1.3). The listener only runs
+	 * after OpenRegister admitted the write, and the read is only used to hang
+	 * the entry on its case, as {@see \OCA\Dossiq\Portal\ApplicantPortalActs}
+	 * does. A signed-in caller keeps their own rights.
+	 *
+	 * @param TimelineCoordinates $coordinates The object service, register and case schema.
+	 * @param string              $caseId      The case.
+	 *
+	 * @return mixed The case object, or null when it is not there.
+	 *
+	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 */
+	private function caseToWriteOn(TimelineCoordinates $coordinates, string $caseId): mixed {
+		$options = new ObjectFindOptions(register: $coordinates->register, schema: $coordinates->schema);
+		if ($this->userSession === null || $this->userSession->getUser() !== null) {
+			return $coordinates->objectService->find($caseId, $options);
+		}
+
+		return $coordinates->objectService->find($caseId, $options, _rbac: false, _multitenancy: false);
+	}//end caseToWriteOn()
 
 	/**
 	 * The entries on a case that the applicant may read.

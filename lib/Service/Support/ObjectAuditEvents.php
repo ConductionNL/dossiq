@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
  * Builds the `ObjectAuditEvent` for one audit entry.
+ *
+ * @spec exclude builds an OpenRegister value object; the behaviour belongs to each caller's spec
  */
 final class ObjectAuditEvents {
 

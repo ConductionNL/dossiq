@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
@@ -214,6 +215,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
 	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
+	 * @param DecidiqDecisionStore|null $besluitStore Where a new besluit goes when decidiq carries it (REQ-BRC-022)
 	 *
 	 * @return void
 	 */
@@ -226,6 +228,7 @@ class ZgwService implements ZgwServiceInterface {
 		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
 		private readonly ?CommunicationChannel $channels = null,
+		private readonly ?DecidiqDecisionStore $besluitStore = null,
 	) {
 		$container = \OC::$server;
 
@@ -1360,6 +1363,11 @@ class ZgwService implements ZgwServiceInterface {
 		// that Twig cannot handle) bypass the inbound mapping.
 		$englishData = $this->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
 
+		$besluitStore = $this->besluitStoreFor(route: $write->route);
+		if ($besluitStore !== null) {
+			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: array_diff_key($englishData, CallerIdentity::KEYS));
+		}
+
 		// `_directFields` reach the payload unmapped, so a create drops the keys that name a stored object.
 		$object = $this->objectService->saveObject(
 			object: array_diff_key($englishData, CallerIdentity::KEYS),
@@ -1371,6 +1379,58 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->createdResponse(write: $write, object: $object);
 	}//end storeCreated()
+
+	/**
+	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
+	 *
+	 * @param ResourceRoute $route The route.
+	 *
+	 * @return DecidiqDecisionStore|null The store, or null to write to the mapped schema
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	private function besluitStoreFor(ResourceRoute $route): ?DecidiqDecisionStore {
+		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+			return null;
+		}
+
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
+		$store = ($this->besluitStore ?? null);
+		if ($store === null || $store->receivesNewDecisions() === false) {
+			return null;
+		}
+
+		return $store;
+	}//end besluitStoreFor()
+
+	/**
+	 * Store a new besluit in decidiq through the decision seam and answer it outbound.
+	 *
+	 * Fails closed (REQ-PDCD-002): a refused or unanswered delegation answers 503
+	 * and nothing is written to the local schema.
+	 *
+	 * @param ResourceWrite        $write   The write.
+	 * @param DecidiqDecisionStore  $store   The decidiq store.
+	 * @param array<string, mixed> $besluit The besluit, after the inbound mapping.
+	 *
+	 * @return JSONResponse The created besluit, 201, or the 503 refusal
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	private function storeInDecidiq(ResourceWrite $write, DecidiqDecisionStore $store, array $besluit): JSONResponse {
+		try {
+			$object = $store->write(besluit: $besluit);
+		} catch (\RuntimeException $e) {
+			$this->logger->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
+			return new JSONResponse(
+				data: ['detail' => 'The besluit was not stored: the decision service did not accept it. '.$e->getMessage()],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+
+		return $this->createdResponse(write: $write, object: $object);
+	}//end storeInDecidiq()
 
 	/**
 	 * Announce a created object and answer it outbound.

@@ -2169,6 +2169,9 @@
 					"grant-settle": {
 						"group": "Case"
 					},
+					"grant-recover": {
+						"group": "Case"
+					},
 					"session-schedule": {
 						"group": "Case"
 					},
@@ -7528,6 +7531,7 @@
 					"interim-report-record",
 					"interim-report-assess",
 					"grant-settle",
+					"grant-recover",
 					"session-schedule",
 					"add-location",
 					"case-acknowledgement-met",

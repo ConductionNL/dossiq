@@ -218,6 +218,8 @@ class ThresholdShares {
 	 * @param DateTimeImmutable|null $end      The term's current end, null when unknown.
 	 *
 	 * @return array<int, array<string, mixed>> The explicit rules, longest offset first.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function defaultRulesFor(DateTimeImmutable $startDay, ?DateTimeImmutable $end): array {
 		if ($end === null || $end < $startDay) {

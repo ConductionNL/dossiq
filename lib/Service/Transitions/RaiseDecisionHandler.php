@@ -39,6 +39,8 @@ use Throwable;
 
 /**
  * Raises a delegated decision of a configured type for the case.
+ *
+ * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3-case-page
  */
 class RaiseDecisionHandler implements RaiseDecisionHandlerInterface {
 
