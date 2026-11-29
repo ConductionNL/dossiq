@@ -25,4 +25,7 @@
   - Files: lib/Settings/dossiq_register.json, lib/Service/CaseDefinition/PackageWriter.php, lib/Service/CaseType/DerivedCaseTypePayload.php
   - Test: tests/Unit/Service/CaseDefinition/PackageWriterGoldenTest.php, tests/Unit/Service/CaseType/DerivedCaseTypePayloadTest.php
 - [x] 2.4 Case types list: the quick filter Shipped and the row line Shipped / Own, once 2.3 is on the instance
-- [ ] 2.2 OpenRegister: rows in the tables and in the index, what a run indexed, and a POST that queues a maintenance run
+- [x] 2.2 OpenRegister: rows in the tables and in the index, what a run indexed, and a POST that queues a maintenance run
+  - OpenRegister main answers both: GET /api/settings/search-index carries `rowsInTables` and `indexed` (rows per schema slug; zoeken-filteren "The search index status names how many rows it covers") and POST /api/settings/search-index/run queues `SearchIndexRebuildJob` (202, `queued`/`alreadyQueued`). `rowsInIndex` is not reported, so Advanced leaves that row out, as the requirement allows.
+  - dossiq read `indexed.cases`/`indexed.documents`, keys OpenRegister never sends, so Indexed always read "nothing yet"; it now reads the slugs `case` and `document` (src/utils/searchIndexFacts.js `indexedText`).
+  - Test: tests/vitest/settingsBoardBlocks.spec.js `reads the indexed rows by the schema slugs OpenRegister answers, not by a plural kind`
