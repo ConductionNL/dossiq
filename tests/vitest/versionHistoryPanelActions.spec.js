@@ -15,9 +15,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 const mockRequest = vi.fn()
+const mockGet = vi.fn()
+const mockPost = vi.fn()
 
 vi.mock('@nextcloud/axios', () => ({
-	default: { request: (...a) => mockRequest(...a) },
+	default: {
+		request: (...a) => mockRequest(...a),
+		get: (...a) => mockGet(...a),
+		post: (...a) => mockPost(...a),
+	},
 }))
 vi.mock('@nextcloud/router', () => ({
 	generateRemoteUrl: (u) => u,
@@ -27,7 +33,6 @@ const mockShowError = vi.fn()
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: (...a) => mockShowError(...a) }))
 const mockEmit = vi.fn()
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'admin' }) }))
 
 function control(name) {
 	return defineComponent({
@@ -62,11 +67,7 @@ vi.mock('vue-material-design-icons/History.vue', () => ({
 const { default: VersionHistoryPanel } =
 	await import('../../src/modals/VersionHistoryPanel.vue')
 
-const PROPFIND_XML = `<?xml version="1.0"?>
-<d:multistatus xmlns:d="DAV:">
-	<d:response><d:href>/dav/versions/admin/versions/42/</d:href></d:response>
-	<d:response><d:href>/dav/versions/admin/versions/42/v1</d:href><d:propstat><d:prop><d:getlastmodified>Mon, 01 Sep 2026 10:00:00 GMT</d:getlastmodified></d:prop></d:propstat></d:response>
-</d:multistatus>`
+const VERSIONS = { versions: [{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: 10, author: 'anna' }] }
 
 const row = { informatieobject: { fileId: 42, status: 'draft' } }
 
@@ -74,21 +75,23 @@ beforeEach(() => {
 	mockRequest.mockReset()
 	mockEmit.mockReset()
 	mockShowError.mockReset()
-	mockRequest.mockResolvedValue({ data: PROPFIND_XML })
+	mockGet.mockReset()
+	mockPost.mockReset()
+	mockGet.mockResolvedValue({ data: VERSIONS })
 	vi.restoreAllMocks()
 })
 
 describe('VersionHistoryPanel actions', () => {
-	it('opens a version\'s own DAV href in a new tab to download it', async () => {
+	it('opens a version\'s case route in a new tab to download it', async () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
 		await flushPromises()
 
 		const download = wrapper.findAll('.NcButton').find((b) => b.text().includes('Download'))
 		await download.trigger('click')
 
 		expect(open).toHaveBeenCalledTimes(1)
-		expect(open).toHaveBeenCalledWith('/dav/versions/admin/versions/42/v1', '_blank')
+		expect(open).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-7/files/42/versions/1788260800', '_blank')
 	})
 
 	it('downloads nothing for a version without an href', () => {
@@ -110,7 +113,7 @@ describe('VersionHistoryPanel actions', () => {
 		expect(wrapper.find('.stub-name').text()).toBe('No file to read versions of')
 		wrapper.vm.showInFiles()
 
-		expect(mockRequest).not.toHaveBeenCalled()
+		expect(mockGet).not.toHaveBeenCalled()
 		expect(open).toHaveBeenCalledWith('/apps/files', '_blank', 'noopener')
 	})
 
@@ -124,9 +127,9 @@ describe('VersionHistoryPanel actions', () => {
 	})
 
 	it('reports a failed restore and leaves the page alone', async () => {
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
 		await flushPromises()
-		mockRequest.mockRejectedValueOnce(new Error('423 Locked'))
+		mockPost.mockRejectedValueOnce(new Error('409 Conflict'))
 
 		await wrapper.vm.restoreVersion(wrapper.vm.versions[0])
 		await flushPromises()

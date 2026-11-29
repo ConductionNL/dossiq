@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Support;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 
 /**
  * Resolves a language map to one string in the reader's language.
@@ -44,12 +46,16 @@ class TranslatedText {
 	 * @param IL10N|null      $l10n The app's translator, which knows the reader's language;
 	 *                              without it a map is read Dutch first.
 	 * @param LanguageMapText $map  How a language map is read.
+	 * @param IFactory|null   $languages Names the reader's language without loading the app's
+	 *                                   catalogue; asking the translator for its language code
+	 *                                   decodes the whole catalogue (~9 ms for dossiq's).
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function __construct(
 		private readonly ?IL10N $l10n = null,
 		private readonly LanguageMapText $map = new LanguageMapText(),
+		private readonly ?IFactory $languages = null,
 	) {
 	}//end __construct()
 
@@ -64,6 +70,22 @@ class TranslatedText {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function forReader(mixed $value): string {
-		return $this->map->textOf(value: $value, language: ($this->l10n?->getLanguageCode() ?? ''));
+		return $this->map->textOf(value: $value, language: $this->readerLanguage());
 	}//end forReader()
+
+	/**
+	 * The reader's language code: from the language factory when there is one, which
+	 * reads no catalogue, else from the translator, else '' (Dutch first).
+	 *
+	 * @return string The language code, or ''.
+	 *
+	 * @spec openspec/changes/reader-language-without-catalogue/specs/zaaktype-versioning/spec.md
+	 */
+	private function readerLanguage(): string {
+		if ($this->languages !== null) {
+			return $this->languages->findLanguage(AppIdentity::APP_ID);
+		}
+
+		return ($this->l10n?->getLanguageCode() ?? '');
+	}//end readerLanguage()
 }//end class
