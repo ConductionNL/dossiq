@@ -430,9 +430,11 @@ class BezwaarLegalHoldListener implements IEventListener {
 	 * @param Event $event Event instance.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
-		return EventObjectPayload::of(event: $event);
+		return (new EventObjectPayload())->payloadOf(event: $event);
 	}//end extractObject()
 
 	/**
