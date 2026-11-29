@@ -2,9 +2,9 @@
 
 /**
  * Unit tests for BeschikkingRepository::findByCase(): the case's beschikkingen
- * read under the configured register and schema, filtered on the case, and
- * nothing (no read at all) without storage, configuration or a case, or when
- * the read fails.
+ * read under the configured register and schema, filtered on the case;
+ * nothing (no read at all) without storage, configuration or a case; a failed
+ * read is thrown, not answered as no beschikkingen.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -107,10 +107,10 @@ class BeschikkingRepositoryByCaseTest extends TestCase {
 		self::assertSame([], (new BeschikkingRepository($this->settings, $this->logger))->findByCase(caseId: 'case-1'));
 	}//end testWithoutStorageThereIsNoChain()
 
-	public function testAFailingReadIsLoggedAndAnswersNoRows(): void {
+	public function testAFailingReadIsNotReadAsACaseWithoutBeschikkingen(): void {
 		$this->settings->method('getObjectService')->willReturn($this->objectService(failure: new RuntimeException('down')));
-		$this->logger->expects(self::once())->method('error');
 
-		self::assertSame([], (new BeschikkingRepository($this->settings, $this->logger))->findByCase(caseId: 'case-1'));
-	}//end testAFailingReadIsLoggedAndAnswersNoRows()
+		$this->expectException(RuntimeException::class);
+		(new BeschikkingRepository($this->settings, $this->logger))->findByCase(caseId: 'case-1');
+	}//end testAFailingReadIsNotReadAsACaseWithoutBeschikkingen()
 }//end class

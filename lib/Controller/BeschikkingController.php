@@ -92,7 +92,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @param string $id The case UUID.
 	 *
-	 * @return JSONResponse `{results}`; 401 anonymous, 403 without read access to the case.
+	 * @return JSONResponse `{results}`; 401 anonymous, 403 without read access to the case, 500 when the read fails.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -108,7 +108,16 @@ class BeschikkingController extends Controller {
 			return new JSONResponse(['error' => 'You may not read this case'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse(['results' => $this->decisionService->chainOf(caseId: $id)]);
+		try {
+			return new JSONResponse(['results' => $this->decisionService->chainOf(caseId: $id)]);
+		} catch (Throwable $failure) {
+			$this->logger->error(
+				'BeschikkingController: reading the chain failed',
+				['exception' => $failure->getMessage(), 'caseId' => $id],
+			);
+
+			return new JSONResponse(['error' => 'Could not complete the request'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 	}//end chain()
 
 	/**

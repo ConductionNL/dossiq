@@ -3,7 +3,7 @@
 /**
  * Unit tests for BeschikkingController::chain(): the case's beschikkingen in
  * issue order for a reader of the case; 401 anonymous and 403 without read
- * access, neither reaching the service.
+ * access, neither reaching the service; a failed read is a generic 500.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -85,4 +85,15 @@ class BeschikkingChainEndpointTest extends TestCase {
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		self::assertSame(['error' => 'You may not read this case'], $response->getData());
 	}//end testACallerWhoMayNotReadTheCaseIsRefused()
+
+	public function testAFailedReadIsAGeneric500(): void {
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->service->method('chainOf')->willThrowException(new \RuntimeException('down'));
+
+		$response = $this->controller()->chain('case-1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Could not complete the request'], $response->getData());
+	}//end testAFailedReadIsAGeneric500()
 }//end class

@@ -11966,6 +11966,51 @@
                 }
             }
         },
+        "/cases/{id}/beschikkingen": {
+            "get": {
+                "operationId": "beschikking-chain",
+                "summary": "The beschikkingen of a case in issue order",
+                "description": "The beschikkingen of a case in issue order, each saying whether it is in force, replaced (and by which number) or a draft. Needs a signed-in Nextcloud user with read access to the case.",
+                "tags": [
+                    "beschikking"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/cases/{id}/letters/{purpose}": {
             "get": {
                 "operationId": "case-letter-show",

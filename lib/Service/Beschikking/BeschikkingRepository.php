@@ -105,7 +105,9 @@ class BeschikkingRepository {
 	 *
 	 * @param string $caseId The case UUID.
 	 *
-	 * @return array<int, array<string, mixed>> The stored beschikkingen; empty when storage is unconfigured or the read fails.
+	 * @return array<int, array<string, mixed>> The stored beschikkingen; empty when storage is unconfigured.
+	 *
+	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
 	 *
 	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
 	 */
@@ -116,20 +118,12 @@ class BeschikkingRepository {
 			return [];
 		}
 
-		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['caseId' => $caseId, '_limit' => 100],
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'BeschikkingService: reading the case\'s beschikkingen failed',
-				['exception' => $e->getMessage(), 'caseId' => $caseId],
-			);
-			return [];
-		}
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['caseId' => $caseId, '_limit' => 100],
+		);
 	}//end findByCase()
 
 	/**
