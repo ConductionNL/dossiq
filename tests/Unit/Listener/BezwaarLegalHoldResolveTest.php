@@ -125,7 +125,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 
 		$container = $this->container(mapper: $mapper, active: true);
 
-		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
@@ -133,7 +133,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 		$listener = new BezwaarLegalHoldListener(
 			container: $container,
 			slugResolver: $resolver,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$listener->handle(event: new ObjectCreatedEvent($decision));
 
@@ -160,6 +160,12 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 */
 	private function container(object $mapper, bool $active=false): ContainerInterface {
 		$holds = new class($this, $active) {
+			/**
+			 * Keep the test that collects the calls and the hold state.
+			 *
+			 * @param BezwaarLegalHoldResolveTest $test   The test collecting the calls.
+			 * @param bool                        $active Whether the case already carries a hold.
+			 */
 			public function __construct(private readonly BezwaarLegalHoldResolveTest $test, private readonly bool $active) {
 			}
 
@@ -193,10 +199,10 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 * @return void
 	 */
 	private function created(ContainerInterface $container): void {
-		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('objection');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = 'warning ' . $message . ' ' . json_encode($context);
