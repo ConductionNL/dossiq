@@ -91,6 +91,14 @@ const SUB_CASE_DESCRIPTION = `${RUN_PREFIX} inhoud die alleen de lezer van de de
  * locator found the side card and no case rows at all.
  */
 const LIST = '[data-testid="cn-object-list"], .cn-object-list'
+
+/**
+ * The list's next/previous step, by the name CnDetailPage gives it ("Next
+ * record in the list", "This is the last record in the list"). A bare /next/
+ * also matched the "What now?" card's "Next step" button, which shows once
+ * the case's checklist has loaded (live, 29 Nov).
+ */
+const LIST_STEP = /record in the list|in de lijst/i
 const ROWS = '[data-testid="cn-object-row"], .cn-object-row'
 
 /**
@@ -267,10 +275,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await expect(page).toHaveURL(/\/cases\/split\//, PAGE_LOAD)
 		await expect(page).toHaveURL(new RegExp(`caseType=${caseTypeId}`), PAGE_LOAD)
 
-		await page
-			.getByRole('button', { name: /next|volgende/i })
-			.first()
-			.click()
+		await page.getByRole('button', { name: LIST_STEP }).first().click()
 		// Still inside the filter: the next record is of the seeded case type.
 		await expect(page.getByText(caseTypeTitle).first()).toBeVisible(PAGE_LOAD)
 	})
@@ -283,9 +288,7 @@ test.describe('A case opens beside the list it came from', () => {
 		// offering no step at all.
 		await page.goto(`${APP_URL}cases/${seeded[0]}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(
-			page.getByRole('button', { name: /next|volgende/i }),
-		).toHaveCount(0)
+		await expect(page.getByRole('button', { name: LIST_STEP })).toHaveCount(0)
 	})
 
 	/**
