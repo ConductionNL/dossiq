@@ -48,6 +48,8 @@ class PackageIds {
 	 * @param array<mixed> $components The components declared in the manifest.
 	 *
 	 * @return array<int, string> The ids.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function idsCarriedBy(\ZipArchive $zip, array $components): array {
 		$ids = array_merge($this->componentIds(zip: $zip, components: $components), $this->workflowIds(zip: $zip));

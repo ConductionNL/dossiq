@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\Support\LanguageMapText;
 
 /**
  * Matches a seed's status phases against the stored statuses.
+ *
+ * @spec openspec/specs/seed-status-phases-backfill/spec.md#requirement-a-seeded-status-without-a-phase-gets-the-seeds-phase
  */
 class CaseFlowSeedPhaseBackfill {
 
