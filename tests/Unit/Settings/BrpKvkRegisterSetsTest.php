@@ -144,6 +144,28 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testSeedPersonsArePinnedMockPersonas()
 
 	/**
+	 * The seeded persons keep the slug brp-<BSN> (coordinator decision
+	 * 29 Nov 2026, option c): the BSNs are fictitious personen-mock test
+	 * numbers and OpenRegister freezes a slug once set, so a reslug would
+	 * duplicate rows on existing installs. The schema description says so.
+	 *
+	 * @spec openspec/changes/contacts-domain/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testSeedSlugsCarryTheFictitiousBsnOnPurpose(): void {
+		foreach ($this->seedRows(schema: 'brpPerson') as $person) {
+			$this->assertSame(expected: 'brp-' . $person['citizenServiceNumber'], actual: $person['@self']['slug']);
+			$this->assertStringContainsString(needle: 'geen echte persoon', haystack: $person['description']);
+		}
+
+		$description = $this->fragment['components']['schemas']['brpPerson']['description'];
+		$this->assertStringContainsString(needle: 'keep the slug brp-<BSN> on purpose', haystack: $description);
+		$this->assertStringContainsString(needle: 'official fictitious test number', haystack: $description);
+
+	}//end testSeedSlugsCarryTheFictitiousBsnOnPurpose()
+
+	/**
 	 * Ten KvK-published fictitious companies are seeded including the
 	 * four pinned contract-lane fixtures, with provenance descriptions.
 	 *
