@@ -308,7 +308,12 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			return null;
 		}
 
-		$object = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
+		// The portal raised this act after OpenRegister admitted the resident's
+		// write; the listener runs with no Nextcloud user and no active
+		// organisation, so a read under RBAC and multitenancy finds nothing
+		// ("not found in any magic table", found live 29 Nov 2026). The case
+		// is read as the app, only to record the act and tell its handler.
+		$object = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema), _rbac: false, _multitenancy: false);
 		if (is_object($object) === false || method_exists($object, 'jsonSerialize') === false) {
 			return null;
 		}
