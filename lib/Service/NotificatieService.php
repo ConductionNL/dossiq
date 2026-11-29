@@ -38,7 +38,6 @@ namespace OCA\Dossiq\Service;
 
 use DateTime;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -304,28 +303,19 @@ class NotificatieService {
 	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
 	private function sourceFor(string $abonnementId, string $callbackUrl, string $auth): ?string {
+		// Integriq with integriq#4150 or later: forRecord() asks for the abonnement's own Source.
 		$eventClass = '\\' . self::SOURCE_EVENT;
 		$event = (new $eventClass(
 			sourceApp: AppIdentity::APP_ID,
 			baseUrl: $callbackUrl,
 			purpose: 'the ZGW notificaties callback of an abonnement',
 			timeoutSeconds: self::TIMEOUT,
-		));
-		if (method_exists($event, 'forRecord') === false) {
-			$this->logger->warning(
-				'Notification not delivered: the installed Integriq cannot hold a Source of its own per abonnement',
-				['abonnement' => $abonnementId]
-			);
-			return null;
-		}
-
-		$event->forRecord(discriminator: self::discriminator(abonnementId: $abonnementId), authorization: $auth);
+		))->forRecord(discriminator: self::discriminator(abonnementId: $abonnementId), authorization: $auth);
 
 		try {
 			$this->dispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
-			$this->logger->warning('Notification not delivered: Integriq gave no Source', ['abonnement' => $abonnementId, 'exception' => $e->getMessage()]);
-			return null;
+			$event->refuse(refusal: 'the request failed: ' . $e->getMessage());
 		}
 
 		$sourceId = trim((string)$event->getSourceId());
@@ -383,9 +373,9 @@ class NotificatieService {
 	 * @param string $sourceId     Its Source in Integriq.
 	 * @param array  $notification The notification payload
 	 *
-	 * @return Event The DeliveryRequestedEvent.
+	 * @return object The DeliveryRequestedEvent.
 	 */
-	private function deliveryEvent(string $abonnementId, string $sourceId, array $notification): Event {
+	private function deliveryEvent(string $abonnementId, string $sourceId, array $notification): object {
 		$eventClass = '\\' . self::DELIVERY_EVENT;
 		$mapping = (array)$this->zgwMappingService->getMapping(resourceKey: 'abonnement');
 

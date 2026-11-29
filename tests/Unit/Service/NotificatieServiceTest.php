@@ -160,10 +160,26 @@ class NotificatieServiceTest extends TestCase {
 			public function __construct(private array $subscriptions) {
 			}
 
+			/**
+			 * The query, which this double ignores.
+			 *
+			 * @param array  $requestParams The request parameters.
+			 * @param string $register      The register.
+			 * @param string $schema        The schema.
+			 *
+			 * @return array
+			 */
 			public function buildSearchQuery(array $requestParams, string $register, string $schema): array {
 				return [];
 			}
 
+			/**
+			 * Every stored abonnement.
+			 *
+			 * @param array $query The query.
+			 *
+			 * @return array
+			 */
 			public function searchObjectsPaginated(array $query): array {
 				return ['results' => $this->subscriptions];
 			}
