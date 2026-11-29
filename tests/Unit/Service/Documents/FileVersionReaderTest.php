@@ -211,6 +211,7 @@ final class FileVersionReaderTest extends TestCase {
 	 */
 	private function reader(?IUserManager $users = null): FileVersionReader {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturnCallback(fn (string $id): bool => $this->hasManager === true && $id === FileVersionReader::VERSION_MANAGER);
 		$container->method('get')->willReturnCallback(function (string $id) {
 			if ($this->hasManager === false || $id !== FileVersionReader::VERSION_MANAGER) {
 				throw new RuntimeException('not there');

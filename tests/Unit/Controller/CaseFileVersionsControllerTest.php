@@ -224,6 +224,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($restriction): object {
 				if ($id === FileVersionReader::VERSION_MANAGER) {

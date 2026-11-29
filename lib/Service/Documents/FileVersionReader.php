@@ -12,7 +12,8 @@
  * checked that the reader may read the case and that the file is on it.
  *
  * The versions backend is the files_versions app's, named as a string: the app
- * can be disabled, and then this reader answers null rather than failing.
+ * can be disabled, and then this reader answers null rather than failing. A
+ * backend that fails while it is there is not hidden: its error goes up.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Documents
@@ -41,7 +42,6 @@ use OCP\Files\File;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * Lists, reads and restores the earlier versions of one file as its owner.
@@ -138,11 +138,7 @@ class FileVersionReader {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	public function content(object $version): ?string {
-		try {
-			$stream = $this->manager()?->read($version);
-		} catch (Throwable $e) {
-			return null;
-		}
+		$stream = $this->manager()?->read($version);
 
 		if (is_resource($stream) === false) {
 			return null;
@@ -168,16 +164,12 @@ class FileVersionReader {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	public function restore(object $version): bool {
-		try {
-			$manager = $this->manager();
-			if ($manager === null) {
-				return false;
-			}
-
-			return $manager->rollback($version) !== false;
-		} catch (Throwable $e) {
+		$manager = $this->manager();
+		if ($manager === null) {
 			return false;
 		}
+
+		return $manager->rollback($version) !== false;
 	}//end restore()
 
 	/**
@@ -196,11 +188,7 @@ class FileVersionReader {
 			return null;
 		}
 
-		try {
-			$versions = $manager->getVersionsForFile($owner, $file);
-		} catch (Throwable $e) {
-			return null;
-		}
+		$versions = $manager->getVersionsForFile($owner, $file);
 
 		if (is_array($versions) === false) {
 			return null;
@@ -249,11 +237,7 @@ class FileVersionReader {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function owner(File $file): ?IUser {
-		try {
-			$owner = $file->getOwner();
-		} catch (Throwable $e) {
-			$owner = null;
-		}
+		$owner = $file->getOwner();
 
 		if ($owner instanceof IUser === true) {
 			return $owner;
@@ -270,12 +254,11 @@ class FileVersionReader {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function manager(): ?object {
-		try {
-			$manager = $this->container->get(self::VERSION_MANAGER);
-		} catch (Throwable $e) {
+		if ($this->container->has(self::VERSION_MANAGER) === false) {
 			return null;
 		}
 
+		$manager = $this->container->get(self::VERSION_MANAGER);
 		if (is_object($manager) === false) {
 			return null;
 		}
