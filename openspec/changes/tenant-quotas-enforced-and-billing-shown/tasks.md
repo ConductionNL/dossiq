@@ -18,4 +18,5 @@
 - [x] 3.1 `tests/e2e/tenant-quota.spec.ts`: the refusal and the billing run.
   - Written, runs in nightly (`tests/e2e/tenant-quota.spec.ts`, #6685); not run here, the live pass owns it.
 - [ ] 3.2 Live pass against board DqTenant with the example tenant Waterland.
+  - 28 Nov 2026, sandbox (NC 34.0.6, MariaDB, OpenRegister main, dossiq + shillinq development): `tests/e2e/tenant-quota.spec.ts` 4/4 once the tenant lookups read past the organisation filter (before that the 501st case was accepted: the member's own tenantUser/tenantQuota rows, stamped with the administrator's organisation, were hidden while the tenant organisation was active, so no tenant bound). Board DqTenant still open: on a Waterland tenant the Quota card shows Cases this month 12 of 5000 with its meter, but Storage and Users without a limit or meter (their limits are read from the organisation; this sandbox's organisation had none) and no "Requests this hour" row the board draws; the board's build status records the page at 26.9 % (compdiff r45). Left for the pixel pass.
 - [ ] 3.3 `openspec/parity/capabilities.json` row 17.2: built when 1 and 2 are live.

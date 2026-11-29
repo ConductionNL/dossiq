@@ -87,7 +87,7 @@ interface PayoutServiceInterface {
 	 *
 	 * @throws RuntimeException When finance refuses the payout.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function raiseRowInFinance(array $row, array $history = []): array;
 }//end interface

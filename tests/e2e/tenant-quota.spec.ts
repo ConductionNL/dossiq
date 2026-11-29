@@ -87,6 +87,12 @@ let quotaRow = ''
 let caseType = ''
 let shillinq = false
 
+/** Shillinq's objects. */
+const SHILLINQ = `${OR}/objects/shillinq`
+
+/** Shillinq rows this run created, as `schema/id`, deleted in teardown. */
+const shillinqRows: string[] = []
+
 /** Tenant rows this run created, deleted by id in teardown. */
 const tenantRows: Array<{ schema: string; id: string }> = []
 
@@ -219,6 +225,9 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 
 	test.afterAll(async () => {
 		await cleanupRunObjects(adminSession, adminToken, ['case', 'caseType'])
+		for (const ref of shillinqRows) {
+			await admin.delete(`${SHILLINQ}/${ref}`).catch(() => undefined)
+		}
 		for (const row of tenantRows.reverse()) {
 			if (row.id !== '') {
 				await admin.delete(`${OBJECTS}/${row.schema}/${row.id}`).catch(() => undefined)
@@ -273,6 +282,24 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
 	test('running last month\'s billing twice hands one invoice to the finance app', async () => {
 		test.skip(!shillinq, 'Shillinq is not enabled on this instance; there is no finance app to hand an invoice to.')
+
+		// Shillinq bills the tenant as the customer whose external reference is
+		// the tenant id; without one the run answers 409 and names the reference.
+		const administrations = await admin.get(`${SHILLINQ}/Administration?_limit=1`)
+		const administrationId = objectId(((await administrations.json())?.results ?? [])[0] ?? {})
+		expect(administrationId, 'shillinq ships a default administration').not.toBe('')
+		const customer = await admin.post(`${SHILLINQ}/CustomerMaster`, {
+			data: {
+				administrationId,
+				customerId: `${RUN}-waterland`,
+				legalName: `${RUN} Waterland`,
+				email: 'facturen-waterland@example.org',
+				lifecycleState: 'active',
+				externalReference: organisation,
+			},
+		})
+		expect(customer.status(), `creating the shillinq customer: ${await customer.text()}`).toBeLessThan(300)
+		shillinqRows.push(`CustomerMaster/${objectId(await customer.json())}`)
 
 		for (const unitPrice of [12.5, 7.5]) {
 			await createRow('tenantBillingEvent', {

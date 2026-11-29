@@ -6,7 +6,7 @@
  * behind the Properties tab of the case type, because the board draws no
  * place for them.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 
 import fs from 'fs'

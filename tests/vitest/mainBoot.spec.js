@@ -62,6 +62,8 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => {
 		...actual,
 		builtinIntegrations: [],
 		CnPageRenderer: { name: 'CnPageRenderer' },
+		// The lean history wraps vue-router's createWebHistory (mocked below).
+		createLeanWebHistory: (createWebHistory, base) => createWebHistory(base),
 		defaultPageTypes: { index: 'IndexType' },
 		fieldInspectionIntegration: { id: 'field-inspection', label: 'Field inspection' },
 		buildManifest: (base, fragments, layout) => {

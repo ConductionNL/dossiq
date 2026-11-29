@@ -99,6 +99,13 @@ class TenantScopedLookupsTest extends TestCase {
 	private array $queries = [];
 
 	/**
+	 * The RBAC and organisation-filter flags of every `findAll()` call, in order.
+	 *
+	 * @var array<int, array{rbac: bool, multitenancy: bool}>
+	 */
+	private array $access = [];
+
+	/**
 	 * Every `saveObject()` call, in order.
 	 *
 	 * @var array<int, array{object: array<string, mixed>, schema: string, uuid: string|null}>
@@ -132,8 +139,9 @@ class TenantScopedLookupsTest extends TestCase {
 	private function openRegisterAnswering(array $rows, array $rowsBySchema = []): array {
 		$objectService = $this->createMock(TenantLookupObjectServiceStub::class);
 		$objectService->method('findAll')->willReturnCallback(
-			function (array $config) use ($rows, $rowsBySchema): array {
+			function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($rows, $rowsBySchema): array {
 				$this->queries[] = $config;
+				$this->access[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				$schema = (string)($config['filters']['schema'] ?? '');
 
 				return ($rowsBySchema[$schema] ?? $rows);
@@ -307,6 +315,33 @@ class TenantScopedLookupsTest extends TestCase {
 		$this->assertSame('tenantQuota', $filters['schema']);
 		$this->assertSame('tenant-a', $filters['tenantRef']);
 		$this->assertSame('cases_per_month', $filters['quotaType']);
+	}
+
+	/**
+	 * A member's own rows are read past the organisation filter, never past RBAC.
+	 *
+	 * A tenantUser, tenantMandate or tenantQuota row carries the organisation
+	 * of whoever wrote it, usually an administrator in the default
+	 * organisation, while the member works with the tenant organisation
+	 * active. With the organisation filter on, the member's own rows were
+	 * invisible: no tenant bound, no quota was enforced and no usage counted.
+	 * `tenantRef` decides which tenant a row is about.
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTenantLookupsKeepRbacAndDropOnlyTheOrganisationFilter(): void {
+		$this->authAnswering(rows: [])->listTenantsForUser(userId: 'alice');
+		$this->authAnswering(rows: [])->resolveUserRole(tenantId: 'tenant-a', userId: 'alice');
+		$this->authAnswering(rows: [])->loadActiveMatrix(tenantId: 'tenant-a');
+		$this->quotaAnswering(rows: [])->getQuota(tenantId: 'tenant-a', quotaType: 'cases_per_month');
+
+		$this->assertCount(4, $this->access);
+		foreach ($this->access as $flags) {
+			$this->assertTrue($flags['rbac'], 'a tenant lookup keeps RBAC');
+			$this->assertFalse($flags['multitenancy'], 'a tenant lookup reads past the organisation filter');
+		}
 	}
 
 	/**

@@ -12477,7 +12477,7 @@
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: The journey raises the request and renders the checkout (REQ-SOPR-007)",
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: A fee schedule per type value (REQ-SOPR-006)"
 				],
-				"plan": "openspec/changes/case-money-is-configuration"
+				"plan": "openspec/changes/archive/2026-11-28-case-money-is-configuration"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 grep -il payment, betaling, mollie, stripe over lib and src returns nothing; no citizen intake exists to pay in | round 2 drive: procest/opencase/round2/code-census.md:109 \"Forms: none (no citizen forms).\"",
@@ -18199,6 +18199,7 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dwangsom-calculation",
+					"openspec/specs/accruing-amount",
 					"openspec/specs/ingebrekestelling",
 					"openspec/specs/financial-integration"
 				],
@@ -18212,8 +18213,8 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/archive/2026-11-25-notice-of-default-from-the-case",
-					"openspec/changes/case-money-is-configuration",
-					"openspec/changes/penalty-is-a-stored-calculation"
+					"openspec/changes/archive/2026-11-28-case-money-is-configuration",
+					"openspec/changes/archive/2026-11-29-penalty-is-a-stored-calculation"
 				],
 				"requirement": [
 					"openspec/specs/dwangsom-calculation :: Dwangsom-staffel berekening volgens AWB 4:17 (REQ-TERM-006)",

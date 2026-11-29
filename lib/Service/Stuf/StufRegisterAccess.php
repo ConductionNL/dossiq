@@ -150,6 +150,39 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	}//end findOne()
 
 	/**
+	 * The endpoint configured for an integriq StUF source, or null when none is.
+	 *
+	 * Read without RBAC and without the organisation filter. A StUF provider
+	 * request reaches dossiq through integriq's events with nobody signed in:
+	 * the sender is a case system that integriq authenticated against this
+	 * very source (its WS-Security UsernameToken), not a Nextcloud user. With
+	 * RBAC on, that anonymous request could not read the endpoint row (the
+	 * register admits dossiq staff and the background service only), so every
+	 * provider query and write went unanswered. The row is configuration, the
+	 * lookup key is the authenticated source id, and the case lookups beside it
+	 * already read this way.
+	 *
+	 * @param string $sourceId The integriq source id the event carries.
+	 *
+	 * @return array|null The endpoint as plain array, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 */
+	#[\Override]
+	public function endpointOfSource(string $sourceId): ?array {
+		if ($sourceId === '') {
+			return null;
+		}
+
+		$rows = $this->rows(
+			schema: self::SCHEMA_ENDPOINT,
+			read: fn (): mixed => $this->readConfiguration(schema: self::SCHEMA_ENDPOINT, filters: ['integriqSource' => $sourceId], limit: 1)
+		);
+
+		return ($rows[0] ?? null);
+	}//end endpointOfSource()
+
+	/**
 	 * Find many objects matching the filter.
 	 *
 	 * @param string $schema The schema slug.
@@ -161,8 +194,23 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
 	public function findAll(string $schema, array $filters = [], int $limit = 100): array {
+		return $this->rows(
+			schema: $schema,
+			read: fn (): mixed => $this->readObjects(schema: $schema, filters: $filters, limit: $limit)
+		);
+	}//end findAll()
+
+	/**
+	 * The rows a read answers, each as a plain array; none when the read fails or answers no list.
+	 *
+	 * @param string   $schema The schema slug, for the log.
+	 * @param \Closure $read   The read.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function rows(string $schema, \Closure $read): array {
 		try {
-			$objects = $this->readObjects(schema: $schema, filters: $filters, limit: $limit);
+			$objects = $read();
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: 'StUF register findAll failed: {err}',
@@ -176,7 +224,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 		}
 
 		return $this->normaliseAll(objects: $objects);
-	}//end findAll()
+	}//end rows()
 
 	/**
 	 * Read the objects of a schema, or none when the register is absent.
@@ -196,13 +244,43 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 			return [];
 		}
 
-		return $service->findAll(
-			[
-				'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
-				'limit' => $limit,
-			]
-		);
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit));
 	}//end readObjects()
+
+	/**
+	 * Read configuration rows of a schema without RBAC and the organisation
+	 * filter, or none when the register is absent (endpointOfSource()).
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return mixed The objects the object service answers.
+	 */
+	private function readConfiguration(string $schema, array $filters, int $limit): mixed {
+		$service = $this->getObjectService();
+		if ($service === null) {
+			return [];
+		}
+
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit), _rbac: false, _multitenancy: false);
+	}//end readConfiguration()
+
+	/**
+	 * The findAll() query for a schema of the dossiq register.
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return array{filters: array<string, mixed>, limit: int}
+	 */
+	private function query(string $schema, array $filters, int $limit): array {
+		return [
+			'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
+			'limit' => $limit,
+		];
+	}//end query()
 
 	/**
 	 * Normalise each object to its array form.

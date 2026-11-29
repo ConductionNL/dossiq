@@ -236,6 +236,8 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
 	public function getQuota(string $tenantId, string $quotaType): ?array {
 		$objectService = $this->getObjectService();
@@ -244,7 +246,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 		}
 
 		try {
-			$quota = $this->firstQuotaRow(rows: $objectService->findAll($this->quotaQuery(tenantId: $tenantId, quotaType: $quotaType)));
+			$quota = $this->firstQuotaRow(rows: $objectService->findAll($this->quotaQuery(tenantId: $tenantId, quotaType: $quotaType), _multitenancy: false));
 			if ($quota === null) {
 				return null;
 			}
@@ -511,6 +513,8 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 * @param array<string,mixed> $quota Quota row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
 	private function persistQuota(array $quota): void {
 		$objectService = $this->getObjectService();
@@ -541,7 +545,8 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: 'tenantQuota'),
 					uuid: $uuidArg
-				)
+				),
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: persistQuota failed', ['exception' => $e->getMessage()]);

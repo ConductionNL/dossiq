@@ -146,9 +146,7 @@ class StufProviderQueryListenerEdgeTest extends TestCase {
 	 */
 	private function listener(string $caseTypeIdentifier = 'B1026'): StufProviderQueryListener {
 		$register = $this->createMock(StufRegisterAccessInterface::class);
-		$register->method('findOne')->willReturnCallback(
-			fn (string $schema, array $filters): ?array => ($filters === ['integriqSource' => 'src-9'] ? ['id' => 'ep-1', 'zaaktypeMappings' => $this->mappings] : null)
-		);
+		$register->method('endpointOfSource')->willReturnMap([['src-9', ['id' => 'ep-1', 'zaaktypeMappings' => $this->mappings]]]);
 
 		$objects = new class($this) {
 			public function __construct(private readonly StufProviderQueryListenerEdgeTest $test) {

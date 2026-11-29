@@ -253,9 +253,9 @@ class StufProviderQueryListenerTest extends TestCase {
 	private function listener(): StufProviderQueryListener {
 		$register = $this->createMock(StufRegisterAccess::class);
 		$mappings = $this->mappings;
-		$register->method('findOne')->willReturnCallback(
-			static function (string $schema, array $filters) use ($mappings): ?array {
-				if ($schema === StufRegisterAccess::SCHEMA_ENDPOINT && $filters === ['integriqSource' => 'src-9']) {
+		$register->method('endpointOfSource')->willReturnCallback(
+			static function (string $sourceId) use ($mappings): ?array {
+				if ($sourceId === 'src-9') {
 					return ['id' => 'ep-1', 'integriqSource' => 'src-9', 'zaaktypeMappings' => $mappings];
 				}
 

@@ -36,6 +36,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\DeadlineReportingController;
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTermsService;
@@ -397,19 +403,21 @@ class StatutoryTermParityTest extends TestCase {
 			static fn (string $key, mixed $default = null): mixed => $key === 'reason' ? 'Zienswijzen van derden' : $default
 		);
 
-		return new WOOAssessmentController(
-			appName: 'dossiq',
-			request: $request,
-			assessmentService: $this->createMock(WOODocumentAssessmentService::class),
-			deadlineService: $deadlines,
-			decisionService: $this->createMock(WOODecisionService::class),
-			publicationService: $this->createMock(originalClassName: OutcomePublisher::class),
-			anonymisationAssist: $this->createMock(WOOAnonymisationAssistService::class),
-			userSession: $this->signedIn(),
-			caseAccessGuard: $this->createMock(CaseAccessGuard::class),
-			logger: $this->createMock(LoggerInterface::class),
-			l10n: $this->createMock(IL10N::class),
-			handlerActs: $this->createMock(\OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $request,
+				'assessmentService' => $this->createMock(originalClassName: WOODocumentAssessmentService::class),
+				'deadlineService' => $deadlines,
+				'decisionService' => $this->createMock(originalClassName: WOODecisionService::class),
+				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: WOOAnonymisationAssistService::class),
+				'userSession' => $this->signedIn(),
+				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
+				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
+			]
 		);
 	}//end extendController()
 
@@ -509,4 +517,34 @@ class StatutoryTermParityTest extends TestCase {
 
 		return $session;
 	}//end signedIn()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

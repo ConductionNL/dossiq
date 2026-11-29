@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+ * @spec openspec/specs/accruing-amount/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * Stops an accruing amount and locks what it reached.
  *
- * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+ * @spec openspec/specs/accruing-amount/spec.md
  */
 class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	use SearchesObjects;
@@ -72,7 +72,7 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	 *
 	 * @throws RuntimeException When the store is not configured or a save fails.
 	 *
-	 * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+	 * @spec openspec/specs/accruing-amount/spec.md
 	 */
 	public function settle(
 		string $schemaConfigKey,
