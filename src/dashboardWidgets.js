@@ -8,6 +8,10 @@
  *
  * The ids are FROZEN at the old `procest_*` prefix: Nextcloud's Dashboard app
  * stores each user's chosen widgets by id (see CasesOverviewWidget::getId()).
+ * Register only ids a PHP widget in DashboardWidgetList still offers: core's
+ * Dashboard throws in rerenderPanels for a callback without a panel. The
+ * overdue-cases and my-tasks widgets became the server-rendered "My work"
+ * widget (dossiq_my_open_work_widget), which needs no browser registration.
  *
  * A case is open while `isFinalStatus` is not true; `orNull` keeps a case
  * whose flag was never written. A case is stalled when no person has written
@@ -46,16 +50,6 @@ registerNcDashboardWidgets([
 		},
 	},
 	{
-		id: 'procest_overdue_cases_widget',
-		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lt: '@today' }, _order: { deadline: 'asc' } } },
-			due: { field: 'deadline' },
-			href: CASE_HREF,
-			viewAll: CASES,
-			emptyText: 'No open cases',
-		},
-	},
-	{
 		id: 'procest_deadline_alerts_widget',
 		config: {
 			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _order: { deadline: 'asc' } } },
@@ -75,16 +69,6 @@ registerNcDashboardWidgets([
 			href: CASE_HREF,
 			viewAll: CASES,
 			emptyText: 'All cases active',
-		},
-	},
-	{
-		id: 'procest_my_tasks_widget',
-		config: {
-			source: { ...MY_TASKS, params: { scope: 'assigned', isTerminal: 'false', sort: 'due' } },
-			due: { field: 'dueAt', todayLabel: 'Due today', emptyText: 'No deadline' },
-			href: TASK_HREF,
-			viewAll: TASKS,
-			emptyText: 'No tasks found',
 		},
 	},
 	{

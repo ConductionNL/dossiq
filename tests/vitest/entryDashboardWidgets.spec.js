@@ -32,7 +32,6 @@ describe('dashboardWidgets entry', () => {
 
 		expect(new Set(ids).size).toBe(ids.length)
 		expect(ids).toContain('procest_cases_overview_widget')
-		expect(ids).toContain('procest_overdue_cases_widget')
 		expect(ids).toContain('procest_deadline_alerts_widget')
 		expect(ids).toContain('procest_stalled_cases_widget')
 		expect(ids[ids.length - 1]).toBe('procest_start_case_widget')
@@ -47,11 +46,24 @@ describe('dashboardWidgets entry', () => {
 		expect(overview.viewAll).toEqual({ href: '/apps/dossiq/cases' })
 	})
 
-	it('selects overdue, nearly due and stalled cases by their own windows', () => {
-		expect(byId('procest_overdue_cases_widget').config.source.params.deadline).toEqual({ lt: '@today' })
+	it('selects nearly due and stalled cases by their own windows', () => {
 		expect(byId('procest_deadline_alerts_widget').config.source.params.deadline).toEqual({ lte: '@today+3d' })
 		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
 		expect(byId('procest_stalled_cases_widget').config.source.params['@self']).toEqual({ lastUserActivity: { lt: '@today-7d', orNull: true } })
+	})
+
+	it('registers no widget the server no longer offers, so core finds a panel for every callback', () => {
+		const ids = registered.widgets.map((widget) => widget.id)
+
+		expect(ids).not.toContain('procest_overdue_cases_widget')
+		expect(ids).not.toContain('procest_my_tasks_widget')
+		expect(ids).toEqual([
+			'procest_cases_overview_widget',
+			'procest_deadline_alerts_widget',
+			'procest_stalled_cases_widget',
+			'procest_task_reminders_widget',
+			'procest_start_case_widget',
+		])
 	})
 
 	it('mounts the start-case widget as a component', () => {
