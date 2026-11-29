@@ -23391,6 +23391,63 @@
                 }
             }
         },
+        "/portal/fee/status": {
+            "post": {
+                "operationId": "portal-fee-status",
+                "summary": "Read the live payment state of a case the resident filed",
+                "description": "The portal's fee status action for the page the payer returns to: dossiq reads the payment state of the resident's own case live from shillinq, and answers stale when shillinq cannot be read. Public: it needs no login; the portal forwards a signed subject assertion.",
+                "tags": [
+                    "portal-fee"
+                ],
+                "security": [],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reference": {
+                                        "description": "The case number, earlier reference or case id the resident was shown."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The body carries reference, paymentState and paymentStateCheckedAt.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/vergunning/kenteken": {
             "post": {
                 "operationId": "portal-permit-change-plate",
