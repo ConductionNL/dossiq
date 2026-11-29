@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
@@ -174,6 +175,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var object|null
 	 */
 	private $objectService = null;
+
+	/**
+	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022), resolved on first use.
+	 *
+	 * @var DecidiqBesluitStore|null
+	 */
+	private ?DecidiqBesluitStore $besluitStore = null;
 
 	/**
 	 * The parent zaak / zaaktype resolver, built on first use.
@@ -1360,6 +1368,11 @@ class ZgwService implements ZgwServiceInterface {
 		// that Twig cannot handle) bypass the inbound mapping.
 		$englishData = $this->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
 
+		$besluitStore = $this->besluitStoreFor(route: $write->route);
+		if ($besluitStore !== null) {
+			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: array_diff_key($englishData, CallerIdentity::KEYS));
+		}
+
 		// `_directFields` reach the payload unmapped, so a create drops the keys that name a stored object.
 		$object = $this->objectService->saveObject(
 			object: array_diff_key($englishData, CallerIdentity::KEYS),
@@ -1371,6 +1384,64 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->createdResponse(write: $write, object: $object);
 	}//end storeCreated()
+
+	/**
+	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
+	 *
+	 * @param ResourceRoute $route The route.
+	 *
+	 * @return DecidiqBesluitStore|null The store, or null to write to the mapped schema
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	private function besluitStoreFor(ResourceRoute $route): ?DecidiqBesluitStore {
+		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+			return null;
+		}
+
+		if ($this->besluitStore === null) {
+			try {
+				$this->besluitStore = \OC::$server->get(DecidiqBesluitStore::class);
+			} catch (\Throwable $e) {
+				$this->logger->warning('ZgwService: the decidiq besluit store is unavailable', ['exception' => $e->getMessage()]);
+				return null;
+			}
+		}
+
+		if ($this->besluitStore->receivesNewBesluiten() === false) {
+			return null;
+		}
+
+		return $this->besluitStore;
+	}//end besluitStoreFor()
+
+	/**
+	 * Store a new besluit in decidiq through the decision seam and answer it outbound.
+	 *
+	 * Fails closed (REQ-PDCD-002): a refused or unanswered delegation answers 503
+	 * and nothing is written to the local schema.
+	 *
+	 * @param ResourceWrite        $write   The write.
+	 * @param DecidiqBesluitStore  $store   The decidiq store.
+	 * @param array<string, mixed> $besluit The besluit, after the inbound mapping.
+	 *
+	 * @return JSONResponse The created besluit, 201, or the 503 refusal
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	private function storeInDecidiq(ResourceWrite $write, DecidiqBesluitStore $store, array $besluit): JSONResponse {
+		try {
+			$object = $store->write(besluit: $besluit);
+		} catch (\RuntimeException $e) {
+			$this->logger->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
+			return new JSONResponse(
+				data: ['detail' => 'The besluit was not stored: the decision service did not accept it. '.$e->getMessage()],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+
+		return $this->createdResponse(write: $write, object: $object);
+	}//end storeInDecidiq()
 
 	/**
 	 * Announce a created object and answer it outbound.
