@@ -289,7 +289,9 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 			return 'revoked';
 		}
 
-		if (($link['disabled'] ?? false) === true) {
+		// A share record carries the switch as its `status`; a link row as
+		// `disabled`. Either one says the link is off.
+		if (($link['disabled'] ?? false) === true || ($link['status'] ?? '') === 'paused') {
 			return 'paused';
 		}
 
