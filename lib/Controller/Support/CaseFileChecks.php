@@ -116,6 +116,29 @@ class CaseFileChecks {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function fileRefusal(IUser $user, int $fileId): ?JSONResponse {
+		$refusal = $this->readRefusal(fileId: $fileId);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$documentId = $this->documents->recordIdOfFile(fileId: $fileId);
+		if ($documentId === '') {
+			return null;
+		}
+
+		return $this->writeGate->refusedWrite(user: $user, documentId: $documentId);
+	}//end fileRefusal()
+
+	/**
+	 * Refuse a file the caller may not read: a restriction they are not a reader of.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the file may be read.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
+	 */
+	public function readRefusal(int $fileId): ?JSONResponse {
 		try {
 			$guard = $this->container->get(self::RESTRICTION_GUARD);
 		} catch (Throwable $e) {
@@ -126,11 +149,6 @@ class CaseFileChecks {
 			return new JSONResponse(['error' => 'This file is restricted, and you are not one of its readers.'], Http::STATUS_FORBIDDEN);
 		}
 
-		$documentId = $this->documents->recordIdOfFile(fileId: $fileId);
-		if ($documentId === '') {
-			return null;
-		}
-
-		return $this->writeGate->refusedWrite(user: $user, documentId: $documentId);
-	}//end fileRefusal()
+		return null;
+	}//end readRefusal()
 }//end class
