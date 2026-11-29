@@ -220,13 +220,14 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	 * @return array<int, array<string, mixed>> The rows, empty when unreadable.
 	 *
 	 * @spec exclude one read behind run(), which carries the requirement
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function openCases(): array {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			return [];
 		}
 
-		$sweep = OpenCaseSweep::ofSettings(settingsService: $this->settingsService);
+		$sweep = (new OpenCaseSweep())->ofSettings(settingsService: $this->settingsService);
 		if ($sweep === null) {
 			return [];
 		}

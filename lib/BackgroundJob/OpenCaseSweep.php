@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 /**
  * The configured case register, read and patched by a sweep.
  *
- * Built by the sweeping jobs with {@see self::ofSettings()}; it carries no
+ * Built by the sweeping jobs with `(new OpenCaseSweep())->ofSettings()`; it carries no
  * state beyond where the cases live.
  *
  * @spec openspec/specs/case-status-machinery/spec.md
@@ -73,8 +73,9 @@ final class OpenCaseSweep {
 	 * @return self|null
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function ofSettings(SettingsServiceInterface $settingsService): ?self {
+	public function ofSettings(SettingsServiceInterface $settingsService): ?self {
 		$objectService = $settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
