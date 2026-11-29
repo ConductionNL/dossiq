@@ -32,7 +32,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 class NormaliseCommunicationChannelValuesTest extends TestCase {
 

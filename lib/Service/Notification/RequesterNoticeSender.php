@@ -21,7 +21,7 @@
  * THE ORDER (REQ-WRN-002). Paper first, when the requester asked for letters
  * by post (`communicationChannel: post`): the notice becomes a letter PDF on
  * the case and a print-and-post task for the handler (PaperPostChannel,
- * REQ-PORTAL-018). Then the portal inbox, when the case has a portal
+ * REQ-PORTAL-025). Then the portal inbox, when the case has a portal
  * subject and portaliq is installed: portaliq shows the message to the
  * signed-in requester and forwards it to the message box itself
  * (PortalMessageBoxRecipient), so dossiq never also sends it as digital post.
@@ -248,7 +248,7 @@ class RequesterNoticeSender {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-025
 	 */
 	private function tryChannels(NoticeDelivery $delivery): void {
 		$order = [self::CHANNEL_POST, self::CHANNEL_PORTAL, self::CHANNEL_DIGITAL_POST, self::CHANNEL_EMAIL];
@@ -309,7 +309,7 @@ class RequesterNoticeSender {
 	 *
 	 * @return array<string, mixed>|null `{sent: true, messageId, sentAt}` or `{sent: false, reasonCode, reason}`.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-025
 	 */
 	private function through(string $channel, NoticeDelivery $delivery): ?array {
 		return match ($channel) {
@@ -331,7 +331,7 @@ class RequesterNoticeSender {
 	 *
 	 * @return array<string, mixed>|null Null when paper is not offered for this requester.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-025
 	 */
 	private function paperTo(NoticeDelivery $delivery): ?array {
 		if ($this->paperPost === null) {
