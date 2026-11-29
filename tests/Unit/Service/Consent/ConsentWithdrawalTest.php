@@ -68,13 +68,15 @@ class ConsentWithdrawalTest extends TestCase {
 			 *
 			 * @param array<string, array<string, mixed>> $consents Consents by id.
 			 */
-			public function __construct(private array $consents) {
+			public function __construct(
+				private array $consents,
+			) {
 			}
 
 			/**
 			 * Find a consent, or throw as OpenRegister does.
 			 *
-			 * @param string                 $id      The id.
+			 * @param string $id The id.
 			 * @param ObjectFindOptions|null $options Ignored.
 			 *
 			 * @return array<string, mixed>
@@ -105,7 +107,7 @@ class ConsentWithdrawalTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default=''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
 		);
 
 		return new ConsentWithdrawal(settingsService: $settings);

@@ -76,9 +76,9 @@ class ConsentWithdrawal {
 	/**
 	 * Withdraw one consent of one case.
 	 *
-	 * @param string                 $caseId    The case the consent must belong to.
-	 * @param string                 $consentId The consent.
-	 * @param DateTimeImmutable|null $today     The day the withdrawal takes effect; today when null.
+	 * @param string $caseId The case the consent must belong to.
+	 * @param string $consentId The consent.
+	 * @param DateTimeImmutable|null $today The day the withdrawal takes effect; today when null.
 	 *
 	 * @return array{outcome: string, consent: array<string, mixed>|null} The outcome and the consent as stored.
 	 *
@@ -86,7 +86,7 @@ class ConsentWithdrawal {
 	 *
 	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
-	public function withdraw(string $caseId, string $consentId, ?DateTimeImmutable $today=null): array {
+	public function withdraw(string $caseId, string $consentId, ?DateTimeImmutable $today = null): array {
 		$caseId = trim($caseId);
 		$consentId = trim($consentId);
 		if ($caseId === '' || $consentId === '') {
@@ -126,7 +126,7 @@ class ConsentWithdrawal {
 	 * The fields a withdrawal writes: none when it already is, null when it may not be.
 	 *
 	 * @param array<string, mixed> $consent The stored consent.
-	 * @param string               $today   Today, `YYYY-MM-DD`.
+	 * @param string $today Today, `YYYY-MM-DD`.
 	 *
 	 * @return array<string, mixed>|null The changes.
 	 *

@@ -44,7 +44,7 @@ class CaseConsentControllerTest extends TestCase {
 	 * The controller over a withdrawal double.
 	 *
 	 * @param ConsentWithdrawal $withdrawal The withdrawal.
-	 * @param bool              $signedIn   Whether a user is signed in.
+	 * @param bool $signedIn Whether a user is signed in.
 	 *
 	 * @return CaseConsentController
 	 */

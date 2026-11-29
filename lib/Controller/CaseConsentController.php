@@ -48,11 +48,11 @@ class CaseConsentController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName     The app name.
-	 * @param IRequest          $request     The request.
-	 * @param ConsentWithdrawal $withdrawal  Ends a consent today.
-	 * @param IUserSession      $userSession The session.
-	 * @param LoggerInterface   $logger      The logger.
+	 * @param string $appName The app name.
+	 * @param IRequest $request The request.
+	 * @param ConsentWithdrawal $withdrawal Ends a consent today.
+	 * @param IUserSession $userSession The session.
+	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return void
 	 */
@@ -69,7 +69,7 @@ class CaseConsentController extends Controller {
 	/**
 	 * Withdraw one consent of the case, as the signed-in user.
 	 *
-	 * @param string $caseId    The case.
+	 * @param string $caseId The case.
 	 * @param string $consentId The consent.
 	 *
 	 * @return JSONResponse 200 with the consent; 404 when the case holds no such consent for this user;
