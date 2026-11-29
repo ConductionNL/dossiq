@@ -17,6 +17,8 @@ import { describe, expect, it } from 'vitest'
 const require = createRequire(import.meta.url)
 const {
 	backendKeys,
+	concatenatedLiterals,
+	phpCode,
 	dynamicSitesIn,
 	literalsIn,
 	pluralForms,
@@ -37,6 +39,28 @@ describe('literalsIn', () => {
 		const found = literalsIn('{"title": "Cases"}\n<name>Case handling</name>')
 		expect(found.has('Cases')).toBe(true)
 		expect(found.has('Case handling')).toBe(true)
+	})
+})
+
+describe('the PHP tokenizer', () => {
+	it('does not pair an apostrophe in a comment with a later quote', () => {
+		const php = "// the case's handler\nprivate const SUBJECT = 'Your request was received';\n"
+		expect(literalsIn(php).has('Your request was received')).toBe(true)
+	})
+
+	it('joins literals concatenated with a dot into the one key they make', () => {
+		const php = "$t = 'We received it. '\n\t. 'We will contact you.';"
+		expect(literalsIn(php).has('We received it. We will contact you.')).toBe(true)
+	})
+
+	it('reads a double-quoted \\$ as a dollar sign, with the other escapes', () => {
+		expect(concatenatedLiterals(String.raw`"For %1\$s.\n" . "Done"`)).toEqual(['For %1$s.\nDone'])
+	})
+
+	it('reads only the code of a template, not the HTML quotes around it', () => {
+		const tpl = '<nav aria-label="<?php p($l->t(\'Week\')); ?>">x</nav>'
+		expect(phpCode(tpl)).toEqual([" p($l->t('Week')); "])
+		expect(literalsIn(tpl).has('Week')).toBe(true)
 	})
 })
 
