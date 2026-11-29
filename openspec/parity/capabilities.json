@@ -12879,7 +12879,7 @@
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {
@@ -19058,7 +19058,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {
