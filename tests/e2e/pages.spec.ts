@@ -1,4 +1,4 @@
-import type { APIRequestContext, Locator } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -49,8 +49,10 @@ test.describe('Dashboard', () => {
 			.first()
 			.getByRole('link', { name: 'Dashboard' })
 			.click()
+		// The page title is the page's h1 (CnPageHeader); the widgets below
+		// carry the h2s.
 		await expect(
-			page.getByRole('heading', { name: 'Dashboard', level: 2 }),
+			page.getByRole('heading', { name: 'Dashboard', level: 1 }),
 		).toBeVisible({ timeout: 30_000 })
 		// The page's own description, from the manifest. Asserted alongside the
 		// heading so a bare `<h2>Dashboard</h2>` rendered by some other chrome
@@ -83,9 +85,13 @@ test.describe('Dashboard', () => {
 		await expect(tiles.first()).toBeVisible({ timeout: 30_000 })
 		await expect(tiles).toHaveCount(5)
 		await expect(page.getByText('Widget not available')).toHaveCount(0)
-		// Each tile carries a resolved number, not a dash or an empty value.
+		// Each tile carries a resolved number, not a dash or an empty value,
+		// except SLA Compliance, which the dashboard spec has read "—" while
+		// no case was completed (DASH-001 empty state: "0 as the count, or —
+		// for SLA Compliance"); a fresh instance has none.
 		for (const tile of await tiles.all()) {
-			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(/\d/, {
+			const sla = (await tile.innerText()).match(/SLA/i) !== null
+			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(sla ? /\d|—/ : /\d/, {
 				timeout: 15_000,
 			})
 		}
@@ -208,8 +214,23 @@ test.describe('Tasks page', () => {
 	}
 
 	/**
+	 * Remove the default "this month's deadlines" chip board DqTaken opens
+	 * the list with, so a task due later shows.
+	 *
+	 * @param page The page.
+	 */
+	async function clearDefaultDueChip(page: Page): Promise<void> {
+		const clear = page.getByText(/^(Clear all|Alles wissen)$/).first()
+		await expect(clear).toBeVisible({ timeout: 30_000 })
+		await clear.click()
+		await expect(page.getByText(/^(Due by|Deadline):/)).toHaveCount(0, { timeout: 15_000 })
+	}
+
+	/**
 	 * A due date far enough out that the inbox's `-dueAt` sort keeps this
-	 * file's own task on page one.
+	 * file's own task on page one. Board DqTaken opens the list on this
+	 * month's deadlines (a removable "Due by: 1 through <month end>" chip),
+	 * so each test removes that chip first (`clearDefaultDueChip`).
 	 *
 	 * ⚠️ IT IS TOLERANCE, NOT A GUARANTEE. The engine orders by `due_at`
 	 * alone and the page is 25 rows, so where an UNDATED task sorts is the
@@ -308,11 +329,9 @@ test.describe('Tasks page', () => {
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
-		// CnIndexSidebar's search field — placeholder is "Type to search..."
-		// (lib default). The index sidebar starts COLLAPSED on this route, so
-		// the field is in the DOM but hidden; assert it is wired up rather
-		// than requiring the sidebar to be open.
-		await expect(page.getByPlaceholder('Type to search')).toBeAttached()
+		// The list's own search field, "Search in this list".
+		await expect(page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst)/)).toBeAttached()
+		await clearDefaultDueChip(page)
 
 		// 🔴 AND THE ROW ITSELF, WHICH IS THE HALF THIS TEST USED TO SKIP.
 		// The controls above are the page's chrome: a list that answered
@@ -330,7 +349,7 @@ test.describe('Tasks page', () => {
 			page.locator('[data-testid="cn-object-row"]').first(),
 		).toBeVisible({ timeout: 30_000 })
 
-		// 🔴 THROUGH THE Mine LENS, BECAUSE THE FAR-FUTURE DUE DATE IS NOT
+		// 🔴 THROUGH THE My cases LENS, BECAUSE THE DUE DATE ALONE IS NOT
 		// ENOUGH. The `All` lens the page opens on is every task on the
 		// instance — 69 of them here, paged at 25 — and the engine's order
 		// puts the UNDATED ones first, so a fixture dated 2099 sits on page
@@ -340,7 +359,9 @@ test.describe('Tasks page', () => {
 		// and fits on one page (19 rows when measured). The columns are the
 		// source's and identical under every lens, so narrowing changes which
 		// rows are read, never what a row is made of.
-		await page.getByRole('tab', { name: /^(Mine|Van mij)$/ }).click()
+		// The lens is a quick-filter chip now, labelled as board DqTaken draws
+		// it: "My cases" (scope=assigned, open).
+		await page.getByRole('button', { name: /^(My cases|Mijn zaken)$/ }).click()
 		await page.getByRole('button', { name: 'Table' }).click()
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
@@ -413,6 +434,7 @@ test.describe('Tasks page', () => {
 		// row is still found BY ITS TITLE, never by position.
 		await page.goto(`/apps/${REGISTER}/tasks`)
 		await dismissSupportDialog(page)
+		await clearDefaultDueChip(page)
 
 		// The list has to have ANSWERED before the view is switched. The view
 		// switcher paints with the page shell, so the click lands whether or
@@ -565,21 +587,26 @@ test.describe('Assigned to me view', () => {
 test.describe('Doorlooptijd page', () => {
 	// @e2e openspec/specs/doorlooptijd-dashboard/spec.md#doorlooptijd-page-renders-heading
 	test('renders processing time analytics', async ({ page }) => {
-		// Use the /index.php-prefixed deep link (navToRoute). The comment this
-		// replaces claimed a /index.php deep-link resets to the Dashboard;
-		// measured on a CI runner (2026-08-04) it renders the view correctly.
+		// Board DqDoorlooptijd: the title, four figures, the average per
+		// month and the share within the norm; its header has a Download and
+		// no way back to the dashboard beside the menu's own entry.
 		await navToRoute(page, '/doorlooptijd')
 		await expect(
-			page.getByRole('heading', {
-				// page-topology-cleanup (A3): the heading is the dashboard
-				// page's title now. The old wording lives on as the subtitle,
-				// asserted separately below where this spec checks it.
-				name: 'Processing time',
-				level: 2,
-			}),
+			page.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/, level: 1 }),
 		).toBeVisible({ timeout: 15000 })
-		await expect(page.getByText('SLA adherence')).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Dashboard' })).toBeVisible()
+		for (const figure of [
+			/^(Average lead time|Gemiddelde doorlooptijd)$/,
+			/^(Within the standard|Binnen de norm)$/,
+			/^(Longer than the standard|Langer dan de norm)$/,
+			/^(Completed|Afgehandeld)$/,
+		]) {
+			await expect(page.getByText(figure).first()).toBeVisible({ timeout: 15000 })
+		}
+		await expect(
+			page.getByRole('heading', { name: /^(Average processing time per month|Gemiddelde doorlooptijd per maand)$/ }),
+		).toBeVisible()
+		await expect(page.getByRole('button', { name: /^(Download|Downloaden)$/ })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Dashboard' })).toHaveCount(0)
 	})
 })
 
