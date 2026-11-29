@@ -4,6 +4,8 @@
 import * as ncVue from '@conduction/nextcloud-vue'
 import {
 	buildManifest,
+	CnDashboardPage,
+	CnIndexPage,
 	CnPageRenderer,
 	createLeanWebHistory,
 	defaultPageTypes,
@@ -351,7 +353,10 @@ tryLoadTranslations()
 // "Cannot add property _Ctor, object is not extensible" against a frozen
 // source map. Cloning here yields extensible objects without changing
 // the values the lib resolves at render time.
-const pageTypesProp = { ...defaultPageTypes }
+// The list and dashboard page types render in the first pass: lazy, their
+// chunk evaluates only after core's DOMContentLoaded handlers, so the page
+// header (the first useful content) painted a frame or more later.
+const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage }
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
