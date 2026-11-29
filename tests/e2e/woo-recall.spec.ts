@@ -42,6 +42,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -101,6 +102,15 @@ function writeHeaders(token: string): Record<string, string> {
 }
 
 /**
+ * The headers of a read: without them Nextcloud refuses the API context's GET (412, CSRF check).
+ *
+ * @return The headers.
+ */
+function readHeaders(): Record<string, string> {
+	return { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+}
+
+/**
  * Open the case on its Review tab.
  *
  * @param page   The page under test.
@@ -108,7 +118,8 @@ function writeHeaders(token: string): Record<string, string> {
  */
 async function openReview(page: Page, caseId: string): Promise<void> {
 	await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-	await page.getByRole('tab', { name: 'Review' }).click()
+	// Review folds into the strip's overflow menu (menu-layout.simple.json, `overflow: true`).
+	await openCaseTab(page, /^Review$/)
 	await expect(page.getByTestId('document-review-recall')).toBeVisible(PAGE_LOAD)
 }
 
@@ -161,7 +172,7 @@ async function judgeOpenSample(page: Page, inScope: number, halfway: () => Promi
  * @return The entries.
  */
 async function metEntries(api: APIRequestContext, caseId: string): Promise<any[]> {
-	const res = await api.get(`${OBJECTS}/case/${caseId}/audit-trails?_limit=500`)
+	const res = await api.get(`${OBJECTS}/case/${caseId}/audit-trails?_limit=500`, { headers: readHeaders() })
 	expect(res.ok(), `audit trail -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 	const entries = (Array.isArray(body) ? body : (body?.results ?? [])) as any[]
@@ -204,7 +215,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		// The server-made rows of the case, by id. A stopping rule refuses its delete once
 		// review started (StoppingRuleGuard); the case's cascade takes it with the case.
 		for (const schema of ['recallSample', 'reviewBatch', 'stoppingRule']) {
-			const res = await api.get(`${OBJECTS}/${schema}?case=${caseId}&_limit=200`)
+			const res = await api.get(`${OBJECTS}/${schema}?case=${caseId}&_limit=200`, { headers: readHeaders() })
 			const rows = res.ok() ? (((await res.json())?.results ?? []) as any[]) : []
 			for (const row of rows) {
 				await tryDeleteObject(api, token, schema, objectId(row))
@@ -227,7 +238,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect((await declared).status()).toBe(201)
 
 		await expect(page.getByTestId('document-review-rule')).toContainText('Target: 75% found with 95% confidence.')
-		const recall = await (await api.get(review(caseId, '/recall'))).json()
+		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
 		expect(recall.rule.targetRecall).toBe(0.75)
 		expect(recall.rule.confidence).toBe(0.95)
 		expect(recall.rule.declaredBy).toBe(ADMIN)
@@ -255,7 +266,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect(lowered.status()).toBe(409)
 		expect((await lowered.json()).error).toBe('review-stopping-rule-locked')
 
-		const recall = await (await api.get(review(caseId, '/recall'))).json()
+		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
 		expect(recall.reviewStarted).toBe(true)
 		expect(recall.rule.targetRecall).toBe(0.75)
 	})
@@ -292,7 +303,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		await expect(met).toContainText('An estimated 100% found. Lower bound 78,2% at 95% confidence.')
 		await expect(met).toContainText(`${SAMPLE} of ${NULL_SET} not relevant or unmarked documents · 0 relevant after all · ${FOUND} found`)
 
-		const recall = await (await api.get(review(caseId, '/recall'))).json()
+		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
 		const sample = (recall.samples as any[]).find((row) => row.stoppingRuleMetAt)
 		expect(sample, JSON.stringify(recall.samples)).toBeTruthy()
 		expect(sample.k).toBe(0)
@@ -318,7 +329,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		await expect(below).toContainText('An estimated 83,3% found. Lower bound 63,9% at 95% confidence, against a target of 75%.')
 		await expect(below).toContainText('· 2 relevant after all ·')
 
-		const recall = await (await api.get(review(caseId, '/recall'))).json()
+		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
 		const sample = (recall.samples as any[]).find((row) => row.k === 2)
 		expect(sample, JSON.stringify(recall.samples)).toBeTruthy()
 		expect(sample.recallEstimate).toBe(0.8333)

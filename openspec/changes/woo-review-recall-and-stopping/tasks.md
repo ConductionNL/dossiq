@@ -98,6 +98,7 @@ Classes in `lib/Review/`, schemas `stoppingRule` and `recallSample`, routes unde
     nothing, a bound at another confidence does not meet, a refused audit entry is a refusal.
     `RecallSamplesTest::testTheLastJudgementEstimatesAtTheRulesConfidence` drives it from the caller.
   - Still owed (live pass, decision 139): read the audit entry through the OpenRegister API on the dev instance.
+  - Live 29 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development): read through the OpenRegister audit-trails API by `tests/e2e/woo-recall.spec.ts`: exactly one `dossiq.review.stopping-rule-met` entry on the case after the met sample, none added by the sample below the target.
 ## 4. End to end
 
 - [x] 4.1 e2e `tests/e2e/woo-recall.spec.ts`: declare a rule, mark a document and see the rule
@@ -106,6 +107,7 @@ Classes in `lib/Review/`, schemas `stoppingRule` and `recallSample`, routes unde
   - Written in `tests/e2e/document-review.spec.ts` (the spec's own 400/1600/200 fixture). Not run (live pass,
     decision 139).
   - Written, runs in nightly (`tests/e2e/woo-recall.spec.ts`, #6685); not run here, the live pass owns it.
+  - Live 29 Nov 2026 (same sandbox): **4/4 green** after two spec fixes: the Review tab is opened through the strip's overflow menu (`overflow: true` in `menu-layout.simple.json`), and the spec's API reads send `OCS-APIRequest` (without it the read was refused and `recall.rule` was undefined).
 
 ## 5. Verify and deliver
 
