@@ -49,6 +49,16 @@ use Throwable;
  */
 class WooCaseDocuments implements WooCaseDocumentsInterface {
 
+	/**
+	 * Rows read per search page.
+	 */
+	private const PAGE_SIZE = 500;
+
+	/**
+	 * Pages read at most per schema (100,000 rows), so a search that keeps answering full pages still ends.
+	 */
+	private const MAX_PAGES = 200;
+
 	use FindsFilesById;
 	use SearchesObjects;
 
@@ -151,23 +161,36 @@ class WooCaseDocuments implements WooCaseDocumentsInterface {
 	}//end meta()
 
 	/**
-	 * The rows of one schema that name the case.
+	 * The rows of one schema that name the case, every page of them.
+	 *
+	 * A case can hold thousands of documents (a Woo request's corpus), so the
+	 * search reads page after page until one comes back short; reading one page
+	 * only would leave every document past it out of review, recall and publication.
 	 *
 	 * @param array{objectService: object, register: string, caseId: string} $scope  The OpenRegister ObjectService, the dossiq
 	 *                                                                             register and the case uuid.
 	 * @param string                                                          $schema The schema.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	private function search(array $scope, string $schema): array {
 		$caseId = $scope['caseId'];
+		$rows = [];
 		try {
-			$rows = $this->searchObjectsAsArrays(
-				objectService: $scope['objectService'],
-				register: $scope['register'],
-				schema: $schema,
-				filters: ['case' => $caseId, '_limit' => 500],
-			);
+			for ($page = 1; $page <= self::MAX_PAGES; $page++) {
+				$batch = $this->searchObjectsAsArrays(
+					objectService: $scope['objectService'],
+					register: $scope['register'],
+					schema: $schema,
+					filters: ['case' => $caseId, '_limit' => self::PAGE_SIZE, '_page' => $page],
+				);
+				array_push($rows, ...$batch);
+				if (count($batch) < self::PAGE_SIZE) {
+					break;
+				}
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning('WooCaseDocuments: the case documents could not be read', ['schema' => $schema, 'error' => $e->getMessage()]);
 			return [];

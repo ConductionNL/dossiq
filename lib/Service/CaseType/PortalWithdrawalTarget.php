@@ -181,8 +181,10 @@ final class PortalWithdrawalTarget implements PortalWithdrawalTargetInterface {
 	 * @param mixed $value The value.
 	 *
 	 * @return string The id, or the empty string.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function text(mixed $value): string {
-		return ReferenceId::of(value: $value);
+		return (new ReferenceId())->idOf(value: $value);
 	}//end text()
 }//end class

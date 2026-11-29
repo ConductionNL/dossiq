@@ -79,6 +79,8 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 * @return string `added`, `already`, or `no_role_type` when the case type has no party role to give.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function addSenderAsParty(string $caseId, string $address, string $name): string {
 		$participant = 'mailto:' . strtolower(trim($address));
@@ -101,7 +103,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 			}
 		}
 
-		$roleType = $this->senderRoleType(caseTypeId: ReferenceId::of(value: ($case['caseType'] ?? null)));
+		$roleType = $this->senderRoleType(caseTypeId: (new ReferenceId())->idOf(value: ($case['caseType'] ?? null)));
 		if ($roleType === '') {
 			return 'no_role_type';
 		}
@@ -184,6 +186,8 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 * @param string $caseTypeId The case type.
 	 *
 	 * @return string The role type id.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function senderRoleType(string $caseTypeId): string {
 		$source = $this->configuredSource(schemaKey: 'role_type_schema');
@@ -201,7 +205,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 		foreach (self::SENDER_ROLES as $generic) {
 			foreach ($types as $type) {
 				if (($type['genericRole'] ?? '') === $generic) {
-					return (string)($type['id'] ?? ReferenceId::of(value: ($type['@self'] ?? null)));
+					return (string)($type['id'] ?? (new ReferenceId())->idOf(value: ($type['@self'] ?? null)));
 				}
 			}
 		}

@@ -63,10 +63,13 @@ import {
 	PAGE_LOAD,
 	tickCheckbox,
 } from './helpers/nav.ts'
+import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const CASES_URL = `${APP_URL}cases`
 const TASKS_URL = `${APP_URL}tasks`
+// OpenRegister's background job that walks a committed bulk job.
+const BULK_JOB_RUNNER = 'OCA\\OpenRegister\\BackgroundJob\\BulkJobRunner'
 const QUEUE_URL = `${APP_URL}queue`
 
 /** The signed-in user every "Mine" lens is about. */
@@ -181,23 +184,48 @@ async function visit(page: Page, url: string): Promise<void> {
 }
 
 /**
+ * Opens the Tasks index with every task in reach.
+ *
+ * Board DqTaken opens the list on this month's deadlines, as a removable
+ * "Due by" chip (`defaultFilters.dueAt`). That window drops every task
+ * without a deadline, and near a month's end it drops the ones due in the
+ * coming days too. The lens tests are about the chips, so the default window
+ * is removed first, the way a reader would: with the chip's own remove button.
+ *
+ * @param page The page under test.
+ * @return Resolves when the list has redrawn without the window.
+ */
+async function visitTasks(page: Page): Promise<void> {
+	await visit(page, TASKS_URL)
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	const remove = page.getByRole('button', { name: /^Remove filter: Due by/ })
+	await expect(remove).toBeVisible({ timeout: 15_000 })
+	await remove.click()
+	await expect(remove).toHaveCount(0, { timeout: 15_000 })
+}
+
+/**
  * The Cases table, once it has rendered.
  *
  * @param page The page.
  */
 async function casesTable(page: Page): Promise<Locator> {
-	const table = page.getByRole('table')
+	// The list's own table: the page can also draw a record list's table
+	// (cn-record-list-table), so a bare role query matches two.
+	const table = page.getByTestId('cn-object-list-table')
 	await expect(table).toBeVisible({ timeout: 30_000 })
 	return table
 }
 
 const CHIPS = {
 	all: /^(All|Alle)$/,
-	mine: /^(Mine|Van mij)$/,
+	// The manifest labels these lenses My cases and Deadline this week, on
+	// both the Cases and the Tasks list.
+	mine: /^(My cases|Mijn zaken)$/,
 	unclaimed: /^(Unclaimed|Niet toegewezen)$/,
 	closed: /^(Closed|Gesloten)$/,
 	overdue: /^(Overdue|Verlopen)$/,
-	dueThisWeek: /^(Due this week|Deze week te doen)$/,
+	dueThisWeek: /^(Deadline this week|Termijn deze week)$/,
 }
 
 /**
@@ -318,7 +346,10 @@ function inboxQueries(page: Page): URLSearchParams[] {
 	const seen: URLSearchParams[] = []
 	page.on('request', (request) => {
 		const url = request.url()
-		if (url.includes('/api/flow-tasks') === true) {
+		// The inbox is OpenRegister's versioned route (`/api/v1/flow-tasks`)
+		// today; the unversioned spelling is kept so an older engine still
+		// counts.
+		if (/\/api\/(v1\/)?flow-tasks/.test(url) === true) {
 			seen.push(new URL(url).searchParams)
 		}
 	})
@@ -458,15 +489,27 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 				+ 'cannot be started in the last minute of the day',
 		).toBeGreaterThan(Date.now())
 
+		// 🔴 A DEADLINE FAR OUT, NOT NONE. The inbox has no text or object
+		// filter and pages 20 rows sorted `-dueAt`, where an undated task sorts
+		// LAST: behind every dated task this run and earlier runs seeded, it
+		// fell off page one and the All, Mine and Closed lenses read as empty
+		// (live, 29 Nov 2026). Sixty days out heads that sort and stays outside
+		// every window a lens asks for, exactly as no deadline did. It is sixty
+		// days from NOW, to the millisecond, not from 09:00: a fixed hour gave
+		// every run the same instant, and an earlier run's tasks tied with these.
+		const farOut = new Date(Date.now() + 60 * 86_400_000).toISOString()
+
 		tasks['task-mine'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-mine`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: ME,
 			state: 'active',
 		})
 		tasks['task-other'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-other`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: OTHER,
 			state: 'active',
 		})
@@ -477,6 +520,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		tasks['task-unclaimed'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-unclaimed`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			state: 'available',
 			candidateUsers: [ME],
 		})
@@ -486,13 +530,17 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		tasks['task-done'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-done`,
 			objectUuid: cases['mine-open'],
+			dueAt: farOut,
 			assignee: ME,
 			state: 'active',
 		})
 		await invokeFlowTask(api, token, tasks['task-done'], 'complete')
 
 		for (const [key, dueAt] of Object.entries({
-			'task-overdue': instant(-2, 9),
+			// From now, to the millisecond, for the reason `farOut` is: every
+			// run's 09:00 two days back was the same instant, and on the
+			// Overdue lens an earlier run's task tied with this one.
+			'task-overdue': new Date(Date.now() - 2 * 86_400_000).toISOString(),
 			'task-due-today': laterToday,
 			'task-this-week': instant(2, 9),
 			'task-next-month': instant(30, 9),
@@ -737,11 +785,13 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// The stat tile is the widget whose COUNT the Overdue chip
 		// reproduces, so its link is the one that must carry that chip's
 		// filter, key for key.
-		await visit(page, APP_URL)
+		// The stat tiles sit on the Dashboard page; the app's own `/` is My
+		// work, which carries no Overdue tile.
+		await visit(page, `${APP_URL}dashboard`)
 
 		const tile = page.locator('[aria-label="kpi-overdue"]')
 		await expect(tile).toBeVisible({ timeout: 30_000 })
-		await tile.click()
+		await tile.locator('a.cn-stat-widget').click()
 
 		await casesTable(page)
 		await expect(page).toHaveURL(/\/cases\?/, { timeout: 15_000 })
@@ -769,8 +819,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#all-is-the-default-lens-on-tasks-mine-is-one-click-away
 	test('the Tasks index lands on All and offers Mine', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await expectLensActive(page, CHIPS.all)
 		await listSettled(page, 'task-other')
@@ -784,8 +833,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#unclaimed-shows-tasks-nobody-holds
 	test('Unclaimed on Tasks shows the open task nobody holds', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.unclaimed)
 		await listSettled(page, 'task-unclaimed')
@@ -798,8 +846,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#all-shows-every-task
 	test('All on Tasks shows the completed task too', async ({ page }) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.all)
 		await listSettled(page, 'task-other')
@@ -813,8 +860,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('Closed on Tasks shows the completed task and not the open one', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.closed)
 		await listSettled(page, 'task-done')
@@ -825,8 +871,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('Overdue on Tasks leaves out the task due later today', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.overdue)
 		await listSettled(page, 'task-overdue')
@@ -852,8 +897,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 				+ 'endpoint in beforeAll, not read off a version string.',
 		)
 
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.dueThisWeek)
 		await listSettled(page, 'task-this-week')
@@ -870,8 +914,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('the task row shows the priority REQ-TASK-004 has always asked for', async ({
 		page,
 	}) => {
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 
 		// `caseTask.priority` is `facetable`, so it was always reachable
 		// through the sidebar and never present in the row a handler reads.
@@ -913,9 +956,11 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// owns: skipping the whole test on an old engine used to take
 		// dossiq's own claim down with openregister's. Probed by behaviour in
 		// `beforeAll`, never off a version string.
+		// Listening starts after the default window is gone: that first
+		// request carries a `dueAfter` of its own (the month), and it is not
+		// the lens's.
+		await visitTasks(page)
 		const asked = inboxQueries(page)
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 		await chooseLens(page, CHIPS.dueThisWeek)
 
 		// 🔴 THE REQUEST FIRST, THE ROW AFTER. See the Overdue test below for
@@ -995,8 +1040,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		page,
 	}) => {
 		const asked = inboxQueries(page)
-		await visit(page, TASKS_URL)
-		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
+		await visitTasks(page)
 		await chooseLens(page, CHIPS.overdue)
 
 		// 🔴 THE REQUEST IS READ BEFORE ANY ROW IS WAITED FOR, AND THE ORDER
@@ -1075,13 +1119,66 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			await tickCheckbox(row(page, key).first().getByRole('checkbox'))
 		}
 
-		const strip = page.locator('[data-testid="cn-selection-strip"]')
+		const strip = page.locator('[data-testid="cn-bulk-band"]')
 		await expect(strip).toBeVisible({ timeout: 15_000 })
 		await strip.locator(`[data-testid="cn-bulk-action-${actionId}"]`).click()
 
 		const dialog = page.locator('[data-testid="bulk-dialog"]')
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 		return dialog
+	}
+
+	/**
+	 * Rehearse the bulk action, commit it, and let OpenRegister's job run.
+	 *
+	 * The dialog is two steps since the bulk job moved onto the library's
+	 * CnBulkJobProgress: "See what would happen" (`bulk-rehearse`) writes
+	 * nothing and reads back what every case would get, and only the job's
+	 * own commit (`bulk-job-commit`) acts. The commit queues OpenRegister's
+	 * `BulkJobRunner`, which a throwaway instance's cron runs minutes behind
+	 * (or never, under `php -S`), so the runner is driven here through occ,
+	 * the way an operator would, until the job reports itself completed.
+	 * Only then are the counts on screen worth reading.
+	 *
+	 * @param page    The page.
+	 * @param dialog  The open bulk dialog.
+	 * @param applied How many cases the job must apply.
+	 * @return Resolves when the job has completed and the dialog says so.
+	 */
+	async function rehearseAndCommit(page: Page, dialog: Locator, applied: number): Promise<void> {
+		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
+		await expect(rehearse).toBeEnabled({ timeout: 20_000 })
+		const created = page.waitForResponse(
+			(response) => /\/api\/cases\/bulk-jobs$/.test(new URL(response.url()).pathname)
+				&& response.request().method() === 'POST',
+		)
+		await rehearse.click()
+		const preview = await created
+		expect(preview.status(), 'the rehearsal is accepted').toBeLessThan(300)
+		const jobId = Number((await preview.json()).id)
+
+		const commit = dialog.locator('[data-testid="bulk-job-commit"]')
+		await expect(commit, 'the rehearsal comes back with a commit').toBeVisible({ timeout: 30_000 })
+		await commit.click()
+
+		await expect
+			.poll(
+				async () => {
+					// The argument is `{"job_id":N}` and, re-queued for the next
+					// batch, `{"job_id":N,"batch_size":25}`: both, and exactly N.
+					for (const tail of ['}', ',']) {
+						await occRunQueuedJobs(BULK_JOB_RUNNER, `"job_id":${jobId}${tail}`).catch(() => [])
+					}
+					const res = await api.get(`/index.php/apps/openregister/api/v1/bulk-jobs/${jobId}`)
+					const job = await res.json()
+					return `${job.state} ${job.counts?.applied ?? 0}/${job.total}`
+				},
+				{ timeout: 120_000, intervals: [2_000, 5_000], message: `bulk job ${jobId} completes` },
+			)
+			.toBe(`completed ${applied}/${applied}`)
+
+		const done = dialog.locator('[data-testid="bulk-result"], [data-testid="bulk-job-count-applied"]').first()
+		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`), { timeout: 30_000 })
 	}
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
@@ -1115,13 +1212,8 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Quarterly clean-up')
 
-		const execute = dialog.locator('[data-testid="bulk-execute"]')
-		await expect(execute).toBeEnabled({ timeout: 20_000 })
-		await execute.click()
-
-		await expect(
-			dialog.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/2 of 2|2 van 2/, { timeout: 30_000 })
+		await rehearseAndCommit(page, dialog, 2)
+		await expect(dialog.locator('[data-testid="bulk-result"]')).toContainText(/2 of 2|2 van 2/)
 
 		// The engine ran for both cases, not just the dialog's counter.
 		for (const key of ['bulk-a', 'bulk-b']) {
@@ -1134,17 +1226,19 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	test('no reason, no execute', async ({ page }) => {
 		const dialog = await openBulkAction(page, ['suspend-me'], 'suspend')
 
-		// The preview has come back and the case is ready; the only thing
-		// missing is the reason, and that alone keeps Execute disabled.
-		await expect(
-			dialog.locator('[data-testid="bulk-preview-summary"]'),
-		).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.locator('[data-testid="bulk-execute"]')).toBeDisabled()
+		// The suspension's own field (the days) is filled by default; the only
+		// thing missing is the reason, and that alone keeps the first step,
+		// "See what would happen", disabled. Nothing can be committed before
+		// it, so no reason means no execute.
+		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
+		await expect(dialog.locator('[data-testid="bulk-days"]')).toBeVisible({ timeout: 30_000 })
+		await expect(rehearse).toBeDisabled()
+		await expect(dialog.locator('[data-testid="bulk-job-commit"]')).toHaveCount(0)
 
 		await dialog
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Awaiting documents')
-		await expect(dialog.locator('[data-testid="bulk-execute"]')).toBeEnabled()
+		await expect(rehearse).toBeEnabled()
 	})
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
@@ -1161,10 +1255,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await suspend
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Awaiting documents')
-		await suspend.locator('[data-testid="bulk-execute"]').click()
-		await expect(
-			suspend.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(page, suspend, 1)
 
 		// The case itself records the suspension, with the reason: the
 		// journal on the case is what the case page reads to say it is
@@ -1186,10 +1277,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await resume
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Documents received')
-		await resume.locator('[data-testid="bulk-execute"]').click()
-		await expect(
-			resume.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(page, resume, 1)
 
 		await expect
 			.poll(
@@ -1220,11 +1308,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 		await dialog.locator('[data-testid="bulk-new-deadline"]').fill(day(20))
 		await dialog.locator('[data-testid="bulk-reason"]').fill('Complex case')
-		await dialog.locator('[data-testid="bulk-execute"]').click()
-
-		await expect(
-			dialog.locator('[data-testid="bulk-execute-summary"]'),
-		).toContainText(/1 of 1|1 van 1/, { timeout: 30_000 })
+		await rehearseAndCommit(page, dialog, 1)
 
 		await expect
 			.poll(
@@ -1259,7 +1343,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await listSettled(page, 'mine-far')
 		await tickCheckbox(row(page, 'mine-far').first().getByRole('checkbox'))
 
-		const strip = page.locator('[data-testid="cn-selection-strip"]')
+		const strip = page.locator('[data-testid="cn-bulk-band"]')
 		await expect(strip).toBeVisible({ timeout: 15_000 })
 		for (const id of [
 			'reassign',

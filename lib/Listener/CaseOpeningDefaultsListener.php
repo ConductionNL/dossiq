@@ -106,6 +106,8 @@ class CaseOpeningDefaultsListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
 		$payload = $this->payload(entity: $entity);
@@ -113,7 +115,7 @@ class CaseOpeningDefaultsListener implements IEventListener {
 			return;
 		}
 
-		$caseTypeId = ReferenceId::of(value: ($payload['caseType'] ?? null));
+		$caseTypeId = (new ReferenceId())->idOf(value: ($payload['caseType'] ?? null));
 		if ($caseTypeId === '') {
 			return;
 		}

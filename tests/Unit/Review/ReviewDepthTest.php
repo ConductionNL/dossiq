@@ -38,6 +38,23 @@ class ReviewDepthTest extends TestCase {
 	private const CONFIG = ['export' => ['mode' => 'sample', 'sampleSize' => 5]];
 
 	/**
+	 * A drawn seed fits the integer column that stores it (MariaDB refused a 64-bit seed).
+	 *
+	 * @return void
+	 */
+	public function testASeedFitsAThirtyTwoBitIntegerColumn(): void {
+		$depth = new ReviewDepth();
+		for ($i = 0; $i < 200; $i++) {
+			$seed = $depth->seed();
+			$this->assertGreaterThanOrEqual(1, $seed);
+			$this->assertLessThanOrEqual(2147483647, $seed);
+		}
+
+		$recorded = $depth->depthFor(reviewDepth: self::CONFIG, type: 'export')['seed'];
+		$this->assertLessThanOrEqual(ReviewDepth::SEED_MAX, $recorded);
+	}//end testASeedFitsAThirtyTwoBitIntegerColumn()
+
+	/**
 	 * A 200-page export records `sample` 5, a seed, and five distinct pages within the document.
 	 *
 	 * @return void
