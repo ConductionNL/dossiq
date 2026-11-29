@@ -35,6 +35,9 @@ let api: APIRequestContext
 let token: string
 let caseTypeId: string
 let personSchemaId = ''
+
+/** The register that holds the brpPerson schema, read off the instance. */
+let personRegister = ''
 const seededPeople: string[] = []
 
 /**
@@ -54,8 +57,17 @@ async function seedPerson(displayName: string): Promise<string> {
 		const person = (body.results ?? body).find((schema: any) => schema.slug === 'brpPerson')
 		expect(person, 'the brpPerson party schema is installed').toBeTruthy()
 		personSchemaId = String(person.id)
+		// The register is read off the instance, not assumed: brpPerson ships
+		// in dossiq's own register (lib/Settings/dossiq_mock_register.json),
+		// and there is no register called `brp`.
+		const registers = await api.get(`${PARTIES_BASE}/registers?_limit=1000`)
+		expect(registers.ok(), await registers.text()).toBeTruthy()
+		const holder = ((await registers.json()).results ?? []).find((register: any) =>
+			(register.schemas ?? []).map(String).includes(personSchemaId))
+		expect(holder, 'a register holds the brpPerson schema').toBeTruthy()
+		personRegister = String(holder.slug ?? holder.id)
 	}
-	const created = await api.post(`${PARTIES_BASE}/objects/brp/${personSchemaId}`, {
+	const created = await api.post(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}`, {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
 		data: { displayName, name: { surname: displayName } },
 	})
@@ -79,7 +91,7 @@ test.afterAll(async () => {
 		data: { value: null },
 	})
 	for (const id of seededPeople) {
-		await api.delete(`${PARTIES_BASE}/objects/brp/${personSchemaId}/${id}`, {
+		await api.delete(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}/${id}`, {
 			headers: { requesttoken: token },
 		})
 	}

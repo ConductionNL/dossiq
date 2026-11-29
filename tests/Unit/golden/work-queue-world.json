@@ -311,25 +311,21 @@
         ],
         "deadlineInstance": [
             {
-                "case": "a"
+                "case": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e"
+                ],
+                "_limit": 1000
             },
             {
-                "case": "b"
-            },
-            {
-                "case": "c"
-            },
-            {
-                "case": "d"
-            },
-            {
-                "case": "e"
-            },
-            {
-                "case": "cov-1"
-            },
-            {
-                "case": "cov-3"
+                "case": [
+                    "cov-1",
+                    "cov-3"
+                ],
+                "_limit": 1000
             }
         ],
         "caseTask": [

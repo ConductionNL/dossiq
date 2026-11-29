@@ -82,6 +82,64 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A decision on an objection names its proceeding in `bezwaar`, the
+	 * schema's required reference; that is what releases the hold the
+	 * proceeding placed on the case (found live 29 Nov 2026: the listener
+	 * read `objectionProceeding`, which no decision carries, so the hold
+	 * stayed on for good).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
+	 */
+	public function testADecisionNamingItsBezwaarReleasesTheHold(): void {
+		$this->declareOpenRegisterClasses();
+
+		$objection = new ObjectEntity();
+		$objection->setObject(object: ['case' => 'case-1']);
+		// The listener calls find() with named arguments, so the stand-in
+		// carries the mapper's own parameter names.
+		$mapper = new class($objection) {
+			/**
+			 * Hold the objection every lookup answers.
+			 *
+			 * @param ObjectEntity $objection The proceeding.
+			 */
+			public function __construct(private readonly ObjectEntity $objection) {
+			}
+
+			/**
+			 * Answer the proceeding, and the case behind it, for any identifier.
+			 *
+			 * @param string $identifier    The uuid asked for.
+			 * @param bool   $_rbac         Whether RBAC applies.
+			 * @param bool   $_multitenancy Whether multitenancy applies.
+			 *
+			 * @return ObjectEntity The proceeding.
+			 */
+			public function find(string $identifier, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
+				return $this->objection;
+			}
+		};
+
+		$container = $this->container(mapper: $mapper, active: true);
+
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver->method('resolveFromPayload')->willReturn('bezwaarDecision');
+		$decision = new ObjectEntity();
+		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
+
+		$listener = new BezwaarLegalHoldListener(
+			container: $container,
+			slugResolver: $resolver,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$listener->handle(event: new ObjectCreatedEvent($decision));
+
+		$this->assertSame(expected: ['has', 'release'], actual: $this->calls);
+	}//end testADecisionNamingItsBezwaarReleasesTheHold()
+
 	private function declareOpenRegisterClasses(): void {
 		if (class_exists('OCA\\OpenRegister\\Service\\Archival\\LegalHoldService') === false) {
 			eval('namespace OCA\\OpenRegister\\Service\\Archival; class LegalHoldService {}');
@@ -96,17 +154,24 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 * A container whose hold service records calls and whose mapper is the given one.
 	 *
 	 * @param object $mapper The object mapper.
+	 * @param bool   $active Whether the case already carries a hold.
 	 *
 	 * @return ContainerInterface
 	 */
-	private function container(object $mapper): ContainerInterface {
-		$holds = new class($this) {
-			public function __construct(private readonly BezwaarLegalHoldResolveTest $test) {
+	private function container(object $mapper, bool $active=false): ContainerInterface {
+		$holds = new class($this, $active) {
+			/**
+			 * Keep the test that collects the calls and the hold state.
+			 *
+			 * @param BezwaarLegalHoldResolveTest $test   The test collecting the calls.
+			 * @param bool                        $active Whether the case already carries a hold.
+			 */
+			public function __construct(private readonly BezwaarLegalHoldResolveTest $test, private readonly bool $active) {
 			}
 
 			public function hasActiveHold(object $object): bool {
 				$this->test->calls[] = 'has';
-				return false;
+				return $this->active;
 			}
 
 			public function placeHold(object $object, object $order): void {
@@ -134,10 +199,10 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 	 * @return void
 	 */
 	private function created(ContainerInterface $container): void {
-		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturn('objection');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = 'warning ' . $message . ' ' . json_encode($context);
