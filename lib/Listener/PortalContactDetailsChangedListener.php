@@ -39,7 +39,7 @@ use Throwable;
  * the getters are read by `method_exists`, and nothing here throws into
  * portaliq's request.
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  *
  * @template-implements IEventListener<Event>
  */
@@ -87,7 +87,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getSubjectRef') === false || method_exists($event, 'getChannel') === false) {
@@ -136,7 +136,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 *
 	 * @return array<int, string> The names, the given one first.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	private function ownerNames(string $organisation): array {
 		if ($organisation === '' || $this->organisations === null) {
@@ -215,7 +215,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 *
 	 * @return bool True when the channel should follow.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	private function isRunning(array $row, ContactChannelChange $change): bool {
 		$organisation = $change->organisation;

@@ -8,7 +8,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -309,7 +309,7 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function testAPortalNamingItsOrganisationBySlugReachesTheCase(): void {
 		$this->listenerWithSlugs()->handle(event: $this->event(channel: 'post', organisation: 'zuiddrecht'));
@@ -328,7 +328,7 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function testAnUnknownSlugReachesNoCase(): void {
 		$this->listenerWithSlugs()->handle(event: $this->event(channel: 'post', organisation: 'elders'));
