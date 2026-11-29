@@ -62,8 +62,10 @@ final class CreatedCaseRecord {
 	 * @return array<string, mixed>|null The payload, or null.
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function of(Event $event): ?array {
+	public function payloadOf(Event $event): ?array {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return null;
 		}
@@ -78,5 +80,5 @@ final class CreatedCaseRecord {
 		}
 
 		return $payload;
-	}//end of()
+	}//end payloadOf()
 }//end class

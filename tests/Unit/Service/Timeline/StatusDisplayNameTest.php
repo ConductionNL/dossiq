@@ -44,7 +44,7 @@ class StatusDisplayNameTest extends TestCase {
 		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
 		$lookup->expects(self::never())->method('nameFor');
 
-		self::assertSame(expected: '', actual: (new StatusDisplayName(statuses: $lookup))->of(statusTypeId: ''));
+		self::assertSame(expected: '', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: ''));
 	}//end testNoIdShowsNothingAndAsksNothing()
 
 	/**
@@ -56,7 +56,7 @@ class StatusDisplayNameTest extends TestCase {
 		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
 		$lookup->expects(self::once())->method('nameFor')->with('st-1')->willReturn("  In behandeling \n");
 
-		self::assertSame(expected: 'In behandeling', actual: (new StatusDisplayName(statuses: $lookup))->of(statusTypeId: 'st-1'));
+		self::assertSame(expected: 'In behandeling', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-1'));
 	}//end testANamedStatusShowsItsTrimmedName()
 
 	/**
@@ -68,7 +68,7 @@ class StatusDisplayNameTest extends TestCase {
 		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
 		$lookup->method('nameFor')->willReturn('   ');
 
-		self::assertSame(expected: 'st-2', actual: (new StatusDisplayName(statuses: $lookup))->of(statusTypeId: 'st-2'));
+		self::assertSame(expected: 'st-2', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-2'));
 	}//end testABlankNameShowsTheId()
 
 	/**
@@ -80,6 +80,6 @@ class StatusDisplayNameTest extends TestCase {
 		$lookup = $this->createMock(originalClassName: StatusTypeLookup::class);
 		$lookup->method('nameFor')->willThrowException(new RuntimeException('register down'));
 
-		self::assertSame(expected: 'st-3', actual: (new StatusDisplayName(statuses: $lookup))->of(statusTypeId: 'st-3'));
+		self::assertSame(expected: 'st-3', actual: (new StatusDisplayName(statuses: $lookup))->nameOf(statusTypeId: 'st-3'));
 	}//end testAFailingLookupShowsTheId()
 }//end class
