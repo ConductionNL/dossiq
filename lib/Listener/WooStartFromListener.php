@@ -104,8 +104,10 @@ class WooStartFromListener implements IEventListener {
 	 * @return array<string, mixed>|null The object.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EventObjectPayload is a stateless reader.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function payload(ObjectCreatedEvent $event): ?array {
-		return EventObjectPayload::fromValue(object: $event->getObject());
+		return (new EventObjectPayload())->fromValue(object: $event->getObject());
 	}//end payload()
 }//end class

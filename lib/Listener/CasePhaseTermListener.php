@@ -194,8 +194,10 @@ class CasePhaseTermListener implements IEventListener {
 	 * @param Event $event The event.
 	 *
 	 * @return array<string, mixed>|null The object, or null when there is none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
-		return EventObjectPayload::of(event: $event);
+		return (new EventObjectPayload())->payloadOf(event: $event);
 	}//end extractObject()
 }//end class
