@@ -80,29 +80,52 @@ const SUB_CASE_TITLE = `${RUN_PREFIX} deelzaak preview`
 const SUB_CASE_DESCRIPTION = `${RUN_PREFIX} inhoud die alleen de lezer van de deelzaak ziet`
 
 /**
+ * The case list and its rows, in either look the index page draws.
+ *
+ * The Cases page draws a table (`cn-object-list` holding `cn-object-row`
+ * table rows); the Queue draws a list of row cards (`.cn-object-list` holding
+ * `.cn-object-row`), with no row role. The page's only table there is the
+ * "Work queue by case type" side card, so a role-based `table` / `row`
+ * locator found the side card and no case rows at all.
+ */
+const LIST = '[data-testid="cn-object-list"], .cn-object-list'
+const ROWS = '[data-testid="cn-object-row"], .cn-object-row'
+
+/**
  * The scroll container of the case list.
  *
- * Addressed by role rather than by class: the table is the library's and its
- * class names are not dossiq's to depend on.
+ * The library's list test id, with its class as the fallback for the row-card
+ * look, which carries no test id (see LIST).
  *
  * @param page The browser page.
  */
 function listBody(page: Page) {
-	return page.getByRole('table').first()
+	return page.locator(LIST).first()
+}
+
+/**
+ * The last row of this run's seeded cases.
+ *
+ * @param page The browser page.
+ */
+function lastSeededRow(page: Page) {
+	return page.locator(ROWS).filter({ hasText: new RegExp(RUN_PREFIX) }).last()
 }
 
 /**
  * How far the list is scrolled, in pixels.
  *
- * Reads the nearest scrollable ancestor, because the table itself may not be
+ * Reads the nearest scrollable ancestor, because the list itself may not be
  * the element that scrolls.
  *
  * @param page The browser page.
  */
 async function scrollOffset(page: Page): Promise<number> {
 	return page.evaluate(() => {
-		const table = document.querySelector('table')
-		let node: HTMLElement | null = table as HTMLElement | null
+		const list = document.querySelector(
+			'[data-testid="cn-object-list"], .cn-object-list',
+		)
+		let node: HTMLElement | null = list as HTMLElement | null
 		while (node) {
 			if (node.scrollHeight > node.clientHeight + 1) {
 				return node.scrollTop
@@ -117,6 +140,10 @@ test.describe('A case opens beside the list it came from', () => {
 	test.setTimeout(300_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
+		// Forty-one cases are seeded here; the describe's setTimeout does not
+		// reach a hook, which kept the 30 s default and ran out on a busy
+		// instance before the list had its rows.
+		test.setTimeout(300_000)
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const caseType = await ensureCaseType(api, token)
@@ -153,7 +180,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
 
-		const row = page.getByRole('row', { name: new RegExp(RUN_PREFIX) }).last()
+		const row = lastSeededRow(page)
 		await row.scrollIntoViewIfNeeded()
 		const before = await scrollOffset(page)
 		expect(
@@ -177,7 +204,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
 
-		const row = page.getByRole('row', { name: new RegExp(RUN_PREFIX) }).last()
+		const row = lastSeededRow(page)
 		await row.scrollIntoViewIfNeeded()
 		const before = await scrollOffset(page)
 		await row.click()
