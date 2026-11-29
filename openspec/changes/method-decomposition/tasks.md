@@ -2765,3 +2765,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         refuses with 409 `zaakinformatieobject-mapping-unsearchable` and searches nothing, no mapping lets the delete
         go on, a searchable one pages the zaak's ZIOs in its register and schema); dropping the refusal turns it red
         (checked). `tests/Unit/Controller` (2735 tests) green after.
+  - [x] 8fw `Zgw/ApiCredentialResolver::remoteAddress()` (1 unsuppressed Superglobals finding on `$_SERVER`). The
+        connection address behind a forwarded client certificate is read from the request's own server values
+        (`$request->server['REMOTE_ADDR']`, the `@property-read` OCP's `IRequest` declares), not from the process-wide
+        `$_SERVER`; Nextcloud fills those values from `$_SERVER` unchanged, so the address is the same one, and it is
+        still never `getRemoteAddress()`, which answers the forwarded client behind a trusted proxy. The method takes the
+        request and is private; the protected test seam that overrode it is gone, and the tests hand the resolver a real
+        request instead (`tests/Support/ConnectionRequest.php`, an `IRequest` holding headers and server values, since a
+        PHPUnit mock cannot carry the `server` property). phpmd: zero findings on the class under both rulesets
+        (development 9 to 8 under phpmd.xml). Characterisation, green before and after: the 18 tests of
+        `ApiCredentialResolverTest`, now unsubclassed. New: `ApiCredentialResolverEdgesTest::testTheProcessServerValuesAreNotRead`
+        (a trusted `$_SERVER['REMOTE_ADDR']` does not trust a request that names no address), seen red on the old
+        resolver together with the two edges that now name the address on the request. `tests/Unit/Service/Zgw` (362) and
+        `tests/Unit/Middleware` (89) green after; `tests/Unit/Architecture` and `tests/Unit/Support` fail the same 14 as
+        before (CalendarDay's time zone literal, OpenRegister stub drift), none in a touched file.
