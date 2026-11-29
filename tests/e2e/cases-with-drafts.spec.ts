@@ -12,11 +12,9 @@
  * THE ROWS ARE ADDRESSED BY THEIR RUN PREFIX, never by position or count: the
  * Cases index is a shared list on a shared instance.
  *
- * NOT RUN IN THIS LANE (decision 139). No Playwright runs here. Two things the
- * live pass has to confirm before trusting a red: that the second account may
- * create a case on the instance under test, and that `@self.status: "draft"`
- * on a create is how that instance takes a draft (OpenRegister
- * DraftStatusPolicy).
+ * THE COLLEAGUE IS STAFF. The case schema lets `dossiq-medewerkers` create
+ * cases and nobody else, so a bare account is refused 403 on the seed (live
+ * pass 29 Nov 2026). The colleague joins that group in beforeAll.
  *
  * @spec openspec/changes/staff-lists-show-drafts-on-request/specs/case-management/spec.md
  */
@@ -49,6 +47,9 @@ const COLLEAGUE = 'e2e-drafts-colleague'
 
 /** Their password. Must satisfy the instance's password policy. */
 const PASSWORD = 'e2e-Drafts-2026!'
+
+/** The group the case schema lets create cases. */
+const STAFF_GROUP = 'dossiq-medewerkers'
 
 const CHIPS = {
 	all: /^(All|Alle)$/,
@@ -103,6 +104,12 @@ test.describe('Drafts on the Cases list', () => {
 
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', COLLEAGUE, PASSWORD)
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: STAFF_GROUP } })
+		const joined = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${COLLEAGUE}/groups?format=json`,
+			{ form: { groupid: STAFF_GROUP } },
+		)
+		expect(joined.ok(), `the colleague joins ${STAFF_GROUP}: ${await joined.text()}`).toBeTruthy()
 		await provisioning.dispose()
 
 		const machine = await seedStateMachine(adminApi, adminToken)
