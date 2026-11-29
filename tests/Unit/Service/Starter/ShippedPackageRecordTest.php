@@ -158,6 +158,30 @@ final class ShippedPackageRecordTest extends TestCase {
 	}//end testTheInstalledVersionIsTheHighestOfTheSet()
 
 	/**
+	 * A set's installed version is read from the ledger once per request: a
+	 * row that appears behind the service's back is not seen, a ledger write
+	 * through the service is.
+	 *
+	 * @spec openspec/changes/setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheInstalledVersionIsReadOnceAndAWriteReadsAgain(): void {
+		$this->shipped->recordPackage(set: 'pkg-woo', version: '1.2.0', digest: 'abc');
+		self::assertSame(expected: '1.2.0', actual: $this->shipped->installedVersion(set: 'pkg-woo'));
+
+		$this->harness->seed(
+			schema: self::LEDGER_SCHEMA,
+			uuid: 'behind-the-back',
+			row: ['set' => 'pkg-woo', 'setVersion' => '9.0.0', 'targetSchema' => 'caseType', 'targetObject' => 'q'],
+		);
+		self::assertSame(expected: '1.2.0', actual: $this->shipped->installedVersion(set: 'pkg-woo'));
+
+		$this->shipped->recordPackage(set: 'pkg-woo', version: '1.3.0', digest: 'xyz');
+		self::assertSame(expected: '9.0.0', actual: $this->shipped->installedVersion(set: 'pkg-woo'));
+	}//end testTheInstalledVersionIsReadOnceAndAWriteReadsAgain()
+
+	/**
 	 * The ledger is available when its schema is configured, and not otherwise.
 	 *
 	 * @return void
