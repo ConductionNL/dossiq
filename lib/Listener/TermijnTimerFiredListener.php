@@ -122,6 +122,8 @@ class TermijnTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
@@ -133,7 +135,7 @@ class TermijnTimerFiredListener implements IEventListener {
 		// were refused as Anonymous. A signed-in caller keeps writing as
 		// themselves. Without a usable account it is already logged as an
 		// error and told to the admins; nothing was written for this fire.
-		$failure = TimerFire::runAsAccount(
+		$failure = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->dispatch(event: $event)
 		);

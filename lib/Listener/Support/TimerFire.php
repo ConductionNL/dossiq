@@ -51,8 +51,10 @@ final class TimerFire {
 	 * @return array<string, mixed>|null The metadata, or null for another app's or another source's timer.
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function metadataFrom(FlowTimerFiredEvent $event, string $source): ?array {
+	public function metadataFrom(FlowTimerFiredEvent $event, string $source): ?array {
 		$timer    = $event->getTimer();
 		$metadata = ($timer->getMetadata() ?? []);
 		if ((string) $timer->getAppId() !== 'dossiq'
@@ -72,8 +74,10 @@ final class TimerFire {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function isBreach(FlowTimerFiredEvent $event): bool {
+	public function isBreach(FlowTimerFiredEvent $event): bool {
 		return str_starts_with((string) $event->getRungKey(), 'slaBreached:');
 	}//end isBreach()
 
@@ -89,8 +93,10 @@ final class TimerFire {
 	 * @return Throwable|null The failure for the listener to log, or null.
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function runAsAccount(BackgroundServiceAccount $account, callable $operation): ?Throwable {
+	public function runAsAccount(BackgroundServiceAccount $account, callable $operation): ?Throwable {
 		try {
 			$account->runAsWhenNobodyIsSignedIn(operation: $operation);
 		} catch (ServiceAccountUnavailableException $e) {

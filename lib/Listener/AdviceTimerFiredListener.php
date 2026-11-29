@@ -74,20 +74,22 @@ class AdviceTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;
 		}
 
-		$metadata = TimerFire::metadataFrom(event: $event, source: AdviceTimerInterface::METADATA_SOURCE);
+		$metadata = (new TimerFire())->metadataFrom(event: $event, source: AdviceTimerInterface::METADATA_SOURCE);
 		$adviceId = (string) ($metadata['adviceId'] ?? '');
 		if ($metadata === null || $adviceId === '') {
 			return;
 		}
 
 		$rungKey = (string) $event->getRungKey();
-		$failure = TimerFire::runAsAccount(
+		$failure = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->act(adviceId: $adviceId, rungKey: $rungKey)
 		);

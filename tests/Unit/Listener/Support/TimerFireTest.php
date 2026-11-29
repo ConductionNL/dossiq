@@ -70,10 +70,14 @@ class TimerFireTest extends TestCase {
 	public function testMetadataOnlyForADossiqTimerFromTheSource(): void {
 		$meta = ['source' => 'termijn', 'caseId' => 'case-1'];
 
-		$this->assertSame($meta, TimerFire::metadataFrom($this->event('dossiq', $meta), 'termijn'));
-		$this->assertNull(TimerFire::metadataFrom($this->event('dossiq', $meta), 'advice'));
-		$this->assertNull(TimerFire::metadataFrom($this->event('pipelinq', $meta), 'termijn'));
-		$this->assertNull(TimerFire::metadataFrom($this->event('dossiq', null), 'termijn'));
+		$fire = new TimerFire();
+		$this->assertSame(
+			expected: $meta,
+			actual: $fire->metadataFrom(event: $this->event(appId: 'dossiq', metadata: $meta), source: 'termijn')
+		);
+		$this->assertNull(actual: (new TimerFire())->metadataFrom(event: $this->event(appId: 'dossiq', metadata: $meta), source: 'advice'));
+		$this->assertNull(actual: (new TimerFire())->metadataFrom(event: $this->event(appId: 'pipelinq', metadata: $meta), source: 'termijn'));
+		$this->assertNull(actual: (new TimerFire())->metadataFrom(event: $this->event(appId: 'dossiq', metadata: null), source: 'termijn'));
 	}//end testMetadataOnlyForADossiqTimerFromTheSource()
 
 	/**
@@ -82,10 +86,10 @@ class TimerFireTest extends TestCase {
 	 * @return void
 	 */
 	public function testABreachIsAnSlaBreachedRung(): void {
-		$this->assertTrue(TimerFire::isBreach($this->event('dossiq', [], 'slaBreached:intake')));
-		$this->assertFalse(TimerFire::isBreach($this->event('dossiq', [], 'reminder:intake')));
-		$this->assertFalse(TimerFire::isBreach($this->event('dossiq', [], 'xslaBreached:intake')));
-		$this->assertFalse(TimerFire::isBreach($this->event('dossiq', [], null)));
+		$this->assertTrue(condition: (new TimerFire())->isBreach(event: $this->event(appId: 'dossiq', metadata: [], rung: 'slaBreached:intake')));
+		$this->assertFalse(condition: (new TimerFire())->isBreach(event: $this->event(appId: 'dossiq', metadata: [], rung: 'reminder:intake')));
+		$this->assertFalse(condition: (new TimerFire())->isBreach(event: $this->event(appId: 'dossiq', metadata: [], rung: 'xslaBreached:intake')));
+		$this->assertFalse(condition: (new TimerFire())->isBreach(event: $this->event(appId: 'dossiq', metadata: [], rung: null)));
 	}//end testABreachIsAnSlaBreachedRung()
 
 	/**
@@ -100,19 +104,33 @@ class TimerFireTest extends TestCase {
 			$ran = true;
 		};
 
-		$working = $this->createMock(BackgroundServiceAccount::class);
+		$working = $this->createMock(originalClassName: BackgroundServiceAccount::class);
 		$working->expects($this->once())->method('runAsWhenNobodyIsSignedIn')->with($operation)
 			->willReturnCallback(static fn (callable $op): mixed => $op());
-		$this->assertNull(TimerFire::runAsAccount($working, $operation));
-		$this->assertTrue($ran);
+		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $working, operation: $operation));
+		$this->assertTrue(condition: $ran);
 
-		$unavailable = $this->createMock(BackgroundServiceAccount::class);
-		$unavailable->method('runAsWhenNobodyIsSignedIn')->willThrowException(new ServiceAccountUnavailableException('none'));
-		$this->assertNull(TimerFire::runAsAccount($unavailable, $operation));
+		$unavailable = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$unavailable->method('runAsWhenNobodyIsSignedIn')->willThrowException(new ServiceAccountUnavailableException(message: 'none'));
+		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $unavailable, operation: $operation));
 
 		$failure = new RuntimeException('db down');
-		$failing = $this->createMock(BackgroundServiceAccount::class);
+		$failing = $this->createMock(originalClassName: BackgroundServiceAccount::class);
 		$failing->method('runAsWhenNobodyIsSignedIn')->willThrowException($failure);
-		$this->assertSame($failure, TimerFire::runAsAccount($failing, $operation));
+		$this->assertSame(expected: $failure, actual: (new TimerFire())->runAsAccount(account: $failing, operation: $operation));
 	}//end testRunAsAccountReportsOnlyRealFailures()
+
+	/**
+	 * The three readings are instance methods, so no listener reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheReadingsAreInstanceMethods(): void {
+		foreach (['metadataFrom', 'isBreach', 'runAsAccount'] as $method) {
+			$reflection = new \ReflectionMethod(objectOrMethod: TimerFire::class, method: $method);
+			$this->assertFalse(condition: $reflection->isStatic(), message: $method.' is static');
+		}
+	}//end testTheReadingsAreInstanceMethods()
 }//end class
