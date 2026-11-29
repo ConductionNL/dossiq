@@ -96,6 +96,8 @@ class NormaliseCommunicationChannelValues implements IRepairStep {
 	 * The name the upgrade log prints.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function getName(): string {
 		return 'Turn every Dossiq case communication channel into a channel slug';

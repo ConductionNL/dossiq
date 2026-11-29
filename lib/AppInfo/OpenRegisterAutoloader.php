@@ -192,6 +192,8 @@ final class OpenRegisterAutoloader {
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-autoload-prelude/spec.md
 	 */
 	public static function unregister(): void {
 		if (self::$loader !== null) {
@@ -211,6 +213,8 @@ final class OpenRegisterAutoloader {
 	 * @param string $class   The fully qualified class name being resolved.
 	 *
 	 * @return string|null The candidate file, or null when not OpenRegister's.
+	 *
+	 * @spec openspec/specs/apphost-autoload-prelude/spec.md
 	 */
 	public static function classFile(string $appPath, string $class): ?string {
 		if (str_starts_with($class, self::OPENREGISTER_NAMESPACE) === false) {

@@ -57,6 +57,8 @@ class MessageFacts {
 	 * @param array<string, mixed> $payload The rule's mapped payload.
 	 *
 	 * @return string The title.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
 	public function titleFor(array $message, array $payload): string {
 		$mapped = ($payload['title'] ?? null);
@@ -88,6 +90,8 @@ class MessageFacts {
 	 * @param array<string, mixed> $message The message.
 	 *
 	 * @return string The correspondent, or ''.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
 	public function correspondent(array $message): string {
 		$correspondent = ($message['correspondent'] ?? null);
@@ -124,6 +128,8 @@ class MessageFacts {
 	 * @param array<string, mixed> $message The message.
 	 *
 	 * @return string The date.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
 	public function receivedDate(array $message): string {
 		$received = $this->dates->toCalendarDateOrNull(value: ($message['receivedAt'] ?? null));
