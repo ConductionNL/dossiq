@@ -29,6 +29,8 @@
  * e2e instance, so the only text asserted is text this fixture seeded.
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { ensureUser, provisioningContext } from './helpers/auth.ts'
 import {
@@ -62,6 +64,51 @@ let omgInBehandeling = ''
 /** The case being rebound, and the number that must survive it. */
 let runningCase = ''
 let caseNumber = ''
+
+/** The group a rebind asks for (CaseRebindGate::COORDINATOR_GROUP). */
+const COORDINATORS = 'dossiq-coordinators'
+
+/** The session's own account, a coordinator while this file runs. */
+let coordinator = ''
+
+/**
+ * The session's user id.
+ *
+ * @param api The admin request context.
+ * @return The uid the session resolves to.
+ */
+async function whoAmI(api: APIRequestContext): Promise<string> {
+	const whoami = await api.get('/ocs/v2.php/cloud/user?format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	const uid = String((await whoami.json())?.ocs?.data?.id ?? '')
+	expect(uid, 'the session must resolve to a user id').not.toBe('')
+	return uid
+}
+
+/**
+ * One OCS provisioning call, form-encoded as that API reads it.
+ *
+ * @param api    The admin request context.
+ * @param token  The request token.
+ * @param method post or delete.
+ * @param path   The OCS path.
+ * @param data   The form fields.
+ * @return The HTTP status.
+ */
+async function ocsForm(
+	api: APIRequestContext,
+	token: string,
+	method: 'post' | 'delete',
+	path: string,
+	data: Record<string, string>,
+): Promise<number> {
+	const response = await api[method](path, {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		form: data,
+	})
+	return response.status()
+}
 
 /** An authenticated account that is not a case coordinator. */
 const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
@@ -136,6 +183,34 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		})
 		runningCase = objectId(seeded)
 		caseNumber = String(seeded.caseNumber ?? seeded.identificatie ?? '')
+
+		// The session acts as the coordinator. Rebinding is a membership of
+		// `dossiq-coordinators` (CaseRebindGate::mayRebind), with no superuser
+		// shortcut, so the admin session is made a member for this file and
+		// taken out again after it.
+		coordinator = await whoAmI(api)
+		await ocsForm(api, token, 'post', '/ocs/v2.php/cloud/groups', {
+			groupid: COORDINATORS,
+		})
+		expect(
+			await ocsForm(api, token, 'post', `/ocs/v2.php/cloud/users/${coordinator}/groups`, {
+				groupid: COORDINATORS,
+			}),
+			'the session should have been made a coordinator',
+		).toBeLessThan(300)
+		await api.dispose()
+	})
+
+	test.afterAll(async ({ playwright, baseURL }) => {
+		if (coordinator === '') {
+			return
+		}
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		await ocsForm(api, token, 'delete', `/ocs/v2.php/cloud/users/${coordinator}/groups`, {
+			groupid: COORDINATORS,
+		})
+		await api.dispose()
 	})
 
 	/**
@@ -323,7 +398,11 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		// The journal carries both bindings and the reason, so the next person
 		// reading this case does not have to dig through the store to find out
 		// what it used to be.
-		const activity = JSON.parse(String(rebound.activity ?? '[]'))
+		// `activity` is declared a JSON-encoded string; OpenRegister answers
+		// it decoded. Read the stored fact either way.
+		const activity = typeof rebound.activity === 'string'
+			? JSON.parse(rebound.activity || '[]')
+			: (rebound.activity ?? [])
 		const entry = activity.find((row: any) => row.type === 'case-type-rebind')
 		expect(entry, 'the rebind is on the journal').toBeTruthy()
 		expect(entry.fromCaseType).toBe(kapvergunning)

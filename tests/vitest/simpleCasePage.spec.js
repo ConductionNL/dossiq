@@ -271,7 +271,7 @@ describe('the stage', () => {
 describe('the actions', () => {
 	const ids = original.headerActions.map((action) => action.id)
 
-	it('patches only actions that exist, and leaves none of the 52 unplaced', () => {
+	it('patches only actions that exist, and leaves none of the 53 unplaced', () => {
 		const patched = Object.keys(overlay.configPatch.headerActions)
 		for (const id of patched) {
 			expect(ids, id).toContain(id)
@@ -301,10 +301,11 @@ describe('the actions', () => {
 		// joined Case beside Score bid (grant-cases-from-application-to-settlement 1.2).
 		// 51: Plan a session joined Case beside Settle grant (complaints-are-a-case-type 2.3).
 		// 52: Propose award joined Case beside Score bid (tenders-run-on-the-tender-case-type 3.2).
-		expect(placed).toHaveLength(52)
+		// 53: Impose recovery joined Case beside Settle grant (grant-cases-from-application-to-settlement 1.2b).
+		expect(placed).toHaveLength(53)
 		expect(count('quick')).toBe(3)
 		expect(count('top')).toBe(1)
-		expect(count('Case')).toBe(37)
+		expect(count('Case')).toBe(38)
 		expect(count('Publication')).toBe(4)
 		expect(count('Dossier')).toBe(5)
 		expect(count('admin')).toBe(2)
@@ -434,8 +435,13 @@ describe('the tabs', () => {
 		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
-		// The Besluiten tab: the decisions, then the decision letter and the advice on the case (DqZaakBesluiten).
-		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-advice-requests'])
+		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqZaakBesluiten).
+		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests'])
+		// The chain reads dossiq's chain route and starts a wijzigingsbeschikking on the one in force only (beschikking-chain-on-the-case).
+		const chain = simple.widgets.find((widget) => widget.id === 'case-decision-chain')
+		expect(chain.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/decision-letters', responsePath: 'results' })
+		expect(chain.content.rowAction).toMatchObject({ endpoint: '/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment', method: 'POST', labels: { field: 'state', map: { replaced: '', draft: '' } } })
+		expect(chain.content.pill.cases.map((entry) => entry.label)).toEqual(['In force now', 'Replaced by {replacedBy}', 'Replaced'])
 		const advice = simple.widgets.find((widget) => widget.id === 'case-advice-requests')
 		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' } })
 		// The Betrokkenen tab holds the people panel's sections as cards (DqZaakBetrokkenen).
@@ -575,7 +581,7 @@ describe('the tabs', () => {
 		// DqZaak titles them; the cards the simple page adds are its own.
 		// The banner stack is titled Status, as the side card DqZaak draws.
 		const patched = ['goal-plan', 'case-panels', 'case-stages', 'case-tile-deadline', 'case-terms', 'case-flow-runs', 'case-kpis-hours', 'case-email-panel', 'case-status-declaration', 'case-banner-stack', 'case-attention', 'case-archival-panel', 'case-files', 'case-timeline-panel', 'case-notes-panel']
-		const added = ['case-note-card', 'case-investigation-steps', 'case-request', 'case-details', 'case-priority-card', 'case-locations-card', 'case-plan-card', 'case-goals', 'case-publication', 'case-contact-moments-card', 'case-acknowledgement-card', 'case-conversations-card', 'case-customer-record-card', 'case-resident-thread', 'case-tasks-card', 'case-planned-actions-card', 'case-incidents-card', 'case-calendar-card', 'case-deck-card', 'case-parties-card', 'case-party-roles-card', 'case-seats-card', 'case-access-card', 'case-shares-card', 'case-objection-hearings', 'case-objection-advice', 'case-objection-decision', 'case-social-indications', 'case-social-meetings', 'case-tender-bids', 'case-objection-grounds', 'case-objection-advice-card', 'case-grant-decisions', 'case-grant-advances', 'case-related-card', 'case-sub-cases-card', 'case-objects-card', 'case-programme-card', 'case-object-types-link-card', 'case-decision-letter', 'case-advice-requests', 'case-ai-activity', 'case-macros', 'case-assistant-chat', 'case-related-cases-card', 'case-household-cases-card', 'case-document-verdicts-card', 'case-refusal-grounds-card', 'case-completeness-card', 'case-projects-card', 'case-archive-marking-card', 'case-archive-mismatch', 'case-notes-tab']
+		const added = ['case-note-card', 'case-investigation-steps', 'case-request', 'case-details', 'case-priority-card', 'case-locations-card', 'case-plan-card', 'case-goals', 'case-publication', 'case-contact-moments-card', 'case-acknowledgement-card', 'case-conversations-card', 'case-customer-record-card', 'case-resident-thread', 'case-tasks-card', 'case-planned-actions-card', 'case-incidents-card', 'case-calendar-card', 'case-deck-card', 'case-parties-card', 'case-party-roles-card', 'case-seats-card', 'case-access-card', 'case-shares-card', 'case-objection-hearings', 'case-objection-advice', 'case-objection-decision', 'case-social-indications', 'case-social-meetings', 'case-tender-bids', 'case-objection-grounds', 'case-objection-advice-card', 'case-grant-decisions', 'case-grant-advances', 'case-related-card', 'case-sub-cases-card', 'case-objects-card', 'case-programme-card', 'case-object-types-link-card', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests', 'case-ai-activity', 'case-macros', 'case-assistant-chat', 'case-related-cases-card', 'case-household-cases-card', 'case-document-verdicts-card', 'case-refusal-grounds-card', 'case-completeness-card', 'case-projects-card', 'case-archive-marking-card', 'case-archive-mismatch', 'case-notes-tab']
 		const others = (config) =>
 			config.widgets.filter((widget) => !patched.includes(widget.id) && !added.includes(widget.id))
 		added.push('case-summary')

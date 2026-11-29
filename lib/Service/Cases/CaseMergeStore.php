@@ -79,6 +79,8 @@ class CaseMergeStore {
 	 * @param string $caseId The case uuid.
 	 *
 	 * @return array<string, mixed>|null The case, or null when it cannot be read.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function readCase(string $caseId): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -108,6 +110,8 @@ class CaseMergeStore {
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function patchCase(string $caseId, array $changes): bool {
 		return $this->patchRow(schemaId: $this->caseSchemaId(), id: $caseId, changes: $changes);
@@ -121,6 +125,8 @@ class CaseMergeStore {
 	 * @param array<string, mixed> $changes  The fields to write.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function patchRow(string $schemaId, string $id, array $changes): bool {
 		$objectService = $this->settingsService->getObjectService();
@@ -165,6 +171,8 @@ class CaseMergeStore {
 	 * @param array<string, mixed> $filters  The field filter.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function rowsFor(string $schemaId, array $filters): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -192,6 +200,8 @@ class CaseMergeStore {
 	 * @param string $slug The schema slug as the register declares it.
 	 *
 	 * @return string The id, empty when the slug is unknown or unconfigured.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function schemaId(string $slug): string {
 		$configKey = (string)(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');

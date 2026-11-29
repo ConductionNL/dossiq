@@ -38,6 +38,16 @@ use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 final class CitizenCaseCollection {
 
 	/**
+	 * The words of boards MijnZaken and MijnZakenTabel on the case tag, per turn
+	 * value; `applicant` is drawn in the warning tone (portaliq#1253).
+	 */
+	private const TURN_WORDS = [
+		'applicant' => 'Wacht op u',
+		'thirdParty' => 'In behandeling',
+		'us' => 'In behandeling',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $caseListIntro The text an organisation shows above Mijn zaken; empty shows none.
@@ -104,7 +114,12 @@ final class CitizenCaseCollection {
 				// A question about THIS case, started from its detail.
 				'actions' => [PortalConversation::ASK_ACTION],
 			],
-			'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS,
+			// The turn's words also on the field itself: portaliq's case card reads
+			// them from `fieldConfigs.<turnField>.valueLabels` (the contract's place
+			// for a field's value words), so without this no card drew "Wacht op u".
+			'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS + [
+				'portalTurn' => ['valueLabels' => self::TURN_WORDS],
+			],
 			// The case detail carries what has happened on it. The
 			// contract names the method rather than embedding the
 			// entries, because the manifest is built once per subject
@@ -113,13 +128,7 @@ final class CitizenCaseCollection {
 			'turnField' => 'portalTurn',
 			'dueField' => 'deadline',
 			'valueLabels' => [
-				'portalTurn' => [
-					// The words of boards MijnZaken and MijnZakenTabel on the case
-					// tag; `applicant` is drawn in the warning tone (portaliq#1253).
-					'applicant' => 'Wacht op u',
-					'thirdParty' => 'In behandeling',
-					'us' => 'In behandeling',
-				],
+				'portalTurn' => self::TURN_WORDS,
 			],
 		];
 	}//end caseDetailKeys()

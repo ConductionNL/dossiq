@@ -50,8 +50,10 @@ Written 12 Oct 2026 (lane L7), not run (live pass, decision 139): `tests/e2e/cmm
 
 ## 6. Quality
 
-- [ ] 6.1 Analyzers green on the touched files: lint, phpcs, psalm, phpstan individually, phpmd per subdir; eslint and vitest for the frontend removals.
-- [ ] 6.2 Hydra gates with `--scope-to-diff` report 0 FAIL on the diff; gate-16 `@spec` tags on every changed method point at `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
+- [x] 6.1 Analyzers green on the touched files: lint, phpcs, psalm, phpstan individually, phpmd per subdir; eslint and vitest for the frontend removals.
+  - Run 29 Nov 2026 on development (help-dossiq-5) over the files this change leaves behind (`lib/Service/CasePlanProjectionService.php`, `lib/Service/CasePlanDrain/`, `lib/Repair/MigrateCmmnCasePlans.php`, `lib/Command/MigrateCasePlansCommand.php`): `php -l`, phpcs, phpstan and phpmd (per subdir) clean. Psalm 7 reported seven `MissingOverrideAttribute`; six are fixed with `#[Override]` on the drain service, its repair step and its occ command. The seventh, `CasePlanProjectionService::projectForCase`, stays as on development: the attribute counts as a dependency and lifts the class's phpmd coupling to 14 (limit 13), a new phpmd finding, so it waits for a split of that class. The frontend removals (4.1) have no files left to lint; `tests/Unit/Service/CmmnRetirementTest.php` and every `Cmmn|CasePlan` unit test pass (123 tests).
+- [x] 6.2 Hydra gates with `--scope-to-diff` report 0 FAIL on the diff; gate-16 `@spec` tags on every changed method point at `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
+  - Run 29 Nov 2026 (hydra `scripts/diff-check.sh --base origin/development`): php -l, phpcs, phpstan, phpmd, phpunit, units and floor PASS with no new findings. Gates 23, 66, 119 and 124 FAIL with the same counts on a clean `origin/development` checkout (AiAuditLog, ApiCredentialResolver, the procedure-file count, the speed budget), so none is on this change's lines. Every method keeps its `@spec` tag on this change's spec; the archive moves them to `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
 
 ## 7. CaseModelEngine (decision 400)
 

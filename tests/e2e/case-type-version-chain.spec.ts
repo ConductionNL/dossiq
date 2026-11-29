@@ -41,7 +41,28 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	updateObject,
 } from './helpers/fixtures.ts'
+
+/**
+ * A status row's name as written. The blueprint answers a translatable field
+ * as its language map (`{ nl: 'Ontvangen' }`), which the page reads through
+ * `nameOf` in src/utils/caseTypeBlueprint.js; the objects API answers the
+ * plain string. Both are the same stored fact.
+ *
+ * @param status A status row from either answer.
+ * @return The name in its source language, or '' when it has none.
+ */
+function nameOf(status: any): string {
+	const name = status?.name
+	if (typeof name === 'string') {
+		return name
+	}
+	if (name !== null && typeof name === 'object') {
+		return String(name.nl ?? Object.values(name)[0] ?? '')
+	}
+	return ''
+}
 
 /** The shared identifier that makes these rows versions of one case type. */
 const IDENTIFIER = `${RUN_PREFIX.toLowerCase()}-versiereeks`
@@ -59,6 +80,10 @@ let statusOneOntvangen = ''
 let runningCase = ''
 
 test.describe('A case type carries its versions, and a case can move along them', () => {
+	// Each scenario stands on the one before it (the draft, its publication,
+	// the move). Serial, so a red skips the rest instead of running them
+	// against a fresh worker whose ids are empty.
+	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
@@ -71,6 +96,15 @@ test.describe('A case type carries its versions, and a case can move along them'
 				identifier: IDENTIFIER,
 				description: 'Throwaway caseType for the version-chain e2e layer.',
 				processingDeadline: 'P30D',
+				// What publishing asks of every case type
+				// (PublicationChecks::REQUIRED_FIELDS). The new version copies
+				// them, so version 2 can be published in the scenario below.
+				purpose: 'De versiereeks van een zaaktype doorlopen.',
+				trigger: 'Aanvraag van een inwoner.',
+				subject: 'Versiereeks',
+				origin: 'aanvragen',
+				confidentiality: 'openbaar',
+				responsibleUnit: 'Team Zaaktypen',
 				isDraft: false,
 				version: 1,
 			}),
@@ -170,9 +204,12 @@ test.describe('A case type carries its versions, and a case can move along them'
 			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
 		const ontvangen = (await statuses.json()).statusTypes.find(
-			(status: any) => status.name === 'Ontvangen',
+			(status: any) => nameOf(status) === 'Ontvangen',
 		)
 		expect(ontvangen, 'version 2 carries its own Ontvangen').toBeTruthy()
+		await updateObject(api, token, 'caseType', versionTwo, {
+			initialStatus: objectId(ontvangen),
+		})
 
 		const response = await api.post(
 			`/index.php/apps/dossiq/api/case-types/${versionTwo}/publish`,
@@ -262,7 +299,11 @@ test.describe('A case type carries its versions, and a case can move along them'
 		expect(moved.caseType).toBe(versionTwo)
 		expect(moved.status).not.toBe(statusOneOntvangen)
 
-		const journal = JSON.parse(moved.activity || '[]')
+		// `activity` is declared a JSON-encoded string; OpenRegister answers
+		// it decoded. Read the stored fact either way.
+		const journal = typeof moved.activity === 'string'
+			? JSON.parse(moved.activity || '[]')
+			: (moved.activity ?? [])
 		const entry = journal[journal.length - 1]
 		expect(entry.type).toBe('case-type-version-move')
 		expect(entry.fromCaseType).toBe(versionOne)
@@ -293,16 +334,21 @@ test.describe('A case type carries its versions, and a case can move along them'
 				order: 3,
 			}),
 		)
-		await api.put(
+		// PATCH, not a read-modify-write PUT: OpenRegister answers the case's
+		// JSON-encoded `activity` decoded, and a PUT of that read is refused
+		// for its type. Only the status is the point here.
+		const placed = await api.patch(
 			`/index.php/apps/openregister/api/objects/dossiq/case/${runningCase}`,
 			{
-				headers: { requesttoken: token },
-				data: {
-					...(await showObject(api, 'case', runningCase)),
-					status: onlyOnTwo,
-				},
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				data: { status: onlyOnTwo },
 			},
 		)
+		expect(placed.ok(), await placed.text()).toBeTruthy()
+		expect(
+			(await showObject(api, 'case', runningCase)).status,
+			'the case sits in the status only version 2 carries',
+		).toBe(onlyOnTwo)
 
 		const response = await api.post(
 			`/index.php/apps/dossiq/api/case/${runningCase}/version-move`,

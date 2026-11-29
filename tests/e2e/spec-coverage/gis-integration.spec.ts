@@ -21,7 +21,9 @@ import { expect, test } from '@playwright/test'
 import { dismissSupportDialog } from '../helpers/nav.ts'
 
 /** The collection read the Cases index makes for its rows. */
-const CASE_ROWS = /\/apps\/openregister\/api\/objects\/dossiq\/case(\?|$)/
+// OpenRegister serves its object API under /api/v1/ now; the bare path is kept
+// for an older install.
+const CASE_ROWS = /\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/
 
 /**
  * Three cases: two carry a geometry the map can place (a JSON-string Point, as
@@ -91,10 +93,22 @@ test.describe('GIS integration spec coverage', () => {
 		})
 		// Two of the three rows carry a geometry. CnMapWidget draws each
 		// feature with `L.circleMarker`, an SVG path in the overlay pane.
+		// The page counts the located cases before it draws them; wait for that
+		// line, or a pin count can be read while the pins are still arriving.
+		await expect(
+			page.getByText(/\b2 (with an address|met een adres)\b/),
+			'two of the three cases have a location',
+		).toBeVisible({ timeout: 15_000 })
+		// The map draws a point as a pin and a shape as a path, so the two
+		// located cases are one of each, and the unlocated one adds neither.
+		await expect(
+			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
+			'the point case is drawn as one pin, and the unlocated case adds none',
+		).toHaveCount(1, { timeout: 15_000 })
 		await expect(
 			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
-			'every located case is drawn on the map, and the unlocated one is not',
-		).toHaveCount(2, { timeout: 15_000 })
+			'the polygon case is drawn as one shape',
+		).toHaveCount(1, { timeout: 15_000 })
 	})
 
 	// @e2e openspec/specs/gis-integration/spec.md#the-case-map-renders-the-cases-index-in-map-view

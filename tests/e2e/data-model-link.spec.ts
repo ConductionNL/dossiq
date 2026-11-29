@@ -138,7 +138,7 @@ test.describe('the data model is one link away', () => {
 	test('an admin reaches Manage object types from the Objects index', async ({
 		page,
 	}) => {
-		await navToRoute(page, '/case-objects')
+		await navToRoute(page, '/objects')
 
 		const card = page.getByRole('link', { name: new RegExp(OBJECT_TYPES) })
 		await expect(
@@ -210,7 +210,7 @@ test.describe('the data model is one link away', () => {
 		// `visibleIf` against `manifest.runtime.user.isAdmin`, because
 		// CnNavCardGrid reads `permission` on a card nowhere.
 		await page.keyboard.press('Escape')
-		await navToRoute(page, '/case-objects')
+		await navToRoute(page, '/objects')
 		await expect(
 			page.getByRole('link', { name: new RegExp(OBJECT_TYPES) }),
 			'Manage object types must not be offered beside the objects either',

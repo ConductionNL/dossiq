@@ -164,6 +164,8 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 * @param string $caseId The case uuid.
 	 *
 	 * @return list<string> The type names and ids, or [] when the case type drafts nothing.
+	 *
+	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
 	public function documentTypesForCase(string $caseId): array {
 		$case = $this->caseRow(caseId: $caseId);

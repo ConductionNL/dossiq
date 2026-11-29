@@ -45,7 +45,7 @@ class TenderRecordsSchemasTest extends TestCase {
 	private const FIELDS = [
 		'bid' => [
 			'all' => ['tender', 'lot', 'case', 'supplier', 'submittedAt', 'submissionRef', 'priceAmount', 'responses', 'documents', 'state', 'admissibilityNotes', 'evaluationScore'],
-			'required' => ['tender', 'case', 'supplier', 'submittedAt', 'responses', 'state'],
+			'required' => ['tender', 'case', 'supplier', 'submittedAt', 'state'],
 		],
 		'tenderQuestion' => [
 			'all' => ['tender', 'lot', 'submittedBy', 'submittedAt', 'question', 'answer', 'publishedAt', 'noi', 'state'],

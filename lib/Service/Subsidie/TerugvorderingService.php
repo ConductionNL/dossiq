@@ -194,6 +194,55 @@ class TerugvorderingService {
 	}//end createClawbackCase()
 
 	/**
+	 * Impose a recovery the settlement proposed: the manager approves the draft.
+	 *
+	 * The recovery becomes `opgelegd` with `managerGoedgekeurd` set, and its
+	 * objection and payment terms run from the day it is imposed, because that
+	 * is the day the decision reaches the grantee. Only a draft can be imposed.
+	 *
+	 * @param string                 $recoveryId The terugvordering id.
+	 * @param DateTimeImmutable|null $imposedOn  The day it is imposed (clock injection).
+	 *
+	 * @return array<string, mixed> The imposed recovery.
+	 *
+	 * @throws OCSBadRequestException When the recovery is unknown, not a draft, or the save fails.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 */
+	public function impose(string $recoveryId, ?DateTimeImmutable $imposedOn = null): array {
+		[$objectService, $register, $schema] = $this->resolve();
+		$current = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $recoveryId);
+		if ($current === null) {
+			throw new OCSBadRequestException('Terugvordering niet gevonden');
+		}
+
+		if ((string)($current['status'] ?? 'draft') !== 'draft') {
+			throw new OCSBadRequestException('Alleen een concept-terugvordering kan worden opgelegd');
+		}
+
+		$day     = ($imposedOn ?? new DateTimeImmutable());
+		$changes = [
+			'managerGoedgekeurd' => true,
+			'status' => 'opgelegd',
+			'objectionPeriodEnd' => $this->computeBezwaartermijn(publication: $day)->format('Y-m-d'),
+			'paymentTermEnd' => $this->computeBetaaltermijn(publication: $day)->format('Y-m-d'),
+		];
+
+		try {
+			return ($this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: $recoveryId,
+				changes: $changes
+			) ?? array_merge($current, $changes));
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq subsidie: impose recovery failed: ' . $e->getMessage());
+			throw new OCSBadRequestException('Kon terugvordering niet opleggen');
+		}
+	}//end impose()
+
+	/**
 	 * The legal basis, terms and opening state of a clawback published on a date.
 	 *
 	 * @param DateTimeImmutable $publication Publication date.

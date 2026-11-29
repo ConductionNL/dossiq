@@ -108,7 +108,17 @@ function ownRows(page: Page) {
  * @param page The page.
  */
 async function narrowToThisRun(page: Page): Promise<void> {
-	const facet = page.getByRole('button', {
+	// The facets live in the list's side panel, on its Search tab; the panel
+	// starts closed and opens from the Filter button (as case-views-manage
+	// opens its Views tab). By tab id, not by label.
+	const sidebar = page.locator('.cn-index-sidebar-panel')
+	if (!(await sidebar.isVisible())) {
+		await page.getByTestId('cn-actions-bar-filter-button').click()
+	}
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await sidebar.locator('#tab-button-search-tab').click()
+	// Each facet value is a checkbox labelled with the value and its count.
+	const facet = sidebar.getByRole('checkbox', {
 		name: new RegExp(
 			`^${caseTypeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
 		),

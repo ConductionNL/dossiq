@@ -2169,6 +2169,9 @@
 					"grant-settle": {
 						"group": "Case"
 					},
+					"grant-recover": {
+						"group": "Case"
+					},
 					"session-schedule": {
 						"group": "Case"
 					},
@@ -2750,9 +2753,10 @@
 									"widgetIds": [
 										"case-decisions-panel",
 										"case-decision-letter",
+										"case-decision-chain",
 										"case-advice-requests"
 									],
-									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter and the advice on the case as cards."
+									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter, the case's decision letters in issue order, and the advice on the case as cards."
 								},
 								{
 									"label": "Related",
@@ -6925,6 +6929,122 @@
 						}
 					},
 					{
+						"id": "case-decision-chain",
+						"type": "record-list",
+						"title": "Decision letters on this case",
+						"subtitle": "In order of issue, with what holds and what was replaced",
+						"icon": "FileDocumentMultipleOutline",
+						"_note": "DqZaakBesluiten Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's decision-letters route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/decision-letters",
+								"responsePath": "results"
+							},
+							"presentation": "rows",
+							"ruleAbove": true,
+							"strongTitle": true,
+							"title": [
+								"Amending decision letter {amendmentReference}",
+								"Withdrawing decision letter {withdrawalReference}",
+								"Decision letter {decisionReference}",
+								"{reference}"
+							],
+							"meta": {
+								"cases": [
+									{
+										"when": {
+											"all": [
+												{
+													"field": "state",
+													"op": "eq",
+													"value": "draft"
+												},
+												{
+													"field": "draftOf",
+													"op": "notEmpty"
+												}
+											]
+										},
+										"text": "Draft, own number · started from {draftOf} on {draftStartedOn|date}"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "draft"
+										},
+										"text": "Draft, not signed yet"
+									},
+									{
+										"when": {
+											"field": "issuedOn",
+											"op": "notEmpty"
+										},
+										"text": "Issued {issuedOn|date} · signed"
+									}
+								],
+								"text": "Signed"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "in-force"
+										},
+										"label": "In force now",
+										"variant": "success"
+									},
+									{
+										"when": {
+											"all": [
+												{
+													"field": "state",
+													"op": "eq",
+													"value": "replaced"
+												},
+												{
+													"field": "replacedBy",
+													"op": "notEmpty"
+												}
+											]
+										},
+										"label": "Replaced by {replacedBy}",
+										"variant": "default"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "replaced"
+										},
+										"label": "Replaced",
+										"variant": "default"
+									}
+								],
+								"label": "Draft",
+								"variant": "purple"
+							},
+							"rowAction": {
+								"label": "Start a correction",
+								"variant": "outlined",
+								"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+								"method": "POST",
+								"labels": {
+									"field": "state",
+									"map": {
+										"replaced": "",
+										"draft": ""
+									}
+								},
+								"errorText": "The correction could not be started"
+							},
+							"footnote": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
+							"emptyText": "No decision letters on this case yet"
+						}
+					},
+					{
 						"id": "case-ai-activity",
 						"type": "object-list",
 						"title": "What the assistant did on this case",
@@ -7528,6 +7648,7 @@
 					"interim-report-record",
 					"interim-report-assess",
 					"grant-settle",
+					"grant-recover",
 					"session-schedule",
 					"add-location",
 					"case-acknowledgement-met",

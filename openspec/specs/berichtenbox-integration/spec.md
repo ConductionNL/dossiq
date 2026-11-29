@@ -203,7 +203,6 @@ while it is the fallback.
 - **AND** the case timeline SHALL show it
 
 #### Scenario: A refusal is never recorded as a delivery
-@e2e exclude the same cross-app dispatch; covered by the same test with a refusing result
 
 - **GIVEN** an instance whose digital post provider is not configured
 - **WHEN** a handler sends a letter
