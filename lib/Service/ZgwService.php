@@ -1146,7 +1146,8 @@ class ZgwService implements ZgwServiceInterface {
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
-		$result = $this->listedPage(route: $route, filters: $filters, window: ['offset' => (($page - 1) * $pageSize), 'limit' => $pageSize], mappingConfig: $mappingConfig);
+		$window = ['offset' => (($page - 1) * $pageSize), 'limit' => $pageSize];
+		$result = $this->listedPage(route: $route, filters: $filters, window: $window, mappingConfig: $mappingConfig);
 
 		$objects = $result['results'] ?? [];
 		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
@@ -1771,7 +1772,7 @@ class ZgwService implements ZgwServiceInterface {
 	private function storeUpdated(ResourceWrite $write, array $data): JSONResponse {
 		$records = $this->besluitRecordsFor(route: $write->route, mappingConfig: $write->mapping);
 		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
-			// decidiq holds this besluit (REQ-BRC-023): the correction is stored there.
+			// The besluit is held in decidiq (REQ-BRC-023): the correction is stored there.
 			return $this->updatedResponse(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
 		}
 
