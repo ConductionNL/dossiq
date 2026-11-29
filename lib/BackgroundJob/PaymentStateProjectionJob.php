@@ -121,6 +121,7 @@ class PaymentStateProjectionJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function work(): void {
 		if ($this->appManager->isInstalled(CasePaymentReaderInterface::MONEY_APP) === false) {
@@ -131,7 +132,7 @@ class PaymentStateProjectionJob extends TimedJob {
 			return;
 		}
 
-		$sweep = OpenCaseSweep::ofSettings(settingsService: $this->settingsService);
+		$sweep = (new OpenCaseSweep())->ofSettings(settingsService: $this->settingsService);
 		if ($sweep === null) {
 			return;
 		}

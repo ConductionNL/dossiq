@@ -2730,3 +2730,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         and the other `Acknowledg*` suites. Dropping the sent line or the not-sent line from the service turns them
         red (checked). Own tests: `tests/Unit/Service/Notification/AcknowledgementCaseRecordTest` (4),
         `AcknowledgementTimelineLinesTest` (2), and one more in `AcknowledgementPiecesTest` for `metByHand()`.
+  - [x] 8fr `BackgroundJob/OpenCaseSweep::ofSettings()` is an instance method (2 unsuppressed StaticAccess findings, in
+        `AutoCloseOnSilenceJob::openCases()` and `PaymentStateProjectionJob::work()`). As in 8dt2, the jobs build the sweep
+        with `(new OpenCaseSweep())->ofSettings()`; the body is unchanged and still answers a new, configured sweep or null.
+        phpmd: zero findings in `lib/BackgroundJob` under both rulesets. Green before and after: the 56 tests of
+        `OpenCaseSweepTest`, `OpenCaseSweepJobsGoldenTest` and the auto-close and payment-state suites; `OpenCaseSweepTest`
+        builds the sweep the same way. `ApiCredentialResolver::refusalMessage()` (2 more findings) was left: its two callers
+        mock the resolver in their tests, so an instance method there would be stubbed; it needs its own class, which
+        raises the callers' coupling, so it is a slice of its own.

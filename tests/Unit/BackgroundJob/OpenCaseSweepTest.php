@@ -61,7 +61,7 @@ class OpenCaseSweepTest extends TestCase {
 	 * @return OpenCaseSweep|null The sweep, or null.
 	 */
 	private function sweep(?object $objectService, array $config): ?OpenCaseSweep {
-		return OpenCaseSweep::ofSettings(settingsService: $this->settings(objectService: $objectService, config: $config));
+		return (new OpenCaseSweep())->ofSettings(settingsService: $this->settings(objectService: $objectService, config: $config));
 	}//end sweep()
 
 	/**
