@@ -83,7 +83,6 @@ const LABEL = {
 	cancel: /^(Cancel|Annuleren)$/,
 	deleteGoes: /(leaves your list and the menu on the left|verdwijnt uit uw lijst en uit het menu links)/,
 	cannotUndo: /(cannot be undone|niet ongedaan maken)/,
-	deleteSentence: /^(The view leaves your list and the menu on the left\. The cases themselves stay\. This cannot be undone\.|De weergave verdwijnt uit uw lijst en uit het menu links\. De zaken zelf blijven staan\. Dit kunt u niet ongedaan maken\.)$/,
 }
 
 let api: APIRequestContext
@@ -420,10 +419,13 @@ test.describe('A saved view is managed from the side panel', () => {
 		await manageEntry(page, 'delete', id).click()
 		const dialog = deleteDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		// The board's sentence (nextcloud-vue savedViewDeleteStays, the Cases page's "The cases themselves stay."),
-		// with the view named in the subtitle and not again in the sentence.
-		await expect(dialog.getByText(LABEL.deleteSentence), 'the confirm reads the board\'s sentence').toBeVisible()
-		await expect(dialog, 'the subtitle names the view').toContainText(`${RUN_PREFIX} Zin`)
+		// The board's sentence (DqFilterVerwijderen): the view named in it, then what stays in the
+		// Cases page's words (nextcloud-vue savedViewDeleteStays, "The cases themselves stay.").
+		const name = `${RUN_PREFIX} Zin`
+		await expect(dialog, 'the confirm reads the board\'s sentence').toContainText(new RegExp(
+			`(The view "${name}" leaves your list and the menu on the left\\. The cases themselves stay\\. This cannot be undone\\.`
+			+ `|De weergave "${name}" verdwijnt uit uw lijst en uit het menu links\\. De zaken zelf blijven staan\\. Dit kunt u niet ongedaan maken\\.)`,
+		))
 	})
 
 	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
