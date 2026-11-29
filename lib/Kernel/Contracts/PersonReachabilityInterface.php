@@ -46,7 +46,7 @@ interface PersonReachabilityInterface {
 	 *
 	 * @throws Throwable When the register cannot be read; the caller answers that, not "not found".
 	 *
-	 * @spec openspec/changes/contact-reachability/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
+	 * @spec openspec/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
 	 */
 	public function forPerson(string $personId): ?array;
 }//end interface

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/contact-reachability/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
  */
 
 declare(strict_types=1);
