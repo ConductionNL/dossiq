@@ -15,7 +15,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 
 if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\Timer\\WorkingCalendar', false) === false) {
     /**
@@ -75,5 +77,22 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\Timer\\WorkingCalendar', f
 
             return in_array($moment->format('Y-m-d'), (array)($this->definition['nonWorkingDates'] ?? []), true) === false;
         }//end isWorkingDay()
+
+        /**
+         * The instant on the calendar's wall clock, as openregister's local():
+         * unchanged when the definition declares no time zone.
+         *
+         * @param DateTimeInterface $moment The instant.
+         *
+         * @return DateTimeImmutable The instant, on the calendar's wall clock.
+         */
+        public function local(DateTimeInterface $moment): DateTimeImmutable {
+            $zone = (string)($this->definition['timezone'] ?? '');
+            if ($zone === '') {
+                return DateTimeImmutable::createFromInterface($moment);
+            }
+
+            return (new DateTimeImmutable('@'.$moment->format('U.u')))->setTimezone(new DateTimeZone($zone));
+        }//end local()
     }//end class
 }

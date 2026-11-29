@@ -103,6 +103,40 @@ class TermEndRollForTest extends TestCase {
 	}//end testASwitchedOffRollKeepsTheDate()
 
 	/**
+	 * The engine lands on Monday 00:00 on the calendar's clock, which is the
+	 * Sunday in UTC; the rolled day is the Monday on the caller's clock
+	 * (every-term-on-the-working-calendar.spec.ts, Tweede Kerstdag).
+	 *
+	 * @return void
+	 */
+	public function testTheRolledDayIsReadOnTheCalendarsClock(): void {
+		$calendars           = new NamedCalendars();
+		$calendars->calendar = WorkingCalendar::fromArray(['slug' => 'nl-national', 'timezone' => 'Europe/Amsterdam']);
+		$calculator          = new ZeroDayCalculator(answer: new DateTimeImmutable('2026-12-28T00:00:00+01:00'));
+		$tweedeKerstdag      = new DateTimeImmutable('2026-12-26T00:00:00+00:00');
+
+		$end = $this->roll(calendars: $calendars, calculator: $calculator)->rollTermEnd(date: $tweedeKerstdag);
+
+		$this->assertSame(expected: '2026-12-28', actual: $end->format('Y-m-d'));
+		$this->assertSame(expected: '+00:00', actual: $end->format('P'));
+	}//end testTheRolledDayIsReadOnTheCalendarsClock()
+
+	/**
+	 * An end date the engine does not move comes back as the engine answered it.
+	 *
+	 * @return void
+	 */
+	public function testAWorkingDayIsNotMoved(): void {
+		$calendars           = new NamedCalendars();
+		$calendars->calendar = WorkingCalendar::fromArray(['slug' => 'nl-national', 'timezone' => 'Europe/Amsterdam']);
+		$friday              = new DateTimeImmutable('2026-06-19T00:00:00+00:00');
+
+		$end = $this->roll(calendars: $calendars, calculator: new ZeroDayCalculator(answer: $friday))->rollTermEnd(date: $friday);
+
+		$this->assertSame(expected: $friday, actual: $end);
+	}//end testAWorkingDayIsNotMoved()
+
+	/**
 	 * The calendar answers only when both engine classes resolve.
 	 *
 	 * @return void

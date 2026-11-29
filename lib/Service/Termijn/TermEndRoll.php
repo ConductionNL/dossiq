@@ -230,9 +230,11 @@ class TermEndRoll implements TermEndRollInterface {
 		try {
 			$calendar = $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation);
 
-			return $engine['calculator']->add(
+			$landing = $engine['calculator']->add(
 				new SlaAddition(start: $ask->date, value: 0.0, unit: TermijnTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
 			);
+
+			return $this->onTheCallersClock(landing: $landing, calendar: $calendar, date: $ask->date);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Dossiq termijn: engine timer call failed, domain flow continues on case data',
@@ -241,6 +243,33 @@ class TermEndRoll implements TermEndRollInterface {
 			return $this->fallbackRoll(date: $ask->date, because: 'the engine calendar could not be read');
 		}
 	}//end engineRoll()
+
+	/**
+	 * The rolled day, on the caller's own clock.
+	 *
+	 * The engine answers the start of the working day on the CALENDAR's clock:
+	 * Saturday 26 December rolls to Monday 28 December 00:00 Europe/Amsterdam,
+	 * which is Sunday 27 December 22:00 UTC. A term end is a day, and every
+	 * caller reads it with format('Y-m-d') on its own zone, so reading that
+	 * instant named the Sunday. The day is therefore read on the calendar's
+	 * clock and handed back at the caller's time of day and zone. An end date
+	 * that did not move comes back untouched.
+	 *
+	 * @param DateTimeImmutable $landing  The engine's answer.
+	 * @param object            $calendar The calendar the engine walked.
+	 * @param DateTimeImmutable $date     The date the caller asked about.
+	 *
+	 * @return DateTimeImmutable The rolled day at the caller's time of day.
+	 */
+	private function onTheCallersClock(DateTimeImmutable $landing, object $calendar, DateTimeImmutable $date): DateTimeImmutable {
+		if ($landing->getTimestamp() === $date->getTimestamp() || method_exists($calendar, 'local') === false) {
+			return $landing;
+		}
+
+		$day = $calendar->local(moment: $landing)->format('Y-m-d');
+
+		return new DateTimeImmutable($day.' '.$date->format('H:i:s.u'), $date->getTimezone());
+	}//end onTheCallersClock()
 
 	/**
 	 * The roll on dossiq's own calendar, used only when the engine cannot answer.
