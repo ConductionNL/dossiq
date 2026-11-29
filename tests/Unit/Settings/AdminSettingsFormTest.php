@@ -204,7 +204,10 @@ class AdminSettingsFormTest extends TestCase {
 	}//end testAutoFinaliseIsOnOnlyForOne()
 
 	/**
-	 * The form registers in the dossiq section, first, with no delegatable keys.
+	 * The form registers in the dossiq section, first, delegating the Mail
+	 * tab's shared mailbox keys.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 *
 	 * @return void
 	 */
@@ -218,6 +221,26 @@ class AdminSettingsFormTest extends TestCase {
 		self::assertSame('dossiq', $form->getSection());
 		self::assertSame(10, $form->getPriority());
 		self::assertNull($form->getName());
-		self::assertSame([], $form->getAuthorizedAppConfig());
+		$keys = $form->getAuthorizedAppConfig()['dossiq'] ?? [];
+		self::assertContains(needle: 'email_mail_account_id', haystack: $keys);
+		self::assertContains(needle: 'email_imap_folder', haystack: $keys);
+		self::assertSame(expected: ['dossiq'], actual: array_keys(array: $form->getAuthorizedAppConfig()));
 	}//end testTheDelegatedSettingRegistration()
+
+	/**
+	 * info.xml registers the admin page as the one admin panel: the empty
+	 * EmailSettings panel is gone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 */
+	public function testInfoXmlRegistersOneAdminPanel(): void {
+		$xml = simplexml_load_file(filename: dirname(path: __DIR__, levels: 3).'/appinfo/info.xml');
+		self::assertNotFalse(condition: $xml);
+
+		$panels = array_map(callback: 'strval', array: iterator_to_array(iterator: $xml->settings->admin, preserve_keys: false));
+		self::assertSame(expected: ['OCA\\Dossiq\\Settings\\AdminSettings'], actual: $panels);
+		self::assertFalse(condition: class_exists(class: 'OCA\\Dossiq\\Settings\\EmailSettings'));
+	}//end testInfoXmlRegistersOneAdminPanel()
 }//end class

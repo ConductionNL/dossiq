@@ -49,6 +49,30 @@ use OCP\Settings\IDelegatedSettings;
  */
 class AdminSettings implements IDelegatedSettings {
 	/**
+	 * The shared mailbox keys of the Mail tab a delegated admin may manage.
+	 *
+	 * @var string[]
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 */
+	private const MAIL_TAB_KEYS = [
+		'email_mail_account_id',
+		'email_imap_folder',
+		'email_intake_blocklist',
+		'email_intake_junk_rules',
+		'email_intake_role',
+		'email_transport',
+		'email_poll_interval',
+		'email_poll_batch_size',
+		'email_fallback_case_type',
+		'email_from_address',
+		'email_from_name',
+		'email_recipient_allowlist',
+		'email_case_matching_enabled',
+		'email_case_matching_pattern',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager The app manager.
@@ -275,15 +299,15 @@ class AdminSettings implements IDelegatedSettings {
 	/**
 	 * App config keys an authorized (delegated) admin may manage.
 	 *
-	 * Returned as a map of appId => list of allowed config keys. Dossiq
-	 * exposes no delegatable sub-keys yet, so this is intentionally empty;
-	 * the attribute still scopes the endpoint to full admins.
+	 * Returned as a map of appId => list of allowed config keys: the shared
+	 * mailbox keys of the Mail tab, which a separate, empty EmailSettings panel
+	 * used to delegate before the page became one delegated panel.
 	 *
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
 	public function getAuthorizedAppConfig(): array {
-		return [];
+		return [AppIdentity::APP_ID => self::MAIL_TAB_KEYS];
 	}//end getAuthorizedAppConfig()
 }//end class
