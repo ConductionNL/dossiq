@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  */
-final class ZgwServiceBesluitToDecidiqTest extends TestCase {
+final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 
 	/**
 	 * Objects saved in the local schema.
@@ -49,12 +49,12 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 	/**
 	 * Create a besluit with the given decidiq store and answer status and data.
 	 *
-	 * @param DecidiqBesluitStore $besluitStore The decidiq store double.
+	 * @param DecidiqDecisionStore $besluitStore The decidiq store double.
 	 * @param string              $resource     The BRC resource.
 	 *
 	 * @return array{0: int, 1: mixed}
 	 */
-	private function create(DecidiqBesluitStore $besluitStore, string $resource = 'besluiten'): array {
+	private function create(DecidiqDecisionStore $besluitStore, string $resource = 'besluiten'): array {
 		$objects = new class($this->saved) {
 			/**
 			 * @param array<int, array<string, mixed>> $saved The saved objects.
@@ -99,7 +99,12 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 		);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(
-			static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body]
+			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
+				'valid' => true,
+				'status' => 200,
+				'detail' => '',
+				'enrichedBody' => $body,
+			]
 		);
 
 		$service = (new \ReflectionClass(objectOrClass: ZgwServiceWithBareMappings::class))->newInstanceWithoutConstructor();
@@ -130,8 +135,8 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewBesluitIsStoredInDecidiq(): void {
-		$store = $this->createMock(originalClassName: DecidiqBesluitStore::class);
-		$store->method('receivesNewBesluiten')->willReturn(true);
+		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store->method('receivesNewDecisions')->willReturn(true);
 		$store->expects(self::once())->method('write')->willReturn(['id' => 'dec-1', 'title' => 'Vergunning', 'case' => 'case-1']);
 
 		[$status, $data] = $this->create(besluitStore: $store);
@@ -147,8 +152,8 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedDelegationAnswers503AndWritesNothing(): void {
-		$store = $this->createMock(originalClassName: DecidiqBesluitStore::class);
-		$store->method('receivesNewBesluiten')->willReturn(true);
+		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store->method('receivesNewDecisions')->willReturn(true);
 		$store->method('write')->willThrowException(new RuntimeException('decidesk did not handle the decision request'));
 
 		[$status, $data] = $this->create(besluitStore: $store);
@@ -164,8 +169,8 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutDecidiqTheLocalSchemaIsUsed(): void {
-		$store = $this->createMock(originalClassName: DecidiqBesluitStore::class);
-		$store->method('receivesNewBesluiten')->willReturn(false);
+		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store->method('receivesNewDecisions')->willReturn(false);
 		$store->expects(self::never())->method('write');
 
 		[$status] = $this->create(besluitStore: $store);
@@ -180,8 +185,8 @@ final class ZgwServiceBesluitToDecidiqTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherResourceStaysLocal(): void {
-		$store = $this->createMock(originalClassName: DecidiqBesluitStore::class);
-		$store->expects(self::never())->method('receivesNewBesluiten');
+		$store = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$store->expects(self::never())->method('receivesNewDecisions');
 		$store->expects(self::never())->method('write');
 
 		[$status] = $this->create(besluitStore: $store, resource: 'besluitinformatieobjecten');

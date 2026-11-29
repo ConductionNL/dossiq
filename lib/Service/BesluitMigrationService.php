@@ -47,7 +47,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -515,7 +515,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 		// ZTC besluittype in `besluittype`, and a decision already taken.
 		$target = [
 			'externalReference' => self::PROVENANCE_PREFIX . $sourceId,
-			'decisionType' => DecidiqBesluitStore::DECISION_TYPE,
+			'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
 			'lifecycle' => 'decided',
 			'outcome' => 'adopted',
 		];

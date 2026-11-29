@@ -398,7 +398,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMigratedBesluitIsATakenZgwBesluit(): void {
-		$this->service('166', [$this->besluit('a')])->migrate(commit: true);
+		$this->service(localSchema: '166', sources: [$this->besluit(id: 'a')])->migrate(commit: true);
 
 		$written = $this->written[0];
 

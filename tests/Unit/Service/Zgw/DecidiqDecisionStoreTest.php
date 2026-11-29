@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for DecidiqBesluitStore.
+ * Unit tests for DecidiqDecisionStore.
  *
  * @category  Tests
  * @package   OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -24,7 +24,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DelegatedDecisionRequest;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -33,11 +33,11 @@ use RuntimeException;
 /**
  * A new besluit is raised in decidiq as a taken `zgw-besluit` and read back as a besluit.
  *
- * @covers \OCA\Dossiq\Service\Zgw\DecidiqBesluitStore
+ * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  *
  * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  */
-final class DecidiqBesluitStoreTest extends TestCase {
+final class DecidiqDecisionStoreTest extends TestCase {
 
 	/**
 	 * A besluit as the BRC inbound mapping hands it over.
@@ -63,9 +63,9 @@ final class DecidiqBesluitStoreTest extends TestCase {
 	 * @param ContractDecisionDelegationService|null $delegation The seam, or a do-nothing double.
 	 * @param object|null                            $objects    The object store, or none.
 	 *
-	 * @return DecidiqBesluitStore
+	 * @return DecidiqDecisionStore
 	 */
-	private function store(?ContractDecisionDelegationService $delegation = null, ?object $objects = null): DecidiqBesluitStore {
+	private function store(?ContractDecisionDelegationService $delegation = null, ?object $objects = null): DecidiqDecisionStore {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('decidiqDecisionSchemaId')->willReturn('77');
 		$settings->method('getObjectService')->willReturn($objects);
@@ -80,7 +80,7 @@ final class DecidiqBesluitStoreTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new DecidiqBesluitStore(
+		return new DecidiqDecisionStore(
 			settings: $settings,
 			delegation: ($delegation ?? $this->createMock(originalClassName: ContractDecisionDelegationService::class)),
 			dates: $dates,
@@ -137,7 +137,7 @@ final class DecidiqBesluitStoreTest extends TestCase {
 	public function testTheRaisedDecisionIsReadBackAsABesluit(): void {
 		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
 		$delegation->expects(self::once())->method('raiseRecordedDecision')
-			->with(self::isInstanceOf(DelegatedDecisionRequest::class))
+			->with(self::isInstanceOf(className: DelegatedDecisionRequest::class))
 			->willReturn('dec-1');
 
 		$objects = new class {
@@ -188,7 +188,7 @@ final class DecidiqBesluitStoreTest extends TestCase {
 		$delegation = $this->createMock(originalClassName: ContractDecisionDelegationService::class);
 		$delegation->method('raiseRecordedDecision')->willThrowException(new RuntimeException('decidesk did not handle the decision request'));
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$this->store(delegation: $delegation)->write(besluit: self::BESLUIT);
 	}//end testARefusedDelegationFailsClosed()
 
@@ -198,7 +198,7 @@ final class DecidiqBesluitStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectStoreIsAnError(): void {
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$this->store()->readBack(decisionId: 'dec-1');
 	}//end testNoObjectStoreIsAnError()
 }//end class

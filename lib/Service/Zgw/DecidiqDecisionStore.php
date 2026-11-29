@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq DecidiqBesluitStore
+ * Dossiq DecidiqDecisionStore
  *
  * Writes a new BRC besluit into decidiq's register through the decision seam
  * and reads it back in the shape the BRC mapping answers.
@@ -49,7 +49,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  */
-class DecidiqBesluitStore {
+class DecidiqDecisionStore {
 
 	/**
 	 * decidiq's vocabulary entry for a ZGW besluit.
@@ -89,22 +89,15 @@ class DecidiqBesluitStore {
 	];
 
 	/**
-	 * decidiq Decision field to the besluit field the BRC mapping reads.
+	 * decidiq Decision field to the besluit field the BRC mapping reads, for the
+	 * fields outside the record block (those read back through RECORD_FIELDS).
 	 *
 	 * @var array<string, string>
 	 */
 	private const READ_BACK = [
 		'title' => 'title',
 		'text' => 'description',
-		'besluittype' => 'decisionType',
 		'decisionDate' => 'decisionDate',
-		'effectiveDate' => 'effectiveDate',
-		'expiryDate' => 'expiryDate',
-		'publicationDate' => 'publicationDate',
-		'deliveryDate' => 'deliveryDate',
-		'responsibleOrganisation' => 'responsibleOrganisation',
-		'governingBody' => 'governingBody',
-		'background' => 'explanation',
 		'subjectId' => 'case',
 	];
 
@@ -131,9 +124,9 @@ class DecidiqBesluitStore {
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
-	public function receivesNewBesluiten(): bool {
+	public function receivesNewDecisions(): bool {
 		return $this->settings->decidiqDecisionSchemaId() !== '';
-	}//end receivesNewBesluiten()
+	}//end receivesNewDecisions()
 
 	/**
 	 * Raise the besluit in decidiq and answer the stored decision as a besluit.
@@ -169,12 +162,12 @@ class DecidiqBesluitStore {
 
 		$title = self::text(value: ($besluit['title'] ?? ''));
 		$case  = self::text(value: ($besluit['case'] ?? ''));
-		$request->subject = [
-			'subjectRegister' => ($case !== '') ? 'dossiq' : '',
-			'subjectSchema' => ($case !== '') ? 'case' : '',
-			'subjectId' => $case,
-			'subjectLabel' => $title,
-		];
+		$request->subject = ['subjectRegister' => '', 'subjectSchema' => '', 'subjectId' => $case, 'subjectLabel' => $title];
+		if ($case !== '') {
+			$request->subject['subjectRegister'] = 'dossiq';
+			$request->subject['subjectSchema']   = 'case';
+		}
+
 		$request->actorId = (string)($this->userSession->getUser()?->getUID() ?? '');
 		$request->payload = array_filter(
 			[
@@ -233,7 +226,11 @@ class DecidiqBesluitStore {
 			throw new RuntimeException('decidiq answered with a decision that cannot be read back.');
 		}
 
-		return self::asBesluit(decision: is_array($found) === true ? $found : $found->jsonSerialize());
+		if (is_array($found) === false) {
+			$found = $found->jsonSerialize();
+		}
+
+		return self::asBesluit(decision: $found);
 	}//end readBack()
 
 	/**
@@ -247,7 +244,7 @@ class DecidiqBesluitStore {
 	 */
 	public static function asBesluit(array $decision): array {
 		$besluit = array_intersect_key($decision, array_flip(['id', 'uuid', '@self']));
-		foreach (self::READ_BACK as $from => $to) {
+		foreach (array_merge(self::READ_BACK, array_flip(self::RECORD_FIELDS)) as $from => $to) {
 			if (isset($decision[$from]) === true && $decision[$from] !== '') {
 				$besluit[$to] = $decision[$from];
 			}

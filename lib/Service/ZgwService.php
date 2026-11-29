@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
@@ -177,13 +177,6 @@ class ZgwService implements ZgwServiceInterface {
 	private $objectService = null;
 
 	/**
-	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022), resolved on first use.
-	 *
-	 * @var DecidiqBesluitStore|null
-	 */
-	private ?DecidiqBesluitStore $besluitStore = null;
-
-	/**
 	 * The parent zaak / zaaktype resolver, built on first use.
 	 *
 	 * @var ZgwParentStateResolver|null
@@ -222,6 +215,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
 	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
+	 * @param DecidiqDecisionStore|null $besluitStore Where a new besluit goes when decidiq carries it (REQ-BRC-022)
 	 *
 	 * @return void
 	 */
@@ -234,6 +228,7 @@ class ZgwService implements ZgwServiceInterface {
 		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
 		private readonly ?CommunicationChannel $channels = null,
+		private readonly ?DecidiqDecisionStore $besluitStore = null,
 	) {
 		$container = \OC::$server;
 
@@ -1390,29 +1385,23 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @param ResourceRoute $route The route.
 	 *
-	 * @return DecidiqBesluitStore|null The store, or null to write to the mapped schema
+	 * @return DecidiqDecisionStore|null The store, or null to write to the mapped schema
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
-	private function besluitStoreFor(ResourceRoute $route): ?DecidiqBesluitStore {
+	private function besluitStoreFor(ResourceRoute $route): ?DecidiqDecisionStore {
 		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
 			return null;
 		}
 
-		if ($this->besluitStore === null) {
-			try {
-				$this->besluitStore = \OC::$server->get(DecidiqBesluitStore::class);
-			} catch (\Throwable $e) {
-				$this->logger->warning('ZgwService: the decidiq besluit store is unavailable', ['exception' => $e->getMessage()]);
-				return null;
-			}
-		}
-
-		if ($this->besluitStore->receivesNewBesluiten() === false) {
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
+		$store = ($this->besluitStore ?? null);
+		if ($store === null || $store->receivesNewDecisions() === false) {
 			return null;
 		}
 
-		return $this->besluitStore;
+		return $store;
 	}//end besluitStoreFor()
 
 	/**
@@ -1422,14 +1411,14 @@ class ZgwService implements ZgwServiceInterface {
 	 * and nothing is written to the local schema.
 	 *
 	 * @param ResourceWrite        $write   The write.
-	 * @param DecidiqBesluitStore  $store   The decidiq store.
+	 * @param DecidiqDecisionStore  $store   The decidiq store.
 	 * @param array<string, mixed> $besluit The besluit, after the inbound mapping.
 	 *
 	 * @return JSONResponse The created besluit, 201, or the 503 refusal
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
-	private function storeInDecidiq(ResourceWrite $write, DecidiqBesluitStore $store, array $besluit): JSONResponse {
+	private function storeInDecidiq(ResourceWrite $write, DecidiqDecisionStore $store, array $besluit): JSONResponse {
 		try {
 			$object = $store->write(besluit: $besluit);
 		} catch (\RuntimeException $e) {
