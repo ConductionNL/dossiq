@@ -494,8 +494,10 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// LAST: behind every dated task this run and earlier runs seeded, it
 		// fell off page one and the All, Mine and Closed lenses read as empty
 		// (live, 29 Nov 2026). Sixty days out heads that sort and stays outside
-		// every window a lens asks for, exactly as no deadline did.
-		const farOut = instant(60, 9)
+		// every window a lens asks for, exactly as no deadline did. It is sixty
+		// days from NOW, to the millisecond, not from 09:00: a fixed hour gave
+		// every run the same instant, and an earlier run's tasks tied with these.
+		const farOut = new Date(Date.now() + 60 * 86_400_000).toISOString()
 
 		tasks['task-mine'] = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} task-mine`,
@@ -535,7 +537,10 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await invokeFlowTask(api, token, tasks['task-done'], 'complete')
 
 		for (const [key, dueAt] of Object.entries({
-			'task-overdue': instant(-2, 9),
+			// From now, to the millisecond, for the reason `farOut` is: every
+			// run's 09:00 two days back was the same instant, and on the
+			// Overdue lens an earlier run's task tied with this one.
+			'task-overdue': new Date(Date.now() - 2 * 86_400_000).toISOString(),
 			'task-due-today': laterToday,
 			'task-this-week': instant(2, 9),
 			'task-next-month': instant(30, 9),
