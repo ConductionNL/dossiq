@@ -192,7 +192,9 @@ test.describe('Cases — full CRUD with persistence', () => {
 		await dismissSupportDialog(page)
 
 		// Click the seeded case's row to open its detail view.
-		await row.getByText(title, { exact: false }).first().click()
+		// The row is one link (`cn-row-link`, laid over the cells), so the
+		// click goes to it; a click on the title text is intercepted by it.
+		await row.getByTestId('cn-row-link').click()
 
 		// The case info panel: the active panel of the detail page's tab strip,
 		// which opens on `case-core`.
