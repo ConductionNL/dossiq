@@ -89,7 +89,7 @@ class EventObjectPayloadTest extends TestCase {
 	 */
 	public function testTheSharedReadAnswersEveryShape(): void {
 		foreach ($this->shapes() as $name => [$event, $expected]) {
-			$this->assertSame($expected, EventObjectPayload::of(event: $event), $name);
+			$this->assertSame(expected: $expected, actual: (new EventObjectPayload())->payloadOf(event: $event), message: $name);
 		}
 	}//end testTheSharedReadAnswersEveryShape()
 
