@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/vth-admin-settings/spec.md
+ * @spec openspec/specs/vth-admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use DateTimeImmutable;
 /**
  * Works out the publication date of a public notice.
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/vth-admin-settings/spec.md
+ * @spec openspec/specs/vth-admin-settings/spec.md
  */
 class PublicationDateRule {
 	public const FIRST_WEDNESDAY = 'first-wednesday';
@@ -50,7 +50,7 @@ class PublicationDateRule {
 	 *
 	 * @return DateTimeImmutable
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/vth-admin-settings/spec.md
+	 * @spec openspec/specs/vth-admin-settings/spec.md
 	 */
 	public function publishOn(string $rule, ?DateTimeImmutable $decided = null): DateTimeImmutable {
 		$decided = ($decided ?? new DateTimeImmutable());

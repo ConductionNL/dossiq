@@ -315,7 +315,7 @@ class DerivedCaseTypePayloadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
 	 */
 	public function testACopyOfAShippedCaseTypeIsNotShipped(): void {
 		$copy = (new DerivedCaseTypePayload())->duplicate(source: ['title' => 'Omgevingsvergunning', 'shipped' => true, 'package' => 'vth']);

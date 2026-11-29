@@ -151,7 +151,7 @@ final class UrgencyProfile {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function withQueueExtras(mixed $inSightDays, mixed $residentWaitWeight): self {
 		$copy = clone $this;
@@ -167,7 +167,7 @@ final class UrgencyProfile {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function inSightDays(): int {
 		return $this->inSight;
@@ -178,7 +178,7 @@ final class UrgencyProfile {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function residentWaitWeight(): float {
 		return $this->residentWait;
