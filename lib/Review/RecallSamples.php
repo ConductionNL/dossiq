@@ -123,7 +123,7 @@ class RecallSamples implements RecallSamplesInterface {
 		[$nullSet, $found] = $this->nullSetOf(caseId: $caseId);
 		$this->assertSampleSizeFits(size: $request['size'], nullSetSize: count($nullSet));
 
-		$seed = ($request['seed'] ?? random_int(1, PHP_INT_MAX));
+		$seed = ($request['seed'] ?? $this->depth->seed());
 		$documents = $this->depth->drawSample(items: $nullSet, size: $request['size'], seed: $seed);
 
 		return [
