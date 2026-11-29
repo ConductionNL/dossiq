@@ -45,13 +45,13 @@ export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab'
  * @param {string} id The element id.
  * @param {object} options The document and frame scheduler to use, and how many frames to wait.
  * @param {Document} options.doc The document to look in.
- * @param {Function} options.nextFrame Schedules a callback for the next frame.
+ * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
  * @param {number} options.frames How many frames to look before giving up.
  * @return {void}
  * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
-export function scrollToWhenDrawn(id, { doc = document, nextFrame = (cb) => window.requestAnimationFrame(cb), frames = 120 } = {}) {
-	if (!id) {
+export function scrollToWhenDrawn(id, { doc = globalThis.document, nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb), frames = 120 } = {}) {
+	if (!id || !doc) {
 		return
 	}
 	const look = (left) => {
