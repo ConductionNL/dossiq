@@ -197,7 +197,9 @@ async function visit(page: Page, url: string): Promise<void> {
  */
 async function visitTasks(page: Page): Promise<void> {
 	await visit(page, TASKS_URL)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 	const remove = page.getByRole('button', { name: /^Remove filter: Due by/ })
 	await expect(remove).toBeVisible({ timeout: 15_000 })
 	await remove.click()
@@ -304,11 +306,24 @@ async function narrowToThisRun(page: Page): Promise<void> {
 	// exactly that, digits and all, with no count node anywhere in the button.
 	// The optional group stays only so a build that DOES render a count cannot
 	// break this, and it is safe now that the exact title anchors the match.
-	const facet = page.getByRole('button', {
-		name: new RegExp(
-			`^${caseTypeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
-		),
-	})
+	const facetName = new RegExp(
+		`^${caseTypeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
+	)
+	// The Filters section draws a facet value as a checkbox with its count
+	// ("<title> 9"); the older folder list drew a button. Either narrows.
+	const facet = page
+		.getByRole('button', { name: facetName })
+		.or(page.getByRole('checkbox', { name: facetName }))
+		.first()
+	// Since nextcloud-vue 2.251 (#2461) the index sidebar mounts its Filters
+	// section only once it has been opened, so the facet is reached the way a
+	// handler reaches it: through the toolbar's Filter button.
+	if ((await facet.isVisible()) === false) {
+		await page
+			.getByRole('button', { name: /^(Filter|Filteren)\b/ })
+			.first()
+			.click()
+	}
 	await expect(
 		facet,
 		`the sidebar should offer a case-type filter named ${caseTypeTitle}`,
@@ -1145,11 +1160,16 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	 * @param applied How many cases the job must apply.
 	 * @return Resolves when the job has completed and the dialog says so.
 	 */
-	async function rehearseAndCommit(page: Page, dialog: Locator, applied: number): Promise<void> {
+	async function rehearseAndCommit(
+		page: Page,
+		dialog: Locator,
+		applied: number,
+	): Promise<void> {
 		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
 		await expect(rehearse).toBeEnabled({ timeout: 20_000 })
 		const created = page.waitForResponse(
-			(response) => /\/api\/cases\/bulk-jobs$/.test(new URL(response.url()).pathname)
+			(response) =>
+				/\/api\/cases\/bulk-jobs$/.test(new URL(response.url()).pathname)
 				&& response.request().method() === 'POST',
 		)
 		await rehearse.click()
@@ -1158,7 +1178,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		const jobId = Number((await preview.json()).id)
 
 		const commit = dialog.locator('[data-testid="bulk-job-commit"]')
-		await expect(commit, 'the rehearsal comes back with a commit').toBeVisible({ timeout: 30_000 })
+		await expect(commit, 'the rehearsal comes back with a commit').toBeVisible({
+			timeout: 30_000,
+		})
 		await commit.click()
 
 		await expect
@@ -1167,18 +1189,33 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 					// The argument is `{"job_id":N}` and, re-queued for the next
 					// batch, `{"job_id":N,"batch_size":25}`: both, and exactly N.
 					for (const tail of ['}', ',']) {
-						await occRunQueuedJobs(BULK_JOB_RUNNER, `"job_id":${jobId}${tail}`).catch(() => [])
+						await occRunQueuedJobs(
+							BULK_JOB_RUNNER,
+							`"job_id":${jobId}${tail}`,
+						).catch(() => [])
 					}
-					const res = await api.get(`/index.php/apps/openregister/api/v1/bulk-jobs/${jobId}`)
+					const res = await api.get(
+						`/index.php/apps/openregister/api/v1/bulk-jobs/${jobId}`,
+					)
 					const job = await res.json()
 					return `${job.state} ${job.counts?.applied ?? 0}/${job.total}`
 				},
-				{ timeout: 120_000, intervals: [2_000, 5_000], message: `bulk job ${jobId} completes` },
+				{
+					timeout: 120_000,
+					intervals: [2_000, 5_000],
+					message: `bulk job ${jobId} completes`,
+				},
 			)
 			.toBe(`completed ${applied}/${applied}`)
 
-		const done = dialog.locator('[data-testid="bulk-result"], [data-testid="bulk-job-count-applied"]').first()
-		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`), { timeout: 30_000 })
+		const done = dialog
+			.locator(
+				'[data-testid="bulk-result"], [data-testid="bulk-job-count-applied"]',
+			)
+			.first()
+		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`), {
+			timeout: 30_000,
+		})
 	}
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
@@ -1213,7 +1250,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			.fill('Quarterly clean-up')
 
 		await rehearseAndCommit(page, dialog, 2)
-		await expect(dialog.locator('[data-testid="bulk-result"]')).toContainText(/2 of 2|2 van 2/)
+		await expect(dialog.locator('[data-testid="bulk-result"]')).toContainText(
+			/2 of 2|2 van 2/,
+		)
 
 		// The engine ran for both cases, not just the dialog's counter.
 		for (const key of ['bulk-a', 'bulk-b']) {
@@ -1231,9 +1270,13 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// "See what would happen", disabled. Nothing can be committed before
 		// it, so no reason means no execute.
 		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
-		await expect(dialog.locator('[data-testid="bulk-days"]')).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.locator('[data-testid="bulk-days"]')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(rehearse).toBeDisabled()
-		await expect(dialog.locator('[data-testid="bulk-job-commit"]')).toHaveCount(0)
+		await expect(dialog.locator('[data-testid="bulk-job-commit"]')).toHaveCount(
+			0,
+		)
 
 		await dialog
 			.locator('[data-testid="bulk-reason"]')
