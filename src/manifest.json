@@ -651,8 +651,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "normal",
-						"columns": 1,
+						"size": "large",
+						"columns": 2,
 						"includeFields": [
 							"caseType",
 							"title",
@@ -1199,8 +1199,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "normal",
-						"columns": 1,
+						"size": "large",
+						"columns": 2,
 						"includeFields": [
 							"caseType",
 							"title",
