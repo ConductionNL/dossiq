@@ -30,3 +30,5 @@
     refusal shows under the list.
 - [ ] 2.3 e2e: a case with a beschikking and two corrections lists all three in issue order with
   in force / replaced. (live pass, decision 139)
+  - Written: `tests/e2e/decision-letter-chain.spec.ts` (the route's order and states, the card's three
+    rows, Start a correction on the one in force only). The live pass is still to run.
