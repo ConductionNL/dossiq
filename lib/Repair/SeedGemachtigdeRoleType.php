@@ -55,6 +55,8 @@ class SeedGemachtigdeRoleType implements IRepairStep {
 	 * Get the name of this repair step.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
 	public function getName(): string {
 		return 'Seed the generic Gemachtigde role type every case type offers';
