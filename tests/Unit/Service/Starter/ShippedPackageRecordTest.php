@@ -242,10 +242,10 @@ final class ShippedPackageRecordTest extends TestCase {
 	private function over(InMemoryRegister $register): array {
 		$harness = new StarterStoreHarness(test: $this, register: $register);
 		$shipped = new ShippedConfigurationService(
-			$harness->store,
-			new ShippedSets(),
-			new ShippedFingerprint(),
-			new NullLogger(),
+			store: $harness->store,
+			sets: new ShippedSets(),
+			fingerprint: new ShippedFingerprint(),
+			logger: new NullLogger(),
 		);
 
 		return [$harness, $shipped];
@@ -411,6 +411,6 @@ class CountingRegister extends InMemoryRegister {
 		bool $_multitenancy = true,
 	): array {
 		$this->searches[$schema][] = $filters;
-		return parent::searchObjectsBySlug($register, $schema, $filters, $_rbac, $_multitenancy);
+		return parent::searchObjectsBySlug(register: $register, schema: $schema, filters: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end searchObjectsBySlug()
 }//end class

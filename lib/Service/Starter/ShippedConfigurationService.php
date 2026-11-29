@@ -105,32 +105,6 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
-	 * The installed version of each set read so far, by set name. Dropped by
-	 * every ledger write ({@see self::writeStamp()}), the only way the ledger
-	 * changes, so a read after an install in the same request sees the install.
-	 *
-	 * @var array<string, string>
-	 */
-	private array $installedVersions = [];
-
-	/**
-	 * Whether {@see self::$installedVersions} holds every set the ledger
-	 * records (one read of the whole ledger), so a set missing from it has
-	 * nothing installed. Dropped with it by every ledger write.
-	 *
-	 * @var bool
-	 */
-	private bool $installedVersionsComplete = false;
-
-	/**
-	 * The page size of the one ledger read that answers every set. A read
-	 * that fills it may be cut short, so each set falls back to its own read.
-	 *
-	 * @var int
-	 */
-	private const LEDGER_READ_LIMIT = 5000;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param StarterStore       $store       The OpenRegister seam.
@@ -138,6 +112,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param ShippedFingerprint $fingerprint The hash that says whether an object moved.
 	 * @param LoggerInterface    $logger      Logger.
 	 * @param TranslatedText     $text        Reads a translatable title or name as text, in the reader's language.
+	 * @param InstalledSetVersions $setVersions The installed version of every set, read from the ledger once per request.
 	 */
 	public function __construct(
 		private readonly StarterStore $store,
@@ -145,6 +120,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		private readonly ShippedFingerprint $fingerprint,
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
+		private readonly InstalledSetVersions $setVersions = new InstalledSetVersions(),
 	) {
 	}//end __construct()
 
@@ -262,8 +238,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return bool True when the stamp was written.
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
-		$this->installedVersions = [];
-		$this->installedVersionsComplete = false;
+		$this->setVersions->forget();
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -372,83 +347,10 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 */
 	public function installedVersion(string $set): string {
 		// The package catalogue asks once per package, and a page's setup status
-		// asks for the catalogue more than once: one ledger read per set per request.
-		if (array_key_exists($set, $this->installedVersions) === true) {
-			return $this->installedVersions[$set];
-		}
-
-		// The catalogue asks for every package in turn: the first ask reads
-		// the whole ledger once and answers all of them.
-		if ($this->installedVersionsComplete === false && $this->installedVersions === []) {
-			$this->readAllInstalledVersions();
-		}
-
-		if ($this->installedVersionsComplete === true) {
-			return ($this->installedVersions[$set] ?? '');
-		}
-
-		$this->installedVersions[$set] = $this->highestVersionIn(
-			rows: ($this->store->rows(configKey: self::LEDGER, filters: ['set' => $set]) ?? []),
-			set: $set
-		);
-
-		return $this->installedVersions[$set];
+		// asks for the catalogue more than once: the first ask reads the whole
+		// ledger once and answers every set.
+		return $this->setVersions->of(store: $this->store, ledgerKey: self::LEDGER, set: $set);
 	}//end installedVersion()
-
-	/**
-	 * Read the whole ledger once and record the highest version of every set
-	 * in it. A read that fails or fills its page records nothing, so each set
-	 * keeps its own read.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
-	 */
-	private function readAllInstalledVersions(): void {
-		$rows = $this->store->rows(configKey: self::LEDGER, filters: ['_limit' => self::LEDGER_READ_LIMIT]);
-		if ($rows === null || count($rows) >= self::LEDGER_READ_LIMIT) {
-			return;
-		}
-
-		$versions = [];
-		foreach ($rows as $row) {
-			$set = (string)($row['set'] ?? '');
-			if ($set === '') {
-				continue;
-			}
-
-			$version = (string)($row['setVersion'] ?? '');
-			$highest = ($versions[$set] ?? '');
-			if ($highest === '' || version_compare($version, $highest, '>') === true) {
-				$versions[$set] = $version;
-			}
-		}
-
-		$this->installedVersions = $versions;
-		$this->installedVersionsComplete = true;
-	}//end readAllInstalledVersions()
-
-	/**
-	 * The highest `setVersion` among the rows of one set.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The ledger rows.
-	 * @param string                           $set  The set name.
-	 *
-	 * @return string The version, or '' when no row is from the set.
-	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 */
-	private function highestVersionIn(array $rows, string $set): string {
-		$highest = '';
-		foreach ($rows as $row) {
-			$version = (string)($row['setVersion'] ?? '');
-			if (($row['set'] ?? '') === $set && ($highest === '' || version_compare($version, $highest, '>') === true)) {
-				$highest = $version;
-			}
-		}
-
-		return $highest;
-	}//end highestVersionIn()
 
 	/**
 	 * What an administrator should be told about one object.
