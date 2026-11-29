@@ -195,6 +195,7 @@ describe('loading and saving', () => {
 		const { sharedSettingsRead } = await import('@conduction/nextcloud-vue')
 		const sections = sharedSettingsRead('/index.php/apps/dossiq/api/settings', () => axios.get('/index.php/apps/dossiq/api/settings'))
 		const own = p.loadRegisterConfiguration()
+		await Promise.resolve()
 		answer({ data: { config: { register: 'shared' } } })
 		await Promise.all([sections, own])
 		expect(axios.get).toHaveBeenCalledTimes(1)
