@@ -114,6 +114,23 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private array $installedVersions = [];
 
 	/**
+	 * Whether {@see self::$installedVersions} holds every set the ledger
+	 * records (one read of the whole ledger), so a set missing from it has
+	 * nothing installed. Dropped with it by every ledger write.
+	 *
+	 * @var bool
+	 */
+	private bool $installedVersionsComplete = false;
+
+	/**
+	 * The page size of the one ledger read that answers every set. A read
+	 * that fills it may be cut short, so each set falls back to its own read.
+	 *
+	 * @var int
+	 */
+	private const LEDGER_READ_LIMIT = 5000;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StarterStore       $store       The OpenRegister seam.
@@ -246,6 +263,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
 		$this->installedVersions = [];
+		$this->installedVersionsComplete = false;
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -359,19 +377,78 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 			return $this->installedVersions[$set];
 		}
 
-		$rows = $this->store->rows(configKey: self::LEDGER, filters: ['set' => $set]);
+		// The catalogue asks for every package in turn: the first ask reads
+		// the whole ledger once and answers all of them.
+		if ($this->installedVersionsComplete === false && $this->installedVersions === []) {
+			$this->readAllInstalledVersions();
+		}
+
+		if ($this->installedVersionsComplete === true) {
+			return ($this->installedVersions[$set] ?? '');
+		}
+
+		$this->installedVersions[$set] = $this->highestVersionIn(
+			rows: ($this->store->rows(configKey: self::LEDGER, filters: ['set' => $set]) ?? []),
+			set: $set
+		);
+
+		return $this->installedVersions[$set];
+	}//end installedVersion()
+
+	/**
+	 * Read the whole ledger once and record the highest version of every set
+	 * in it. A read that fails or fills its page records nothing, so each set
+	 * keeps its own read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 */
+	private function readAllInstalledVersions(): void {
+		$rows = $this->store->rows(configKey: self::LEDGER, filters: ['_limit' => self::LEDGER_READ_LIMIT]);
+		if ($rows === null || count($rows) >= self::LEDGER_READ_LIMIT) {
+			return;
+		}
+
+		$versions = [];
+		foreach ($rows as $row) {
+			$set = (string)($row['set'] ?? '');
+			if ($set === '') {
+				continue;
+			}
+
+			$version = (string)($row['setVersion'] ?? '');
+			$highest = ($versions[$set] ?? '');
+			if ($highest === '' || version_compare($version, $highest, '>') === true) {
+				$versions[$set] = $version;
+			}
+		}
+
+		$this->installedVersions = $versions;
+		$this->installedVersionsComplete = true;
+	}//end readAllInstalledVersions()
+
+	/**
+	 * The highest `setVersion` among the rows of one set.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The ledger rows.
+	 * @param string                           $set  The set name.
+	 *
+	 * @return string The version, or '' when no row is from the set.
+	 *
+	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 */
+	private function highestVersionIn(array $rows, string $set): string {
 		$highest = '';
-		foreach (($rows ?? []) as $row) {
+		foreach ($rows as $row) {
 			$version = (string)($row['setVersion'] ?? '');
 			if (($row['set'] ?? '') === $set && ($highest === '' || version_compare($version, $highest, '>') === true)) {
 				$highest = $version;
 			}
 		}
 
-		$this->installedVersions[$set] = $highest;
-
 		return $highest;
-	}//end installedVersion()
+	}//end highestVersionIn()
 
 	/**
 	 * What an administrator should be told about one object.
