@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * Golden test for the settings store's fetch and save: the request each makes,
  * the state it leaves and what it answers, recorded before they were split.
@@ -6,6 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,6 +23,18 @@ const { useSettingsStore } = await import('../../src/store/modules/settings.js')
  */
 function answering(response) {
 	const asked = []
+	// The read goes through axios (shared with the admin page's sections);
+	// a fetch-shaped answer maps onto what axios does with it.
+	axios.get.mockImplementation(async (url) => {
+		asked.push({ url, method: 'GET' })
+		if (response instanceof Error) {
+			throw response
+		}
+		if (!response.ok) {
+			throw Object.assign(new Error('Request failed'), { response: { statusText: response.statusText } })
+		}
+		return { data: await response.json() }
+	})
 	globalThis.fetch = vi.fn(async (url, init) => {
 		asked.push({ url, init })
 		if (response instanceof Error) {
