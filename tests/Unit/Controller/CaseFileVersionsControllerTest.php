@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseFileVersionsController;
+use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\CaseFileChecks;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentWriteGateInterface;
@@ -48,16 +49,46 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 	private const CASE_ID = 'd0d1386f-8bc6-4759-b5c6-33f552faf2bd';
 
+	/**
+	 * The case access guard.
+	 *
+	 * @var CaseAccessGuardInterface
+	 */
 	private CaseAccessGuardInterface $guard;
 
+	/**
+	 * The write rule of a document on several cases.
+	 *
+	 * @var DocumentWriteGateInterface
+	 */
 	private DocumentWriteGateInterface $writeGate;
 
+	/**
+	 * The caller's session.
+	 *
+	 * @var IUserSession
+	 */
 	private IUserSession $session;
 
+	/**
+	 * Where the file sits in the store.
+	 *
+	 * @var string
+	 */
 	private string $path;
 
+	/**
+	 * Whether the restriction guard lets the caller read the file.
+	 *
+	 * @var boolean
+	 */
 	private bool $readable = true;
 
+	/**
+	 * The fake version manager.
+	 *
+	 * @var object
+	 */
 	private object $manager;
 
 	/**
@@ -66,27 +97,60 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$user          = $this->createMock(IUser::class);
-		$this->session = $this->createMock(IUserSession::class);
+		$user          = $this->createMock(originalClassName: IUser::class);
+		$this->session = $this->createMock(originalClassName: IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard     = $this->createMock(CaseAccessGuardInterface::class);
-		$this->writeGate = $this->createMock(DocumentWriteGateInterface::class);
+		$this->guard     = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->writeGate = $this->createMock(originalClassName: DocumentWriteGateInterface::class);
 		$this->path      = '/openregister/files/Open Registers/Dossiq Register/' . self::CASE_ID . '/besluit.pdf';
 		$this->manager   = new class {
+			/**
+			 * Fake state: rolledBack.
+			 *
+			 * @var array
+			 */
 			public array $rolledBack = [];
 
+			/**
+			 * Fake state: rollbackWorks.
+			 *
+			 * @var boolean
+			 */
 			public bool $rollbackWorks = true;
 
+			/**
+			 * Fake getVersionsForFile.
+			 *
+			 * @param object $user The user.
+			 * @param object $file The file.
+			 *
+			 * @return array
+			 */
 			public function getVersionsForFile(object $user, object $file): array {
 				$version = new class {
+					/**
+					 * Fake getRevisionId.
+					 *
+					 * @return int
+					 */
 					public function getRevisionId(): int {
 						return 1000;
 					}
 
+					/**
+					 * Fake getTimestamp.
+					 *
+					 * @return int
+					 */
 					public function getTimestamp(): int {
 						return 1000;
 					}
 
+					/**
+					 * Fake getSize.
+					 *
+					 * @return int
+					 */
 					public function getSize(): int {
 						return 4;
 					}
@@ -94,6 +158,13 @@ final class CaseFileVersionsControllerTest extends TestCase {
 				return [$version];
 			}
 
+			/**
+			 * Fake read.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return mixed
+			 */
 			public function read(object $version) {
 				$stream = fopen('php://memory', 'r+');
 				fwrite($stream, 'old!');
@@ -101,6 +172,13 @@ final class CaseFileVersionsControllerTest extends TestCase {
 				return $stream;
 			}
 
+			/**
+			 * Fake rollback.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return bool
+			 */
 			public function rollback(object $version): bool {
 				$this->rolledBack[] = $version->getRevisionId();
 				return $this->rollbackWorks;
@@ -114,43 +192,60 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return CaseFileVersionsController
 	 */
 	private function controller(): CaseFileVersionsController {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getPath')->willReturn($this->path);
 		$file->method('getName')->willReturn('besluit.pdf');
 		$file->method('getMimetype')->willReturn('application/pdf');
 		$file->method('getMTime')->willReturn(2000);
-		$file->method('getOwner')->willReturn($this->createMock(IUser::class));
-		$folder = $this->createMock(Folder::class);
+		$file->method('getOwner')->willReturn($this->createMock(originalClassName: IUser::class));
+		$folder = $this->createMock(originalClassName: Folder::class);
 		$folder->method('getFirstNodeById')->willReturn($file);
-		$root = $this->createMock(IRootFolder::class);
+		$root = $this->createMock(originalClassName: IRootFolder::class);
 		$root->method('getUserFolder')->with('openregister')->willReturn($folder);
 
 		$restriction = new class ($this) {
+			/**
+			 * Fake __construct.
+			 *
+			 * @param CaseFileVersionsControllerTest $test The test.
+			 */
 			public function __construct(private CaseFileVersionsControllerTest $test) {
 			}
 
+			/**
+			 * Fake mayRead.
+			 *
+			 * @param int $fileId The fileId.
+			 *
+			 * @return bool
+			 */
 			public function mayRead(int $fileId): bool {
 				return $this->test->fileIsReadable();
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => $id === FileVersionReader::VERSION_MANAGER ? $this->manager : $restriction
+			function (string $id) use ($restriction): object {
+				if ($id === FileVersionReader::VERSION_MANAGER) {
+					return $this->manager;
+				}
+
+				return $restriction;
+			}
 		);
-		$documents = $this->createMock(FileDocumentLookupInterface::class);
+		$documents = $this->createMock(originalClassName: FileDocumentLookupInterface::class);
 		$documents->method('recordIdOfFile')->willReturn('doc-1');
 
 		return new CaseFileVersionsController(
-			request: $this->createMock(IRequest::class),
-			caseAccessGuard: $this->guard,
-			userSession: $this->session,
+			request: $this->createMock(originalClassName: IRequest::class),
+			caller: new CaseCaller(userSession: $this->session, accessGuard: $this->guard),
 			fileChecks: new CaseFileChecks(
 				rootFolder: $root,
 				writeGate: $this->writeGate,
 				documents: $documents,
 				container: $container,
 			),
-			versions: new FileVersionReader(container: $container, userManager: $this->createMock(IUserManager::class)),
+			versions: new FileVersionReader(container: $container, userManager: $this->createMock(originalClassName: IUserManager::class)),
 		);
 	}
 
@@ -173,9 +268,9 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 		$response = $this->controller()->index(caseId: self::CASE_ID, fileId: 42);
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('1000', $response->getData()['versions'][0]['revision']);
-		$this->assertSame(4, $response->getData()['versions'][0]['size']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: '1000', actual: $response->getData()['versions'][0]['revision']);
+		$this->assertSame(expected: 4, actual: $response->getData()['versions'][0]['size']);
 	}
 
 	/**
@@ -186,8 +281,11 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	public function testRefusesSomeoneWhoMayNotReadTheCase(): void {
 		$this->guard->method('hasCaseReadAccess')->willReturn(false);
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
+		$this->assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus()
+		);
 	}
 
 	/**
@@ -199,7 +297,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 		$this->guard->method('hasCaseReadAccess')->willReturn(true);
 		$this->path = '/openregister/files/Open Registers/Dossiq Register/other-case/besluit.pdf';
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
 	}
 
 	/**
@@ -211,7 +309,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 		$this->guard->method('hasCaseReadAccess')->willReturn(true);
 		$this->readable = false;
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
 	}
 
 	/**
@@ -224,9 +322,12 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 		$response = $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
-		$this->assertInstanceOf(DataDownloadResponse::class, $response);
-		$this->assertSame('old!', $response->render());
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '9')->getStatus());
+		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		$this->assertSame(expected: 'old!', actual: $response->render());
+		$this->assertSame(
+			expected: Http::STATUS_NOT_FOUND,
+			actual: $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '9')->getStatus()
+		);
 	}
 
 	/**
@@ -239,8 +340,8 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
-		$this->assertSame(['restored' => '1000'], $response->getData());
-		$this->assertSame([1000], $this->manager->rolledBack);
+		$this->assertSame(expected: ['restored' => '1000'], actual: $response->getData());
+		$this->assertSame(expected: [1000], actual: $this->manager->rolledBack);
 	}
 
 	/**
@@ -254,8 +355,8 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame([], $this->manager->rolledBack);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $this->manager->rolledBack);
 	}
 
 	/**
@@ -269,12 +370,12 @@ final class CaseFileVersionsControllerTest extends TestCase {
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame([], $this->manager->rolledBack);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $this->manager->rolledBack);
 	}
 
 	/**
-	 * A backend that will not roll back answers a conflict, and a signed-out caller a 401.
+	 * A backend that will not roll back answers a conflict, and a signed-out caller is refused.
 	 *
 	 * @return void
 	 */
@@ -282,11 +383,17 @@ final class CaseFileVersionsControllerTest extends TestCase {
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
 		$this->manager->rollbackWorks = false;
 
-		$this->assertSame(Http::STATUS_CONFLICT, $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus());
+		$this->assertSame(
+			expected: Http::STATUS_CONFLICT,
+			actual: $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus()
+		);
 
-		$this->session = $this->createMock(IUserSession::class);
+		$this->session = $this->createMock(originalClassName: IUserSession::class);
 		$this->session->method('getUser')->willReturn(null);
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
+		$this->assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus()
+		);
 	}
 }

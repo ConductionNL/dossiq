@@ -56,17 +56,47 @@ final class FileVersionReaderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->manager = new class {
+			/**
+			 * Fake state: versions.
+			 *
+			 * @var array
+			 */
 			public array $versions = [];
 
+			/**
+			 * Fake state: askedAs.
+			 *
+			 * @var object|null
+			 */
 			public ?object $askedAs = null;
 
+			/**
+			 * Fake state: rolledBack.
+			 *
+			 * @var array
+			 */
 			public array $rolledBack = [];
 
+			/**
+			 * Fake getVersionsForFile.
+			 *
+			 * @param object $user The user.
+			 * @param object $file The file.
+			 *
+			 * @return array
+			 */
 			public function getVersionsForFile(object $user, object $file): array {
 				$this->askedAs = $user;
 				return $this->versions;
 			}
 
+			/**
+			 * Fake read.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return mixed
+			 */
 			public function read(object $version) {
 				$stream = fopen('php://memory', 'r+');
 				fwrite($stream, 'bytes of ' . $version->getRevisionId());
@@ -74,6 +104,13 @@ final class FileVersionReaderTest extends TestCase {
 				return $stream;
 			}
 
+			/**
+			 * Fake rollback.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return bool
+			 */
 			public function rollback(object $version): bool {
 				$this->rolledBack[] = $version->getRevisionId();
 				return true;
@@ -97,23 +134,56 @@ final class FileVersionReaderTest extends TestCase {
 	 */
 	private function version(int $revision, ?int $size, ?string $author): object {
 		return new class ($revision, $size, $author) {
+			/**
+			 * Fake __construct.
+			 *
+			 * @param int $revision The revision.
+			 * @param int|null $size The size.
+			 * @param string|null $author The author.
+			 */
 			public function __construct(private int $revision, private ?int $size, private ?string $author) {
 			}
 
+			/**
+			 * Fake getRevisionId.
+			 *
+			 * @return int
+			 */
 			public function getRevisionId(): int {
 				return $this->revision;
 			}
 
+			/**
+			 * Fake getTimestamp.
+			 *
+			 * @return int
+			 */
 			public function getTimestamp(): int {
 				return $this->revision;
 			}
 
+			/**
+			 * Fake getSize.
+			 *
+			 * @return int|null
+			 */
 			public function getSize(): ?int {
 				return $this->size;
 			}
 
+			/**
+			 * Fake getMetadataValue.
+			 *
+			 * @param string $key The key.
+			 *
+			 * @return string|null
+			 */
 			public function getMetadataValue(string $key): ?string {
-				return $key === 'author' ? $this->author : null;
+				if ($key === 'author') {
+					return $this->author;
+				}
+
+				return null;
 			}
 		};
 	}
@@ -126,7 +196,7 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return File
 	 */
 	private function file(?IUser $owner): File {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getMTime')->willReturn(3000);
 		$file->method('getOwner')->willReturn($owner);
 		return $file;
@@ -140,7 +210,7 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return FileVersionReader
 	 */
 	private function reader(?IUserManager $users = null): FileVersionReader {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(function (string $id) {
 			if ($this->hasManager === false || $id !== FileVersionReader::VERSION_MANAGER) {
 				throw new RuntimeException('not there');
@@ -149,7 +219,7 @@ final class FileVersionReaderTest extends TestCase {
 			return $this->manager;
 		});
 
-		return new FileVersionReader(container: $container, userManager: $users ?? $this->createMock(IUserManager::class));
+		return new FileVersionReader(container: $container, userManager: $users ?? $this->createMock(originalClassName: IUserManager::class));
 	}
 
 	/**
@@ -158,18 +228,15 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testListsEarlierVersionsNewestFirstAsTheOwner(): void {
-		$owner = $this->createMock(IUser::class);
+		$owner = $this->createMock(originalClassName: IUser::class);
 
 		$rows = $this->reader()->versions(file: $this->file(owner: $owner));
 
-		$this->assertSame($owner, $this->manager->askedAs);
-		$this->assertSame(['2000', '1000'], array_column($rows, 'revision'));
-		$this->assertSame(
-			['revision' => '1000', 'timestamp' => '1970-01-01T00:16:40+00:00', 'size' => 10, 'author' => 'anna'],
-			$rows[1]
-		);
-		$this->assertNull($rows[0]['size']);
-		$this->assertSame('', $rows[0]['author']);
+		$this->assertSame(expected: $owner, actual: $this->manager->askedAs);
+		$this->assertSame(expected: ['2000', '1000'], actual: array_column($rows, 'revision'));
+		$this->assertSame(expected: ['revision' => '1000', 'timestamp' => '1970-01-01T00:16:40+00:00', 'size' => 10, 'author' => 'anna'], actual: $rows[1]);
+		$this->assertNull(actual: $rows[0]['size']);
+		$this->assertSame(expected: '', actual: $rows[0]['author']);
 	}
 
 	/**
@@ -178,13 +245,13 @@ final class FileVersionReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallsBackToTheStoreAccount(): void {
-		$store = $this->createMock(IUser::class);
-		$users = $this->createMock(IUserManager::class);
+		$store = $this->createMock(originalClassName: IUser::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->expects($this->once())->method('get')->with('openregister')->willReturn($store);
 
 		$this->reader(users: $users)->versions(file: $this->file(owner: null));
 
-		$this->assertSame($store, $this->manager->askedAs);
+		$this->assertSame(expected: $store, actual: $this->manager->askedAs);
 	}
 
 	/**
@@ -195,11 +262,11 @@ final class FileVersionReaderTest extends TestCase {
 	public function testAnswersNullWithoutABackend(): void {
 		$this->hasManager = false;
 		$reader = $this->reader();
-		$file   = $this->file(owner: $this->createMock(IUser::class));
+		$file   = $this->file(owner: $this->createMock(originalClassName: IUser::class));
 
-		$this->assertNull($reader->versions(file: $file));
-		$this->assertNull($reader->version(file: $file, revision: '1000'));
-		$this->assertFalse($reader->restore(version: $this->version(revision: 1000, size: 1, author: null)));
+		$this->assertNull(actual: $reader->versions(file: $file));
+		$this->assertNull(actual: $reader->version(file: $file, revision: '1000'));
+		$this->assertFalse(condition: $reader->restore(version: $this->version(revision: 1000, size: 1, author: null)));
 	}
 
 	/**
@@ -209,14 +276,14 @@ final class FileVersionReaderTest extends TestCase {
 	 */
 	public function testFindsReadsAndRestoresOneVersion(): void {
 		$reader = $this->reader();
-		$file   = $this->file(owner: $this->createMock(IUser::class));
+		$file   = $this->file(owner: $this->createMock(originalClassName: IUser::class));
 
 		$version = $reader->version(file: $file, revision: '1000');
 
-		$this->assertNotNull($version);
-		$this->assertNull($reader->version(file: $file, revision: '999'));
-		$this->assertSame('bytes of 1000', $reader->content(version: $version));
-		$this->assertTrue($reader->restore(version: $version));
-		$this->assertSame([1000], $this->manager->rolledBack);
+		$this->assertNotNull(actual: $version);
+		$this->assertNull(actual: $reader->version(file: $file, revision: '999'));
+		$this->assertSame(expected: 'bytes of 1000', actual: $reader->content(version: $version));
+		$this->assertTrue(condition: $reader->restore(version: $version));
+		$this->assertSame(expected: [1000], actual: $this->manager->rolledBack);
 	}
 }

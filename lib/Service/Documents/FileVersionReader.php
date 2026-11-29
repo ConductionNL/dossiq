@@ -151,7 +151,11 @@ class FileVersionReader {
 		$bytes = stream_get_contents($stream);
 		fclose($stream);
 
-		return is_string($bytes) === true ? $bytes : null;
+		if (is_string($bytes) === false) {
+			return null;
+		}
+
+		return $bytes;
 	}//end content()
 
 	/**
@@ -198,7 +202,11 @@ class FileVersionReader {
 			return null;
 		}
 
-		return is_array($versions) === true ? array_values(array_filter($versions, 'is_object')) : null;
+		if (is_array($versions) === false) {
+			return null;
+		}
+
+		return array_values(array_filter($versions, 'is_object'));
 	}//end backendVersions()
 
 	/**
@@ -212,7 +220,12 @@ class FileVersionReader {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function describe(object $version, string $revision): array {
-		$size   = $version->getSize();
+		$sent = $version->getSize();
+		$size = null;
+		if (is_int($sent) === true || is_float($sent) === true) {
+			$size = (int) $sent;
+		}
+
 		$author = '';
 		if (method_exists($version, 'getMetadataValue') === true) {
 			$author = (string) ($version->getMetadataValue('author') ?? '');
@@ -221,7 +234,7 @@ class FileVersionReader {
 		return [
 			'revision'  => $revision,
 			'timestamp' => (new DateTimeImmutable('@' . (int) $version->getTimestamp()))->format(DateTimeInterface::ATOM),
-			'size'      => is_int($size) === true || is_float($size) === true ? (int) $size : null,
+			'size'      => $size,
 			'author'    => $author,
 		];
 	}//end describe()
@@ -263,6 +276,10 @@ class FileVersionReader {
 			return null;
 		}
 
-		return is_object($manager) === true ? $manager : null;
+		if (is_object($manager) === false) {
+			return null;
+		}
+
+		return $manager;
 	}//end manager()
 }//end class

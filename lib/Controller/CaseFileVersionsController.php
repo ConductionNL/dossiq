@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\CaseFileChecks;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Service\Documents\FileVersionReader;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -47,7 +47,6 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Lists, downloads and restores the versions of one case file.
@@ -61,18 +60,16 @@ class CaseFileVersionsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                 $request         Inbound request.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization.
-	 * @param IUserSession             $userSession     The caller.
-	 * @param CaseFileChecks           $fileChecks      Whether the file is on the case and the caller may use it.
-	 * @param FileVersionReader        $versions        The versions backend, as the file's owner.
+	 * @param IRequest          $request    Inbound request.
+	 * @param CaseCaller        $caller     Who may read or change the case.
+	 * @param CaseFileChecks    $fileChecks Whether the file is on the case and the caller may use it.
+	 * @param FileVersionReader $versions   The versions backend, as the file's owner.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
-		private readonly IUserSession $userSession,
+		private readonly CaseCaller $caller,
 		private readonly CaseFileChecks $fileChecks,
 		private readonly FileVersionReader $versions,
 	) {
@@ -121,16 +118,12 @@ class CaseFileVersionsController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function download(string $caseId, int $fileId, string $revision): DataDownloadResponse|JSONResponse {
-		$file = $this->readableFile(caseId: $caseId, fileId: $fileId);
-		if ($file instanceof JSONResponse) {
-			return $file;
+		$found = $this->checkedVersion(caseId: $caseId, fileId: $fileId, revision: $revision, write: false);
+		if ($found instanceof JSONResponse) {
+			return $found;
 		}
 
-		$version = $this->versions->version(file: $file, revision: $revision);
-		if ($version === null) {
-			return new JSONResponse(['error' => 'This file has no such version.'], Http::STATUS_NOT_FOUND);
-		}
-
+		[$file, $version] = $found;
 		$bytes = $this->versions->content(version: $version);
 		if ($bytes === null) {
 			return new JSONResponse(['error' => 'This version could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
@@ -152,32 +145,12 @@ class CaseFileVersionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function restore(string $caseId, int $fileId, string $revision): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		$found = $this->checkedVersion(caseId: $caseId, fileId: $fileId, revision: $revision, write: true);
+		if ($found instanceof JSONResponse) {
+			return $found;
 		}
 
-		$caseId = trim($caseId);
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(['error' => 'You may not change this case, so its files cannot be restored.'], Http::STATUS_FORBIDDEN);
-		}
-
-		$file = $this->fileChecks->caseFile(caseId: $caseId, fileId: $fileId);
-		if ($file === null) {
-			return new JSONResponse(['error' => 'This file is not on this case.'], Http::STATUS_NOT_FOUND);
-		}
-
-		$refusal = $this->fileChecks->fileRefusal(user: $user, fileId: $fileId);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$version = $this->versions->version(file: $file, revision: $revision);
-		if ($version === null) {
-			return new JSONResponse(['error' => 'This file has no such version.'], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($this->versions->restore(version: $version) === false) {
+		if ($this->versions->restore(version: $found[1]) === false) {
 			return new JSONResponse(['error' => 'This version could not be restored.'], Http::STATUS_CONFLICT);
 		}
 
@@ -195,14 +168,34 @@ class CaseFileVersionsController extends Controller {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function readableFile(string $caseId, int $fileId): File|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		return $this->checkedFile(caseId: $caseId, fileId: $fileId, write: false);
+	}//end readableFile()
+
+	/**
+	 * The file when the caller may read (or change) it on this case, or the refusal.
+	 *
+	 * Reading needs read access to the case and the restriction guard's yes;
+	 * changing needs the case's mutation access and every write check of a case file.
+	 *
+	 * @param string $caseId The case the file is on.
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param bool   $write  Whether the caller is about to change the file.
+	 *
+	 * @return File|JSONResponse
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
+	 */
+	private function checkedFile(string $caseId, int $fileId, bool $write): File|JSONResponse {
+		$caseId = trim($caseId);
+		$user   = null;
+		if ($caseId !== '' && $write === true) {
+			$user = $this->caller->writer(caseId: $caseId);
+		} else if ($caseId !== '') {
+			$user = $this->caller->reader(caseId: $caseId);
 		}
 
-		$caseId = trim($caseId);
-		if ($caseId === '' || $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
+		if ($user === null) {
+			return $this->caller->notYours();
 		}
 
 		$file = $this->fileChecks->caseFile(caseId: $caseId, fileId: $fileId);
@@ -210,6 +203,37 @@ class CaseFileVersionsController extends Controller {
 			return new JSONResponse(['error' => 'This file is not on this case.'], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->fileChecks->readRefusal(fileId: $fileId) ?? $file;
-	}//end readableFile()
+		$refusal = $this->fileChecks->readRefusal(fileId: $fileId);
+		if ($write === true) {
+			$refusal = $this->fileChecks->fileRefusal(user: $user, fileId: $fileId);
+		}
+
+		return $refusal ?? $file;
+	}//end checkedFile()
+
+	/**
+	 * The file and its version with this revision, after the case checks, or the refusal.
+	 *
+	 * @param string $caseId   The case the file is on.
+	 * @param int    $fileId   The Nextcloud file id.
+	 * @param string $revision The version's revision id.
+	 * @param bool   $write    Whether the caller is about to change the file.
+	 *
+	 * @return array{0: File, 1: object}|JSONResponse
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
+	 */
+	private function checkedVersion(string $caseId, int $fileId, string $revision, bool $write): array|JSONResponse {
+		$file = $this->checkedFile(caseId: $caseId, fileId: $fileId, write: $write);
+		if ($file instanceof JSONResponse) {
+			return $file;
+		}
+
+		$version = $this->versions->version(file: $file, revision: $revision);
+		if ($version === null) {
+			return new JSONResponse(['error' => 'This file has no such version.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return [$file, $version];
+	}//end checkedVersion()
 }//end class
