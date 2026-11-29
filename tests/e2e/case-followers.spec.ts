@@ -257,9 +257,10 @@ test.describe('Following a case', () => {
 		await expect(popover.locator('.cn-follow-toggle__row')).not.toHaveCount(0)
 
 		// The People tab lists the parties and the seats, not the followers.
-		// People sits in the strip's overflow (Actions) menu on the default
-		// case page; the helper opens a tab wherever it sits.
-		await openCaseTab(page, /^People\b/)
+		// The panel is labelled Parties in the full structure (the suite's
+		// baseline) and People in the simple one, and it sits in the strip's
+		// overflow (Actions) menu; the helper opens a tab wherever it sits.
+		await openCaseTab(page, /^(Parties|People)\b/)
 		await expect(page.locator('[data-testid="cn-section-case-followers"]')).toHaveCount(0)
 
 		expect(errors).toEqual([])
