@@ -52,6 +52,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TaskAttachmentServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -75,12 +76,14 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settings The register/schema configuration and the object service.
-	 * @param LoggerInterface $logger   The logger.
+	 * @param SettingsService   $settings The register/schema configuration and the object service.
+	 * @param LoggerInterface   $logger   The logger.
+	 * @param IURLGenerator|null $urls    Builds the absolute address of a Nextcloud file.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly LoggerInterface $logger,
+		private readonly ?IURLGenerator $urls=null,
 	) {
 	}//end __construct()
 
@@ -316,7 +319,7 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 		}
 
 		try {
-			$this->saveDocument(store: $store, object: self::documentOf(at: $at, file: $file));
+			$this->saveDocument(store: $store, object: $this->documentOf(at: $at, file: $file));
 			return true;
 		} catch (Throwable $e) {
 			$context = ['case' => $at->caseId, 'task' => $at->taskId, 'error' => $e->getMessage()];
@@ -370,15 +373,44 @@ class TaskAttachmentService implements TaskAttachmentServiceInterface {
 	 *
 	 * @return array<string, mixed> The document.
 	 */
-	private static function documentOf(CaseTask $at, array $file): array {
+	private function documentOf(CaseTask $at, array $file): array {
 		return [
 			'case' => $at->caseId,
-			'document' => trim((string)($file['file'] ?? '')),
+			'document' => $this->documentAddress(file: $file),
 			'title' => trim((string)($file['title'] ?? '')),
 			'registrationDate' => (new DateTimeImmutable())->format('c'),
 			'sourceTask' => $at->taskId,
 		];
 	}//end documentOf()
+
+	/**
+	 * The absolute address a case document points at for a held file.
+	 *
+	 * The case document's `document` is a URI (the schema says `format: uri`,
+	 * and OpenRegister refuses anything without a scheme), so the bare file id
+	 * a task form uploads is never accepted on its own. The held `link` is used
+	 * when it is an absolute URL; otherwise the file's own Nextcloud address
+	 * (`/index.php/f/<id>`). Without a URL generator the id is kept as it was.
+	 *
+	 * @param array<string, mixed> $file The held file.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 */
+	private function documentAddress(array $file): string {
+		$link = trim((string)($file['link'] ?? ''));
+		if ($link !== '' && filter_var($link, FILTER_VALIDATE_URL) !== false) {
+			return $link;
+		}
+
+		$fileId = trim((string)($file['file'] ?? ''));
+		if ($fileId === '' || $this->urls === null) {
+			return $fileId;
+		}
+
+		return $this->urls->linkToRouteAbsolute('files.view.showFile', ['fileid' => $fileId]);
+	}//end documentAddress()
 
 	/**
 	 * The object service, register and schema for one schema key, null when any is missing.
