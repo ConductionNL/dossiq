@@ -10392,6 +10392,7 @@
         "The message was not filed.": "Het bericht is niet vastgelegd.",
         "The message was not filed. Check the case number.": "Het bericht is niet vastgelegd. Controleer het zaaknummer.",
         "The message was sent, but it could not be logged as a contact moment.": "Het bericht is verstuurd, maar kon niet als contactmoment worden vastgelegd.",
+        "The message was sent, but its attachments could not be added.": "Het bericht is verstuurd, maar de bijlagen konden niet worden toegevoegd.",
         "The Message-ID header, without angle brackets.": "De Message-ID-kopregel, zonder punthaken.",
         "The messages that go out without anybody sending them. A message not named here is not sent for this case type, which is how a type that corresponds on paper stops mailing.": "De berichten die uitgaan zonder dat iemand ze verstuurt. Een bericht dat hier niet staat wordt voor dit zaaktype niet verstuurd, en zo houdt een type dat op papier correspondeert op met mailen.",
         "The milestone is added.": "De mijlpaal is toegevoegd.",

@@ -62,9 +62,11 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => {
 		...actual,
 		builtinIntegrations: [],
 		CnPageRenderer: { name: 'CnPageRenderer' },
+		CnIndexPage: { name: 'CnIndexPage' },
+		CnDashboardPage: { name: 'CnDashboardPage' },
 		// The lean history wraps vue-router's createWebHistory (mocked below).
 		createLeanWebHistory: (createWebHistory, base) => createWebHistory(base),
-		defaultPageTypes: { index: 'IndexType' },
+		defaultPageTypes: { index: 'IndexType', dashboard: 'DashboardType', detail: 'DetailType' },
 		fieldInspectionIntegration: { id: 'field-inspection', label: 'Field inspection' },
 		buildManifest: (base, fragments, layout) => {
 			boot.builds.push({ base, fragments, layout })
@@ -311,7 +313,12 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		const vnode = root.render.call({ resolvedManifest: root.setup().resolvedManifest.value })
 
 		expect(vnode.type).toEqual({ name: 'App' })
-		expect(vnode.props.pageTypes).toEqual({ index: 'IndexType' })
+		// The list and dashboard types render in the first pass; the rest stay lazy.
+		expect(vnode.props.pageTypes).toEqual({
+			index: { name: 'CnIndexPage' },
+			dashboard: { name: 'CnDashboardPage' },
+			detail: 'DetailType',
+		})
 		expect(vnode.props.manifest.pages[0].id).toBe('Dashboard')
 		expect(typeof vnode.props.registry).toBe('object')
 	})

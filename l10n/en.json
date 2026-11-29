@@ -10392,6 +10392,7 @@
         "The message was not filed.": "The message was not filed.",
         "The message was not filed. Check the case number.": "The message was not filed. Check the case number.",
         "The message was sent, but it could not be logged as a contact moment.": "The message was sent, but it could not be logged as a contact moment.",
+        "The message was sent, but its attachments could not be added.": "The message was sent, but its attachments could not be added.",
         "The Message-ID header, without angle brackets.": "The Message-ID header, without angle brackets.",
         "The messages that go out without anybody sending them. A message not named here is not sent for this case type, which is how a type that corresponds on paper stops mailing.": "The messages that go out without anybody sending them. A message not named here is not sent for this case type, which is how a type that corresponds on paper stops mailing.",
         "The milestone is added.": "The milestone is added.",
