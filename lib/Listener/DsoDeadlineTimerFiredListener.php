@@ -71,20 +71,22 @@ class DsoDeadlineTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;
 		}
 
-		$metadata = TimerFire::metadataFrom(event: $event, source: DsoDeadlineTimerInterface::METADATA_SOURCE);
+		$metadata = (new TimerFire())->metadataFrom(event: $event, source: DsoDeadlineTimerInterface::METADATA_SOURCE);
 		$caseId   = (string) ($metadata['caseId'] ?? '');
 		if ($metadata === null || $caseId === '') {
 			return;
 		}
 
 		$rungKey = (string) $event->getRungKey();
-		$failure = TimerFire::runAsAccount(
+		$failure = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->actOnCase(caseId: $caseId, event: $event)
 		);
@@ -123,9 +125,11 @@ class DsoDeadlineTimerFiredListener implements IEventListener {
 	 * @param FlowTimerFiredEvent  $event The fire: its rung key and its message identity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function act(array $case, FlowTimerFiredEvent $event): void {
-		if (TimerFire::isBreach(event: $event) === true) {
+		if ((new TimerFire())->isBreach(event: $event) === true) {
 			$this->acts->markOverdue(case: $case);
 			return;
 		}

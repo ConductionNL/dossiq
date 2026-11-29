@@ -72,19 +72,21 @@ class BezwaarArchiveTimerFiredListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;
 		}
 
-		$metadata  = TimerFire::metadataFrom(event: $event, source: BezwaarArchiveTimerInterface::METADATA_SOURCE);
+		$metadata  = (new TimerFire())->metadataFrom(event: $event, source: BezwaarArchiveTimerInterface::METADATA_SOURCE);
 		$triggerId = (string) ($metadata['triggerId'] ?? '');
-		if ($metadata === null || $triggerId === '' || TimerFire::isBreach(event: $event) === false) {
+		if ($metadata === null || $triggerId === '' || (new TimerFire())->isBreach(event: $event) === false) {
 			return;
 		}
 
-		$failure = TimerFire::runAsAccount(
+		$failure = (new TimerFire())->runAsAccount(
 			account: $this->serviceAccount,
 			operation: fn () => $this->processTrigger(triggerId: $triggerId)
 		);
