@@ -2602,3 +2602,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
           ten of 8dt are done. No behaviour changes: each caller passes the same id and display name as before.
           Characterisation, green before and after: `ObjectAuditEventsTest` (the named actor and the session user)
           and the suites of the seven callers.
+  - [x] 8ff `Controller/DrcController` (4 suppressed: ExcessiveClassComplexity 118 against 50, ExcessiveClassLength 1215
+        lines, TooManyMethods 45, TooManyPublicMethods 13). One helper per act under `Controller/Support/`, built in the
+        constructor over the one `MappedObjectCalls` like the three already there: `DrcChunkedUpload` (the parts marker,
+        the parts a create or a read lists, and receiving one part up to the merge), `DrcDocumentCreate` (rules, save,
+        inline content, notification), `DrcDocumentRemoval` (a document or a usage right, and the clean-up after) and
+        `DrcDocumentDownload`. Bodies moved unchanged; three one-line wrappers (`flatArrayErrorResponse`,
+        `loggedBadRequest`, `mapFlatArrayObjects`) are inlined at their callers. The controller keeps the routes, the
+        token and scope checks and the order of the checks: 626 lines, complexity under 50, 21 methods, so
+        ExcessiveClassComplexity, ExcessiveClassLength and TooManyMethods are gone. TooManyPublicMethods stays (one per
+        route), and CouplingBetweenObjects is now suppressed with its reason: 17, seven of them the helpers it delegates
+        to. Four suppressions become two. phpmd: zero findings on the five files under both rulesets.
+        Characterisation, green before and after: the nine Drc controller suites (171 tests). Own tests:
+        `tests/Unit/Controller/Support/DrcDocumentHelpersTest.php` (4).
