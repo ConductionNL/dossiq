@@ -14,13 +14,18 @@ Tier: V1. Kind: code. Half: portaliq `identity-profile-page`.
 
 ## 3. Live check
 
-- [ ] 3.1 (live pass, decision 139; `git grep "new PortalContactDetailsChangedEvent"` in portaliq origin/development finds the emitter in `PortalContactAddressService.php`, 10 Oct) Before closing: `git grep "new PortalContactDetailsChangedEvent"` in portaliq finds the emitter; then a resident sets "By post" in the portal and the acknowledgement of their running case goes by post.
+- [x] 3.1 (live pass, decision 139; `git grep "new PortalContactDetailsChangedEvent"` in portaliq origin/development finds the emitter in `PortalContactAddressService.php`, 10 Oct) Before closing: `git grep "new PortalContactDetailsChangedEvent"` in portaliq finds the emitter; then a resident sets "By post" in the portal and the acknowledgement of their running case goes by post.
   - 28 Nov (own NC 34 + MariaDB, OpenRegister main, portaliq and dossiq development): the emitter is at
     `PortalContactAddressService.php:216`. "By post" reached no running case, because portaliq names the
     organisation by slug and a case carries its uuid. Fixed in #7074, after which both running cases take
     `post` and the ended case is left alone. The acknowledgement still went by `portal-inbox`:
     `RequesterNoticeSender` has no paper-post transport and does not read the case's channel. That is queued
     as a product question for Ruben. Tick this task once it is decided and built.
+  - 29 Nov (help-dossiq-2): decided 28 Nov (FINISH-ORDER DECISIONS, 'By post' contact channel, option a) and
+    built: `lib/Service/Notification/PaperPostChannel.php` renders the notice as a letter PDF through Filinq,
+    files it on the case and writes a "Print and post: <subject>" task for the case's handler and team;
+    `RequesterNoticeSender` tries it first when `communicationChannel` is `post` and falls through on a
+    refusal (REQ-PORTAL-018). Tests: `PaperPostChannelTest`, `RequesterNoticeSenderPaperPostTest`.
 
 ## 4. Validation
 
