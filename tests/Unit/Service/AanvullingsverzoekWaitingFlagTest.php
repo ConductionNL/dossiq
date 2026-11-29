@@ -28,13 +28,41 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 	/**
 	 * A service whose OpenRegister write is recorded, with whether it ran elevated.
 	 *
+	 * The object service stands in for OpenRegister's: its runAsSystem() marks
+	 * the scope, so a write made inside it reads as elevated.
+	 *
 	 * @param array<int, array{changes: array<string, mixed>, elevated: bool}> $writes Filled with each write.
 	 *
 	 * @return AanvullingsverzoekService
 	 */
 	private function service(array &$writes): AanvullingsverzoekService {
+		$objectService = new class {
+			/**
+			 * Whether a system operation is running.
+			 *
+			 * @var boolean
+			 */
+			public bool $elevated = false;
+
+			/**
+			 * Run the operation inside the system scope.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->elevated = true;
+				try {
+					return $operation();
+				} finally {
+					$this->elevated = false;
+				}
+			}
+		};
+
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnMap(
 			[
 				['register', '', 'dossiq'],
@@ -54,11 +82,10 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 			->getMock();
 
 		$service->method('patchObjectAsArray')->willReturnCallback(
-			function (...$args) use (&$writes): array {
-				$context = '\OCA\OpenRegister\Service\SystemOperationContext';
+			function (...$args) use (&$writes, $objectService): array {
 				$writes[] = [
 					'changes' => $args['changes'] ?? $args[4] ?? [],
-					'elevated' => class_exists($context) === true && $context::isActive() === true,
+					'elevated' => $objectService->elevated,
 				];
 				return [];
 			}
@@ -74,16 +101,14 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 	 */
 	public function testTheFlagIsStampedAsASystemOperation(): void {
 		$writes = [];
-		$this->service($writes)->markCaseWaiting('case-1', '2026-11-29T03:00:00+00:00');
+		$this->service(writes: $writes)->markCaseWaiting(caseId: 'case-1', since: '2026-11-29T03:00:00+00:00');
 
-		$this->assertCount(1, $writes);
+		$this->assertCount(expectedCount: 1, haystack: $writes);
 		$this->assertSame(
-			['waitingOnApplicant' => true, 'waitingOnApplicantSince' => '2026-11-29T03:00:00+00:00'],
-			$writes[0]['changes']
+			expected: ['waitingOnApplicant' => true, 'waitingOnApplicantSince' => '2026-11-29T03:00:00+00:00'],
+			actual: $writes[0]['changes']
 		);
-		if (class_exists('\OCA\OpenRegister\Service\SystemOperationContext') === true) {
-			$this->assertTrue($writes[0]['elevated'], 'the readOnly flag is written as a system operation');
-		}
+		$this->assertTrue(condition: $writes[0]['elevated'], message: 'the readOnly flag is written as a system operation');
 	}//end testTheFlagIsStampedAsASystemOperation()
 
 	/**
@@ -93,14 +118,12 @@ class AanvullingsverzoekWaitingFlagTest extends TestCase {
 	 */
 	public function testClearingTheFlagIsElevatedToo(): void {
 		$writes = [];
-		$this->service($writes)->markCaseWaiting('case-1', null);
+		$this->service(writes: $writes)->markCaseWaiting(caseId: 'case-1', since: null);
 
 		$this->assertSame(
-			['waitingOnApplicant' => false, 'waitingOnApplicantSince' => null],
-			$writes[0]['changes']
+			expected: ['waitingOnApplicant' => false, 'waitingOnApplicantSince' => null],
+			actual: $writes[0]['changes']
 		);
-		if (class_exists('\OCA\OpenRegister\Service\SystemOperationContext') === true) {
-			$this->assertTrue($writes[0]['elevated']);
-		}
+		$this->assertTrue(condition: $writes[0]['elevated']);
 	}//end testClearingTheFlagIsElevatedToo()
 }//end class

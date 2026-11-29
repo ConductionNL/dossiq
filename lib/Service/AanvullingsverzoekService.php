@@ -608,8 +608,9 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// a trusted system operation stamps it. Unelevated, every write
 			// failed with "Cannot modify readOnly properties" and the flag
 			// was never set (live, 29 Nov 2026).
-			$this->asSystemOperation(
-				write: fn () => $this->patchObjectAsArray(
+			$this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): array => $this->patchObjectAsArray(
 					objectService: $objectService,
 					register: $register,
 					schema: $schema,
@@ -734,28 +735,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			status: RefusedException::STATUS_INDETERMINATE,
 		);
 	}//end notWritten()
-
-	/**
-	 * Run a write as a trusted system operation where OpenRegister offers one.
-	 *
-	 * OpenRegister lets a system operation stamp a readOnly property
-	 * (object-lifecycle, "a system operation may stamp a readOnly property");
-	 * an OpenRegister without the context runs the write as it is.
-	 *
-	 * @param callable $write The write.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 */
-	protected function asSystemOperation(callable $write): void {
-		if (class_exists(\OCA\OpenRegister\Service\SystemOperationContext::class) === false) {
-			$write();
-			return;
-		}
-
-		\OCA\OpenRegister\Service\SystemOperationContext::run($write);
-	}//end asSystemOperation()
 
 	/**
 	 * The OpenRegister seam and the register, or a refusal.
