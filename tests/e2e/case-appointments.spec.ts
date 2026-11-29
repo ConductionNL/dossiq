@@ -23,13 +23,15 @@
  * and logs nothing. A section whose integration id no longer resolves is
  * therefore a blank area under a heading. An instance whose calendar app is
  * disabled answers 503 and the leaf draws its "currently unavailable" banner.
- * A case with no meetings draws "No meetings linked yet". To a screenshot, and
- * to any assertion written against the empty text, those three are one picture.
+ * A case with no meetings draws "No meetings". To a screenshot, and to any
+ * assertion written against the empty text, those three are one picture.
  *
- * So the control is the leaf's OWN action row. "Add meeting" and "Link
- * existing" are rendered by `CnCalendarTab` unconditionally, above the empty
- * text and above the error banner. If those two buttons are on the page the
- * leaf mounted; if the empty text is there without them, it did not.
+ * So the control is the card's OWN header actions. "Make an appointment" and
+ * "Link an existing one" are rendered by `CnCalendarCard` (the integration's
+ * widget surface, which the case page's Tasks tab draws) unconditionally,
+ * above the empty text and above the error banner. If those two buttons are
+ * on the page the card mounted; if the empty text is there without them, it
+ * did not.
  *
  * READING THE WRITE BACK
  * ----------------------
@@ -192,12 +194,29 @@ async function openWorkTab(page: Page, id: string) {
 }
 
 /**
- * The calendar leaf inside the open Work panel.
+ * The calendar card inside the open Work panel.
+ *
+ * The case page draws the `calendar` integration's WIDGET surface
+ * (CnCalendarCard) as one card of the Tasks tab's stack, not the sidebar
+ * tab surface (CnCalendarTab) this suite was first written against. The card
+ * is the one holding the create action, which it always draws.
  *
  * @param panel The open tab panel.
  */
 function calendarLeaf(panel: ReturnType<Page['locator']>) {
-	return panel.locator('.cn-calendar-tab')
+	return panel
+		.locator('.cn-detail-card')
+		.filter({ has: panel.page().getByTestId('cn-calendar-card-create') })
+}
+
+/**
+ * The rows of the calendar card that carry a meeting.
+ *
+ * @param leaf The calendar card.
+ * @param summary The meeting's title.
+ */
+function meetingRow(leaf: ReturnType<Page['locator']>, summary: string) {
+	return leaf.locator('.cn-calendar-card__row', { hasText: summary })
 }
 
 // `fullyParallel` is false, so a file already runs on one worker in order, and
@@ -271,14 +290,16 @@ test.describe('Case detail — the Appointments section', () => {
 		// The control. These two are rendered unconditionally by the leaf, so
 		// they separate "mounted and empty" from "never resolved" and from
 		// "calendar unavailable", all three of which otherwise look the same.
-		await expect(leaf.getByRole('button', { name: 'Add meeting' })).toBeVisible()
 		await expect(
-			leaf.getByRole('button', { name: 'Link existing' }),
+			leaf.getByRole('button', { name: 'Make an appointment' }),
+		).toBeVisible()
+		await expect(
+			leaf.getByRole('button', { name: 'Link an existing one' }),
 		).toBeVisible()
 
 		// And only now is the empty text worth asserting, because we know what
 		// is drawing it.
-		await expect(leaf.getByText('No meetings linked yet')).toBeVisible()
+		await expect(leaf.getByText('No meetings', { exact: true })).toBeVisible()
 		expect(
 			await listEvents(caseId),
 			'a freshly seeded case must have no linked meetings',
@@ -294,14 +315,13 @@ test.describe('Case detail — the Appointments section', () => {
 
 		const panel = await openWorkTab(page, caseId)
 		const leaf = calendarLeaf(panel)
-		const row = leaf.locator('.cn-calendar-tab__event', { hasText: summary })
+		const row = meetingRow(leaf, summary)
 		await expect(row).toBeVisible({ timeout: 20_000 })
 
 		// The row carries the meeting, not just its name: a row that renders the
 		// title and drops the rest is the shape this leaf replaced.
 		await expect(row).toContainText('Room 1')
-		await expect(leaf.getByRole('heading', { name: 'Upcoming' })).toBeVisible()
-		await expect(leaf.getByText('No meetings linked yet')).toBeHidden()
+		await expect(leaf.getByText('No meetings', { exact: true })).toBeHidden()
 	})
 
 	test('deleting a meeting from its row takes it off the case', async ({
@@ -312,7 +332,7 @@ test.describe('Case detail — the Appointments section', () => {
 
 		const panel = await openWorkTab(page, caseId)
 		const leaf = calendarLeaf(panel)
-		const row = leaf.locator('.cn-calendar-tab__event', { hasText: summary })
+		const row = meetingRow(leaf, summary)
 		await expect(row).toBeVisible({ timeout: 20_000 })
 
 		await row.getByRole('button', { name: 'Actions' }).click()
@@ -336,7 +356,7 @@ test.describe('Case detail — the Appointments section', () => {
 
 		const panel = await openWorkTab(page, caseId)
 		const leaf = calendarLeaf(panel)
-		const row = leaf.locator('.cn-calendar-tab__event', { hasText: summary })
+		const row = meetingRow(leaf, summary)
 		await expect(row).toBeVisible({ timeout: 20_000 })
 
 		await row.getByRole('button', { name: 'Actions' }).click()
@@ -374,7 +394,7 @@ test.describe('Case detail — the Appointments section', () => {
 
 		const panel = await openWorkTab(page, caseId)
 		await calendarLeaf(panel)
-			.getByRole('button', { name: 'Add meeting' })
+			.getByRole('button', { name: 'Make an appointment' })
 			.click()
 
 		const dialog = page.getByRole('dialog', { name: 'New meeting' })
@@ -404,7 +424,7 @@ test.describe('Case detail — the Appointments section', () => {
 
 		const panel = await openWorkTab(page, caseId)
 		const leaf = calendarLeaf(panel)
-		const row = leaf.locator('.cn-calendar-tab__event', { hasText: summary })
+		const row = meetingRow(leaf, summary)
 		await expect(row).toBeVisible({ timeout: 20_000 })
 
 		await row.getByRole('button', { name: 'Actions' }).click()
