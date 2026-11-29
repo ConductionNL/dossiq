@@ -89,7 +89,7 @@ class ConflictRecordControllerTest extends TestCase {
 	 */
 	public function testARefusalKeepsItsStatus(): void {
 		$service = $this->createMock(ConflictResolutionService::class);
-		$service->method('resolve')->willReturn(ConflictResolutionOutcome::refused(status: 403, message: 'U mag dit object niet wijzigen.'));
+		$service->method('resolve')->willReturn(new ConflictResolutionOutcome(status: 403, body: ['message' => 'U mag dit object niet wijzigen.']));
 
 		$response = $this->controller('server_wins', 'pieter', $service)->resolve(id: 'c-1');
 
