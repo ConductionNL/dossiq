@@ -32,7 +32,6 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { ensureUser, provisioningContext } from './helpers/auth.ts'
-import { isOrApiPath } from './helpers/orApiPath.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -44,6 +43,7 @@ import {
 	showObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { isOrApiPath } from './helpers/orApiPath.ts'
 
 /** The Cases list. */
 const CASES_URL = `/apps/${REGISTER}/cases`
