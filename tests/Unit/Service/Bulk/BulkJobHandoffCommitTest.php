@@ -30,6 +30,9 @@ use OCA\Dossiq\BulkAction\TransitionCasesAction;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
+use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -90,20 +93,43 @@ class BulkJobHandoffCommitTest extends TestCase {
 			}
 
 			/**
-			 * Record a create.
+			 * The action call, as the real service builds it.
 			 *
-			 * @param string      $actionId      The action.
-			 * @param array       $parameters    The parameters.
-			 * @param array       $selection     The selection.
-			 * @param string|null $justification The reason.
-			 * @param string      $actorUid      The actor.
-			 * @param int|null    $registerId    The register.
-			 * @param int|null    $schemaId      The schema.
+			 * @param string $actionId   The action.
+			 * @param array  $parameters The parameters.
+			 *
+			 * @return BulkJobActionCall The call.
+			 */
+			public function actionCall(string $actionId, array $parameters): BulkJobActionCall {
+				return new BulkJobActionCall(actionId: $actionId, parameters: $parameters);
+			}
+
+			/**
+			 * The selection, as the real service builds it.
+			 *
+			 * @param array    $criteria   The criteria.
+			 * @param int|null $registerId The register.
+			 * @param int|null $schemaId   The schema.
+			 *
+			 * @return BulkJobSelection The selection.
+			 */
+			public function selection(array $criteria, ?int $registerId, ?int $schemaId): BulkJobSelection {
+				return new BulkJobSelection(criteria: $criteria, registerId: $registerId, schemaId: $schemaId);
+			}
+
+			/**
+			 * Record a create, through the real service's one entry point.
+			 *
+			 * @param BulkJobRequest $request The action, the selection, the actor and the reason.
 			 *
 			 * @return mixed The answer.
 			 */
-			public function create(string $actionId, array $parameters, array $selection, ?string $justification, string $actorUid, ?int $registerId, ?int $schemaId): mixed {
-				$this->calls[] = ['create' => compact('actionId', 'registerId', 'schemaId')];
+			public function createFromRequest(BulkJobRequest $request): mixed {
+				$this->calls[] = ['create' => [
+					'actionId' => $request->call->actionId,
+					'registerId' => $request->selection->registerId,
+					'schemaId' => $request->selection->schemaId,
+				]];
 				return $this->answer;
 			}
 
