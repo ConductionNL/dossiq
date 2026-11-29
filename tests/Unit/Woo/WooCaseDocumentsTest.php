@@ -104,6 +104,13 @@ class WooCaseDocumentsTest extends TestCase {
 			 */
 			public array $filters = [];
 
+			/**
+			 * The pages each search asked for, by schema.
+			 *
+			 * @var array<string, list<int>>
+			 */
+			public array $pages = [];
+
 			public function __construct(private readonly WooCaseDocumentsTest $test) {
 			}
 
@@ -116,7 +123,14 @@ class WooCaseDocumentsTest extends TestCase {
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
 				$this->filters[$schema] = $filters;
-				return $this->test->rowsFor($schema);
+				$this->pages[$schema][] = (int)($filters['_page'] ?? 1);
+				$rows = $this->test->rowsFor($schema);
+				if (isset($filters['_limit']) === false) {
+					return $rows;
+				}
+
+				$limit = (int)$filters['_limit'];
+				return array_slice($rows, ((int)($filters['_page'] ?? 1) - 1) * $limit, $limit);
 			}
 
 			/**
@@ -200,7 +214,38 @@ class WooCaseDocumentsTest extends TestCase {
 		];
 
 		$this->assertSame(['io-1', 'io-2', 'doc-1', 'doc-2'], $this->documents()->idsFor('case-1'));
-		$this->assertSame(['case' => 'case-1', '_limit' => 500], $this->objectService->filters['zaakinformatieobject']);
+		$this->assertSame(['case' => 'case-1', '_limit' => 500, '_page' => 1], $this->objectService->filters['zaakinformatieobject']);
+	}
+
+	/**
+	 * A case with more documents than one page holds lists every one of them.
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 */
+	public function testIdsReadEveryPageOfACaseWithThousandsOfDocuments(): void {
+		$this->rows['zaakinformatieobject'] = array_map(
+			fn (int $n): array => ['case' => 'case-1', 'informatieobject' => 'io-' . $n],
+			range(1, 1200)
+		);
+
+		$ids = $this->documents()->idsFor('case-1');
+
+		$this->assertCount(1200, $ids);
+		$this->assertSame('io-1200', $ids[1199]);
+		$this->assertSame([1, 2, 3], $this->objectService->pages['zaakinformatieobject']);
+	}
+
+	/**
+	 * A last page that is exactly full asks once more and stops at the empty page.
+	 */
+	public function testIdsStopAtTheFirstShortPage(): void {
+		$this->rows['zaakinformatieobject'] = array_map(
+			fn (int $n): array => ['case' => 'case-1', 'informatieobject' => 'io-' . $n],
+			range(1, 500)
+		);
+
+		$this->assertCount(500, $this->documents()->idsFor('case-1'));
+		$this->assertSame([1, 2], $this->objectService->pages['zaakinformatieobject']);
 	}
 
 	public function testIdsSkipASchemaThatIsNotConfigured(): void {
