@@ -42,7 +42,7 @@
 			<ul v-else-if="runs.length > 0" class="case-flow-runs__list" data-testid="case-flow-runs-list">
 				<li v-for="run in runs" :key="run.uuid" class="case-flow-runs__row">
 					<a
-						:href="runUrl(run)"
+						:href="flowRunPageUrl(run)"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="case-flow-runs__link"
@@ -70,18 +70,11 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
 import { loadOnMount } from '../mixins/loadOnMount.js'
-
-/** OpenRegister's subject-scoped run reads, still running first. */
-const RUN_READS = ['/apps/openregister/api/flow-runs/active', '/apps/openregister/api/flow-runs/completed']
-
-/** The most rows OpenRegister answers per read. */
-const RUN_LIMIT = 50
+import { flowRunPageUrl, readCaseFlowRuns } from '../services/caseFlowRuns.js'
 
 export default {
 	name: 'CaseFlowRunsDialog',
@@ -102,17 +95,7 @@ export default {
 
 	methods: {
 		t,
-
-		/**
-		 * OpenRegister's page of one run: its steps, objects, tasks, context and log.
-		 *
-		 * @param {object} run A run row.
-		 * @return {string} The address of the run page.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
-		 */
-		runUrl(run) {
-			return generateUrl(`/apps/openregister/flow-runs/${encodeURIComponent(String(run.uuid))}`)
-		},
+		flowRunPageUrl,
 
 		/**
 		 * The run's status and when it started, as one line.
@@ -143,15 +126,7 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const answers = await Promise.all(
-					RUN_READS.map((url) =>
-						axios.get(generateUrl(url), { params: { subject: this.targetCaseId, limit: RUN_LIMIT } }),
-					),
-				)
-				const seen = new Set()
-				this.runs = answers
-					.flatMap(({ data }) => (Array.isArray(data?.results) ? data.results : []))
-					.filter((run) => run?.uuid && !seen.has(run.uuid) && seen.add(run.uuid))
+				this.runs = await readCaseFlowRuns(this.targetCaseId)
 			} catch (err) {
 				this.runs = []
 				this.error =
