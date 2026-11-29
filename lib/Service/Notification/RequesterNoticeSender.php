@@ -72,6 +72,12 @@ use Throwable;
  * Hands a requester notice to a real transport and answers what it said.
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over the threshold, and
+ * by design: this is the one place every requester channel meets (paper,
+ * portal inbox, digital post, e-mail), so each transport is one dependency.
+ * Splitting the order from the transports would put REQ-WRN-002's order in
+ * two files.
  */
 class RequesterNoticeSender {
 
@@ -232,11 +238,11 @@ class RequesterNoticeSender {
 	/**
 	 * Offer the notice to each allowed channel in order, until one sends it.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
-	 *
 	 * @param NoticeDelivery $delivery The delivery; its sent and tried channels are filled in.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
 	 */
 	private function tryChannels(NoticeDelivery $delivery): void {
 		$order = [self::CHANNEL_POST, self::CHANNEL_PORTAL, self::CHANNEL_DIGITAL_POST, self::CHANNEL_EMAIL];

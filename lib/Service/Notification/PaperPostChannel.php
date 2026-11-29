@@ -233,8 +233,7 @@ class PaperPostChannel {
 		$result = $event->getResult();
 		$fileId = (int)(($result ?? [])['fileId'] ?? 0);
 		if ($event->isHandled() === false || $fileId <= 0) {
-			$error = trim((string)$event->getError());
-			return $this->refused(code: 'paper-post-no-letter', reason: 'Filinq made no letter for post' . ($error !== '' ? ': ' . $error : '.'));
+			return $this->refused(code: 'paper-post-no-letter', reason: trim('Filinq made no letter for post. ' . (string)$event->getError()));
 		}
 
 		$filed = $this->filer->file(
@@ -262,7 +261,9 @@ class PaperPostChannel {
 		$caseId = trim((string)$case['id']);
 		$task = [
 			'title' => $this->l10n->t('Print and post: %s', [$this->title(notice: $notice)]),
-			'description' => $this->l10n->t('The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.'),
+			'description' => $this->l10n->t(
+				'The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.'
+			),
 			'status' => 'available',
 			'assignee' => $this->assignees->referenceId(value: ($case['assignee'] ?? '')),
 			'assigneeGroup' => $this->assignees->resolveTeam(case: $case),
