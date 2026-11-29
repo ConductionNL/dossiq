@@ -166,7 +166,7 @@ test.describe('A case says what needs looking at, and who said so', () => {
 				question: `${RUN_PREFIX} advies brandveiligheid`,
 				advisor: 'brandweer',
 				requestedBy: 'admin',
-				status: 'requested',
+				status: 'open',
 				deadline: '2020-01-01',
 			}),
 		)
