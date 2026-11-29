@@ -104,18 +104,18 @@ class TimerFireTest extends TestCase {
 			$ran = true;
 		};
 
-		$working = $this->createMock(BackgroundServiceAccount::class);
+		$working = $this->createMock(originalClassName: BackgroundServiceAccount::class);
 		$working->expects($this->once())->method('runAsWhenNobodyIsSignedIn')->with($operation)
 			->willReturnCallback(static fn (callable $op): mixed => $op());
 		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $working, operation: $operation));
-		$this->assertTrue($ran);
+		$this->assertTrue(condition: $ran);
 
-		$unavailable = $this->createMock(BackgroundServiceAccount::class);
-		$unavailable->method('runAsWhenNobodyIsSignedIn')->willThrowException(new ServiceAccountUnavailableException('none'));
+		$unavailable = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$unavailable->method('runAsWhenNobodyIsSignedIn')->willThrowException(new ServiceAccountUnavailableException(message: 'none'));
 		$this->assertNull(actual: (new TimerFire())->runAsAccount(account: $unavailable, operation: $operation));
 
 		$failure = new RuntimeException('db down');
-		$failing = $this->createMock(BackgroundServiceAccount::class);
+		$failing = $this->createMock(originalClassName: BackgroundServiceAccount::class);
 		$failing->method('runAsWhenNobodyIsSignedIn')->willThrowException($failure);
 		$this->assertSame(expected: $failure, actual: (new TimerFire())->runAsAccount(account: $failing, operation: $operation));
 	}//end testRunAsAccountReportsOnlyRealFailures()
