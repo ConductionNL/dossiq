@@ -105,10 +105,11 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
-	 * The installed version of every set, read from the ledger once per request.
+	 * The installed version of every set, read from the ledger once per request
+	 * and kept across requests until this service writes the ledger again.
 	 *
-	 * Constructed rather than injected: it is this service's per-request memo,
-	 * and only this service writes the ledger it remembers.
+	 * Only this service writes the ledger it remembers; without one injected it
+	 * is a per-request memo.
 	 *
 	 * @var InstalledSetVersions
 	 */
@@ -122,6 +123,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param ShippedFingerprint $fingerprint The hash that says whether an object moved.
 	 * @param LoggerInterface    $logger      Logger.
 	 * @param TranslatedText     $text        Reads a translatable title or name as text, in the reader's language.
+	 * @param InstalledSetVersions|null $setVersions The installed set versions; null keeps them for this request only.
+	 *
+	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function __construct(
 		private readonly StarterStore $store,
@@ -129,8 +133,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		private readonly ShippedFingerprint $fingerprint,
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
+		?InstalledSetVersions $setVersions = null,
 	) {
-		$this->setVersions = new InstalledSetVersions();
+		$this->setVersions = ($setVersions ?? new InstalledSetVersions());
 	}//end __construct()
 
 	/**
@@ -245,6 +250,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param LedgerStamp $stamp The stamp.
 	 *
 	 * @return bool True when the stamp was written.
+	 *
+	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
 		$this->setVersions->forget();
@@ -272,6 +279,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 			payload: $payload,
 			id: $updates,
 		);
+		// Again after the write: a read that ran during it must not be kept.
+		$this->setVersions->forget();
 
 		return ($saved !== null);
 	}//end writeStamp()
