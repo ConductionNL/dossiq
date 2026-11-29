@@ -149,7 +149,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		$this->sources    = ($sources ?? new PublicationSources(settingsService: $settingsService));
 		$this->transport  = new CatalogTransport(settingsService: $settingsService, apiClient: $apiClient, logger: $logger, caseLedger: $this->caseLedger);
 		$this->preconditions = ($preconditions ?? new PublishPreconditions());
-		$this->record        = new DecisionPublicationRecord();
+		$this->record        = new DecisionPublicationRecord(settingsService: $settingsService);
 	}//end __construct()
 
 	/**
@@ -409,7 +409,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 
 		$this->record->save(
 			objectService: $source['objectService'],
-			target: $source,
+			decisionId: $source['decisionId'],
 			decision: $this->record->published(decision: $source['decision'], published: $published, category: $source['payload']['wooCategory']),
 		);
 
@@ -517,11 +517,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		// The set stays frozen and records the withdraw (REQ-WDS-002).
 		$this->caseLedger->markWithdrawn(caseId: (string)($decision['case'] ?? $caseId), publicationId: $publicationId);
 
-		$this->record->save(
-			objectService: $objectService,
-			target: ['register' => $register, 'decisionSchema' => $decisionSchema, 'decisionId' => $decisionId],
-			decision: $decision,
-		);
+		$this->record->save(objectService: $objectService, decisionId: $decisionId, decision: $decision);
 
 		return $this->clearWithheld(publicationId: $publicationId, caseId: (string)($decision['case'] ?? $caseId));
 	}//end withdrawDecision()

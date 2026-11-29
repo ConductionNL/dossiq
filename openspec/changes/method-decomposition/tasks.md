@@ -2676,8 +2676,10 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Publication/PublishPreconditions`: the unseen pages, and the refusal of a delivery (an unreadable or restricted
         file first, then an empty set unless the case records that nothing can be disclosed). The container wires it with
         the two optional readers the publisher took before. The decision's publication record moved to
-        `Publication/DecisionPublicationRecord` (the published record, the withdrawn mark, and the save in the decision's
-        register and schema), so the publisher no longer builds OpenRegister's option objects. The publisher now takes
+        `Publication/DecisionPublicationRecord` (the published record, the withdrawn mark, and the save in the configured
+        register and decision schema, the ones both paths read the decision from), so the publisher no longer builds
+        OpenRegister's option objects. The decision-writer allowlist of `LocalDecisionAuthoringTest` moved with the
+        save to `DecisionPublicationRecord`, which still matches both of its detectors. The publisher now takes
         `PublicationSources` in place of the case-documents reader it only passed on. Coupling 17 to 13; phpmd: zero
         findings in `lib/Service/Publication` under both rulesets; the suppression is gone (168 to 167). The constructor
         changed: `pagesSeen` and `nothingToDisclose` became `preconditions`, `caseDocuments` became `sources`. Nothing

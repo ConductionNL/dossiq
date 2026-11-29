@@ -5,7 +5,7 @@
  *
  * The publication record a decision keeps (`wooPublication`): written when the
  * decision is published, marked when it is withdrawn, and saved on the decision
- * in the register it was read from.
+ * in the configured register and decision schema, the ones it was read from.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Publication
@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
+use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -35,6 +36,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
 class DecisionPublicationRecord {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SettingsService $settingsService Names the register and the decision schema the decision is saved in.
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function __construct(
+		private readonly SettingsService $settingsService,
+	) {
+	}//end __construct()
 
 	/**
 	 * The decision with its publication record, published now.
@@ -76,22 +89,25 @@ class DecisionPublicationRecord {
 	}//end withdrawn()
 
 	/**
-	 * Save the decision in its register and schema.
+	 * Save the decision in the configured register and decision schema, under its own uuid.
 	 *
-	 * @param object               $objectService  OpenRegister's object service.
-	 * @param array<string, mixed> $target         The `register`, `decisionSchema` and `decisionId`.
-	 * @param array<string, mixed> $decision       The decision to save.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param string               $decisionId    The decision UUID.
+	 * @param array<string, mixed> $decision      The decision to save.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function save(object $objectService, array $target, array $decision): void {
+	public function save(object $objectService, string $decisionId, array $decision): void {
+		$register = $this->settingsService->getConfigValue('register');
+		$decisionSchema = $this->settingsService->getConfigValue('decision_schema');
+
 		$objectService->saveObject(
 			object: $decision,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $target['register'], schema: $target['decisionSchema']),
-				uuid: $target['decisionId']
+				target: new ObjectFindTarget(register: $register, schema: $decisionSchema),
+				uuid: $decisionId
 			)
 		);
 	}//end save()

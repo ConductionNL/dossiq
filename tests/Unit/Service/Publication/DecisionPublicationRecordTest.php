@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
 use OCA\Dossiq\Service\Publication\DecisionPublicationRecord;
+use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,12 +32,27 @@ use PHPUnit\Framework\TestCase;
 class DecisionPublicationRecordTest extends TestCase {
 
 	/**
+	 * A record over settings that name register `reg-1` and decision schema `decision`.
+	 *
+	 * @return DecisionPublicationRecord
+	 */
+	private function record(): DecisionPublicationRecord {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnMap([
+			['register', '', 'reg-1'],
+			['decision_schema', '', 'decision'],
+		]);
+
+		return new DecisionPublicationRecord(settingsService: $settings);
+	}//end record()
+
+	/**
 	 * A published decision carries the id, URL, state, category and moment, and keeps its own fields.
 	 *
 	 * @return void
 	 */
 	public function testThePublishedRecordReplacesTheOldOne(): void {
-		$decision = (new DecisionPublicationRecord())->published(
+		$decision = $this->record()->published(
 			decision: ['title' => 'Besluit', 'wooPublication' => ['status' => 'withdrawn', 'withdrawnAt' => '2026-01-01']],
 			published: ['caseId' => 'case-1', 'publicationId' => 'pub-1', 'publicationUrl' => '/p/pub-1'],
 			category: 'c1',
@@ -60,7 +76,7 @@ class DecisionPublicationRecordTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWithdrawnMarkKeepsTheRecord(): void {
-		$decision = (new DecisionPublicationRecord())->withdrawn(
+		$decision = $this->record()->withdrawn(
 			decision: ['wooPublication' => ['publicationId' => 'pub-1', 'status' => 'published']],
 		);
 
@@ -70,11 +86,11 @@ class DecisionPublicationRecordTest extends TestCase {
 	}//end testTheWithdrawnMarkKeepsTheRecord()
 
 	/**
-	 * The decision is saved in the register and schema it was read from, under its own uuid.
+	 * The decision is saved in the configured register and decision schema, under its own uuid.
 	 *
 	 * @return void
 	 */
-	public function testTheDecisionIsSavedInItsRegisterAndSchema(): void {
+	public function testTheDecisionIsSavedInTheConfiguredRegisterAndSchema(): void {
 		$store = new class {
 			/**
 			 * The saves seen.
@@ -97,9 +113,9 @@ class DecisionPublicationRecordTest extends TestCase {
 			}//end saveObject()
 		};
 
-		(new DecisionPublicationRecord())->save(
+		$this->record()->save(
 			objectService: $store,
-			target: ['register' => 'reg-1', 'decisionSchema' => 'decision', 'decisionId' => 'dec-1', 'case' => []],
+			decisionId: 'dec-1',
 			decision: ['title' => 'Besluit'],
 		);
 
@@ -109,5 +125,5 @@ class DecisionPublicationRecordTest extends TestCase {
 		$this->assertSame(expected: 'dec-1', actual: $options->uuid);
 		$this->assertSame(expected: 'reg-1', actual: $options->target->register);
 		$this->assertSame(expected: 'decision', actual: $options->target->schema);
-	}//end testTheDecisionIsSavedInItsRegisterAndSchema()
+	}//end testTheDecisionIsSavedInTheConfiguredRegisterAndSchema()
 }//end class
