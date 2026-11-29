@@ -287,27 +287,32 @@ class ZipManifestBuilderTest extends TestCase {
 	 * @return void
 	 */
 	public function testADocumentOnTheCaseIsReadFromItsFileById(): void {
-		$documents = $this->createMock(ZgwDocumentService::class);
-		$documents->method('getContent')->willThrowException(new \RuntimeException('not in the record folder'));
-		$file = $this->createMock(\OCP\Files\File::class);
+		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents->method('getContent')->willThrowException(new \RuntimeException(message: 'not in the record folder'));
+		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
 		$file->method('getContent')->willReturn('bytes-of-the-case-file');
-		$root = $this->createMock(\OCP\Files\IRootFolder::class);
-		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => $id === 42 ? $file : null);
-		$builder = new ZipManifestBuilder(documentService: $documents, accessGuard: $this->guard, logger: $this->createMock(LoggerInterface::class), rootFolder: $root);
+		$root = $this->createMock(originalClassName: \OCP\Files\IRootFolder::class);
+		$root->method('getFirstNodeById')->willReturnMap([[42, $file]]);
+		$builder = new ZipManifestBuilder(
+			documentService: $documents,
+			accessGuard: $this->guard,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			rootFolder: $root
+		);
 		$docs = [
 			['id' => 'inf-1', 'fileName' => 'aanvraag.pdf', 'fileId' => 42, 'vertrouwelijkheidaanduiding' => 'openbaar'],
 			['id' => 'inf-2', 'fileName' => 'zgw.pdf', 'vertrouwelijkheidaanduiding' => 'openbaar'],
 		];
 
-		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
+		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'ziptest-');
 		$this->tmpPaths[] = $path;
-		$builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_FLAT);
+		$builder->buildZip(targetPath: $path, user: $this->internUser(), documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
 
 		$zip = new \ZipArchive();
-		$zip->open($path);
-		$this->assertSame('bytes-of-the-case-file', $zip->getFromName('aanvraag.pdf'));
+		$zip->open(filename: $path);
+		$this->assertSame(expected: 'bytes-of-the-case-file', actual: $zip->getFromName(name: 'aanvraag.pdf'));
 		// Without a fileId the ZGW folder convention still applies; this one is not there.
-		$this->assertFalse($zip->getFromName('zgw.pdf'));
+		$this->assertFalse(condition: $zip->getFromName(name: 'zgw.pdf'));
 		$zip->close();
 	}//end testADocumentOnTheCaseIsReadFromItsFileById()
 

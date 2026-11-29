@@ -73,6 +73,7 @@ class ZipManifestBuilder {
 	 * @param ZgwDocumentService $documentService Binary file storage service.
 	 * @param InformatieobjectAccessGuard $accessGuard Confidentiality guard.
 	 * @param LoggerInterface $logger Logger.
+	 * @param IRootFolder|null               $rootFolder Reads a case document's file by id.
 	 */
 	public function __construct(
 		private readonly ZgwDocumentService $documentService,
