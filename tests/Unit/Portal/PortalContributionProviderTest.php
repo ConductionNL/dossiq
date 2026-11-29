@@ -716,7 +716,10 @@ class PortalContributionProviderTest extends TestCase {
 		// asserted to carry that check below, not merely to exist.
 		$actionIds = array_column($contribution['actions'], 'id');
 		$this->assertSame(
-			['createKlacht', 'createBezwaar', 'replyToMessage', 'askAboutCase', 'amendCase', 'proposeCaseChange', 'startWooVerzoek', 'startWooVerzoekAlgemeen', 'changePermitPlate', 'beantwoordVraag', 'payFee', 'feeStatus'],
+			[
+				'createKlacht', 'createBezwaar', 'replyToMessage', 'askAboutCase', 'amendCase', 'proposeCaseChange',
+				'startWooVerzoek', 'startWooVerzoekAlgemeen', 'changePermitPlate', 'beantwoordVraag', 'payFee', 'feeStatus',
+			],
 			$actionIds
 		);
 	}

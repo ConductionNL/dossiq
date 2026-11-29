@@ -35,7 +35,6 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\PortalAssertionGate;
 use OCA\Dossiq\Controller\Support\ReadsStringParams;
 use OCA\Dossiq\Service\Money\PortalFeePayment;
-use OCA\Dossiq\Service\Money\PortalFeeStatus;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -59,16 +58,12 @@ class PortalFeeController extends Controller {
 	 * @param IRequest            $request  The request.
 	 * @param PortalAssertionGate $gate     Verifies the portal assertion.
 	 * @param PortalFeePayment    $payments Raises the fee in shillinq.
-	 * @param PortalFeeStatus     $statuses Reads the fee's state live from shillinq.
-	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly PortalAssertionGate $gate,
 		private readonly PortalFeePayment $payments,
-		private readonly PortalFeeStatus $statuses,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -86,17 +81,13 @@ class PortalFeeController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: PortalAssertionGate::THROTTLE_ACTION)]
 	public function pay(): JSONResponse {
-		$claims = $this->gate->claimsFor(
-			request: $this->request,
-			audiences: PortalAssertionGate::RESIDENTS,
-			throttleAction: PortalAssertionGate::THROTTLE_ACTION
-		);
-		if ($claims instanceof JSONResponse) {
-			return $claims;
+		$holder = $this->holder();
+		if ($holder instanceof JSONResponse) {
+			return $holder;
 		}
 
 		$result = $this->payments->pay(
-			holder: ['subject' => (string)($claims['sub'] ?? ''), 'trust' => (string)($claims['trust'] ?? '')],
+			holder: $holder,
 			fee: [
 				'reference' => ($this->stringParam(name: 'reference') ?? ''),
 				'amount' => $this->amountParam(),
@@ -122,6 +113,24 @@ class PortalFeeController extends Controller {
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: PortalAssertionGate::THROTTLE_ACTION)]
 	public function status(): JSONResponse {
+		$holder = $this->holder();
+		if ($holder instanceof JSONResponse) {
+			return $holder;
+		}
+
+		$result = $this->payments->status(holder: $holder, reference: ($this->stringParam(name: 'reference') ?? ''));
+
+		return new JSONResponse($result['body'], $result['status']);
+	}//end status()
+
+	/**
+	 * The resident behind the verified assertion, or the refusal (401, 403).
+	 *
+	 * @return array{subject: string, trust: string}|JSONResponse The asserted subject and trust.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 */
+	private function holder(): array|JSONResponse {
 		$claims = $this->gate->claimsFor(
 			request: $this->request,
 			audiences: PortalAssertionGate::RESIDENTS,
@@ -131,13 +140,8 @@ class PortalFeeController extends Controller {
 			return $claims;
 		}
 
-		$result = $this->statuses->status(
-			holder: ['subject' => (string)($claims['sub'] ?? ''), 'trust' => (string)($claims['trust'] ?? '')],
-			reference: ($this->stringParam(name: 'reference') ?? ''),
-		);
-
-		return new JSONResponse($result['body'], $result['status']);
-	}//end status()
+		return ['subject' => (string)($claims['sub'] ?? ''), 'trust' => (string)($claims['trust'] ?? '')];
+	}//end holder()
 
 	/**
 	 * The amount as sent: portaliq declares it as a decimal string, a number is read the same.
