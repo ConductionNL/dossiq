@@ -128,7 +128,7 @@ class CaseTypeMenuEntry {
 	 *
 	 * @return string|null The UUID, or null when none is resolvable.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#requirement-a-pinned-case-type-is-a-view-of-the-case-list
 	 */
 	public function uuidOf(array $object): ?string {
 		$self = ($object['@self'] ?? null);
