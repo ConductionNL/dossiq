@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\SubsidieController;
 use OCA\Dossiq\Service\Subsidie\BeschikkingService;
 use OCA\Dossiq\Service\Subsidie\SubsidieService;
+use OCA\Dossiq\Service\Subsidie\TerugvorderingService;
 use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
 use OCA\Dossiq\Service\Subsidie\VaststellingService;
 use OCP\AppFramework\Http;
@@ -91,6 +92,7 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 			decisionService: $this->createMock(BeschikkingService::class),
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->createMock(VaststellingService::class),
+			recoveryService: $this->createMock(TerugvorderingService::class),
 			userSession: $this->userSession,
 		);
 	}//end setUp()

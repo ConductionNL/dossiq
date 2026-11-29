@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Service\Subsidie\BeschikkingService;
+use OCA\Dossiq\Service\Subsidie\TerugvorderingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
@@ -88,6 +89,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 			decisionService: $this->createMock(BeschikkingService::class),
 			tussenrapportage: $this->createMock(TussenrapportageServiceInterface::class),
 			determinationService: $this->createMock(VaststellingServiceInterface::class),
+			recoveryService: $this->createMock(TerugvorderingService::class),
 			userSession: $this->session,
 		);
 	}//end controller()

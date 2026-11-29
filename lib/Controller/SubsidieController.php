@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Service\Subsidie\BeschikkingService;
+use OCA\Dossiq\Service\Subsidie\TerugvorderingService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -60,6 +61,7 @@ class SubsidieController extends Controller {
 	 * @param BeschikkingService $decisionService Grant-decision service.
 	 * @param TussenrapportageServiceInterface $tussenrapportage Interim-report service.
 	 * @param VaststellingServiceInterface $determinationService Settlement service.
+	 * @param TerugvorderingService $recoveryService Recovery service.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
@@ -68,6 +70,7 @@ class SubsidieController extends Controller {
 		private readonly BeschikkingService $decisionService,
 		private readonly TussenrapportageServiceInterface $tussenrapportage,
 		private readonly VaststellingServiceInterface $determinationService,
+		private readonly TerugvorderingService $recoveryService,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -348,6 +351,31 @@ class SubsidieController extends Controller {
 
 		return new JSONResponse($result);
 	}//end finalizeVaststelling()
+
+	/**
+	 * Impose a recovery the settlement proposed (the manager approves the draft).
+	 *
+	 * @param string $recoveryId The terugvordering id.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 */
+	public function imposeTerugvordering(string $recoveryId): JSONResponse {
+		if ($this->requireUser() === null) {
+			return $this->unauthorized();
+		}
+
+		try {
+			$recovery = $this->recoveryService->impose(recoveryId: $recoveryId);
+		} catch (OCSBadRequestException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse($recovery);
+	}//end imposeTerugvordering()
 
 	/**
 	 * Read the JSON / form body parameters, excluding routing params.
