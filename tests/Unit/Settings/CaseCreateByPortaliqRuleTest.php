@@ -73,9 +73,9 @@ class CaseCreateByPortaliqRuleTest extends TestCase {
 	public function testPortaliqCreatesBesideTheStaffEntries(): void {
 		$create = $this->shippedCaseBlock()['create'];
 
-		$this->assertContains('app:portaliq', $create);
-		$this->assertContains('dossiq-medewerkers', $create);
-		$this->assertContains('dossiq-background-service', $create);
+		$this->assertContains(needle: 'app:portaliq', haystack: $create);
+		$this->assertContains(needle: 'dossiq-medewerkers', haystack: $create);
+		$this->assertContains(needle: 'dossiq-background-service', haystack: $create);
 	}//end testPortaliqCreatesBesideTheStaffEntries()
 
 	/**
@@ -84,7 +84,7 @@ class CaseCreateByPortaliqRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOtherAppMayCreate(): void {
-		$this->assertSame(['app:portaliq'], $this->appPrincipals($this->shippedCaseBlock()['create']));
+		$this->assertSame(expected: ['app:portaliq'], actual: $this->appPrincipals(rule: $this->shippedCaseBlock()['create']));
 	}//end testNoOtherAppMayCreate()
 
 	/**
@@ -96,7 +96,7 @@ class CaseCreateByPortaliqRuleTest extends TestCase {
 		$block = $this->shippedCaseBlock();
 
 		foreach (['read', 'update', 'delete'] as $verb) {
-			$this->assertSame([], $this->appPrincipals($block[$verb] ?? []), $verb . ' names an app principal');
+			$this->assertSame(expected: [], actual: $this->appPrincipals(rule: ($block[$verb] ?? [])), message: $verb . ' names an app principal');
 		}
 	}//end testNoOtherVerbNamesAnApp()
 }//end class

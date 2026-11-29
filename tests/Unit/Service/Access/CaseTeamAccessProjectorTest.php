@@ -233,7 +233,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$this->assertArrayHasKey('roles', $block);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['read']);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
-		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], $block['create']);
+		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
 
 		foreach (['read', 'create', 'update', 'delete'] as $action) {
