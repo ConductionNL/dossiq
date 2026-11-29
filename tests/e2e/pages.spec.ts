@@ -569,12 +569,14 @@ test.describe('Assigned to me view', () => {
 		// The SORTED column carries its direction glyph inside the header, so
 		// its accessible name reads "Deadline▲" and an end-anchored
 		// pattern misses exactly the column the page is sorted on.
+		// A header carries its sort chevron and its column-filter button
+		// beside the label, so only the start of its name is anchored.
 		for (const column of [
-			/^(Identifier|Kenmerk|Identificatie)[▲▼]?$/,
-			/^(Title|Titel)[▲▼]?$/,
-			/^(Case type|Zaaktype)[▲▼]?$/,
-			/^(Status)[▲▼]?$/,
-			/^(Deadline|Uiterlijke datum)[▲▼]?$/,
+			/^(Identifier|Kenmerk|Identificatie)\b/,
+			/^(Title|Titel)\b/,
+			/^(Case type|Zaaktype)\b/,
+			/^(Status)\b/,
+			/^(Deadline|Uiterlijke datum)\b/,
 		]) {
 			await expect(
 				table.getByRole('columnheader', { name: column }),
