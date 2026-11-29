@@ -61,6 +61,13 @@ class FakePortalCaseStore {
 	public array $askedIn = [];
 
 	/**
+	 * The RBAC and multitenancy flags the last lookup ran with.
+	 *
+	 * @var array<string, bool>
+	 */
+	public array $flags = [];
+
+	/**
 	 * Find one object, the way OpenRegister answers: an entity or null.
 	 *
 	 * @param string $id       The object id.
@@ -73,6 +80,7 @@ class FakePortalCaseStore {
 		$register = $options?->register;
 		$schema = $options?->schema;
 		$this->askedIn = [$register, $schema];
+		$this->flags = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 
 		if (isset($this->cases[$id]) === false) {
 			return null;
@@ -256,6 +264,22 @@ class ApplicantPortalActsTest extends TestCase {
 		$this->assertSame('amendment', $this->sent[0]['parameters']['act']);
 		$this->assertSame('Z-2026-0001', $this->sent[0]['parameters']['identifier']);
 	}//end testAWriteReachesTheTimelineAndTheAssignee()
+
+	/**
+	 * The listener runs with no user and no active organisation, so the case
+	 * is read as the app: RBAC and multitenancy off, for a write and for a
+	 * withdrawal alike.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseIsReadAsTheAppForAWriteAndAWithdrawal(): void {
+		$this->acts()->recordWrite(caseId: 'case-1', act: 'amendment', fields: ['phone'], occurredAt: '2026-09-27T10:00:00+02:00');
+		$this->assertSame(expected: ['rbac' => false, 'multitenancy' => false], actual: $this->store->flags);
+
+		$this->store->flags = [];
+		$this->acts()->recordWithdrawal(caseId: 'case-1', status: 'ingetrokken', reason: 'reden', occurredAt: '2026-09-27T10:00:00+02:00');
+		$this->assertSame(expected: ['rbac' => false, 'multitenancy' => false], actual: $this->store->flags);
+	}//end testTheCaseIsReadAsTheAppForAWriteAndAWithdrawal()
 
 	/**
 	 * A write made for someone else under a mandate is told to that person on
