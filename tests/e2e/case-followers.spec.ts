@@ -35,6 +35,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -256,8 +257,9 @@ test.describe('Following a case', () => {
 		await expect(popover.locator('.cn-follow-toggle__row')).not.toHaveCount(0)
 
 		// The People tab lists the parties and the seats, not the followers.
-		const strip = page.locator('.cn-tabs-widget')
-		await strip.getByRole('tab', { name: 'People', exact: true }).click()
+		// People sits in the strip's overflow (Actions) menu on the default
+		// case page; the helper opens a tab wherever it sits.
+		await openCaseTab(page, /^People\b/)
 		await expect(page.locator('[data-testid="cn-section-case-followers"]')).toHaveCount(0)
 
 		expect(errors).toEqual([])
