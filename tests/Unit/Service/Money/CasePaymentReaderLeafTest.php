@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use DateTime;
 use OCA\Dossiq\Service\Money\CasePaymentReader;
 use OCA\Dossiq\Service\Money\CasePaymentState;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\Shillinq\Integration\PaymentRequestLeafProvider;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -139,13 +140,11 @@ class CasePaymentReaderLeafTest extends TestCase {
 			/**
 			 * A leaf call that fails.
 			 *
-			 * @param string $register The register slug.
-			 * @param string $schema   The schema slug.
-			 * @param string $objectId The object id.
+			 * @param ObjectRef $ref The register, schema and id of the host object.
 			 *
 			 * @return array<string, mixed> Never.
 			 */
-			public function list(string $register, string $schema, string $objectId): array {
+			public function list(ObjectRef $ref): array {
 				throw new RuntimeException('shillinq said no');
 			}//end list()
 		};
