@@ -42,6 +42,12 @@ class ReviewDepth {
 	public const SAMPLE = 'sample';
 
 	/**
+	 * The largest seed drawn: a signed 32-bit integer, what an integer column holds on every
+	 * database OpenRegister runs on, and the width Mt19937 seeds with anyway.
+	 */
+	public const SEED_MAX = 2147483647;
+
+	/**
 	 * Mime fragments that make a document a spreadsheet, the class exports usually fall in.
 	 */
 	private const SPREADSHEET_HINTS = ['spreadsheet', 'excel', 'csv', 'opendocument.spreadsheet'];
@@ -67,8 +73,19 @@ class ReviewDepth {
 			return ['mode' => self::EVERY_PAGE];
 		}
 
-		return ['mode' => self::SAMPLE, 'sampleSize' => $size, 'seed' => random_int(1, PHP_INT_MAX)];
+		return ['mode' => self::SAMPLE, 'sampleSize' => $size, 'seed' => $this->seed()];
 	}//end depthFor()
+
+	/**
+	 * A fresh seed for a sample, between 1 and SEED_MAX, so the record that keeps it can be stored.
+	 *
+	 * @return int The seed.
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 */
+	public function seed(): int {
+		return random_int(1, self::SEED_MAX);
+	}//end seed()
 
 	/**
 	 * The page numbers a reviewer must see, ascending.

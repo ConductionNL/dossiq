@@ -232,6 +232,24 @@ class StufRegisterAccessTest extends TestCase {
 		$this->assertNull(actual: $this->access(service: $this->objectService(answer: 'rows'))->endpointOfSource(sourceId: 'src-9'));
 	}//end testNoSourceOrAFailingReadIsNoEndpoint()
 
+	/**
+	 * A list read that throws is logged with its schema and reads as empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAFailingListReadIsLoggedAndReadsAsEmpty(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'StUF register findAll failed: {err}',
+			['err' => 'down', 'schema' => 'zaaksysteemMapping']
+		);
+
+		$failing = $this->objectService(answer: new \RuntimeException('down'));
+		$this->assertSame(expected: [], actual: $this->access(service: $failing, logger: $logger)->findAll(schema: 'zaaksysteemMapping'));
+	}//end testAFailingListReadIsLoggedAndReadsAsEmpty()
+
 	public function testANonListAnswerReadsAsEmpty(): void {
 		$this->assertSame([], $this->access($this->objectService('rows'))->findAll('stufEndpoint'));
 	}

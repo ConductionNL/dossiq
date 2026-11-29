@@ -156,8 +156,10 @@ trait ObjectUpdatePayload {
 	 * @return array<string, mixed>|null
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SerialisedObject is a stateless reader.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function payloadArray(mixed $value): ?array {
-		return SerialisedObject::of(value: $value);
+		return SerialisedObject::fromValue(value: $value);
 	}//end payloadArray()
 }//end trait

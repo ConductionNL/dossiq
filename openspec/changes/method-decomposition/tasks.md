@@ -2561,6 +2561,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `StatutoryTermParityTest` (60 tests), which now build the helpers over the same doubles. Own tests under
         `tests/Unit/Controller/Support/`: `AssessmentActsTest`, `TermExtensionActsTest`, `DecisionAssemblyTest`,
         `PublicationActsTest`, `RedactionAssistActsTest` and `CaseChangeGateTest` (1 each).
+  - [x] 8fe `Stuf/StufRegisterAccess` (2, unsuppressed: CouplingBetweenObjects 14 against 13, and MissingImport on
+        `#[\Override]`; both came in with `endpointOfSource()`, #7106). The attribute is imported as `use Override;`,
+        as the rest of `lib/` does, and the private `rows()` takes its read as a `callable` instead of a `\Closure`,
+        so the class names thirteen classes again. No behaviour changes. phpmd: zero findings on the file under both
+        rulesets. Characterisation, green before and after: `StufRegisterAccessTest` (15), plus
+        `testAFailingListReadIsLoggedAndReadsAsEmpty` for the read `rows()` catches on the list path.
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
@@ -2568,3 +2574,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         StaticAccess finding on that line, and the diff check counts a finding on a touched line as new: 29 phpmd
         findings that block. The static helpers have to become injected collaborators first, which is the StaticAccess
         work (150 findings), not a rename.
+    - [x] 8dt1 The five whose call sites carry no StaticAccess finding, renamed by what they answer: the instance
+          `CreatedCaseRecord::payloadOf()`, `IntakeObligationKinds::kindsOf()`, `StatusDisplayName::nameOf()` and
+          `ZgwRuleCall::matches()`, and the static `SerialisedObject::fromValue()`, whose one outside caller
+          (`ObjectUpdatePayload::payloadArray()`) already carries its StaticAccess reason and whose own call is
+          `self::`. No behaviour changes; five of the ten `ShortMethodName` findings are gone. Characterisation, green
+          before and after: `CreatedCaseRecordTest`, `SerialisedObjectTest`, `StatusDisplayNameTest`,
+          `ZgwRuleCallTest`, `IntakeObligationsTest`, the status timeline suites and the ZGW rules dispatcher suites.
+          Left: the five static helpers (`CastArray`, `ObjectArray`, `ReferenceId`, `EventObjectPayload`,
+          `ObjectAuditEvents`), whose call sites wait on the StaticAccess work above.

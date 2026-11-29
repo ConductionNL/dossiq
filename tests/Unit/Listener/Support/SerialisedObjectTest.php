@@ -42,11 +42,11 @@ class SerialisedObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testArraysPassAndScalarsDoNot(): void {
-		$this->assertSame(['id' => 1], SerialisedObject::of(['id' => 1]));
-		$this->assertSame([], SerialisedObject::of([]));
-		$this->assertNull(SerialisedObject::of('text'));
-		$this->assertNull(SerialisedObject::of(null));
-		$this->assertNull(SerialisedObject::of(new stdClass()));
+		$this->assertSame(expected: ['id' => 1], actual: SerialisedObject::fromValue(value: ['id' => 1]));
+		$this->assertSame(expected: [], actual: SerialisedObject::fromValue(value: []));
+		$this->assertNull(actual: SerialisedObject::fromValue(value: 'text'));
+		$this->assertNull(actual: SerialisedObject::fromValue(value: null));
+		$this->assertNull(actual: SerialisedObject::fromValue(value: new stdClass()));
 	}//end testArraysPassAndScalarsDoNot()
 
 	/**
@@ -70,8 +70,8 @@ class SerialisedObjectTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(['from' => 'json'], SerialisedObject::of($both));
-		$this->assertSame(['from' => 'array'], SerialisedObject::of($arrayOnly));
+		$this->assertSame(expected: ['from' => 'json'], actual: SerialisedObject::fromValue(value: $both));
+		$this->assertSame(expected: ['from' => 'array'], actual: SerialisedObject::fromValue(value: $arrayOnly));
 	}//end testJsonSerializeIsPreferredOverToArray()
 
 	/**
@@ -95,8 +95,8 @@ class SerialisedObjectTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(['from' => 'array'], SerialisedObject::of($stringJson));
-		$this->assertNull(SerialisedObject::of($nothing));
+		$this->assertSame(expected: ['from' => 'array'], actual: SerialisedObject::fromValue(value: $stringJson));
+		$this->assertNull(actual: SerialisedObject::fromValue(value: $nothing));
 	}//end testANonArrayAnswerIsNotAnObject()
 
 	/**

@@ -53,13 +53,15 @@ class IntakeObligationKinds {
 	 * @return array<string, array<string, mixed>> Empty for a case without a case type.
 	 *
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function of(array $case): array {
+	public function kindsOf(array $case): array {
 		$caseTypeId = trim((string)($case['caseType'] ?? ''));
 		if ($caseTypeId === '') {
 			return [];
 		}
 
 		return $this->declaration->kindsFor(caseType: $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId));
-	}//end of()
+	}//end kindsOf()
 }//end class

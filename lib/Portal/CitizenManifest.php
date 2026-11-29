@@ -53,6 +53,13 @@ class CitizenManifest implements CitizenManifestInterface {
 	public const ANSWER_ACTION = 'beantwoordVraag';
 
 	/**
+	 * The pay action a case type names as its `portalFee.payAction`.
+	 *
+	 * @var string
+	 */
+	public const PAY_FEE_ACTION = 'payFee';
+
+	/**
 	 * The case field holding the branch number a company filed under.
 	 */
 	public const BRANCH_FIELD = 'portalBranch';
@@ -477,12 +484,49 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->startWooVerzoekAlgemeenAction(),
 			$this->permitPlateAction(),
 			$this->answerQuestionAction(),
+			$this->payFeeAction(),
 		];
 
 		// A filing whose case type is unknown on this instance is not offered:
 		// every send would be refused for the missing case type.
 		return array_values(array_filter($actions, static fn (?array $action): bool => $action !== null));
 	}//end actions()
+
+	/**
+	 * "Pay {amount} now": the pay action a case type names as its
+	 * `portalFee.payAction` (portal-fee-pay-action D1).
+	 *
+	 * Portaliq calls it itself after a form with a fee is sent, with the
+	 * body it builds on its server (`reference`, `amount`, `currency`,
+	 * `description`, `returnUrl`); the browser cannot set the amount.
+	 * Dossiq raises the fee in shillinq on the resident's own case and
+	 * answers with the checkout. No theme: it is not something a resident
+	 * starts from a page.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 */
+	private function payFeeAction(): array {
+		return [
+			'id' => self::PAY_FEE_ACTION,
+			'label' => 'Betalen',
+			'audiences' => ['citizen', 'client'],
+			'endpoint' => '/index.php/apps/dossiq/api/portal/fee/pay',
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => ['reference', 'amount', 'currency', 'description', 'returnUrl'],
+			'requiredFields' => ['reference', 'amount'],
+			'fieldConfigs' => [
+				'reference' => ['visible' => false],
+				'amount' => ['visible' => false],
+				'currency' => ['visible' => false],
+				'description' => ['visible' => false],
+				'returnUrl' => ['visible' => false],
+			],
+			'submitLabel' => 'Betalen',
+		];
+	}//end payFeeAction()
 
 	/**
 	 * The requester answers a question of `vragenAanU` (woo-dossier-shared-with-the-requester REQ-WDS-001).

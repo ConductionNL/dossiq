@@ -917,6 +917,9 @@ $extra = [
     // The person a form named, such as a second signer, signs or refuses from the portal
     // (obligations-placed-at-intake); portaliq forwards with a signed X-Portal-Subject assertion.
     ['name' => 'portalObligation#settle', 'url' => '/api/portal/obligations/settle', 'verb' => 'POST'],
+    // A resident pays the fee of the case they filed (portal-fee-pay-action REQ-PFP-001);
+    // portaliq forwards the endpoint action `payFee` with a signed X-Portal-Subject assertion.
+    ['name' => 'portalFee#pay', 'url' => '/api/portal/fee/pay', 'verb' => 'POST'],
     // Gather documents on a Woo case (woo-requests-gather-documents-from-sources D-2, D-3).
     ['name' => 'wooSources#index',  'url' => '/api/cases/{id}/woo/sources',        'verb' => 'GET'],
     ['name' => 'wooSources#search', 'url' => '/api/cases/{id}/woo/sources/search', 'verb' => 'POST'],

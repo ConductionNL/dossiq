@@ -156,6 +156,19 @@ class RecallSamplesTest extends TestCase {
 	}//end testTheSampleIsDrawnFromTheNullSetOnly()
 
 	/**
+	 * A sample drawn without a seed records one its integer column can store.
+	 *
+	 * @return void
+	 */
+	public function testASampleWithoutASeedRecordsOneThatFitsTheColumn(): void {
+		$sample = $this->samples()->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h');
+
+		$this->assertIsInt($sample['seed']);
+		$this->assertGreaterThanOrEqual(1, $sample['seed']);
+		$this->assertLessThanOrEqual(2147483647, $sample['seed']);
+	}//end testASampleWithoutASeedRecordsOneThatFitsTheColumn()
+
+	/**
 	 * The same seed and null set draw the same documents, in any input order.
 	 *
 	 * @return void
