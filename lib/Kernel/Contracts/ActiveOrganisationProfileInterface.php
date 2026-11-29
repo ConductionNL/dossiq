@@ -60,6 +60,15 @@ interface ActiveOrganisationProfileInterface {
 	public function isSettled(): bool;
 
 	/**
+	 * The active organisation's name and logo.
+	 *
+	 * @return array{available: bool, name: string, logo: string} `available` is false when there is no active organisation to read.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function read(): array;
+
+	/**
 	 * Write the fields the wizard posted onto the active organisation.
 	 *
 	 * The wizard posts every field of the step, a blank one included, and has

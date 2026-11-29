@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
+use OCA\Dossiq\Exception\RefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -323,7 +324,7 @@ class DsoController extends Controller {
 				return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 			}
 
-			return new JSONResponse($this->samenwerking->startSamenwerking(caseId: $caseId, body: $body), Http::STATUS_CREATED);
+			return new JSONResponse($this->samenwerking->startSamenwerking(caseId: $caseId, body: $body, case: $case), Http::STATUS_CREATED);
 		} catch (\Exception $e) {
 			return $this->failure(
 				exception: $e,
@@ -436,8 +437,9 @@ class DsoController extends Controller {
 	/**
 	 * Map a workflow exception onto a response.
 	 *
-	 * An authorization refusal surfaces as a 403; anything else is logged and
-	 * reported as a 500 with the endpoint's own message.
+	 * A refusal answers its own status and sentence, an authorization refusal
+	 * surfaces as a 403; anything else is logged and reported as a 500 with the
+	 * endpoint's own message.
 	 *
 	 * @param \Exception $exception The caught exception.
 	 * @param array{action: string, message: string} $endpoint The endpoint name, for the log line, and the 500
@@ -446,9 +448,14 @@ class DsoController extends Controller {
 	 * @return JSONResponse The mapped error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	private function failure(\Exception $exception, array $endpoint): JSONResponse {
 		['action' => $action, 'message' => $message] = $endpoint;
+		if ($exception instanceof RefusedException) {
+			return new JSONResponse(['error' => $exception->getRule(), 'message' => $exception->getSentence()], $exception->getStatus());
+		}
+
 		if ($exception->getMessage() === 'Not authorized') {
 			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}

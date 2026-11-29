@@ -144,7 +144,7 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 					throw new RuntimeException('store down');
 				}
 
-				return ($case === 'unknown') ? null : ['id' => $caseId, 'title' => 'Dakkapel'];
+				return ($case === 'unknown') ? null : ['id' => $caseId, 'title' => 'Dakkapel', 'competentAuthority' => 'gm0518'];
 			}
 		);
 
@@ -174,8 +174,8 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 
 		$samenwerk = $this->createMock(SamenwerkverzoekService::class);
 		$samenwerk->method('initiateSamenwerking')->willReturnCallback(
-			function (string $caseId, string $aangezochtGezag, string $rationale): array {
-				$this->log[] = ['initiateSamenwerking' => [$caseId, $aangezochtGezag, $rationale]];
+			function (string $caseId, string $aangezochtGezag, string $rationale, string $initiator = ''): array {
+				$this->log[] = ['initiateSamenwerking' => [$caseId, $aangezochtGezag, $rationale, $initiator]];
 				return ['id' => 's-1'];
 			}
 		);
