@@ -260,15 +260,27 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
 	 */
 	private function declareRuntimeRights(array $block): void {
-		if ($this->container->has(self::RUNTIME_RIGHTS) === false) {
+		// Asked for, not checked with `has()`: OpenRegister binds the contract
+		// in ITS app container, which Nextcloud's container reaches on `get()`
+		// for an `OCA\OpenRegister\` name and does not report on `has()`. Live,
+		// `has()` answered false on an OpenRegister that has the store, so
+		// nothing was declared. A lookup that fails is an OpenRegister without
+		// the store, which has no reconciler to strip the rules either.
+		try {
+			$store = $this->container->get(self::RUNTIME_RIGHTS);
+		} catch (Throwable) {
+			return;
+		}
+
+		if (is_object($store) === false || method_exists($store, 'declare') === false) {
 			return;
 		}
 
 		try {
-			$this->container->get(self::RUNTIME_RIGHTS)->declare(
+			$store->declare(
 				appId: AppIdentity::APP_ID,
 				kind: 'schema',
 				slug: self::CASE_SCHEMA_SLUG,

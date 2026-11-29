@@ -160,8 +160,12 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			$services['OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore'] = $this->baselines;
 		}
 
+		// Reachable by `get()` only, as live: OpenRegister binds the contract in
+		// its own app container, which Nextcloud's container reaches on `get()`
+		// and does not report on `has()`.
+		$getOnly = [];
 		if ($this->runtime !== null) {
-			$services['OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface'] = $this->runtime;
+			$getOnly['OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface'] = $this->runtime;
 		}
 
 		$config = $this->createMock(originalClassName: IAppConfig::class);
@@ -177,7 +181,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => isset($services[$id]));
-		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($services[$id] ?? $getOnly[$id] ?? throw new \RuntimeException('no service ' . $id))
+		);
 
 		return new CaseTeamAccessProjector(
 			store: $store,
@@ -776,7 +782,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
 	 */
 	public function testTheTeamRulesAreDeclaredAsRuntimeRights(): void {
 		$this->runtime = self::runtimeStore();
@@ -800,7 +806,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
 	 */
 	public function testAThrowingRuntimeStoreKeepsTheSchemaWrite(): void {
 		$this->runtime = self::runtimeStore(throws: true);

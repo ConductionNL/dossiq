@@ -194,7 +194,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testTheSecondImportPutsTheAccessRulesBack(): void {
 		$step = $this->stepReapplying(
@@ -221,7 +221,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAFailedSecondImportStillPutsTheAccessRulesBack(): void {
 		$step = $this->stepReapplying(status: PackageInstaller::INSTALLED, import: ['success' => false, 'message' => 'refused'], reapplies: 1);
@@ -236,7 +236,7 @@ class InstallShippedPackagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testNoSecondImportReappliesNothing(): void {
 		$step = $this->stepReapplying(status: PackageInstaller::CURRENT, import: [], reapplies: 0);
