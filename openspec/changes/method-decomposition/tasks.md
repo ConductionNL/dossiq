@@ -2746,3 +2746,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         refusal cases move from `ApiCredentialResolverTest` to `CredentialRefusalTest` (11 tests, seen red with the expired
         line broken). Green before and after: `tests/Unit/Service/Zgw` and `tests/Unit/Middleware` (434 tests) and the
         `ZgwService` suites; the full suite's failing set is development's.
+  - [x] 8ft `Email/MessageThreadReader::date()` (1 unsuppressed StaticAccess finding on `\DateTimeImmutable`). Both
+        `createFromFormat()` calls become `date_create_immutable_from_format()`, its function form with the same
+        answers (false for a value the format does not read), so a `Date` header reads exactly as before. phpmd: zero
+        findings on the class under both rulesets. Green before and after: `MessageThreadReaderTest` (the UTC date and the
+        unreadable one), `CaseMailThreadsTest` and `WooGatherAddTest` (32 tests).
