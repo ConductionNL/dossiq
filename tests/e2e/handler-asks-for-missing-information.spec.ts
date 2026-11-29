@@ -55,9 +55,13 @@ const cases: Record<string, string> = {}
  * @param caseId The case.
  */
 async function requestsOn(api: any, caseId: string) {
+	// The route is CSRF-checked like every dossiq API call: without the
+	// request token Nextcloud answers 412 and `open` reads undefined.
+	const token = await getRequestToken(api)
 	return (
 		await api.get(
 			`/index.php/apps/${REGISTER}/api/cases/${caseId}/aanvullingsverzoeken`,
+			{ headers: { requesttoken: token } },
 		)
 	).json()
 }
@@ -86,6 +90,17 @@ test.describe('The handler asks for missing information from the case page', () 
 			caseType,
 			order: 1,
 			isFinal: false,
+		})
+
+		// The statutory term a case gets is bound from a deadlineDefinition
+		// keyed on the case type SLUG; `processingDeadline` alone binds none
+		// ("no active TermijnDefinitie for case type ..."), and with no
+		// running term every ask is refused with no-running-term-to-suspend.
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: `${RUN_PREFIX.toLowerCase()}-aanvulling-vragen`,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 30,
 		})
 
 		for (const key of ['notice', 'refused']) {
@@ -175,12 +190,13 @@ test.describe('The handler asks for missing information from the case page', () 
 		)
 		expect(first.ok(), 'the colleague’s ask must succeed').toBeTruthy()
 
-		await form.getByTestId('aanvulling-vragen-items').locator('textarea').fill('Huurcontract')
-		await form.getByTestId('aanvulling-vragen-recipient').locator('input').fill('aanvrager@example.org')
-		await form.getByTestId('aanvulling-vragen-days').locator('input').fill('14')
+		// The test ids sit on the textarea and input elements themselves
+		// (NcTextArea / NcTextField pass them through), not on a wrapper.
+		await form.getByTestId('aanvulling-vragen-items').fill('Huurcontract')
+		await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
+		await form.getByTestId('aanvulling-vragen-days').fill('14')
 		await form
 			.getByTestId('aanvulling-vragen-rationale')
-			.locator('textarea')
 			.fill(`${RUN_PREFIX} de tweede vraag`)
 
 		const refusal = page.waitForResponse(

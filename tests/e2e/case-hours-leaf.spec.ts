@@ -67,6 +67,7 @@ import {
 	seedCase,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
+import { isOrApiPath } from './helpers/orApiPath.ts'
 
 /**
  * The app ids humaniq answers to.
@@ -152,7 +153,7 @@ function collectHostFilteredReads(page: Page): HostRead[] {
 	page.on('request', (request) => {
 		if (request.method() !== 'GET') return
 		const url = new URL(request.url())
-		if (!url.pathname.includes('/apps/openregister/api/objects/')) return
+		if (!isOrApiPath(url.pathname, 'objects/')) return
 		if (!url.searchParams.has('domainObjectRef')) return
 		reads.push({
 			url: request.url(),
@@ -173,7 +174,7 @@ function collectHostWrites(page: Page): HostWrite[] {
 	const writes: HostWrite[] = []
 	page.on('request', (request) => {
 		if (request.method() !== 'POST') return
-		if (!request.url().includes('/apps/openregister/api/objects/')) return
+		if (!isOrApiPath(request.url(), 'objects/')) return
 		const body = request.postData() ?? ''
 		let parsed: Record<string, unknown>
 		try {

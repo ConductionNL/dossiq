@@ -29,6 +29,7 @@ import {
 	seedStateMachine,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { isOrApiPath } from './helpers/orApiPath.ts'
 
 /** A word only the cases of this run carry in their title. */
 const WORD = `${RUN_PREFIX} Koppelzaak`
@@ -89,7 +90,7 @@ test.describe('Link case searches for the case to link', () => {
 		const field = dialog.getByTestId('cn-action-dialog-field-targetId')
 		await expect(field.getByTestId('cn-search-select')).toBeVisible()
 		const searched = page.waitForRequest(
-			(request) => request.url().includes('/apps/openregister/api/objects/dossiq/case')
+			(request) => isOrApiPath(request.url(), 'objects/dossiq/case')
 				&& new URL(request.url()).searchParams.get('_search') === WORD,
 			{ timeout: 20_000 },
 		)
