@@ -8,6 +8,7 @@
 		:breadcrumbs="breadcrumbs"
 		:breadcrumbNote="breadcrumbNote"
 		:tabs="adminTabs"
+		tabInFragment
 		tabStorageKey="dossiq.admin.activeTab"
 		tabsVariant="underline"
 		:compact="true"
