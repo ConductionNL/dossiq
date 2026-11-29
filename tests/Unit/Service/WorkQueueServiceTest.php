@@ -976,7 +976,7 @@ class WorkQueueServiceTest extends TestCase {
 		$items = $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('2026-08-05', $items[0]['deadline']);
-		self::assertSame([['case' => ['case-1'], '_limit' => 1000]], $this->objects->searches['deadlineInstance']);
+		self::assertSame(expected: [['case' => ['case-1'], '_limit' => 1000]], actual: $this->objects->searches['deadlineInstance']);
 	}//end testTheNearestOpenTermDecidesTheDeadline()
 
 	/**
@@ -986,9 +986,9 @@ class WorkQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheQueueReadsItsTermsInOneBatch(): void {
-		$this->seedOpenCase(['id' => 'case-1', 'deadline' => '2026-12-31']);
-		$this->seedOpenCase(['id' => 'case-2', 'deadline' => '2026-12-30']);
-		$this->seedOpenCase(['id' => 'case-3', 'deadline' => '2026-12-29']);
+		$this->seedOpenCase(fields: ['id' => 'case-1', 'deadline' => '2026-12-31']);
+		$this->seedOpenCase(fields: ['id' => 'case-2', 'deadline' => '2026-12-30']);
+		$this->seedOpenCase(fields: ['id' => 'case-3', 'deadline' => '2026-12-29']);
 		foreach ([
 			['id' => 't1', 'case' => 'case-1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-20'],
 			['id' => 't2', 'case' => 'case-1', 'status' => 'paused', 'endDateCurrent' => '2026-08-04'],
@@ -1001,11 +1001,11 @@ class WorkQueueServiceTest extends TestCase {
 
 		$deadlines = array_column($this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13')), 'deadline', 'id');
 
-		self::assertSame('2026-08-04', $deadlines['case-1']);
-		self::assertSame('2026-12-30', $deadlines['case-2']);
-		self::assertSame('2026-07-15', $deadlines['case-3']);
-		self::assertCount(1, $this->objects->searches['deadlineInstance']);
-		self::assertSame(['case-1', 'case-2', 'case-3'], $this->sortedCopy($this->objects->searches['deadlineInstance'][0]['case']));
+		self::assertSame(expected: '2026-08-04', actual: $deadlines['case-1']);
+		self::assertSame(expected: '2026-12-30', actual: $deadlines['case-2']);
+		self::assertSame(expected: '2026-07-15', actual: $deadlines['case-3']);
+		self::assertCount(expectedCount: 1, haystack: $this->objects->searches['deadlineInstance']);
+		self::assertSame(expected: ['case-1', 'case-2', 'case-3'], actual: $this->sortedCopy(list: $this->objects->searches['deadlineInstance'][0]['case']));
 	}//end testTheQueueReadsItsTermsInOneBatch()
 
 	/**

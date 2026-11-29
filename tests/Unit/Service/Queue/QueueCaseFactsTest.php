@@ -164,14 +164,14 @@ class QueueCaseFactsTest extends TestCase {
 
 		$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1', 'c2', 'c3', '', 'c1']);
 
-		$this->assertSame('2026-08-07', $facts->resolveCaseDeadline($store, 'reg', 'c1', '2026-12-31'));
-		$this->assertSame('2026-12-31', $facts->resolveCaseDeadline($store, 'reg', 'c2', '2026-12-31'));
-		$this->assertNull($facts->resolveCaseDeadline($store, 'reg', 'c3', ''));
-		$this->assertSame([['search', 'term', ['case' => ['c1', 'c2', 'c3'], '_limit' => 1000]]], $store->calls);
+		$this->assertSame(expected: '2026-08-07', actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31'));
+		$this->assertSame(expected: '2026-12-31', actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c2', fallback: '2026-12-31'));
+		$this->assertNull(actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: ''));
+		$this->assertSame(expected: [['search', 'term', ['case' => ['c1', 'c2', 'c3'], '_limit' => 1000]]], actual: $store->calls);
 
 		$facts->forgetTermDeadlines();
-		$facts->resolveCaseDeadline($store, 'reg', 'c3', '');
-		$this->assertSame(['search', 'term', ['case' => 'c3']], $store->calls[1]);
+		$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: '');
+		$this->assertSame(expected: ['search', 'term', ['case' => 'c3']], actual: $store->calls[1]);
 	}//end testPrimedTermsAnswerWithoutAReadPerCase()
 
 	/**
@@ -189,13 +189,13 @@ class QueueCaseFactsTest extends TestCase {
 		foreach ([$full, $foreign, $failed] as $store) {
 			$facts = $this->facts();
 			$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1']);
-			$facts->resolveCaseDeadline($store, 'reg', 'c1', '');
-			$this->assertCount(2, $store->calls);
-			$this->assertSame(['search', 'term', ['case' => 'c1']], $store->calls[1]);
+			$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '');
+			$this->assertCount(expectedCount: 2, haystack: $store->calls);
+			$this->assertSame(expected: ['search', 'term', ['case' => 'c1']], actual: $store->calls[1]);
 		}
 
 		$this->facts(config: [])->primeTermDeadlines(objectService: $unread, register: 'reg', caseIds: ['c1']);
-		$this->assertSame([], $unread->calls);
+		$this->assertSame(expected: [], actual: $unread->calls);
 	}//end testAnUntrustedBatchLeavesEachCaseItsOwnRead()
 
 	/**
