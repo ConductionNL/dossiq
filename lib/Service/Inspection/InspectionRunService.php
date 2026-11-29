@@ -146,8 +146,10 @@ class InspectionRunService implements InspectionRunServiceInterface {
 				outcome: $this->answers->outcome(snapshot: $start->template, answers: $answers),
 				resultText: null,
 				comment: $this->stringOrNull(value: ($start->payload['remarks'] ?? null)),
-				// @phpstan-ignore argument.type (a list of answers and file ids, stored as given)
-				payload: new TaskAnswerPayload(responses: $answers, evidence: $this->answers->evidence(answers: $answers)),
+				payload: new TaskAnswerPayload(
+					responses: $this->answers->responsesByItem(answers: $answers),
+					evidence: $this->answers->evidenceReferences(answers: $answers)
+				),
 			),
 			actor: $start->actor,
 		);

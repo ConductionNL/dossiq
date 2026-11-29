@@ -94,13 +94,14 @@ final class InspectionRunServiceTest extends TestCase {
 		$completed = $this->tasks->completed[0];
 		$this->assertSame('partly_conform', $completed['outcome']);
 		$this->assertSame('scheur in fundering', $completed['comment']);
-		$this->assertSame(['77'], $completed['evidence']);
-		$this->assertSame('nee', $completed['responses'][0]['value']);
+		$this->assertSame(expected: [['file' => '77']], actual: $completed['evidence'], message: 'evidence goes to OpenRegister as file references');
+		$this->assertSame(expected: 'nee', actual: $completed['responses']['q1']['value'], message: 'responses go to OpenRegister keyed by item');
 
 		$this->assertSame('partly_conform', $run['result']);
 		$this->assertSame(1, $run['failedItems']);
 		$this->assertSame('fail', $run['items'][0]['result']);
 		$this->assertSame('inspecteur-a', $run['inspector']);
+		$this->assertSame(expected: [['file' => '77']], actual: $run['photos']);
 	}//end testASubmittedRunIsOneCompletedTask()
 
 	/**
@@ -237,11 +238,15 @@ final class InspectionRunServiceTest extends TestCase {
 	 */
 	public function testTheTemplateIsReadWithoutTheCallersRights(): void {
 		$settings = $this->settings(templates: [], folded: ['inspectieChecklist/old-3' => self::template()]);
-		$service = new InspectionRunService($settings, $this->createMock(EngineInboxQuery::class));
+		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(originalClassName: EngineInboxQuery::class));
 
 		$service->templateFor(templateId: 'old-3');
 
-		$this->assertSame([[false, false], [false, false]], $settings->getObjectService()->scopes, 'the uuid find and the folded-template search both read unscoped');
+		$this->assertSame(
+			expected: [[false, false], [false, false]],
+			actual: $settings->getObjectService()->scopes,
+			message: 'the uuid find and the folded-template search both read unscoped'
+		);
 	}//end testTheTemplateIsReadWithoutTheCallersRights()
 
 	/**
