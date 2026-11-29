@@ -501,6 +501,8 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the session's definition cannot be told.
 	 * @throws RuntimeException When the session or its case cannot be read.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function loadSession(string $sessionId): StoredSession {
 		$session = new StoredSession();
@@ -520,7 +522,7 @@ class SessionService implements SessionServiceInterface {
 		$session->current = $current;
 		$definitions = $this->definitionsFor(
 			location: [$session->objectService, $session->register],
-			caseId: CaseRegisterReads::uuidOf(value: ($current['case'] ?? ''))
+			caseId: $this->reads()->uuidOf(value: ($current['case'] ?? ''))
 		);
 
 		$key = ($current['sessionKey'] ?? '');

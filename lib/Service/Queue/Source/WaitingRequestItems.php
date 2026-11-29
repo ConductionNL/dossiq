@@ -41,9 +41,11 @@ trait WaitingRequestItems {
 	 * @param callable(array<string, mixed>, string):QueueItem $itemOf  Builds the item of a waiting row and its id.
 	 *
 	 * @return array<int, QueueItem> The items.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function waitingItems(string $schema, array $filters, callable $itemOf): array {
-		$rows = new WaitingRequestRows(closedStatuses: self::CLOSED_STATUSES);
+		$rows = $this->waitingRows();
 		$items = [];
 		foreach ($this->rows(schema: $schema, filters: $filters) as $row) {
 			$id = $this->idOf(row: $row);
@@ -54,4 +56,15 @@ trait WaitingRequestItems {
 
 		return $items;
 	}//end waitingItems()
+
+	/**
+	 * The reading of the source's rows, with its closed statuses.
+	 *
+	 * @return WaitingRequestRows
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function waitingRows(): WaitingRequestRows {
+		return new WaitingRequestRows(closedStatuses: self::CLOSED_STATUSES);
+	}//end waitingRows()
 }//end trait

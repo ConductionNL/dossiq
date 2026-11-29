@@ -2646,3 +2646,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         outside any container. No behaviour changes. Characterisation, green before and after: `RoutingRuleOrderTest`,
         `SerialisedObjectTest`, `CallerGatesTest`, `OpenApiDocumentTest`, `RoutingNoteTest` and the suites of the callers.
         `StatelessReadersTest` now also holds these five to no static method.
+  - [x] 8fl Three static helpers on classes that have collaborators are reached through an instance the caller already
+        has. `CaseRegisterReads::uuidOf()` is an instance method that `RoleLinkService` and `SessionService` call on their
+        own `reads()`. `IntegriqLeaf::unavailableReason()` is an instance method that `BagObjectReader` and
+        `PersonRelationReader` call on the leaf the answer came through; their `normalised()` takes that leaf and is no
+        longer static. `WaitingRequestRows::routeOf()` is an instance method; the `WaitingRequestItems` trait builds the
+        rows once in `waitingRows()`, and `ApprovalSource` and `ConsultationSource` call it there. Their 6 unsuppressed
+        StaticAccess findings go. No behaviour changes. Characterisation, green before and after: `CaseRegisterReadsTest`,
+        `IntegriqLeafTest`, `WaitingRequestRowsTest` and the registry, queue, relation and session suites.
