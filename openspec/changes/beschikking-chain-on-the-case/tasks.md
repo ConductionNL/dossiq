@@ -16,12 +16,12 @@
   DqZaakBesluiten chain, decision 162)
   - Card `case-decision-chain` (record-list) on the Decisions tab after the decision letter
     (`src/menu-layout.simple.json`), read from `GET /api/cases/{id}/beschikkingen`
-    (`BeschikkingController::chain`, case read access): `BeschikkingChain` orders the case's
+    (`CaseBeschikkingChainController::index`, case read access): `BeschikkingChain` orders the case's
     beschikkingen and gives each its state (in force while signed and naming no successor, replaced,
     draft), the number that replaced it, its issue date, and for a draft correction the number it
     corrects. The route exists because the pill names the successor's NUMBER, which the stored
     `supersededBy` (an id) does not carry. Tests: `BeschikkingChainTest`,
-    `BeschikkingRepositoryByCaseTest`, `BeschikkingChainEndpointTest`.
+    `BeschikkingRepositoryByCaseTest`, `CaseBeschikkingChainControllerTest`.
 - [x] 2.2 Wire the two actions to `POST /api/beschikkingen/{id}/successor` and show a refusal's
   sentence as it comes back. (UI waits for board DqZaakBesluiten chain, decision 162)
   - The board's one action "Correctie starten" is the row action on the beschikking in force:

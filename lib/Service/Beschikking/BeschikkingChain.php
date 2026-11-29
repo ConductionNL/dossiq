@@ -60,6 +60,17 @@ final class BeschikkingChain {
 	public const DRAFT = 'draft';
 
 	/**
+	 * The field a successor's number sits under, by its decision type; any
+	 * other type is a first beschikking.
+	 *
+	 * @var array<string, string>
+	 */
+	private const KIND_FIELDS = [
+		'amendment' => 'amendmentReference',
+		'withdrawal' => 'withdrawalReference',
+	];
+
+	/**
 	 * The chain rows of a case's stored beschikkingen.
 	 *
 	 * Each row carries the beschikking's id and number, one of
@@ -75,7 +86,7 @@ final class BeschikkingChain {
 	 *
 	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
 	 */
-	public function of(array $rows): array {
+	public function rowsOf(array $rows): array {
 		$references = [];
 		foreach ($rows as $row) {
 			$references[$this->idOf(row: $row)] = (string)($row['reference'] ?? '');
@@ -95,7 +106,7 @@ final class BeschikkingChain {
 			},
 			$chain
 		);
-	}//end of()
+	}//end rowsOf()
 
 	/**
 	 * One chain row.
@@ -109,25 +120,69 @@ final class BeschikkingChain {
 	 */
 	private function rowOf(array $row, array $references): array {
 		$reference = (string)($row['reference'] ?? '');
-		$state = $this->stateOf(row: $row);
-		$kind = (string)($row['decisionType'] ?? '');
-		$supersedes = (string)($row['supersedes'] ?? '');
 		$created = (string)($row['@self']['created'] ?? ($row['created'] ?? ''));
 
-		return [
-			'id' => $this->idOf(row: $row),
-			'reference' => $reference,
-			'decisionReference' => in_array($kind, SuccessorRequest::KINDS, true) === false ? $reference : '',
-			'amendmentReference' => $kind === 'amendment' ? $reference : '',
-			'withdrawalReference' => $kind === 'withdrawal' ? $reference : '',
+		return array_merge(
+			[
+				'id' => $this->idOf(row: $row),
+				'reference' => $reference,
+			],
+			$this->kindReferences(kind: (string)($row['decisionType'] ?? ''), reference: $reference),
+			$this->stateFields(row: $row, references: $references),
+			['startedOn' => $created],
+		);
+	}//end rowOf()
+
+	/**
+	 * The number under the field of the beschikking's kind, the other two empty.
+	 *
+	 * @param string $kind      The stored decision type.
+	 * @param string $reference The beschikking's number.
+	 *
+	 * @return array<string, string> `decisionReference`, `amendmentReference` and `withdrawalReference`.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	private function kindReferences(string $kind, string $reference): array {
+		$fields = ['decisionReference' => '', 'amendmentReference' => '', 'withdrawalReference' => ''];
+		$field = self::KIND_FIELDS[$kind] ?? 'decisionReference';
+		$fields[$field] = $reference;
+
+		return $fields;
+	}//end kindReferences()
+
+	/**
+	 * The state of a beschikking and what the page says beside it: the number
+	 * that replaced it, the day it was issued, and for a draft correction the
+	 * number it corrects and the day it was started.
+	 *
+	 * @param array<string, mixed>  $row        The stored beschikking.
+	 * @param array<string, string> $references The numbers of the case's beschikkingen by id.
+	 *
+	 * @return array<string, string> `state`, `replacedBy`, `issuedOn`, `draftOf`, `draftStartedOn`.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	private function stateFields(array $row, array $references): array {
+		$state = $this->stateOf(row: $row);
+		$fields = [
 			'state' => $state,
 			'replacedBy' => $references[(string)($row['supersededBy'] ?? '')] ?? '',
-			'issuedOn' => $state === self::DRAFT ? '' : $this->issuedOn(row: $row),
-			'draftOf' => $state === self::DRAFT && $supersedes !== '' ? ($references[$supersedes] ?? '') : '',
-			'draftStartedOn' => $state === self::DRAFT ? substr($created, 0, 10) : '',
-			'startedOn' => $created,
+			'issuedOn' => '',
+			'draftOf' => '',
+			'draftStartedOn' => '',
 		];
-	}//end rowOf()
+
+		if ($state !== self::DRAFT) {
+			$fields['issuedOn'] = $this->issuedOn(row: $row);
+			return $fields;
+		}
+
+		$fields['draftOf'] = $references[(string)($row['supersedes'] ?? '')] ?? '';
+		$fields['draftStartedOn'] = substr((string)($row['@self']['created'] ?? ($row['created'] ?? '')), 0, 10);
+
+		return $fields;
+	}//end stateFields()
 
 	/**
 	 * Whether a beschikking is replaced, in force or a draft.

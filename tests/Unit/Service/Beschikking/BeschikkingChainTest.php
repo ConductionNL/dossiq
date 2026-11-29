@@ -62,7 +62,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChainListsEveryBeschikkingInIssueOrder(): void {
-		$chain = (new BeschikkingChain())->of(rows: $this->storedChain());
+		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
 
 		self::assertSame(['b1', 'b2', 'b3', 'b4'], array_column($chain, 'id'));
 		self::assertSame(
@@ -77,7 +77,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachSaysWhetherItIsInForceOrWhichReplacedIt(): void {
-		$chain = (new BeschikkingChain())->of(rows: $this->storedChain());
+		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
 
 		self::assertSame(['replaced', 'replaced', 'replaced', 'draft'], array_column($chain, 'state'));
 		self::assertSame(['B-2026-000124', 'B-2026-000125', 'B-2026-000126', ''], array_column($chain, 'replacedBy'));
@@ -90,7 +90,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedBeschikkingWithoutASuccessorIsInForce(): void {
-		$chain = (new BeschikkingChain())->of(
+		$chain = (new BeschikkingChain())->rowsOf(
 			rows: [
 				['id' => 'a', 'reference' => 'B-1', 'currentStatus' => 'signed', '@self' => ['created' => '2026-01-01']],
 				['id' => 'b', 'reference' => 'B-2', 'currentStatus' => 'approved-mandate', '@self' => ['created' => '2026-01-02']],
@@ -108,7 +108,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNumberSitsUnderTheFieldOfItsKind(): void {
-		$chain = (new BeschikkingChain())->of(rows: $this->storedChain());
+		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
 
 		self::assertSame(['B-2026-000123', '', '', ''], array_column($chain, 'decisionReference'));
 		self::assertSame(['', 'B-2026-000124', 'B-2026-000125', ''], array_column($chain, 'amendmentReference'));
@@ -122,7 +122,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testIssueDatesAndTheDraftCorrectionsOrigin(): void {
-		$chain = (new BeschikkingChain())->of(rows: $this->storedChain());
+		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
 
 		self::assertSame(['2026-08-12', '2026-09-02', '2026-10-01', ''], array_column($chain, 'issuedOn'));
 		self::assertSame(['', '', '', 'B-2026-000125'], array_column($chain, 'draftOf'));
@@ -137,13 +137,13 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSuccessorStillReplacesAndNoRowsIsNoChain(): void {
-		$chain = (new BeschikkingChain())->of(
+		$chain = (new BeschikkingChain())->rowsOf(
 			rows: [['@self' => ['id' => 'x', 'created' => '2026-01-01'], 'reference' => 'B-9', 'currentStatus' => 'signed', 'supersededBy' => 'elsewhere']]
 		);
 
 		self::assertSame('x', $chain[0]['id']);
 		self::assertSame('replaced', $chain[0]['state']);
 		self::assertSame('', $chain[0]['replacedBy']);
-		self::assertSame([], (new BeschikkingChain())->of(rows: []));
+		self::assertSame([], (new BeschikkingChain())->rowsOf(rows: []));
 	}//end testAnUnknownSuccessorStillReplacesAndNoRowsIsNoChain()
 }//end class

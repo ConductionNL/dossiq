@@ -43,7 +43,6 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
-use OCA\Dossiq\Service\Beschikking\BeschikkingChain;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
@@ -264,20 +263,6 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	public function find(string $decisionId): ?array {
 		return $this->repository->find(decisionId: $decisionId);
 	}//end find()
-
-	/**
-	 * The beschikkingen of a case in issue order, each saying whether it is in
-	 * force, replaced (and by which number) or a draft.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<int, array<string, string>> The chain rows.
-	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
-	 */
-	public function chainOf(string $caseId): array {
-		return (new BeschikkingChain())->of(rows: $this->repository->findByCase(caseId: $caseId));
-	}//end chainOf()
 
 	/**
 	 * Grant mandaat-approval and transition to akkoord-mandaat. [T07]
