@@ -106,6 +106,25 @@ final class PortalFeePaymentTest extends TestCase {
 		self::assertSame('case', $payload['subjectType']);
 	}//end testTheResidentsOwnCaseGetsALegesRequestAndItsCheckout()
 
+	/**
+	 * The portal's return address is passed on to shillinq; anything unusable is dropped.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 */
+	public function testThePortalsReturnAddressIsPassedOn(): void {
+		$this->ownCase();
+		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://instance.example/checkout/1', 'paymentIntentId' => 'MOCK-PAY-1']));
+		$back = 'https://instance.example/index.php/apps/portaliq/site?portal=p&route=%2Ff&reference=2026-0042';
+
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['returnUrl' => '  ' . $back . ' ']);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['returnUrl' => ['not', 'a', 'string']]);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['returnUrl' => "https://instance.example/\r\nLocation: x"]);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['returnUrl' => 'https://instance.example/' . str_repeat('a', 2100)]);
+
+		self::assertSame([$back, '', '', '', ''], array_map(static fn (array $asked): string => $asked[4]['returnUrl'], $this->asked));
+	}//end testThePortalsReturnAddressIsPassedOn()
+
 	public function testWithoutADescriptionTheCaseNumberNamesIt(): void {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1']));

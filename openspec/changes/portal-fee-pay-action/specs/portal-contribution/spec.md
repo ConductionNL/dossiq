@@ -13,6 +13,12 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - THEN shillinq is asked to raise a `leges` request of 25.00 EUR on that case
 - AND the answer carries shillinq's checkout address and payment intent id
 
+#### Scenario: the resident comes back to the portal page after paying
+
+- GIVEN portaliq forwards `payFee` with the `returnUrl` of the portal request page on this instance
+- WHEN shillinq is asked to raise the request
+- THEN the request carries that `returnUrl`, so the payment provider sends the resident back to that page (shillinq REQ-RPL-008)
+
 #### Scenario: someone else's case is not found
 
 - GIVEN case 2026-0042 belongs to another subject

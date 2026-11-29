@@ -74,6 +74,7 @@ class PortalFeeController extends Controller {
 	 * @return JSONResponse `{checkoutUrl, paymentIntentId, paymentRequestId}` (201), or a refusal.
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -96,6 +97,7 @@ class PortalFeeController extends Controller {
 				'amount' => $this->amountParam(),
 				'currency' => ($this->stringParam(name: 'currency') ?? ''),
 				'description' => ($this->stringParam(name: 'description') ?? ''),
+				'returnUrl' => ($this->stringParam(name: 'returnUrl') ?? ''),
 			],
 		);
 

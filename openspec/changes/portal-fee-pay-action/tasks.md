@@ -7,6 +7,10 @@ Tier: V1. Kind: code. Half: portaliq `intake-pay-on-submit`, buildiq `forms-fee-
 - [x] 1.1 (built: `lib/Service/Money/PortalFeePayment.php`, `PortalFeeCases.php`, `lib/Controller/PortalFeeController.php`, route `portalFee#pay`) `PortalFeePayment` (`lib/Service/Money/PortalFeePayment.php`) with `PortalFeeCases` (finds the subject's own case by reference), `PortalFeeController::pay()` and route `POST /api/portal/fee/pay` (design D2-D4).
   - unit: `PortalFeePaymentTest` (raises a leges request and returns the checkout; someone else's case 404; paid 409; no leaf 503; shillinq refusal 409; no link 503; bad amount 400), `PortalFeeCasesTest`, `PortalFeeControllerTest` (401, supplier 403, low trust 403, the asserted subject is used)
 
+- [x] 1.2 (found live 29 Nov 2026 in the T07 walk: the payer landed on `/`) The portal's `returnUrl` is passed on to shillinq's leaf as the request's `returnUrl`, so the payer comes back to the portal request page. Shillinq uses it only on the instance's own origin (shillinq `payer-returns-to-the-raising-app`, REQ-RPL-008). A value that is not a string, is longer than 2048 characters, or holds control characters is dropped.
+  - files: `lib/Controller/PortalFeeController.php` (read `returnUrl`), `lib/Service/Money/PortalFeePayment.php` (pass it on)
+  - unit: `PortalFeePaymentTest::testThePortalsReturnAddressIsPassedOn`, `PortalFeeControllerTest::testTheAssertedSubjectPaysWithTheForwardedFee`
+
 ## 2. The action
 
 - [x] 2.1 (built: `CitizenManifest::payFeeAction()`, goldens `citizen-manifest.json` and `portal-contribution-manifests.json` regenerated, additions only) `payFee` in the resident manifest (design D1), golden manifests updated.

@@ -82,6 +82,13 @@ class PortalFeePayment {
 	private const DESCRIPTION_MAX = 255;
 
 	/**
+	 * The longest return address passed on.
+	 *
+	 * @var int
+	 */
+	private const RETURN_URL_MAX = 2048;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalFeeCases    $cases    Finds the resident's own case.
@@ -138,9 +145,10 @@ class PortalFeePayment {
 	 *
 	 * @param array<string, mixed> $fee The forwarded body.
 	 *
-	 * @return array{reference: string, amount: string, currency: string, description: string}|null
+	 * @return array{reference: string, amount: string, currency: string, description: string, returnUrl: string}|null
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
 	 */
 	private function feeOf(array $fee): ?array {
 		$reference = trim((string)($fee['reference'] ?? ''));
@@ -157,14 +165,39 @@ class PortalFeePayment {
 			'amount' => $amount,
 			'currency' => $currency,
 			'description' => mb_substr(trim((string)($fee['description'] ?? '')), 0, self::DESCRIPTION_MAX),
+			'returnUrl' => self::returnUrlOf(value: $fee['returnUrl'] ?? ''),
 		];
 	}//end feeOf()
+
+	/**
+	 * The portal's return address, passed on to shillinq as given; shillinq
+	 * uses it only on this instance's own origin (REQ-PFP-001, REQ-RPL-008).
+	 * Anything that is not a short string is dropped.
+	 *
+	 * @param mixed $value The `returnUrl` portaliq sent.
+	 *
+	 * @return string The trimmed address, or ''.
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 */
+	private static function returnUrlOf(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		$value = trim($value);
+		if (strlen($value) > self::RETURN_URL_MAX || preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
+			return '';
+		}
+
+		return $value;
+	}//end returnUrlOf()
 
 	/**
 	 * Ask shillinq for the request and its checkout.
 	 *
 	 * @param array<string, mixed>                                                            $case  The resident's case.
-	 * @param array{reference: string, amount: string, currency: string, description: string} $asked The fee.
+	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string} $asked The fee.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
@@ -202,11 +235,12 @@ class PortalFeePayment {
 	 * The payment request shillinq raises on the case.
 	 *
 	 * @param array<string, mixed>                                                            $case  The resident's case.
-	 * @param array{reference: string, amount: string, currency: string, description: string} $asked The fee.
+	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string} $asked The fee.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
 	 */
 	private function requestOf(array $case, array $asked): array {
 		$description = $asked['description'];
@@ -220,6 +254,7 @@ class PortalFeePayment {
 			'currency' => $asked['currency'],
 			'description' => $description,
 			'subjectType' => 'case',
+			'returnUrl' => $asked['returnUrl'],
 		];
 	}//end requestOf()
 
