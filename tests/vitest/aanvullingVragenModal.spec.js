@@ -43,7 +43,7 @@ vi.mock('@nextcloud/l10n', () => ({
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max'],
+		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading'],
 		emits: ['update:modelValue', 'close', 'click'],
 		render() {
 			return h('div', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.() ?? [])
@@ -146,9 +146,13 @@ describe('AanvullingVragenModal', () => {
 	it('tells the handler what the applicant receives and that the term is suspended, before sending', async () => {
 		const wrapper = await mountForm()
 
-		expect(wrapper.find('[data-testid="aanvulling-vragen-notice"]').text()).toBe(
+		const notice = wrapper.findComponent('[data-testid="aanvulling-vragen-notice"]')
+		expect(notice.props('heading')).toBe('What the applicant receives')
+		expect(notice.findAll('p').map((line) => line.text())).toEqual([
 			'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.',
-		)
+			'The term runs again once the items are in or the term for the applicant lapses.',
+		])
+		expect(wrapper.find('[data-testid="aanvulling-vragen-send"]').text()).toBe('Send and suspend the term')
 		expect(mockPost).not.toHaveBeenCalled()
 	})
 
@@ -192,6 +196,7 @@ describe('AanvullingVragenModal', () => {
 		await pressSend(wrapper)
 
 		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(sentence)
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-error"]').props('heading')).toBe('Not sent')
 		expect(wrapper.emitted('sent')).toBeUndefined()
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
@@ -221,8 +226,9 @@ describe('AanvullingVragenModal', () => {
 		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(
 			'This case type allows a suspension of at most 28 days.',
 		)
-		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-days"]').props('label')).toBe(
-			'Term for the applicant in days (at most 28)',
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-error"]').props('heading')).toBe('')
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-days"]').props('helperText')).toBe(
+			'This case type allows a suspension of at most 28 days.',
 		)
 	})
 
@@ -236,6 +242,18 @@ describe('AanvullingVragenModal', () => {
 		await pressSend(wrapper)
 
 		expect(mockPost.mock.calls[0][1].durationDays).toBe(90)
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-days"]').props('helperText')).toBe('')
+	})
+
+	it('says under the fields what the board says: the list goes as written, the rationale into the letter', async () => {
+		const wrapper = await mountForm()
+
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-items"]').props('helperText')).toBe(
+			'At least one item. The applicant sees this list as written.',
+		)
+		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-rationale"]').props('helperText')).toBe(
+			'Goes into the letter and into the case history.',
+		)
 	})
 })
 

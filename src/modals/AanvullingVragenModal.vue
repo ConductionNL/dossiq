@@ -10,12 +10,10 @@ SPDX-License-Identifier: EUPL-1.2
 		data-testid="aanvulling-vragen-modal"
 		@close="$emit('close')">
 		<div class="aanvulling-vragen">
-			<NcNoteCard type="info" data-testid="aanvulling-vragen-notice">
-				{{ t('dossiq', 'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.') }}
-			</NcNoteCard>
 			<NcTextArea
 				:modelValue="form.items"
 				:label="t('dossiq', 'Missing items, one per line')"
+				:helperText="t('dossiq', 'At least one item. The applicant sees this list as written.')"
 				:error="refusal === 'items'"
 				rows="5"
 				data-testid="aanvulling-vragen-items"
@@ -29,7 +27,8 @@ SPDX-License-Identifier: EUPL-1.2
 				@update:modelValue="(v) => (form.recipient = v)" />
 			<NcTextField
 				:modelValue="form.durationDays"
-				:label="durationLabel"
+				:label="t('dossiq', 'Term for the applicant in days')"
+				:helperText="durationHelp"
 				:error="refusal === 'durationDays'"
 				type="number"
 				min="1"
@@ -47,12 +46,23 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcTextArea
 				:modelValue="form.rationale"
 				:label="t('dossiq', 'Rationale')"
+				:helperText="t('dossiq', 'Goes into the letter and into the case history.')"
 				:error="refusal === 'rationale'"
 				rows="3"
 				data-testid="aanvulling-vragen-rationale"
 				@update:modelValue="(v) => (form.rationale = v)" />
+			<NcNoteCard
+				type="info"
+				:heading="t('dossiq', 'What the applicant receives')"
+				data-testid="aanvulling-vragen-notice">
+				<p>{{ t('dossiq', 'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.') }}</p>
+				<p>{{ t('dossiq', 'The term runs again once the items are in or the term for the applicant lapses.') }}</p>
+			</NcNoteCard>
 			<div v-if="error" role="alert">
-				<NcNoteCard type="error" data-testid="aanvulling-vragen-error">
+				<NcNoteCard
+					type="error"
+					:heading="refusedByServer ? t('dossiq', 'Not sent') : ''"
+					data-testid="aanvulling-vragen-error">
 					{{ error }}
 				</NcNoteCard>
 			</div>
@@ -62,7 +72,7 @@ SPDX-License-Identifier: EUPL-1.2
 					:disabled="sending"
 					data-testid="aanvulling-vragen-send"
 					@click="send">
-					{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send request') }}
+					{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send and suspend the term') }}
 				</NcButton>
 				<NcButton @click="$emit('close')">
 					{{ t('dossiq', 'Cancel') }}
@@ -171,20 +181,22 @@ export default {
 			sending: false,
 			refusal: '',
 			error: '',
+			refusedByServer: false,
 		}
 	},
 
 	computed: {
 		/**
-		 * The term field's label, naming the case type's limit when it has one.
+		 * The term field's help, naming the case type's limit when it has one (board DqAanvullingVragen).
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
-		durationLabel() {
+		durationHelp() {
 			if (this.maxDays > 0) {
-				return t('dossiq', 'Term for the applicant in days (at most {max})', { max: this.maxDays })
+				return t('dossiq', 'This case type allows a suspension of at most {max} days.', { max: this.maxDays })
 			}
-			return t('dossiq', 'Term for the applicant in days')
+			return ''
 		},
 
 		/**
@@ -321,6 +333,7 @@ export default {
 			const refused = this.formRefusal(payload)
 			this.refusal = refused?.field || ''
 			this.error = refused?.sentence || ''
+			this.refusedByServer = false
 			if (refused !== null) {
 				return
 			}
@@ -331,6 +344,7 @@ export default {
 
 			if (answer.ok !== true) {
 				this.error = refusalSentenceOf(answer.body)
+				this.refusedByServer = true
 				return
 			}
 			this.$emit('sent', answer.body)
