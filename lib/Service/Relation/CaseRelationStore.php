@@ -318,8 +318,10 @@ class CaseRelationStore {
 	 * @param mixed $object The value returned by the ObjectService.
 	 *
 	 * @return array<string, mixed>|null The case as an array, or null when unusable.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function normalizeCaseObject(mixed $object): ?array {
-		return SerialisedResult::rowOf(value: $object);
+		return (new SerialisedResult())->rowOf(value: $object);
 	}//end normalizeCaseObject()
 }//end class

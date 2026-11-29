@@ -448,9 +448,11 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function asRow(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end asRow()
 
 	/**

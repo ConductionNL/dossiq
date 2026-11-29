@@ -277,8 +277,10 @@ class StateMachineService implements StateMachineServiceInterface {
 	 * @param mixed $value The entity, array, or JsonSerializable returned by OpenRegister.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end toArray()
 }//end class
