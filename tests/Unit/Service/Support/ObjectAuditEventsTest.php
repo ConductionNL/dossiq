@@ -37,7 +37,7 @@ class ObjectAuditEventsTest extends TestCase {
 	public function testTheEventCarriesEverythingItWasGiven(): void {
 		$object = new ObjectEntity();
 
-		$event = (new ObjectAuditEvents())->eventFor(
+		$event = ObjectAuditEvents::of(
 			object: $object,
 			action: 'dossiq.reassigned',
 			context: ['from' => 'alice', 'to' => 'bob'],
@@ -59,7 +59,7 @@ class ObjectAuditEventsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnActorTheEventNamesNobody(): void {
-		$event = (new ObjectAuditEvents())->eventFor(object: new ObjectEntity(), action: 'dossiq.viewed');
+		$event = ObjectAuditEvents::of(object: new ObjectEntity(), action: 'dossiq.viewed');
 
 		self::assertSame([], $event->context);
 		self::assertNull($event->options->actor->id);

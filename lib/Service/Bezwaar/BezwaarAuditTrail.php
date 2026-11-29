@@ -274,15 +274,13 @@ class BezwaarAuditTrail implements BezwaarAuditTrailInterface {
 	 * @throws BezwaarEntryNotWrittenException When the write fails.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writeEvent(object $object, array $row): void {
 		$action = $row['action'];
 		try {
 			$this->container->get('OCA\\OpenRegister\\Db\\AuditTrailMapper')
 				->recordObjectEvent(
-					event: (new ObjectAuditEvents())->eventFor(
+					event: ObjectAuditEvents::of(
 						object: $object,
 						action: $action,
 						context: $row['context'],

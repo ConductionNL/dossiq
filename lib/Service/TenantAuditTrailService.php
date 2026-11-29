@@ -153,8 +153,6 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	 * @param string               $tenantId The tenant the row is anchored to.
 	 *
 	 * @return bool True when a durable audit row was written.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writeRow(array $entry, string $tenantId): bool {
 		$mapper = $this->getAuditTrailMapper();
@@ -164,7 +162,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 			return false;
 		}
 
-		$mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
+		$mapper->recordObjectEvent(event: ObjectAuditEvents::of(
 			object: $object,
 			// FROZEN PREFIX — still `procest.`, deliberately. Written into
 			// OpenRegister's append-only audit trail; every existing tenant

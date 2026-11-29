@@ -46,9 +46,9 @@ final class ObjectAuditEvents {
 	 *
 	 * @return ObjectAuditEvent The event.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec exclude builds an OpenRegister value object; the behaviour belongs to each caller's spec
 	 */
-	public function eventFor(
+	public static function of(
 		ObjectEntity $object,
 		string $action,
 		array $context = [],
@@ -61,5 +61,5 @@ final class ObjectAuditEvents {
 			context: $context,
 			options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actorId, name: $actorName))
 		);
-	}//end eventFor()
+	}//end of()
 }//end class

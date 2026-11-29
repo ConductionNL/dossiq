@@ -429,8 +429,6 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 	 * @param string $actor The user id that decided.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function fallbackRecord(object $entity, array $context, string $actor): void {
 		$mapper = $this->settingsService->getOpenRegisterClass(class: CaseRecycleService::AUDIT_MAPPER);
@@ -443,7 +441,7 @@ class CaseDestructionService implements CaseDestructionServiceInterface {
 		}
 
 		try {
-			$mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
+			$mapper->recordObjectEvent(event: ObjectAuditEvents::of(
 				object: $entity,
 				action: self::DESTROY_ACTION,
 				context: $context,
