@@ -50,7 +50,7 @@ interface CommunicationChannelInterface {
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function normalise(mixed $value): array;
 }//end interface
