@@ -110,7 +110,7 @@ $extra = [
         // and answered HTTP 400 on every call.
     ['name' => 'subsidie#finalizeVaststelling', 'url' => '/api/subsidies/vaststellingen/{determinationId}/vast', 'verb' => 'POST'],
         // The manager imposes a recovery the settlement proposed (grant-cases-from-application-to-settlement 1.2b).
-    ['name' => 'subsidie#imposeTerugvordering', 'url' => '/api/subsidies/terugvorderingen/{recoveryId}/opleggen', 'verb' => 'POST'],
+    ['name' => 'grantRecovery#impose', 'url' => '/api/subsidies/terugvorderingen/{recoveryId}/opleggen', 'verb' => 'POST'],
     ['name' => 'subsidie#signBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/sign', 'verb' => 'POST'],
     ['name' => 'subsidie#publishBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/publish', 'verb' => 'POST'],
     ['name' => 'subsidie#transition', 'url' => '/api/subsidies/{id}/transition', 'verb' => 'POST'],

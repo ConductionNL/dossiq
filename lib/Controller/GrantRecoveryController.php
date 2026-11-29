@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * Dossiq Grant Recovery Controller.
+ *
+ * The manager's step on a recovery a grant settlement proposed:
+ * `POST /api/subsidies/terugvorderingen/{recoveryId}/opleggen` imposes the
+ * draft. Like the other grant routes it needs a signed-in user
+ * (`NoAdminRequired`); the service refuses anything but a draft.
+ *
+ * @category Controller
+ * @package  OCA\Dossiq\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Controller;
+
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Subsidie\TerugvorderingService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\IRequest;
+use OCP\IUserSession;
+
+/**
+ * Imposes a recovery a grant settlement proposed.
+ *
+ * @psalm-suppress UnusedClass
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ */
+class GrantRecoveryController extends Controller {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IRequest              $request         The request.
+	 * @param TerugvorderingService $recoveryService The recovery service.
+	 * @param IUserSession          $userSession     The user session.
+	 */
+	public function __construct(
+		IRequest $request,
+		private readonly TerugvorderingService $recoveryService,
+		private readonly IUserSession $userSession,
+	) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+	}//end __construct()
+
+	/**
+	 * Impose a recovery the settlement proposed (the manager approves the draft).
+	 *
+	 * @param string $recoveryId The terugvordering id.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 */
+	#[NoAdminRequired]
+	public function impose(string $recoveryId): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['error' => 'Authenticatie vereist'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			$recovery = $this->recoveryService->impose(recoveryId: $recoveryId);
+		} catch (OCSBadRequestException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse($recovery);
+	}//end impose()
+}//end class

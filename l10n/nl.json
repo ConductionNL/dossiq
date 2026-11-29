@@ -257,6 +257,15 @@
             "Nog niet gekoppeld: %n aanvraag wacht",
             "Nog niet gekoppeld: %n aanvragen wachten"
         ],
+        "Impose": "Opleggen",
+        "Impose recovery": "Terugvordering opleggen",
+        "Impose the recovery": "De terugvordering opleggen",
+        "Recovery imposed.": "Terugvordering opgelegd.",
+        "Recovery imposed. It is due on {due}.": "Terugvordering opgelegd. Uiterlijk te betalen op {due}.",
+        "The objection and payment terms start today.": "De bezwaar- en betaaltermijn gaan vandaag in.",
+        "The recoveries of this case could not be read.": "De terugvorderingen van deze zaak konden niet worden gelezen.",
+        "The recovery could not be imposed.": "De terugvordering kon niet worden opgelegd.",
+        "This case has no proposed recovery to impose.": "Deze zaak heeft geen voorgestelde terugvordering om op te leggen.",
         "_related[caseObject][case][objectUrl]": "Object",
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "Dit zaaktype noemt een wijziging die niemand herkent als reden om een zaak ongelezen te maken: %s. Niets let erop, dus het zaaktype gedraagt zich alsof het niets noemde.",

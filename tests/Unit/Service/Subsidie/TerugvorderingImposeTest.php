@@ -41,6 +41,11 @@ use Psr\Log\NullLogger;
  */
 class TerugvorderingImposeTest extends TestCase {
 
+	/**
+	 * The in-memory register the service writes to.
+	 *
+	 * @var InMemoryRegister
+	 */
 	private InMemoryRegister $store;
 
 	/**
@@ -56,10 +61,11 @@ class TerugvorderingImposeTest extends TestCase {
 	 * @return TerugvorderingService
 	 */
 	private function service(?LoggerInterface $logger = null): TerugvorderingService {
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->store);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: $this->store);
+		$config   = ['register' => 'dossiq', 'terugvordering_schema' => 'terugvordering'];
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'terugvordering_schema' => 'terugvordering'][$key] ?? $default)
+			callback: static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		return new TerugvorderingService(settingsService: $settings, logger: ($logger ?? new NullLogger()));
 	}//end service()
@@ -92,15 +98,15 @@ class TerugvorderingImposeTest extends TestCase {
 	public function testImposingADraftApprovesItAndRestartsItsTerms(): void {
 		$this->seedRecovery();
 
-		$imposed = $this->service()->impose(recoveryId: 'r-1', imposedOn: new DateTimeImmutable('2026-03-02'));
+		$imposed = $this->service()->impose(recoveryId: 'r-1', imposedOn: new DateTimeImmutable(datetime: '2026-03-02'));
 
-		$this->assertTrue($imposed['managerGoedgekeurd']);
-		$this->assertSame('opgelegd', $imposed['status']);
-		$this->assertSame('2026-04-13', $imposed['objectionPeriodEnd']);
-		$this->assertSame('2026-03-30', $imposed['paymentTermEnd']);
-		$this->assertSame(5000.0, $imposed['amount']);
-		$this->assertSame('u-1', $imposed['subsidieuitvoering']);
-		$this->assertSame($imposed, $this->store->row(schema: 'terugvordering', uuid: 'r-1'));
+		$this->assertTrue(condition: $imposed['managerGoedgekeurd']);
+		$this->assertSame(expected: 'opgelegd', actual: $imposed['status']);
+		$this->assertSame(expected: '2026-04-13', actual: $imposed['objectionPeriodEnd']);
+		$this->assertSame(expected: '2026-03-30', actual: $imposed['paymentTermEnd']);
+		$this->assertSame(expected: 5000.0, actual: $imposed['amount']);
+		$this->assertSame(expected: 'u-1', actual: $imposed['subsidieuitvoering']);
+		$this->assertSame(expected: $imposed, actual: $this->store->row(schema: 'terugvordering', uuid: 'r-1'));
 	}//end testImposingADraftApprovesItAndRestartsItsTerms()
 
 	/**
@@ -114,12 +120,12 @@ class TerugvorderingImposeTest extends TestCase {
 			$this->seedRecovery(status: $status);
 			try {
 				$this->service()->impose(recoveryId: 'r-1');
-				$this->fail('should refuse a recovery that is '.$status);
+				$this->fail(message: 'should refuse a recovery that is '.$status);
 			} catch (OCSBadRequestException $e) {
-				$this->assertSame('Alleen een concept-terugvordering kan worden opgelegd', $e->getMessage());
+				$this->assertSame(expected: 'Alleen een concept-terugvordering kan worden opgelegd', actual: $e->getMessage());
 			}
 
-			$this->assertSame(0, $this->store->writes);
+			$this->assertSame(expected: 0, actual: $this->store->writes);
 		}
 	}//end testOnlyADraftCanBeImposed()
 
@@ -129,8 +135,8 @@ class TerugvorderingImposeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecoveryIsRefused(): void {
-		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('Terugvordering niet gevonden');
+		$this->expectException(exception: OCSBadRequestException::class);
+		$this->expectExceptionMessage(message: 'Terugvordering niet gevonden');
 		$this->service()->impose(recoveryId: 'missing');
 	}//end testAnUnknownRecoveryIsRefused()
 
@@ -142,11 +148,11 @@ class TerugvorderingImposeTest extends TestCase {
 	public function testAFailedSaveIsABadRequest(): void {
 		$this->seedRecovery();
 		$this->store->refusedSchemas = ['terugvordering'];
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('Dossiq subsidie: impose recovery failed: Save refused for terugvordering');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects(matcher: $this->once())->method('error')->with('Dossiq subsidie: impose recovery failed: Save refused for terugvordering');
 
-		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('Kon terugvordering niet opleggen');
+		$this->expectException(exception: OCSBadRequestException::class);
+		$this->expectExceptionMessage(message: 'Kon terugvordering niet opleggen');
 		$this->service(logger: $logger)->impose(recoveryId: 'r-1');
 	}//end testAFailedSaveIsABadRequest()
 }//end class

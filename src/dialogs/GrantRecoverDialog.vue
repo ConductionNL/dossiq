@@ -38,7 +38,7 @@
 			{{ labelOf(selected) }}
 		</p>
 		<template #note>
-			{{ drafts.length === 0 ? '' : t('dossiq', 'The grantee is told, and the objection and payment terms start today.') }}
+			{{ drafts.length === 0 ? '' : t('dossiq', 'The objection and payment terms start today.') }}
 		</template>
 		<template #icon>
 			<CashRefund :size="20" />
