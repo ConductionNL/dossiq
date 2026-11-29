@@ -108,6 +108,8 @@ class PortalFeeCases {
 	 * @param string $reference The reference.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function filtersFor(string $reference): array {
 		$filters = [];
@@ -133,6 +135,8 @@ class PortalFeeCases {
 	 * @param array<string, string> $filter     The reference filter.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function firstOwned(array $rows, string $subjectRef, array $filter): ?array {
 		$field = (string)array_key_first($filter);
@@ -157,6 +161,8 @@ class PortalFeeCases {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function uuidOf(array $row): string {
 		$id = (string)($row['id'] ?? '');
@@ -173,6 +179,8 @@ class PortalFeeCases {
 	 * @param array<string, string> $filters The filters.
 	 *
 	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	protected function rows(array $filters): array {
 		$objectService = $this->settingsService->getObjectService();

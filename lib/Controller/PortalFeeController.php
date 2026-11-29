@@ -8,8 +8,8 @@
  * to the endpoint action `payFee`. Public and CSRF-free because the caller is
  * portaliq's backend: the assertion is the only identity this route trusts.
  *
- * Order, fail-closed: verify (401), audience and trust (403), then
- * PortalFeePayment.
+ * Order, fail-closed: verify (401), audience (403), then PortalFeePayment,
+ * which refuses a session below `substantial` (403).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -36,7 +36,6 @@ use OCA\Dossiq\Controller\Support\PortalAssertionGate;
 use OCA\Dossiq\Controller\Support\ReadsStringParams;
 use OCA\Dossiq\Service\Money\PortalFeePayment;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -63,13 +62,6 @@ class PortalFeeController extends Controller {
 	 * @var array<int, string>
 	 */
 	private const AUDIENCES = ['citizen', 'client'];
-
-	/**
-	 * The levels of assurance that may pay (the fee requires `substantial`).
-	 *
-	 * @var array<int, string>
-	 */
-	private const TRUST = ['substantial', 'high'];
 
 	/**
 	 * Constructor.
@@ -105,12 +97,8 @@ class PortalFeeController extends Controller {
 			return $claims;
 		}
 
-		if (in_array((string)($claims['trust'] ?? ''), self::TRUST, true) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
 		$result = $this->payments->pay(
-			subjectRef: (string)($claims['sub'] ?? ''),
+			holder: ['subject' => (string)($claims['sub'] ?? ''), 'trust' => (string)($claims['trust'] ?? '')],
 			fee: [
 				'reference' => ($this->stringParam(name: 'reference') ?? ''),
 				'amount' => $this->amountParam(),

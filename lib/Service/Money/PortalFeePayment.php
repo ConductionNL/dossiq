@@ -59,6 +59,13 @@ class PortalFeePayment {
 	private const SETTLED = [CasePaymentState::PAID, CasePaymentState::WAIVED];
 
 	/**
+	 * The levels of assurance that may pay: a fee requires `substantial`.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TRUST = ['substantial', 'high'];
+
+	/**
 	 * A decimal amount with a point, at most two decimals.
 	 *
 	 * @var string
@@ -89,20 +96,24 @@ class PortalFeePayment {
 	/**
 	 * Raise the fee on the subject's case and answer with its checkout.
 	 *
-	 * @param string               $subjectRef The asserted portal subject.
-	 * @param array<string, mixed> $fee        The forwarded body: reference, amount, currency, description.
+	 * @param array{subject: string, trust: string} $holder Who pays: the asserted subject and their level of assurance.
+	 * @param array<string, mixed>                  $fee    The forwarded body: reference, amount, currency, description.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
-	public function pay(string $subjectRef, array $fee): array {
+	public function pay(array $holder, array $fee): array {
+		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
+			return self::answer(status: 403, error: 'forbidden');
+		}
+
 		$asked = $this->feeOf(fee: $fee);
 		if ($asked === null) {
 			return self::answer(status: 400, error: 'invalid');
 		}
 
-		$case = $this->cases->ownCase(subjectRef: $subjectRef, reference: $asked['reference']);
+		$case = $this->cases->ownCase(subjectRef: (string)($holder['subject'] ?? ''), reference: $asked['reference']);
 		if ($case === null || (string)($case['id'] ?? '') === '') {
 			return self::answer(status: 404, error: 'not_found');
 		}
@@ -167,7 +178,7 @@ class PortalFeePayment {
 				$this->requestOf(case: $case, asked: $asked)
 			);
 		} catch (InvalidArgumentException $e) {
-			// shillinq refuses the request itself, most often because a
+			// Shillinq refuses the request itself, most often because a
 			// pending leges request already stands on the case.
 			$this->logger->info('Dossiq: shillinq refused a portal fee', ['case' => $case['id'], 'reason' => $e->getMessage()]);
 			return self::answer(status: 409, error: 'payment_pending');

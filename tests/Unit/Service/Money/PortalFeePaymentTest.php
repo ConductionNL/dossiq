@@ -83,6 +83,8 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->cases->method('ownCase')->willReturn($case + ['id' => 'case-uuid-1', 'identifier' => '2026-0042', 'portalSubject' => 'subject-ref-anna', 'paymentState' => 'outstanding']);
 	}//end ownCase()
 
+	private const ANNA = ['subject' => 'subject-ref-anna', 'trust' => 'substantial'];
+
 	private const FEE = ['reference' => '2026-0042', 'amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges evenementenvergunning'];
 
 	public function testTheResidentsOwnCaseGetsALegesRequestAndItsCheckout(): void {
@@ -90,7 +92,7 @@ final class PortalFeePaymentTest extends TestCase {
 			->willReturn(['id' => 'case-uuid-1', 'identifier' => '2026-0042', 'portalSubject' => 'subject-ref-anna', 'paymentState' => 'outstanding']);
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://www.mollie.com/checkout/abc', 'paymentIntentId' => 'tr_abc']));
 
-		$result = $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE);
+		$result = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
 
 		self::assertSame(201, $result['status']);
 		self::assertSame(['checkoutUrl' => 'https://www.mollie.com/checkout/abc', 'paymentIntentId' => 'tr_abc', 'paymentRequestId' => 'req-1'], $result['body']);
@@ -108,7 +110,7 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1']));
 
-		$this->service()->pay(subjectRef: 'subject-ref-anna', fee: ['description' => ''] + self::FEE);
+		$this->service()->pay(holder: self::ANNA, fee: ['description' => ''] + self::FEE);
 
 		self::assertSame('Leges 2026-0042', $this->asked[0][4]['description']);
 	}//end testWithoutADescriptionTheCaseNumberNamesIt()
@@ -117,7 +119,7 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->cases->method('ownCase')->willReturn(null);
 		$this->payments->expects(self::never())->method('paymentLeaf');
 
-		$result = $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE);
+		$result = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
 
 		self::assertSame([404, ['error' => 'not_found']], [$result['status'], $result['body']]);
 	}//end testSomeoneElsesCaseIsNotFoundAndNothingIsRaised()
@@ -126,20 +128,20 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->ownCase(['paymentState' => 'paid']);
 		$this->payments->expects(self::never())->method('paymentLeaf');
 
-		self::assertSame(409, $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE)['status']);
+		self::assertSame(409, $this->service()->pay(holder: self::ANNA, fee: self::FEE)['status']);
 	}//end testAPaidCaseHasNothingToPay()
 
 	public function testAWaivedCaseHasNothingToPay(): void {
 		$this->ownCase(['paymentState' => 'waived']);
 
-		self::assertSame(['error' => 'nothing_to_pay'], $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE)['body']);
+		self::assertSame(['error' => 'nothing_to_pay'], $this->service()->pay(holder: self::ANNA, fee: self::FEE)['body']);
 	}//end testAWaivedCaseHasNothingToPay()
 
 	public function testWithoutTheFinanceAppTheFeeIsUnavailable(): void {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn(null);
 
-		$result = $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE);
+		$result = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
 
 		self::assertSame([503, ['error' => 'payment_unavailable']], [$result['status'], $result['body']]);
 	}//end testWithoutTheFinanceAppTheFeeIsUnavailable()
@@ -152,14 +154,14 @@ final class PortalFeePaymentTest extends TestCase {
 			}
 		});
 
-		self::assertSame(503, $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE)['status']);
+		self::assertSame(503, $this->service()->pay(holder: self::ANNA, fee: self::FEE)['status']);
 	}//end testALeafWithoutAnAppCallerIsUnavailable()
 
 	public function testARequestShillinqRefusesIsPending(): void {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(new InvalidArgumentException('A pending leges request already stands on this object (req-0).')));
 
-		$result = $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE);
+		$result = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
 
 		self::assertSame([409, ['error' => 'payment_pending']], [$result['status'], $result['body']]);
 	}//end testARequestShillinqRefusesIsPending()
@@ -168,15 +170,23 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(new RuntimeException('403 This app is not granted the payment.request action (paymentActionApps).')));
 
-		self::assertSame(503, $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE)['status']);
+		self::assertSame(503, $this->service()->pay(holder: self::ANNA, fee: self::FEE)['status']);
 	}//end testAnAppWithoutTheGrantIsUnavailable()
 
 	public function testARequestWithoutACheckoutLinkIsUnavailable(): void {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'state' => 'pending']));
 
-		self::assertSame(503, $this->service()->pay(subjectRef: 'subject-ref-anna', fee: self::FEE)['status']);
+		self::assertSame(503, $this->service()->pay(holder: self::ANNA, fee: self::FEE)['status']);
 	}//end testARequestWithoutACheckoutLinkIsUnavailable()
+
+	public function testASessionBelowSubstantialIsRefusedBeforeAnythingIsRead(): void {
+		$this->cases->expects(self::never())->method('ownCase');
+
+		$result = $this->service()->pay(holder: ['subject' => 'subject-ref-anna', 'trust' => 'low'], fee: self::FEE);
+
+		self::assertSame([403, ['error' => 'forbidden']], [$result['status'], $result['body']]);
+	}//end testASessionBelowSubstantialIsRefusedBeforeAnythingIsRead()
 
 	/**
 	 * @return array<string, array{0: array<string, string>}>
@@ -199,6 +209,6 @@ final class PortalFeePaymentTest extends TestCase {
 	public function testAnUnusableFeeIsRefusedBeforeAnythingIsRead(array $fee): void {
 		$this->cases->expects(self::never())->method('ownCase');
 
-		self::assertSame([400, ['error' => 'invalid']], array_values($this->service()->pay(subjectRef: 'subject-ref-anna', fee: $fee)));
+		self::assertSame([400, ['error' => 'invalid']], array_values($this->service()->pay(holder: self::ANNA, fee: $fee)));
 	}//end testAnUnusableFeeIsRefusedBeforeAnythingIsRead()
 }//end class

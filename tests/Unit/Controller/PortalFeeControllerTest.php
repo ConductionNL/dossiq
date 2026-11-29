@@ -62,7 +62,7 @@ class PortalFeeControllerTest extends TestCase {
 	public function testTheAssertedSubjectPaysWithTheForwardedFee(): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), self::BODY);
 		$this->payments->expects(self::once())->method('pay')
-			->with('subject-ref-anna', ['reference' => '2026-0042', 'amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges'])
+			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], ['reference' => '2026-0042', 'amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges'])
 			->willReturn(['status' => 201, 'body' => ['checkoutUrl' => 'https://www.mollie.com/checkout/abc', 'paymentIntentId' => 'tr_abc']]);
 
 		$response = $controller->pay();
@@ -74,7 +74,7 @@ class PortalFeeControllerTest extends TestCase {
 	public function testANumericAmountIsReadAsADecimal(): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['amount' => 25] + self::BODY);
 		$this->payments->expects(self::once())->method('pay')
-			->with('subject-ref-anna', self::callback(static fn (array $fee): bool => $fee['amount'] === '25.00'))
+			->with(self::anything(), self::callback(static fn (array $fee): bool => $fee['amount'] === '25.00'))
 			->willReturn(['status' => 201, 'body' => []]);
 
 		$controller->pay();
@@ -94,12 +94,14 @@ class PortalFeeControllerTest extends TestCase {
 		self::assertSame(403, $controller->pay()->getStatus());
 	}//end testASupplierIsRefused()
 
-	public function testASessionBelowSubstantialIsRefused(): void {
+	public function testTheAssertedTrustIsPassedOn(): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(['trust' => 'low']), self::BODY);
-		$this->payments->expects(self::never())->method('pay');
+		$this->payments->expects(self::once())->method('pay')
+			->with(['subject' => 'subject-ref-anna', 'trust' => 'low'], self::anything())
+			->willReturn(['status' => 403, 'body' => ['error' => 'forbidden']]);
 
 		self::assertSame(403, $controller->pay()->getStatus());
-	}//end testASessionBelowSubstantialIsRefused()
+	}//end testTheAssertedTrustIsPassedOn()
 
 	public function testARefusalKeepsItsStatus(): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(['trust' => 'high']), self::BODY);
