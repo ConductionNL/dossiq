@@ -36,6 +36,8 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { BASE_URL } from './base-url.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -53,6 +55,17 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 /** OpenRegister's object API, which owns every endpoint under test. */
 const OR = '/index.php/apps/openregister/api'
 
+/**
+ * The schema the linked object is seeded in. The lenses on caseObject read
+ * `name` and `status` through `objectUrl`, so any OpenRegister object that
+ * carries both is a valid target. The suite used to seed into a schema named
+ * `object`, which the dossiq register does not declare (404 'Schema not
+ * found: object'); `inspectieChecklist` is a dossiq schema with a `name`, a
+ * `status` and only `name` + `caseType` required, so the hinge is exercised
+ * on a real register object without inventing a schema.
+ */
+const TARGET_SCHEMA = 'inspectieChecklist'
+
 /** The seeded case, the seeded object and the link between them. */
 let caseId = ''
 let objectUuid = ''
@@ -60,6 +73,17 @@ let linkId = ''
 
 /** The CSRF request-token for every write in this suite. */
 let token = ''
+
+/**
+ * The linked object's absolute url. `objectUrl` is declared `format: uri`,
+ * so a path alone is refused 400; OpenRegister's lens reads the uuid off the
+ * url's last segment.
+ *
+ * @return The url of the seeded target object.
+ */
+function targetUrl(): string {
+	return `${BASE_URL}${OR}/objects/${REGISTER}/${TARGET_SCHEMA}/${objectUuid}`
+}
 
 test.describe('Objects as the hinge between cases', () => {
 	test.beforeAll(async ({ request }) => {
@@ -71,9 +95,11 @@ test.describe('Objects as the hinge between cases', () => {
 		// register is not an argument. Passing it shifted every later one:
 		// the schema became "dossiq", the payload became the schema, and the
 		// real payload was dropped.
-		const target = await createObject(request, token, 'object', {
+		const caseType = await ensureCaseType(request, token)
+		const target = await createObject(request, token, TARGET_SCHEMA, {
 			name: `${RUN_PREFIX} Pand Kerkstraat 1`,
-			status: 'in gebruik',
+			caseType: caseType.id,
+			status: 'draft',
 			'@self': {
 				geo: {
 					type: 'FeatureCollection',
@@ -89,7 +115,6 @@ test.describe('Objects as the hinge between cases', () => {
 		})
 		objectUuid = objectId(target)
 
-		const caseType = await ensureCaseType(request, token)
 		caseId = objectId(
 			await seedCase(request, token, {
 				title: `${RUN_PREFIX} Handhaving Kerkstraat`,
@@ -101,7 +126,7 @@ test.describe('Objects as the hinge between cases', () => {
 			case: caseId,
 			objectType: 'pand',
 			objectIdentification: '0363010000000001',
-			objectUrl: `${OR}/objects/${REGISTER}/object/${objectUuid}`,
+			objectUrl: targetUrl(),
 		})
 		linkId = objectId(link)
 	})
@@ -115,7 +140,7 @@ test.describe('Objects as the hinge between cases', () => {
 		page,
 	}) => {
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-		await page.getByRole('tab', { name: 'Related' }).click()
+		await openCaseTab(page, /^Related$/)
 		await expect(page.getByText(`${RUN_PREFIX} Pand Kerkstraat 1`)).toBeVisible()
 
 		// A lens holds the path. Renaming the object in its own register moves
@@ -126,13 +151,13 @@ test.describe('Objects as the hinge between cases', () => {
 		// of: it would have created a SECOND object rather than renaming the
 		// one the case points at, and the assertion below would then compare
 		// the case against a record nothing links to.
-		await updateObject(request, token, 'object', objectUuid, {
+		await updateObject(request, token, TARGET_SCHEMA, objectUuid, {
 			name: `${RUN_PREFIX} Pand Kerkstraat 1a`,
-			status: 'in gebruik',
+			status: 'draft',
 		})
 
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: 'Related' }).click()
+		await openCaseTab(page, /^Related$/)
 		await expect(
 			page.getByText(`${RUN_PREFIX} Pand Kerkstraat 1a`),
 		).toBeVisible()
@@ -164,7 +189,7 @@ test.describe('Objects as the hinge between cases', () => {
 		// case title would be empty here, because metadata is hydrated before the
 		// event that materialises a calculation.
 		const response = await request.get(
-			`${OR}/objects/${REGISTER}/object/${objectUuid}/referenced-by`,
+			`${OR}/objects/${REGISTER}/${TARGET_SCHEMA}/${objectUuid}/referenced-by`,
 		)
 		expect(response.ok()).toBe(true)
 
@@ -199,8 +224,8 @@ test.describe('Objects as the hinge between cases', () => {
 		const location = await createObject(request, token, 'case-location', {
 			case: caseId,
 			label: `${RUN_PREFIX} Inspectielocatie`,
-			source: 'bag',
-			linkedObject: `${OR}/objects/${REGISTER}/object/${objectUuid}`,
+			source: 'free',
+			linkedObject: targetUrl(),
 		})
 
 		const response = await request.get(

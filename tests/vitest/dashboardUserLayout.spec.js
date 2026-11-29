@@ -160,6 +160,21 @@ describe('the two lists a handler wants are offered by name', () => {
 		}
 	})
 
+	it('carries the type and title the buildiq Add widget dialog adds it with', () => {
+		// dashboard-layout-is-the-administrators (REQ-DASH-031): the dialog
+		// adds a preset as declared, so a preset without its widget type or
+		// title arrives as an untyped or untitled card.
+		for (const preset of offered) {
+			expect(preset.widget?.type, `${preset.id} has no widget type`).toBe(preset.kind)
+			expect(preset.widget?.title, `${preset.id} has no title`).toBeTruthy()
+		}
+	})
+
+	it('offers a reader no add-widget dialog: no page lets them edit', () => {
+		const editable = manifest.pages.filter((p) => p.config && p.config.allowEdit === true).map((p) => p.id)
+		expect(editable).toEqual([])
+	})
+
 	it("narrows the team queue to the reader's own teams, unclaimed", () => {
 		// my-teams-queue: a team is a Nextcloud group and `@myGroups` is the
 		// reader's group ids, an IN filter. While they load, or for a reader

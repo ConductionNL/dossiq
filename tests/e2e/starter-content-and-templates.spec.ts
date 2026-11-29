@@ -30,7 +30,7 @@
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  * @spec openspec/changes/starter-content-and-templates/specs/admin-settings/spec.md
- * @spec openspec/changes/the-close-form-keeps-its-template/specs/template-library/spec.md
+ * @spec openspec/specs/template-library/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

@@ -112,7 +112,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	})
 
 	/**
-	 * @spec openspec/changes/edit-lock-on-the-case-page/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
 	test('the lock the first handler takes names them on the object', async ({
 		playwright,
@@ -141,7 +141,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	/**
 	 * 🔴 The second handler is a different ACCOUNT, so the uid is really compared.
 	 *
-	 * @spec openspec/changes/edit-lock-on-the-case-page/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
 	test('a second handler sees the holder, and is not the holder', async ({
 		playwright,
@@ -189,7 +189,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	 * any more: the release goes to `POST /unlock`, and afterwards the marker is
 	 * gone.
 	 *
-	 * @spec openspec/changes/edit-lock-on-the-case-page/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
 	test('leaving releases, and the case is free for the next handler', async ({
 		playwright,
@@ -226,7 +226,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	 * lock. Without it a platform that never writes the marker at all would
 	 * make "the lock is gone" pass for the wrong reason.
 	 *
-	 * @spec openspec/changes/edit-lock-on-the-case-page/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
 	test('an untouched case carries no lock', async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })

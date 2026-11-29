@@ -54,7 +54,9 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
-const APP_URL = `/apps/${REGISTER}/#/cases`
+// The app routes by path (vue-router history mode); a `#/cases` address lands
+// on the start page, where the bar never renders.
+const APP_URL = `/apps/${REGISTER}/cases`
 
 let api: APIRequestContext
 let token: string
@@ -196,7 +198,7 @@ test.describe('the case list filters on a case type own fields', () => {
 			.poll(() => page.url(), {
 				message: 'the filter never reached the address bar',
 			})
-			.toContain('_related')
+			.toContain('_element')
 
 		await page.getByRole('button', { name: 'All cases' }).click()
 
@@ -205,7 +207,7 @@ test.describe('the case list filters on a case type own fields', () => {
 				message:
 					'the field filter survived the case type it belongs to, so the list is narrowed by a field these cases do not have',
 			})
-			.not.toContain('_related')
+			.not.toContain('_element')
 		await expect(page.getByTestId('related-field-filters')).toHaveCount(0)
 	})
 
@@ -214,9 +216,12 @@ test.describe('the case list filters on a case type own fields', () => {
 		page,
 	}) => {
 		// A block naming a definition that is not a uuid is malformed, and
-		// openregister refuses it rather than running it as a literal.
+		// openregister refuses it rather than running it as a literal. The
+		// block is `_element[properties]` (array-element-filters), the query
+		// the manifest's relatedFieldFilters builds since the case answers
+		// moved onto `properties[]`.
 		await page.goto(
-			`${APP_URL}?caseType=${caseTypeId}&_related[caseProperty][case][propertyDefinition]=not-a-definition&_related[caseProperty][case][value][gte]=x`,
+			`${APP_URL}?caseType=${caseTypeId}&_element[properties][propertyDefinition]=not-a-definition&_element[properties][value][gte]=x`,
 			PAGE_LOAD,
 		)
 		await dismissSupportDialog(page)
