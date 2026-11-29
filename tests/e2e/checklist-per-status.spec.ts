@@ -336,15 +336,19 @@ function stageReason(page: Page, statusId: string) {
 }
 
 /**
- * The clickable element of one stage. The case page draws its stages as bars
- * (CnStagesWidget `bars`): a stage the case can move to is a `<button>` label
- * carrying the stage testid and, when refused, `aria-disabled="true"`.
+ * The clickable element of one stage. On the suite's baseline (menu_structure
+ * full) the case page draws its stages as the vertical CnTimelineStages: the
+ * stage testid sits on the LABEL inside the stage's `listitem`, and it is the
+ * listitem that carries the roving focus and, when refused,
+ * `aria-disabled="true"`.
  *
  * @param page     The Playwright page.
  * @param statusId The statusType uuid the move leads to.
  */
 function stageControl(page: Page, statusId: string) {
-	return page.getByTestId(`cn-stages-widget-stage-${statusId}`)
+	return page.getByRole('listitem').filter({
+		has: page.getByTestId(`cn-stages-widget-stage-${statusId}`),
+	})
 }
 
 /**
@@ -634,8 +638,11 @@ test.describe('A status brings its checklist with it', () => {
 		)
 
 		// The reason names the item, in whichever language the instance runs.
+		// A refusal is not printed beside the stage (it would repeat under
+		// every stage the case cannot reach): it stays in the stage's
+		// accessible name, so it is attached, not visible.
 		const reason = stageReason(page, guarded.progress)
-		await expect(reason).toBeVisible({ timeout: 20_000 })
+		await expect(reason).toBeAttached({ timeout: 20_000 })
 		await expect(reason).toContainText(ITEM.onTime, { timeout: 20_000 })
 	})
 
