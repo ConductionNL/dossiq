@@ -62,7 +62,7 @@ class PortalFeeControllerTest extends TestCase {
 	public function testTheAssertedSubjectPaysWithTheForwardedFee(): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), self::BODY);
 		$this->payments->expects(self::once())->method('pay')
-			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], ['reference' => '2026-0042', 'amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges'])
+			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], ['reference' => '2026-0042', 'amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges', 'returnUrl' => 'https://portal.example/x'])
 			->willReturn(['status' => 201, 'body' => ['checkoutUrl' => 'https://www.mollie.com/checkout/abc', 'paymentIntentId' => 'tr_abc']]);
 
 		$response = $controller->pay();
