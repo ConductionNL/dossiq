@@ -18199,6 +18199,7 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dwangsom-calculation",
+					"openspec/specs/accruing-amount",
 					"openspec/specs/ingebrekestelling",
 					"openspec/specs/financial-integration"
 				],
@@ -18213,7 +18214,7 @@
 				"plan": [
 					"openspec/changes/archive/2026-11-25-notice-of-default-from-the-case",
 					"openspec/changes/archive/2026-11-28-case-money-is-configuration",
-					"openspec/changes/penalty-is-a-stored-calculation"
+					"openspec/changes/archive/2026-11-29-penalty-is-a-stored-calculation"
 				],
 				"requirement": [
 					"openspec/specs/dwangsom-calculation :: Dwangsom-staffel berekening volgens AWB 4:17 (REQ-TERM-006)",
