@@ -319,11 +319,14 @@ class PartnerMigrationService implements PartnerMigrationServiceInterface {
 	 * @throws Throwable When the lookup or the insert fails.
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function migratePartner(object $mapper, PartnerRow $partner): array {
 		$partnerUuid = $partner->partnerUuid;
 		$slug = $partner->slug;
-		$existing = OrganisationLookup::byUuid(mapper: $mapper, uuid: $partnerUuid);
+		$lookup   = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
+		$existing = $lookup->byUuid(mapper: $mapper, uuid: $partnerUuid);
 		if ($existing !== null) {
 			return ['created' => false, 'partnerUuid' => $partnerUuid, 'organisationUuid' => (string)$existing->getUuid()];
 		}

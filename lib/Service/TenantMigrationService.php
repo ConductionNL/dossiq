@@ -423,6 +423,8 @@ class TenantMigrationService implements TenantMigrationServiceInterface {
 	 *
 	 * @return array{created:bool, refused:bool, repaired:bool, hasOrganisation:bool, tenantUuid:string, organisationUuid:string, slug?:string}
 	 *         The row's result.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function placeTenant(TenantMigrationRun $run, LegacyTenant $tenant): array {
 		// 🔴 THE UUID IS THE IDEMPOTENCY KEY, NOT THE SLUG.
@@ -437,7 +439,8 @@ class TenantMigrationService implements TenantMigrationServiceInterface {
 		//
 		// The uuid is exact: it is what the satellites already reference
 		// and what this migration preserves onto the Organisation.
-		$existing = OrganisationLookup::byUuid(mapper: $run->mapper, uuid: $tenant->uuid);
+		$lookup   = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
+		$existing = $lookup->byUuid(mapper: $run->mapper, uuid: $tenant->uuid);
 		if ($existing !== null) {
 			$tenant->organisation = $existing;
 			return $this->keepExisting(run: $run, tenant: $tenant);
