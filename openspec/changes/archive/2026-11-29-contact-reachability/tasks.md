@@ -1,0 +1,5 @@
+# Tasks: contact-reachability
+
+- [x] 1.1 Tests: PersonReachabilityTest (3), contactSideCardsFromMoments updated.
+- [x] 1.2 Endpoint, service, card config, l10n.
+- [x] 1.3 Live with portaliq #1713; example data: Sanne's portal account as DigiD with her BSN (DQ-DATA). Read live 2026-11-29 on NC 34.0.6 + MariaDB, OpenRegister main, dossiq/portaliq/opencatalogi/hermiq/humaniq development, Zuiddrecht set (Sanne's DigiD portal account with her BSN is in it). As Pieter Jansen: Sanne de Vries' Bereikbaar via reads "Mijn Zuiddrecht, berichtenbox", then "Laatst contact op 27 november, via e-mail. Telefoon en e-mail staan niet in de basisregistratie."; `GET /api/people/{id}/reachability` answers `{portal: "Mijn Zuiddrecht, berichtenbox", lastContactAt: 2026-11-27T08:15:00+00:00, lastContactChannel: email}` and no BSN. Stephan Janssen (no portal account, no moments): all three empty and only the registration line. Lars de Koning, who may not read Sanne: 404 "Person not found". With portaliq disabled: `portal` empty, the last contact still there.
