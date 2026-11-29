@@ -136,14 +136,14 @@ class DecisionTemplateEngineTest extends TestCase {
 	 * @return void
 	 */
 	public function testVendorSlugAndName(): void {
-		$engines = $this->engines(null);
+		$engines = $this->engines(kinds: null);
 
-		$this->assertSame('xential', $engines->vendorSlugOf('vendor:xential'));
-		$this->assertNull($engines->vendorSlugOf('filinq'));
-		$this->assertNull($engines->vendorSlugOf('vendor:'));
-		$this->assertSame('SmartDocuments', $engines->vendorName('smartdocuments'));
-		$this->assertSame('Xential', $engines->vendorName('xential'));
-		$this->assertSame('acme', $engines->vendorName('acme'));
+		$this->assertSame(expected: 'xential', actual: $engines->vendorSlugOf(engine: 'vendor:xential'));
+		$this->assertNull(actual: $engines->vendorSlugOf(engine: 'filinq'));
+		$this->assertNull(actual: $engines->vendorSlugOf(engine: 'vendor:'));
+		$this->assertSame(expected: 'SmartDocuments', actual: $engines->vendorName(slug: 'smartdocuments'));
+		$this->assertSame(expected: 'Xential', actual: $engines->vendorName(slug: 'xential'));
+		$this->assertSame(expected: 'acme', actual: $engines->vendorName(slug: 'acme'));
 	}//end testVendorSlugAndName()
 
 	/**
@@ -156,7 +156,7 @@ class DecisionTemplateEngineTest extends TestCase {
 	 */
 	public function testTheVendorReadersAreInstanceMethods(): void {
 		foreach (['vendorSlugOf', 'vendorName'] as $method) {
-			$this->assertFalse((new \ReflectionMethod(DecisionTemplateEngine::class, $method))->isStatic(), $method);
+			$this->assertFalse(condition: (new \ReflectionMethod(DecisionTemplateEngine::class, $method))->isStatic(), message: $method);
 		}
 	}//end testTheVendorReadersAreInstanceMethods()
 }//end class

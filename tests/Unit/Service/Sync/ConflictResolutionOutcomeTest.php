@@ -42,8 +42,8 @@ class ConflictResolutionOutcomeTest extends TestCase {
 	public function testARefusalCarriesItsStatusAndMessage(): void {
 		$outcome = new ConflictResolutionOutcome(status: 409, body: ['message' => 'Dit conflict is al opgelost.']);
 
-		$this->assertSame(409, $outcome->status);
-		$this->assertSame(['message' => 'Dit conflict is al opgelost.'], $outcome->body);
+		$this->assertSame(expected: 409, actual: $outcome->status);
+		$this->assertSame(expected: ['message' => 'Dit conflict is al opgelost.'], actual: $outcome->body);
 	}//end testARefusalCarriesItsStatusAndMessage()
 
 	/**
@@ -57,6 +57,6 @@ class ConflictResolutionOutcomeTest extends TestCase {
 			(new ReflectionClass(ConflictResolutionOutcome::class))->getMethods(ReflectionMethod::IS_STATIC)
 		);
 
-		$this->assertSame([], $static);
+		$this->assertSame(expected: [], actual: $static);
 	}//end testTheOutcomeHasNoStaticMethod()
 }//end class

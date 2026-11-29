@@ -132,7 +132,7 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	private function engines(): DecisionTemplateEngine {
 		// Only the per-template lookup is stubbed: the vendor slug and name are
 		// the real readers, which the adapter asks when a vendor render fails.
-		$engines = $this->getMockBuilder(DecisionTemplateEngine::class)
+		$engines = $this->getMockBuilder(className: DecisionTemplateEngine::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['engineFor'])
 			->getMock();
