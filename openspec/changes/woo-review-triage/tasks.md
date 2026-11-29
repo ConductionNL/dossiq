@@ -356,6 +356,7 @@ record. OpenRegister refuses a parent that references another schema
   - Written as `tests/e2e/document-review.spec.ts`, citing every scenario of `document-review` and REQ-WRT-W01.
     Not run (live pass, decision 139). The triage-rule test is red until 2.1 lands.
   - First live runs 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development): 4 of 8 green after the spec sent the request headers on its reads (412 CSRF) and seeded case documents as `informatieobject` + `zaakinformatieobject`. Still red: the rule sets aside newsletters (0 of 5 marked), no verdict before every page (publish answers 422, the test expects 409), the recall sample (the 2,000-document seed outlives the test: "Request context disposed"), and the woo-verzoek case's Review tab (not found in 15 s). The page-by-page step also waits on Q-dossiq-L8-1.
+  - Live 29 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development + this fix): 8 of 8 green. Two app reds found and fixed on the way: a case's documents were read one page of 500 only (`WooCaseDocuments::search`, so review, recall and publication missed every document past 500), and a recall sample's 64-bit seed overflowed its integer column on MariaDB (every draw 503). The spec now seeds the sender in `provenance.mail`, tests the closing step on the decision assembly (409 naming document and page), bulk-seeds the 2,000 documents, and opens Review from the strip's overflow menu. Left unticked only for the page-by-page viewer step (5.1, Q-dossiq-L8-1).
 
 ## 8. Verify and deliver
 

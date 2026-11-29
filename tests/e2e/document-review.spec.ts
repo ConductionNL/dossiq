@@ -561,7 +561,8 @@ test.describe('Document review', () => {
 		const below = await sampleWith(10)
 		expect(below.recallEstimate).toBe(0.8333)
 		expect(below.recallLowerBound).toBe(0.75)
-		expect(below.stoppingRuleMetAt).toBeUndefined()
+		// Below the target nothing is recorded: OpenRegister answers an unset stamp as null.
+		expect(below.stoppingRuleMetAt ?? null).toBeNull()
 	}
 
 	// @e2e woo-review-triage::a-woo-verzoek-reviews-its-documents-through-the-generic-capability
