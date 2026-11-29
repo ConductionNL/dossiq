@@ -193,16 +193,63 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 		}
 
 		$queue = $this->queue->forPerson(userId: $userId);
-		$rows = array_filter(
-			(array)($queue['items'] ?? []),
-			static fn ($item): bool => $item instanceof QueueItem
-		);
+		$rows = [];
+		foreach ((array)($queue['items'] ?? []) as $item) {
+			$row = self::queueItem(item: $item);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
 
 		return new WidgetItems(
-			$this->summary->rows(queueItems: array_values($rows)),
+			$this->summary->rows(queueItems: $rows),
 			$this->l10n->t('Nothing waiting for you.')
 		);
 	}//end getItemsV2()
+
+	/**
+	 * One queue item, whichever form the queue handed it in.
+	 *
+	 * PersonalQueueService::forPerson() answers its ordered items as the rows
+	 * the My work page reads (QueueItem::jsonSerialize() plus the ordering's
+	 * fields), not as QueueItem objects. Keeping only objects here dropped every
+	 * item, so the widget said "Nothing waiting for you." to everyone.
+	 *
+	 * @param mixed $item A QueueItem or its serialized row.
+	 *
+	 * @return QueueItem|null The item, or null for anything else.
+	 */
+	private static function queueItem(mixed $item): ?QueueItem {
+		if ($item instanceof QueueItem) {
+			return $item;
+		}
+
+		if (is_array($item) === false || isset($item['subjectType'], $item['subjectId']) === false) {
+			return null;
+		}
+
+		$dueAt = null;
+		if (isset($item['dueAt']) === true) {
+			$dueAt = (string)$item['dueAt'];
+		}
+
+		$coveredFor = null;
+		if (isset($item['coveredFor']) === true) {
+			$coveredFor = (string)$item['coveredFor'];
+		}
+
+		return new QueueItem(
+			source: (string)($item['source'] ?? ''),
+			subjectType: (string)$item['subjectType'],
+			subjectId: (string)$item['subjectId'],
+			title: (string)($item['title'] ?? ''),
+			priority: (string)($item['priority'] ?? ''),
+			dueAt: $dueAt,
+			coveredFor: $coveredFor,
+			route: (array)($item['route'] ?? []),
+			waiting: (array)($item['waiting'] ?? []),
+		);
+	}//end queueItem()
 
 	/**
 	 * The one button: Go to My work.
