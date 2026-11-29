@@ -18,7 +18,10 @@
  * not-sent result here never carries a message id, so nothing downstream can
  * mistake it for a send.
  *
- * THE ORDER (REQ-WRN-002). The portal inbox first, when the case has a portal
+ * THE ORDER (REQ-WRN-002). Paper first, when the requester asked for letters
+ * by post (`communicationChannel: post`): the notice becomes a letter PDF on
+ * the case and a print-and-post task for the handler (PaperPostChannel,
+ * REQ-PORTAL-018). Then the portal inbox, when the case has a portal
  * subject and portaliq is installed: portaliq shows the message to the
  * signed-in requester and forwards it to the message box itself
  * (PortalMessageBoxRecipient), so dossiq never also sends it as digital post.
@@ -69,6 +72,12 @@ use Throwable;
  * Hands a requester notice to a real transport and answers what it said.
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over the threshold, and
+ * by design: this is the one place every requester channel meets (paper,
+ * portal inbox, digital post, e-mail), so each transport is one dependency.
+ * Splitting the order from the transports would put REQ-WRN-002's order in
+ * two files.
  */
 class RequesterNoticeSender {
 
@@ -78,6 +87,7 @@ class RequesterNoticeSender {
 	public const CHANNEL_PORTAL = 'portal-inbox';
 	public const CHANNEL_DIGITAL_POST = 'digital-post';
 	public const CHANNEL_EMAIL = 'email';
+	public const CHANNEL_POST = 'post';
 
 	/**
 	 * The app that shows the portal inbox. Not renamed in the fleet.
@@ -113,6 +123,13 @@ class RequesterNoticeSender {
 	private readonly CaseNoticeLog $noticeLog;
 
 	/**
+	 * The addresses registered on a case.
+	 *
+	 * @var CaseContactDirectory
+	 */
+	private readonly CaseContactDirectory $contacts;
+
+	/**
 	 * Constructor.
 	 *
 	 * Every collaborator but the e-mail transport is optional: a channel whose
@@ -124,8 +141,8 @@ class RequesterNoticeSender {
 	 * @param SettingsService|null     $settings    The register, the schemas and the object service.
 	 * @param IAppManager|null         $appManager  Whether portaliq is installed.
 	 * @param CaseFieldWriter|null     $writer      Partial writes to the stored case.
-	 * @param CaseContactDirectory     $contacts    The addresses registered on a case.
 	 * @param LoggerInterface          $logger      Logger.
+	 * @param PaperPostChannel|null    $paperPost   Letters on paper, for a requester who asked for post.
 	 */
 	public function __construct(
 		private readonly TermNoticeSender $email,
@@ -133,11 +150,12 @@ class RequesterNoticeSender {
 		private readonly ?SettingsService $settings = null,
 		private readonly ?IAppManager $appManager = null,
 		private readonly ?CaseFieldWriter $writer = null,
-		private readonly CaseContactDirectory $contacts = new CaseContactDirectory(),
 		private readonly LoggerInterface $logger = new NullLogger(),
+		private readonly ?PaperPostChannel $paperPost = null,
 	) {
 		$this->portalInbox = new PortalInboxChannel(appManager: $appManager, logger: $logger);
 		$this->noticeLog = new CaseNoticeLog(writer: $writer, logger: $logger);
+		$this->contacts = new CaseContactDirectory();
 	}//end __construct()
 
 	/**
@@ -229,9 +247,11 @@ class RequesterNoticeSender {
 	 * @param NoticeDelivery $delivery The delivery; its sent and tried channels are filled in.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
 	 */
 	private function tryChannels(NoticeDelivery $delivery): void {
-		$order = [self::CHANNEL_PORTAL, self::CHANNEL_DIGITAL_POST, self::CHANNEL_EMAIL];
+		$order = [self::CHANNEL_POST, self::CHANNEL_PORTAL, self::CHANNEL_DIGITAL_POST, self::CHANNEL_EMAIL];
 		foreach (array_intersect($order, (array)($delivery->options['channels'] ?? $order)) as $channel) {
 			if ($this->tryChannel(delivery: $delivery, channel: $channel) === true) {
 				break;
@@ -288,6 +308,8 @@ class RequesterNoticeSender {
 	 * @param NoticeDelivery $delivery The delivery: the case row and the notice.
 	 *
 	 * @return array<string, mixed>|null `{sent: true, messageId, sentAt}` or `{sent: false, reasonCode, reason}`.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
 	 */
 	private function through(string $channel, NoticeDelivery $delivery): ?array {
 		return match ($channel) {
@@ -296,10 +318,28 @@ class RequesterNoticeSender {
 				notice: $delivery->notice,
 				store: $this->storeFor(schemaKey: 'portaal_bericht_schema')
 			),
+			self::CHANNEL_POST => $this->paperTo(delivery: $delivery),
 			self::CHANNEL_DIGITAL_POST => $this->digitalPostTo(case: $delivery->case, notice: $delivery->notice),
 			default => $this->emailTo(case: $delivery->case, notice: $delivery->notice),
 		};
 	}//end through()
+
+	/**
+	 * Paper, when the requester asked for post and the paper channel is wired.
+	 *
+	 * @param NoticeDelivery $delivery The delivery: the case row and the notice.
+	 *
+	 * @return array<string, mixed>|null Null when paper is not offered for this requester.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
+	 */
+	private function paperTo(NoticeDelivery $delivery): ?array {
+		if ($this->paperPost === null) {
+			return null;
+		}
+
+		return $this->paperPost->deliver(case: $delivery->case, notice: $delivery->notice);
+	}//end paperTo()
 
 	/**
 	 * Digital post over integriq, when the requester's BSN is known.
