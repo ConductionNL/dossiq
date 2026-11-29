@@ -275,8 +275,11 @@ test.describe('A handler runs a grant from its case page', () => {
 		await expect(row).toContainText('Approved')
 		await page.screenshot({ path: test.info().outputPath('interim-card.png') })
 
+		// The history shows both steps, as Documenten entries naming the report.
 		await page.getByRole('tab', { name: /History/ }).first().click()
-		await page.waitForTimeout(3000)
+		await expect(page.getByText('Interim report received', { exact: false }).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/Interim report assessed as voldoende/).first()).toBeVisible()
+		await expect(page.getByText(number).first()).toBeVisible()
 		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 

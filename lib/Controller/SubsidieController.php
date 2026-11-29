@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Service\Subsidie\BeschikkingService;
+use OCA\Dossiq\Service\Subsidie\InterimReportHistory;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,6 +62,7 @@ class SubsidieController extends Controller {
 	 * @param TussenrapportageServiceInterface $tussenrapportage Interim-report service.
 	 * @param VaststellingServiceInterface $determinationService Settlement service.
 	 * @param IUserSession $userSession The user session.
+	 * @param InterimReportHistory|null $interimReportHistory Puts an interim report's steps on its case's history.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -69,6 +71,7 @@ class SubsidieController extends Controller {
 		private readonly TussenrapportageServiceInterface $tussenrapportage,
 		private readonly VaststellingServiceInterface $determinationService,
 		private readonly IUserSession $userSession,
+		private readonly ?InterimReportHistory $interimReportHistory = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -260,6 +263,7 @@ class SubsidieController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function createTussenrapportage(string $uitvoeringId): JSONResponse {
 		if ($this->requireUser() === null) {
@@ -275,6 +279,9 @@ class SubsidieController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		// The report is stored; its arrival goes on the case's history (REQ-SUB-CASE-01).
+		$this->interimReportHistory?->recorded(report: $report);
+
 		return new JSONResponse($report, Http::STATUS_CREATED);
 	}//end createTussenrapportage()
 
@@ -288,6 +295,7 @@ class SubsidieController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function approveTussenrapportage(string $reportId): JSONResponse {
 		if ($this->requireUser() === null) {
@@ -316,6 +324,9 @@ class SubsidieController extends Controller {
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
+
+		// The assessment is stored; it goes on the case's history (REQ-SUB-CASE-01).
+		$this->interimReportHistory?->assessed(report: $report);
 
 		return new JSONResponse($report);
 	}//end approveTussenrapportage()
