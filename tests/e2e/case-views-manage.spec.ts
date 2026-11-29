@@ -24,13 +24,15 @@
  * left menu is the admin's `cn_saved_view_menu` preference; it is read before
  * the run and written back as it was, so no pinned entry outlives the run.
  *
- * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
+ * RUN LIVE 2026-11-29 (own Nextcloud 34 + MariaDB, OpenRegister main, dossiq development):
+ * 7 passed, the board-wording test stays fixme (task 1/2).
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import { isOrApiPath } from './helpers/orApiPath.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -309,7 +311,7 @@ test.describe('A saved view is managed from the side panel', () => {
 			},
 		})
 
-		const stored = await api.get(MENU_PREFERENCE)
+		const stored = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
 		if (stored.ok()) {
 			const value = (await stored.json())?.value
 			menuBefore = typeof value === 'string' ? value : null
@@ -482,7 +484,8 @@ test.describe('A saved view is managed from the side panel', () => {
 		await expect(page.getByTestId('cn-nav-caption-saved-views-caption'), 'the My views group heads the entry').toBeVisible()
 
 		const applied = page.waitForRequest(
-			(request) => request.url().includes('/api/objects/')
+			// OpenRegister's object API answers at /api/objects and, from nextcloud-vue 2.248, /api/v1/objects.
+			(request) => isOrApiPath(request.url(), 'objects/')
 				&& new URL(request.url()).searchParams.get('_search') === RUN_PREFIX,
 			{ timeout: 45_000 },
 		)
@@ -490,8 +493,12 @@ test.describe('A saved view is managed from the side panel', () => {
 		await applied
 		await expect(page).toHaveURL(new RegExp(`savedView=${id}`))
 
-		const stored = await api.get(MENU_PREFERENCE)
-		expect(String((await stored.json())?.value ?? ''), 'the menu is stored for the user').toContain(`"${id}"`)
+		const stored = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
+		expect(stored.status(), 'the preference reads back').toBe(200)
+		// The page writes the list as JSON; read it as text whether it comes back as a string or as the list.
+		const value = (await stored.json())?.value ?? ''
+		const menu = typeof value === 'string' ? value : JSON.stringify(value)
+		expect(menu, 'the menu is stored for the user').toContain(`"${id}"`)
 	})
 
 	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
