@@ -55,9 +55,13 @@ const cases: Record<string, string> = {}
  * @param caseId The case.
  */
 async function requestsOn(api: any, caseId: string) {
+	// The route is CSRF-checked like every dossiq API call: without the
+	// request token Nextcloud answers 412 and `open` reads undefined.
+	const token = await getRequestToken(api)
 	return (
 		await api.get(
 			`/index.php/apps/${REGISTER}/api/cases/${caseId}/aanvullingsverzoeken`,
+			{ headers: { requesttoken: token } },
 		)
 	).json()
 }
@@ -86,6 +90,17 @@ test.describe('The handler asks for missing information from the case page', () 
 			caseType,
 			order: 1,
 			isFinal: false,
+		})
+
+		// The statutory term a case gets is bound from a deadlineDefinition
+		// keyed on the case type SLUG; `processingDeadline` alone binds none
+		// ("no active TermijnDefinitie for case type ..."), and with no
+		// running term every ask is refused with no-running-term-to-suspend.
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: `${RUN_PREFIX.toLowerCase()}-aanvulling-vragen`,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 30,
 		})
 
 		for (const key of ['notice', 'refused']) {
