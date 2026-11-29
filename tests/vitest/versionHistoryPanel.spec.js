@@ -28,7 +28,7 @@ const mockRequest = vi.fn()
 const mockGet = vi.fn()
 
 vi.mock('@nextcloud/axios', () => ({
-	default: { request: (...a) => mockRequest(...a), get: (...a) => mockGet(...a) },
+	default: { request: (...a) => mockRequest(...a), get: (...a) => mockGet(...a), post: vi.fn() },
 }))
 vi.mock('@nextcloud/router', () => ({
 	generateRemoteUrl: (u) => u,
@@ -37,7 +37,6 @@ vi.mock('@nextcloud/router', () => ({
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 const mockEmit = vi.fn()
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'admin' }) }))
 
 function control(name) {
 	return defineComponent({
@@ -72,60 +71,74 @@ vi.mock('vue-material-design-icons/History.vue', () => ({
 const { default: VersionHistoryPanel } =
 	await import('../../src/modals/VersionHistoryPanel.vue')
 
-/** A PROPFIND multistatus body with two version entries plus the live node. */
-const PROPFIND_XML = `<?xml version="1.0"?>
-<d:multistatus xmlns:d="DAV:">
-	<d:response><d:href>/dav/versions/admin/versions/42/</d:href></d:response>
-	<d:response><d:href>/dav/versions/admin/versions/42/v1</d:href><d:propstat><d:prop><d:getlastmodified>Mon, 01 Sep 2026 10:00:00 GMT</d:getlastmodified></d:prop></d:propstat></d:response>
-	<d:response><d:href>/dav/versions/admin/versions/42/v2</d:href><d:propstat><d:prop><d:getlastmodified>Tue, 02 Sep 2026 10:00:00 GMT</d:getlastmodified></d:prop></d:propstat></d:response>
-</d:multistatus>`
+/** The case route's answer: two earlier versions, newest first. */
+const VERSIONS = {
+	versions: [
+		{ revision: '1788347200', timestamp: '2026-09-02T10:00:00+00:00', size: null, author: '' },
+		{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: null, author: '' },
+	],
+}
+
+/** The same with the author and the byte count a real backend sends. */
+const FULL_VERSIONS = {
+	versions: [
+		{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: 2048, author: 'bkeeper' },
+	],
+}
 
 /**
- * The same body with the two properties a real Nextcloud sends beside the
- * moment: the author, in Nextcloud's own namespace rather than DAV:, and
- * the byte count.
+ * The GET answers: the dossier listing for its path, the versions for the rest.
+ *
+ * @param {object} versions The versions answer.
+ * @return {void}
  */
-const FULL_PROPFIND_XML = `<?xml version="1.0"?>
-<d:multistatus xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">
-	<d:response><d:href>/dav/versions/admin/versions/42/</d:href></d:response>
-	<d:response><d:href>/dav/versions/admin/versions/42/v1</d:href><d:propstat><d:prop><d:getlastmodified>Mon, 01 Sep 2026 10:00:00 GMT</d:getlastmodified><d:getcontentlength>2048</d:getcontentlength><nc:version-author>bkeeper</nc:version-author></d:prop></d:propstat></d:response>
-</d:multistatus>`
+function answering(versions) {
+	mockGet.mockImplementation((url) => Promise.resolve({
+		data: url.endsWith('/dossier') ? { informatieobjecten: [] } : versions,
+	}))
+}
+
+/** The calls that read versions, not the dossier listing. */
+function versionReads() {
+	return mockGet.mock.calls.filter(([url]) => url.includes('/versions'))
+}
 
 beforeEach(() => {
 	mockRequest.mockReset()
 	mockGet.mockReset()
-	mockGet.mockResolvedValue({ data: { informatieobjecten: [] } })
 	mockEmit.mockReset()
-	mockRequest.mockResolvedValue({ data: PROPFIND_XML })
+	answering(VERSIONS)
 })
 
 describe('VersionHistoryPanel', () => {
-	it('reads the document off row.informatieobject, not a document prop', async () => {
+	it('reads the document off row.informatieobject, through the case route', async () => {
 		const row = {
 			id: 'zio-1',
 			informatieobject: { fileId: 42, status: 'draft' },
 		}
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
 		await flushPromises()
 
-		expect(mockRequest).toHaveBeenCalledWith(
-			expect.objectContaining({
-				method: 'PROPFIND',
-				url: expect.stringContaining('/versions/42'),
-			}),
-		)
+		expect(versionReads()).toEqual([['/apps/dossiq/api/cases/case-7/files/42/versions']])
 		expect(wrapper.vm.versions).toHaveLength(2)
 	})
 
-	it('excludes the live node itself from the parsed version list', async () => {
-		const row = { informatieobject: { fileId: 42, status: 'draft' } }
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
+	// Decision 29 Nov 2026 (a): the reader's versions DAV holds no version of
+	// a dossier file, so the panel must never ask it again.
+	it('sends no DAV request at all', async () => {
+		mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', fileId: 42 } })
 		await flushPromises()
 
-		// MUTATION CHECK (red half): dropping the href-suffix exclusion would
-		// count the live node as a THIRD version — pinning the count at 2
-		// (not >=2) is what catches that.
-		expect(wrapper.vm.versions).toHaveLength(2)
+		expect(mockRequest).not.toHaveBeenCalled()
+	})
+
+	it('reads nothing without a case to read the file through', async () => {
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42 } })
+		await flushPromises()
+
+		expect(versionReads()).toHaveLength(0)
+		expect(wrapper.vm.versions).toEqual([])
+		expect(wrapper.text()).toContain('No previous versions')
 	})
 
 	it('disables restore for a final document, not for a draft one', async () => {
@@ -148,23 +161,34 @@ describe('VersionHistoryPanel', () => {
 		expect(final.vm.restoreDisabled).toBe(true)
 	})
 
-	it('restores a version via MOVE and refreshes the page and its own list', async () => {
+	it('restores a version through the case route and refreshes the page and its own list', async () => {
+		mockRequest.mockResolvedValue({ data: {} })
+		const post = vi.fn().mockResolvedValue({ data: { restored: '1788260800' } })
+		const axios = (await import('@nextcloud/axios')).default
+		axios.post = post
 		const row = { informatieobject: { fileId: 42, status: 'draft' } }
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
 		await flushPromises()
-		mockRequest.mockClear()
-		mockRequest.mockResolvedValueOnce({ data: {} }) // the MOVE
-		mockRequest.mockResolvedValueOnce({ data: PROPFIND_XML }) // the refetch
+		mockGet.mockClear()
 
-		await wrapper.vm.restoreVersion({ id: '/dav/versions/admin/versions/42/v1' })
+		await wrapper.vm.restoreVersion({ id: '1788260800' })
 
-		expect(mockRequest).toHaveBeenCalledWith(
-			expect.objectContaining({
-				method: 'MOVE',
-				url: '/dav/versions/admin/versions/42/v1',
-			}),
-		)
+		expect(post).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-7/files/42/versions/1788260800/restore')
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
+		expect(versionReads()).toHaveLength(1)
+	})
+
+	it('restores nothing on a final document, whatever calls it', async () => {
+		const post = vi.fn()
+		const axios = (await import('@nextcloud/axios')).default
+		axios.post = post
+		const row = { informatieobject: { fileId: 42, status: 'final' } }
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		await flushPromises()
+
+		await wrapper.vm.restoreVersion({ id: '1788260800' })
+
+		expect(post).not.toHaveBeenCalled()
 	})
 
 	it('renders no modal at all when open is false', () => {
@@ -180,23 +204,12 @@ describe('VersionHistoryPanel', () => {
 
 describe('VersionHistoryPanel handed a file id', () => {
 	it('reads the versions of the fileId the files browser clicked', async () => {
-		// The fixture is keyed on 77 so the live-node exclusion still fires:
-		// against the 42 fixture the count would read 3 and hide which file
-		// the panel actually asked for.
-		mockRequest.mockResolvedValue({
-			data: PROPFIND_XML.replace(/versions\/42/g, 'versions/77'),
-		})
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, fileId: 77, fileName: 'besluit.pdf' },
+			props: { open: true, caseId: 'case-7', fileId: 77, fileName: 'besluit.pdf' },
 		})
 		await flushPromises()
 
-		expect(mockRequest).toHaveBeenCalledWith(
-			expect.objectContaining({
-				method: 'PROPFIND',
-				url: expect.stringContaining('/versions/77'),
-			}),
-		)
+		expect(versionReads()).toEqual([['/apps/dossiq/api/cases/case-7/files/77/versions']])
 		expect(wrapper.vm.versions).toHaveLength(2)
 	})
 
@@ -217,52 +230,39 @@ describe('VersionHistoryPanel handed a file id', () => {
 
 	it('refuses by name when it is handed neither a file id nor a row', async () => {
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, fileName: 'besluit.pdf' },
+			props: { open: true, caseId: 'case-7', fileName: 'besluit.pdf' },
 		})
 		await flushPromises()
 
-		// The REFUSAL, not the empty list: no PROPFIND went out at all, the
+		// The REFUSAL, not the empty list: no read went out at all, the
 		// panel says which file it could not find, and the "No previous
 		// versions" sentence is NOT what the reader is shown.
-		// The RENDERED sentence is asserted first and the computed second, so a
-		// mutation that keeps the flag and drops the sentence still reddens
-		// here rather than passing on a boolean nobody reads.
 		expect(wrapper.text()).toContain('No file to read versions of')
 		expect(wrapper.text()).toContain('besluit.pdf')
 		expect(wrapper.text()).not.toContain('No previous versions')
-		expect(mockRequest).not.toHaveBeenCalled()
+		expect(versionReads()).toHaveLength(0)
 		expect(wrapper.vm.hasNoFile).toBe(true)
 	})
 
 	// REQ-ZAK-020 asks the history to list each version with its moment, its
-	// AUTHOR and its SIZE. Two of the three were never read: `author` was the
-	// literal `''` in the parser, so the template's `|| 'Unknown'` fallback
-	// rendered on every version of every document, and no size was parsed at
-	// all. A field that always renders its fallback looks exactly like a
-	// server that sent nothing.
-	it('reads the author and the size the server sent', async () => {
-		mockRequest.mockResolvedValue({ data: FULL_PROPFIND_XML })
+	// AUTHOR and its SIZE.
+	it('shows the author and the size the server sent', async () => {
+		answering(FULL_VERSIONS)
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, fileId: 42 },
+			props: { open: true, caseId: 'case-7', fileId: 42 },
 		})
 		await flushPromises()
 
 		expect(wrapper.vm.versions[0].author).toBe('bkeeper')
 		expect(wrapper.vm.versions[0].size).toBe(2048)
-		// What a reader actually sees, asserted beside the parsed value: a
-		// parser that reads the author into a field no template renders is
-		// the same silence in a different place.
 		expect(wrapper.text()).toContain('bkeeper')
 		expect(wrapper.text()).toContain('2 KB')
 		expect(wrapper.text()).not.toContain('Unknown')
 	})
 
 	it('says Unknown only when the server really sent no author', async () => {
-		// The control for the assertion above: with the original fixture,
-		// which carries neither property, the fallback is correct and the
-		// meta line carries no size at all rather than `0 B`.
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, fileId: 42 },
+			props: { open: true, caseId: 'case-7', fileId: 42 },
 		})
 		await flushPromises()
 
@@ -271,23 +271,15 @@ describe('VersionHistoryPanel handed a file id', () => {
 		expect(wrapper.text()).not.toContain('0 B')
 	})
 
-	it('asks the server for the author and the size by name', async () => {
-		// An allprop PROPFIND returns the DAV: live properties and the dead
-		// ones, and `nc:version-author` is in neither set. Parsing a
-		// property nobody requested reads Unknown for ever, and looks
-		// exactly like a server that has no author to give.
-		mockRequest.mockResolvedValue({ data: FULL_PROPFIND_XML })
-		mount(VersionHistoryPanel, { props: { open: true, fileId: 42 } })
+	it('lists nothing when the route refuses', async () => {
+		mockGet.mockImplementation((url) => (url.endsWith('/dossier')
+			? Promise.resolve({ data: { informatieobjecten: [] } })
+			: Promise.reject(new Error('403'))))
+		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', fileId: 42 } })
 		await flushPromises()
 
-		const sent = mockRequest.mock.calls[0][0]
-		expect(sent.method).toBe('PROPFIND')
-		expect(sent.data).toContain('version-author')
-		expect(sent.data).toContain('http://nextcloud.org/ns')
-		expect(sent.data).toContain('getcontentlength')
-		// The moment was already read, and a named PROPFIND that forgets it
-		// would take it away.
-		expect(sent.data).toContain('getlastmodified')
+		expect(wrapper.vm.versions).toEqual([])
+		expect(wrapper.vm.loading).toBe(false)
 	})
 
 	it('scales a byte count to the unit a reader can hold', () => {
@@ -300,22 +292,22 @@ describe('VersionHistoryPanel handed a file id', () => {
 		expect(wrapper.vm.formatSize(-1)).toBe('')
 	})
 
-	it('parses each version into the same shape, numbered newest first', () => {
+	it('maps each route row into the same shape, numbered newest first', () => {
 		const wrapper = mount(VersionHistoryPanel, { props: { open: false, fileId: 42 } })
-		const xml = `<?xml version="1.0"?>
-<d:multistatus xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">
-	<d:response><d:href>/dav/versions/admin/versions/42/</d:href></d:response>
-	<d:response><d:propstat><d:prop><d:getlastmodified>x</d:getlastmodified></d:prop></d:propstat></d:response>
-	<d:response><d:href>/v/a</d:href><d:propstat><d:prop><d:getlastmodified>Mon, 01 Sep 2026 10:00:00 GMT</d:getlastmodified><d:getcontentlength>0</d:getcontentlength><nc:version-author>anna</nc:version-author></d:prop></d:propstat></d:response>
-	<d:response><d:href>/v/b</d:href></d:response>
-</d:multistatus>`
+		const data = {
+			versions: [
+				{ revision: 'a', timestamp: '2026-09-01T10:00:00+00:00', size: 0, author: 'anna' },
+				{ timestamp: 'x' },
+				{ revision: 'b' },
+			],
+		}
 
-		expect(wrapper.vm.parseVersions(xml)).toEqual([
-			{ id: '/v/a', number: 2, timestamp: 'Mon, 01 Sep 2026 10:00:00 GMT', author: 'anna', size: 0 },
-			{ id: '/v/b', number: 1, timestamp: '', author: '', size: null },
+		expect(wrapper.vm.parseVersions(data)).toEqual([
+			{ id: 'a', number: 2, timestamp: '2026-09-01T10:00:00+00:00', author: 'anna', size: 0 },
+			{ id: 'b', number: 1, timestamp: '', author: '', size: null },
 		])
-		expect(Object.keys(wrapper.vm.parseVersions(xml)[0])).toEqual(['id', 'number', 'timestamp', 'author', 'size'])
-		expect(wrapper.vm.parseVersions('')).toEqual([])
+		expect(Object.keys(wrapper.vm.parseVersions(data)[0])).toEqual(['id', 'number', 'timestamp', 'author', 'size'])
+		expect(wrapper.vm.parseVersions({})).toEqual([])
 		expect(wrapper.vm.parseVersions(null)).toEqual([])
 	})
 
@@ -338,7 +330,7 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 	// REQ-ZAK-006b: the case-files leaf hands only `fileId`, so the panel reads
 	// the document's status from the case's dossier listing by that file id.
 	it('disables restore when the dossier lists the file as final', async () => {
-		mockGet.mockResolvedValue({ data: { informatieobjecten: [{ fileId: 41, status: 'draft' }, { fileId: 42, status: 'final' }] } })
+		mockGet.mockImplementation(() => Promise.resolve({ data: { informatieobjecten: [{ fileId: 41, status: 'draft' }, { fileId: 42, status: 'final' }] } }))
 		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
 		await flushPromises()
 
@@ -347,7 +339,7 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 	})
 
 	it('keeps restore active for a draft file in the dossier', async () => {
-		mockGet.mockResolvedValue({ data: { informatieobjecten: [{ fileId: 42, status: 'draft' }] } })
+		mockGet.mockImplementation(() => Promise.resolve({ data: { informatieobjecten: [{ fileId: 42, status: 'draft' }] } }))
 		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
 		await flushPromises()
 
@@ -360,12 +352,12 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 		})
 		await flushPromises()
 
-		expect(mockGet).not.toHaveBeenCalled()
+		expect(mockGet.mock.calls.filter(([url]) => url.endsWith('/dossier'))).toHaveLength(0)
 		expect(wrapper.vm.restoreDisabled).toBe(true)
 	})
 
 	it('leaves restore active when the listing cannot be read', async () => {
-		mockGet.mockRejectedValue(new Error('503'))
+		mockGet.mockImplementation(() => Promise.reject(new Error('503')))
 		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
 		await flushPromises()
 
