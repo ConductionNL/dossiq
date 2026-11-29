@@ -4,8 +4,8 @@
  * Dossiq surface load events.
  *
  * The load events a page dispatches so other apps put their scripts on it:
- * the Viewer's on every page, and the Files app's additional scripts on the
- * bare page the files browser fetches. An event whose app is not installed is
+ * the Files app's additional scripts and the Viewer's, both on the bare page
+ * the bundle fetches once it opens an object's page. An event whose app is not installed is
  * skipped. Split out of {@see \OCA\Dossiq\Controller\DashboardController},
  * which keeps the pages and their initial state.
  *
@@ -42,21 +42,26 @@ use OCP\Util;
 class SurfaceLoadEvents {
 
 	/**
-	 * The load event every dossiq page dispatches: the Viewer's.
+	 * The load events every dossiq page dispatches: none.
 	 *
-	 * The files tab on an object's page opens a file in the Viewer, over the
-	 * page. The Viewer registers the handlers of other apps (the PDF viewer)
-	 * on DOMContentLoaded, so it has to be on the page from the start; it is
-	 * small next to the Files app's scripts.
+	 * The Viewer's used to be here, so the files tab on an object's page could
+	 * open a file over the page. Its scripts (viewer, text viewer, PDF viewer,
+	 * the files reference widget) cost every page ~150-300 ms of the main
+	 * thread before the app's own bundle ran, lists and dashboards included,
+	 * which open no files. It now arrives with the files surfaces, which the
+	 * bundle loads once it opens an object's page; the Viewer registers late
+	 * handlers on each open, so loading after DOMContentLoaded is fine.
 	 *
-	 * @var list<string> Class names, looked up at run time because the Viewer app is not a dependency.
+	 * @var list<string> Class names, looked up at run time.
+	 *
+	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
 	 */
-	public const PAGE_SURFACE_EVENTS = [
-		'OCA\\Viewer\\Event\\LoadViewer',
-	];
+	public const PAGE_SURFACE_EVENTS = [];
 
 	/**
-	 * The load event behind the files browser's actions, dispatched on the bare files page only.
+	 * The load events behind the files browser's actions and the Viewer, dispatched on the bare files page only.
+	 *
+	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
 	 *
 	 * On this event the Files app and its plugins (files_sharing, text,
 	 * versions, and whatever else is installed) register their file actions
@@ -69,6 +74,7 @@ class SurfaceLoadEvents {
 	 */
 	public const FILES_SURFACE_EVENTS = [
 		'OCA\\Files\\Event\\LoadAdditionalScriptsEvent',
+		'OCA\\Viewer\\Event\\LoadViewer',
 	];
 
 	/**
