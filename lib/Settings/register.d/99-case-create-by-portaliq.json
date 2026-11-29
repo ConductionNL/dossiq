@@ -1,0 +1,18 @@
+{
+  "_note": "Who may file a case for a resident without a signed-in user (dossiq change a-portal-filed-case-opens-like-a-staff-created-one, REQ-WRI-006; decision 29 Nov 2026 'portal submits onto a closed destination', option (a)). portaliq writes a closed-destination submit inside OpenRegister's ObjectService::runForOrganisationAsApp('portaliq', org, op) (openregister#11435), where a create by the anonymous caller is admitted only when the schema's create rule names app:portaliq. The list concatenates onto the case's create rule in 66-notification-routing.json, so staff and the background service keep creating as before. No read, update or delete is granted, the system scope is not used, and removing this fragment withdraws the door. Until an OpenRegister with the app principal is installed, no caller holds app:portaliq and the entry admits nobody. authorization is a key the schema importer compares, so the case version stays.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "authorization": {
+          "create": [
+            "app:portaliq"
+          ]
+        }
+      }
+    }
+  }
+}
