@@ -30,7 +30,7 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 class ChannelIntakeCommunicationChannelTest extends TestCase {
 
