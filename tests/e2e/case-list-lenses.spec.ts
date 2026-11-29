@@ -70,7 +70,6 @@ const CASES_URL = `${APP_URL}cases`
 const TASKS_URL = `${APP_URL}tasks`
 // OpenRegister's background job that walks a committed bulk job.
 const BULK_JOB_RUNNER = 'OCA\\OpenRegister\\BackgroundJob\\BulkJobRunner'
-const QUEUE_URL = `${APP_URL}queue`
 
 /** The signed-in user every "Mine" lens is about. */
 const ME = process.env.ADMIN_USER ?? 'admin'
@@ -658,7 +657,10 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// The Queue page's base filter is the same two conditions, so the two
 		// lists cannot disagree. This is the browser half of the manifest
 		// vitest's deep-equal.
-		await visit(page, QUEUE_URL)
+		// Through the menu entry, the way a reader reaches it: the entry
+		// carries the view as its route query.
+		await page.getByTestId('cn-nav-entry-Queue').locator('a').first().click()
+		await expect(page).toHaveURL(/savedView=default(%3A|:)team-queue/, { timeout: 30_000 })
 		await casesTable(page)
 		await narrowToThisRun(page)
 		await listSettled(page, 'unclaimed-open')

@@ -83,7 +83,13 @@ class WorkQueueController extends Controller {
 	 * waarvoor u waarneemt"), each marked `coveredFor`, and `coveredCount`
 	 * says how many. Only cases the caller may already read are added.
 	 *
+	 * With `rows=ids` each item's case row is answered as its id only, the
+	 * rest of the item (tier, score, deadline) as is: the Cases list reads the
+	 * queue on every load only to put the tier on its own rows (nextcloud-vue
+	 * sort source `annotateParams`), and the full rows are 1,000 cases.
+	 *
 	 * @param string $covering `1` to include the work the caller covers.
+	 * @param string $rows     `ids` to answer each case row as its id only.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -93,7 +99,7 @@ class WorkQueueController extends Controller {
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	#[NoAdminRequired]
-	public function index(string $covering = ''): JSONResponse {
+	public function index(string $covering = '', string $rows = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -108,7 +114,7 @@ class WorkQueueController extends Controller {
 			$items = $this->workQueueService->computeQueue($user->getUID(), null, $covered);
 			return new JSONResponse(
 				[
-					'items' => $items,
+					'items' => $this->answeredItems(items: $items, rows: $rows),
 					'computedAt' => (new DateTime())->format(DateTime::ATOM),
 					'coveredCount' => count(array_filter($items, static fn (array $item): bool => ($item['coveredFor'] ?? null) !== null)),
 				]
@@ -118,6 +124,35 @@ class WorkQueueController extends Controller {
 			return new JSONResponse(['error' => 'Failed to compute work queue'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end index()
+
+	/**
+	 * The items as answered: with `rows=ids` each case row becomes its id.
+	 *
+	 * A task item's `case` is a reference, not a row, and stays as it is.
+	 *
+	 * @param array<int, array<string, mixed>> $items The scored queue items.
+	 * @param string                           $rows  `ids` for id-only case rows.
+	 *
+	 * @return array<int, array<string, mixed>> The items to answer.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	private function answeredItems(array $items, string $rows): array {
+		if (strtolower(trim($rows)) !== 'ids') {
+			return $items;
+		}
+
+		return array_map(
+			static function (array $item): array {
+				if (is_array($item['case'] ?? null) === true) {
+					$item['case'] = ['id' => ($item['case']['id'] ?? $item['id'] ?? null)];
+				}
+
+				return $item;
+			},
+			$items
+		);
+	}//end answeredItems()
 
 	/**
 	 * Return per-handler open-case counts: for a coordinator (NC admin), and

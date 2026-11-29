@@ -29,6 +29,7 @@ use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -71,11 +72,12 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 	 * Handle one created proceeding.
 	 *
 	 * @param string               $slug   The schema slug.
-	 * @param array<string, mixed> $object The proceeding's fields.
+	 * @param array<string, mixed> $object  The proceeding's fields.
+	 * @param bool                 $updated Whether the proceeding was updated (else created).
 	 *
 	 * @return void
 	 */
-	private function created(string $slug, array $object): void {
+	private function created(string $slug, array $object, bool $updated=false): void {
 		$test = $this;
 		$holds = new class($test) {
 			/**
@@ -187,7 +189,13 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 
 		$entity = new ObjectEntity();
 		$entity->setObject($object);
-		(new BezwaarLegalHoldListener($container, $resolver, $logger))->handle(new ObjectCreatedEvent($entity));
+		$event = new ObjectCreatedEvent($entity);
+		if ($updated === true) {
+			$event = new ObjectUpdatedEvent($entity);
+		}
+
+		$listener = new BezwaarLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
+		$listener->handle(event: $event);
 	}//end created()
 
 	/**
@@ -264,4 +272,50 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 			$this->calls
 		);
 	}//end testAnObjectionDecisionReleasesTheHoldOnItsObjectionsCase()
+
+	/**
+	 * An objection proceeding that reaches a final status releases its case's hold; a running one changes nothing.
+	 *
+	 * Withdrawn and Inadmissible proceedings produce no decision record, so their
+	 * own status is what ends the hold (decision 29 Nov 2026).
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing(): void {
+		$this->declareOpenRegisterClasses();
+		$this->held = ['case-w', 'case-i', 'case-h', 'case-r'];
+
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-w', 'status' => 'Withdrawn'], updated: true);
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-i', 'status' => 'Inadmissible'], updated: true);
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-h', 'status' => 'Handled'], updated: true);
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-r', 'status' => 'In handling'], updated: true);
+		$this->created(slug: 'objection', object: ['case' => 'case-o'], updated: true);
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-n', 'status' => 'Withdrawn']);
+		$this->created(slug: 'objectionProceeding', object: ['case' => 'case-p', 'status' => 'Received']);
+
+		$this->assertSame(
+			expected: 			[
+				'find case-w false false',
+				'has case-w',
+				'release case-w: Awb-procedure (objectionProceeding) afgehandeld — archivering hervat',
+				'find case-i false false',
+				'has case-i',
+				'release case-i: Awb-procedure (objectionProceeding) afgehandeld — archivering hervat',
+				'find case-h false false',
+				'has case-h',
+				'release case-h: Awb-procedure (objectionProceeding) afgehandeld — archivering hervat',
+				'find case-n false false',
+				'has case-n',
+				'find case-p false false',
+				'has case-p',
+				'place case-p: Awb-procedure (objectionProceeding) geregistreerd — archivering opgeschort',
+			],
+			actual: $this->calls
+		);
+	}//end testAFinalStatusReleasesTheHoldAndARunningUpdateChangesNothing()
 }//end class

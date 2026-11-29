@@ -31,7 +31,7 @@
  * @spec openspec/changes/woo-case-screens-and-objections/tasks.md#task-6.1
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { openCaseTab } from './helpers/case-panels.ts'
@@ -89,6 +89,33 @@ function writeHeaders(token: string): Record<string, string> {
 		'OCS-APIRequest': 'true',
 		'Content-Type': 'application/json',
 	}
+}
+
+/**
+ * Show the group of a related-cases card that holds a case, and return the card.
+ *
+ * The card files its entries under tabs, one per relation (Notes, "vervolg
+ * op", ...), and opens on the first, Notes. A linked case is only in the
+ * DOM once its relation's tab is open, so each relation tab is tried until
+ * the title shows.
+ *
+ * @param region The "Related cases" region.
+ * @param title  The linked case's title.
+ * @return The region.
+ */
+async function showRelated(region: Locator, title: string): Promise<Locator> {
+	await expect(region).toBeVisible({ timeout: 30_000 })
+	// The tabs draw once the relations are read; counting before that reads 0.
+	await expect(region.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
+	const chips = region.getByRole('tab').filter({ hasNotText: /^(Notes|Notities)/ })
+	const count = await chips.count()
+	for (let i = 0; i < count; i++) {
+		if (await region.getByText(title).first().isVisible().catch(() => false)) {
+			break
+		}
+		await chips.nth(i).click()
+	}
+	return region
 }
 
 /**
@@ -266,13 +293,13 @@ test.describe('An objection against a Woo decision', () => {
 		}
 
 		// The Bezwaar case page links back to the Woo case.
-		const back = await relatedCases(page, bezwaarCase)
+		const back = await showRelated(await relatedCases(page, bezwaarCase), decidedTitle)
 		await expect(back).toContainText(decidedTitle, PAGE_LOAD)
 		await back.getByText(decidedTitle).first().click()
 		await expect(page).toHaveURL(new RegExp(`/cases/${decidedCase}`), PAGE_LOAD)
 
 		// And the Woo case page links to the Bezwaar case.
-		const forth = await relatedCases(page, decidedCase)
+		const forth = await showRelated(await relatedCases(page, decidedCase), String(bezwaar.title))
 		await expect(forth).toContainText(String(bezwaar.title), PAGE_LOAD)
 	})
 
