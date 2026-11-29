@@ -63,10 +63,13 @@ import {
 	PAGE_LOAD,
 	tickCheckbox,
 } from './helpers/nav.ts'
+import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const CASES_URL = `${APP_URL}cases`
 const TASKS_URL = `${APP_URL}tasks`
+// OpenRegister's background job that walks a committed bulk job.
+const BULK_JOB_RUNNER = 'OCA\\OpenRegister\\BackgroundJob\\BulkJobRunner'
 const QUEUE_URL = `${APP_URL}queue`
 
 /** The signed-in user every "Mine" lens is about. */
@@ -1121,31 +1124,56 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	}
 
 	/**
-	 * Rehearse the bulk action, then commit it, the way the dialog asks.
+	 * Rehearse the bulk action, commit it, and let OpenRegister's job run.
 	 *
 	 * The dialog is two steps since the bulk job moved onto the library's
 	 * CnBulkJobProgress: "See what would happen" (`bulk-rehearse`) writes
 	 * nothing and reads back what every case would get, and only the job's
-	 * own commit (`bulk-job-commit`) acts. The act is done once the job says
-	 * how many cases it applied: the dialog's result card for a transition
-	 * (`bulk-result`), the job's applied count for the other modes.
+	 * own commit (`bulk-job-commit`) acts. The commit queues OpenRegister's
+	 * `BulkJobRunner`, which a throwaway instance's cron runs minutes behind
+	 * (or never, under `php -S`), so the runner is driven here through occ,
+	 * the way an operator would, until the job reports itself completed.
+	 * Only then are the counts on screen worth reading.
 	 *
+	 * @param page    The page.
 	 * @param dialog  The open bulk dialog.
 	 * @param applied How many cases the job must apply.
-	 * @return Resolves when the job has applied them.
+	 * @return Resolves when the job has completed and the dialog says so.
 	 */
-	async function rehearseAndCommit(dialog: Locator, applied: number): Promise<void> {
+	async function rehearseAndCommit(page: Page, dialog: Locator, applied: number): Promise<void> {
 		const rehearse = dialog.locator('[data-testid="bulk-rehearse"]')
 		await expect(rehearse).toBeEnabled({ timeout: 20_000 })
+		const created = page.waitForResponse(
+			(response) => /\/api\/cases\/bulk-jobs$/.test(new URL(response.url()).pathname)
+				&& response.request().method() === 'POST',
+		)
 		await rehearse.click()
+		const preview = await created
+		expect(preview.status(), 'the rehearsal is accepted').toBeLessThan(300)
+		const jobId = Number((await preview.json()).id)
 
 		const commit = dialog.locator('[data-testid="bulk-job-commit"]')
 		await expect(commit, 'the rehearsal comes back with a commit').toBeVisible({ timeout: 30_000 })
 		await commit.click()
 
+		await expect
+			.poll(
+				async () => {
+					// The argument is `{"job_id":N}` and, re-queued for the next
+					// batch, `{"job_id":N,"batch_size":25}`: both, and exactly N.
+					for (const tail of ['}', ',']) {
+						await occRunQueuedJobs(BULK_JOB_RUNNER, `"job_id":${jobId}${tail}`).catch(() => [])
+					}
+					const res = await api.get(`/index.php/apps/openregister/api/v1/bulk-jobs/${jobId}`)
+					const job = await res.json()
+					return `${job.state} ${job.counts?.applied ?? 0}/${job.total}`
+				},
+				{ timeout: 120_000, intervals: [2_000, 5_000], message: `bulk job ${jobId} completes` },
+			)
+			.toBe(`completed ${applied}/${applied}`)
+
 		const done = dialog.locator('[data-testid="bulk-result"], [data-testid="bulk-job-count-applied"]').first()
-		await expect(done).toBeVisible({ timeout: 60_000 })
-		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`))
+		await expect(done).toContainText(new RegExp(`\\b${applied}\\b`), { timeout: 30_000 })
 	}
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md
@@ -1179,7 +1207,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Quarterly clean-up')
 
-		await rehearseAndCommit(dialog, 2)
+		await rehearseAndCommit(page, dialog, 2)
 		await expect(dialog.locator('[data-testid="bulk-result"]')).toContainText(/2 of 2|2 van 2/)
 
 		// The engine ran for both cases, not just the dialog's counter.
@@ -1222,7 +1250,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await suspend
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Awaiting documents')
-		await rehearseAndCommit(suspend, 1)
+		await rehearseAndCommit(page, suspend, 1)
 
 		// The case itself records the suspension, with the reason: the
 		// journal on the case is what the case page reads to say it is
@@ -1244,7 +1272,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await resume
 			.locator('[data-testid="bulk-reason"]')
 			.fill('Documents received')
-		await rehearseAndCommit(resume, 1)
+		await rehearseAndCommit(page, resume, 1)
 
 		await expect
 			.poll(
@@ -1275,7 +1303,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 
 		await dialog.locator('[data-testid="bulk-new-deadline"]').fill(day(20))
 		await dialog.locator('[data-testid="bulk-reason"]').fill('Complex case')
-		await rehearseAndCommit(dialog, 1)
+		await rehearseAndCommit(page, dialog, 1)
 
 		await expect
 			.poll(
