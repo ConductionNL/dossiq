@@ -107,7 +107,7 @@ whoever deletes the code to discover.
       > 18 requirements and, for integriq's, the requirement of integriq's `stuf-zds-case-client`
       > spec that carries it.
 
-## Phase 3: Notificaties + webhooks re-point — done
+## Phase 3: Notificaties + webhooks re-point: done
 
 Blocked on: **integriq subscription provisioning** (the ZGW notificaties fan-out is per-abonnement
 callback URLs stored as register objects; re-pointing needs either integriq's `notificaties` action
