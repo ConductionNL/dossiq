@@ -1248,7 +1248,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
     <settings>
         <admin>OCA\Dossiq\Settings\AdminSettings</admin>
-        <admin>OCA\Dossiq\Settings\EmailSettings</admin>
         <admin-section>OCA\Dossiq\Sections\SettingsSection</admin-section>
     </settings>
 

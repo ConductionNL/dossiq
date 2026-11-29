@@ -2,6 +2,7 @@ import { registerTranslations } from '@conduction/nextcloud-vue'
 import { createApp } from 'vue'
 import AdminRoot from './views/settings/AdminRoot.vue'
 import pinia from './pinia.js'
+import { moveTabQueryToFragment, scrollToWhenDrawn } from './utils/adminTabFragment.js'
 
 // Sets __webpack_public_path__ before any dynamic import() runs, or the
 // library's lazy chunks (the setup wizard's status fetch) resolve against
@@ -13,8 +14,14 @@ import './publicPath.js'
 
 registerTranslations()
 
+// The shell reads the open tab from the fragment (tabInFragment); an older
+// ?tab=<id>#section-<x> address becomes #<id> first, then the section scrolls
+// into view once its tab has drawn (openspec/changes/admin-settings-tabs).
+const section = moveTabQueryToFragment()
+
 const app = createApp(AdminRoot)
 app.use(pinia)
 app.config.globalProperties.t = t
 app.config.globalProperties.n = n
 app.mount('#dossiq-settings')
+scrollToWhenDrawn(section)

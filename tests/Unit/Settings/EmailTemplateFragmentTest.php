@@ -6,7 +6,7 @@
  * Verifies that the register.d/35-email-templates.json fragment appends its
  * three Dutch seed objects onto the dossiq monolith via the ADR-037
  * deep-merge loader, that the emailTemplate schema is the only new email
- * schema (no emailMessage/emailThread), and that EmailSettings scopes the
+ * schema (no emailMessage/emailThread), and that AdminSettings scopes the
  * shared-mailbox config keys for delegated admins without leaking the
  * sensitive password key.
  *
@@ -31,16 +31,14 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Settings\EmailSettings;
-use OCP\App\IAppManager;
-use OCP\AppFramework\Services\IInitialState;
+use OCA\Dossiq\Settings\AdminSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Integration-style unit tests for the case-email-integration seeds + settings.
  *
  * @covers \OCA\Dossiq\Service\SettingsService
- * @covers \OCA\Dossiq\Settings\EmailSettings
+ * @covers \OCA\Dossiq\Settings\AdminSettings
  *
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
@@ -142,7 +140,9 @@ class EmailTemplateFragmentTest extends TestCase {
 	}//end testNoParallelEmailSchemaInvented()
 
 	/**
-	 * EmailSettings delegates the intake config keys and no credential at all.
+	 * The admin page delegates the intake config keys and no credential at all
+	 * (the separate EmailSettings panel was folded into AdminSettings,
+	 * openspec/changes/admin-settings-tabs).
 	 *
 	 * 🔴 THE ASSERTION GOT STRONGER, NOT WEAKER. It used to say the password
 	 * was not DELEGATED, which left it stored and merely un-delegated. Nextcloud
@@ -152,10 +152,7 @@ class EmailTemplateFragmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testDelegatedSettingsScopeKeysCarryNoCredential(): void {
-		$settings = new EmailSettings(
-			$this->createMock(IAppManager::class),
-			$this->createMock(IInitialState::class),
-		);
+		$settings = (new \ReflectionClass(objectOrClass: AdminSettings::class))->newInstanceWithoutConstructor();
 
 		$this->assertSame('dossiq', $settings->getSection());
 
