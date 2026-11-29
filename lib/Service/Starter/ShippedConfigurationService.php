@@ -105,6 +105,15 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
+	 * The installed version of each set read so far, by set name. Dropped by
+	 * every ledger write ({@see self::writeStamp()}), the only way the ledger
+	 * changes, so a read after an install in the same request sees the install.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $installedVersions = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StarterStore       $store       The OpenRegister seam.
@@ -236,6 +245,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return bool True when the stamp was written.
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
+		$this->installedVersions = [];
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -340,8 +350,15 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return string The version, or '' when nothing from the set is recorded.
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/changes/setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
 	 */
 	public function installedVersion(string $set): string {
+		// The package catalogue asks once per package, and a page's setup status
+		// asks for the catalogue more than once: one ledger read per set per request.
+		if (array_key_exists($set, $this->installedVersions) === true) {
+			return $this->installedVersions[$set];
+		}
+
 		$rows = $this->store->rows(configKey: self::LEDGER, filters: ['set' => $set]);
 		$highest = '';
 		foreach (($rows ?? []) as $row) {
@@ -350,6 +367,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 				$highest = $version;
 			}
 		}
+
+		$this->installedVersions[$set] = $highest;
 
 		return $highest;
 	}//end installedVersion()
