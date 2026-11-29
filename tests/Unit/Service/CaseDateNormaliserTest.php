@@ -97,7 +97,7 @@ class CaseDateNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function testNoTenantReadsTheAppTimeZone(): void {
 		self::assertSame(

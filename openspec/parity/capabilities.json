@@ -12693,7 +12693,7 @@
 					"openspec/specs/zaaktype-versioning :: Publishing closes the version it replaces (REQ-ZV-08)"
 				],
 				"plan": [
-					"openspec/changes/admin-tabs-carry-the-settings-board-blocks",
+					"openspec/changes/archive/2026-11-29-admin-tabs-carry-the-settings-board-blocks",
 					"openspec/changes/woo-five-steps"
 				]
 			},
@@ -12879,7 +12879,7 @@
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {
@@ -19058,7 +19058,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/status-type-phase"
+					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
 			"evidence": {
@@ -21218,7 +21218,7 @@
 				"state": "decided-no",
 				"owner": "ConductionNL/openregister",
 				"note": "OpenSpec pass 2026-09-27: decided no: Open Register keeps a single built-in database search backend (ConductionNL/openregister openspec/architecture/adr-007-single-builtin-search-backend.md); competitor-parity-2026-09 marks this row a deliberate no.",
-				"plan": "openspec/changes/admin-tabs-carry-the-settings-board-blocks"
+				"plan": "openspec/changes/archive/2026-11-29-admin-tabs-carry-the-settings-board-blocks"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/ElasticsearchService.php:16,26,78-89 Elasticsearch index with the ingest-attachment pipeline for file content | round 2 drive: procest/opencase/round2/code-census.md:107 \"Search: Elasticsearch with a `danish_content` analyzer\"",

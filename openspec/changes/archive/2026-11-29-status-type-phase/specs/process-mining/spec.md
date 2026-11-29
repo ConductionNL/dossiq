@@ -26,3 +26,16 @@ statuses still name no phase.
 
 - **GIVEN** Bijstandsaanvraag's statuses Bijstand loopt and Re-integratie loopt name the phase Uitvoering
 - **THEN** the matrix has one Uitvoering cell for Bijstandsaanvraag after Besluit, holding their days together
+
+### Requirement: An existing install gets the shipped phases
+
+The register import creates a shipped object once and leaves a stored one alone, so a status type stored before
+`phase` existed keeps none. On every repair run, a status type the register ships with a phase SHALL get that phase
+on its stored row (found by the shipped slug) while the stored row names none. A phase an administrator set SHALL be
+kept, and nothing SHALL be created.
+
+#### Scenario: An install from before phases
+
+- **GIVEN** Omgevingsvergunning's "In behandeling" stored without a phase, and shipped with the phase Beoordeling
+- **WHEN** the repair step runs
+- **THEN** its phase is Beoordeling, and a second run writes nothing

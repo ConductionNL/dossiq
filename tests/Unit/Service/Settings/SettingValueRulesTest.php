@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for SettingValueRules.
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+ * @spec openspec/specs/tenant-configuration/spec.md
  */
 class SettingValueRulesTest extends TestCase {
 
