@@ -27,6 +27,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\PagesSeen;
 use OCA\Dossiq\Review\ReviewDepth;
+use OCA\Dossiq\Service\Publication\PublishPreconditions;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\WithheldListRecorder;
@@ -96,6 +97,8 @@ interface WooPublicationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\PagesSeen
@@ -350,7 +353,7 @@ class WooPublicationServiceTest extends TestCase {
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
 			logger: $logger,
-			pagesSeen: new PagesSeen(reviews: new DocumentRelevance(settingsService: $settings, logger: $logger), depth: new ReviewDepth()),
+			preconditions: new PublishPreconditions(pagesSeen: new PagesSeen(reviews: new DocumentRelevance(settingsService: $settings, logger: $logger), depth: new ReviewDepth())),
 		);
 		$this->apiClient->expects($this->never())->method('createPublication');
 
@@ -471,7 +474,7 @@ class WooPublicationServiceTest extends TestCase {
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
 			logger: $this->createMock(LoggerInterface::class),
-			nothingToDisclose: new NothingToDisclose(assessments: $documents),
+			preconditions: new PublishPreconditions(nothingToDisclose: new NothingToDisclose(assessments: $documents)),
 		);
 
 		return [

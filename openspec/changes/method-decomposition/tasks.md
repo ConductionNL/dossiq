@@ -2671,3 +2671,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `DecisionTemplateEngineTest::testTheVendorReadersAreInstanceMethods`. Left on purpose:
         `ApiCredentialResolver::refusalMessage()`. Seven suites mock the resolver, and an instance method on a mock
         answers an empty message, so changing it needs those suites rewritten first.
+  - [x] 8fo `Publication/OutcomePublisher` (1, suppressed: CouplingBetweenObjects 17 against 13; its reason said
+        thirteen and was stale). What must hold before a publish goes out moved to the new
+        `Publication/PublishPreconditions`: the unseen pages, and the refusal of a delivery (an unreadable or restricted
+        file first, then an empty set unless the case records that nothing can be disclosed). The container wires it with
+        the two optional readers the publisher took before. The decision's publication record moved to
+        `Publication/DecisionPublicationRecord` (the published record, the withdrawn mark, and the save in the decision's
+        register and schema), so the publisher no longer builds OpenRegister's option objects. The publisher now takes
+        `PublicationSources` in place of the case-documents reader it only passed on. Coupling 17 to 13; phpmd: zero
+        findings in `lib/Service/Publication` under both rulesets; the suppression is gone (168 to 167). The constructor
+        changed: `pagesSeen` and `nothingToDisclose` became `preconditions`, `caseDocuments` became `sources`. Nothing
+        registers the publisher by hand, the container wires it; four test files that built it got the new arguments, no
+        assertion changed. Characterisation, green before and after: the 73 publish and withdraw tests of
+        `WooPublicationServiceTest`, `WooPublicationJourneyTest`, `WooPublicationDeliveredSetTest`, `OutcomePublisherTest`,
+        `WooPublicationFieldsShippedTest`, `WooWritesMatchTheRealSchemasTest`, `WooPublishOnTheRealRegisterTest` and
+        `WooPublicationCarriesItsDocumentsTest`. Skipping the delivery refusal or the unseen pages in the publisher turns
+        them red (checked). Own tests: `tests/Unit/Service/Publication/PublishPreconditionsTest` (3) and
+        `DecisionPublicationRecordTest` (3).
