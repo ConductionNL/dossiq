@@ -2756,3 +2756,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
         no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
         `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
+  - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
+        `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
+        `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the
+        finding is gone and phpmd.suppressWarnings stays at 164 (moved, not added). phpmd: zero findings on the
+        controller under both rulesets. Characterisation, green on the old controller first:
+        `ZrcControllerCoverageTest::testSyncDeleteOiosBeforeCaseDeleteReadsTheZioScope` (an unsearchable ZIO mapping
+        refuses with 409 `zaakinformatieobject-mapping-unsearchable` and searches nothing, no mapping lets the delete
+        go on, a searchable one pages the zaak's ZIOs in its register and schema); dropping the refusal turns it red
+        (checked). `tests/Unit/Controller` (2735 tests) green after.
