@@ -207,7 +207,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	private function descriptionOf(array $caseType): string {
 		$description = ($caseType['description'] ?? '');

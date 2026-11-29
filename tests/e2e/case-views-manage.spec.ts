@@ -331,7 +331,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-rename-and-keep-the-criteria
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-rename-and-keep-the-criteria
 	test('a rename that keeps the criteria shows in the panel and the left menu, and the criteria stay', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Termijn deze week`)
@@ -359,7 +359,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(stored.query.filters).toEqual(QUERY.filters)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-replace-the-criteria
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-replace-the-criteria
 	test('replacing the criteria stores what the list shows now, and says the colleague sees it at once', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Gedeeld`, [{ user: COLLEAGUE, mode: 'read' }])
@@ -380,7 +380,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(seen?.query?.search, 'the colleague reads the new criteria straight away').toBe(current)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('a confirmed delete takes the view out of the panel and the left menu, and leaves the cases', async ({ page }) => {
 		trackDossiqErrors(page)
 		const caseType = await ensureCaseType(api, token)
@@ -409,7 +409,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(objectId(stillThere), 'the cases themselves stay').toBe(objectId(kept))
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('the delete confirm reads the sentence the board words', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Zin`)
@@ -428,7 +428,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		))
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
 	test('cancelling the delete keeps the view', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Blijft`)
@@ -445,7 +445,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(await readView(id), 'the view is still stored').not.toBeNull()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view
 	test('a shipped view offers only a copy, and the copy is the reader\'s own to edit and share', async ({ page }) => {
 		trackDossiqErrors(page)
 		const before = new Set(await viewIds())
@@ -476,7 +476,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		await expect(manageEntry(page, 'share', copyId), 'the copy can be shared').toBeVisible()
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-add-to-the-menu
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-add-to-the-menu
 	test('Add to menu puts the view under My views in the left menu, and the entry opens the list with its criteria', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} In het menu`)
@@ -503,7 +503,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(menu, 'the menu is stored for the user').toContain(`"${id}"`)
 	})
 
-	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
+	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
 	test('Remove from menu takes the entry out of the left menu and keeps the view', async ({ page }) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Uit het menu`)

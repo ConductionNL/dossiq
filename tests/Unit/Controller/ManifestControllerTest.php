@@ -265,7 +265,7 @@ class ManifestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	public function testManifestCaseTypeViewsShowTheCaseTypeDescription(): void {
 		$this->withCaseTypes(
