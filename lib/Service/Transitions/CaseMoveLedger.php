@@ -239,23 +239,29 @@ class CaseMoveLedger {
 	/**
 	 * Write the status record of a move.
 	 *
+	 * A move made through the assistant carries its `via` onto the record (REQ-CRS-24).
+	 *
 	 * @param string $caseId The case uuid.
-	 * @param array<string, mixed> $move `fromStatus`, `toStatus`, `label`, `comment`, `actor`, `evaluatedGuards`, `noWorkflowTemplate`.
+	 * @param array<string, mixed> $move `fromStatus`, `toStatus`, `label`, `comment`, `actor`, `evaluatedGuards`, `noWorkflowTemplate`,
+	 *                                  and `via` when the actor made it through the assistant.
 	 *
 	 * @return array<string, mixed> The status record.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function record(string $caseId, array $move): array {
 		return $this->store->writeStatusRecord(
-			caseId: $caseId,
-			toStatus: (string)$move['toStatus'],
-			fromStatus: (string)$move['fromStatus'],
-			label: (string)$move['label'],
-			comment: $move['comment'],
-			evaluatedGuards: $move['evaluatedGuards'],
-			noWorkflowTemplate: $move['noWorkflowTemplate'],
-			actor: (string)$move['actor'],
+			move: [
+				'caseId' => $caseId,
+				'toStatus' => (string)$move['toStatus'],
+				'fromStatus' => (string)$move['fromStatus'],
+				'label' => (string)$move['label'],
+				'comment' => $move['comment'],
+				'actor' => (string)$move['actor'],
+				'via' => (string)($move['via'] ?? ''),
+			],
+			verdict: ['evaluatedGuards' => $move['evaluatedGuards'], 'noWorkflowTemplate' => $move['noWorkflowTemplate']],
 		);
 	}//end record()
 

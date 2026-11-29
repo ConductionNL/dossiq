@@ -487,13 +487,14 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 */
 	private function writeReopenRecord(CaseReopening $reopening): void {
 		$this->store->writeStatusRecord(
-			caseId: $reopening->caseId,
-			toStatus: $reopening->initial,
-			fromStatus: $reopening->fromStatus,
-			label: 'Reopened',
-			comment: $reopening->reason,
-			evaluatedGuards: [],
-			noWorkflowTemplate: true,
+			move: [
+				'caseId' => $reopening->caseId,
+				'toStatus' => $reopening->initial,
+				'fromStatus' => $reopening->fromStatus,
+				'label' => 'Reopened',
+				'comment' => $reopening->reason,
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 	}//end writeReopenRecord()
 

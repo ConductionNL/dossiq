@@ -133,14 +133,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -289,14 +292,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-end-b",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-end-b",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -445,14 +451,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -601,14 +610,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -757,14 +769,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -893,14 +908,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1046,14 +1064,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1249,14 +1270,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1399,14 +1423,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-5",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-5",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1540,14 +1567,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "elsewhere",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "elsewhere",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1674,14 +1704,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -1858,14 +1891,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-z",
-                    "fromStatus": "s-2",
-                    "label": "Finish",
-                    "comment": "Klaar",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-z",
+                        "fromStatus": "s-2",
+                        "label": "Finish",
+                        "comment": "Klaar"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -2080,14 +2116,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Abort",
-                    "comment": "Ingetrokken",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Abort",
+                        "comment": "Ingetrokken"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -2206,14 +2245,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Abort",
-                    "comment": "Ingetrokken",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Abort",
+                        "comment": "Ingetrokken"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -2332,14 +2374,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-5",
-                    "fromStatus": "s-2",
-                    "label": "Abort",
-                    "comment": "Ingetrokken",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-5",
+                        "fromStatus": "s-2",
+                        "label": "Abort",
+                        "comment": "Ingetrokken"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
@@ -2458,14 +2503,17 @@
             [
                 "CaseStatusStore::writeStatusRecord",
                 {
-                    "caseId": "case-1",
-                    "toStatus": "s-end-b",
-                    "fromStatus": "s-2",
-                    "label": "Abort",
-                    "comment": "Ingetrokken",
-                    "evaluatedGuards": [],
-                    "noWorkflowTemplate": true,
-                    "actor": ""
+                    "move": {
+                        "caseId": "case-1",
+                        "toStatus": "s-end-b",
+                        "fromStatus": "s-2",
+                        "label": "Abort",
+                        "comment": "Ingetrokken"
+                    },
+                    "verdict": {
+                        "evaluatedGuards": [],
+                        "noWorkflowTemplate": true
+                    }
                 }
             ]
         ],
