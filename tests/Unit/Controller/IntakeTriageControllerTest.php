@@ -39,6 +39,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\IntakeTriageController;
+use OCA\Dossiq\Controller\Support\CaseHandlerGate;
+use OCA\Dossiq\Controller\Support\CaseIntakeActs;
+use OCA\Dossiq\Controller\Support\IntakeDeclarationView;
+use OCA\Dossiq\Controller\Support\IntakeFormDeclarations;
+use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations;
+use OCA\Dossiq\Controller\Support\TriageItemActs;
+use OCA\Dossiq\Controller\Support\TriageQueueView;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -80,6 +88,13 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
  * @uses \OCA\Dossiq\Service\Intake\TriageChannel
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
+ * @uses \OCA\Dossiq\Controller\Support\CaseHandlerGate
+ * @uses \OCA\Dossiq\Controller\Support\IntakeDeclarationView
+ * @uses \OCA\Dossiq\Controller\Support\CaseIntakeActs
+ * @uses \OCA\Dossiq\Controller\Support\IntakeFormDeclarations
+ * @uses \OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations
+ * @uses \OCA\Dossiq\Controller\Support\TriageItemActs
+ * @uses \OCA\Dossiq\Controller\Support\TriageQueueView
  */
 final class IntakeTriageControllerTest extends TestCase {
 
@@ -212,31 +227,38 @@ final class IntakeTriageControllerTest extends TestCase {
 		// of the requirements endpoint is that the picker is told what the write
 		// enforces, and a double would let the two drift apart while this test
 		// stayed green.
+		$schemes = new ClassificationSchemes(appConfig: $appConfig);
+
 		return new IntakeTriageController(
-			request: $this->createMock(IRequest::class),
-			caseTypeResolver: $resolver,
-			requirements: new IntakeRequirements(),
-			classification: new CaseClassification(
-				schemes: new ClassificationSchemes(appConfig: $appConfig)
-			),
-			schemes: new ClassificationSchemes(appConfig: $appConfig),
-			narrowing: new AssigneeNarrowing(),
-			duplicates: new DuplicatePolicy(
-				container: $this->createMock(originalClassName: ContainerInterface::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				logger: new NullLogger()
-			),
-			refusal: $this->refusal,
-			admissibility: $this->admissibility,
-			sleep: $this->sleep,
-			fanOut: $this->fanOut,
-			log: $this->log,
-			policy: $policy,
-			caseAccessGuard: $guard,
+			request: $this->createMock(originalClassName: IRequest::class),
 			userSession: $session,
-			logger: new NullLogger(),
-			suggestions: $this->suggestions,
-			channels: new TriageChannel(),
+			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
+			handlerGate: new CaseHandlerGate(userSession: $session, caseAccessGuard: $guard),
+			declarations: new IntakeDeclarationView(
+				caseTypeResolver: $resolver,
+				form: new IntakeFormDeclarations(
+					requirements: new IntakeRequirements(),
+					classification: new CaseClassification(schemes: $schemes),
+					schemes: $schemes,
+				),
+				routing: new IntakeRoutingDeclarations(
+					narrowing: new AssigneeNarrowing(),
+					duplicates: new DuplicatePolicy(
+						container: $this->createMock(originalClassName: ContainerInterface::class),
+						groupManager: $this->createMock(originalClassName: IGroupManager::class),
+						logger: new NullLogger()
+					),
+					refusal: $this->refusal,
+				),
+			),
+			queueView: new TriageQueueView(
+				log: $this->log,
+				sleep: $this->sleep,
+				suggestions: $this->suggestions,
+				channels: new TriageChannel(),
+			),
+			caseActs: new CaseIntakeActs(refusal: $this->refusal, admissibility: $this->admissibility, logger: new NullLogger()),
+			itemActs: new TriageItemActs(sleep: $this->sleep, fanOut: $this->fanOut, logger: new NullLogger()),
 		);
 	}//end controller()
 

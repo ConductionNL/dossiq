@@ -150,6 +150,42 @@ class SettlementControllerTest extends TestCase {
 	}//end testAFailingGrantChainReadAnswersUnavailable()
 
 	/**
+	 * A reader of the case gets its interim reports and recoveries; anyone
+	 * else is refused before they are read, and a failing read answers
+	 * unavailable with its own sentence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 */
+	public function testAReaderGetsTheGrantAccountabilityAndANonReaderIsRefused(): void {
+		$accountability = ['empty' => false, 'interimReports' => [['id' => 'report-1']], 'recoveries' => []];
+		$this->caseAccess->method('hasCaseReadAccess')->willReturnCallback(
+			fn (string $caseId): bool => $caseId !== 'case-2'
+		);
+		$this->overview->method('accountabilityForCase')->willReturnCallback(
+			function (string $caseId) use ($accountability): array {
+				if ($caseId === 'case-down') {
+					throw new RuntimeException('down');
+				}
+
+				$this->assertSame(expected: 'case-1', actual: $caseId);
+				return $accountability;
+			}
+		);
+
+		$response = $this->controller()->accountability(caseId: ' case-1 ');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: $accountability, actual: $response->getData());
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->accountability(caseId: 'case-2')->getStatus());
+
+		$failed = $this->controller()->accountability(caseId: 'case-down');
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $failed->getStatus());
+		$this->assertSame(expected: 'The accountability of this grant could not be read. Try again later.', actual: $failed->getData()['message']);
+	}//end testAReaderGetsTheGrantAccountabilityAndANonReaderIsRefused()
+
+	/**
 	 * The controller over the doubles.
 	 *
 	 * @return SettlementController

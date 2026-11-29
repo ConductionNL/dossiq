@@ -268,11 +268,13 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 			/**
 			 * The single-config-array read OpenRegister exposes.
 			 *
-			 * @param array<string, mixed> $config The read config.
+			 * @param array<string, mixed> $config        The read config.
+			 * @param bool                 $_rbac         Whether RBAC applies.
+			 * @param bool                 $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return array<int, mixed> The rows.
 			 */
-			public function findAll(array $config = []): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				if ($this->throws === true) {
 					throw new RuntimeException('the register is not answering');
 				}

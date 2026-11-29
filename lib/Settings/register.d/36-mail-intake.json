@@ -10,7 +10,8 @@
         "schemas": {
             "mailIntakeEntry": {
                 "slug": "mailIntakeEntry",
-                "version": "1.2.0",
+                "version": "1.2.1",
+                "searchable": false,
                 "type": "object",
                 "title": "Mail intake entry",
                 "configuration": {

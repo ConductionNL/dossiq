@@ -135,7 +135,7 @@ class PartyTicketControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	public function testTheStatusParameterPicksTheTickets(): void {
 		$tickets = ['m1' => [['id' => 't1', 'status' => 'in_progress'], ['id' => 't4', 'status' => 'resolved']]];

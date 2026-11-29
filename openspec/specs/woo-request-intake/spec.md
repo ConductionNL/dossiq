@@ -160,3 +160,37 @@ A rule that holds for Woo requests only SHALL hold for a case on any version of 
 #### Scenario: a clarification on version 2
 - **WHEN** a handler asks a clarification on a case of version 2
 - **THEN** it is asked, as on version 1, and refused on a case of another type
+
+### Requirement: A case filed for a resident names who asked (REQ-WRI-006)
+
+A Woo request that carries a requester name SHALL write that name as the case's `initiatorDisplayName`, unless the writer set one, whichever path wrote it: the intake writes it, and a case written straight into the case schema (portaliq's create, decision 179) gets it from the answer its case type's `portalIntake.requesterName` names. The case page's Requester SHALL show `initiatorDisplayName`, so a request filed by a resident without a register row reads with their name, and a case naming nobody reads as empty.
+
+#### Scenario: A portal request shows its requester
+@e2e exclude filing a request mutates a shared instance; covered by WooRequestIntakeTest and formatters.spec.js
+- **GIVEN** a resident who files a Woo request on the portal as "Sanne de Vries"
+- **WHEN** a handler opens the case
+- **THEN** Requester reads "Sanne de Vries"
+
+#### Scenario: A request portaliq writes straight into the case names its requester
+@e2e exclude filing a request mutates a shared instance; covered by CaseTypeIntakeTest
+- **GIVEN** the Woo case type's `portalIntake.requesterName` is `verzoekerNaam`
+- **WHEN** portaliq creates a case whose answers carry `verzoekerNaam` "Sanne de Vries" and no `initiatorDisplayName`
+- **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
+
+#### Scenario: A request without a name names nobody
+@e2e exclude covered by WooRequestIntakeTest
+- **GIVEN** a request converted from a phone call without a requester name
+- **WHEN** the case is written
+- **THEN** it carries no `initiatorDisplayName`
+
+### Requirement: The dossier is linked to the case after the case is answered (REQ-PSM-002)
+
+When a Woo request starts from the resident's own dossier, `start()` SHALL check the dossier is the resident's before it writes the case (REQ-WRI-003, unchanged), and SHALL answer the case without waiting for the dossier link: it SHALL queue one `LinkCollectionToCaseJob` with the register, the case, the dossier and the resident. The job SHALL check again that the dossier is the resident's and SHALL then write one case object per dossier item and record the case in the dossier's `sourceOf` once, exactly as REQ-WRI-004 describes. Where no job list is available the link SHALL be written before answering, as before.
+
+#### Scenario: The case is answered before the dossier is linked
+<!-- @e2e exclude Timing; pinned by WooRequestIntakeTest::testWithAJobListTheDossierIsLinkedAfterTheCaseIsAnswered. -->
+
+- **GIVEN** a resident's dossier with two publications
+- **WHEN** they start a Woo request from it
+- **THEN** the answer names the case, no case object exists yet, and one link job is queued
+- **AND** after the job runs the case has two case objects and the dossier names the case once

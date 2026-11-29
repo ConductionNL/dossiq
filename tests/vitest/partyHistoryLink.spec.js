@@ -5,7 +5,7 @@
  * Boards DqContact and DqOrganisatie end the side "Historie" card with
  * "Historie bekijken", which opens the record's history in the sidebar.
  *
- * @spec openspec/changes/party-history-link/specs/party-pages/spec.md#requirement-the-side-history-card-opens-the-full-history
+ * @spec openspec/changes/archive/2026-11-28-party-history-link/specs/party-pages/spec.md#requirement-the-side-history-card-opens-the-full-history
  */
 
 import fs from 'fs'

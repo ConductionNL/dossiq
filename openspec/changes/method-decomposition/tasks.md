@@ -2453,6 +2453,114 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `DocumentReferenceRulesUsageRightsTest` (5), `DocumentReferenceRulesDeleteTest` (3) and `DrcDocumentUpdateTest`
         (4); dropping the kept lockId from the update's save turns three tests red, two of them the existing controller
         suites (checked).
+  - [x] 8ey `Service/DsoCaseService` (1, suppressed: CouplingBetweenObjects 17 against 13). Reading the case a DSO
+        status act moves and the intake record a case is made from (each refused with its id when missing), normalising
+        an entity read to an array, and carrying a status change onto the intake record (best effort, logged) moved to
+        `Service/Intake/IntakeSourceRecords`; who may change a DSO case (the assignee under any of its three field names, or an
+        administrator through the container's group manager, an unresolvable one logged and refused) moved to
+        `Service/Support/AssigneeOrAdminGuard`; the fields a status change writes, the journal entry among them, moved onto
+        `Service/Dso/DsoCaseSteps::statusChanges()`, which already holds the journal. Bodies moved unchanged and the
+        log lines still name DsoCaseService. The service builds both helpers in its constructor, so its constructor,
+        interface and the container are unchanged, and its suppression is gone. Coupling 17 to 13 (records 9, guard
+        6); phpmd: zero findings on the four files under both rulesets. The two helpers live outside `Service/Dso/` and
+        carry generic names, so gate-119's count of procedure-named files does not grow.
+        Characterisation, green before and after: `DsoCaseServiceTest`, `DsoCaseServiceGoldenTest` (every recorded
+        call, answer and log line), `DsoCaseWritesMatchTheRealSchemaTest`, `DsoCaseMutationsGoldenTest`, the
+        `DsoController` suites, `VergunningaanvraagCreatedListenerTest` and `DsoIntakeHasOnePathTest`.
+        `ResultArrayIntakeCopiesTest` and the golden test's normalising case now reach `normalizeToArray()` on
+        `IntakeSourceRecords`, where it moved. Own tests: `tests/Unit/Service/Intake/IntakeSourceRecordsTest` (6),
+        `AssigneeOrAdminGuardTest` (3) and `DsoCaseStepsTest` (2); dropping the decision date from the record sync turns
+        `IntakeSourceRecordsTest` and the golden test red (checked).
+  - [x] 8ez `Controller/CaseFileEditorController` (1, suppressed: CouplingBetweenObjects 19 against 13). Finding the
+        file in the case's own store folder and refusing one the caller may not read (OpenRegister's restriction guard,
+        answered 503 without OpenRegister) or write (the document write gate) moved to `Controller/Support/CaseFileChecks`
+        (`caseFile()`, `fileRefusal()`); sharing the file for editing (OpenRegister's sharing handler with read and
+        update only), accepting the store's pending share for the caller and the editor link (the office editor's page
+        for an office document, else the Files app) moved to `Controller/Support/EditShare` (`share()`). Bodies moved
+        unchanged, the log lines still name the controller, and the controller's public constants now point at the
+        helpers' own. The controller keeps the route, the signed-in and case-change checks and the order of the checks;
+        it takes the two helpers by injection, so its constructor shrinks from ten parameters to five (the container
+        autowires both). Its suppression is gone; phpmd: zero findings on the three files under both rulesets.
+        Characterisation, green before and after: `CaseFileEditorControllerTest` (11, the accept, office and refusal
+        cases), which now builds the two helpers over the same doubles. Own tests:
+        `tests/Unit/Controller/Support/CaseFileChecksTest` (4: the case folder, no id, a failing store and a folder, no
+        restriction guard, the write gate asked for a document's file) and `EditShareTest` (2: a refused share answers
+        500 and is logged, the grant is read and update for the caller).
+  - [x] 8fa `Controller/StoreController` (1, suppressed: CouplingBetweenObjects 19 against 13). The calls on
+        OpenRegister's store engine moved to `Controller/Support/StoreEngineCalls`: dossiq's descriptor, `search()` (the
+        cards for a query and kind, an engine failure logged and answered as unreachable), `resolve()` (a failure logged
+        and answered as no item) and `publish()` (the publish-group refusal, everyone refused without an authorizer, and
+        the 400 without an item). Writing an item's components moved to `Controller/Support/StoreItemInstall`
+        (`install()`), with the `INSTALLABLE_SLUGS` security boundary and the identity strip of `asNewObject()`. Reading
+        and saving the registry connection moved to `Controller/Support/StoreRegistrySettings` (`read()` never carries
+        the token, `save()` leaves the stored token on an empty one, then records the Store card's status). Bodies moved
+        unchanged. The controller keeps the routes, their attributes, the anonymous 401s and the slug check; it takes
+        the three helpers by injection, so its constructor goes from seven parameters to five. Its suppression is gone;
+        phpmd: zero findings on the four files under both rulesets.
+        Characterisation, green before and after: `StoreControllerTest` (22: publish, search, install, the overwrite
+        guard and the token rules), which now builds the three helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `StoreEngineCallsTest` (2), `StoreItemInstallTest` (2) and
+        `StoreRegistrySettingsTest` (2).
+  - [x] 8fb `Controller/IntakeTriageController` (2, suppressed: CouplingBetweenObjects 28 against 13, and
+        ExcessiveParameterList, 18 constructor parameters). One helper per concern, each injected, so a test can still
+        replace exactly one, and none takes more than four parameters. `Controller/Support/IntakeDeclarationView`
+        (`declarationOf()`, null for an unknown case type) joins `IntakeFormDeclarations` (`formFor()`: the
+        requirements, the classification and its values) and `IntakeRoutingDeclarations` (`routingFor()`: the
+        narrowing, the refusal destination and the duplicate policy), in the key order the endpoint always answered;
+        the readers are the same ones the write enforces. `Controller/Support/TriageQueueView` (`page()`, the awake
+        items of every sleepable outcome with their previews, suggested cases and channels, and the counts).
+        `Controller/Support/CaseIntakeActs` (`refuseCase()`, `recordAdmissibility()`) and `TriageItemActs`
+        (`sleepUntil()`, `submitFanOut()`): each act with its refusal answered at its own status and a failure as a
+        logged 500. `Controller/Support/CaseHandlerGate` (`handlerOf()`, the 401 and the 403 of a caller who may not
+        change the case). The controller now takes `IntakeRoleGate` by injection instead of building it from the
+        session and the policy on each call. Bodies moved unchanged; one thing reads differently: a refused act's log
+        line now starts with `CaseIntakeActs:` or `TriageItemActs:` where it started with `IntakeTriageController:`,
+        because `TranslatesRefusals` names the class that uses it. The controller keeps the routes and the order of
+        the checks; its constructor goes from eighteen parameters to eight, and both suppressions are gone. phpmd: zero
+        findings on the eight files under both rulesets.
+        Characterisation, green before and after: `IntakeTriageControllerTest` (the declaration with the real
+        readers, refusal, admissibility, the queue, sleep and fan-out), which now builds the helpers over the same
+        doubles, and `IntakeRoleGateCopiesTest`, which hands the triage controller its gate over the same session and
+        policy; 23 tests together. Own tests under `tests/Unit/Controller/Support/`: `CaseHandlerGateTest` (1),
+        `IntakeDeclarationViewTest` (2, the unknown case type and the key order), `CaseIntakeActsTest` (1),
+        `TriageItemActsTest` (1) and `TriageQueueViewTest` (1).
+  - [x] 8fc `Controller/MailIntakeController` (3, suppressed: CouplingBetweenObjects 22 against 13, ExcessiveParameterList
+        with 12 constructor parameters, and StaticAccess). One helper per concern under `Controller/Support/`, each
+        injected and none taking more than four parameters: `IntakeEntries` (`requireWorkable()`, an entry gated on the
+        intake role; `entryOrNull()`, a failing log answered as no entry; the caller, the amend, the entry read as a
+        message with its authentication results, and `requireCaseReader()`, the 401 and the 403 of a case the caller may
+        not read), `IntakeLogView` (`page()`: the entries, the declared filter order and the junk rules),
+        `IntakeFilingActs` (`release()`, a message not in quarantine a 400; `markJunk()`, `markNotJunk()`;
+        `requireFiling()`, the case and the reason required; `fileByHand()`) and `ForwardActs` (`bounceEntry()`,
+        `moveEntry()`, a failed act a 400 that records nothing). The guards carry `require` names, so the IDOR gate
+        still sees each route's guard. The `StaticAccess` suppression moved with the named constructors to the helpers
+        that call them, with its reason. Bodies moved unchanged. The controller keeps the routes, the one `junk`
+        endpoint with its `BooleanArgumentFlag` reason, the filing dialog's choices (`FilingChoices`, now injected) and
+        the order of the checks; its constructor goes from twelve parameters to six, and three suppressions are gone.
+        phpmd: zero findings on the five files under both rulesets.
+        Characterisation, green before and after: `MailIntakeControllerTest`, `MailIntakeControllerCoverageTest` and
+        `IntakeRoleGateCopiesTest` (32 tests), which now build the helpers over the same doubles; the copies test hands
+        the mail controller its gate through `IntakeEntries`. Own tests under `tests/Unit/Controller/Support/`:
+        `IntakeEntriesTest` (2), `IntakeFilingActsTest` (2), `IntakeLogViewTest` (1) and `ForwardActsTest` (1).
+  - [x] 8fd `Controller/WOOAssessmentController` (2, suppressed: CouplingBetweenObjects 22 against 13, and
+        ExcessiveParameterList with 14 constructor parameters). One helper per act under `Controller/Support/`, each
+        injected, generic by name and taking four parameters or fewer: `AssessmentActs` (`bulkUpsert()`, a refusal at
+        its own status, an invalid one 400, an unstored ground 422), `TermExtensionActs` (`extend()` with the notice to
+        the requester; an answer the term engine already gave, and the not-sent answer without a sender, now come from
+        `TermExtensionRule::extensionNoticeOf()`, which gave the same two answers already), `DecisionAssembly` (`assemble()`, the letter checked
+        and linked, the unseen pages refusal, a logged 500), `PublicationActs` (`requireHandlerToPublish()` and
+        `requireHandlerToWithdraw()`, run as the system for the case's handler at their steps, each refusal with its
+        sentence) and `RedactionAssistActs` (`propose()` and `review()`, a refusal at its own status, a logged 400),
+        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged but for that
+        notice reading. The controller
+        keeps the routes, the signed-in check, the request reading and the order of the checks; its constructor goes
+        from fourteen parameters to nine, and both suppressions are gone. phpmd: zero findings on the seven files under
+        both rulesets.
+        Characterisation, green before and after: `WOOAssessmentControllerTest`,
+        `WOOAssessmentControllerExtensionNoticeTest`, `WOOAssessmentControllerAuthorizationTest` and
+        `StatutoryTermParityTest` (60 tests), which now build the helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `AssessmentActsTest`, `TermExtensionActsTest`, `DecisionAssemblyTest`,
+        `PublicationActsTest`, `RedactionAssistActsTest` and `CaseChangeGateTest` (1 each).
   - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was

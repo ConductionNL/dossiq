@@ -167,7 +167,7 @@ final class CitizenCaseCollection {
 	 *
 	 * @return array<string, mixed> The keys.
 	 *
-	 * @spec openspec/changes/case-page-shows-the-outcome/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
 	 */
 	private function caseListKeys(): array {
 		return [

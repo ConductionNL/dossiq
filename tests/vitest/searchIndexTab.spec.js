@@ -14,7 +14,7 @@
  * `GET /apps/openregister/api/settings/search-index` on the fetch. A remembered
  * figure is one an administrator can read while the real indexes are missing.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

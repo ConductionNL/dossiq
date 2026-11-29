@@ -48,7 +48,7 @@
 // Ask whether this case already exists, before it does.
 // @spec openspec/specs/friendly-case-create-form/spec.md
 // A search openregister refused, said where the term was typed.
-// @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+// @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 // "Besluitvorming" decision-making is owned by decidesk and surfaced here as
 // an OR integration leaf (decidesk-decisions) on the case-detail sidebar.
 // @spec openspec/changes/archive/2026-09-09-consume-decidesk-besluitvorming-leaf/tasks.md
@@ -106,7 +106,7 @@ import { toggleCaseFollow } from './utils/caseFollow.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
 import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
-import { openIntegriqConnections } from './utils/integriqConnections.js'
+import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
 import { readFileAsMessage } from './utils/savedMail.js'
@@ -778,7 +778,7 @@ const registry = {
 	},
 
 	// --- Ask a partner, the CaseDetail `ask-partner` header action (capability-rows-said-and-planned T04). ---
-	// @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+	// Spec in ConductionNL/portaliq: openspec/specs/partner-tasks-in-the-portal/spec.md (REQ-PTP-002)
 	PartnerAskDialog: {
 		kind: 'modal',
 		component: PartnerAskDialog,
@@ -1243,6 +1243,12 @@ const registry = {
 		kind: 'handler',
 		handler: openIntegriqConnections,
 		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
+	},
+	// @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md
+	openOpenRegisterConsumers: {
+		kind: 'handler',
+		handler: openOpenRegisterConsumers,
+		_note: "The Integrations page's Manage API keys header action: OpenRegister's Consumers screen is where keys are issued, dossiq offers no second place. A function for the same reason as openIntegriqConnections.",
 	},
 	// @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	prepareNoticePayout: {

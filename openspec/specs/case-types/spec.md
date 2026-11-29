@@ -1600,6 +1600,23 @@ editor of their own.
 - WHEN the administrator renames it, or drags it to another position
 - THEN the saved status still has capacity 12 and its phase term
 
+
+### Requirement: A case type's statuses and fields are edited on its page
+
+The case type page SHALL edit its statuses and its own fields through object lists declared in the manifest. A status reorder SHALL write only `order`. A status or field edit SHALL write only the keys it changed. A status's order SHALL be unique among the type's statuses. Every form field SHALL be bound to a property its schema declares, or be a field that is not stored.
+
+#### Scenario: Renaming a status keeps its planning keys
+
+- **GIVEN** a status with capacity 5 and phaseTermDays 10
+- **WHEN** the reader renames it on the case type page and saves
+- **THEN** the status keeps capacity 5 and phaseTermDays 10
+
+#### Scenario: A choice list needs choices or a scheme
+
+- **GIVEN** a field with "Choice list" on, no choices and no concept scheme
+- **WHEN** the reader saves
+- **THEN** the form asks for the choices
+
 ### Requirement: A case type states its service target and notification domain (REQ-CT-SVC-1)
 
 A case type MUST be able to carry a service target, an ISO 8601 duration the
@@ -2773,3 +2790,13 @@ without a scope. The Rules tab SHALL ask for its own case type's rules.
 1. Should editing a published case type require unpublishing first, or can it be edited in-place with a warning?
 2. How should the system handle changes to a case type that affect existing cases (e.g., removing a status type that cases are currently at)?
 3. Should the `subCaseTypes` field enforce a tree structure (no cycles) and how is this validated?
+
+### Requirement: A case type names its handler
+
+A case type MAY declare `handlerLabel`. The case's report card SHALL label its handler row with it, and with
+"Behandelaar" when the case type declares none.
+
+#### Scenario: DqSociaalDomein
+
+- **GIVEN** the Melding Jeugdwet case type with `handlerLabel: "Regisseur"`
+- **THEN** De melding reads "Regisseur: Fatma Kaya"

@@ -817,3 +817,146 @@ No collection, field or document the citizen manifest offers SHALL carry a Woo d
 - **GIVEN** a Woo case with 40 assessed documents, 12 of them withheld
 - **WHEN** the requester opens the case in Mijn zaken
 - **THEN** no assessment, ground, reviewer or unpublished document is in any answer to the portal
+
+### Requirement: A resident may propose a change to what they supplied (REQ-PORTAL-015)
+The contribution MUST declare a `propose-change` action on `case`, scoped by
+`portalSubject`, whose `proposable` list holds only `title` and
+`description`, and `mijnZaken` MUST name it in its row actions. The case page
+MUST place portaliq's proposal queue for the case in a Voorstellen tab with the
+count of open proposals, as board PtVoorstelBeoordelen draws it.
+
+#### Scenario: A resident proposes a better subject line
+- **GIVEN** a resident viewing their case "Lantaarnpaal kapot" in the portal
+- **WHEN** they propose the title "Lantaarnpaal kapot bij Dorpsstraat 4"
+- **THEN** a proposal MUST be queued for that case with the old and the new title
+- **AND** the handler MUST see it on the case page's Voorstellen tab ("Voorstellen 1") and accept it, after which the case carries the new title
+
+#### Scenario: A status cannot be proposed
+- **GIVEN** the same resident
+- **WHEN** a proposal names the field `status`
+- **THEN** portaliq MUST refuse it, because `status` is not in the `proposable` list
+
+### Requirement: The case collection reaches the audiences a portal login carries (REQ-PORTAL-009)
+The portal contribution MUST serve the case collection `mijnZaken` to the
+`client` audience, which DigiD and eIDAS sessions carry, and to the `supplier`
+audience, which eHerkenning sessions carry, as well as to `citizen`. It MUST
+stay scoped by `portalSubject` for every audience.
+
+#### Scenario: A resident signed in with DigiD sees their case
+- **GIVEN** a resident with a dossiq case whose `portalSubject` is theirs, signed in to the portal with DigiD
+- **WHEN** they open "My cases"
+- **THEN** the dossiq case MUST be listed
+
+#### Scenario: A company sees only its own cases
+- **GIVEN** a company signed in with eHerkenning and another company's case
+- **WHEN** the company's session reads the case collection
+- **THEN** only the cases filed under its own subject MUST be returned
+
+### Requirement: The case list says what is a case and when it is closed (REQ-PORTAL-010)
+`mijnZaken` MUST declare `kind: 'cases'` and `closedField: 'isFinalStatus'`,
+and MUST project `isFinalStatus`. A case is closed once its status is final,
+whether staff ended it or the resident withdrew it; a withdrawal sets no end
+date, so `endDate` cannot be the marker.
+
+#### Scenario: An ended case is listed as closed
+- **GIVEN** a resident with one running case and one case on a final status
+- **WHEN** they open "My cases" in the portal
+- **THEN** the running case MUST be under Open and the ended case under Closed
+
+#### Scenario: A withdrawn case is listed as closed
+- **GIVEN** a resident who withdrew a Woo request in the portal, so it sits on the case type's withdrawal status without an end date
+- **WHEN** they open "My cases" in the portal
+- **THEN** the withdrawn request MUST be under Closed
+
+### Requirement: A company's case carries the branch it was filed for (REQ-PORTAL-011)
+A case opened from a portal write MUST carry the branch number the portal
+stamped, in `portalBranch`, and `mijnZaken` MUST declare
+`branchField: 'portalBranch'`.
+
+#### Scenario: A branch login sees only that branch's cases
+- **GIVEN** a company with a case filed for branch 000012345678 and one for another branch
+- **WHEN** an employee signs in with eHerkenning restricted to branch 000012345678 and opens "My cases"
+- **THEN** only the first case MUST be listed
+
+### Requirement: The case number is declared, and no case type admits it without an address check (REQ-PORTAL-012)
+`mijnZaken` MUST declare `referenceField: 'identifier'`. A case type MAY carry
+`portalIdentityKind`; dossiq MUST NOT offer `reference` in the case type
+editor while the portal issues a reference link without checking the address
+against the case.
+
+#### Scenario: The option is visibly unavailable
+- **GIVEN** a functional administrator editing a case type
+- **WHEN** they look at who may reach its cases from the portal
+- **THEN** "With a case number and an e-mail address" MUST be shown disabled with the sentence "Available once the portal checks the address against the case."
+
+### Requirement: The case list says where its case types live (REQ-PORTAL-017)
+`mijnZaken` MUST declare `caseTypeField: 'caseType'` and
+`caseTypeSource: {register: 'dossiq', schema: 'caseType', labelField: 'title'}`,
+so a portal administrator can hide a dossiq case type the portal has no
+request form for (portaliq `operate-show-per-case-type`, portaliq#907).
+
+#### Scenario: An administrator hides a case type without a form
+- **GIVEN** a dossiq case type "Melding openbare ruimte" that no portal request form names
+- **WHEN** a portal administrator opens the case types of their portal
+- **THEN** "Melding openbare ruimte" MUST be listed under its title, and hiding it MUST keep its cases off "My cases" in that portal
+
+### Requirement: A repeated portal submission returns the first one's answer (REQ-PSM-001)
+
+A portal action endpoint that creates a record SHALL read the `Idempotency-Key` header portaliq relays, and SHALL treat a value that is not 16 to 128 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` as no key. With a key, the endpoint SHALL keep it per action and per resident (the verified `sub`, never the body). A send whose key belongs to a send that made a record SHALL answer that send's status and body and SHALL make nothing; a send whose key belongs to a send that is still being made SHALL answer 409 `{error: submission_processing}` and SHALL make nothing; a send that was refused SHALL let its key go. The same key from another resident or for another action SHALL be a key of its own. Without a key every send SHALL be a first send.
+
+#### Scenario: The resident sends again after a slow answer
+<!-- @e2e exclude The resend needs a forward that times out; pinned by PortalWooRequestSubmissionKeyTest::testASecondSendWithTheSameKeyGetsTheFirstCase. Live check: task 3.1. -->
+
+- **GIVEN** a Woo request sent with key K that made case 2026-0115
+- **WHEN** the resident sends the same answers again with key K
+- **THEN** the answer is 201 with case 2026-0115, and no second case exists
+
+#### Scenario: A resend while the first is still being made
+<!-- @e2e exclude A race; pinned by PortalWooRequestSubmissionKeyTest::testASendWhileTheFirstIsBusyIs409. -->
+
+- **GIVEN** a send with key K that is still writing its case
+- **WHEN** a second send with key K arrives
+- **THEN** it answers 409 `submission_processing` and makes nothing
+
+#### Scenario: A refused send can be corrected
+<!-- @e2e exclude Pinned by PortalWooRequestSubmissionKeyTest::testARefusedSendLetsTheKeyGo. -->
+
+- **GIVEN** a send with key K refused for an empty subject
+- **WHEN** the resident fills in the subject and sends again with key K
+- **THEN** the case is made
+
+### Requirement: The case collection MUST name its outcome fields
+
+The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPublicLabel` and `descriptionField` `resultPublicDescription`, and both fields SHALL be among the fields the collection projects, so the portal's case page shows what was decided and why on an ended case.
+
+#### Scenario: An ended case shows its outcome
+
+- **GIVEN** a resident's case on a final status with `resultPublicLabel` "Vergunning verleend" and an explanation in `resultPublicDescription`
+- **WHEN** the resident opens the case page
+- **THEN** the page shows "Uitkomst" with "Vergunning verleend" and the explanation above the status steps
+
+### Requirement: The case page MUST place the outcome above its steps
+
+The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board ZaakAfgerond).
+
+#### Scenario: The closed Woo request of the Zuiddrecht set
+
+- **GIVEN** Sanne de Vries's Woo request "Verlichting fietspad Lindelaan" on its final status with `resultPublicLabel` "Deels openbaar gemaakt"
+- **WHEN** she opens it from Mijn zaken, Afgerond
+- **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"
+
+### Requirement: A case read under a mandate shows its steps and documents (REQ-PORTAL-023)
+
+The `caseSteps` and `caseDocuments` provider methods SHALL read the case and its documents as the system and without RBAC or multitenancy, so the answer does not depend on who is signed in. Portaliq proves the case is the reader's, or one they hold a mandate for, before it asks.
+
+#### Scenario: A mandated reader sees where the case stands
+@e2e exclude a mandate needs two portal accounts on a shared instance; covered by PortalCaseStepsTest
+- **GIVEN** Linda, signed in as herself, holds a mandate from Henk
+- **WHEN** she opens Henk's case on the portal
+- **THEN** "Waar staat uw aanvraag?" lists the case type's public steps, with the current one marked
+
+#### Scenario: A mandated reader sees the published documents
+@e2e exclude covered by PortalCaseDocumentsTest
+- **GIVEN** the same mandate and a final outgoing letter on the case
+- **WHEN** Linda opens the case
+- **THEN** the letter is listed under Documenten

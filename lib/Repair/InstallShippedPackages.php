@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
+use OCA\Dossiq\Kernel\Contracts\CaseFieldRoleProjectorInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
@@ -48,10 +50,14 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @param PackageInstallerInterface $installer The package installer.
 	 * @param SettingsServiceInterface  $settings  Resolves the OpenRegister object service.
+	 * @param CaseFieldRoleProjectorInterface  $fieldRoles Puts the per-role field rules back after the second import.
+	 * @param CaseTeamAccessProjectorInterface $teamAccess Puts the handling team rules back after the second import.
 	 */
 	public function __construct(
 		private readonly PackageInstallerInterface $installer,
 		private readonly SettingsServiceInterface $settings,
+		private readonly CaseFieldRoleProjectorInterface $fieldRoles,
+		private readonly CaseTeamAccessProjectorInterface $teamAccess,
 	) {
 	}//end __construct()
 
@@ -86,6 +92,13 @@ class InstallShippedPackages implements IRepairStep {
 	 * Woo case type naming its flow) was refused there. OpenRegister does not
 	 * remember an import a listener refused part of, so this second, unforced
 	 * import writes that seed now, and is a cheap no-op otherwise.
+	 *
+	 * 🔴 THAT IMPORT REWRITES THE CASE SCHEMA'S AUTHORIZATION FROM THE REGISTER
+	 * JSON, after InitializeSettings has put the handling team rules back. Without
+	 * re-applying them here every handling team stops seeing its cases on every
+	 * upgrade that installs a package, until somebody saves a case type (live,
+	 * 28 Nov: a `behandelaars` member listed no Woo request after 0.4.47 to
+	 * 0.4.72). So both projectors run again after it, as after the first import.
 	 *
 	 * @param IOutput $output Where the step reports.
 	 *
@@ -189,6 +202,8 @@ class InstallShippedPackages implements IRepairStep {
 			}
 		);
 
+		$this->reapplyAccessRules(output: $output);
+
 		if (($result['success'] ?? false) !== true) {
 			$output->warning('The register configuration could not be imported again: ' . (string)($result['message'] ?? ''));
 			return;
@@ -206,4 +221,27 @@ class InstallShippedPackages implements IRepairStep {
 			);
 		}
 	}//end importRegisterAgain()
+
+	/**
+	 * Put the per-role field rules and the handling team rules back after the second import.
+	 *
+	 * Runs whatever the import answered: a partial import can still have
+	 * rewritten the case schema.
+	 *
+	 * @param IOutput $output Where the step reports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function reapplyAccessRules(IOutput $output): void {
+		if ($this->fieldRoles->reapply() === true) {
+			$output->info('Dossiq per-role field rules re-applied to the case schema after the second import');
+		}
+
+		if ($this->teamAccess->reapply() === true) {
+			$output->info('Dossiq handling team rules written to the case schema after the second import');
+		}
+	}//end reapplyAccessRules()
 }//end class

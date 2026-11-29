@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
  */
 class ForfeitInvoiceListener implements IEventListener {
 	/**
@@ -73,7 +73,7 @@ class ForfeitInvoiceListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {

@@ -92,4 +92,39 @@ final class OrganisationLookup {
 			return null;
 		}
 	}//end byUuid()
+
+	/**
+	 * The uuid of the Organisation with this slug, or '' when none has it.
+	 *
+	 * A portal names its organisation by slug, and OpenRegister stamps the
+	 * organisation's uuid on what it stores, so a reader matching the two has
+	 * to translate the one into the other.
+	 *
+	 * @param object $mapper OR OrganisationMapper.
+	 * @param string $slug   Slug to look up.
+	 *
+	 * @return string The uuid, or '' when no Organisation has the slug.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 */
+	public function uuidOfSlug(object $mapper, string $slug): string {
+		if ($slug === '' || method_exists($mapper, 'findBySlug') === false) {
+			return '';
+		}
+
+		try {
+			$organisation = $mapper->findBySlug($slug);
+		} catch (Throwable $e) {
+			// DoesNotExistException, and any other lookup failure, reads as absent.
+			return '';
+		}
+
+		// Called through is_callable, not method_exists: an OpenRegister
+		// Organisation is a Nextcloud Entity, whose getters answer through __call.
+		if (is_object($organisation) === false || is_callable([$organisation, 'getUuid']) === false) {
+			return '';
+		}
+
+		return trim((string)$organisation->getUuid());
+	}//end uuidOfSlug()
 }//end class

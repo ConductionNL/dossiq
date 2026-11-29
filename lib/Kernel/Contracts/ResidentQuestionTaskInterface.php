@@ -44,7 +44,7 @@ interface ResidentQuestionTaskInterface {
 	 *
 	 * @return string|null The task's uuid, or null when none was raised.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function raise(array $question, string $actor): ?string;
 
@@ -57,7 +57,7 @@ interface ResidentQuestionTaskInterface {
 	 *
 	 * @return bool Whether a task was closed.
 	 *
-	 * @spec openspec/changes/an-aanvullingsverzoek-is-a-portal-task/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
 	 */
 	public function close(string $taskUuid, string $reason, string $source): bool;
 }//end interface

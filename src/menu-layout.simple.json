@@ -2378,6 +2378,9 @@
 										"case-grant-decisions-card",
 										"case-payment-schedule",
 										"case-settlement",
+										"case-grant-interim-reports",
+										"case-grant-recovery",
+										"case-grant-evidence",
 										"case-request",
 										"case-details",
 										"case-priority-card",
@@ -3029,7 +3032,8 @@
 						"_note": "DqZaakHistorie: the history card draws no note form; its Add note brings the case-note-card under it into view. The content is the manifest's with `composer: separate`, and the audit trail link of r24/history-audit-trail-link, because a patch replaces the whole content key.",
 						"content": {
 							"manage": true,
-							"title": "Case history",
+							"title": "History of the case",
+							"subtitle": "What happened, who did it and when, newest first",
 							"exportName": "case-history",
 							"auditTrailLink": true,
 							"auditTrailTab": "audit",
@@ -4632,6 +4636,237 @@
 							],
 							"emptyText": "No settlement on this case yet",
 							"errorText": "The settlement could not be read."
+						}
+					},
+					{
+						"id": "case-grant-interim-reports",
+						"type": "record-list",
+						"title": "Interim reports",
+						"visibleWhen": {
+							"field": "@context.caseType.category",
+							"op": "in",
+							"value": [
+								"Subsidies",
+								"Grants"
+							]
+						},
+						"_note": "DqSubsidie Verantwoording en vaststelling, its Tussenrapportage rows: every interim report of the case's grant executions, the latest period first, with its state and, once assessed, the opinion and the day, from GET /api/cases/{caseId}/grant-accountability. An interim report hangs off the execution, two references away from the case, so the server walks that chain. Recording and assessing a report are the case's header actions interim-report-record and interim-report-assess. Shown on a case whose case type sits in the Subsidies folder and lists the card in overviewCards.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+								"responsePath": "interimReports"
+							},
+							"presentation": "table",
+							"tableLook": "data",
+							"valueLabels": {
+								"status": {
+									"expected": "Expected",
+									"submitted": "Received",
+									"in_assessment": "Being assessed",
+									"approved": "Approved",
+									"rejected": "Rejected",
+									"gedeeltelijk_approved": "Partly approved"
+								}
+							},
+							"columns": [
+								{
+									"label": "Number",
+									"value": [
+										"{number}",
+										"Interim report"
+									]
+								},
+								{
+									"label": "Period until",
+									"value": [
+										"{periodEnd|date}",
+										"Not set"
+									]
+								},
+								{
+									"label": "Assessment",
+									"value": [
+										"{opinion} on {assessedOn|date}",
+										"{opinion}",
+										"Not yet"
+									]
+								},
+								{
+									"label": "Status",
+									"value": "{status}",
+									"tone": {
+										"field": "status",
+										"map": {
+											"expected": "default",
+											"submitted": "primary",
+											"in_assessment": "primary",
+											"approved": "success",
+											"rejected": "error",
+											"gedeeltelijk_approved": "warning"
+										}
+									}
+								}
+							],
+							"emptyText": "No interim reports on this case yet",
+							"errorText": "The interim reports could not be read."
+						}
+					},
+					{
+						"id": "case-grant-recovery",
+						"type": "record-list",
+						"title": "Recovery",
+						"visibleWhen": {
+							"field": "@context.caseType.category",
+							"op": "in",
+							"value": [
+								"Subsidies",
+								"Grants"
+							]
+						},
+						"_note": "DqSubsidie Verantwoording en vaststelling, its Terugvordering row: the recoveries the settlement proposed when more was paid than settled, with the amount, what is paid back, the payment term and the state, from GET /api/cases/{caseId}/grant-accountability. A recovery hangs off the execution, two references away from the case. Until there is one the card says what the board says: no proposal yet. Shown on a case whose case type sits in the Subsidies folder and lists the card in overviewCards.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+								"responsePath": "recoveries"
+							},
+							"presentation": "table",
+							"tableLook": "data",
+							"valueLabels": {
+								"status": {
+									"draft": "Proposed",
+									"opgelegd": "Imposed",
+									"gedeeltelijk_paid": "Partly paid back",
+									"paid": "Paid back",
+									"in_invorderingsprocedure": "In collection",
+									"recovery_completed": "Completed"
+								}
+							},
+							"columns": [
+								{
+									"label": "Recovery",
+									"value": [
+										"{number}",
+										"Recovery"
+									]
+								},
+								{
+									"label": "Amount",
+									"value": [
+										"{amount|currency}",
+										"Not yet"
+									],
+									"align": "end"
+								},
+								{
+									"label": "Paid back",
+									"value": [
+										"{paidAmount|currency}",
+										"Nothing yet"
+									],
+									"align": "end"
+								},
+								{
+									"label": "Pay by",
+									"value": [
+										"{paymentTermEnd|date}",
+										"Not set"
+									]
+								},
+								{
+									"label": "Status",
+									"value": "{status}",
+									"tone": {
+										"field": "status",
+										"map": {
+											"draft": "default",
+											"opgelegd": "primary",
+											"gedeeltelijk_paid": "warning",
+											"paid": "success",
+											"in_invorderingsprocedure": "error",
+											"recovery_completed": "success"
+										}
+									}
+								}
+							],
+							"emptyText": "No recovery proposed. If the actual costs stay below the granted amount, the difference is proposed on this case.",
+							"errorText": "The recovery could not be read."
+						}
+					},
+					{
+						"id": "case-grant-evidence",
+						"type": "record-list",
+						"title": "Evidence",
+						"visibleWhen": {
+							"field": "@context.caseType.category",
+							"op": "in",
+							"value": [
+								"Subsidies",
+								"Grants"
+							]
+						},
+						"_note": "DqSubsidie Bewijsstukken: the evidence documents (bewijsstuk) linked to the case's grant application, its interim reports and its settlements, with the file, its kind, how long it is kept and its archive state, from GET /api/cases/{caseId}/grant-accountability. Shown on a case whose case type sits in the Subsidies folder and lists the card in overviewCards.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+								"responsePath": "evidence"
+							},
+							"presentation": "table",
+							"tableLook": "data",
+							"valueLabels": {
+								"kind": {
+									"aanvraagdocument": "Application document",
+									"budget": "Budget",
+									"projectplan": "Project plan",
+									"cofinancieringsverklaring": "Co-financing statement",
+									"voortgangsrapport": "Progress report",
+									"timesheet": "Timesheet",
+									"invoice": "Cost evidence",
+									"bankafschrift": "Bank statement",
+									"auditorsStatement": "Auditor's statement",
+									"eindrapport": "Final report",
+									"deelnemerslijst": "List of participants",
+									"ander": "Other"
+								},
+								"archiveStatus": {
+									"active": "Active",
+									"archived": "Archived",
+									"verwijderd": "Destroyed"
+								}
+							},
+							"columns": [
+								{
+									"label": "File",
+									"value": [
+										"{title}",
+										"Untitled"
+									]
+								},
+								{
+									"label": "Kind",
+									"value": "{kind}"
+								},
+								{
+									"label": "Keep until",
+									"value": [
+										"{keepUntil|date}",
+										"Not set"
+									]
+								},
+								{
+									"label": "Archive",
+									"value": "{archiveStatus}",
+									"tone": {
+										"field": "archiveStatus",
+										"map": {
+											"active": "success",
+											"archived": "default",
+											"verwijderd": "warning"
+										}
+									}
+								}
+							],
+							"emptyText": "No evidence on this case yet",
+							"errorText": "The evidence could not be read."
 						}
 					},
 					{

@@ -827,7 +827,7 @@ export default {
 	 * @param {string} value The `requester` uuid, unused.
 	 * @param {object} row The case.
 	 * @return {string}
-	 * @spec openspec/changes/a-portal-request-names-its-requester/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
 	requesterName: (value, row) => String(row?.initiatorDisplayName ?? '').trim(),
 

@@ -67,7 +67,7 @@ describe('DqSociaalDomein side column', () => {
 		expect(nl['Reference {identifier}']).toBe('Kenmerk {identifier}')
 	})
 
-	/** @spec openspec/changes/social-history-people-and-files/specs/case-page/spec.md#requirement-the-social-history-shows-what-people-did-and-which-documents-they-viewed */
+	/** @spec openspec/changes/archive/2026-11-28-social-history-people-and-files/specs/case-page/spec.md#requirement-the-social-history-shows-what-people-did-and-which-documents-they-viewed */
 	it('shows what people did, leaving System jobs out, and names a viewed document', () => {
 		const history = card('side-social-history').content
 		expect(history.excludeActors).toEqual(['System'])
@@ -92,7 +92,7 @@ describe('DqSociaalDomein side column', () => {
 		expect(people.meta).toBeUndefined()
 	})
 
-	/** @spec openspec/changes/social-people-stacked/specs/case-page/spec.md#requirement-the-who-card-is-a-short-unruled-list */
+	/** @spec openspec/changes/archive/2026-11-28-social-people-stacked/specs/case-page/spec.md#requirement-the-who-card-is-a-short-unruled-list */
 	it('lists the people as a short stacked list, no rule above them', () => {
 		expect(card('side-social-people').content.density).toBe('stacked')
 	})

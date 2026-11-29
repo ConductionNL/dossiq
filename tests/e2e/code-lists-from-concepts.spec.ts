@@ -15,8 +15,7 @@
  * stored definition back through the API rather than trusting the form,
  * because what a case type ends up holding is the whole point of the binding.
  *
- * ⚠️ NOT RUN LOCALLY. There is no Playwright run on this box, so the
- * selectors are unverified until the first run.
+ * Run live on NC 34 + MariaDB with OpenRegister main (28 Nov 2026).
  */
 
 import { expect, test } from '@playwright/test'
@@ -130,8 +129,12 @@ test.describe('code lists from concepts', () => {
 		await scheme.fill('redenen')
 		await scheme.press('Tab')
 
-		await expect(field(dialog, 'enumValues')).toContainText(
-			/The concept scheme wins over these choices|Het begrippenkader gaat voor deze keuzes/,
-		)
+		// The form draws the warning as a note of its own under the choices
+		// (the field's `warnWhen`), not inside the choices field.
+		await expect(
+			dialog.getByText(
+				/The concept scheme wins over these choices|Het begrippenkader gaat voor deze keuzes/,
+			),
+		).toBeVisible()
 	})
 })

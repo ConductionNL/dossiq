@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.104"
+        "version": "0.20.108"
     },
     "x-openregister": {
         "type": "application",
@@ -17,7 +17,7 @@
             "caseType": {
                 "slug": "caseType",
                 "icon": "FolderCogOutline",
-                "version": "1.45.0",
+                "version": "1.46.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "ZaakType",
                 "title": "Case Type",
@@ -910,7 +910,7 @@
                     "portalIntake": {
                         "type": "object",
                         "title": "Intake of a received case",
-                        "description": "What dossiq does to a case of this type when it is received, whichever path wrote it: answersAt names the case field holding the answers as sent, origin is written there when they name none, copy fills an answer from the case field it landed on, party names the requester's party, properties fills the case's properties from answers named as this type's property definitions, and dossierAnswer names the answer that links the case to the resident's dossier. Empty does nothing.",
+                        "description": "What dossiq does to a case of this type when it is received, whichever path wrote it: answersAt names the case field holding the answers as sent, origin is written there when they name none, copy fills an answer from the case field it landed on, party names the requester's party, properties fills the case's properties from answers named as this type's property definitions, dossierAnswer names the answer that links the case to the resident's dossier, and requesterName names the answer holding the requester's name, written as the case's requester name when it has none. Empty does nothing.",
                         "visible": false,
                         "properties": {
                             "answersAt": {"type": "string", "title": "Answers kept at"},
@@ -918,7 +918,8 @@
                             "copy": {"type": "object", "title": "Answers copied from case fields", "additionalProperties": {"type": "string"}},
                             "party": {"type": "boolean", "title": "Name the requester's party"},
                             "properties": {"type": "boolean", "title": "Fill the property definitions"},
-                            "dossierAnswer": {"type": "string", "title": "Answer naming the dossier"}
+                            "dossierAnswer": {"type": "string", "title": "Answer naming the dossier", "description": "The answer whose value links the case to the resident's dossier."},
+                            "requesterName": {"type": "string", "title": "Answer naming the requester", "description": "The answer holding the requester's name, written as the case's requester name when the case has none."}
                         }
                     },
                     "intakeFormMapping": {
@@ -9972,7 +9973,8 @@
             "caseFederatedActivity": {
                 "slug": "caseFederatedActivity",
                 "icon": "MessageTextOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
+                "searchable": false,
                 "x-schema-org": "schema:CreativeWork",
                 "title": "Federated case activity",
                 "description": "Async, append-only collaboration stream scoped to one federated case share. Not real-time co-editing.",
