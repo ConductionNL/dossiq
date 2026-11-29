@@ -1,13 +1,17 @@
 <?php
 
 /**
- * Unit tests for BeschikkingArchive: a status that may not be archived is
- * refused before anything is ingested, an archived beschikking carries the
- * archive's answer and its TMLO metadata and logs the transition, and the
- * audit packet is built from the stored beschikking.
+ * Unit tests for what is kept of a beschikking: its archived copy and its audit packet.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category  Test
+ * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ * @link      https://github.com/ConductionNL/dossiq
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -26,43 +30,88 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingArchive
+ * Pins the refusal before ingest, the archive record with its TMLO metadata, and the audit packet's source.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingArchive
  */
 class BeschikkingArchiveTest extends TestCase {
 
+	/**
+	 * The state-machine guard.
+	 *
+	 * @var StateMachineService&MockObject
+	 */
 	private StateMachineService&MockObject $stateMachine;
 
+	/**
+	 * Beschikking persistence.
+	 *
+	 * @var BeschikkingRepository&MockObject
+	 */
 	private BeschikkingRepository&MockObject $repository;
 
+	/**
+	 * The durable store.
+	 *
+	 * @var ArchivalAdapterInterface&MockObject
+	 */
 	private ArchivalAdapterInterface&MockObject $adapter;
 
+	/**
+	 * The audit packet builder.
+	 *
+	 * @var AuditPacketBuilder&MockObject
+	 */
 	private AuditPacketBuilder&MockObject $packet;
 
+	/**
+	 * Build the collaborators.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(StateMachineService::class);
-		$this->repository = $this->createMock(BeschikkingRepository::class);
-		$this->adapter = $this->createMock(ArchivalAdapterInterface::class);
-		$this->packet = $this->createMock(AuditPacketBuilder::class);
+		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
+		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
 	}//end setUp()
 
+	/**
+	 * The archive under test.
+	 *
+	 * @return BeschikkingArchive
+	 */
 	private function archive(): BeschikkingArchive {
-		return new BeschikkingArchive($this->stateMachine, $this->repository, $this->adapter, $this->packet);
+		return new BeschikkingArchive(
+			stateMachine: $this->stateMachine,
+			repository: $this->repository,
+			archivalAdapter: $this->adapter,
+			auditPacket: $this->packet,
+		);
 	}//end archive()
 
+	/**
+	 * A status that may not be archived is refused before anything is ingested or saved.
+	 *
+	 * @return void
+	 */
 	public function testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest(): void {
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'draft']);
 		$this->stateMachine->method('validateTransition')->willReturn(false);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('invalid_transition');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'invalid_transition');
 		$this->archive()->archive(decisionId: 'b-1');
 	}//end testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest()
 
+	/**
+	 * An archived beschikking carries the archive's answer and its TMLO metadata, and logs the move.
+	 *
+	 * @return void
+	 */
 	public function testAnArchivedBeschikkingCarriesTheArchivesAnswer(): void {
 		$this->repository->method('requireBeschikking')->willReturn(
 			[
@@ -79,7 +128,7 @@ class BeschikkingArchiveTest extends TestCase {
 				'b-1',
 				'77',
 				$this->callback(
-					static fn (array $meta): bool => $meta['schema'] === 'TMLO-1.2'
+					callback: static fn (array $meta): bool => $meta['schema'] === 'TMLO-1.2'
 						&& $meta['identificatieKenmerk'] === 'B-2026-000123'
 						&& $meta['creatieDatum'] === '2026-11-01T10:00:00+00:00'
 						&& $meta['announcementDate'] === '2026-11-02'
@@ -93,18 +142,23 @@ class BeschikkingArchiveTest extends TestCase {
 
 		$saved = $this->archive()->archive(decisionId: 'b-1');
 
-		$this->assertSame('archived', $saved['currentStatus']);
-		$this->assertSame('arc-5', $saved['archive']['archiveId']);
-		$this->assertSame('2041-11-02', $saved['archive']['destructionDate']);
-		$this->assertSame('B-2026-000123', $saved['archive']['tmloMetadata']['identificatieKenmerk']);
-		$this->assertNotSame('', $saved['archive']['archivedOn']);
+		$this->assertSame(expected: 'archived', actual: $saved['currentStatus']);
+		$this->assertSame(expected: 'arc-5', actual: $saved['archive']['archiveId']);
+		$this->assertSame(expected: '2041-11-02', actual: $saved['archive']['destructionDate']);
+		$this->assertSame(expected: 'B-2026-000123', actual: $saved['archive']['tmloMetadata']['identificatieKenmerk']);
+		$this->assertNotSame(expected: '', actual: $saved['archive']['archivedOn']);
 	}//end testAnArchivedBeschikkingCarriesTheArchivesAnswer()
 
+	/**
+	 * The audit packet is built from the beschikking as stored.
+	 *
+	 * @return void
+	 */
 	public function testTheAuditPacketIsBuiltFromTheStoredBeschikking(): void {
 		$stored = ['currentStatus' => 'signed', 'reference' => 'B-1'];
 		$this->repository->method('requireBeschikking')->with('b-1')->willReturn($stored);
 		$this->packet->expects($this->once())->method('build')->with('b-1', $stored)->willReturn('ZIP');
 
-		$this->assertSame('ZIP', $this->archive()->auditPacket(decisionId: 'b-1'));
+		$this->assertSame(expected: 'ZIP', actual: $this->archive()->auditPacket(decisionId: 'b-1'));
 	}//end testTheAuditPacketIsBuiltFromTheStoredBeschikking()
 }//end class

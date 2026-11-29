@@ -28,11 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Beschikking;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\StateMachineService;
-use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use RuntimeException;
 
 /**
@@ -47,31 +44,20 @@ use RuntimeException;
 class BeschikkingSending {
 
 	/**
-	 * The recorder of a send's outcome, see {@see sendRecorder()}.
-	 *
-	 * @var BeschikkingSendRecorder|null
-	 */
-	private ?BeschikkingSendRecorder $sendRecorder = null;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService     $stateMachine     The state-machine guard.
-	 * @param BeschikkingRepository   $repository       Beschikking persistence.
-	 * @param BeschikkingDelivery     $delivery         Sends the decision notice through a real transport.
-	 * @param BezwaarTermijnScheduler $bezwaarScheduler Awb 6:7 bezwaartermijn scheduling.
-	 * @param CaseRemedy              $remedy           The remedy this case's decisions carry, and the clock they start.
-	 * @param CaseTimeline            $timeline         The one seam that writes a timeline entry.
+	 * @param StateMachineService      $stateMachine  The state-machine guard.
+	 * @param BeschikkingRepository    $repository    Beschikking persistence.
+	 * @param BeschikkingDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
+	 * @param BeschikkingObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
 		private readonly BeschikkingRepository $repository,
-		private readonly BeschikkingDelivery $delivery,
-		private readonly BezwaarTermijnScheduler $bezwaarScheduler,
-		private readonly CaseRemedy $remedy,
-		private readonly CaseTimeline $timeline,
+		private readonly BeschikkingDispatch $dispatch,
+		private readonly BeschikkingObjectionTerm $objectionTerm,
 	) {
 	}//end __construct()
 
@@ -99,10 +85,11 @@ class BeschikkingSending {
 	public function send(string $decisionId, string $actor): array {
 		$run = new BeschikkingSendRun(decisionId: $decisionId, actor: $actor);
 		$this->prepareSending(run: $run);
-		$this->dispatch(run: $run);
+		$this->dispatch->dispatch(run: $run);
 
-		$saved = $this->markSent(run: $run);
-		$this->startObjectionTerm(run: $run);
+		$this->objectionTerm->compute(run: $run);
+		$saved = $this->repository->save(decision: $this->sentDecision(run: $run));
+		$this->objectionTerm->start(run: $run);
 
 		$this->stateMachine->logTransition(
 			$decisionId,
@@ -111,7 +98,7 @@ class BeschikkingSending {
 			['actor' => $actor, 'actorType' => 'employee', 'trigger' => 'manual'],
 		);
 
-		$this->sendRecorder()->delivered(run: $run, saved: $saved);
+		$this->dispatch->delivered(run: $run, saved: $saved);
 
 		return $saved;
 	}//end send()
@@ -135,50 +122,8 @@ class BeschikkingSending {
 			throw new RuntimeException('invalid_transition');
 		}
 
-		// The term the CASE TYPE declares, when it declares one, read BEFORE
-		// the besluit is dispatched: a read that fails after the letter went
-		// out would leave a sent decision with no stored term. Falling back to
-		// the scheduler's six weeks keeps every case type that declares nothing
-		// behaving exactly as it did.
-		$run->declaredDays = $this->remedy->termDaysFor(caseId: (string)($run->decision['caseId'] ?? ''));
+		$this->objectionTerm->readDeclaredDays(run: $run);
 	}//end prepareSending()
-
-	/**
-	 * Hand the beschikking to the transport; refuse when no transport took it.
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking read.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When no transport took the beschikking.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function dispatch(BeschikkingSendRun $run): void {
-		$run->dispatch = $this->delivery->deliver(decision: $run->decision, decisionId: $run->decisionId);
-		if (($run->dispatch['status'] ?? '') !== RequesterNoticeSender::STATUS_SENT) {
-			throw $this->sendRecorder()->notSent(run: $run);
-		}
-	}//end dispatch()
-
-	/**
-	 * Store the beschikking as sent today, with the objection term that day starts.
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking dispatched.
-	 *
-	 * @return array<string, mixed> The saved beschikking.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function markSent(BeschikkingSendRun $run): array {
-		$run->announcedOn = (new DateTimeImmutable())->format('Y-m-d');
-		$run->term = $this->bezwaarScheduler->computeTermijn(
-			bekendmaking: $run->announcedOn,
-			termDays: $run->declaredDays,
-		);
-
-		return $this->repository->save(decision: $this->sentDecision(run: $run));
-	}//end markSent()
 
 	/**
 	 * The beschikking as sent: what the transport answered, the day and the term.
@@ -206,44 +151,4 @@ class BeschikkingSending {
 
 		return $decision;
 	}//end sentDecision()
-
-	/**
-	 * Start the objection term: the trigger that fires the reminder, and the clock on the case.
-	 *
-	 * The trigger is the scheduling record that fires a reminder; the term
-	 * instance is what the CASE answers "is this decision still open to
-	 * bezwaar" from, without anybody doing arithmetic against a date on a
-	 * document (REQ-DEC-04).
-	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking saved.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function startObjectionTerm(BeschikkingSendRun $run): void {
-		$this->bezwaarScheduler->createBezwaarTrigger(
-			decisionId: $run->decisionId,
-			bekendmaking: $run->announcedOn,
-			endDate: $run->term['endDate'],
-			herinnering: $run->term['herinnering'],
-		);
-
-		$caseId = (string)($run->decision['caseId'] ?? '');
-		$this->remedy->bindTerm(caseId: $caseId, decisionId: $run->decisionId, sentOn: new DateTimeImmutable($run->announcedOn));
-		$this->remedy->recordSent(caseId: $caseId, sentOn: new DateTimeImmutable($run->announcedOn));
-	}//end startObjectionTerm()
-
-	/**
-	 * The recorder of a send's outcome on the case timeline, built on first use.
-	 *
-	 * @return BeschikkingSendRecorder
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function sendRecorder(): BeschikkingSendRecorder {
-		$this->sendRecorder ??= new BeschikkingSendRecorder(timeline: $this->timeline);
-
-		return $this->sendRecorder;
-	}//end sendRecorder()
 }//end class

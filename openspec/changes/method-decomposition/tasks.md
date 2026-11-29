@@ -2693,8 +2693,10 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] 8fp `BeschikkingService` (2, suppressed: CouplingBetweenObjects 20 against 13, and ExcessiveParameterList, 13
         constructor arguments against 10; the reason said fourteen and was stale). Three acts leave as classes of their own
         under `Service/Beschikking/`, bodies moved unchanged: `BeschikkingSending` (`send()`: the status check, the
-        declared term read before dispatch, the transport, the term and the clock, the timeline lines; it owns
-        `BeschikkingSendRecorder` and `BeschikkingSendRun`), `BeschikkingSignatureRequest` (`request()`: the status check,
+        declared term read before dispatch, the transport, the term and the clock, the timeline lines; it builds the
+        `BeschikkingSendRun` and works over `BeschikkingDispatch`, the transport and the timeline lines through
+        `BeschikkingSendRecorder`, and `BeschikkingObjectionTerm`, the declared days, the term and the clock, so that no
+        constructor takes five arguments), `BeschikkingSignatureRequest` (`request()`: the status check,
         the open-request refusal, the coordinator's seat before filinq is asked, the `signing` record; it owns the
         `REQUESTED` constant, which the service keeps as the alias `SIGNING_REQUESTED` that `SigningConclusionRecorder`
         reads) and `BeschikkingArchive` (`archive()` with its TMLO metadata and archive record, and `auditPacket()`). The
@@ -2708,5 +2710,5 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `BeschikkingServiceTest` (27 tests over compose, the full lifecycle,
         the sent and not-sent lines, the transport's message id, the term on the declared days, signing through filinq
         and its conclusion, the audit packet and the successors). Own tests:
-        `tests/Unit/Service/Beschikking/BeschikkingSendingTest` (3), `BeschikkingSignatureRequestTest` (6) and
-        `BeschikkingArchiveTest` (3).
+        `tests/Unit/Service/Beschikking/BeschikkingSendingTest` (3, over the real dispatch and objection term),
+        `BeschikkingSignatureRequestTest` (6) and `BeschikkingArchiveTest` (3).

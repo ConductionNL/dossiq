@@ -32,6 +32,8 @@ use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
 use OCA\Dossiq\Service\Beschikking\BeschikkingArchive;
 use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\Beschikking\BeschikkingDispatch;
+use OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
 use OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest;
@@ -190,6 +192,8 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Beschikking\SuccessorRequest
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingArchive
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSending
+ * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingDispatch
+ * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
@@ -376,10 +380,8 @@ class BeschikkingServiceTest extends TestCase {
 			new BeschikkingSending(
 				$stateMachine,
 				$this->repository,
-				$delivery,
-				new BezwaarTermijnScheduler($settings, $logger),
-				$this->remedy,
-				$this->timeline,
+				new BeschikkingDispatch($delivery, $this->timeline),
+				new BeschikkingObjectionTerm(new BezwaarTermijnScheduler($settings, $logger), $this->remedy),
 			),
 			new BeschikkingSignatureRequest(
 				$stateMachine,

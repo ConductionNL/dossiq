@@ -1,14 +1,17 @@
 <?php
 
 /**
- * Unit tests for BeschikkingSignatureRequest: a status that may not be signed
- * and an open request are refused before filinq is asked, the coordinator's
- * seat is checked before the signature is asked for, a request filinq did not
- * take is refused without a save, and a taken request is recorded on the
- * beschikking it waits on.
+ * Unit tests for asking filinq to sign a beschikking.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category  Test
+ * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ * @link      https://github.com/ConductionNL/dossiq
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -28,83 +31,153 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest
+ * Pins the refusals before filinq is asked, the seat check before the request, and the waiting record.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest
  */
 class BeschikkingSignatureRequestTest extends TestCase {
 
+	/**
+	 * The state-machine guard.
+	 *
+	 * @var StateMachineService&MockObject
+	 */
 	private StateMachineService&MockObject $stateMachine;
 
+	/**
+	 * Beschikking persistence.
+	 *
+	 * @var BeschikkingRepository&MockObject
+	 */
 	private BeschikkingRepository&MockObject $repository;
 
+	/**
+	 * The seat a case type may insist on.
+	 *
+	 * @var CoordinatorRequirement&MockObject
+	 */
 	private CoordinatorRequirement&MockObject $coordinator;
 
+	/**
+	 * Filinq's side of the request.
+	 *
+	 * @var DocumentSigningRequester&MockObject
+	 */
 	private DocumentSigningRequester&MockObject $requester;
 
+	/**
+	 * Build the collaborators.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(StateMachineService::class);
-		$this->repository = $this->createMock(BeschikkingRepository::class);
-		$this->coordinator = $this->createMock(CoordinatorRequirement::class);
-		$this->requester = $this->createMock(DocumentSigningRequester::class);
+		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
+		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);
 	}//end setUp()
 
+	/**
+	 * The request under test.
+	 *
+	 * @return BeschikkingSignatureRequest
+	 */
 	private function request(): BeschikkingSignatureRequest {
-		return new BeschikkingSignatureRequest($this->stateMachine, $this->repository, $this->coordinator, $this->requester);
+		return new BeschikkingSignatureRequest(
+			stateMachine: $this->stateMachine,
+			repository: $this->repository,
+			coordinator: $this->coordinator,
+			signingRequester: $this->requester,
+		);
 	}//end request()
 
 	/**
-	 * @param array<string, mixed> $decision The stored beschikking.
+	 * Store a beschikking and say whether its status may move to signed.
+	 *
+	 * @param array<string, mixed> $decision    The stored beschikking.
+	 * @param boolean              $mayBeSigned Whether the state machine allows the move.
+	 *
+	 * @return void
 	 */
-	private function stored(array $decision, bool $mayBeSigned = true): void {
+	private function stored(array $decision, bool $mayBeSigned=true): void {
 		$this->repository->method('requireBeschikking')->willReturn($decision);
 		$this->stateMachine->method('validateTransition')->willReturn($mayBeSigned);
 	}//end stored()
 
+	/**
+	 * The service keeps the waiting state as an alias of the request's own.
+	 *
+	 * @return void
+	 */
 	public function testTheServiceKeepsTheConstantAsAnAlias(): void {
-		$this->assertSame(BeschikkingSignatureRequest::REQUESTED, BeschikkingService::SIGNING_REQUESTED);
-		$this->assertSame('requested', BeschikkingSignatureRequest::REQUESTED);
+		$this->assertSame(expected: BeschikkingSignatureRequest::REQUESTED, actual: BeschikkingService::SIGNING_REQUESTED);
+		$this->assertSame(expected: 'requested', actual: BeschikkingSignatureRequest::REQUESTED);
 	}//end testTheServiceKeepsTheConstantAsAnAlias()
 
+	/**
+	 * A status that may not be signed is refused before the seat or filinq is asked.
+	 *
+	 * @return void
+	 */
 	public function testAStatusThatMayNotBeSignedIsRefusedBeforeFilinqIsAsked(): void {
 		$this->stored(decision: ['currentStatus' => 'draft'], mayBeSigned: false);
 		$this->requester->expects($this->never())->method('request');
 		$this->coordinator->expects($this->never())->method('requireSeatFilled');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('invalid_transition');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'invalid_transition');
 		$this->request()->request(decisionId: 'b-1', tspProvider: 'tsp', signatory: 'anna');
 	}//end testAStatusThatMayNotBeSignedIsRefusedBeforeFilinqIsAsked()
 
+	/**
+	 * A request that is still open is refused before filinq is asked again.
+	 *
+	 * @return void
+	 */
 	public function testAnOpenRequestIsRefusedBeforeFilinqIsAskedAgain(): void {
 		$this->stored(decision: ['currentStatus' => 'approved-mandate', 'signing' => ['state' => 'requested']]);
 		$this->requester->expects($this->never())->method('request');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('signing_in_progress');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'signing_in_progress');
 		$this->request()->request(decisionId: 'b-1', tspProvider: 'tsp', signatory: 'anna');
 	}//end testAnOpenRequestIsRefusedBeforeFilinqIsAskedAgain()
 
+	/**
+	 * The coordinator's seat is checked for the case before the signature is asked for.
+	 *
+	 * @return void
+	 */
 	public function testTheSeatIsCheckedBeforeTheSignatureIsAskedFor(): void {
 		$this->stored(decision: ['currentStatus' => 'approved-mandate', 'caseId' => 'case-9']);
 		$this->coordinator->expects($this->once())->method('requireSeatFilled')->with('case-9')
-			->willThrowException(new RuntimeException('coordinator_required'));
+			->willThrowException(new RuntimeException(message: 'coordinator_required'));
 		$this->requester->expects($this->never())->method('request');
 
-		$this->expectExceptionMessage('coordinator_required');
+		$this->expectExceptionMessage(message: 'coordinator_required');
 		$this->request()->request(decisionId: 'b-1', tspProvider: 'tsp', signatory: 'anna');
 	}//end testTheSeatIsCheckedBeforeTheSignatureIsAskedFor()
 
+	/**
+	 * A request filinq did not take is refused and nothing is saved.
+	 *
+	 * @return void
+	 */
 	public function testARequestFilinqDidNotTakeIsRefusedWithoutASave(): void {
 		$this->stored(decision: ['currentStatus' => 'approved-mandate']);
 		$this->requester->method('request')->willReturn(['requested' => false, 'requestId' => '', 'reason' => 'absent', 'level' => 'QES']);
 		$this->repository->expects($this->never())->method('save');
 
-		$this->expectExceptionMessage('signing_unavailable');
+		$this->expectExceptionMessage(message: 'signing_unavailable');
 		$this->request()->request(decisionId: 'b-1', tspProvider: 'tsp', signatory: 'anna');
 	}//end testARequestFilinqDidNotTakeIsRefusedWithoutASave()
 
+	/**
+	 * A request filinq took is recorded on the beschikking, whose status does not move.
+	 *
+	 * @return void
+	 */
 	public function testATakenRequestIsRecordedOnTheBeschikking(): void {
 		$this->stored(
 			decision: ['currentStatus' => 'approved-mandate', 'reference' => 'B-2026-000123', 'compositeContent' => ['fileId' => '77']]
@@ -116,12 +189,12 @@ class BeschikkingSignatureRequestTest extends TestCase {
 
 		$saved = $this->request()->request(decisionId: 'b-1', tspProvider: 'tsp', signatory: 'anna');
 
-		$this->assertSame('approved-mandate', $saved['currentStatus']);
-		$this->assertSame('requested', $saved['signing']['state']);
-		$this->assertSame('sr-1', $saved['signing']['requestId']);
-		$this->assertSame('QES', $saved['signing']['level']);
-		$this->assertSame('tsp', $saved['signing']['tspProvider']);
-		$this->assertSame('anna', $saved['signing']['signatory']);
-		$this->assertNotSame('', $saved['signing']['requestedAt']);
+		$this->assertSame(expected: 'approved-mandate', actual: $saved['currentStatus']);
+		$this->assertSame(expected: 'requested', actual: $saved['signing']['state']);
+		$this->assertSame(expected: 'sr-1', actual: $saved['signing']['requestId']);
+		$this->assertSame(expected: 'QES', actual: $saved['signing']['level']);
+		$this->assertSame(expected: 'tsp', actual: $saved['signing']['tspProvider']);
+		$this->assertSame(expected: 'anna', actual: $saved['signing']['signatory']);
+		$this->assertNotSame(expected: '', actual: $saved['signing']['requestedAt']);
 	}//end testATakenRequestIsRecordedOnTheBeschikking()
 }//end class

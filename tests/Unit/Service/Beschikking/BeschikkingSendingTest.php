@@ -1,13 +1,17 @@
 <?php
 
 /**
- * Unit tests for BeschikkingSending: a status that may not be sent is refused
- * before any transport is asked, a beschikking no transport took is neither
- * saved nor given a term, and a sent one is stored with the transport's answer
- * and its term, starts the objection clock and logs the transition.
+ * Unit tests for sending a beschikking.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category  Test
+ * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ * @link      https://github.com/ConductionNL/dossiq
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -18,6 +22,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\Beschikking\BeschikkingDispatch;
+use OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
 use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
@@ -30,60 +36,110 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
+ * Pins the order of a send: the status check, the transport, then the save, the term and the clock.
+ *
  * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingSending
+ * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingDispatch
+ * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm
  *
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
- *
- * @spec openspec/changes/method-decomposition/tasks.md
  */
 class BeschikkingSendingTest extends TestCase {
 
+	/**
+	 * The state-machine guard.
+	 *
+	 * @var StateMachineService&MockObject
+	 */
 	private StateMachineService&MockObject $stateMachine;
 
+	/**
+	 * Beschikking persistence.
+	 *
+	 * @var BeschikkingRepository&MockObject
+	 */
 	private BeschikkingRepository&MockObject $repository;
 
+	/**
+	 * The transport.
+	 *
+	 * @var BeschikkingDelivery&MockObject
+	 */
 	private BeschikkingDelivery&MockObject $delivery;
 
+	/**
+	 * The objection term scheduler.
+	 *
+	 * @var BezwaarTermijnScheduler&MockObject
+	 */
 	private BezwaarTermijnScheduler&MockObject $scheduler;
 
+	/**
+	 * The case's remedy and clock.
+	 *
+	 * @var CaseRemedy&MockObject
+	 */
 	private CaseRemedy&MockObject $remedy;
 
+	/**
+	 * The case timeline.
+	 *
+	 * @var CaseTimeline&MockObject
+	 */
 	private CaseTimeline&MockObject $timeline;
 
+	/**
+	 * Build the collaborators around a signed beschikking on case-9.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(StateMachineService::class);
-		$this->repository = $this->createMock(BeschikkingRepository::class);
-		$this->delivery = $this->createMock(BeschikkingDelivery::class);
-		$this->scheduler = $this->createMock(BezwaarTermijnScheduler::class);
-		$this->remedy = $this->createMock(CaseRemedy::class);
-		$this->timeline = $this->createMock(CaseTimeline::class);
+		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->delivery = $this->createMock(originalClassName: BeschikkingDelivery::class);
+		$this->scheduler = $this->createMock(originalClassName: BezwaarTermijnScheduler::class);
+		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
+		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);
 	}//end setUp()
 
+	/**
+	 * The send under test, over the real dispatch and objection term.
+	 *
+	 * @return BeschikkingSending
+	 */
 	private function sending(): BeschikkingSending {
 		return new BeschikkingSending(
-			$this->stateMachine,
-			$this->repository,
-			$this->delivery,
-			$this->scheduler,
-			$this->remedy,
-			$this->timeline,
+			stateMachine: $this->stateMachine,
+			repository: $this->repository,
+			dispatch: new BeschikkingDispatch(delivery: $this->delivery, timeline: $this->timeline),
+			objectionTerm: new BeschikkingObjectionTerm(bezwaarScheduler: $this->scheduler, remedy: $this->remedy),
 		);
 	}//end sending()
 
+	/**
+	 * A status that may not be sent is refused before any transport or term is asked.
+	 *
+	 * @return void
+	 */
 	public function testAStatusThatMayNotBeSentIsRefusedBeforeAnyTransport(): void {
 		$this->stateMachine->method('validateTransition')->willReturn(false);
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->remedy->expects($this->never())->method('termDaysFor');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('invalid_transition');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'invalid_transition');
 		$this->sending()->send(decisionId: 'b-1', actor: 'anna');
 	}//end testAStatusThatMayNotBeSentIsRefusedBeforeAnyTransport()
 
+	/**
+	 * A beschikking no transport took is not saved, starts no clock, and gets an internal line.
+	 *
+	 * @return void
+	 */
 	public function testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock(): void {
 		$this->stateMachine->method('validateTransition')->willReturn(true);
 		$this->delivery->method('deliver')->willReturn(['status' => 'not-sent', 'reason' => 'no address']);
@@ -94,10 +150,15 @@ class BeschikkingSendingTest extends TestCase {
 		$this->timeline->expects($this->once())->method('record')
 			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->anything(), CaseTimeline::INTERNAL);
 
-		$this->expectException(RefusedException::class);
+		$this->expectException(exception: RefusedException::class);
 		$this->sending()->send(decisionId: 'b-1', actor: 'anna');
 	}//end testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock()
 
+	/**
+	 * A sent beschikking is stored with the transport's answer and its term, then starts the clock.
+	 *
+	 * @return void
+	 */
 	public function testASentBeschikkingIsStoredWithItsTermAndStartsTheClock(): void {
 		$this->stateMachine->method('validateTransition')->with('signed', 'sent')->willReturn(true);
 		$this->remedy->method('termDaysFor')->with('case-9')->willReturn(42);
@@ -113,14 +174,18 @@ class BeschikkingSendingTest extends TestCase {
 		$this->remedy->expects($this->once())->method('recordSent');
 		$this->repository->method('save')->willReturnArgument(0);
 		$this->stateMachine->expects($this->once())->method('logTransition')
-			->with('b-1', 'signed', 'sent', $this->callback(static fn (array $meta): bool => $meta['actor'] === 'anna'));
+			->with('b-1', 'signed', 'sent', $this->callback(callback: static fn (array $meta): bool => $meta['actor'] === 'anna'));
+		$this->timeline->expects($this->once())->method('record');
 
 		$saved = $this->sending()->send(decisionId: 'b-1', actor: 'anna');
 
-		$this->assertSame('sent', $saved['currentStatus']);
-		$this->assertSame(['notificationChannel' => 'email', 'messageId' => 'm-1', 'sentAt' => '2026-11-29T09:00:00+00:00'], $saved['dispatch']);
-		$this->assertSame('2027-01-10', $saved['objectionTermEndDate']);
-		$this->assertSame('2027-01-03', $saved['reminderDate']);
-		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $saved['announcementDate']);
+		$this->assertSame(expected: 'sent', actual: $saved['currentStatus']);
+		$this->assertSame(
+			expected: ['notificationChannel' => 'email', 'messageId' => 'm-1', 'sentAt' => '2026-11-29T09:00:00+00:00'],
+			actual: $saved['dispatch']
+		);
+		$this->assertSame(expected: '2027-01-10', actual: $saved['objectionTermEndDate']);
+		$this->assertSame(expected: '2027-01-03', actual: $saved['reminderDate']);
+		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}$/', string: $saved['announcementDate']);
 	}//end testASentBeschikkingIsStoredWithItsTermAndStartsTheClock()
 }//end class
