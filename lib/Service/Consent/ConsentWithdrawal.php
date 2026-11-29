@@ -39,6 +39,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -78,17 +79,20 @@ class ConsentWithdrawal {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
+	 * @param LoggerInterface $logger Where a write that failed for another reason is noted.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Withdraw one consent of one case.
+	 * Withdraw one consent of one case, for the signed-in user.
 	 *
 	 * @param string $caseId The case the consent must belong to.
 	 * @param string $consentId The consent.
+	 * @param string $userId The signed-in user the consent is read and written for; empty is refused.
 	 * @param DateTimeImmutable|null $today The day the withdrawal takes effect; today when null.
 	 *
 	 * @return array{outcome: string, consent: array<string, mixed>|null} The outcome and the consent as stored.
@@ -97,7 +101,11 @@ class ConsentWithdrawal {
 	 *
 	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
-	public function withdraw(string $caseId, string $consentId, ?DateTimeImmutable $today = null): array {
+	public function withdraw(string $caseId, string $consentId, string $userId, ?DateTimeImmutable $today = null): array {
+		if (trim($userId) === '') {
+			return ['outcome' => self::FORBIDDEN, 'consent' => null];
+		}
+
 		$caseId = trim($caseId);
 		$consentId = trim($consentId);
 		if ($caseId === '' || $consentId === '') {
@@ -106,10 +114,38 @@ class ConsentWithdrawal {
 
 		$register = new DossierRegister(settingsService: $this->settingsService);
 		[$objectService, $registerId] = $register->context();
-		$schema = $register->schema(key: 'consent_schema');
+		$store = [$objectService, $registerId, $register->schema(key: 'consent_schema'), $consentId];
 
+		$read = $this->read(store: $store, caseId: $caseId);
+		if ($read['outcome'] !== self::WITHDRAWN) {
+			return $read;
+		}
+
+		$consent = $read['consent'];
+		$changes = $this->changesFor(consent: $consent, today: ($today ?? new DateTimeImmutable('today'))->format('Y-m-d'));
+		if ($changes === null) {
+			return ['outcome' => self::NOT_WITHDRAWABLE, 'consent' => $consent];
+		}
+
+		if ($changes === []) {
+			return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
+		}
+
+		return $this->write(store: $store, consent: $consent, changes: $changes, userId: $userId);
+	}//end withdraw()
+
+	/**
+	 * Read the consent as the caller, when it is one of this case.
+	 *
+	 * @param array{0: object, 1: string, 2: string, 3: string} $store The object service, register, schema and consent id.
+	 * @param string $caseId The case.
+	 *
+	 * @return array{outcome: string, consent: array<string, mixed>|null} WITHDRAWN (read, go on), NOT_FOUND or FORBIDDEN.
+	 */
+	private function read(array $store, string $caseId): array {
+		[$objectService, $register, $schema, $consentId] = $store;
 		try {
-			$consent = $this->findObjectAsArray(objectService: $objectService, register: $registerId, schema: $schema, id: $consentId);
+			$consent = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $consentId);
 		} catch (Throwable $e) {
 			if ($this->isRefusal(error: $e) === true) {
 				return ['outcome' => self::FORBIDDEN, 'consent' => null];
@@ -122,27 +158,39 @@ class ConsentWithdrawal {
 			return ['outcome' => self::NOT_FOUND, 'consent' => null];
 		}
 
-		$changes = $this->changesFor(consent: $consent, today: ($today ?? new DateTimeImmutable('today'))->format('Y-m-d'));
-		if ($changes === null) {
-			return ['outcome' => self::NOT_WITHDRAWABLE, 'consent' => $consent];
-		}
+		return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
+	}//end read()
 
-		if ($changes === []) {
-			return ['outcome' => self::WITHDRAWN, 'consent' => $consent];
-		}
-
+	/**
+	 * Write the withdrawal as the caller.
+	 *
+	 * @param array{0: object, 1: string, 2: string, 3: string} $store The object service, register, schema and consent id.
+	 * @param array<string, mixed> $consent The consent as read.
+	 * @param array<string, mixed> $changes The fields to write.
+	 * @param string $userId The caller, for the log.
+	 *
+	 * @return array{outcome: string, consent: array<string, mixed>|null} WITHDRAWN or FORBIDDEN.
+	 *
+	 * @throws Throwable When OpenRegister fails for another reason than a refusal.
+	 */
+	private function write(array $store, array $consent, array $changes, string $userId): array {
+		[$objectService, $register, $schema, $consentId] = $store;
 		try {
-			$stored = $this->patchObjectAsArray(objectService: $objectService, register: $registerId, schema: $schema, id: $consentId, changes: $changes);
+			$stored = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $consentId, changes: $changes);
 		} catch (Throwable $e) {
 			if ($this->isRefusal(error: $e) === true) {
 				return ['outcome' => self::FORBIDDEN, 'consent' => null];
 			}
 
+			$this->logger->error(
+				'Dossiq: a consent could not be withdrawn',
+				['consentId' => $consentId, 'userId' => $userId, 'exception' => $e->getMessage()]
+			);
 			throw $e;
 		}
 
 		return ['outcome' => self::WITHDRAWN, 'consent' => ($stored ?? array_replace($consent, $changes))];
-	}//end withdraw()
+	}//end write()
 
 	/**
 	 * Whether OpenRegister refused this user: its NotAuthorizedException, or a failure carrying 403.

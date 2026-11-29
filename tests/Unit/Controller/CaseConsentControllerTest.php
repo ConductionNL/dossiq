@@ -27,8 +27,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseConsentController;
 use OCA\Dossiq\Service\Consent\ConsentWithdrawal;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -46,11 +47,16 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return CaseConsentController
 	 */
 	private function controller(ConsentWithdrawal $withdrawal): CaseConsentController {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
 		return new CaseConsentController(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			withdrawal: $withdrawal,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $session,
 		);
 	}//end controller()
 
@@ -69,14 +75,14 @@ class CaseConsentControllerTest extends TestCase {
 	}//end statusFor()
 
 	/**
-	 * A withdrawn consent answers 200 with the consent.
+	 * A withdrawn consent answers 200 with the consent, withdrawn for the signed-in user.
 	 *
 	 * @return void
 	 */
 	public function testAWithdrawnConsentAnswers200(): void {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
 		$withdrawal->expects($this->once())->method('withdraw')
-			->with('case-1', 'k1')
+			->with('case-1', 'k1', 'pieter')
 			->willReturn(['outcome' => ConsentWithdrawal::WITHDRAWN, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'case-1', consentId: 'k1');

@@ -33,7 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
+use OCP\IUserSession;
 use RuntimeException;
 use Throwable;
 
@@ -50,7 +50,7 @@ class CaseConsentController extends Controller {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
 	 * @param ConsentWithdrawal $withdrawal Ends a consent today.
-	 * @param LoggerInterface $logger The logger.
+	 * @param IUserSession $userSession The signed-in user the consent is withdrawn for.
 	 *
 	 * @return void
 	 */
@@ -58,7 +58,7 @@ class CaseConsentController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ConsentWithdrawal $withdrawal,
-		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -79,12 +79,13 @@ class CaseConsentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function withdraw(string $caseId, string $consentId): JSONResponse {
+		$userId = (string)$this->userSession->getUser()?->getUID();
+
 		try {
-			$result = $this->withdrawal->withdraw(caseId: $caseId, consentId: $consentId);
+			$result = $this->withdrawal->withdraw(caseId: $caseId, consentId: $consentId, userId: $userId);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq: a consent could not be withdrawn', ['caseId' => $caseId, 'exception' => $e->getMessage()]);
+		} catch (Throwable) {
 			return new JSONResponse(['error' => 'The consent was not withdrawn.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
