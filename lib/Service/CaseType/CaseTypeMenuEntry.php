@@ -57,7 +57,7 @@ class CaseTypeMenuEntry {
 	 * @return array{id: string, title: string, icon?: string, description?: string} The row.
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-carries-a-colour-and-an-icon
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	public function publicRow(array $row): array {
 		$public = ['id' => $row['id'], 'title' => $row['title']];
