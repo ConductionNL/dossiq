@@ -45,7 +45,10 @@ class RoutingRuleOrderTest extends TestCase {
 			['name' => 'b', 'priority' => '20'],
 		];
 
-		$this->assertSame(['a', 'b', 'c'], array_column(RoutingRuleOrder::enabledByPriority($rules), 'name'));
+		$this->assertSame(
+			expected: ['a', 'b', 'c'],
+			actual: array_column((new RoutingRuleOrder())->enabledByPriority(rules: $rules), 'name')
+		);
 	}//end testEnabledRulesAreSortedByAscendingPriority()
 
 	/**
@@ -61,7 +64,7 @@ class RoutingRuleOrderTest extends TestCase {
 			['name' => 'stringy', 'priority' => 1, 'enabled' => 'yes'],
 		];
 
-		$result = RoutingRuleOrder::enabledByPriority($rules);
+		$result = (new RoutingRuleOrder())->enabledByPriority(rules: $rules);
 
 		$this->assertSame(['nopriority', 'late'], array_column($result, 'name'));
 		$this->assertSame([0, 1], array_keys($result));
@@ -73,7 +76,7 @@ class RoutingRuleOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRulesGiveAnEmptyList(): void {
-		$this->assertSame([], RoutingRuleOrder::enabledByPriority([]));
+		$this->assertSame(expected: [], actual: (new RoutingRuleOrder())->enabledByPriority(rules: []));
 	}//end testNoRulesGiveAnEmptyList()
 
 	/**
@@ -82,8 +85,8 @@ class RoutingRuleOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankReferenceIsAnonymous(): void {
-		$this->assertSame('anoniem', RoutingRuleOrder::customerType([]));
-		$this->assertSame('anoniem', RoutingRuleOrder::customerType(['customerRef' => '   ']));
+		$this->assertSame(expected: 'anoniem', actual: (new RoutingRuleOrder())->customerType(contactMoment: []));
+		$this->assertSame(expected: 'anoniem', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => '   ']));
 	}//end testABlankReferenceIsAnonymous()
 
 	/**
@@ -92,8 +95,8 @@ class RoutingRuleOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testEightDigitsIsACompany(): void {
-		$this->assertSame('bedrijf', RoutingRuleOrder::customerType(['customerRef' => '12345678']));
-		$this->assertSame('bedrijf', RoutingRuleOrder::customerType(['customerRef' => ' 12345678 ']));
+		$this->assertSame(expected: 'bedrijf', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => '12345678']));
+		$this->assertSame(expected: 'bedrijf', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => ' 12345678 ']));
 	}//end testEightDigitsIsACompany()
 
 	/**
@@ -102,8 +105,8 @@ class RoutingRuleOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherReferenceIsACitizen(): void {
-		$this->assertSame('burger', RoutingRuleOrder::customerType(['customerRef' => '123456782']));
-		$this->assertSame('burger', RoutingRuleOrder::customerType(['customerRef' => '1234567']));
-		$this->assertSame('burger', RoutingRuleOrder::customerType(['customerRef' => 'K-12345678']));
+		$this->assertSame(expected: 'burger', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => '123456782']));
+		$this->assertSame(expected: 'burger', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => '1234567']));
+		$this->assertSame(expected: 'burger', actual: (new RoutingRuleOrder())->customerType(contactMoment: ['customerRef' => 'K-12345678']));
 	}//end testAnyOtherReferenceIsACitizen()
 }//end class

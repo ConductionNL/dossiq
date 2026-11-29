@@ -42,8 +42,10 @@ final class RoutingRuleOrder {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-03
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function enabledByPriority(array $rules): array {
+	public function enabledByPriority(array $rules): array {
 		$enabled = array_values(
 			array_filter(
 				$rules,
@@ -74,8 +76,10 @@ final class RoutingRuleOrder {
 	 * @return string One of 'bedrijf', 'burger', 'anoniem'.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-03
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function customerType(array $contactMoment): string {
+	public function customerType(array $contactMoment): string {
 		$ref = trim((string)($contactMoment['customerRef'] ?? ''));
 		if ($ref === '') {
 			return 'anoniem';

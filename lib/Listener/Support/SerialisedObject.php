@@ -49,13 +49,13 @@ final class SerialisedObject {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function fromEvent(Event $event, array $methods): ?array {
+	public function fromEvent(Event $event, array $methods): ?array {
 		foreach ($methods as $method) {
 			if (method_exists($event, $method) === false) {
 				continue;
 			}
 
-			$object = self::fromValue(value: $event->{$method}());
+			$object = $this->fromValue(value: $event->{$method}());
 			if ($object !== null) {
 				return $object;
 			}
@@ -75,7 +75,7 @@ final class SerialisedObject {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function fromValue(mixed $value): ?array {
+	public function fromValue(mixed $value): ?array {
 		if (is_array($value) === true) {
 			return $value;
 		}
@@ -84,12 +84,12 @@ final class SerialisedObject {
 			return null;
 		}
 
-		$serialised = self::called(value: $value, method: 'jsonSerialize');
+		$serialised = $this->called(value: $value, method: 'jsonSerialize');
 		if ($serialised !== null) {
 			return $serialised;
 		}
 
-		return self::called(value: $value, method: 'toArray');
+		return $this->called(value: $value, method: 'toArray');
 	}//end fromValue()
 
 	/**
@@ -101,8 +101,10 @@ final class SerialisedObject {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function called(object $value, string $method): ?array {
+	private function called(object $value, string $method): ?array {
 		if (method_exists($value, $method) === false) {
 			return null;
 		}

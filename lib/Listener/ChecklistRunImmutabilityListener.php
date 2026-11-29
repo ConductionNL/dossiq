@@ -256,8 +256,10 @@ class ChecklistRunImmutabilityListener implements IEventListener {
 	 * @param string $method Accessor name (getNewObject / getOldObject)
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event, string $method): ?array {
-		return SerialisedObject::fromEvent(event: $event, methods: [$method]);
+		return (new SerialisedObject())->fromEvent(event: $event, methods: [$method]);
 	}//end extractObject()
 }//end class

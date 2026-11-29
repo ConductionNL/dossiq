@@ -42,11 +42,11 @@ class SerialisedObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testArraysPassAndScalarsDoNot(): void {
-		$this->assertSame(expected: ['id' => 1], actual: SerialisedObject::fromValue(value: ['id' => 1]));
-		$this->assertSame(expected: [], actual: SerialisedObject::fromValue(value: []));
-		$this->assertNull(actual: SerialisedObject::fromValue(value: 'text'));
-		$this->assertNull(actual: SerialisedObject::fromValue(value: null));
-		$this->assertNull(actual: SerialisedObject::fromValue(value: new stdClass()));
+		$this->assertSame(expected: ['id' => 1], actual: (new SerialisedObject())->fromValue(value: ['id' => 1]));
+		$this->assertSame(expected: [], actual: (new SerialisedObject())->fromValue(value: []));
+		$this->assertNull(actual: (new SerialisedObject())->fromValue(value: 'text'));
+		$this->assertNull(actual: (new SerialisedObject())->fromValue(value: null));
+		$this->assertNull(actual: (new SerialisedObject())->fromValue(value: new stdClass()));
 	}//end testArraysPassAndScalarsDoNot()
 
 	/**
@@ -70,8 +70,8 @@ class SerialisedObjectTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(expected: ['from' => 'json'], actual: SerialisedObject::fromValue(value: $both));
-		$this->assertSame(expected: ['from' => 'array'], actual: SerialisedObject::fromValue(value: $arrayOnly));
+		$this->assertSame(expected: ['from' => 'json'], actual: (new SerialisedObject())->fromValue(value: $both));
+		$this->assertSame(expected: ['from' => 'array'], actual: (new SerialisedObject())->fromValue(value: $arrayOnly));
 	}//end testJsonSerializeIsPreferredOverToArray()
 
 	/**
@@ -95,8 +95,8 @@ class SerialisedObjectTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(expected: ['from' => 'array'], actual: SerialisedObject::fromValue(value: $stringJson));
-		$this->assertNull(actual: SerialisedObject::fromValue(value: $nothing));
+		$this->assertSame(expected: ['from' => 'array'], actual: (new SerialisedObject())->fromValue(value: $stringJson));
+		$this->assertNull(actual: (new SerialisedObject())->fromValue(value: $nothing));
 	}//end testANonArrayAnswerIsNotAnObject()
 
 	/**
@@ -120,9 +120,12 @@ class SerialisedObjectTest extends TestCase {
 			}
 		};
 
-		$this->assertSame(['id' => 'new'], SerialisedObject::fromEvent($event, ['getMissing', 'getOld', 'getNew', 'getOther']));
-		$this->assertSame(['id' => 'other'], SerialisedObject::fromEvent($event, ['getOther', 'getNew']));
-		$this->assertNull(SerialisedObject::fromEvent($event, ['getMissing', 'getOld']));
-		$this->assertNull(SerialisedObject::fromEvent(new Event(), ['getObject']));
+		$this->assertSame(
+			expected: ['id' => 'new'],
+			actual: (new SerialisedObject())->fromEvent(event: $event, methods: ['getMissing', 'getOld', 'getNew', 'getOther'])
+		);
+		$this->assertSame(expected: ['id' => 'other'], actual: (new SerialisedObject())->fromEvent(event: $event, methods: ['getOther', 'getNew']));
+		$this->assertNull(actual: (new SerialisedObject())->fromEvent(event: $event, methods: ['getMissing', 'getOld']));
+		$this->assertNull(actual: (new SerialisedObject())->fromEvent(event: new Event(), methods: ['getObject']));
 	}//end testFromEventTakesTheFirstGetterThatYields()
 }//end class

@@ -87,9 +87,11 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public static function isDeprecated(string $path): bool {
-		$relative = StandardProtocolPaths::appRelative(path: $path);
+		$relative = (new StandardProtocolPaths())->appRelative(path: $path);
 		if (str_starts_with($relative, '/api/') === false || preg_match(self::VERSIONED, $relative) === 1) {
 			return false;
 		}
@@ -100,7 +102,7 @@ final class ApiPathAliases {
 			}
 		}
 
-		return StandardProtocolPaths::matches(path: $relative) === false;
+		return (new StandardProtocolPaths())->matches(path: $relative) === false;
 	}//end isDeprecated()
 
 	/**
@@ -110,16 +112,16 @@ final class ApiPathAliases {
 	 *
 	 * @return string|null The successor path, or null when the path is not deprecated.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) StandardProtocolPaths is a pure lookup, shared with routes.php.
-	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public static function successorOf(string $path): ?string {
 		if (self::isDeprecated(path: $path) === false) {
 			return null;
 		}
 
-		$relative = StandardProtocolPaths::appRelative(path: $path);
+		$relative = (new StandardProtocolPaths())->appRelative(path: $path);
 		$prefix   = substr($path, 0, (strlen($path) - strlen($relative)));
 
 		return $prefix.self::versioned(path: self::renamed(path: $relative));

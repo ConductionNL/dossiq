@@ -565,6 +565,8 @@ class InternalHandover {
 	 * @param string               $status   'accepted' or 'rejected'.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function settleCase(array $transfer, string $status): void {
 		$caseId = trim((string)($transfer['caseId'] ?? ''));
@@ -586,7 +588,7 @@ class InternalHandover {
 		$changes = ['handoverPending' => false, 'handoverTo' => ''];
 		if ($status === 'rejected') {
 			$changes['assignedGroup'] = trim((string)($transfer['sourceTeam'] ?? ''));
-			$changes['routingNote'] = RoutingNote::handoverRefused(
+			$changes['routingNote'] = (new RoutingNote())->handoverRefused(
 				team: trim((string)($transfer['targetTeam'] ?? '')),
 				reason: (string)($transfer['rejectionReason'] ?? ''),
 			);
