@@ -13052,7 +13052,7 @@
 				],
 				"plan": [
 					"openspec/changes/suspend-return-date",
-					"openspec/changes/handler-asks-the-applicant-for-missing-information"
+					"openspec/changes/archive/2026-11-29-handler-asks-the-applicant-for-missing-information"
 				]
 			},
 			"evidence": {

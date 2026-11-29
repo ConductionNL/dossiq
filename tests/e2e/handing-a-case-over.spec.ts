@@ -125,7 +125,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	test('a case handed to another team keeps its number and its term', async () => {
 		const before = await showObject(api, 'case', cases.moved)
@@ -142,7 +142,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	test('a team nobody can name refuses the handover, and the case stays put', async () => {
 		const before = await showObject(api, 'case', cases.outstanding)
@@ -159,7 +159,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	test('the receiving team sends it back, and the refusal is on the custody trail', async () => {
 		const handed = await (await hand(cases.refused, RECEIVING_TEAM)).json()
@@ -188,7 +188,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	test('an unaccepted handover is listed as outstanding for the sending team', async ({
 		page,
@@ -209,7 +209,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	test('a doorzending tells the applicant, and an internal move does not', async () => {
 		const announced = await (
@@ -231,7 +231,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	test('a case carries a handler and a coordinator, and the People tab shows both', async ({
 		page,
@@ -266,7 +266,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
 	test('a case type that asks for no coordinator asks for nobody', async () => {
 		const seats = await api.get(
@@ -283,7 +283,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	test('an externally homed case is in the same list and points at its home', async ({
 		page,
@@ -300,7 +300,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	test('the acts that perform work are disabled on an externally homed case', async () => {
 		const actions = await api.get(
@@ -321,7 +321,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	test('a leaver handover is previewed, and nothing moves until it is run', async () => {
 		const preview = await api.post(
@@ -343,7 +343,7 @@ test.describe('handing a case over', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
 	test('the leaver handover refuses a person handed their own work', async () => {
 		const response = await api.post(

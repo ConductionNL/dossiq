@@ -20,7 +20,7 @@
  * dossier of a shared instance collects other sessions' fixtures while this
  * one runs.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

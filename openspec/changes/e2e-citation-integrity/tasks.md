@@ -192,7 +192,22 @@ Without these, the same 149 come back. Each is a hydra-side or convention-side d
       non-credit into a credit, never a pass into a block. Out for review as
       a change to `.github`.
 - [ ] 5.2 **79 citations carry no anchor.** `@e2e openspec/specs/<x>/spec.md` with no `#` names a file, not a requirement, and credits nothing. Propose that gate-19 reject an anchorless citation rather than ignore it, since ignoring it is what makes it survive review.
-- [ ] 5.3 **23 citations point into `openspec/changes/**`.** Delta specs, `tasks.md`, `proposal.md`. The gate parses only `openspec/specs/`. Archiving a change silently breaks every one of them, which is how group 4 was created. Either teach the gate to resolve change-local specs, or require citations to name the canonical spec.
+- [x] 5.3 **23 citations point into `openspec/changes/**`.** Delta specs, `tasks.md`, `proposal.md`. The gate parses only `openspec/specs/`. Archiving a change silently breaks every one of them, which is how group 4 was created. Either teach the gate to resolve change-local specs, or require citations to name the canonical spec.
+      **Pass 2026-11-29 (help-dossiq-3), measured with gate-19 from `.github` main.** The gate half is
+      closed upstream: `change_spec_files()` / `is_change_spec_path()` parse the delta spec of every OPEN
+      change, so a citation into a live change credits today (85 `@e2e` lines do). What broke was the
+      archive move: 28 `@e2e` citations named a change that was archived or renamed (`case-views-shared-with-a-team`,
+      `lists-let-the-reader-choose-columns`, `staff-lists-show-drafts-on-request`, `woo-requests-gather-documents-from-sources`,
+      `parties-and-contact-moments-consume-pipelinq`, `task-dependencies-and-the-next-planned-action`, among others) and credited
+      nothing. Each is repointed to `openspec/specs/<cap>/spec.md#<slug>`, the slug taken from gate-19's own
+      `parse_spec_scenarios()`; the `scenario-` GitHub prefix is dropped where it was carried. Covered 528 -> 546 of 5938, no scenario
+      lost credit, the 12 exclude-versus-citation contradictions unchanged. The 73 `@spec` tags in `tests/e2e/` that named an
+      archived or missing change are repointed the same way (a scenario slug where the scenario exists, the heading's GitHub
+      anchor where a requirement is named, the spec file alone where the anchor is gone); no `@e2e` was added for them, since
+      a `@spec` is not a coverage claim. Left: `lists-let-the-reader-choose-columns.spec.ts` cites
+      `#requirement-a-reader-chooses-which-columns-a-list-shows-req-csl-col-01`, a requirement, not a scenario; which scenario its
+      test proves needs a read of the test (group 3 work). Citations into open changes are re-pointed when each change archives
+      (6.3).
 - [ ] 5.4 **26 citations claim a scenario the spec itself marks `@e2e exclude`.** Two statements contradict, nothing detects it, and the gate silently discards the test's claim. Add a check that flags a scenario carrying both.
       **Detector proposed 2026-09-12 in `.github#764`, advisory not blocking.** gate-19 now names
       each scenario carrying both an exclusion and a live citation, and asks for a decision

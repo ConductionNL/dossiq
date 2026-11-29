@@ -21,6 +21,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	getRequestToken,
 	objectId,
@@ -44,12 +45,9 @@ async function openSidebar(page: any, caseId: string) {
 	await dismissSupportDialog(page)
 	await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
 
-	// NcAppSidebar renders its own toggle while closed; open it when so.
-	const toggle = page.locator('.app-sidebar__toggle')
-	if (await toggle.isVisible()) await toggle.click()
-	const sidebar = page.locator('.app-sidebar')
-	await expect(sidebar).toBeVisible({ timeout: 15_000 })
-	return sidebar
+	// The case sidebar starts closed and its own toggle is hidden; the page
+	// opens it from the header's More menu (shared helper).
+	return openCaseSidebar(page)
 }
 
 test.describe('Case timeline — one history, in the sidebar', () => {

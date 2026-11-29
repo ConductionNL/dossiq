@@ -3,8 +3,19 @@
 /**
  * Dossiq Notificatie Service
  *
- * Handles ZGW notification (NRC) publishing — finds matching subscriptions
- * and delivers notifications via HTTP POST to registered callback URLs.
+ * Handles ZGW notification (NRC) publishing: finds the subscriptions
+ * (abonnementen) listening on the channel and hands one delivery per
+ * subscription to Integriq, which owns every outbound call (hydra ADR-094).
+ *
+ * PER ABONNEMENT (decisions of 29 Nov 2026, dossiq-delivers-nothing phase 3):
+ * each abonnement gets a Source of its own in Integriq
+ * ({@see self::SOURCE_EVENT} with `forRecord()`), holding its callback URL and
+ * its Authorization value; the delivery request ({@see self::DELIVERY_EVENT},
+ * kind `zgw-notificatie`) names that Source and carries only the notification
+ * body. No URL and no credential travels in a payload, and the callback's
+ * host is judged by Integriq (Nextcloud's remote-host rule) where the Source
+ * is made, so dossiq keeps no HTTP client and no address list of its own here.
+ * Without Integriq nothing is delivered, and that is logged.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -18,6 +29,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,17 +37,53 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTime;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
-use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
- * Service for publishing ZGW notifications to subscribers.
+ * Service for publishing ZGW notifications to subscribers, through Integriq.
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
  */
 class NotificatieService {
+
+	/**
+	 * Integriq's find-or-create Source command, named rather than imported so dossiq runs without Integriq.
+	 *
+	 * @var string
+	 */
+	public const SOURCE_EVENT = 'OCA\\Integriq\\Event\\SourceRequestedEvent';
+
+	/**
+	 * Integriq's delivery-request command (ADR-041), named for the same reason.
+	 *
+	 * @var string
+	 */
+	public const DELIVERY_EVENT = 'OCA\\Integriq\\Event\\DeliveryRequestedEvent';
+
+	/**
+	 * What this service delivers, as named on the Integriq seam.
+	 *
+	 * @var string
+	 */
+	public const DELIVERY_KIND = 'zgw-notificatie';
+
+	/**
+	 * The prefix of the discriminator that names an abonnement's own Source.
+	 *
+	 * @var string
+	 */
+	public const DISCRIMINATOR_PREFIX = 'abonnement-';
+
+	/**
+	 * The request timeout an abonnement's Source gets, in seconds (the old direct POST's).
+	 *
+	 * @var int
+	 */
+	private const TIMEOUT = 10;
 
 	/**
 	 * The OpenRegister ObjectService (loaded dynamically).
@@ -49,14 +97,16 @@ class NotificatieService {
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
 	 * @param LoggerInterface $logger The logger
-	 * @param OutboundUrlGuard $outboundGuard Decides which address a callback may be delivered to
+	 * @param IEventDispatcher $dispatcher Carries the Source and delivery requests to Integriq
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
 		private readonly LoggerInterface $logger,
-		private readonly OutboundUrlGuard $outboundGuard,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 		$this->loadOpenRegisterServices();
 	}//end __construct()
@@ -205,43 +255,171 @@ class NotificatieService {
 	}//end deliverToAll()
 
 	/**
-	 * Deliver notification to a single subscription if it matches.
+	 * Hand the notification for one subscription to Integriq, if the subscription listens to its channel.
 	 *
 	 * @param array $subscription The subscription data
 	 * @param array $notification The notification payload
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
 	private function deliverToSubscription(array $subscription, array $notification): void {
 		if ($this->listensTo(subscription: $subscription, notification: $notification) === false) {
 			return;
 		}
 
-		$callbackUrl = $subscription['callbackUrl'] ?? '';
-		if ($callbackUrl === '') {
+		$callbackUrl = trim((string)($subscription['callbackUrl'] ?? ''));
+		$abonnementId = self::subscriptionId(subscription: $subscription);
+		if ($callbackUrl === '' || $abonnementId === '') {
 			return;
 		}
 
-		// SSRF guard: the callback URL comes from a subscription, so it is
-		// resolved before anything connects to it: https only, no address inside
-		// the instance's own network.
-		$address = $this->outboundGuard->publicAddress(url: $callbackUrl);
-		if ($address === null) {
+		if (class_exists('\\' . self::SOURCE_EVENT) === false || class_exists('\\' . self::DELIVERY_EVENT) === false) {
 			$this->logger->warning(
-				'Notification delivery blocked: callback URL failed SSRF check',
-				['callbackUrl' => substr($callbackUrl, 0, 100)]
+				'Notification not delivered: Integriq, which makes outbound calls, is not installed',
+				['notificationChannel' => $notification['notificationChannel'], 'abonnement' => $abonnementId]
 			);
 			return;
 		}
 
-		// Delivered to the address that was inspected, without following a
-		// redirect: a redirect is a second URL that nobody inspected.
-		$this->postNotification(
-			callbackUrl: $callbackUrl,
-			options: ($this->deliveryOptions(subscription: $subscription, notification: $notification)
-				+ $this->outboundGuard->requestOptions(url: $callbackUrl, address: $address))
-		);
+		$sourceId = $this->sourceFor(abonnementId: $abonnementId, callbackUrl: $callbackUrl, auth: (string)($subscription['auth'] ?? ''));
+		if ($sourceId === null) {
+			return;
+		}
+
+		$this->requestDelivery(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
 	}//end deliverToSubscription()
+
+	/**
+	 * The uuid of the abonnement's own Source in Integriq, found, created or updated on request.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $callbackUrl  Its callback URL.
+	 * @param string $auth         Its Authorization value, or '' for none.
+	 *
+	 * @return string|null The Source uuid, or null after logging why there is none.
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 */
+	private function sourceFor(string $abonnementId, string $callbackUrl, string $auth): ?string {
+		// Integriq with integriq#4150 or later: forRecord() asks for the abonnement's own Source.
+		$eventClass = '\\' . self::SOURCE_EVENT;
+		$event = (new $eventClass(
+			sourceApp: AppIdentity::APP_ID,
+			baseUrl: $callbackUrl,
+			purpose: 'the ZGW notificaties callback of an abonnement',
+			timeoutSeconds: self::TIMEOUT,
+		))->forRecord(discriminator: self::discriminator(abonnementId: $abonnementId), authorization: $auth);
+
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$event->refuse(refusal: 'the request failed: ' . $e->getMessage());
+		}
+
+		$sourceId = trim((string)$event->getSourceId());
+		if ($event->isHandled() === false || $sourceId === '') {
+			// Integriq refuses a callback whose host this instance may not call, a fragment, or a slug it does not own.
+			$this->logger->warning(
+				'Notification not delivered: Integriq refused the callback',
+				['abonnement' => $abonnementId, 'callbackUrl' => substr($callbackUrl, 0, 100), 'reason' => (string)$event->getRefusal()]
+			);
+			return null;
+		}
+
+		return $sourceId;
+	}//end sourceFor()
+
+	/**
+	 * Ask Integriq to deliver the notification to the abonnement's Source.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $sourceId     Its Source in Integriq.
+	 * @param array  $notification The notification payload
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 */
+	private function requestDelivery(string $abonnementId, string $sourceId, array $notification): void {
+		$event = $this->deliveryEvent(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
+
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning('Notification delivery request failed', ['abonnement' => $abonnementId, 'exception' => $e->getMessage()]);
+			return;
+		}
+
+		if ($event->isHandled() === false || (int)$event->getMatchedSubscriptions() === 0) {
+			$this->logger->warning(
+				'Notification not delivered: Integriq did not route it',
+				['abonnement' => $abonnementId, 'notificationChannel' => $notification['notificationChannel']]
+			);
+			return;
+		}
+
+		$this->logger->info(
+			'Notification handed to Integriq',
+			['abonnement' => $abonnementId, 'notificationChannel' => $notification['notificationChannel'], 'eventId' => (string)$event->getResultId()]
+		);
+	}//end requestDelivery()
+
+	/**
+	 * The delivery request for one abonnement: its Source and the notification, nothing else.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $sourceId     Its Source in Integriq.
+	 * @param array  $notification The notification payload
+	 *
+	 * @return object The DeliveryRequestedEvent.
+	 */
+	private function deliveryEvent(string $abonnementId, string $sourceId, array $notification): object {
+		$eventClass = '\\' . self::DELIVERY_EVENT;
+		$mapping = (array)$this->zgwMappingService->getMapping(resourceKey: 'abonnement');
+
+		return new $eventClass(
+			sourceApp: AppIdentity::APP_ID,
+			subjectRegister: (string)($mapping['sourceRegister'] ?? ''),
+			subjectSchema: (string)($mapping['sourceSchema'] ?? ''),
+			subjectId: $abonnementId,
+			subjectLabel: 'abonnement ' . $abonnementId,
+			deliveryKind: self::DELIVERY_KIND,
+			channel: (string)$notification['notificationChannel'],
+			payload: ['targetSource' => $sourceId, 'body' => $notification],
+			correlationId: bin2hex(random_bytes(16)),
+			externalReference: (string)$notification['resourceUrl'],
+		);
+	}//end deliveryEvent()
+
+	/**
+	 * The uuid of a stored subscription.
+	 *
+	 * @param array $subscription The subscription data
+	 *
+	 * @return string The uuid, or '' when it has none.
+	 */
+	private static function subscriptionId(array $subscription): string {
+		$id = ($subscription['id'] ?? $subscription['uuid'] ?? $subscription['@self']['id'] ?? '');
+
+		return trim((string)$id);
+	}//end subscriptionId()
+
+	/**
+	 * The discriminator of an abonnement's own Source: letters, digits and dashes only.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 *
+	 * @return string The discriminator.
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 */
+	public static function discriminator(string $abonnementId): string {
+		$safe = trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $abonnementId), '-');
+
+		return substr(self::DISCRIMINATOR_PREFIX . strtolower($safe), 0, 64);
+	}//end discriminator()
 
 	/**
 	 * Whether the subscription listens to the notification's channel.
@@ -260,73 +438,4 @@ class NotificatieService {
 
 		return false;
 	}//end listensTo()
-
-	/**
-	 * The body, headers and timeout of one delivery; the subscription's auth goes along when set.
-	 *
-	 * @param array $subscription The subscription.
-	 * @param array $notification The notification.
-	 *
-	 * @return array
-	 */
-	private function deliveryOptions(array $subscription, array $notification): array {
-		$headers = ['Content-Type' => 'application/json'];
-		$auth = $subscription['auth'] ?? '';
-		if ($auth !== '') {
-			$headers['Authorization'] = $auth;
-		}
-
-		return [
-			'json' => $notification,
-			'headers' => $headers,
-			'timeout' => 10,
-		];
-	}//end deliveryOptions()
-
-	/**
-	 * POST the notification to the inspected callback; a failure is logged.
-	 *
-	 * @param string $callbackUrl The inspected callback URL.
-	 * @param array  $options     The request options, with the guard's pinning.
-	 *
-	 * @return void
-	 */
-	private function postNotification(string $callbackUrl, array $options): void {
-		try {
-			$this->httpPost(url: $callbackUrl, options: $options);
-
-			$this->logger->info(
-				'Notification delivered',
-				[
-					'notificationChannel' => $options['json']['notificationChannel'],
-					'callbackUrl' => $callbackUrl,
-				]
-			);
-		} catch (GuzzleException $e) {
-			$this->logger->warning(
-				'Notification delivery failed',
-				[
-					'callbackUrl' => $callbackUrl,
-					'exception' => $e->getMessage(),
-				]
-			);
-		}//end try
-	}//end postNotification()
-
-	/**
-	 * Make the POST request of one delivery.
-	 *
-	 * Its own method so a test can see the options a delivery connects with:
-	 * Guzzle is Nextcloud's, and is not there when the unit tests run.
-	 *
-	 * @param string $url The callback URL the guard approved.
-	 * @param array<string, mixed> $options The request options, the guard's included.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	protected function httpPost(string $url, array $options): void {
-		(new Client())->post($url, $options);
-	}//end httpPost()
 }//end class

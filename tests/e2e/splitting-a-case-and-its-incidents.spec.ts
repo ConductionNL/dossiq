@@ -19,7 +19,7 @@
  *
  * Runs against the nightly instance, not in the build loop.
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
