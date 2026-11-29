@@ -107,21 +107,31 @@ whoever deletes the code to discover.
       > 18 requirements and, for integriq's, the requirement of integriq's `stuf-zds-case-client`
       > spec that carries it.
 
-## Phase 3: Notificaties + webhooks re-point — staged
+## Phase 3: Notificaties + webhooks re-point — done
 
 Blocked on: **integriq subscription provisioning** (the ZGW notificaties fan-out is per-abonnement
 callback URLs stored as register objects; re-pointing needs either integriq's `notificaties` action
 kind fed per-callback, or a delivery-request per callback — the mapping is a design decision for
 the integriq side, tracked in `absorb-dossiq-deliveries` phase 2).
 
-- [ ] Re-point `ZgwService::publishNotification()` through the delivery seam
+- [x] Re-point `ZgwService::publishNotification()` through the delivery seam
       (`deliveryKind: 'zgw-notificatie'`); retire `NotificatieService`'s raw Guzzle client and one
       of the two duplicated SSRF CIDR lists.
-- [ ] Re-point `Actions/CallWebhookHandler` (slug-resolved webhooks) through the seam
+      Done per the 29 Nov 2026 decisions (per-callback routing (a), abonnement auth (a)):
+      `NotificatieService` asks Integriq for a Source of its own per abonnement
+      (`SourceRequestedEvent::forRecord('abonnement-<uuid>', <auth>)`, integriq#4150) and raises one
+      `DeliveryRequestedEvent` per abonnement whose payload is only `{targetSource, body}`; the
+      Guzzle client is gone and the callback no longer passes `OutboundUrlGuard` (Integriq judges
+      the host with Nextcloud's remote-host rule where it makes the Source). Tests:
+      `tests/Unit/Service/NotificatieServiceTest.php`; the notification rows left
+      `OutboundCallersTest`/`OutboundRefusalCasesTest`.
+- [x] Re-point `Actions/CallWebhookHandler` (slug-resolved webhooks) through the seam
       (`deliveryKind: 'webhook'`); retire `Transitions/WebhookHandler` (inline-URL, no SSRF guard)
       outright — flows configure the URL on the integriq subscription instead.
-- [ ] E2E: `tests/e2e/spec-coverage/integrations-and-flows.spec.ts` asserts the webhook action
+- [x] E2E: `tests/e2e/spec-coverage/integrations-and-flows.spec.ts` asserts the webhook action
       vocabulary — update alongside the retirement.
+      Both handlers are gone (webhook-steps-through-integriq) and the spec file no longer names
+      any webhook action vocabulary (checked 29 Nov 2026), so nothing is left to update.
 
 ## Phase 4: Dormant/mocked transports — staged
 
