@@ -34,6 +34,7 @@ use Closure;
 use OCA\Dossiq\Controller\Support\ComplaintMutationGate;
 use OCA\Dossiq\Kernel\Contracts\ComplaintAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintServiceInterface;
+use OCA\OpenRegister\Exception\ValidationException as OpenRegisterValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -110,7 +111,10 @@ class ComplaintController extends Controller {
 			// Authorize: any authenticated user can create a complaint.
 			$complaint = $this->complaintService->createComplaint($data);
 			return new JSONResponse($complaint, Http::STATUS_CREATED);
-		} catch (\RuntimeException | \InvalidArgumentException $e) {
+		} catch (\RuntimeException | \InvalidArgumentException | OpenRegisterValidationException $e) {
+			// OpenRegister refuses a complaint its schema does not accept with
+			// its own ValidationException, which is not a RuntimeException: it
+			// left as a 500 page, while its message names the field to fix.
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 	}//end create()
