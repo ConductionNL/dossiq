@@ -144,7 +144,7 @@ async function signIn(
  * @param api The request context.
  */
 async function lookup(api: APIRequestContext) {
-	return api.get('/index.php/apps/dossiq/api/kcc/contactmomenten', {
+	return api.get('/index.php/apps/dossiq/api/contactmomenten', {
 		headers: { 'OCS-APIRequest': 'true' },
 		params: { burgerId: SUBJECT },
 	})
