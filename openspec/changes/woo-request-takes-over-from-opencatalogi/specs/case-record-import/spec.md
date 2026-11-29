@@ -81,13 +81,20 @@ Otherwise it SHALL cancel the fresh timer, write `endDateCurrent`, `countExtensi
 arming code every in-flight term uses (REQ-TOT-006: SLA from the start date to the current end,
 breach after the last day), suspend it at once when suspended, and record one `verdaging` event per
 extension with the source's reason, the definition's legal basis and the case type's
-`extensionPeriod` as its days, so a later rebind keeps it. An engine that refuses the timer SHALL
-answer `not-armed`; a case without a statutory term `missing`.
+`extensionPeriod` as its days, so a later rebind keeps it. When the source gives no `endDate` (a
+suspended source has no fire moment), the end SHALL be the term's current end moved by the
+`extensionPeriod` for every carried extension the term does not count yet. An engine that refuses
+the timer SHALL answer `not-armed`; a case without a statutory term `missing`.
 
 #### Scenario: An extended, suspended source keeps both
 - **GIVEN** a source term with one extension, suspended, ending 2026-11-23
 - **WHEN** it is carried onto a case whose fresh term ends 28 days after receipt
 - **THEN** the term SHALL end 2026-11-23 with one extension, status `paused`, a new timer armed at that end and suspended, and the fresh timer cancelled
+
+#### Scenario: A suspended source without an end date keeps its extension
+- **GIVEN** a source term with one extension, suspended, without an end date
+- **WHEN** it is carried onto a case whose fresh term ends 2026-12-08, with an extension period of 14 days
+- **THEN** the term SHALL end 2026-12-22 with one extension, status `paused`, and a new timer armed at that end and suspended
 
 #### Scenario: A carried term is not armed twice
 - **GIVEN** a term carried by an earlier run

@@ -227,12 +227,39 @@ class TermCarryOver {
 	 */
 	private function rewritten(array $instance, CarriedTerm $carried): array {
 		$patch = ['countExtensions' => $carried->extensions, 'status' => $carried->status(), 'engineTimerId' => ''];
-		if ($carried->deadline !== '') {
-			$patch['endDateCurrent'] = $carried->deadline;
+		$deadline = $carried->deadline;
+		if ($deadline === '') {
+			$deadline = $this->extendedEnd(instance: $instance, carried: $carried);
+		}
+
+		if ($deadline !== '') {
+			$patch['endDateCurrent'] = $deadline;
 		}
 
 		return ($this->terms->updateTermijnInstance(termInstanceId: (string)($instance['id'] ?? ''), patch: $patch) ?? (array_merge($instance, $patch)));
 	}//end rewritten()
+
+	/**
+	 * The end of a term whose source gives no end date (a suspended source has no
+	 * fire moment): the instance's end moved by one extension period for every
+	 * carried extension the instance does not count yet, or '' when there is none.
+	 *
+	 * @param array<string, mixed> $instance The case's statutory term instance.
+	 * @param CarriedTerm          $carried  The carried state.
+	 *
+	 * @return string The end, `Y-m-d`, or ''.
+	 *
+	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 */
+	private function extendedEnd(array $instance, CarriedTerm $carried): string {
+		$missing = ($carried->extensions - max(0, (int)($instance['countExtensions'] ?? 0)));
+		$current = (string)$this->dates->toCalendarDateOrNull(value: ($instance['endDateCurrent'] ?? null));
+		if ($missing <= 0 || $carried->days <= 0 || $current === '') {
+			return '';
+		}
+
+		return (new \DateTimeImmutable($current))->modify(sprintf('+%d days', ($missing * $carried->days)))->format('Y-m-d');
+	}//end extendedEnd()
 
 	/**
 	 * Record each carried extension as a verdaging on the instance.
