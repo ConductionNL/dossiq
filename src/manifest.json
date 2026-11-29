@@ -7686,10 +7686,10 @@
 					},
 					{
 						"id": "case-inspect-runs",
-						"type": "navigate",
+						"type": "open-modal",
 						"label": "Inspect flow runs",
 						"icon": "MagnifyScan",
-						"target": "/index.php/apps/openregister/#/flows/runs?subjectUuid={objectId}",
+						"target": "CaseFlowRunsDialog",
 						"visibleWhen": {
 							"endpoint": "/index.php/apps/dossiq/api/inspect/availability",
 							"field": "isAdmin",

@@ -143,6 +143,7 @@ const CaseLocationDialog = lazyComponent(() => import('./dialogs/CaseLocationDia
 const CasePlanFollowUpDialog = lazyComponent(() => import('./dialogs/CasePlanFollowUpDialog.vue'), 'CasePlanFollowUpDialog')
 const CasePublishDialog = lazyComponent(() => import('./dialogs/CasePublishDialog.vue'), 'CasePublishDialog')
 const CaseRawDataDialog = lazyComponent(() => import('./dialogs/CaseRawDataDialog.vue'), 'CaseRawDataDialog')
+const CaseFlowRunsDialog = lazyComponent(() => import('./dialogs/CaseFlowRunsDialog.vue'), 'CaseFlowRunsDialog')
 const CaseRebindDialog = lazyComponent(() => import('./dialogs/CaseRebindDialog.vue'), 'CaseRebindDialog')
 const CaseSplitDialog = lazyComponent(() => import('./dialogs/CaseSplitDialog.vue'), 'CaseSplitDialog')
 const CaseStartFlowDialog = lazyComponent(() => import('./dialogs/CaseStartFlowDialog.vue'), 'CaseStartFlowDialog')
@@ -653,6 +654,15 @@ const registry = {
 		component: CaseRawDataDialog,
 		propsSchema: {},
 		_note: 'The Raw data entry of the CaseDetail Inspect action. NOT CnObjectMetadataModal, which the design named: that component takes a REQUIRED `objectData` object and an open-modal action forwards its props verbatim, so the manifest has no way to hand it the case, and what it renders is the `@self` block rather than the record, so it would answer who owns the case and never show a stored property. Deleted the day nextcloud-vue ships a metadata modal that resolves its own object from the page context. It reads the case from the ROUTE, for the reason CaseCopyDialog does. Hiding it from a handler is an affordance and not a control: the fetch goes to OpenRegister, which refuses on its own, and the dialog prints the refusal rather than opening empty.',
+	},
+
+	// --- Every flow run on the case, each opening OpenRegister's run page (row 2.22, REQ-CRS-27). ---
+	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+	CaseFlowRunsDialog: {
+		kind: 'modal',
+		component: CaseFlowRunsDialog,
+		propsSchema: {},
+		_note: 'The View flow runs entry of the CaseDetail Inspect action. It replaced a navigate to /apps/openregister/#/flows/runs?subjectUuid=…, which OpenRegister (HTML5 history router, no per-subject runs list) answered with its start page. Lists the case\'s running and finished runs from OpenRegister\'s subject-scoped reads and opens each on OpenRegister\'s run page, whose Steps and Context tabs hold the steps and the variables. Reads the case from the ROUTE, as CaseRawDataDialog does.',
 	},
 
 	// --- Start a sub-process for the case (case-actions-menu, row A25). ---
