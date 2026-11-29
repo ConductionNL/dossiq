@@ -976,8 +976,49 @@ class WorkQueueServiceTest extends TestCase {
 		$items = $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('2026-08-05', $items[0]['deadline']);
-		self::assertSame([['case' => 'case-1']], $this->objects->searches['deadlineInstance']);
+		self::assertSame([['case' => ['case-1'], '_limit' => 1000]], $this->objects->searches['deadlineInstance']);
 	}//end testTheNearestOpenTermDecidesTheDeadline()
+
+	/**
+	 * A queue of many cases reads their terms in one batched search, and each case still gets
+	 * the nearest end of its own open terms.
+	 *
+	 * @return void
+	 */
+	public function testTheQueueReadsItsTermsInOneBatch(): void {
+		$this->seedOpenCase(['id' => 'case-1', 'deadline' => '2026-12-31']);
+		$this->seedOpenCase(['id' => 'case-2', 'deadline' => '2026-12-30']);
+		$this->seedOpenCase(['id' => 'case-3', 'deadline' => '2026-12-29']);
+		foreach ([
+			['id' => 't1', 'case' => 'case-1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-20'],
+			['id' => 't2', 'case' => 'case-1', 'status' => 'paused', 'endDateCurrent' => '2026-08-04'],
+			['id' => 't3', 'case' => 'case-2', 'status' => 'afgerond', 'endDateCurrent' => '2026-07-01'],
+			['id' => 't4', 'case' => 'case-3', 'status' => 'exceeded', 'endDateCurrent' => '2026-07-15'],
+			['id' => 't5', 'case' => 'case-9', 'status' => 'lopend', 'endDateCurrent' => '2026-07-14'],
+		] as $term) {
+			$this->objects->saveObject($term, new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'deadlineInstance')));
+		}
+
+		$deadlines = array_column($this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13')), 'deadline', 'id');
+
+		self::assertSame('2026-08-04', $deadlines['case-1']);
+		self::assertSame('2026-12-30', $deadlines['case-2']);
+		self::assertSame('2026-07-15', $deadlines['case-3']);
+		self::assertCount(1, $this->objects->searches['deadlineInstance']);
+		self::assertSame(['case-1', 'case-2', 'case-3'], $this->sortedCopy($this->objects->searches['deadlineInstance'][0]['case']));
+	}//end testTheQueueReadsItsTermsInOneBatch()
+
+	/**
+	 * A sorted copy of a list.
+	 *
+	 * @param array<int, string> $list The list.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sortedCopy(array $list): array {
+		sort($list);
+		return $list;
+	}//end sortedCopy()
 
 	/**
 	 * Without a term schema, or when the terms cannot be read, the case's own deadline counts; a
@@ -1264,6 +1305,15 @@ class FakeWorkQueueStore {
 				$rows,
 				static function (array $row) use ($fieldFilters): bool {
 					foreach ($fieldFilters as $key => $value) {
+						// A list is IN, as OpenRegister reads it.
+						if (is_array($value) === true && array_is_list($value) === true) {
+							if (in_array(($row[$key] ?? null), $value, true) === false) {
+								return false;
+							}
+
+							continue;
+						}
+
 						if (($row[$key] ?? null) !== $value) {
 							return false;
 						}
