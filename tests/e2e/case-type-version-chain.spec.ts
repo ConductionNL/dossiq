@@ -134,7 +134,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('a new version keeps the identifier and carries the workflow', async ({
 		playwright,
@@ -163,7 +163,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	 * The endpoint and the declared panel must answer the same rows, or the
 	 * page and the dialog disagree about what the chain is.
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('the chain endpoint lists both versions, newest first', async ({
 		playwright,
@@ -187,7 +187,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('publishing the draft closes the version it replaces', async ({
 		playwright,
@@ -234,7 +234,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	/**
 	 * 🔴 The point of minting an object rather than editing one.
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('a case already running stays on the version it was filed under', async ({
 		playwright,
@@ -248,7 +248,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('the preview names the landing status and what the version changes', async ({
 		playwright,
@@ -277,7 +277,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('moving the case rebinds it to the other version and its own status', async ({
 		playwright,
@@ -315,7 +315,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	 * 🔴 The refusal names the status, because the name is the only thing the
 	 * person reading it can act on.
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('a status the other version does not carry refuses the move by name', async ({
 		playwright,
@@ -367,7 +367,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	})
 
 	/**
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('a move with no reason is refused', async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
@@ -388,7 +388,7 @@ test.describe('A case type carries its versions, and a case can move along them'
 	/**
 	 * Deprecate closes a superseded version, and refuses the one in use.
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	test('deprecate refuses the version new cases are filed under', async ({
 		playwright,

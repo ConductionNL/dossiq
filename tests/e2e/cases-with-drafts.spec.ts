@@ -18,7 +18,7 @@
  * on a create is how that instance takes a draft (OpenRegister
  * DraftStatusPolicy).
  *
- * @spec openspec/changes/staff-lists-show-drafts-on-request/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -137,7 +137,7 @@ test.describe('Drafts on the Cases list', () => {
 		await adminApi.dispose()
 	})
 
-	// @e2e openspec/changes/staff-lists-show-drafts-on-request/specs/case-management/spec.md#a-colleagues-draft-is-not-in-the-work-list
+	// @e2e openspec/specs/case-management/spec.md#a-colleagues-draft-is-not-in-the-work-list
 	test('a draft shows under With drafts only', async ({ page }) => {
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
