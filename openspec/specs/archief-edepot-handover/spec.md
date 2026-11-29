@@ -51,6 +51,13 @@ skipping held objects) is OpenRegister's.
 - **THEN** dossiq MUST release the hold
 - **AND** the case MUST re-enter OR's archival evaluation without manual re-nomination
 
+#### Scenario: A proceeding that ends without a decision releases the hold
+
+- **GIVEN** a case on legal hold for an objection proceeding
+- **WHEN** the proceeding is written with status Handled, Inadmissible or Withdrawn
+- **THEN** dossiq MUST release the hold, also when no decision record exists
+- **AND** an update that leaves the proceeding in a running status MUST NOT change the hold
+
 ### Requirement: SIP building and submission MUST run through the OpenRegister e-Depot pipeline
 
 Dossiq SHALL delegate MDTO/TMLO metadata generation, SIP packaging, transfer batching, in-flow

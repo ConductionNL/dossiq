@@ -98,6 +98,8 @@ class BezwaarSubscriptionRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bezwaar-lifecycle/spec.md
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	public function subscribe(IEventDispatcher $dispatcher): void {
 		// Bezwaar-lifecycle observer — routes bezwaar/hearing/advice/decision
@@ -122,18 +124,21 @@ class BezwaarSubscriptionRegistrar {
 
 		// Bezwaar/beroep legal hold: when an Awb proceeding (objection) is
 		// registered the linked case gets an OpenRegister legal hold; when the
-		// proceeding reaches its final outcome (bezwaarDecision / appealDecision)
-		// the hold is released. Hold storage + enforcement are OpenRegister's
-		// (ADR-022 / migrate-archival-to-or) — this replaces the retired
-		// ArchivalTriggerService `opgeschort-juridische-procedure` status.
-		$this->subscribeFiltered(
-			dispatcher: $dispatcher,
-			subscription: new FilteredSubscription(
-				event: ObjectCreatedEvent::class,
-				listener: BezwaarLegalHoldListener::class,
-				schemas: self::LEGAL_HOLD_SCHEMAS
-			)
-		);
+		// proceeding reaches its final outcome (bezwaarDecision / appealDecision,
+		// or an objection proceeding written into a final status) the hold is
+		// released. Updates are subscribed for that last case: a withdrawn or
+		// inadmissible proceeding produces no decision record. Hold storage +
+		// enforcement are OpenRegister's (ADR-022 / migrate-archival-to-or).
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			$this->subscribeFiltered(
+				dispatcher: $dispatcher,
+				subscription: new FilteredSubscription(
+					event: $event,
+					listener: BezwaarLegalHoldListener::class,
+					schemas: self::LEGAL_HOLD_SCHEMAS
+				)
+			);
+		}
 	}//end subscribe()
 
 	/**

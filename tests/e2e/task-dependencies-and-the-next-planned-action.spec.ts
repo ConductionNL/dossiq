@@ -130,7 +130,7 @@ test.describe('The case says what happens next', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md#the-case-answers-what-happens-next
+	// @e2e openspec/specs/task-management/spec.md#the-case-answers-what-happens-next
 	// @e2e task-management::the-case-answers-what-happens-next
 	test('the planned action schemas reached this instance', async () => {
 		expect(
@@ -139,7 +139,7 @@ test.describe('The case says what happens next', () => {
 		).toBe(true)
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md#the-case-answers-what-happens-next
+	// @e2e openspec/specs/task-management/spec.md#the-case-answers-what-happens-next
 	// @e2e task-management::the-case-answers-what-happens-next
 	test('the case answers what happens next, without its history', async () => {
 		test.skip(schemasPresent === false, 'the plannedAction schemas are absent')
@@ -168,7 +168,7 @@ test.describe('The case says what happens next', () => {
 		expect(objectId(action)).toBeTruthy()
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md#completing-one-action-plans-the-next
+	// @e2e openspec/specs/task-management/spec.md#completing-one-action-plans-the-next
 	// @e2e task-management::completing-one-action-plans-the-next
 	test('completing one action plans the one its type declares', async () => {
 		test.skip(schemasPresent === false, 'the plannedAction schemas are absent')
@@ -204,7 +204,7 @@ test.describe('The case says what happens next', () => {
 		expect(String(completed.state)).toBe('completed')
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md#completing-one-action-plans-the-next
+	// @e2e openspec/specs/task-management/spec.md#completing-one-action-plans-the-next
 	// @e2e task-management::completing-one-action-plans-the-next
 	test('a chain ends where the type declares no successor', async () => {
 		test.skip(schemasPresent === false, 'the plannedAction schemas are absent')
@@ -231,7 +231,7 @@ test.describe('The case says what happens next', () => {
 		expect(String(completed.state)).toBe('completed')
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md#the-case-answers-what-happens-next
+	// @e2e openspec/specs/task-management/spec.md#the-case-answers-what-happens-next
 	// @e2e task-management::the-case-answers-what-happens-next
 	test('an ungranted principal cannot complete an action', async ({
 		playwright,
@@ -274,7 +274,7 @@ test.describe('The case says what happens next', () => {
 		expect(String(unchanged.state)).toBe('planned')
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md#the-hearing-moves-and-the-timeline-follows
+	// @e2e openspec/specs/milestone-tracking/spec.md#the-hearing-moves-and-the-timeline-follows
 	// @e2e milestone-tracking::the-hearing-moves-and-the-timeline-follows
 	test('a milestone declares the item it waits for, and it is stored', async () => {
 		// The projection itself is arithmetic and is pinned in
@@ -313,7 +313,7 @@ test.describe('The case says what happens next', () => {
 		expect(String(readBack.ownerRole)).toBe('assignee')
 	})
 
-	// @e2e openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md#a-cycle-is-refused-when-the-case-type-is-saved
+	// @e2e openspec/specs/milestone-tracking/spec.md#a-cycle-is-refused-when-the-case-type-is-saved
 	// @e2e milestone-tracking::a-cycle-is-refused-when-the-case-type-is-saved
 	test('a milestone that waits for itself is refused', async () => {
 		// The listener is a PRE-persist guard, so the refusal has to come back

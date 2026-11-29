@@ -22,7 +22,6 @@ import {
 	ensureCaseType,
 	getRequestToken,
 	objectId,
-	REGISTER,
 	showObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
@@ -75,10 +74,15 @@ test.describe('A term declares how it counts', () => {
 		playwright,
 		baseURL,
 	}) => {
-		await page.goto(`/apps/${REGISTER}/settings`, PAGE_LOAD)
-		await page.getByText('Termijnen', { exact: false }).first().click()
+		// The term definitions live on the admin settings page, Advanced tab,
+		// section "AWB term definitions" (the General tab's summary links
+		// there as "All term definitions").
+		await page.goto('/index.php/settings/admin/dossiq#advanced', PAGE_LOAD)
+		await page.locator('#section-term-definitions-all').scrollIntoViewIfNeeded()
 
-		const pills = page.getByTestId('deadline-counting-mode-pill')
+		const pills = page
+			.locator('#section-term-definitions-all')
+			.getByTestId('deadline-counting-mode-pill')
 		await expect(pills.first()).toBeVisible({ timeout: 30_000 })
 
 		// Both modes are readable, which is the point: a pill that only ever
