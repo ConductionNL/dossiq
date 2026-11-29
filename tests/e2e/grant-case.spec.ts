@@ -279,7 +279,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await page.getByRole('tab', { name: /History/ }).first().click()
 		await expect(page.getByText('Interim report received', { exact: false }).first()).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByText(/Interim report assessed as voldoende/).first()).toBeVisible()
-		await expect(page.getByText(number).first()).toBeVisible()
+		await expect(page.getByText(number).filter({ visible: true }).first()).toBeVisible()
 		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 
@@ -357,6 +357,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await page.getByText('Settlement', { exact: true }).first().scrollIntoViewIfNeeded()
 		const settled = page.getByRole('row').filter({ hasText: '€35,000.00' }).filter({ hasText: 'Settled' })
 		await expect(settled, 'the settlement reads settled at 35.000').toBeVisible({ timeout: 20_000 })
+		await expect(settled, 'a settled settlement carries the day it was settled').not.toContainText('Not yet')
 		await page.getByText('Recovery', { exact: true }).first().scrollIntoViewIfNeeded()
 		const proposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
 		await expect(proposed, 'a recovery of 5.000 is proposed on the case').toBeVisible({ timeout: 20_000 })
