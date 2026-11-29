@@ -2615,3 +2615,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         to. Four suppressions become two. phpmd: zero findings on the five files under both rulesets.
         Characterisation, green before and after: the nine Drc controller suites (171 tests). Own tests:
         `tests/Unit/Controller/Support/DrcDocumentHelpersTest.php` (4).
+  - [x] 8fg Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
+        instance: `WooStartFromListener::payload()`, `BezwaarLifecycleListener::extractObject()` and
+        `DocumentJoinHomingListener::payload()` call `(new EventObjectPayload())->...`, so PHPMD reports nothing for
+        the rule without them. Found by lifting every `@SuppressWarnings(PHPMD.*)` in `lib/` one at a time against
+        both rulesets the `phpmd` script runs; these three were the only ones that report nothing. Docblocks only; no
+        code moved. `phpmd.suppressWarnings` 177 to 174 (baseline 178 to 174).

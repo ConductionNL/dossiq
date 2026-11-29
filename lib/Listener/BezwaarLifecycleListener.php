@@ -136,8 +136,6 @@ class BezwaarLifecycleListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EventObjectPayload is a stateless reader.
-	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
