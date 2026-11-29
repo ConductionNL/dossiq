@@ -1,5 +1,5 @@
 {
-  "_note": "deadline-signals-on-the-dashboard (REQ-SIG-004, board DqDashboard Termijnsignalen): termSignalFrom is the day a case enters the last quarter of its term, so the dashboard filters late cases and cases with under a quarter of their term left with one server-side filter. Declared after `deadline`, which it reads: save-time calculations run in declaration order and see the ones before them. case 1.62.0.",
+  "_note": "deadline-signals-on-the-dashboard (REQ-SIG-004, board DqDashboard Termijnsignalen): termSignalFrom is the day a case enters the last quarter of its term, so the dashboard filters late cases and cases with under a quarter of their term left with one server-side filter. Declared after `deadline`, which it reads: save-time calculations run in declaration order and see the ones before them. case 1.62.0. case 1.65.0 declares the property: OpenRegister's MagicMapper discards a materialised value the schema does not declare as a property, so before it no case ever carried termSignalFrom and Deadlines stayed empty (live pass 29 Nov 2026).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,17 @@
   "components": {
     "schemas": {
       "case": {
-        "version": "1.62.0",
+        "version": "1.65.0",
+        "properties": {
+          "termSignalFrom": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "title": "Term signal from",
+            "description": "The day the case enters the last quarter of its term.",
+            "visible": false
+          }
+        },
         "configuration": {
           "x-openregister-calculations": {
             "termSignalFrom": {

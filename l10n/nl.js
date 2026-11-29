@@ -13170,7 +13170,9 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Term signal from": "Termijnsignaal vanaf",
+        "The day the case enters the last quarter of its term.": "De dag waarop de zaak het laatste kwart van haar termijn ingaat."
     },
     "nplurals=2; plural=(n != 1);"
 )
