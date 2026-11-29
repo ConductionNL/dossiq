@@ -6934,10 +6934,10 @@
 						"title": "Decision letters on this case",
 						"subtitle": "In order of issue, with what holds and what was replaced",
 						"icon": "FileDocumentMultipleOutline",
-						"_note": "DqZaakBesluiten Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's chain route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
+						"_note": "DqZaakBesluiten Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's decision-letters route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
 						"content": {
 							"endpointSource": {
-								"url": "/apps/dossiq/api/cases/@objectId/beschikkingen",
+								"url": "/apps/dossiq/api/cases/@objectId/decision-letters",
 								"responsePath": "results"
 							},
 							"presentation": "rows",

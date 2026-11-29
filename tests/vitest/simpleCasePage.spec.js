@@ -439,7 +439,7 @@ describe('the tabs', () => {
 		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests'])
 		// The chain reads dossiq's chain route and starts a wijzigingsbeschikking on the one in force only (beschikking-chain-on-the-case).
 		const chain = simple.widgets.find((widget) => widget.id === 'case-decision-chain')
-		expect(chain.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/beschikkingen', responsePath: 'results' })
+		expect(chain.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/decision-letters', responsePath: 'results' })
 		expect(chain.content.rowAction).toMatchObject({ endpoint: '/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment', method: 'POST', labels: { field: 'state', map: { replaced: '', draft: '' } } })
 		expect(chain.content.pill.cases.map((entry) => entry.label)).toEqual(['In force now', 'Replaced by {replacedBy}', 'Replaced'])
 		const advice = simple.widgets.find((widget) => widget.id === 'case-advice-requests')

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq Case Beschikking Chain Controller
+ * Dossiq Case Decision Letter Chain Controller
  *
  * Answers the case page's card "Beschikkingen van deze zaak" (board
  * DqZaakBesluiten): every beschikking of the case in issue order.
@@ -26,29 +26,29 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\BeschikkingChainReader;
+use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
 /**
- * GET /api/cases/{id}/beschikkingen.
+ * GET /api/cases/{id}/decision-letters.
  *
  * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
  */
-class CaseBeschikkingChainController extends Controller {
+class CaseDecisionLetterChainController extends Controller {
 	/**
 	 * Constructor.
 	 *
 	 * @param string                 $appName The app name.
 	 * @param IRequest               $request The request.
-	 * @param BeschikkingChainReader $chain   Reads the case's beschikkingen for the signed-in user.
+	 * @param DecisionLetterChainReader $chain   Reads the case's beschikkingen for the signed-in user.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BeschikkingChainReader $chain,
+		private readonly DecisionLetterChainReader $chain,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

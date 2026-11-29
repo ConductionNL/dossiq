@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for CaseBeschikkingChainController: the chain for a reader of
+ * Unit tests for CaseDecisionLetterChainController: the chain for a reader of
  * the case, and a refusal answered with its own sentence and status.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\CaseBeschikkingChainController;
+use OCA\Dossiq\Controller\CaseDecisionLetterChainController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\BeschikkingChainReader;
+use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Controller\CaseBeschikkingChainController
+ * @covers \OCA\Dossiq\Controller\CaseDecisionLetterChainController
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class CaseBeschikkingChainControllerTest extends TestCase {
+class CaseDecisionLetterChainControllerTest extends TestCase {
 
 	/**
 	 * The chain reader double.
 	 *
-	 * @var BeschikkingChainReader&MockObject
+	 * @var DecisionLetterChainReader&MockObject
 	 */
-	private BeschikkingChainReader&MockObject $reader;
+	private DecisionLetterChainReader&MockObject $reader;
 
 	/**
 	 * Set up the reader double.
@@ -42,16 +42,16 @@ class CaseBeschikkingChainControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->reader = $this->createMock(originalClassName: BeschikkingChainReader::class);
+		$this->reader = $this->createMock(originalClassName: DecisionLetterChainReader::class);
 	}//end setUp()
 
 	/**
 	 * The controller under test.
 	 *
-	 * @return CaseBeschikkingChainController
+	 * @return CaseDecisionLetterChainController
 	 */
-	private function controller(): CaseBeschikkingChainController {
-		return new CaseBeschikkingChainController(
+	private function controller(): CaseDecisionLetterChainController {
+		return new CaseDecisionLetterChainController(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			chain: $this->reader,

@@ -773,7 +773,7 @@ $extra = [
     ['name' => 'beschikking#onderteken',  'url' => '/api/beschikkingen/{id}/onderteken',       'verb' => 'PATCH'],
     ['name' => 'beschikking#verzend',     'url' => '/api/beschikkingen/{id}/verzend',          'verb' => 'PATCH'],
     ['name' => 'beschikking#successor', 'url' => '/api/beschikkingen/{id}/successor', 'verb' => 'POST'],
-    ['name' => 'caseBeschikkingChain#index', 'url' => '/api/cases/{id}/beschikkingen', 'verb' => 'GET'],
+    ['name' => 'caseDecisionLetterChain#index', 'url' => '/api/cases/{id}/decision-letters', 'verb' => 'GET'],
     ['name' => 'beschikking#update',      'url' => '/api/beschikkingen/{id}',                  'verb' => 'PATCH'],
 
         // ── Consultation (advice requests and responses) ─────────────────

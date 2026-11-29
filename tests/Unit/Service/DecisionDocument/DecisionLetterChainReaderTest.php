@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for BeschikkingChainReader: the chain for a reader of the case;
+ * Unit tests for DecisionLetterChainReader: the chain for a reader of the case;
  * 401 anonymous and 403 without read access, neither reading anything.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -12,11 +12,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Service\Beschikking\BeschikkingChainReader;
+use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -24,11 +24,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingChainReader
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingChain
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class BeschikkingChainReaderTest extends TestCase {
+class DecisionLetterChainReaderTest extends TestCase {
 
 	/**
 	 * The session double.
@@ -66,10 +66,10 @@ class BeschikkingChainReaderTest extends TestCase {
 	/**
 	 * The reader under test.
 	 *
-	 * @return BeschikkingChainReader
+	 * @return DecisionLetterChainReader
 	 */
-	private function reader(): BeschikkingChainReader {
-		return new BeschikkingChainReader(session: $this->session, guard: $this->guard, repository: $this->repository);
+	private function reader(): DecisionLetterChainReader {
+		return new DecisionLetterChainReader(session: $this->session, guard: $this->guard, repository: $this->repository);
 	}//end reader()
 
 	/**

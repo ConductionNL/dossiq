@@ -15,13 +15,14 @@
   beschikkingen (`caseId`, `supersedes`, `supersededBy` are facetable). (UI waits for board
   DqZaakBesluiten chain, decision 162)
   - Card `case-decision-chain` (record-list) on the Decisions tab after the decision letter
-    (`src/menu-layout.simple.json`), read from `GET /api/cases/{id}/beschikkingen`
-    (`CaseBeschikkingChainController::index`, case read access): `BeschikkingChain` orders the case's
+    (`src/menu-layout.simple.json`), read from `GET /api/cases/{id}/decision-letters`
+    (`CaseDecisionLetterChainController::index` through `DecisionLetterChainReader`, case read access): `DecisionLetterChain` orders the case's
     beschikkingen and gives each its state (in force while signed and naming no successor, replaced,
     draft), the number that replaced it, its issue date, and for a draft correction the number it
     corrects. The route exists because the pill names the successor's NUMBER, which the stored
-    `supersededBy` (an id) does not carry. Tests: `BeschikkingChainTest`,
-    `BeschikkingRepositoryByCaseTest`, `CaseBeschikkingChainControllerTest`.
+    `supersededBy` (an id) does not carry. Tests: `DecisionLetterChainTest`,
+    `DecisionLetterChainReaderTest`, `BeschikkingRepositoryByCaseTest`, `CaseDecisionLetterChainControllerTest`.
+    Named generically (decision 182, gate-119), not after the procedure.
 - [x] 2.2 Wire the two actions to `POST /api/beschikkingen/{id}/successor` and show a refusal's
   sentence as it comes back. (UI waits for board DqZaakBesluiten chain, decision 162)
   - The board's one action "Correctie starten" is the row action on the beschikking in force:

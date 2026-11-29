@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Dossiq BeschikkingChainReader.
+ * Dossiq DecisionLetterChainReader.
  *
  * Reads the beschikkingen of one case as a chain for the signed-in user, once
  * that user may read the case.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,10 +25,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCP\IUserSession;
 
 /**
@@ -36,7 +37,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
  */
-class BeschikkingChainReader {
+class DecisionLetterChainReader {
 
 	/**
 	 * Constructor.
@@ -80,6 +81,6 @@ class BeschikkingChainReader {
 			);
 		}
 
-		return (new BeschikkingChain())->rowsOf(rows: $this->repository->findByCase(caseId: $caseId));
+		return (new DecisionLetterChain())->rowsOf(rows: $this->repository->findByCase(caseId: $caseId));
 	}//end forCase()
 }//end class

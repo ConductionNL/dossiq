@@ -11966,9 +11966,9 @@
                 }
             }
         },
-        "/cases/{id}/beschikkingen": {
+        "/cases/{id}/decision-letters": {
             "get": {
-                "operationId": "beschikking-chain",
+                "operationId": "case-decision-letter-chain",
                 "summary": "The beschikkingen of a case in issue order",
                 "description": "The beschikkingen of a case in issue order, each saying whether it is in force, replaced (and by which number) or a draft. Needs a signed-in Nextcloud user with read access to the case.",
                 "tags": [

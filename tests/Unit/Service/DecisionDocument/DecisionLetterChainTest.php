@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for BeschikkingChain: a case's beschikkingen in issue order,
+ * Unit tests for DecisionLetterChain: a case's beschikkingen in issue order,
  * each in force, replaced (with the number that replaced it) or a draft, its
  * number under the field of its kind, and a draft correction naming the
  * number it corrects.
@@ -14,15 +14,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\Beschikking\BeschikkingChain;
+use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingChain
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetterChain
  */
-class BeschikkingChainTest extends TestCase {
+class DecisionLetterChainTest extends TestCase {
 
 	/**
 	 * A case with a beschikking and two corrections, stored out of order, the
@@ -62,7 +62,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChainListsEveryBeschikkingInIssueOrder(): void {
-		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
+		$chain = (new DecisionLetterChain())->rowsOf(rows: $this->storedChain());
 
 		$this->assertSame(expected: ['b1', 'b2', 'b3', 'b4'], actual: array_column($chain, 'id'));
 		$this->assertSame(expected: ['B-2026-000123', 'B-2026-000124', 'B-2026-000125', 'B-2026-000126'], actual: array_column($chain, 'reference'));
@@ -74,7 +74,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachSaysWhetherItIsInForceOrWhichReplacedIt(): void {
-		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
+		$chain = (new DecisionLetterChain())->rowsOf(rows: $this->storedChain());
 
 		$this->assertSame(expected: ['replaced', 'replaced', 'replaced', 'draft'], actual: array_column($chain, 'state'));
 		$this->assertSame(expected: ['B-2026-000124', 'B-2026-000125', 'B-2026-000126', ''], actual: array_column($chain, 'replacedBy'));
@@ -87,7 +87,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedBeschikkingWithoutASuccessorIsInForce(): void {
-		$chain = (new BeschikkingChain())->rowsOf(
+		$chain = (new DecisionLetterChain())->rowsOf(
 			rows: [
 				['id' => 'a', 'reference' => 'B-1', 'currentStatus' => 'signed', '@self' => ['created' => '2026-01-01']],
 				['id' => 'b', 'reference' => 'B-2', 'currentStatus' => 'approved-mandate', '@self' => ['created' => '2026-01-02']],
@@ -105,7 +105,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNumberSitsUnderTheFieldOfItsKind(): void {
-		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
+		$chain = (new DecisionLetterChain())->rowsOf(rows: $this->storedChain());
 
 		$this->assertSame(expected: ['B-2026-000123', '', '', ''], actual: array_column($chain, 'decisionReference'));
 		$this->assertSame(expected: ['', 'B-2026-000124', 'B-2026-000125', ''], actual: array_column($chain, 'amendmentReference'));
@@ -119,7 +119,7 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testIssueDatesAndTheDraftCorrectionsOrigin(): void {
-		$chain = (new BeschikkingChain())->rowsOf(rows: $this->storedChain());
+		$chain = (new DecisionLetterChain())->rowsOf(rows: $this->storedChain());
 
 		$this->assertSame(expected: ['2026-08-12', '2026-09-02', '2026-10-01', ''], actual: array_column($chain, 'issuedOn'));
 		$this->assertSame(expected: ['', '', '', 'B-2026-000125'], actual: array_column($chain, 'draftOf'));
@@ -134,13 +134,13 @@ class BeschikkingChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSuccessorStillReplacesAndNoRowsIsNoChain(): void {
-		$chain = (new BeschikkingChain())->rowsOf(
+		$chain = (new DecisionLetterChain())->rowsOf(
 			rows: [['@self' => ['id' => 'x', 'created' => '2026-01-01'], 'reference' => 'B-9', 'currentStatus' => 'signed', 'supersededBy' => 'elsewhere']]
 		);
 
 		$this->assertSame(expected: 'x', actual: $chain[0]['id']);
 		$this->assertSame(expected: 'replaced', actual: $chain[0]['state']);
 		$this->assertSame(expected: '', actual: $chain[0]['replacedBy']);
-		$this->assertSame(expected: [], actual: (new BeschikkingChain())->rowsOf(rows: []));
+		$this->assertSame(expected: [], actual: (new DecisionLetterChain())->rowsOf(rows: []));
 	}//end testAnUnknownSuccessorStillReplacesAndNoRowsIsNoChain()
 }//end class

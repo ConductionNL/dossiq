@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq BeschikkingChain.
+ * Dossiq DecisionLetterChain.
  *
  * The beschikkingen of one case as the case page lists them: in issue order,
  * each with its number, its kind, and whether it is in force, replaced (and
@@ -9,7 +9,7 @@
  * no successor and has been signed.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\StateMachineService;
 
@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\StateMachineService;
  *
  * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
  */
-final class BeschikkingChain {
+final class DecisionLetterChain {
 
 	/**
 	 * In force: signed, and no successor names it.
