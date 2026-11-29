@@ -7,7 +7,7 @@
  * 29 Nov 2026: a supplier reply carries no caseRef, so it is shown on the
  * supplier, not on a tender case).
  *
- * @spec openspec/changes/supplier-portal-reads-its-collections/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/tasks.md#task-3
  */
 
 import fs from 'fs'
