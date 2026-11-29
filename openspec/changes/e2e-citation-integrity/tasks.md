@@ -235,7 +235,7 @@ come true at scale.
       **490 credited onto 395 distinct scenarios** (+95 scenarios), 13 citations still at a
       vanished file. 13 of the 133 now land on a scenario the spec marks `@e2e exclude`, which
       gate-19 reports as a contradiction to settle under 5.4 rather than hiding it.
-- [ ] 6.2 The 29 archive-path citations whose slug the canonical spec does not carry. Read on
+- [x] 6.2 The 29 archive-path citations whose slug the canonical spec does not carry. Read on
       2026-10-10, and they are not one defect but two:
       - **The archive dropped the requirement.** Four archives of 18 to 20 September folded
         nothing into `openspec/specs/`: `hours-onto-humaniq-leaf` (REQ-HRS-001..004; the
@@ -266,6 +266,7 @@ come true at scale.
         cite both). The one left, `the declaration says the scheme resolves on this instance`,
         proves no scenario under REQ-TRIAGE-02 (it is not the fail-closed scenario), so it keeps
         its dead pointer until someone writes that test or the scenario it proves.
+        **Last one taken down 2026-11-29 (help-dossiq-3):** the pointer is off the test, with a comment saying what it proves (the positive side of "an unresolvable scheme fails closed"); the test stays uncited.
 - [x] 6.4 Archive integrity, measured while doing 6.2: of the archived changes, 112 carry 719
       ADDED or MODIFIED requirement headings that do not appear verbatim in the canonical spec
       of the same capability. That count is an upper bound, since later changes legitimately
