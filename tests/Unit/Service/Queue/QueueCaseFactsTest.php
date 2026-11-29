@@ -164,8 +164,14 @@ class QueueCaseFactsTest extends TestCase {
 
 		$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1', 'c2', 'c3', '', 'c1']);
 
-		$this->assertSame(expected: '2026-08-07', actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31'));
-		$this->assertSame(expected: '2026-12-31', actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c2', fallback: '2026-12-31'));
+		$this->assertSame(
+			expected: '2026-08-07',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31')
+		);
+		$this->assertSame(
+			expected: '2026-12-31',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c2', fallback: '2026-12-31')
+		);
 		$this->assertNull(actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: ''));
 		$this->assertSame(expected: [['search', 'term', ['case' => ['c1', 'c2', 'c3'], '_limit' => 1000]]], actual: $store->calls);
 

@@ -1005,7 +1005,8 @@ class WorkQueueServiceTest extends TestCase {
 		self::assertSame(expected: '2026-12-30', actual: $deadlines['case-2']);
 		self::assertSame(expected: '2026-07-15', actual: $deadlines['case-3']);
 		self::assertCount(expectedCount: 1, haystack: $this->objects->searches['deadlineInstance']);
-		self::assertSame(expected: ['case-1', 'case-2', 'case-3'], actual: $this->sortedCopy(list: $this->objects->searches['deadlineInstance'][0]['case']));
+		$batched = $this->objects->searches['deadlineInstance'][0]['case'];
+		self::assertSame(expected: ['case-1', 'case-2', 'case-3'], actual: $this->sortedCopy(list: $batched));
 	}//end testTheQueueReadsItsTermsInOneBatch()
 
 	/**
