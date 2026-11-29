@@ -267,7 +267,7 @@ class CasePaymentReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-2
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
 	 */
 	public function testTheCaseIsReadAsDossiqWhereShillinqOffersIt(): void {
 		$leaf         = new FakeAppPaymentLeaf();
@@ -286,7 +286,7 @@ class CasePaymentReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-2
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
 	 */
 	public function testWithoutTheGrantTheReadFallsBackToTheCallersRights(): void {
 		$leaf         = new FakeAppPaymentLeaf();
@@ -304,7 +304,7 @@ class CasePaymentReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-2
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
 	 */
 	public function testAFailingAppReadIsStale(): void {
 		$broken         = new FakeAppPaymentLeaf();
