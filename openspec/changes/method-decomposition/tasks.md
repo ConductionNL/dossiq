@@ -2819,3 +2819,18 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwQueryFiltersTest` (2), seen red with the operator joined by `_`.
         `tests/Unit/Service/Zgw` (374) and `tests/Unit/Controller` (2,738) green after; `tests/Unit/Architecture` and
         `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8ga `ZgwService` (the same four class-level suppressions; 2,118 lines). Running a resource's mapping both
+        ways leaves it: outbound, the markers the mapping reads (`_baseUrl`, the value mappings, uuid and moments from
+        the object or its `@self`, a document's `_downloadUrl`) and the nullable fields left empty becoming null;
+        inbound, the routing parameters dropped and the empty nullable or date fields removed (`INBOUND_NULLABLE`
+        unless the mapping names its own); both ways the zaak's communicatiekanaal (decision 171). They move unchanged
+        to `Service/Zgw/ZgwFieldMapping` (`outbound()`, `inbound()`), built on first use over the service's own
+        MappingService and injected channel mapping, as 8fx does; `applyOutboundMapping()` and `applyInboundMapping()`
+        stay published on the service and delegate. The channel mapping is passed as `$this->channels ?? null`, as the
+        old `channels()` read it, so a service built without its constructor still maps. Seven private methods and
+        the constant go: 2,118 lines to 1,990. phpmd: no new finding under both rulesets. Characterisation, green on
+        the old service first and unchanged after: `ZgwMappingStepsGoldenTest` (5), `ZgwCommunicationChannelBoundaryTest`
+        (2), `ZgwCreateDropsCallerIdentityTest` (1). Own test: `tests/Unit/Service/Zgw/ZgwFieldMappingTest` (4), seen
+        red with `endDate` dropped from the default nullables. `tests/Unit/Service/Zgw` (378), `tests/Unit/Middleware`
+        (89), `tests/Unit/Controller` (2,738) and the `Zgw*` service suites (601) green after; `tests/Unit/Architecture`
+        and `tests/Unit/Support` fail only their inherited 1 and 13.
