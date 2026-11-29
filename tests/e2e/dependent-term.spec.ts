@@ -20,6 +20,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -78,13 +79,17 @@ test.describe('A dependent term follows its predecessor', () => {
 		}
 
 		// The vergunning declares the wait. One write, on the declaring side.
-		await api.post(
+		// Checked: everything below reads this link, and an unchecked write
+		// that was refused (a 412 without OCS-APIRequest, say) made every test
+		// fail on a symptom three steps later.
+		const linked = await api.post(
 			`/index.php/apps/${REGISTER}/api/cases/${cases.Vergunning}/relations`,
 			{
-				headers: { requesttoken: token },
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 				data: { targetId: cases.Bezwaar, aardRelatie: 'waitsOn' },
 			},
 		)
+		expect(linked.ok(), `link the waiting case -> ${linked.status()} ${await linked.text()}`).toBeTruthy()
 
 		await api.dispose()
 	})
@@ -104,7 +109,7 @@ test.describe('A dependent term follows its predecessor', () => {
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
-		await page.getByText('Related', { exact: true }).first().click()
+		await openCaseTab(page, /^(Related|Gerelateerd)\b/)
 		await expect(page.getByText('wacht op').first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -113,7 +118,7 @@ test.describe('A dependent term follows its predecessor', () => {
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
-		await page.getByText('Related', { exact: true }).first().click()
+		await openCaseTab(page, /^(Related|Gerelateerd)\b/)
 		await expect(page.getByText('blokkeert').first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -130,7 +135,7 @@ test.describe('A dependent term follows its predecessor', () => {
 		const extended = await api.post(
 			`/index.php/apps/${REGISTER}/api/deadlines/instances/${terms.Bezwaar}/extend`,
 			{
-				headers: { requesttoken: token },
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 				data: {
 					rationale: 'Meer tijd nodig voor de hoorzitting.',
 					newEinddatum: '2026-12-15',
@@ -181,7 +186,7 @@ test.describe('A dependent term follows its predecessor', () => {
 
 		const accepted = await api.post(
 			`/index.php/apps/${REGISTER}/api/case/${cases.Vergunning}/term-follow/${offer.id}/accept`,
-			{ headers: { requesttoken: token } },
+			{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
 		)
 		expect(accepted.ok()).toBeTruthy()
 
