@@ -688,5 +688,8 @@ export async function chooseSort(page: Page, label: string): Promise<void> {
  */
 export async function expectSort(page: Page, label: string): Promise<void> {
 	const section = await openSortSection(page)
-	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(label, { timeout: 30_000 })
+	// The line reads as a sentence ("Now: by urgency. ..."), so the label is
+	// matched without regard to case.
+	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
 }

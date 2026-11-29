@@ -196,7 +196,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 
 		const saved = page.waitForResponse(
 			(res) => res.request().method() === 'POST'
-				&& /\/api\/objects\/dossiq\/case(\?|$)/.test(res.url()),
+				&& /\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/.test(res.url()),
 			{ timeout: 30_000 },
 		)
 		await dialog.getByTestId('cn-form-dialog-save-draft').click()
