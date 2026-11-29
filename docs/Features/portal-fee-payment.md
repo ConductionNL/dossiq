@@ -1,7 +1,7 @@
 # Paying a portal fee
 
 A form on the portal can carry a fee. When a resident sends it, portaliq shows
-"Pay {amount} now" and asks the case app for the payment. Dossiq answers that
+"Pay `{amount}` now" and asks the case app for the payment. Dossiq answers that
 request with the pay action `payFee`: it raises the fee as a `leges` payment
 request in shillinq on the case the resident just filed and returns
 shillinq's checkout. Dossiq computes and stores no money; the case's payment
