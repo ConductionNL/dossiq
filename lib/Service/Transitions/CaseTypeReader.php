@@ -232,8 +232,10 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 * @return array<string, mixed> The coerced array, empty when uncoercible.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end toArray()
 }//end class

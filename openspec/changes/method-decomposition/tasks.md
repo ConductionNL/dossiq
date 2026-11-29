@@ -2615,7 +2615,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         to. Four suppressions become two. phpmd: zero findings on the five files under both rulesets.
         Characterisation, green before and after: the nine Drc controller suites (171 tests). Own tests:
         `tests/Unit/Controller/Support/DrcDocumentHelpersTest.php` (4).
-  - [x] 8fg Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
+  - [x] 8fg `Support/SerialisedResult` (22 unsuppressed StaticAccess findings, the largest group left on development). Like
+        8dt2, the reader is a stateless instance: `rowOf()` and `arrayOf()` are instance methods, called as
+        `(new SerialisedResult())->...` at their 22 call sites, which lose their StaticAccess finding. No behaviour changes.
+        Characterisation, green before and after: `SerialisedResultTest` (plus one test that neither reading is static)
+        and the suites of the 22 callers.
+  - [x] 8fh Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
         instance: `WooStartFromListener::payload()`, `BezwaarLifecycleListener::extractObject()` and
         `DocumentJoinHomingListener::payload()` call `(new EventObjectPayload())->...`, so PHPMD reports nothing for
         the rule without them. Found by lifting every `@SuppressWarnings(PHPMD.*)` in `lib/` one at a time against

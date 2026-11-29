@@ -272,6 +272,8 @@ class CaseTypeVersionGuard {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $value): array {
 		if (is_array($value) === true) {
@@ -288,6 +290,6 @@ class CaseTypeVersionGuard {
 			return [];
 		}
 
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end asArray()
 }//end class

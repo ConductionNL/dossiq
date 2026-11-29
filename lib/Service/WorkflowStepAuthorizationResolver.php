@@ -237,8 +237,10 @@ class WorkflowStepAuthorizationResolver {
 	 * @param mixed $value The record (entity or array).
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end toArray()
 }//end class

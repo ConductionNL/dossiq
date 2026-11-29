@@ -99,6 +99,6 @@ final class EventObjectPayload {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function fromValue(mixed $object): ?array {
-		return SerialisedResult::rowOf(value: $object);
+		return (new SerialisedResult())->rowOf(value: $object);
 	}//end fromValue()
 }//end class

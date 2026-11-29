@@ -267,9 +267,11 @@ class ReceiptMoment {
 	 * @param mixed $object An array, or an entity with `jsonSerialize()`.
 	 *
 	 * @return array<string, mixed>|null The array, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function serialised(mixed $object): ?array {
-		return SerialisedResult::rowOf(value: $object);
+		return (new SerialisedResult())->rowOf(value: $object);
 	}//end serialised()
 
 	/**

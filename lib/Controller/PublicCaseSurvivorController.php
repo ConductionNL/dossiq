@@ -235,9 +235,11 @@ class PublicCaseSurvivorController extends Controller {
 	 * @param mixed $value What `renderEntity()` answered.
 	 *
 	 * @return array<string, mixed>|null The array, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function asArrayOrNull(mixed $value): ?array {
-		return SerialisedResult::rowOf(value: $value);
+		return (new SerialisedResult())->rowOf(value: $value);
 	}//end asArrayOrNull()
 
 	/**
