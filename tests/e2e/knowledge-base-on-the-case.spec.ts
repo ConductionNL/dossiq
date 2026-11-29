@@ -32,6 +32,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -46,9 +47,11 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const SCHEMAS = `/index.php/apps/openregister/api/schemas`
 
-/** A page that exists nowhere, so a reader outside the team reads nothing. */
-const INSTRUCTION_URL =
-	'/index.php/apps/collectives/handhaving/werkinstructie-bezwaar'
+/**
+ * A page that exists nowhere, so a reader outside the team reads nothing. Written as the
+ * page path the work-instruction card takes (team/page), which it opens under Collectives.
+ */
+const INSTRUCTION_URL = 'handhaving/werkinstructie-bezwaar'
 
 let api: APIRequestContext
 let token: string
@@ -67,12 +70,14 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	})
 	caseId = objectId(seeded)
 
-	const apps = await api.get('/index.php/apps/openregister/api/integrations', {
-		headers: { requesttoken: token },
+	// Whether Collectives is installed, from the capabilities it publishes when enabled. OpenRegister's
+	// integration list names Collectives whether or not the app is there, so it cannot answer this.
+	const capabilities = await api.get('/ocs/v2.php/cloud/capabilities?format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
 	})
-	if (apps.ok()) {
-		const body = await apps.json()
-		collectivesInstalled = JSON.stringify(body).includes('collectives')
+	if (capabilities.ok()) {
+		const body = await capabilities.json()
+		collectivesInstalled = body?.ocs?.data?.capabilities?.collectives !== undefined
 	}
 })
 
@@ -134,7 +139,7 @@ test.describe('the case type carries its work instruction', () => {
 
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Knowledge' }).click()
+		await openCaseTab(page, /^Knowledge$/)
 
 		// The CASE links nothing. The link below is the case TYPE's, followed
 		// one reference by CaseWorkInstructionPanel, which is the whole of
@@ -144,7 +149,7 @@ test.describe('the case type carries its work instruction', () => {
 			link,
 			'the case shows no work instruction although its type names one',
 		).toBeVisible()
-		await expect(link).toHaveAttribute('href', INSTRUCTION_URL)
+		await expect(link).toHaveAttribute('href', new RegExp(`/apps/collectives/${INSTRUCTION_URL}$`))
 	})
 
 	// @e2e openspec/specs/case-knowledge-base/spec.md#a-case-type-without-an-instruction-shows-the-cases-own-links
@@ -157,7 +162,7 @@ test.describe('the case type carries its work instruction', () => {
 
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Knowledge' }).click()
+		await openCaseTab(page, /^Knowledge$/)
 
 		await expect(
 			page.getByTestId('cn-section-case-work-instruction').getByTestId('cn-facts-link'),
@@ -174,9 +179,8 @@ test.describe('the pages render through the leaf, or the tab is absent', () => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const tab = page.getByRole('tab', { name: 'Knowledge' })
-		await expect(tab, 'the case shows no Knowledge tab at all').toBeVisible()
-		await tab.click()
+		// Knowledge folds into the strip's overflow menu (menu-layout.simple.json, `overflow: true`).
+		await openCaseTab(page, /^Knowledge$/)
 
 		// 🔴 THE TAB IS NOT THE THING THAT GOES MISSING, and this test used to
 		// say it was. Measured 2026-09-20 in the installed 3.4.0:
@@ -211,7 +215,7 @@ test.describe('the pages render through the leaf, or the tab is absent', () => {
 
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Knowledge' }).click()
+		await openCaseTab(page, /^Knowledge$/)
 
 		// The case links no page, and the case type's instruction lives in a
 		// collective this account is not in. A tab that rendered body text here

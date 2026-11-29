@@ -19,6 +19,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { caseStrip, openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	getRequestToken,
@@ -46,10 +47,10 @@ const cases: Record<string, string> = {}
  */
 async function openRelatedTab(page: Page, caseId: string) {
 	await page.goto(`/index.php/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
-	const strip = page.locator('.cn-tabs-widget')
-	await expect(strip).toBeVisible({ timeout: 30_000 })
-	await strip.getByRole('tab', { name: /^(Related|Gerelateerd)/ }).first().click()
-	return strip.locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
+	// REQ-CDV-16 (boards DqZaak, DqZaakMeer): five tabs on the strip, Related
+	// under More; openCaseTab takes the More menu when the tab is not shown.
+	await openCaseTab(page, /^(Related|Gerelateerd)/)
+	return caseStrip(page).locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -112,3 +113,4 @@ test.describe('Link case searches for the case to link', () => {
 		expect(errors, 'no dossiq errors while searching').toEqual([])
 	})
 })
+
