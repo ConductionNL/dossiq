@@ -147,6 +147,64 @@ class QueueCaseFactsTest extends TestCase {
 	}//end testTheNearestOpenTermIsTheDeadline()
 
 	/**
+	 * Primed terms answer every case of the batch without a read of its own; a case without an
+	 * open term gets its own deadline, and forgetting the batch reads again.
+	 *
+	 * @return void
+	 */
+	public function testPrimedTermsAnswerWithoutAReadPerCase(): void {
+		$store = $this->store(
+			rows: [
+				['case' => 'c1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-20'],
+				['case' => 'c1', 'status' => 'verlengd', 'endDateCurrent' => '2026-08-07'],
+				['case' => 'c2', 'status' => 'afgerond', 'endDateCurrent' => '2026-07-01'],
+			]
+		);
+		$facts = $this->facts();
+
+		$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1', 'c2', 'c3', '', 'c1']);
+
+		$this->assertSame(
+			expected: '2026-08-07',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31')
+		);
+		$this->assertSame(
+			expected: '2026-12-31',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c2', fallback: '2026-12-31')
+		);
+		$this->assertNull(actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: ''));
+		$this->assertSame(expected: [['search', 'term', ['case' => ['c1', 'c2', 'c3'], '_limit' => 1000]]], actual: $store->calls);
+
+		$facts->forgetTermDeadlines();
+		$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: '');
+		$this->assertSame(expected: ['search', 'term', ['case' => 'c3']], actual: $store->calls[1]);
+	}//end testPrimedTermsAnswerWithoutAReadPerCase()
+
+	/**
+	 * A batch that fails, fills its page or answers a case it did not ask for primes nothing,
+	 * so each case reads its own terms; without a term schema nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUntrustedBatchLeavesEachCaseItsOwnRead(): void {
+		$full = $this->store(rows: array_fill(0, 1000, ['case' => 'c1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-01']));
+		$foreign = $this->store(rows: [['case' => 'c9', 'status' => 'lopend', 'endDateCurrent' => '2026-08-01']]);
+		$failed = $this->store(rows: new \RuntimeException('down'));
+		$unread = $this->store(rows: []);
+
+		foreach ([$full, $foreign, $failed] as $store) {
+			$facts = $this->facts();
+			$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1']);
+			$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '');
+			$this->assertCount(expectedCount: 2, haystack: $store->calls);
+			$this->assertSame(expected: ['search', 'term', ['case' => 'c1']], actual: $store->calls[1]);
+		}
+
+		$this->facts(config: [])->primeTermDeadlines(objectService: $unread, register: 'reg', caseIds: ['c1']);
+		$this->assertSame(expected: [], actual: $unread->calls);
+	}//end testAnUntrustedBatchLeavesEachCaseItsOwnRead()
+
+	/**
 	 * No open term, no term schema, no case id or a failed read: the case's own deadline, or none.
 	 *
 	 * @return void
