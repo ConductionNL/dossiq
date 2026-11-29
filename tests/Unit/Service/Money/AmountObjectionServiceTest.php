@@ -43,6 +43,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\TermijnService
  * @uses \OCA\Dossiq\Service\Money\PayoutService
+ * @uses \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\PayoutRequester
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
@@ -192,7 +193,7 @@ class AmountObjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testAPayoutOnlyFinanceHoldsIsWithdrawnAndRaisedAgain(): void {
 		unset($this->objects->store['dwangsomUitbetaling']['u-1']);

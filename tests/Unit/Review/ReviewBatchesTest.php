@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\DocumentRelevance
+ * @uses \OCA\Dossiq\Review\ReviewBatchStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class ReviewBatchesTest extends TestCase {
@@ -503,4 +504,37 @@ class ReviewBatchesTest extends TestCase {
 		$this->assertSame([], $this->handed, 'no task is handed out');
 		$this->assertSame([], $this->store->all('reviewBatch'));
 	}//end testABatchTheRegisterCannotWriteIsRefused()
+
+	/**
+	 * A batch whose reviews refuse the write is refused and closed, so its documents stay free.
+	 *
+	 * Live 28 Nov 2026: a handler without a grant on a review got
+	 * `review-unavailable`, yet the batch stayed open without a task and kept
+	 * the document out of every other batch ("A document is already in another
+	 * open batch").
+	 *
+	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 *
+	 * @return void
+	 */
+	public function testABatchWhoseReviewsRefuseTheWriteIsClosedAndHoldsNothing(): void {
+		$this->store->refusedSchemas = ['documentReview'];
+		$batches = $this->batches();
+
+		try {
+			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$this->fail('A batch whose reviews cannot be written must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-unavailable', $e->getRule());
+		}
+
+		$this->assertSame([], $this->handed, 'no task is handed out');
+		$stored = array_values($this->store->all('reviewBatch'));
+		$this->assertCount(1, $stored);
+		$this->assertSame('closed', $stored[0]['status'], 'the refused batch is closed');
+
+		$this->store->refusedSchemas = [];
+		$again = $batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-b', documents: ['doc-1'], userId: 'handler-h');
+		$this->assertSame('open', $again['batch']['status'], 'the document is free for the next batch');
+	}//end testABatchWhoseReviewsRefuseTheWriteIsClosedAndHoldsNothing()
 }//end class

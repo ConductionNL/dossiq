@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Registrar;
 
 use OCA\Dossiq\Controller\DashboardController;
+use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Repair\InitializeSettings;
 use OCA\Dossiq\Sections\SettingsSection;
@@ -88,7 +89,7 @@ class BespokeServiceRegistrar {
 					request: $c->get('OCP\\IRequest'),
 					initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
 					appConfig: $c->get('OCP\\IAppConfig'),
-					eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher')
+					surfaces: new SurfaceLoadEvents(eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher'))
 				);
 			}
 		);
@@ -102,6 +103,7 @@ class BespokeServiceRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function registerSettingsController(IRegistrationContext $context): void {
 		$context->registerService(
@@ -112,8 +114,7 @@ class BespokeServiceRegistrar {
 					container: $c,
 					appManager: $c->get('OCP\\App\\IAppManager'),
 					settingsService: $c->get(SettingsService::class),
-					groupManager: $c->get('OCP\\IGroupManager'),
-					userSession: $c->get('OCP\\IUserSession'),
+					adminCaller: $c->get('OCA\\Dossiq\\Controller\\Support\\AdminCaller'),
 					l10n: $c->get('OCP\\IL10N')
 				);
 			}

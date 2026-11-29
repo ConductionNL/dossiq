@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * at openregister#4571 for 0 to 60 days, Awb and flat bands, against the
  * retired DwangsomCalculationService: identical day, amount and ceiling.
  *
- * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+ * @spec openspec/specs/accruing-amount/spec.md
  */
 final class PenaltyPaymentCalculationSchemaTest extends TestCase {
 

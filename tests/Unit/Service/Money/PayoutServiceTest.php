@@ -40,6 +40,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Money\PayoutService
+ * @uses \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\PayoutRequest
  * @covers \OCA\Dossiq\Service\Money\PayoutRequester
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -252,7 +253,7 @@ class PayoutServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
 	 */
 	public function testThePayoutNamesItsCase(): void {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
@@ -272,7 +273,7 @@ class PayoutServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-002)
 	 */
 	public function testAPayoutWithoutACaseIsStillRaised(): void {
 		$owningCase = $this->createMock(OwningCaseResolver::class);

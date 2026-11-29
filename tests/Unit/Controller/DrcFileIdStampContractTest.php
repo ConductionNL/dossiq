@@ -71,6 +71,11 @@ interface DrcStampObjectServiceStub {
  * absent and the write happened to occur anyway.
  *
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml

@@ -12053,9 +12053,9 @@
 				],
 				"plan": [
 					"openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one",
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/a-request-form-opens-the-case-at-once",
-					"openspec/changes/portal-submission-is-made-once",
+					"openspec/changes/archive/2026-11-28-portal-submission-is-made-once",
 					"openspec/changes/resident-start-points-have-a-page",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi"
 				]
@@ -12477,7 +12477,7 @@
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: The journey raises the request and renders the checkout (REQ-SOPR-007)",
 					"shillinq:openspec/changes/leges-at-intake/specs/object-payment-requests :: A fee schedule per type value (REQ-SOPR-006)"
 				],
-				"plan": "openspec/changes/case-money-is-configuration"
+				"plan": "openspec/changes/archive/2026-11-28-case-money-is-configuration"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 grep -il payment, betaling, mollie, stripe over lib and src returns nothing; no citizen intake exists to pay in | round 2 drive: procest/opencase/round2/code-census.md:109 \"Forms: none (no citizen forms).\"",
@@ -12878,7 +12878,7 @@
 					"openspec/specs/admin-settings :: Status Type Management [MVP]"
 				],
 				"plan": [
-					"openspec/changes/case-type-status-field-lists-as-config",
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config",
 					"openspec/changes/status-type-phase"
 				]
 			},
@@ -13690,7 +13690,7 @@
 				"requirement": [
 					"openspec/specs/termijn-pause-extension :: A pause names a reason that chases (REQ-TERM-011)"
 				],
-				"plan": "openspec/changes/termijn-notices-send"
+				"plan": "openspec/changes/archive/2026-11-28-termijn-notices-send"
 			},
 			"evidence": {
 				"openzaak": "openzaak@1.30.0 stores dates and sends ZGW notifications on change; no timed chasing",
@@ -14724,7 +14724,7 @@
 					"portaliq:openspec/specs/partner-tasks-in-the-portal :: A handler raises an ask from the case (REQ-PTP-002)",
 					"portaliq:openspec/specs/partner-tasks-in-the-portal :: The answer lands on the case (REQ-PTP-003)"
 				],
-				"plan": "openspec/changes/an-aanvullingsverzoek-is-a-portal-task"
+				"plan": "openspec/changes/archive/2026-11-28-an-aanvullingsverzoek-is-a-portal-task"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 workflow steps and reminders go to Nextcloud users only (lib/Service/WorkflowService.php:54-57 rejects unknown users); no external party task and no portal | round 2 drive: procest/_round2/compare/M1-functionality.md:99 \"| 3.19 | External (supply chain partner) task assignment | no |\"",
@@ -15662,7 +15662,7 @@
 				"requirement": [
 					"openspec/specs/archief-edepot-handover :: SIP building and submission MUST run through the OpenRegister e-Depot pipeline"
 				],
-				"plan": "openspec/changes/archive-stage-opens-case-archive"
+				"plan": "openspec/changes/archive/2026-11-28-archive-stage-opens-case-archive"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/CaseExportService.php:44-55 writes case.xml (validated against appinfo/schema/case-export.xsd), files and audit logs per closed case; occ opencase:export-closed-cases and ExportClosedCasesJob; admin tab Eksporter lukkede sager at src/AdminSettings.vue:1740-1741 | round 2 drive: procest/opencase/round2/code-census.md:114 \"Archiving: closed-case XML export with XSD\"",
@@ -15828,7 +15828,7 @@
 					"openspec/specs/people-on-the-case :: REQ-POC-001 A person linked to a case SHALL become a role record on that case"
 				],
 				"plan": [
-					"openspec/changes/a-portal-request-names-its-requester",
+					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
 					"openspec/changes/colleague-party"
 				]
 			},
@@ -15877,12 +15877,12 @@
 				],
 				"plan": [
 					"openspec/changes/contacts-list-columns-as-drawn",
-					"openspec/changes/organisation-contact-persons",
-					"openspec/changes/organisations-count-pills",
-					"openspec/changes/organisations-icon-tile",
-					"openspec/changes/organisations-legal-form-short",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisations-count-pills",
+					"openspec/changes/archive/2026-11-28-organisations-icon-tile",
+					"openspec/changes/archive/2026-11-28-organisations-legal-form-short",
 					"openspec/changes/organisations-list-cells-as-drawn",
-					"openspec/changes/person-chips",
+					"openspec/changes/archive/2026-11-28-person-chips",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -15984,17 +15984,17 @@
 					"openspec/changes/contact-reachability",
 					"openspec/changes/contact-side-cards-from-moments",
 					"openspec/changes/identity-bsn-inline",
-					"openspec/changes/organisation-contact-persons",
+					"openspec/changes/archive/2026-11-28-organisation-contact-persons",
 					"openspec/changes/organisation-contact-persons-tab",
-					"openspec/changes/organisation-header-open-cases",
+					"openspec/changes/archive/2026-11-28-organisation-header-open-cases",
 					"openspec/changes/organisation-side-lists-stacked",
-					"openspec/changes/organisation-side-open-ticket",
+					"openspec/changes/archive/2026-11-28-organisation-side-open-ticket",
 					"openspec/changes/party-contact-moments-board-lines",
-					"openspec/changes/party-dates-longdate",
-					"openspec/changes/party-history-link",
-					"openspec/changes/party-overview-card-order",
-					"openspec/changes/party-tickets-all-with-reference",
-					"openspec/changes/party-tickets-link",
+					"openspec/changes/archive/2026-11-28-party-dates-longdate",
+					"openspec/changes/archive/2026-11-28-party-history-link",
+					"openspec/changes/archive/2026-11-28-party-overview-card-order",
+					"openspec/changes/archive/2026-11-28-party-tickets-all-with-reference",
+					"openspec/changes/archive/2026-11-28-party-tickets-link",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -16043,7 +16043,7 @@
 					"openspec/specs/initiator-display :: A protected person's number stays masked until you reveal it (REQ-ID-3)"
 				],
 				"plan": [
-					"openspec/changes/contacts-secrecy-pill",
+					"openspec/changes/archive/2026-11-28-contacts-secrecy-pill",
 					"openspec/changes/archive/2026-11-24-screens-round12-relations"
 				]
 			},
@@ -16092,8 +16092,8 @@
 					"openspec/specs/security-hardening :: Sensitive fields are declared behind an extra group (REQ-SEC-SF-1)"
 				],
 				"plan": [
-					"openspec/changes/bsn-exact-lookup",
-					"openspec/changes/bsn-reveal-logged"
+					"openspec/changes/archive/2026-11-28-bsn-exact-lookup",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged"
 				]
 			},
 			"evidence": {
@@ -16773,7 +16773,7 @@
 				},
 				"plan": [
 					"openspec/changes/portal-conversation-live-pass",
-					"openspec/changes/an-aanvullingsverzoek-is-a-portal-task",
+					"openspec/changes/archive/2026-11-28-an-aanvullingsverzoek-is-a-portal-task",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				],
 				"spec": "openspec/specs/portal-contribution",
@@ -17799,7 +17799,7 @@
 				"requirement": "openspec/specs/termijn-escalation :: Pro-actieve notificaties bij naderende deadlines (REQ-TERM-004)",
 				"plan": [
 					"openspec/changes/case-mail-through-the-mail-account-with-rfc-8058",
-					"openspec/changes/termijn-notices-send"
+					"openspec/changes/archive/2026-11-28-termijn-notices-send"
 				]
 			},
 			"evidence": {
@@ -18199,6 +18199,7 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dwangsom-calculation",
+					"openspec/specs/accruing-amount",
 					"openspec/specs/ingebrekestelling",
 					"openspec/specs/financial-integration"
 				],
@@ -18212,8 +18213,8 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/archive/2026-11-25-notice-of-default-from-the-case",
-					"openspec/changes/case-money-is-configuration",
-					"openspec/changes/penalty-is-a-stored-calculation"
+					"openspec/changes/archive/2026-11-28-case-money-is-configuration",
+					"openspec/changes/archive/2026-11-29-penalty-is-a-stored-calculation"
 				],
 				"requirement": [
 					"openspec/specs/dwangsom-calculation :: Dwangsom-staffel berekening volgens AWB 4:17 (REQ-TERM-006)",
@@ -18265,7 +18266,7 @@
 					"board": "DqKop"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: A hit on a record with no page opens its case",
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/App.vue:36 nav entry to the search page; src/views/SearchView.vue:7,229 one box over content, titles and case numbers, dispatches the store search; lib/Controller/SearchController.php:61 GET /api/v1/search returns cases, documents and files; lib/AppInfo/Application.php:114-116 three Nextcloud unified search providers in the header | round 2 drive: procest/opencase/round2/search-anatomy.md:18 \"Query \"Lund\" grouped both cases under Cases with number and title, each linking to the case.\"",
@@ -18315,7 +18316,7 @@
 						"mergedAt": "2026-09-18T18:15:00Z"
 					}
 				],
-				"evidence": "src/utils/selectionScope.js readListFilters over propertyDefinition.filterable (tests/vitest/caseTypeFieldFilters.spec.js); dossiq#3085 87ec6952",
+				"evidence": "src/utils/selectionScope.js readListFilters over propertyDefinition.filterable (tests/vitest/caseTypeFieldFilters.spec.js); dossiq#3085 87ec6952; the facet offers the cases that hold no value (\"No value (N)\", <prop>_isnull=true) since nextcloud-vue#1430, in the release dossiq is on (^2.246.0, dossiq#7082)",
 				"owner": "ConductionNL/openregister",
 				"spec": "openspec/specs/case-search-via-or-unified-search",
 				"screen": {
@@ -18329,7 +18330,7 @@
 					"openspec/specs/case-search-via-or-unified-search :: REQ-CTF-01 A case type says which of its fields are worth filtering on",
 					"openspec/specs/case-search-via-or-unified-search :: REQ-CTF-02 The case list filters on a case type's own fields"
 				],
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/CaseFieldSearchView.vue:9-70 ten fixed fields (text, organisation, year, status, case type, KLE, sensitivity, facet, insight level, responsible), :277 api.getCases; no field varies with the case type | round 2 drive: procest/opencase/round2/search-anatomy.md:8 \"Ten fields on one form. No deadline or date-range filter on cases.\" | open for the lab: Does choosing a Sagstype in Søg sager add any case-type-specific field to the form?",
@@ -18410,8 +18411,8 @@
 				},
 				"evidence": "openregister view-group-share (archived 2026-09-30): View.sharedWith with ViewMapper::findAllFor(user) and owner-or-admin guards; nextcloud-vue CnSaveViewDialog draws a share section (CnSavedViewShareFields, people and groups, read-only or edit) narrowed by `savedViewsShareGroups` (change saved-view-share-groups); dossiq sets `savedViewsShareGroups: mine` on every list page with saved views (src/manifest.json Cases, Tasks, CaseObjects, Contacts, Organisations; src/manifest.d/89-search.json SearchResults; dossiq #6894, tests/vitest/savedViewsShareOwnGroups.spec.js); the Zuiddrecht example set ships Marleen Postma's view shared read-only with Team Vergunningen (lib/Settings/example-sets/zuiddrecht.json, tests/Unit/Settings/ZuiddrechtBoardSavedViewsTest.php); tests/e2e/case-views-shared.spec.ts written (runs in the nightly)",
 				"readOn": "2026-11-24",
-				"plan": "openspec/changes/case-views-shared-with-a-team",
-				"requirement": "openspec/changes/case-views-shared-with-a-team/specs/case-search-and-lists :: A saved case view can be shared with a team (REQ-CSL-SHARE-01)"
+				"plan": "openspec/changes/archive/2026-11-26-case-views-shared-with-a-team",
+				"requirement": "openspec/changes/archive/2026-11-26-case-views-shared-with-a-team/specs/case-search-and-lists :: A saved case view can be shared with a team (REQ-CSL-SHARE-01)"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 no saved searches exist at all (see 9.3), so none can be shared | round 2 drive: procest/opencase/round2/code-census.md:253 \"Saved searches :: no\"",
@@ -18627,7 +18628,7 @@
 					"openregister:openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts :: The contacts leaf offers a name search",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/initiator-selection :: A handler searches persons by BSN (REQ-CRS-21)"
 				],
-				"plan": "openspec/changes/bsn-exact-lookup"
+				"plan": "openspec/changes/archive/2026-11-28-bsn-exact-lookup"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/router/index.js /search/citizen and /search/company; lib/Controller/CitizenController.php:143,158 GET /api/v1/citizen/search uses the CPR service when enterprise is on and a local fallback search (:106) when it is off; /api/v1/citizen/cases and /documents give the 360 view | round 2 drive: procest/opencase/round2/pages/Search-Citizen.md:5 \"Find a citizen by CPR, name or address and open a citizen 360 view with their cases and documents.\"",
@@ -18753,7 +18754,7 @@
 					"board": "DqKop"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: Every dossiq schema is linked or kept out",
-				"plan": "openspec/changes/case-search-declares-its-fields"
+				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/AppInfo/Application.php:114-116 registers OpenCaseCasesSearchProvider, OpenCaseDocumentsSearchProvider and OpenCaseFilesSearchProvider; lib/Search/OpenCaseCasesSearchProvider.php:43-74 returns cases linking to case/{id} | round 2 drive: procest/opencase/round2/pages/NextcloudUnifiedSearch.md:5 \"Three OpenCase providers in unified search: Cases, Documents, Files.\"",
@@ -19444,7 +19445,7 @@
 				],
 				"plan": [
 					"openspec/changes/case-type-handler-label",
-					"openspec/changes/case-type-status-field-lists-as-config"
+					"openspec/changes/archive/2026-11-28-case-type-status-field-lists-as-config"
 				]
 			},
 			"evidence": {
@@ -20605,7 +20606,7 @@
 				],
 				"plan": [
 					"openspec/changes/example-set-installs-as-written",
-					"openspec/changes/example-set-pieter-reads-the-household",
+					"openspec/changes/archive/2026-11-26-example-set-pieter-reads-the-household",
 					"openspec/changes/package-examples",
 					"openspec/changes/starter-content-and-templates",
 					"openspec/changes/zuiddrecht-example-set",
@@ -20772,13 +20773,12 @@
 					"reason": "backend: StUF gateway"
 				},
 				"requirement": [
-					"openspec/specs/stuf-integration :: REQ-002: StUF-ZKN case handlers (zakLk01, zakLv01, edcLk01)",
-					"openspec/specs/stuf-integration :: REQ-003: StUF-BG person query handler (npsLv01)",
+					"openspec/specs/stuf-integration :: Dossiq answers StUF provider questions through integriq",
 					"openspec/specs/stuf-zkn-outbound :: Outbound orchestration"
 				],
 				"plan": [
-					"openspec/changes/stuf-onto-integriq",
-					"openspec/changes/stuf-provider-through-integriq",
+					"openspec/changes/archive/2026-11-28-stuf-onto-integriq",
+					"openspec/changes/archive/2026-11-28-stuf-provider-through-integriq",
 					"openspec/changes/stuf-writes-through-integriq"
 				]
 			},
@@ -21378,7 +21378,7 @@
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access",
 					"openspec/specs/zgw-autorisaties-api"
 				],
 				"screen": {
@@ -21386,8 +21386,8 @@
 					"reason": "backend: ZGW authorisations"
 				},
 				"requirement": [
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
-					"openspec/changes/public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: The caller may present a JWT, an API key or a client certificate (REQ-PAA-02)",
+					"openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access :: An administrator issues and revokes access in OpenRegister (REQ-PAA-04)"
 				]
 			},
 			"evidence": {
@@ -21972,7 +21972,7 @@
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page"
 				],
 				"plan": [
-					"openspec/changes/bsn-reveal-logged",
+					"openspec/changes/archive/2026-11-28-bsn-reveal-logged",
 					"openspec/changes/social-history-people-and-files"
 				]
 			},
@@ -22390,8 +22390,8 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/social-domain-consent-and-safeguards",
-					"openspec/changes/example-set-pieter-reads-the-household",
-					"openspec/changes/family-plan-by-case",
+					"openspec/changes/archive/2026-11-26-example-set-pieter-reads-the-household",
+					"openspec/changes/archive/2026-11-26-family-plan-by-case",
 					"openspec/changes/investigation-steps-in-the-case-type",
 					"openspec/changes/archive/2026-11-25-report-card-handler-name",
 					"openspec/changes/social-history-people-and-files",

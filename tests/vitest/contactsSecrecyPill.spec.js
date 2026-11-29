@@ -5,7 +5,7 @@
  * Board DqContacten draws "Geheimhouding" beside the BSN of a resident whose
  * data is protected.
  *
- * @spec openspec/changes/contacts-secrecy-pill/specs/party-pages/spec.md#requirement-the-contacts-list-marks-a-protected-resident-beside-the-bsn
+ * @spec openspec/changes/archive/2026-11-28-contacts-secrecy-pill/specs/party-pages/spec.md#requirement-the-contacts-list-marks-a-protected-resident-beside-the-bsn
  */
 
 import fs from 'fs'
@@ -22,5 +22,11 @@ describe('contacts list secrecy pill (DqContacten)', () => {
 		const bsn = contacts.columns.find((column) => column.key === 'citizenServiceNumber')
 		expect(bsn.pills).toEqual([{ field: 'indicatieGeheim', equals: true, label: 'Data protection', variant: 'warning' }])
 		expect(nl['Data protection']).toBe('Geheimhouding')
+	})
+
+	it('wraps the BSN cell, so the pill shows under the masked BSN in the board\'s 211px column (live, 28 Nov: "*****0792..." hid it)', () => {
+		const bsn = contacts.columns.find((column) => column.key === 'citizenServiceNumber')
+		expect(bsn.width).toBe('211px')
+		expect(bsn.cellClass).toBe('cn-cell--wrap')
 	})
 })

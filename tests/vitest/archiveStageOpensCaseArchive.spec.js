@@ -35,6 +35,17 @@ describe('the closed stage', () => {
 		expect(items[1].value).toBe('{@self._retention.retentionPeriod|isoDuration}')
 	})
 
+	/**
+	 * @spec openspec/specs/case-archive-dialog/spec.md#requirement-one-archive-dialog-per-case
+	 */
+	it('reads the retention period and the destruction date from the same nomination', () => {
+		const items = simple.config.primaryActionByStage.closed.props.config.facts[0].items
+		const period = items.find((item) => item.label === 'Retention period').value
+		const date = items.find((item) => item.label === 'Destruction date').value
+		expect(period).toBe('{@self._retention.retentionPeriod|isoDuration}')
+		expect(date).toBe('{@self._retention.disposalDate|date}')
+	})
+
 	it('locks the read-only note, as the board draws it', () => {
 		expect(simple.config.primaryActionByStage.closed.props.config.note.icon).toBe('LockOutline')
 	})

@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Woo;
 
+use OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar;
+use OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar;
 use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
 use OCA\Dossiq\Kernel\Contracts\WooCollectionInterface;
 use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
@@ -56,54 +58,110 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Woo\WooContractRegistrar
+ * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
+ * @covers \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
  */
 class WooContractRegistrarTest extends TestCase {
 
-	public function testEveryContractIsAliasedToItsImplementationInOrder(): void {
+	/**
+	 * The aliases in the order they are registered: intake and reports, then
+	 * gathering the documents, then delivering them.
+	 *
+	 * @var array<int, array{0: class-string, 1: class-string}>
+	 */
+	private const EXPECTED = [
+		[WooReportReadLogInterface::class, WooReportReadLog::class],
+		[WooRequestIntakeInterface::class, WooRequestIntake::class],
+		[WooThroughputReportInterface::class, WooThroughputReport::class],
+		[WooCaseDocumentsInterface::class, WooCaseDocuments::class],
+		[WooCollectionInterface::class, WooCollection::class],
+		[WooCollectionQueriesInterface::class, WooCollectionQueries::class],
+		[WooGatherAddInterface::class, WooGatherAdd::class],
+		[WooSearchPlansInterface::class, WooSearchPlans::class],
+		[WooSourcesInterface::class, WooSources::class],
+		[WooDeliveredSetVerifierInterface::class, WooDeliveredSetVerifier::class],
+		[WooDeliveredSetWriterInterface::class, WooDeliveredSetWriter::class],
+		[WooDossierReturnInterface::class, SourceCollectionReturn::class],
+		[WooReceivedAnswersInterface::class, WooReceivedAnswers::class],
+		[WooRecordedDeliveryInterface::class, WooDeliveredSetWriter::class],
+	];
+
+	/**
+	 * Run a registrar over a context that records every alias.
+	 *
+	 * @param object $registrar The registrar under test.
+	 * @param int    $expected  How many aliases it must register.
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private function aliasesOf(object $registrar, int $expected): array {
 		$aliases = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects(self::exactly(14))->method('registerServiceAlias')->willReturnCallback(
-			static function (string $alias, string $target) use (&$aliases): void {
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->expects(self::exactly(count: $expected))->method(constraint: 'registerServiceAlias')->willReturnCallback(
+			callback: static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];
 			}
 		);
+		$context->expects(self::never())->method(constraint: 'registerService');
 
-		(new WooContractRegistrar())->register(context: $context);
+		$registrar->register(context: $context);
 
+		return $aliases;
+	}//end aliasesOf()
+
+	/**
+	 * The component's own registrar binds the intake and the two reports, in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheComponentRegistrarBindsTheIntakeAndTheReports(): void {
 		self::assertSame(
-			[
-				[WooCaseDocumentsInterface::class, WooCaseDocuments::class],
-				[WooCollectionInterface::class, WooCollection::class],
-				[WooCollectionQueriesInterface::class, WooCollectionQueries::class],
-				[WooDeliveredSetVerifierInterface::class, WooDeliveredSetVerifier::class],
-				[WooDeliveredSetWriterInterface::class, WooDeliveredSetWriter::class],
-				[WooDossierReturnInterface::class, SourceCollectionReturn::class],
-				[WooGatherAddInterface::class, WooGatherAdd::class],
-				[WooReceivedAnswersInterface::class, WooReceivedAnswers::class],
-				[WooRecordedDeliveryInterface::class, WooDeliveredSetWriter::class],
-				[WooReportReadLogInterface::class, WooReportReadLog::class],
-				[WooRequestIntakeInterface::class, WooRequestIntake::class],
-				[WooSearchPlansInterface::class, WooSearchPlans::class],
-				[WooSourcesInterface::class, WooSources::class],
-				[WooThroughputReportInterface::class, WooThroughputReport::class],
-			],
-			$aliases
+			expected: array_slice(array: self::EXPECTED, offset: 0, length: 3),
+			actual: $this->aliasesOf(registrar: new WooContractRegistrar(), expected: 3)
 		);
-	}//end testEveryContractIsAliasedToItsImplementationInOrder()
+	}//end testTheComponentRegistrarBindsTheIntakeAndTheReports()
 
+	/**
+	 * The collection registrar binds only the six contracts for gathering documents.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheCollectionRegistrarBindsOnlyItsSix(): void {
+		self::assertSame(
+			expected: array_slice(array: self::EXPECTED, offset: 3, length: 6),
+			actual: $this->aliasesOf(registrar: new DocumentCollectionContractRegistrar(), expected: 6)
+		);
+	}//end testTheCollectionRegistrarBindsOnlyItsSix()
+
+	/**
+	 * The delivery registrar binds only the five contracts for delivering them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheDeliveryRegistrarBindsOnlyItsFive(): void {
+		self::assertSame(
+			expected: array_slice(array: self::EXPECTED, offset: 9),
+			actual: $this->aliasesOf(registrar: new DocumentDeliveryContractRegistrar(), expected: 5)
+		);
+	}//end testTheDeliveryRegistrarBindsOnlyItsFive()
+
+	/**
+	 * Each aliased implementation implements the contract it is bound to.
+	 *
+	 * @return void
+	 */
 	public function testEachImplementationFulfilsItsContract(): void {
-		$aliases = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerServiceAlias')->willReturnCallback(
-			static function (string $alias, string $target) use (&$aliases): void {
-				$aliases[$alias] = $target;
-			}
-		);
-
-		(new WooContractRegistrar())->register(context: $context);
-
-		foreach ($aliases as $contract => $implementation) {
-			self::assertTrue(is_subclass_of($implementation, $contract), $implementation . ' implements ' . $contract);
+		foreach (self::EXPECTED as [$contract, $implementation]) {
+			self::assertTrue(
+				condition: is_subclass_of(object_or_class: $implementation, class: $contract),
+				message: $implementation . ' implements ' . $contract
+			);
 		}
 	}//end testEachImplementationFulfilsItsContract()
 }//end class

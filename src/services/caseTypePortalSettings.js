@@ -265,7 +265,7 @@ export async function savePortalSettings(id, state) {
  *
  * @param {object} caseType The case type as OpenRegister stores it.
  * @return {Array<{id: string, checked: boolean, disabled: boolean, reason: string}>} One entry per kind.
- * @spec openspec/changes/portal-case-list-declarations/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 export function identityKinds(caseType = {}) {
 	const stored = ids(caseType?.portalIdentityKind)

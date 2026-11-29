@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Routing\AreaRouting;
+use OCA\Dossiq\Service\Routing\CaseRoleSource;
 use OCA\Dossiq\Service\Routing\RoleDelegationResolver;
 use OCA\Dossiq\Service\Routing\RoleResolutionCache;
 use OCA\Dossiq\Service\Routing\RoutingStrategyInterface;
@@ -267,11 +268,13 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 			/**
 			 * The single-config-array read OpenRegister exposes.
 			 *
-			 * @param array<string, mixed> $config The read config.
+			 * @param array<string, mixed> $config        The read config.
+			 * @param bool                 $_rbac         Whether RBAC applies.
+			 * @param bool                 $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return array<int, mixed> The rows.
 			 */
-			public function findAll(array $config = []): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				if ($this->throws === true) {
 					throw new RuntimeException('the register is not answering');
 				}
@@ -302,9 +305,10 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 		$delegation = $this->createMock(originalClassName: RoleDelegationResolver::class);
 		$delegation->method('apply')->willReturn([]);
 
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		return new RoleResolverService(
 			registry: $registry,
-			settingsService: $this->findAllSettings(throws: $throws),
+			roleSource: new CaseRoleSource(settingsService: $this->findAllSettings(throws: $throws), logger: $logger),
 			// A REAL cache over the SAME factory double, which answers a miss,
 			// so every resolve in this suite still runs the strategy. Only the
 			// wiring line moved when the cache was split out.
@@ -314,7 +318,7 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 			// rule with no area map, so this suite's subject is unchanged, and
 			// a double would hide the day that stops being true.
 			area: new AreaRouting(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $logger,
 		);
 	}//end roleResolver()
 

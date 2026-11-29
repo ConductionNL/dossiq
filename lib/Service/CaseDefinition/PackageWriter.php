@@ -166,7 +166,9 @@ class PackageWriter {
 		$run = $this->newRun(target: $target, package: $package);
 
 		try {
-			$this->writeGroups(groups: $groups, run: $run);
+			$target->asSystem(operation: function () use ($groups, &$run): void {
+				$this->writeGroups(groups: $groups, run: $run);
+			});
 		} catch (\Throwable $e) {
 			$this->undo(written: $run['written']);
 

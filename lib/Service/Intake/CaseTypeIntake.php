@@ -48,7 +48,8 @@ class CaseTypeIntake {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type.
 	 *
-	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string, copy: array<string, string>}|array{}
+	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string,
+	 *                requesterName: string, copy: array<string, string>}|array{}
 	 *
 	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
@@ -64,6 +65,7 @@ class CaseTypeIntake {
 			'party' => (($intake['party'] ?? false) === true),
 			'properties' => (($intake['properties'] ?? false) === true),
 			'dossierAnswer' => $this->name(value: ($intake['dossierAnswer'] ?? '')),
+			'requesterName' => $this->name(value: ($intake['requesterName'] ?? '')),
 			'copy' => $this->copyOf(copy: ($intake['copy'] ?? [])),
 		];
 	}//end configOf()
@@ -95,10 +97,9 @@ class CaseTypeIntake {
 			}
 		}
 
-		$subject = trim((string)($case['portalSubject'] ?? ''));
-		if ($config['party'] === true && $subject !== '' && trim((string)($case['portalParty'] ?? '')) === '') {
-			$changes['portalParty'] = 'subject:' . $subject;
-		}
+		$changes = array_merge($changes, $this->requesterNameChange(case: $case, config: $config, answers: $answers));
+
+		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
 
 		if ($config['properties'] === true) {
 			$entries = $this->newEntries(case: $case, entries: $propertiesOf($answers));
@@ -109,6 +110,56 @@ class CaseTypeIntake {
 
 		return $changes;
 	}//end changesFor()
+
+	/**
+	 * The requester's party, as the portal subject, when the intake names it and the case has none.
+	 *
+	 * @param array<string, mixed> $case   The case as received.
+	 * @param array<string, mixed> $config The case type's intake (configOf()).
+	 *
+	 * @return array<string, string> `portalParty`, or nothing.
+	 *
+	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function partyChange(array $case, array $config): array {
+		$subject = trim((string)($case['portalSubject'] ?? ''));
+		if ($config['party'] !== true || $subject === '' || trim((string)($case['portalParty'] ?? '')) !== '') {
+			return [];
+		}
+
+		return ['portalParty' => 'subject:' . $subject];
+	}//end partyChange()
+
+	/**
+	 * The requester's name as the case's `initiatorDisplayName`, from the answer the intake names.
+	 *
+	 * A resident on the portal is no person or company row, so the case's
+	 * `requester` reference stays empty and its Requester read "—" (live, 28
+	 * Nov: a Woo request filed through portaliq's create, which since decision
+	 * 179 bypasses the Woo intake that used to write the name). The case type
+	 * names the answer that holds the name; a name the case already has is kept.
+	 *
+	 * @param array<string, mixed>  $case    The case as received.
+	 * @param array<string, mixed>  $config  The case type's intake (configOf()).
+	 * @param array<string, mixed>  $answers The completed answers.
+	 *
+	 * @return array<string, string> `initiatorDisplayName`, or nothing.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
+	 */
+	private function requesterNameChange(array $case, array $config, array $answers): array {
+		$answer = (string)($config['requesterName'] ?? '');
+		if ($answer === '' || trim((string)($case['initiatorDisplayName'] ?? '')) !== '') {
+			return [];
+		}
+
+		$name = $answers[$answer] ?? '';
+		if (is_string($name) === false || trim($name) === '') {
+			return [];
+		}
+
+		return ['initiatorDisplayName' => trim($name)];
+	}//end requesterNameChange()
 
 	/**
 	 * The dossier the case's answers name, or ''.

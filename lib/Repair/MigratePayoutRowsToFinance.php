@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Hands the payout rows dossiq kept to the finance app.
  *
- * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+ * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
  */
 class MigratePayoutRowsToFinance implements IRepairStep {
 	use SearchesObjects;
@@ -86,7 +86,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function getName(): string {
 		return 'Hand the penalty payouts dossiq kept to the finance app';
@@ -99,7 +99,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function run(IOutput $output): void {
 		$target = $this->payoutTarget();
@@ -125,7 +125,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return array{0: object, 1: string, 2: string}|null The target.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	private function payoutTarget(): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -145,7 +145,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return array<int|string, mixed> The rows.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	private function readRows(PayoutRowStore $store): array {
 		return (array)$this->runAsSystemIfAvailable(
@@ -167,7 +167,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return int How many rows were handed over.
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	private function moveAll(PayoutRowStore $store, array $rows): int {
 		$moved = 0;
@@ -188,7 +188,7 @@ class MigratePayoutRowsToFinance implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	private function reportMoved(IOutput $output, int $moved): void {
 		if ($moved > 0) {

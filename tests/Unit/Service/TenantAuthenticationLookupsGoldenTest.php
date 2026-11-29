@@ -86,11 +86,13 @@ class TenantAuthenticationLookupsGoldenTest extends TestCase {
 			}
 
 			/**
-			 * @param array<string, mixed> $config The query.
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Whether RBAC applies.
+			 * @param bool                 $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return array<int, mixed> The rows.
 			 */
-			public function findAll(array $config=[]): array {
+			public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true): array {
 				$this->queries[] = $config;
 				$answer = ($this->bySchema[$config['filters']['schema'] ?? ''] ?? []);
 				if ($answer instanceof \Throwable) {

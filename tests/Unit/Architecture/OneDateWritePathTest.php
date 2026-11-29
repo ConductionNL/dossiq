@@ -110,6 +110,8 @@ class OneDateWritePathTest extends TestCase {
 		],
 		'AdviceController' => [
 			'Controller/AdviceController.php',
+			// The advice writes moved here in method-decomposition 8dp.
+			'Controller/Support/AdviceWrites.php',
 			'Service/AdviceService.php',
 		],
 		'WOOAssessmentController' => [
@@ -130,6 +132,8 @@ class OneDateWritePathTest extends TestCase {
 		],
 		'PayoutCallbackController' => [
 			'Controller/PayoutCallbackController.php',
+			// The payment date parse moved here in method-decomposition slice 8.
+			'Controller/PayoutCallbackFields.php',
 			'Service/Money/PayoutService.php',
 		],
 	];

@@ -6,7 +6,7 @@
  * (src/services/searchIndexApi.js): which answers it refuses, with which
  * message, and how it reads each field of the others.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
 

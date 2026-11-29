@@ -36,6 +36,13 @@ class StufRegisterAccessTest extends TestCase {
 	/** @var list<array<int|string, mixed>> */
 	public array $calls = [];
 
+	/**
+	 * The (rbac, multitenancy) flags of each findAll call.
+	 *
+	 * @var list<array{0: bool, 1: bool}>
+	 */
+	public array $scopes = [];
+
 	private function access(?object $service, bool $installed = true, ?LoggerInterface $logger = null): StufRegisterAccess {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(static function (string $id) use ($service): object {
@@ -84,7 +91,17 @@ class StufRegisterAccessTest extends TestCase {
 				return $this->answer('find', [$id, $register, $schema]);
 			}
 
-			public function findAll(array $config): mixed {
+			/**
+			 * Record the scope and answer.
+			 *
+			 * @param array $config        The query.
+			 * @param bool  $_rbac         Whether RBAC applies.
+			 * @param bool  $_multitenancy Whether the organisation filter applies.
+			 *
+			 * @return mixed The answer.
+			 */
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				$this->test->scopes[] = [$_rbac, $_multitenancy];
 				return $this->answer('findAll', [$config]);
 			}
 		};
@@ -172,6 +189,48 @@ class StufRegisterAccessTest extends TestCase {
 		$this->assertSame(1, $this->calls[0][1][0]['limit']);
 		$this->assertNull($this->access($this->objectService([]))->findOne('stufEndpoint', []));
 	}
+
+	/**
+	 * A StUF sender is not a Nextcloud user: its endpoint is read as configuration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 */
+	public function testTheEndpointOfASourceIsReadWithoutRbacOrTheOrganisationFilter(): void {
+		$endpoint = ['id' => 'ep-1', 'integriqSource' => 'src-9'];
+		$access   = $this->access(service: $this->objectService(answer: [self::entity(data: $endpoint)]));
+
+		$this->assertSame(expected: $endpoint, actual: $access->endpointOfSource(sourceId: 'src-9'));
+		$query = ['filters' => ['register' => 'reg-7', 'schema' => 'stufEndpoint', 'integriqSource' => 'src-9'], 'limit' => 1];
+		$this->assertSame(expected: [['findAll', [$query]]], actual: $this->calls);
+		$this->assertSame(expected: [[false, false]], actual: $this->scopes);
+	}//end testTheEndpointOfASourceIsReadWithoutRbacOrTheOrganisationFilter()
+
+	/**
+	 * Other reads keep RBAC and the organisation filter.
+	 *
+	 * @return void
+	 */
+	public function testOtherReadsKeepRbacAndTheOrganisationFilter(): void {
+		$this->access(service: $this->objectService(answer: []))->findOne(schema: 'stufEndpoint', filters: ['name' => 'x']);
+
+		$this->assertSame(expected: [[true, true]], actual: $this->scopes);
+	}//end testOtherReadsKeepRbacAndTheOrganisationFilter()
+
+	/**
+	 * No source asks nothing; an unknown source or a failing read is no endpoint.
+	 *
+	 * @return void
+	 */
+	public function testNoSourceOrAFailingReadIsNoEndpoint(): void {
+		$this->assertNull(actual: $this->access(service: $this->objectService(answer: []))->endpointOfSource(sourceId: ''));
+		$this->assertSame(expected: [], actual: $this->calls);
+		$this->assertNull(actual: $this->access(service: $this->objectService(answer: []))->endpointOfSource(sourceId: 'src-0'));
+		$failing = $this->objectService(answer: new \RuntimeException('down'));
+		$this->assertNull(actual: $this->access(service: $failing)->endpointOfSource(sourceId: 'src-9'));
+		$this->assertNull(actual: $this->access(service: $this->objectService(answer: 'rows'))->endpointOfSource(sourceId: 'src-9'));
+	}//end testNoSourceOrAFailingReadIsNoEndpoint()
 
 	public function testANonListAnswerReadsAsEmpty(): void {
 		$this->assertSame([], $this->access($this->objectService('rows'))->findAll('stufEndpoint'));

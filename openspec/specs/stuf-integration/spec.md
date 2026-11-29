@@ -7,130 +7,124 @@ retrofit: true
 
 ## Purpose
 
-@e2e exclude Pure SOAP/backend integration spec covered by PHPUnit; no Playwright UI surface.
+@e2e exclude Pure SOAP and event integration with no browser surface; covered by PHPUnit
+(StufProviderQueryListenerTest, StufWireBelongsToIntegriqTest, StufIntegriqBridgeTest,
+ConnectedSystemCaseWriterTest, StufProviderWriteListenerTest, StufRegisterAccessTest).
 
-Accept inbound StUF (Standaard Uitwisselings Formaat) 3.01 SOAP messages from legacy Dutch government back-office systems, dispatch them by message type to dedicated handlers, map ZKN/BG fields to OpenRegister object properties (and back), and respond with well-formed StUF SOAP envelopes — so that Dossiq can interoperate with legacy zaaksystemen, BRP-clients and document systems without the producing system having to migrate to REST.
+Answer StUF (Standaard Uitwisselings Formaat) 3.01 provider questions from legacy Dutch government
+back-office systems. Integriq owns the wire: it receives the SOAP envelope, authenticates the
+sender, dispatches by message type and builds the StUF answer. Dossiq answers the question from its
+cases through integriq's typed events (decision 199). The inbound routing, the message handlers,
+the field mapping and the envelope construction dossiq once held (REQ-001 to REQ-005) were removed
+by change `stuf-provider-through-integriq`. Change `stuf-writes-through-integriq` (decision 206)
+let a connected system write cases and documents through integriq as the background service account.
 
 ## Requirements
 
-### REQ-001: Inbound StUF SOAP routing + message-type dispatch
+### Requirement: Dossiq answers StUF provider questions through integriq
 
-The system SHALL expose `/api/stuf/{service}` endpoints (`zaken`, `personen`) on `StufController` that accept raw XML POST, parse the SOAP envelope, extract the first StUF message child of `soap:Body`, log it, and dispatch by `localName` to the matching private handler (`zakLk01` / `zakLv01` / `npsLv01` / `edcLk01`) or return a SOAP `Fo01` fault for unknown types.
+Dossiq SHALL answer integriq's `StufCaseQueryEvent` and `StufPersonQueryEvent` only for an integriq
+source a `stufEndpoint` names in `integriqSource`. A case query SHALL be answered by identificatie,
+each case carrying the zaaktype the endpoint's `zaaktypeMappings` gives its case type; a query
+without an identificatie SHALL be refused. A person query SHALL be answered from the case that names
+the BSN as its initiator. `StufCaseMutationEvent` and `StufDocumentMutationEvent` SHALL be handed to
+the connected system writer. When the case store cannot be read the event SHALL stay unanswered,
+never answered empty.
 
-#### Scenario: Empty or malformed body
+#### Scenario: A case is found by its identificatie
 
-- WHEN the controller receives an empty body or fails to parse XML (libxml errors)
-- THEN it SHALL return a SOAP fault envelope with HTTP 400 (`'Leeg bericht ontvangen'` / `'Ongeldig XML bericht'`)
+- GIVEN a case 2026-0042 whose case type maps to `Omgevingsvergunning kap`
+- WHEN integriq asks for identificatie 2026-0042 on the endpoint's source
+- THEN dossiq answers one case with that zaaktype and startdatum in StUF date form
 
-#### Scenario: Missing SOAP envelope structure
+### Requirement: Provider requests go to integriq only
 
-- WHEN the request body parses but lacks a `soap:Body` element, has an empty body, or has no child element under body
-- THEN the controller SHALL return a `buildSoapFault` envelope with HTTP 400 and a descriptive message in Dutch
+Integriq SHALL receive StUF provider requests on its own `/api/stuf-zkn/provider/{sourceId}/cases`
+and `/persons`. Dossiq kept `/api/stuf/cases`, `/api/stuf/persons`, `/api/stuf/zaken` and
+`/api/stuf/personen` as forwarders for one release; from the release after that one dossiq SHALL
+serve none of them and SHALL hold no provider forwarder.
 
-#### Scenario: Dispatch by message type
+#### Scenario: The Dutch cases URL is not dossiq's
 
-- WHEN the body contains a valid StUF message
-- THEN the controller SHALL log `'Received StUF message: {type} at {service}'` and dispatch via PHP `match` to the handler for that `localName`
+- GIVEN the release after the forwarding release is installed
+- WHEN the route table is read
+- THEN none of /api/stuf/cases, /api/stuf/persons, /api/stuf/zaken and /api/stuf/personen is routed
 
-#### Notes
+### Requirement: A write over StUF arrives through integriq only
 
-- Both endpoints (`zaken`, `personen`) share the same dispatcher — the `{service}` segment is logged but does not constrain which message types are accepted.
-- Unknown message types route to `handleUnknownMessage` which returns `Fo01` with code `StUF001` and HTTP 400.
+Dossiq SHALL carry out a case or document write only when it arrives on integriq's
+`StufCaseMutationEvent` or `StufDocumentMutationEvent` with a generic operation, for an integriq
+source a `stufEndpoint` names in `integriqSource`. Dossiq SHALL expose no StUF write route of its
+own. An event without an operation SHALL be refused. A write on a source no endpoint names SHALL stay
+unanswered. The sender is a case system integriq authenticated against its source, never a
+Nextcloud user, so dossiq SHALL read the endpoint of that source as configuration (without RBAC and
+the organisation filter); every other StUF register read keeps RBAC.
 
-### Requirement: REQ-002: StUF-ZKN case handlers (zakLk01, zakLv01, edcLk01)
+#### Scenario: A mapped create is carried out
 
-The system SHALL handle StUF-ZKN case-lifecycle messages: `zakLk01` (create/update) extracts standard case fields, maps them to internal properties, captures `mutatiesoort` + `referentienummer`, and returns a `Bv01` confirmation; `zakLv01` (query) extracts criteria from the `gelijk` element and returns an empty `zakLa01` answer envelope; `edcLk01` (document message) returns a `Bv01` confirmation with the inbound `referentienummer`.
+- GIVEN an endpoint that names the source and accepts writes
+- WHEN integriq's event carries a `create` operation
+- THEN the writer gets the operation with the endpoint's mappings and the event is accepted
 
-#### Scenario: zakLk01 create/update
+#### Scenario: A request with nobody signed in finds its endpoint
 
-- WHEN a `zakLk01` arrives
-- THEN the controller SHALL extract `identificatie`, `omschrijving`, `toelichting`, `startdatum`, `einddatum`, `einddatumGepland`, `uiterlijkeEinddatumAfdoening`, `vertrouwelijkAanduiding` from the first `object` element
-- AND call `StufFieldMappingService::mapZknToInternal` to convert to OpenRegister property names
-- AND respond with `buildBv01(zender, [], crossRef)` where `crossRef` is the inbound `stuurgegevens/referentienummer`
-- AND if no `object` element is present, respond with `buildFo01('StUF055', 'Geen object element in zakLk01', 'server', zender, [])`
+- GIVEN an endpoint row only dossiq staff and the background service may read
+- WHEN integriq dispatches a provider event for its source with nobody signed in
+- THEN dossiq finds the endpoint and answers the event
 
-#### Scenario: zakLv01 query
+#### Scenario: An event without an operation
 
-- WHEN a `zakLv01` arrives
-- THEN the controller SHALL extract `identificatie`, `omschrijving`, `startdatum` from the first `gelijk` element
-- AND respond with a SOAP envelope wrapping `<zkn:zakLa01>` containing `stuurgegevens` and an empty `<zkn:antwoord/>`
+- GIVEN an integriq that sends StUF fields and no operation
+- WHEN a mutation event arrives
+- THEN dossiq refuses it and writes nothing
 
-#### Scenario: edcLk01 document
+### Requirement: A connected system writes as the service account
 
-- WHEN an `edcLk01` arrives
-- THEN the controller SHALL respond with `buildBv01(zender, [], crossRef)` using the inbound `referentienummer`
+A write for a connected system SHALL run as the background service account with OpenRegister's
+access rules on. It SHALL be refused as forbidden, before anything is read, when the connection does
+not set `acceptsWrites` or the service account cannot be used. A store that fails SHALL throw, so the
+adapter answers a fault and never a confirmation.
 
-#### Notes
+#### Scenario: The endpoint did not opt in
 
-- Persistence to OpenRegister is observed-but-stubbed (`// In a full implementation, create/update OpenRegister objects here`). The handler logs the mapped data and returns success without writing.
-- `zakLv01` always returns an empty `<antwoord/>` — OpenRegister query is observed-but-stubbed.
+- GIVEN an endpoint without `acceptsWrites`
+- WHEN a create arrives
+- THEN the outcome is a forbidden refusal and the store is not called
 
-### Requirement: REQ-003: StUF-BG person query handler (npsLv01)
+### Requirement: A case opened by a connected system keeps its origin
 
-The system SHALL handle `npsLv01` (person-by-BSN query) by extracting the BSN from `gelijk/bsn`, logging the first 3 digits with the rest masked (`BSN abc***`), and returning an empty `<bg:npsLa01>` envelope.
+A create SHALL need an identifier, a title and a zaaktype the connection maps to a dossiq case type.
+The case SHALL be stored with that case type, its initial status, `originSystem` and
+`originIdentifier`. A second create with the same identifier on the same connection SHALL be refused
+as a conflict.
 
-#### Scenario: BSN extraction and PII-safe logging
+#### Scenario: The stored case passes the shipped schema
 
-- WHEN an `npsLv01` arrives
-- THEN the controller SHALL extract the BSN from the first `gelijk` element's `bsn` child
-- AND log `'Processed npsLv01 person query for BSN {bsn}'` with `substr($bsn, 0, 3) . '***'` to redact the rest
+- GIVEN a create with a mapped zaaktype and an initiator
+- WHEN the case is written
+- THEN the payload validates against dossiq's case schema and carries the origin fields
 
-#### Scenario: Response envelope
+### Requirement: A connected system changes descriptive fields only
 
-- WHEN the handler completes
-- THEN it SHALL respond with a SOAP envelope wrapping `<bg:npsLa01>` containing `stuurgegevens` and an empty `<bg:antwoord/>`
+An update SHALL find the case by the system's own identifier, or by dossiq's case number, and SHALL
+change only the title, the description and the planned end date. An unknown case SHALL be refused as
+not found, and a message that changes none of the three as refused.
 
-#### Notes
+#### Scenario: A start date in an update is ignored
 
-- OpenRegister person lookup is observed-but-stubbed; the handler always returns the empty `<antwoord/>` placeholder.
+- GIVEN an update that carries a new title and a different start date
+- WHEN it is carried out
+- THEN the title changes and the start date does not
 
-### REQ-004: Bidirectional StUF↔OpenRegister field mapping with date and enum transforms
+### Requirement: A document from a connected system takes the upload path
 
-The system SHALL provide a `StufFieldMappingService` that maps StUF-ZKN field names (`identificatie`, `omschrijving`, `startdatum`, ...) and StUF-BG field names (`inp.bsn`, `geslachtsnaam`, `geboortedatum`, ...) to OpenRegister property names, applying transforms for StUF `Ymd`/`YmdHis` dates (↔ ISO 8601) and the `vertrouwelijkAanduiding` enum (OPENBAAR → public, GEHEIM → secret, etc.), with support for runtime custom-mapping override.
+An add-document SHALL be filed through the screened upload path a handler's upload takes, on a case
+that exists, with the document type the connection maps the system's type name to. It SHALL be
+refused without content, without a file name, for an unmapped type, and when the upload path refuses
+it. The reason returned SHALL not quote an internal error.
 
-#### Scenario: Default ZKN mapping
+#### Scenario: An unmapped document type
 
-- WHEN `mapZknToInternal` is called with `{identificatie, omschrijving, startdatum: '20240315'}`
-- THEN it SHALL return `{identifier, title, startDate: '2024-03-15...'}` applying `stufDateToIso` to date-typed fields
-
-#### Scenario: Default BG mapping
-
-- WHEN `mapBgToInternal` is called with `{'inp.bsn', geslachtsnaam, voornamen, geboortedatum}`
-- THEN it SHALL return `{bsn, lastName, firstName, dateOfBirth (ISO 8601)}`
-
-#### Scenario: Confidentiality enum
-
-- WHEN a StUF field maps with the `confidentialityToInternal` transform
-- THEN values map per the table OPENBAAR→public, `BEPERKT OPENBAAR`→restricted, INTERN→internal, ZAAKVERTROUWELIJK→case_sensitive, VERTROUWELIJK→confidential, CONFIDENTIEEL→highly_confidential, GEHEIM→secret, `ZEER GEHEIM`→top_secret
-
-#### Scenario: Custom mapping override
-
-- WHEN custom mappings have been loaded for a sector
-- THEN they SHALL take precedence over the corresponding default mapping for that sector
-
-#### Notes
-
-- Date format constants are `Ymd` (date) and `YmdHis` (datetime); mapping is bidirectional via paired `*ToStuf`/`*ToInternal` methods.
-
-### REQ-005: StUF SOAP envelope construction with namespaces, stuurgegevens, noValue
-
-The system SHALL provide a `StufMessageBuilder` that constructs StUF SOAP envelopes with the four canonical namespaces (`NS_STUF`, `NS_ZKN`, `NS_BG`, `NS_SOAP`, `NS_XSI`), builds `stuurgegevens` blocks from zender/ontvanger arrays, builds `Bv01` confirmation and `Fo01` fault payloads, and produces `noValue`-attribute markers for the four StUF "absence" types.
-
-#### Scenario: SOAP envelope wrapping
-
-- WHEN `buildSoapEnvelope(bodyXml)` is called
-- THEN the result SHALL be a UTF-8 XML document with `soap:Envelope` declaring `stuf`, `zkn`, `bg`, `xsi` namespaces, an empty `soap:Header`, and a `soap:Body` containing the imported body element
-
-#### Scenario: Fo01 fault payload
-
-- WHEN `buildFo01(code, omschrijving, plek, zender, ontvanger)` is called
-- THEN the result SHALL be a SOAP envelope wrapping a StUF `Fo01` payload carrying the fault `code`, human-readable `omschrijving`, fault `plek` (server/client), and stuurgegevens
-
-#### Scenario: noValue attribute set
-
-- WHEN the builder is asked to emit a noValue marker
-- THEN it SHALL pick from `NO_VALUE_TYPES` exactly one of `geenWaarde`, `waardeOnbekend`, `nietOndersteund`, `vastgesteldOnbekend`
-
-#### Notes
-
-- All namespace constants are public (`StufController` reads `StufMessageBuilder::NS_SOAP` directly to find `soap:Body`); callers depend on them as part of the public API.
+- GIVEN a connection that maps only `Besluit`
+- WHEN a document of type `Aanvraag` arrives
+- THEN it is refused and nothing is uploaded

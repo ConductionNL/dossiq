@@ -5,7 +5,7 @@
  * Boards DqContact and DqOrganisatie stack the Overview as Contact or
  * Organisation, Zaken, Tickets, then Laatste contactmomenten.
  *
- * @spec openspec/changes/party-overview-card-order/specs/party-pages/spec.md#requirement-the-party-overview-shows-tickets-before-the-contact-moments
+ * @spec openspec/changes/archive/2026-11-28-party-overview-card-order/specs/party-pages/spec.md#requirement-the-party-overview-shows-tickets-before-the-contact-moments
  */
 
 import fs from 'fs'

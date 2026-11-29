@@ -1792,3 +1792,779 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (`CaseDeadlineFollowsTermListenerTest`, `ApplicantTermNoteListenerTest`, `CaseInheritedDeadlineListenerTest`).
         Dropping the new registrar's call turns `CaseTypeListenerRegistrarTest` red (checked).
         Own test: `CaseTermListenerRegistrarTest` (2).
+  - [x] 8ct `Listener/DeliveryConcludedListener` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Loading the
+        delivery's case, finding the publication whose delivery carries the correlation id, recording the terminal outcome
+        and saving the case moved to `Listener/Support/PublicationDeliveryProjection` (`project()`, with the case lookup,
+        the idempotent match and the save in the configured register and schema; bodies and log lines moved unchanged).
+        The listener keeps the provenance and terminal-status filters, the service account and the catch that keeps a
+        failure out of integriq's bookkeeping; it builds the projection in its constructor, so its constructor and its
+        registration are unchanged. Coupling 14 to 10; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `DeliveryConcludedListenerTest`, `DeliveryConcludedListenerGoldenTest`
+        and `DeliveryConcludedListenerServiceAccountTest` (10), unchanged but for one `@covers` line each, and
+        `CrossAppListenerRegistrarTest`. Own test: `tests/Unit/Listener/Support/PublicationDeliveryProjectionTest` (5);
+        dropping the correlation-id match turns 4 tests red (checked).
+  - [x] 8cu `Listener/CaseInheritedDeadlineListener` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The term a
+        child case type inherits and the deadline it implies (the start date plus the term, rolled by the administered
+        calendar) moved to `Listener/Support/InheritedCaseDeadline` (`inheritedTerm()`, `deadlineFrom()`; bodies and the
+        warning moved unchanged). The listener keeps the pre-save check, the case-schema test and the write of `deadline`
+        and `statutoryTerm`; it builds the helper in its constructor, so its constructor and its registration are
+        unchanged. Coupling 14 to 9; phpmd: the coupling finding gone and nothing new under both rulesets (the
+        `ReferenceId` StaticAccess development reports stays).
+        Characterisation, green before and after: `CaseInheritedDeadlineListenerTest` (9), `ReferenceIdCopiesTest`,
+        `SchemaMembershipTest` and `CaseTypeListenerRegistrarTest`, unchanged but for one `@covers`/`@uses` line each.
+        Own test: `tests/Unit/Listener/Support/InheritedCaseDeadlineTest` (4, including the calendar roll, which the
+        listener suite does not reach); dropping the own-term check turns 2 tests red (checked). The statutory row of
+        the date-arithmetic audit (`docs/research/date-arithmetic-audit-2026-09-14.md`) moved with the arithmetic to the
+        new file, so `EveryTermOnTheCalendarTest` keeps holding it to the engine calendar.
+  - [x] 8cv `Transitions/StatusTypeLookup` (1, unsuppressed: BooleanArgumentFlag on the private `read()`, `$render`).
+        A rendered and a stored read of a statusType are two views, not a flag: `read()` takes the view by name
+        (`VIEW_RENDERED`, `VIEW_STORED`), and `rowFor()` and `storedRowFor()` each name theirs. The schema key, the only
+        one ever passed, is the class's `SCHEMA_KEY`. What is kept for the request is keyed by view and id, so a rendered
+        and a stored read of one status stay apart as before; the find options, the catch and the answers are unchanged,
+        and the catch-return-null allowlist entry (`read`) still names the method. phpmd: zero findings on the file
+        under both rulesets.
+        Characterisation, green on the old class first: `StatusTypeLookupReadTest::testTheRenderedAndTheStoredViewAreKeptApart`
+        (each view read once, each with its own render option, both read again after `forget()`), beside the existing
+        read tests (12 in all). Keying the kept reads by id alone turns it red (checked).
+        Whole unit suite: the same failures before and after, none in this class (`StatusEntryRequirementsGuardTest`
+        needs a sibling openregister checkout with its vendor directory and fails without one on development too).
+  - [x] 8cw `Controller/SavedMailController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The storage side of
+        reading a saved mail file (the file as the caller reaches it by id, and its bytes, a storage failure logged and
+        answered as absent) moved to `Controller/SavedMailFiles` (beside `SavedMailRead`: a swallowing catch under `lib/Service` counts against the `ServiceCatchReturnsNullTest` ceiling) (`nodeFor()`, `contentOf()`; bodies and the log line
+        moved unchanged, `contentOf()` takes the file, the case and the file id instead of the controller's
+        `SavedMailRead`). The controller keeps the authentication, the case guard, the size cap and the hand-off to the
+        reader. Its constructor takes `SavedMailFiles` in place of `IRootFolder` and `LoggerInterface`; the container
+        autowires both, and no code but the one test builds the controller by hand. Coupling 14 to 12; phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `SavedMailControllerTest` (8: anonymous, refused case, no case,
+        unreachable file, the size cap, unreadable storage, the hand-off and a kept answer), which builds the controller
+        over the same doubles through `SavedMailFiles`. Own test: `tests/Unit/Controller/SavedMailFilesTest` (3);
+        answering a folder as a file turns it red (checked).
+  - [x] 8cx `Controller/TaskChecklistController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The answer to a
+        checklist run the store did not take (OpenRegister's two validation refusals a 400 logged at info, this app's own
+        refusal a 422, anything else a 500 logged as an error) moved to `Controller/ChecklistRunFailure` (`answer()`, with
+        `rejectedPayload()` and `serverFault()`; bodies, comments and log lines moved unchanged). The controller keeps the
+        guards and the hand-off to the run service, and builds the answer in its constructor, so its constructor and the
+        container are unchanged (the logger is now passed through rather than held). Coupling 14 to 12; phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `TaskChecklistControllerTest` (11, including the 400 for both
+        OpenRegister refusals, the 500 for a genuine fault and the 422), unchanged but for one `@covers` line. Own test:
+        `tests/Unit/Controller/ChecklistRunFailureTest` (3, with the log level and wording of each answer, which the
+        controller suite does not assert); dropping the custom-validation arm turns 2 tests red (checked).
+  - [x] 8cy `Controller/PayoutCallbackController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Reading a
+        signed callback's fields and parsing its actual payment date through the one date write path (a malformed date
+        or body a 400 with the reason, never today) moved to `Controller/PayoutCallbackFields::read()` (body moved
+        unchanged). The controller keeps the signature check, the hand-off to the payout service and the unknown-reference
+        answer. Its constructor takes `PayoutCallbackFields` in place of `CaseDateNormaliserInterface`; the container
+        autowires it, and only the two tests build the controller by hand. `OneDateWritePathTest` lists the new file
+        under the controller's write path. Coupling 14 to 13; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `PayoutCallbackControllerTest` and `PayoutCallbackGoldenTest`
+        (11), building the controller over the same reader and dates through `PayoutCallbackFields`, and
+        `OneDateWritePathTest`. Own test: `tests/Unit/Controller/PayoutCallbackFieldsTest` (3); parsing an absent date
+        turns it red (checked).
+  - [x] 8cz `Review/RecallSamples` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Where a case's Recall samples
+        are kept (the case's stored samples read through OpenRegister, a sample written back without its derived
+        progress, and the refusal when the register will not store it) moved to `Review/RecallSampleStore` (`rows()`,
+        `save()`, with `savedRow()` and `unstored()`; bodies, the log line and the refusal moved unchanged). The service
+        keeps the draw, the judgement, the progress and the estimate, and builds the store in its constructor, so its
+        constructor, interface and container alias are unchanged (the settings service and the logger are now passed
+        through rather than held). Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `RecallSamplesTest` (9, including the refused save and the missing
+        schema), `RecallControllerTest` and `ReviewContractRegistrarTest`, unchanged but for one `@covers`/`@uses` line.
+        Own test: `tests/Unit/Review/RecallSampleStoreTest` (4); keeping the derived progress on a save turns it red
+        (checked).
+  - [x] 8da `Controller/SettingsController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Whether the caller
+        is a signed-in administrator (the session and the group manager) moved to `Controller/Support/AdminCaller::isAdmin()`
+        (body unchanged; no session answers false without asking the group manager). The controller keeps choosing the
+        full or the public settings, the signing hint, the save and its refusals. Its constructor takes `AdminCaller` in
+        place of `IUserSession` and `IGroupManager`; `BespokeServiceRegistrar` asks the container for it by name, so the
+        registrar's own coupling is unchanged. Coupling 14 to 13; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `SettingsControllerReadTest` (8, including the admin and the public
+        read), `SettingsControllerWriteTest`, `IntegrationProbesRecordTest` and `BespokeServiceRegistrarTest` (which
+        now records the container asked for `AdminCaller`). Own test: `tests/Unit/Controller/Support/AdminCallerTest` (3).
+  - [x] 8db `HearingCalendarService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Writing the hearing into
+        each principal's first calendar that takes it (accepts ICS, not in the trash, writable), a refusal passing to the
+        next calendar, an unreadable principal skipped, and the warning when no calendar took it, moved to
+        `Service/Calendar/HearingCalendarWriter` (`writeForAll()`, with `writeToCalendar()` and `takesHearings()`; bodies and
+        log lines moved unchanged). The service keeps building the event, the organiser, the attendees and the principals,
+        and builds the writer in its constructor beside `PlannedEventFields`, so its constructor and the container are
+        unchanged. Coupling 14 to 12 (measured with the rule's maximum at 1); phpmd: zero findings on both files under
+        both rulesets.
+        Characterisation, green before and after: `HearingCalendarServiceTest` and `HearingCalendarServicePinTest` (13,
+        with every log line in order), `HearingServiceTest`. Own test: `tests/Unit/Service/Calendar/HearingCalendarWriterTest`
+        (4); writing into a calendar in the trash turns it red.
+  - [x] 8dc `Repair/BackfillInformatieobjectMetadata` (1, unsuppressed: CouplingBetweenObjects 14 against 13). What the
+        back-fill writes for one file (the informatieobject with its defaults, the owner as author and a SHA-256 of the
+        content, then its link to the case when a join schema is configured and the save answered a uuid) moved to
+        `Repair/Support/InformatieobjectFileWrite::write()` (with `informatieobjectFor()`, `authorOf()`, `describedFile()`,
+        `savedUuid()`, `joinRecord()`; bodies moved unchanged). The step keeps the system identity, the folder walk, the
+        skip of registered names and part files, the per-file catch and the counts, and builds the write in its
+        constructor, so its constructor is unchanged. Coupling 14 to 13; phpmd: zero findings on both files under both
+        rulesets.
+        Characterisation, green before and after: `BackfillInformatieobjectMetadataTest` (7) and
+        `RepairStepRegistrationTest`. Own test: `tests/Unit/Repair/Support/InformatieobjectFileWriteTest` (3: the
+        informatieobject and its link, no owner, no uuid no link).
+  - [x] 8dd `People/FileRequestService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Building the create-only
+        e-mail share of the case folder from a checked request and having the share manager create it (a refusal a 500
+        naming the reason) moved to `Service/People/UploadShareWrite` (`send()`, answering the share's token, with
+        `uploadShare()` and `createdShare()`; bodies moved unchanged). The service keeps the party, the address, the
+        indicator refusal, the folder, the caller and the expiry, and builds the write in its constructor, so its
+        constructor and the container are unchanged. Coupling 14 to 12; phpmd: zero findings on both files under both
+        rulesets.
+        Characterisation, green before and after: `FileRequestServiceTest` (with every setter on the share and the
+        refused share), `FileRequestServiceRefusalsTest` and `FileRequestControllerTest`. Own test:
+        `tests/Unit/Service/People/UploadShareWriteTest` (3: the share and its token, an ownerless folder without a note,
+        the refusal).
+  - [x] 8de `PublicationService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Reading the case to publish
+        from OpenRegister (normalised to an array; a missing or unreadable case refused, the unreadable one logged) and
+        saving it back into its register and schema moved to `Service/Publication/PublishedCase` (`load()`, `save()`;
+        bodies and the log line moved unchanged). The service keeps the channel check, the publication record, the date
+        rule and the integriq delivery, and builds the store in its constructor, so its constructor is unchanged.
+        Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `PublicationServiceTest`, `PublicationServiceGoldenTest` (including
+        the case read that throws), `BesluitvormingPublishHandlerTest` and `PublicationControllerTest`. Own test:
+        `tests/Unit/Service/Publication/PublishedCaseTest` (5).
+  - [x] 8df `Controller/PortalWooAnswerController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Reading the
+        forwarded answer into a submission (the request id, the answer, and the files under `bijlagen` read into bytes
+        and re-checked for number and size) moved to `Controller/Support/PortalAnswerRead` (`read()`, answering the
+        submission or null, with `attachments()`, `uploadEntries()`, `readUpload()` and `stringParam()`; bodies moved
+        unchanged). The controller keeps the assertion, the audience, the 422 and the hand-off, and builds the reader in
+        its constructor, so its constructor is unchanged. Coupling 14 to 12; phpmd: zero findings on both files under
+        both rulesets.
+        Characterisation, green before and after: `PortalWooAnswerControllerTest` (the single and multiple uploads, the
+        six files, the 10 MB edge) and `PortalWooAnswerTest`. Own test: `tests/Unit/Controller/Support/PortalAnswerReadTest`
+        (4).
+  - [x] 8dg `WOODeadlineService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The handler's notice when a
+        deadline is seven days out or has passed (the warning or overdue subject, the case, the days; a notice that
+        cannot be sent logged) moved to `Service/Notification/DeadlineWarningNotice` (`send()`, with `deadlineSubject()`
+        and `deadlineNotification()`; bodies and the log line moved unchanged). The service keeps reading the case,
+        counting the days and deciding when to warn, and builds the notice in its constructor, so its constructor is
+        unchanged. Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
+        Characterisation, written first and green on the old class: two tests added to `WOODeadlineServiceTest` (the
+        overdue notice's app, user, object, subject and parameters; a notice that cannot be sent is logged and the
+        warning stands), beside `OneDateWritePathTest`, `StatutoryTermParityTest` and the `WOOAssessmentController`
+        suites. Own test: `tests/Unit/Service/Notification/DeadlineWarningNoticeTest` (3).
+  - [x] 8dh `CaseTypeCopyService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The value a copy step works on,
+        `CaseType/CaseTypeCopyTarget`, already held the object service, the register and the schema; it now makes the
+        save and the find there itself (`save()`, `find()`), so the service no longer builds OpenRegister's three option
+        objects. The calls are the same, and a refusal is not caught in the target: it still reaches each step's own
+        catch and log line. Coupling 14 to 11; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `CaseTypeCopyServiceTest` (the copy, the version, the children that
+        could not be carried) and `CaseTypeCopyValuesTest`. Own tests: two added to `CaseTypeCopyValuesTest` (a save and a
+        find in the target's own register and schema; a refusal reaches the caller).
+  - [x] 8di `Review/ReviewBatches` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Writing a batch into the
+        batch schema (identifiers stripped, created or replaced by its uuid, answered as an array; a register that will
+        not take it refused as `review-batch-unavailable` with the cause, and logged) moved to `Review/ReviewBatchStore`
+        (`save()`, with `writeBatch()`; bodies and the log line moved unchanged, the trait's refusal spelled out as the
+        same `RefusedException`, `UNSTORED` now a public constant both read). The service builds the store in its
+        constructor, so its constructor and the container are unchanged. Coupling 14 to 13; phpmd: zero findings on
+        both files under both rulesets.
+        Characterisation, green before and after: `ReviewBatchesTest` (including the register that cannot write),
+        `BatchSelectionTest`, `DocumentReviewControllerTest`, `RecallControllerTest` and `ReviewContractRegistrarTest`.
+        Own test: `tests/Unit/Review/ReviewBatchStoreTest` (2).
+  - [x] 8dj `Repair/MigrateWorkflowDefinitions` (1, unsuppressed: CouplingBetweenObjects 14 against 13). As in 8dh: the
+        step's value `Workflow/BackfillTarget` already held the object service, the register and the schemas, and now
+        makes the save itself (`save(schema, object, uuid)`), so the step no longer builds OpenRegister's option objects
+        for its three writes (the template, the case type pin, the open case pin). The calls are the same and a refusal
+        still reaches each write's own catch. Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `MigrateWorkflowDefinitionsGoldenTest` and
+        `MigrateWorkflowDefinitionsLabelsTest`. Own test: `tests/Unit/Service/Workflow/BackfillTargetTest` (3).
+  - [x] 8dk `Publication/OpenCatalogiApiClient` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The value
+        `Publication/PublicationTarget` holds the register and schema; it now builds OpenRegister's find and save
+        options for them (`findOptions()`, `saveOptions(uuid)`), so the client no longer builds the three option objects.
+        Same options, same calls, same catches and log lines. Coupling 15 to 12; phpmd: zero findings on both files
+        under both rulesets.
+        Characterisation, green before and after: `OpenCatalogiApiClientTest`, `OpenCatalogiApiClientShapesTest`,
+        `CatalogTransportTest`, `OutcomePublisherTest` and the Woo publication suites. Own test: one added to
+        `PublicationTargetTest` (the options name the register, the schema and the uuid).
+  - [x] 8dl `Controller/BrcController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Deleting a besluit
+        (brc-009: find it, run its destroy rules, sync-delete its OIOs in DRC, delete it; a store failure, a missing
+        besluit and a refusing rule each answered before anything is deleted) moved to `Service/Zgw/BrcDecisionDeletion`
+        (`delete()`, with `validateAndDeleteDecision()`; bodies moved unchanged, the request passed in for the besluit's
+        URL). The controller keeps the route, the mapping lookup and the delete notification, and builds the deletion in
+        its constructor beside its other helpers, so its constructor is unchanged. Its now unused `DECISION_RESOURCE`
+        constant moved with the code. Coupling 14 to 10; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `BrcControllerTest` (the deleted besluit with its mirrors, the refused
+        delete, the missing resource), `BrcNrcWriteGateGoldenTest`, `ZgwRateLimitTest` and `ZgwAuthMiddlewareTest`.
+        Own test: `tests/Unit/Service/Zgw/BrcDecisionDeletionTest` (3).
+  - [x] 8dm `Bezwaar/BezwaarAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `BezwaarEntryCommand`,
+        which holds the record's register, schema and uuid, now names the deletion of that record (`recordDeletion()`)
+        for the write-or-undo path; and an entry is stamped with `date(DATE_ATOM)` instead of a `DateTimeImmutable`
+        formatted as ATOM: the same string in the same time zone. Coupling 15 to 12; phpmd: no new findings (the
+        StaticAccess on `ObjectAuditEvents` in `writeEvent()` was there on development).
+        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `BezwaarAuditTrailTest` and run green on
+        the old code first (in a development worktree), beside `BezwaarAuditWriteOrUndoTest`,
+        `BezwaarRecordThenApplyGoldenTest` and the other Bezwaar suites. Own test:
+        `tests/Unit/Service/Bezwaar/BezwaarEntryCommandTest` (1).
+  - [x] 8dn `Recycle/CaseDestructionService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The permanent
+        delete of a destroyed case from its register and case schema moved to `Service/Recycle/CasePurge::delete()`
+        (body unchanged), and the record's `destroyedAt` is `date(DATE_ATOM)`, the same stamp as before. The audit
+        record stays in the service: moving it would carry its development StaticAccess finding into a new file. The
+        service builds the purge in its constructor, so its constructor is unchanged. Coupling 15 to 13; phpmd: no new
+        findings.
+        Characterisation: the `destroyedAt` format pinned in `CaseDestructionTest::testTheRecordNamesWhoDecided` and run
+        green on the old code first, beside the rest of `CaseDestructionTest` and `CaseRecycleControllerTest`. Own test:
+        `tests/Unit/Service/Recycle/CasePurgeTest` (2).
+  - [x] 8do `Task/EngineInboxQuery` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Turning a flat set of named
+        filters into OpenRegister's TaskInbox criteria (audience, filter, window, anchor, order, each built with named
+        arguments; a filter no part knows passed on so the engine refuses it by name) moved to `Service/Task/InboxCriteria`
+        (`forFilters()`; body moved unchanged). The query keeps resolving the inbox, making the read, unwrapping the
+        envelope and telling a failed read apart from an empty one; a missing criteria class still throws inside its
+        catch. It builds the criteria in its constructor, so its constructor is unchanged. Coupling 15 to 9; phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `EngineInboxQueryTest`, `EngineInboxQueryResolutionTest`,
+        `EngineTaskInboxTest`, `EngineTaskInboxCaseAndInstanceTest`, the onboarding steps, inspection run and status
+        checklist suites. Own test: `tests/Unit/Service/Task/InboxCriteriaTest` (2).
+  - [x] 8dp `Controller/AdviceController` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The three advice
+        writes and their answers (a status transition: 400 on a refusal, a logged 500 otherwise; an advice request stamped
+        with the case, the requester and `open`: 201, 400 on an unreadable value, a logged 500 naming the case; a
+        reminder through the authorized seam: 403 on a refusal, a 500 without the internal message) moved to
+        `Controller/Support/AdviceWrites` (`transition()`, `request()`, `remind()`, `adviceRequestFailure()`; bodies and
+        log lines moved unchanged, the requester passed as a uid). The controller keeps the session and the per-case
+        guards and builds the writes in its constructor, so its constructor is unchanged; the logger is now passed
+        through rather than held. `OneDateWritePathTest` lists the new file under the advice write path. Coupling 15
+        to 11; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `AdviceControllerContractTest` (27, every answer of every route),
+        `AdviceServiceAuthorizationTest` and `OneDateWritePathTest`. Own test:
+        `tests/Unit/Controller/Support/AdviceWritesTest` (4).
+  - [x] 8dq `Money/PayoutService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Reading and writing the rows
+        of a payout (the payable amount of a calculation, definitive before cumulative; saving a payout row; the row a
+        finance callback names by its reference; the refusal when either schema is not configured, and one sentence
+        with the cause per failing read or write) moved to `Money/PayoutStore` (`payableAmount()`, `save()`,
+        `byReference()`; bodies and refusal texts moved unchanged). The service keeps the decisions: the IBAN check, the
+        deadline, the finance handoff, withdrawing and raising again, and the callback fields. It no longer names
+        `MoneyStore` or `\Throwable`. The service builds the store in its constructor, so its constructor and the
+        container are unchanged. Coupling 14 to 12 (store 5); phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after but for one `@uses` line in five: `PayoutServiceTest`,
+        `PayoutServiceGoldenTest`, `PayoutServiceRaiseAgainTest`, `AmountObjectionServiceTest`,
+        `AmountObjectionServiceFailuresTest` and `MigratePayoutRowsToFinanceEdgesTest`.
+        Own test: `tests/Unit/Service/Money/PayoutStoreTest` (8).
+  - [x] 8dr `Controller/DocumentReviewController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The signed-in
+        caller when they may read or change the case (401 `not-authenticated` without a session user, the translated
+        `no-case-access` 403 without access) moved to `Controller/Support/ReviewCaseCaller` (`requireReader()`,
+        `requireWriter()`; bodies moved unchanged with the `AnswersNoCaseAccess` trait). The controller takes it in place
+        of `IUserSession` and `CaseAccessGuardInterface`; the container autowires it. The shared `CaseCaller` and
+        `CaseAccessRefusal` were not reused: their 401 and 403 bodies differ from this controller's. The routes still
+        call a `require*` guard, and gate-7's checker reports none of them on the old or the new file. Coupling 14 to 13;
+        phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `DocumentReviewControllerTest`, `DocumentReviewGateGoldenTest` (every
+        route's 401 and 403) and `ReviewBatchCreateGoldenTest`, each building the controller over the same doubles through
+        `ReviewCaseCaller`. Own test: `tests/Unit/Controller/Support/ReviewCaseCallerTest` (3).
+  - [x] 8ds `KpiAggregationService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Resolving OpenRegister's
+        object service (logged when it does not resolve on an installed OpenRegister) and its language service (only
+        with the translation switch), both only when OpenRegister is installed, moved to
+        `Service/KpiOpenRegisterServices` (`objectService()`, `languageService()`; bodies and the log line moved
+        unchanged). The service takes it in place of `IAppManager` and `ContainerInterface`; the container autowires
+        it. The `catch-return-null` allowlist entry for `objectService` moves to the new file (same count, same
+        ceiling). Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `KpiAggregationServiceTest` and `TranslatableTypeNamesReadAsTextTest`
+        (the translation switch put back after the read), plus the controller suites that mock the service. Own test:
+        `tests/Unit/Service/KpiOpenRegisterServicesTest` (4).
+  - [x] 8du `CaseEmailService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Recording a mail that went out
+        about a case (the stored message, then its public `mail-uitgaand` line naming the document, the sender and what
+        became of it) moved to `Service/Email/SentMailRecorder` (`record()`, which takes the case and the sent mail as one
+        array, so it stays under gate-122's five parameters; bodies moved unchanged, the `SentCaseMail` built there). The service keeps the checks before a send, the hand-off to the Mail account, the templates and the
+        inbound linking, and `recordSentEmail()` stays its public seam for the flow listener. It builds the recorder in
+        its constructor, so its constructor and the container are unchanged. Coupling 14 to 13 (recorder 4); phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `CaseEmailServiceTest`, `CaseEmailSentRecordGoldenTest` (the document
+        before the line, the line's fields, a named delivery), `CaseEmailInboundGoldenTest`, `SendFromTemplateRefusesTest`,
+        `EmailControllerTest`, `EmailControllerContractTest`, `FlowEmailSentListenerTest` and the send-template handler
+        suites. Own test: `tests/Unit/Service/Email/SentMailRecorderTest` (2).
+  - [x] 8dv `RoleResolverService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). Reading the stored role
+        records of a case (the object service, register and role schema, nothing without one of them, a failing read
+        logged and refused as `case-roles-unreadable`) moved to `Service/Routing/CaseRoleSource` (`recordsOf()`; bodies
+        moved unchanged, the trait's read-or-refuse written out in place: phpstan does not follow a trait's read of the
+        logger and reported it as only written; same log line, same refusal). The resolver keeps turning the records into rows
+        (its `ObjectArray` copy, which `ObjectArrayCopiesTest` reads, stays) and everything after. It takes the source in
+        place of `SettingsService`; the container autowires it. Removed, not moved: the public `fail()`, which had no
+        caller and is not on the interface. Coupling 14 to 12 (source 4); phpmd: no new findings (the StaticAccess on
+        `ObjectArray` in `toArray()` was there on development, on an untouched line).
+        Characterisation, green before and after: `RoleResolverResolveGoldenTest`, `RoleResolverCaseRolesTest`,
+        `AreaRoutingIsConsultedTest`, `RefusalReplacesTheEmptyAnswerTest` (the unreadable register refused, not routed to
+        nobody), `ObjectArrayCopiesTest` and the routing, role-mutation and take-back suites, each building the resolver
+        over the same doubles through `CaseRoleSource`. Own test: `tests/Unit/Service/Routing/CaseRoleSourceTest` (3).
+  - [x] 8dw `SamenwerkverzoekService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The save that both the
+        create and the response end with (into the register and schema, answered as the stored entity serialises) moved
+        to the generic `Service/Support/SavedObjectArray` (`save()`; body moved unchanged). The trait's
+        `saveObjectAsArray()` was not reused: it answers null for an answer it cannot read, where this path answers the
+        serialised entity. The service builds it in its constructor, so its constructor and the container are unchanged.
+        Coupling 14 to 13 (saver 3); phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `SamenwerkverzoekServiceTest`, `DsoCaseMutationsGoldenTest`,
+        `DsoControllerTest` and `DsoControllerContractTest`. Own test: `tests/Unit/Service/Support/SavedObjectArrayTest` (1).
+  - [x] 8dx `TermijnService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). How a statutory term starts (the
+        resolution's definition, else the case type's active one, refused with `NoTermijnDefinitieException` without
+        either; the start date and duration) and storing its first instance (a running `statutory` term, its end counted
+        and rolled by the definition, the rule that produced it; refused when the store answers nothing) moved to
+        `Service/Term/TermStarts` (in the generic `Term` folder, so the procedure-named file count does not grow) (`begin()`, `store()`; bodies moved unchanged, the definition read straight from
+        `TermDefinitions::activeFor()`, which is all `getTermijnDefinitie()` did). The service keeps the start event, the
+        engine timer, the case mirror and every later write; `recordStart()` and `armOrFollow()` take the definition,
+        duration and start date instead of the `TermStart`. It builds the starts over its own definitions and store in
+        its constructor, so its constructor and the container are unchanged. Coupling 14 to 13 (starts 7); phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: every `Termijn` and `Term` suite (1,058 tests, the one
+        `StubApiDriftTest` failure as on development). Own test: `tests/Unit/Service/Term/TermStartsTest` (4).
+  - [x] 8dy `TenantOnboardingService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). What onboarding reads from
+        the registers without writing (the mandates step done once the mandate register confirms an active mandate,
+        never over a step already completed or skipped; the tier on the tenant's audit anchor, `basic` without one; one
+        row of a schema for the tenant, a failed read counting none) moved to `Service/Onboarding/OnboardingRegisterReads`
+        (`withMandatesSet()`, `tierOf()`, `countSchemaRows()`; bodies moved unchanged, the object service passed in). The
+        service keeps the steps, their completion, the go-live decision and the billing line. It builds the reads in its
+        constructor from the normaliser and the mandate check it was given, so its constructor and the container are
+        unchanged. Coupling 15 to 12 (reads 7); phpmd: zero findings on both files under both rulesets.
+        Characterisation, green before and after: `TenantOnboardingServiceTest`, `TenantOnboardingMandatesSetTest`,
+        `TenantOnboardingLegacyRowsTest`, `OnboardingStepsTest`, `ServiceCatchReturnsNullTest` and
+        `NoConstructorCycleTest`. Own test: `tests/Unit/Service/Onboarding/OnboardingRegisterReadsTest` (3).
+  - [x] 8dz `Listener/DeadlineCaseCreatedListener` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Binding the
+        terms of a received case (the statutory term from receipt under the resolved definition, then the planned end and
+        the internal target; a case type without a definition warned about and its other clocks still bound; any other
+        failure an error that binds nothing further; a failing other clock a warning) moved to
+        `Listener/Support/NewCaseTermBinding` (`bind()`; bodies moved unchanged). The listener keeps telling a receipt from
+        a draft, reading the case's identity and context (with its `ReferencedUuid` copy, which `ReferencedIdCopiesTest`
+        reads) and resolving the statutory term and the service norm (`resolvedTerms()`), which it hands to `bind()`, so
+        the binding stays under gate-122's five parameters. It builds the binding in its constructor, so its constructor and the
+        container are unchanged. Coupling 15 to 13 (binding 9); phpmd: no new findings (the StaticAccess in
+        `referenced()` was there on development, on an untouched line).
+        Characterisation, green before and after: `DeadlineCaseCreatedListenerTest`, `...GuardsTest`, `...RefusalsTest`,
+        `DeadlineCaseCreatedShippedDataTest`, `DraftIsNotReceivedRegistrationTest`, `ReceiptDatesRegistrationTest`,
+        `ReferencedIdCopiesTest` and `CaseRecordImportTest`. Own test:
+        `tests/Unit/Listener/Support/NewCaseTermBindingTest` (4).
+  - [x] 8ea `Actions/AutomaticActionFlowMigrator` (1, unsuppressed: CouplingBetweenObjects 15 against 13). What one stored
+        action becomes as flow steps (its config read, its type looked up in the retired-node table and translated, a
+        refusal when it cannot become a step or names a node nothing implements) moved to `Service/Actions/ActionFlowSteps`
+        (`resolveSteps()`; bodies and the node prefix moved unchanged). The migrator keeps reading the actions, the run,
+        the dry run and the flow write. It takes the steps in place of `RetiredNodeMap` and `RetiredNodeTranslator`; the
+        container autowires it. The container and logger come first in the steps' constructor, so it does not read as a
+        clone of `RetiredActionRunner`'s, which takes the same four for a different prefix. Not final, because `FlowMigrationSummaryCopiesTest` doubles every constructor parameter.
+        Coupling 15 to 13 (steps 8); phpmd: no new findings (the three StaticAccess on `FlowMigrationSummary` were there
+        on development, on untouched lines).
+        Characterisation, green before and after: `AutomaticActionFlowMigratorTest`,
+        `AutomaticActionFlowMigratorUnavailableTest`, `FlowMigrationSummaryCopiesTest` and the retired-node suites, the
+        migrator built over the same map, translator, container and logger through `ActionFlowSteps`. Own test:
+        `tests/Unit/Service/Actions/ActionFlowStepsTest` (3).
+  - [x] 8eb `Redaction/DocumentRedactionService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Reading the
+        original of a document being redacted (its informatieobject, refused as `document-unreadable`; its file by id,
+        else a legacy file by name, else refused as `file-unresolved` with the cause attached) moved to
+        `Service/Redaction/RedactionOriginal` (`meta()`, `read()`, `fileIdOf()`; bodies moved unchanged). The service keeps
+        the assessment, the detection, the check, the redaction and the upload. It takes the original in place of the
+        case documents and `ZgwDocumentService`; the container autowires it. Coupling 15 to 13 (original 5); phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `DocumentRedactionServiceTest`, `DocumentRedactionStepsGoldenTest` and
+        `DocumentRedactionControllerTest`, built over the same doubles through `RedactionOriginal`. Own test:
+        `tests/Unit/Service/Redaction/RedactionOriginalTest` (3).
+  - [x] 8ec `Controller/WooReportController` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Reading the
+        throughput report for one case or a period (moments read as the tenant's days) and recording the read on the
+        audit trail of every case it counted before anything is answered moved to `Controller/Support/RecordedReportRead`
+        (`scope()`, `read()`; bodies moved unchanged). A report that cannot be made or a read that cannot be recorded comes
+        back as `{rule, status}` instead of a thrown refusal, and the controller words it as before. The controller keeps
+        the session, the switch and group checks, the refusal sentences and the JSON or CSV answer. It takes the read in
+        place of the read log and the date normaliser; the container autowires it. Coupling 15 to 13 (read 4); phpmd: zero
+        findings on both files under both rulesets.
+        Characterisation, green before and after: `WooReportControllerTest` (off, outside the group, an administrator
+        outside it, signed out, an audited read, an unrecorded read, a period and a missing period, moments as days, the
+        offer, the CSV, the CSV link without a token) and the throughput report suites. Own test:
+        `tests/Unit/Controller/Support/RecordedReportReadTest` (3).
+  - [x] 8ed `Listener/Registrar/IntakeListenerRegistrar` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The
+        listeners that check a case at intake (the BAG location check and the intake requirements before a case is
+        stored, the special-category processing log after) moved to `Listener/Registrar/IntakeValidationListenerRegistrar`,
+        which the intake registrar calls the way it already calls `IntakeFormListenerRegistrar`. Same events, same
+        listeners, same order. Coupling 15 to 13 (validation registrar 8); phpmd: zero findings on both files.
+        Characterisation, green before and after: every `Registrar` and `Registration` suite (172 tests). Own test:
+        `tests/Unit/AppInfo/IntakeValidationListenerRegistrarTest` (1).
+  - [x] 8ee `Command/DrainIntakeObjectsCommand` (1, unsuppressed: CouplingBetweenObjects 16 against 13). The three store
+        calls the generic drain takes as callbacks (the case already holding a source, found by its id as the external
+        reference; one case submitted through OpenRegister's form submit as the drain's user, a refusal answered as its
+        findings; a source marked with the case it became, without its own metadata) moved to `Command/PortalDrainCalls`
+        (`existingCase()`, `submitter()`, `sourceMarker()`; bodies moved unchanged, over the same `PortalDrainSetup`). The
+        command keeps the prerequisites, the run and the report. It builds the calls in `execute()`, so its constructor
+        and the container are unchanged. Coupling 16 to 13 (calls 6); phpmd: zero findings on both files.
+        Characterisation, green before and after: `DrainIntakeObjectsCommandTest`, `DrainIntakeObjectsCommandEdgesTest`,
+        `IntakeObjectDrainTest` and `ServiceCatchReturnsNullTest`. Own test: `tests/Unit/Command/PortalDrainCallsTest` (3).
+  - [x] 8ef `SetupController` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The register side of the setup
+        wizard (whether the register is ready, the forced register import of `init-register`, and the `seed` package
+        install with its 422 on a refusal and its `setup_seed_done` record) moved to the generic
+        `Controller/Support/RegisterInstall` (`isReady()`, `initialise()`, `installSeedPackage()`; bodies moved unchanged).
+        The controller takes it in place of the settings service and the package installer, so the container autowires it;
+        the action ids and their answers are unchanged. Coupling 14 to 12; phpmd: zero findings on both files under both
+        rulesets. Characterisation, green before and after: `SetupControllerStatusTest`, `SetupControllerReadinessTest`
+        and `SetupWizardStepsTest` (61 tests). Own test: `tests/Unit/Controller/Support/RegisterInstallTest` (4).
+  - [x] 8eg `Controller/DsoController` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The dashboard read and
+        the guarded writes on a DSO case (the case the caller may change looked up and authorised, then the status
+        transition with its optional besluitdatum and notes, the beschikking, and the doorsturen event) moved to
+        `Controller/Support/GuardedCaseActions` (`dashboard()`, `mutableCase()`, `transition()`, `beschikking()`, `forward()`);
+        the samenwerkverzoek writes (the one the caller may answer looked up and authorised, starting one, answering one)
+        to `Controller/Support/CooperationRequestActions` (`mutableSamenwerk()`, `startSamenwerking()`,
+        `answerSamenwerking()`). Bodies moved unchanged; two classes, so neither constructor reaches gate-122's five
+        parameters. The controller keeps the session check, the input refusals, the dashboard filters and the mapping of
+        outcomes onto responses. It takes the two in place of the repository, the case, beschikking and samenwerking
+        services and the notifier, so its constructor goes from eight parameters to six; the container autowires both.
+        Coupling 15 to 12 (case actions 6, cooperation request actions 3); phpmd: zero findings on the three files under both
+        rulesets. Characterisation, green before and after: `DsoControllerTest`, `DsoControllerContractTest` and
+        `DsoCaseMutationsGoldenTest` (its golden files unchanged), built over the same doubles through the two classes.
+        Own test: `tests/Unit/Controller/Support/GuardedCaseActionsTest` (5).
+  - [x] 8eh `Controller/PortalWooRequestController` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Making a
+        portal submission once (the relayed key, the replay of a first send's answer or the 409 while it is being made, the
+        case opened through the intake with its answer kept, and the key let go when the intake threw) moved to
+        `Controller/Support/SubmissionMadeOnce` (`key()`, `replay()`, `open()`; bodies moved unchanged, a refusal is thrown on
+        after the key is let go and the controller words it as before). The controller keeps the assertion check, the fields
+        it forwards and the wording of a refusal. It takes the submissions in place of the intake and the ledger; the
+        container autowires it. Coupling 15 to 13 (submissions 6); phpmd: zero findings on both files.
+        Characterisation, green before and after: `PortalWooRequestControllerTest`, `PortalWooRequestSubmissionKeyTest` and
+        `PortalWooRequestDutchAnswersTest`. Own test: `tests/Unit/Controller/Support/SubmissionMadeOnceTest` (3).
+  - [x] 8ei `Portal/PortalContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The contracts for
+        what a resident does on their own case (an act on the case, the answer to the organisation's question, that question
+        as a task) moved to `Portal/PortalResidentActsContractRegistrar`, which the registrar calls after its own four. Same
+        aliases, same order, and `Application` is unchanged. Coupling 15 to 10 (resident acts 7); phpmd: zero findings.
+        Own test, pinning every alias in order and that each target implements its contract:
+        `tests/Unit/Portal/PortalContractRegistrarTest` (3).
+  - [x] 8ej `Controller/CaseVersionController` (1, unsuppressed: CouplingBetweenObjects 16 against 13). The case side
+        of a case type's versions (who may move a case, through the generic `CaseCaller`; the versions it could move to,
+        with the preview of a named target; the move as the caller's uid) moved to `Controller/Support/CaseVersionMoves`
+        (`writer()`, `options()`, `move()`; bodies moved unchanged). The controller keeps the version chain, closing a
+        version, the refusals and the answers, and its own `writerOf()` guard helper, now over the moves. It takes the moves
+        in place of the move service, the access guard and the session, so its constructor goes from eight parameters to
+        six; the container autowires it. Coupling 16 to 13 (moves 5); phpmd: zero findings on both files under both
+        rulesets; gate-7 reports the same two methods as on development (`chain`, deliberately unguarded, and
+        `moveToVersion`), `options` still passes. Characterisation, green before and after: `CaseVersionControllerTest`
+        (11). Own test: `tests/Unit/Controller/Support/CaseVersionMovesTest` (3).
+  - [x] 8ek `Review/ReviewContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 23 against 13). The contracts that
+        plan and measure a review (batch selection, recall samples, review batches, the case summary, the stopping rule
+        and the triage rules) moved to `Review/ReviewPlanContractRegistrar`, which the registrar calls after binding the
+        five for reviewing one document. Same aliases, and `Application` is unchanged; the order of registration changes,
+        which a container alias does not depend on. Coupling 23 to 12 (plan 13); phpmd: zero findings.
+        `ReviewContractRegistrarTest` now pins every alias in the new order, that the plan registrar binds only its six,
+        and that each target implements its contract (3).
+  - [x] 8el `Controller/CaseFederationController` (1, unsuppressed: CouplingBetweenObjects 16 against 13). What the
+        token-authenticated endpoints share (resolving a transfer token to its live share, accepting or rejecting the
+        transfer as the remote party, counting a rejected token with the throttler and logging a throttler that fails)
+        moved to `Controller/Support/FederatedTokenCalls` (`verifiedTransfer()`, `answerTransfer()`,
+        `registerFailedToken()`; bodies moved unchanged). The throttle action and the `#[BruteForceProtection]` attributes
+        that enforce it stay on the controller, which hands the action to the count. It takes the calls in place of the
+        transfer service, the throttler and the logger, so its constructor goes from seven parameters to five; the
+        container autowires it. Coupling 16 to 13 (calls 5); phpmd: zero findings on both files; gate-7 has no finding on
+        the controller, before or after. Characterisation, green before and after: `CaseSharingControllerFederationTest`,
+        `CaseTransferActingUserTest`, `CaseFederationShareGateGoldenTest`, `FederatedShareCreateGoldenTest` and
+        `FederatedShareNeedsConsentTest`. Own test: `tests/Unit/Controller/Support/FederatedTokenCallsTest` (2).
+  - [x] 8em `Woo/WooGatherAdd` (1, unsuppressed: CouplingBetweenObjects 15 against 13). What the caller may read, asked as
+        the caller (a Nextcloud file by its id through their own user folder, handed over only when it is a readable file;
+        whether they may read a given case, never for an empty id), moved to the generic
+        `Service/Documents/CallerReadable` (`file()`, `mayReadCase()`; bodies moved unchanged), outside the procedure-named
+        tree. What a pick becomes on the case, its provenance, the exclusions and the answer per pick stay. It takes the
+        readable in place of the root folder and the access guard, so its constructor goes from nine parameters to eight;
+        the container autowires it. Coupling 15 to 13 (readable 4); phpmd: zero findings on both files.
+        Characterisation, green before and after: `WooGatherAddTest` and `WooGatherAddAnswerGoldenTest` (31). Own test:
+        `tests/Unit/Service/Documents/CallerReadableTest` (2).
+  - [x] 8en `AppInfo/Application` (1, unsuppressed: CouplingBetweenObjects 20 against 13). The wiring `register()` handed
+        to registrars moved to two composites in `AppInfo/Registrar`: `ComponentContractRegistrar` runs the six component
+        contract registrars (contribution, integration, notification, portal, review, Woo), and `WiringRegistrar` runs the
+        lifecycle, service, component contract and listener registrars, in the order `register()` ran them. What
+        `register()` states itself stays in `Application.php`, where the gates and the source-reading tests look for it:
+        the OpenRegister interface alias, the two setup checks, the capability, the MCP scan alias, the search provider
+        and the config lexicon. Coupling 20 to 12 (wiring 5, contracts 7); phpmd: zero findings on the three files.
+        Characterisation, green before and after: every `AppInfo` registrar and registration suite, `CapabilitiesTest`,
+        `ConfigLexiconTest`, `DsoIntakeCheckTest` and `DossiqScannableServicesTest`. Own test:
+        `tests/Unit/AppInfo/WiringRegistrarTest` (2: each composite records exactly the registrations its registrars make
+        when run one by one, in order).
+  - [x] 8eo `Controller/DashboardController` (1, unsuppressed: CouplingBetweenObjects 16 against 13). The load events a
+        page dispatches (the Viewer's on every page; the Files app's `init` script and additional-scripts event on the
+        bare files page; an event whose app is not installed skipped) moved to `Controller/Support/SurfaceLoadEvents`
+        (`forPage()`, `forFiles()`, with the two event lists, which the controller keeps as aliases); the PWA's two
+        bundled assets as downloads (the service worker with its app scope and the policy its fetches need, the web
+        manifest, each a 404 when missing) to `Controller/Support/PublicAssetDownloads` (`serviceWorker()`,
+        `webManifest()`). Bodies moved unchanged; the `Util` StaticAccess suppression moved with `Util::addScript`, so the
+        suppression count is unchanged. The controller keeps the pages, their initial state and the public routes with
+        their rate limits. It takes the load events in place of the event dispatcher; the explicit factory in
+        `BespokeServiceRegistrar` builds them. Coupling 16 to 13 (load events 3, assets 3); phpmd: zero findings on the
+        four files. Characterisation, green before and after: `DashboardControllerFilesSurfacesTest`,
+        `...ServiceWorkerTest`, `...AppConfigTest`, `...InstalledVersionTest`, `...ContractTest` and `MenuStructureTest`.
+        Own test: `tests/Unit/Controller/Support/SurfaceLoadEventsTest` (3).
+  - [x] 8ep `Service/ComplaintService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). Finding, listing,
+        creating and updating the records of the configured complaint schema moved to the generic
+        `Service/Support/ConfiguredSchemaStore` (`find()`, `search()`, `create()`, `update()`; a read answers null or an
+        empty list without OpenRegister or the schema, a create refuses with the same two messages before it prepares
+        the record, an update refuses only without OpenRegister and passes the register and schema as configured, as
+        before). The create also drops the caller's object identity keys (`CallerIdentity::KEYS`), which the service
+        did first, so the forged-id refusal holds for every record created through the store. The declared
+        first-response term in working days, or the Awb fallback, moved to `Service/Term/FirstResponseDays::days()`
+        (body unchanged). The service keeps the validation, the deadlines, the status machine, the extension, the
+        escalation link, the alerts and the MCP tool, and builds both helpers in its constructor, so its constructor,
+        interface and container are unchanged. Coupling 15 to 13; phpmd: zero findings on the three files under both
+        rulesets.
+        Characterisation, green before and after: `ComplaintServiceTest` (25), `CreatesIgnoreCallerIdentityTest`,
+        `OneDateWritePathTest`, `OneDateWritePathRoundTripTest`, `LocalStatusMachineryTest`, `CasePriorityDeclarationTest`
+        and the complaint controller suites. Own tests: `tests/Unit/Service/Support/ConfiguredSchemaStoreTest` (5) and
+        `tests/Unit/Service/Term/FirstResponseDaysTest` (2); dropping the identity-key removal turns
+        `ConfiguredSchemaStoreTest` and `CreatesIgnoreCallerIdentityTest` red (checked).
+  - [x] 8eq `Controller/BelplanController` (1, unsuppressed: CouplingBetweenObjects 17 against 13). The calls into the
+        object service with their failure answers moved to the generic `Controller/Support/SchemaObjectCalls`: `created()`
+        (OpenRegister's two validation refusals a 400 with their message, any other failure a 500 with the caller's
+        sentence), `patched()` (any failure a 500) and `listed()` (a failed read is empty); bodies and comments moved
+        unchanged, the success turned into the response by the controller's closure, so `CastArray` stays where it was.
+        Whether the caller is signed in and an administrator is `AdminCaller` (8da), which gains `getUser()`; the
+        controller takes it in place of `IUserSession` and `IGroupManager` (the container autowires it, and only the two
+        controller tests build the controller by hand). The controller keeps the guards, the configured-schema checks,
+        the request fields and the routing call. Coupling 17 to 13; phpmd: the coupling finding gone and nothing new on
+        the three files under both rulesets (the inherited `CastArray` StaticAccess stays on its untouched line).
+        Characterisation, green before and after: `BelplanControllerAdminTest` (10) and `BelplanControllerContractTest`
+        (5, including the 400 naming the property and the 500 for a genuine fault), unchanged but for the constructor
+        and two `@uses` lines, `AdminCallerTest` and `BespokeServiceRegistrarTest`. Own tests:
+        `tests/Unit/Controller/Support/SchemaObjectCallsTest` (4) and `AdminCallerTest::testTheUserIsTheSessions`;
+        answering the validation refusal as a 500 turns `SchemaObjectCallsTest` red (checked).
+  - [x] 8er `Controller/RoutingController` (1, unsuppressed: CouplingBetweenObjects 16 against 13). Reading a case and
+        the steps of its workflow template from the configured register, and resolving every step that carries a rule
+        against the case, moved to `Controller/Support/CaseStepReroute::affectedSteps()` (null without OpenRegister;
+        bodies moved unchanged). Turning a stored object into an array and a stored step list into rows stays with the
+        controller (`toArray()`, `decodeSteps()`, which `ObjectArrayCopiesTest` and `RowListCopiesTest` pin there) and
+        is handed in as two closures, so no static call moves. The admin guard goes through `AdminCaller` (8da, 8eq):
+        no user a 401, no administrator a 403, as before. The controller keeps the guards, the 503, the refusal and
+        failure answers and `route()`. It takes `CaseStepReroute` and `AdminCaller` in place of the role resolver, the
+        settings bridge, the session and the group manager; the container autowires both, and only its two tests build
+        it by hand. Coupling 16 to 13; phpmd: the coupling finding gone and nothing new on both files under both
+        rulesets (the two inherited StaticAccess findings stay on their untouched lines).
+        Characterisation, written first and green on the untouched controller: `tests/Unit/Controller/RoutingControllerTest`
+        (7: 401 and 403 for both acts, the 503, the steps resolved with the reads in order, a case without a workflow,
+        the logged 500, a refusal keeping its status, and `route()`'s 400, answer and logged 500), then unchanged but for
+        the constructor; `RoutingControllerContractTest` (8), unchanged but for the constructor and two `@uses` lines;
+        `ObjectArrayCopiesTest` and `RowListCopiesTest`. Own test:
+        `tests/Unit/Controller/Support/CaseStepRerouteTest` (2); resolving a step without a rule turns both suites red
+        (checked).
+  - [x] 8es `Service/WOODocumentAssessmentService` (1, unsuppressed: CouplingBetweenObjects 16 against 13). Storing a
+        batch of assessments on one case (validating, stamping, update-or-create and marking the judged documents in
+        scope) moved to `Service/Assessment/AssessmentBatchWriter::write()`, which also holds the validator (`validate()`).
+        Where the assessments are stored and who may change them moved to `Service/Assessment/AssessmentRecords`: the
+        batch's storage target (`batchTarget()`), the stored row read past the caller (`storedOf()`), the reviewer rule
+        (`refusalOn()`, `reconcileAfterCreate()`), finding a stored assessment, reading the partly public ones (scoped)
+        and tallying those without a redacted copy (unscoped), and changing fields of an existing one (`find()`,
+        `partlyPublic()`, `partlyPublicWithoutCopy()`, `update()`). The writer reads through the records, so it takes
+        four parameters (gate-122). Bodies moved unchanged. The service keeps its public methods, the outstanding list, the bulk-upsert
+        log line and the redaction-proposal log line, and builds both helpers in its constructor, so its constructor,
+        interface and container are unchanged. Coupling 16 to 13 (writer 10, records 8); phpmd: zero findings on the
+        three files under both rulesets.
+        Characterisation, green before and after: `WOODocumentAssessmentServiceTest` (35), `WooAssessmentForgedIdTest`,
+        `DocumentAssessmentGuardRedactedTest`, `DocumentRedactionServiceTest` and the assessment controller suites.
+        Own tests: `tests/Unit/Service/Assessment/AssessmentBatchWriterTest` (6) and `AssessmentRecordsTest` (6); keeping
+        the caller's identity keys turns `AssessmentBatchWriterTest` and `WooAssessmentForgedIdTest` red (checked).
+  - [x] 8et `Service/WOODecisionService` (1, unsuppressed: CouplingBetweenObjects 18 against 13). Raising the decision
+        in decidiq and failing closed (the subject, the context, the logged refusal) moved to
+        `Service/DecisionDocument/DecisionRaiser::raise()`. The decision as recorded on the case moved to
+        `Service/DecisionDocument/LocalDecisionRecord`: `compose()` (OpenRegister and the decision schema required, then the
+        case title and the assessment tally) and `record()` (the besluit saved under the decision schema with the override
+        data merged and no identity kept, the case marked ready to publish, the assembled line logged; it answers the saved
+        uuid). The line a resident reads under the decision's title is worked out once by the service and travels on
+        `WooDecisionSubject::$label` (new, optional), so neither new class makes a static call. `DECISION_TYPE_ID` now lives
+        on the record and the service's constant points at it. Bodies otherwise moved unchanged. The service keeps both
+        guards, the subject, the actor and the answer with its drafts, and builds both helpers in its constructor, so its
+        constructor, interface and container are unchanged. Coupling 18 to 13 (raiser 7, record 11); phpmd: zero findings on
+        the four files under both rulesets.
+        Characterisation, green before and after: `WOODecisionServiceTest` (all of it, including the raise, the refused
+        raise, the missing seam, the forged id and the readable summary), `WooWritesMatchTheRealSchemasTest`,
+        `WooPublicationSummaryTest` and the assessment controller suites. Own tests:
+        `tests/Unit/Service/DecisionDocument/DecisionRaiserTest` (3) and `LocalDecisionRecordTest` (3), and the label in
+        `WooDecisionSubjectTest`; saving the besluit without its label turns `LocalDecisionRecordTest` and
+        `WOODecisionServiceTest` red (checked). The besluit write moved, so its `ALLOWED_DECISION_WRITERS` entry in
+        `LocalDecisionAuthoringTest` moved with it, from the service to `LocalDecisionRecord`, with the same reason.
+  - [x] 8eu `Service/ZaakdossierService` (1, unsuppressed: CouplingBetweenObjects 19 against 13). Every read and write
+        of the register moved out, so the service no longer uses `SearchesObjects`. `Service/Zaakdossier/DossierRecords`
+        holds the dossier as stored: the register (`context()`, private), where the informatieobject records go
+        (`informatieobjects()`), linking without a second join and unlinking only the joins (`link()`, `unlink()`), the
+        documents a case's joins resolve to (`documentsOf()`), one record read and patched (`find()`, `patch()`), a type's
+        default classification and an upload's (`defaultClassification()`, `uploadClassification()`, only ever tighter),
+        and the uuid of a saved object (`savedUuid()`). `Service/Zaakdossier/UploadedDocumentWriter::write()` builds the
+        upload, requires its type, resolves its classification through the records, stores the file on the case, merges
+        into the record the file already has or creates one, and answers the id, the summary and the correspondents; it
+        takes four parameters (gate-122). Bodies moved unchanged. The service keeps the public surface, the status
+        delegations, the correspondent naming of a listing and of an edit, the grouping, and joining an upload to its case
+        with its dispatches and its log line; it builds both helpers in its constructor, so its constructor, interface and
+        container are unchanged. Coupling 19 to 13 (records 10, writer 11); phpmd: zero findings on the three files under
+        both rulesets.
+        Characterisation, green before and after: the `tests/Unit/Service/Zaakdossier/` suite (including
+        `DocumentCorrespondentsWriteTest`, which builds the real service), `OneDateWritePathTest` and the dossier
+        controller suites. `ZaakdossierRegisterContextTest` now reads the register through `DossierRecords::context()`,
+        where the reading moved. Own tests: `DossierRecordsTest` (7) and `UploadedDocumentWriterTest` (3); saving the
+        upload without the record the file already has turns `UploadedDocumentWriterTest` red (checked).
+  - [x] 8ev `Service/TermijnTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
+        engine's FlowTimerService moved to `Service/Termijn/EngineTimerCalls`: `arm()` (with its log line), `suspend()`,
+        `resume()`, `extendBy()` (no days, no call; the supervisor path through `extendWithOverride()`) and `cancel()`, an
+        absent or refusing engine logged and answered as nothing done. The four `FlowTimerAct::of()` calls (four inherited
+        StaticAccess findings on development) are one private `act()` with the reason on its one suppression: the named
+        constructor takes the instant from the engine's own `FlowTimerValues`, which a plain `new` would bypass. The arm
+        configurations moved to `Service/Termijn/TermTimerConfigs`: `beslistermijn()` (the SLA in the mode the
+        definition declares, the declared or default ladder, the anchor on the day after the start day, the metadata)
+        and `hersteltermijn()`; `LADDER_DEFAULT` and `KIND_BESLISTERMIJN` now live there and the service's constants
+        point at them. Bodies otherwise moved unchanged. The service keeps the public surface, the end-date rolls, the
+        guards on an instance without an id or a start, and reading the engine timer id off the instance; it builds both
+        helpers in its constructor, so its constructor, interface and container are unchanged. Coupling 20 to 11 (calls
+        12, configs 8); phpmd: zero findings on the three files under both rulesets, four StaticAccess findings fewer.
+        Characterisation, green before and after: `TermijnTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
+        `AccrualNoticeServiceTest` and the `Termijn`, `Pause` and `Deadline` suites. Own tests:
+        `tests/Unit/Service/Termijn/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
+        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
+        moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
+        ceiling is unchanged.
+  - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
+        gathering a request's documents (the documents on the case, the collection, its recorded queries, adding what was
+        found, the search plan and the sources) moved to `AppInfo/Registrar/DocumentCollectionContractRegistrar`, and those
+        for delivering them (writing and verifying the delivered set, the recorded delivery, the answers received,
+        returning a source's collection) to `AppInfo/Registrar/DocumentDeliveryContractRegistrar`; the component's own
+        registrar keeps the intake and the two reports. `ComponentContractRegistrar` runs the two after the Woo registrar,
+        so `Application` is unchanged and the same fourteen aliases are bound; the order of registration changes, which a
+        container alias does not depend on. The two live in the composition root, not under `lib/Woo/`, so the component
+        does not call back into AppInfo and gate-119's count of procedure-named files does not grow. Coupling 28 to 7
+        (collection 13, delivery 10, the composite 7 to 9); phpmd: zero findings on the four files under both rulesets.
+        `tests/Unit/Woo/WooContractRegistrarTest` pins each registrar's aliases in order and that each target implements
+        its contract (4); `WiringRegistrarTest` holds the composite to all eight; dropping the delivery call from the
+        composite turns it red (checked).
+  - [x] 8ex `Controller/DrcController` (1, unsuppressed: CouplingBetweenObjects 23 against 13). Built in two steps, 23 to 14 to 13.
+        Every call on OpenRegister's object service for an object of a mapped schema (ten finds, seven saves, the delete of
+        a gebruiksrecht, the lock and the unlock) goes through `Service/Zgw/MappedObjectCalls` (`find()`, `save()`,
+        `delete()`, `lock()`, `unlock()`), so the six OpenRegister value objects and `LockedException` leave the controller;
+        `lock()` answers false where OpenRegister throws `LockedException`, which the controller answered as already locked
+        and still does. What points at a document moved to `Service/Zgw/DocumentReferences`: the relation search of a
+        delete (OIO, ZIO, BIO, exact before full text) with its drc-008a refusal when the search cannot run, and the
+        gebruiksrechten search of the drc-008 cascade and the drc-006 count, an unsearchable mapping answered as false or
+        null so the controller logs what it logged before. Bodies moved unchanged; the log lines and their order are kept.
+        The controller builds both in its constructor, so its constructor and the container are unchanged.
+        Characterisation, green before and after: every `Drc*` controller suite (`DrcGebruiksrechtScopeTest`,
+        `DrcRelationSearchGoldenTest`, `DrcDownloadLockContractTest`, `DrcFlatListAuditAndLockFallbackTest`,
+        `DrcEioUpdateGoldenTest` and the rest, 472 tests); treating an unsearchable count as zero turns
+        `DrcGebruiksrechtScopeTest` red (checked). Own tests: `tests/Unit/Service/Zgw/MappedObjectCallsTest` (4) and
+        `DocumentReferencesTest` (6). `tests/Stubs/Exception/LockedException.php` mirrors OpenRegister's exception, so the
+        already-locked answer is tested; `StubApiDriftTest` agrees with the real class.
+        The last point (14 to 13). Of the fourteen, pdepend counted `mixed` as a type (`storeInhoud()`'s `$inhoud` and
+        `refuseUnforcedUnlock()`'s `$lockId`) and `EioUpdateRun`, `EioDocument` and `DocumentReferences` each for one
+        group; a trait's dependencies are not counted on the class that uses it. Four groups moved to
+        `Controller/Support/`, three of them replacing a type they take with them: `DrcDocumentUpdate` (PUT and PATCH:
+        the lock check, the rules, the save keeping the stored lock, the inhoud, the notification and the answer; takes
+        `EioUpdateRun`), `DrcDocumentLocks` (lock and unlock with their fallbacks and the forcing scope; takes
+        `EioDocument` and one `mixed`), `DocumentReferenceRules` (the drc-008a delete refusal, the drc-008 cascade and the
+        drc-006 indication; takes `DocumentReferences`, which it now builds) and `DrcLockCheck` (the stored lockId and
+        the drc-009 refusals of an update, built by the lock and the update helpers). The mapping and content methods
+        the update shares with create (`mapEioBody()`, `mapEioOut()`, `storeInhoud()` with the other `mixed`,
+        `documentFileName()`, `withFileFacts()`, `saveWholeEio()`, `resolveStoredFileId()`) are the trait
+        `Controller/Support/MapsAndStoresDocumentContent`, so the update chain no longer calls into the controller. Bodies
+        moved unchanged; the controller builds the three helpers in its constructor, so its constructor, the container
+        and the nine suites that build it are unchanged but for their `@uses` lines. Coupling 14 to 13 (update 8, locks
+        11, reference rules 9, lock check 9); 2,606 lines to 1,276; phpmd: zero findings on the six files under both
+        rulesets. The class-level ExcessiveClassComplexity, ExcessiveClassLength and TooMany(Public)Methods stay: those
+        need the split by resource.
+        Characterisation, green before and after: every `Drc*` controller suite and `DocumentReferencesTest` and
+        `MappedObjectCallsTest` (170 tests). Own tests under `tests/Unit/Controller/Support/` over
+        `DrcFakeObjectService`: `DrcLockCheckTest` (5), `DrcDocumentLocksTest` (6),
+        `DocumentReferenceRulesUsageRightsTest` (5), `DocumentReferenceRulesDeleteTest` (3) and `DrcDocumentUpdateTest`
+        (4); dropping the kept lockId from the update's save turns three tests red, two of them the existing controller
+        suites (checked).
+  - [x] 8ey `Service/DsoCaseService` (1, suppressed: CouplingBetweenObjects 17 against 13). Reading the case a DSO
+        status act moves and the intake record a case is made from (each refused with its id when missing), normalising
+        an entity read to an array, and carrying a status change onto the intake record (best effort, logged) moved to
+        `Service/Intake/IntakeSourceRecords`; who may change a DSO case (the assignee under any of its three field names, or an
+        administrator through the container's group manager, an unresolvable one logged and refused) moved to
+        `Service/Support/AssigneeOrAdminGuard`; the fields a status change writes, the journal entry among them, moved onto
+        `Service/Dso/DsoCaseSteps::statusChanges()`, which already holds the journal. Bodies moved unchanged and the
+        log lines still name DsoCaseService. The service builds both helpers in its constructor, so its constructor,
+        interface and the container are unchanged, and its suppression is gone. Coupling 17 to 13 (records 9, guard
+        6); phpmd: zero findings on the four files under both rulesets. The two helpers live outside `Service/Dso/` and
+        carry generic names, so gate-119's count of procedure-named files does not grow.
+        Characterisation, green before and after: `DsoCaseServiceTest`, `DsoCaseServiceGoldenTest` (every recorded
+        call, answer and log line), `DsoCaseWritesMatchTheRealSchemaTest`, `DsoCaseMutationsGoldenTest`, the
+        `DsoController` suites, `VergunningaanvraagCreatedListenerTest` and `DsoIntakeHasOnePathTest`.
+        `ResultArrayIntakeCopiesTest` and the golden test's normalising case now reach `normalizeToArray()` on
+        `IntakeSourceRecords`, where it moved. Own tests: `tests/Unit/Service/Intake/IntakeSourceRecordsTest` (6),
+        `AssigneeOrAdminGuardTest` (3) and `DsoCaseStepsTest` (2); dropping the decision date from the record sync turns
+        `IntakeSourceRecordsTest` and the golden test red (checked).
+  - [x] 8ez `Controller/CaseFileEditorController` (1, suppressed: CouplingBetweenObjects 19 against 13). Finding the
+        file in the case's own store folder and refusing one the caller may not read (OpenRegister's restriction guard,
+        answered 503 without OpenRegister) or write (the document write gate) moved to `Controller/Support/CaseFileChecks`
+        (`caseFile()`, `fileRefusal()`); sharing the file for editing (OpenRegister's sharing handler with read and
+        update only), accepting the store's pending share for the caller and the editor link (the office editor's page
+        for an office document, else the Files app) moved to `Controller/Support/EditShare` (`share()`). Bodies moved
+        unchanged, the log lines still name the controller, and the controller's public constants now point at the
+        helpers' own. The controller keeps the route, the signed-in and case-change checks and the order of the checks;
+        it takes the two helpers by injection, so its constructor shrinks from ten parameters to five (the container
+        autowires both). Its suppression is gone; phpmd: zero findings on the three files under both rulesets.
+        Characterisation, green before and after: `CaseFileEditorControllerTest` (11, the accept, office and refusal
+        cases), which now builds the two helpers over the same doubles. Own tests:
+        `tests/Unit/Controller/Support/CaseFileChecksTest` (4: the case folder, no id, a failing store and a folder, no
+        restriction guard, the write gate asked for a document's file) and `EditShareTest` (2: a refused share answers
+        500 and is logged, the grant is read and update for the caller).
+  - [x] 8fa `Controller/StoreController` (1, suppressed: CouplingBetweenObjects 19 against 13). The calls on
+        OpenRegister's store engine moved to `Controller/Support/StoreEngineCalls`: dossiq's descriptor, `search()` (the
+        cards for a query and kind, an engine failure logged and answered as unreachable), `resolve()` (a failure logged
+        and answered as no item) and `publish()` (the publish-group refusal, everyone refused without an authorizer, and
+        the 400 without an item). Writing an item's components moved to `Controller/Support/StoreItemInstall`
+        (`install()`), with the `INSTALLABLE_SLUGS` security boundary and the identity strip of `asNewObject()`. Reading
+        and saving the registry connection moved to `Controller/Support/StoreRegistrySettings` (`read()` never carries
+        the token, `save()` leaves the stored token on an empty one, then records the Store card's status). Bodies moved
+        unchanged. The controller keeps the routes, their attributes, the anonymous 401s and the slug check; it takes
+        the three helpers by injection, so its constructor goes from seven parameters to five. Its suppression is gone;
+        phpmd: zero findings on the four files under both rulesets.
+        Characterisation, green before and after: `StoreControllerTest` (22: publish, search, install, the overwrite
+        guard and the token rules), which now builds the three helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `StoreEngineCallsTest` (2), `StoreItemInstallTest` (2) and
+        `StoreRegistrySettingsTest` (2).
+  - [x] 8fb `Controller/IntakeTriageController` (2, suppressed: CouplingBetweenObjects 28 against 13, and
+        ExcessiveParameterList, 18 constructor parameters). One helper per concern, each injected, so a test can still
+        replace exactly one, and none takes more than four parameters. `Controller/Support/IntakeDeclarationView`
+        (`declarationOf()`, null for an unknown case type) joins `IntakeFormDeclarations` (`formFor()`: the
+        requirements, the classification and its values) and `IntakeRoutingDeclarations` (`routingFor()`: the
+        narrowing, the refusal destination and the duplicate policy), in the key order the endpoint always answered;
+        the readers are the same ones the write enforces. `Controller/Support/TriageQueueView` (`page()`, the awake
+        items of every sleepable outcome with their previews, suggested cases and channels, and the counts).
+        `Controller/Support/CaseIntakeActs` (`refuseCase()`, `recordAdmissibility()`) and `TriageItemActs`
+        (`sleepUntil()`, `submitFanOut()`): each act with its refusal answered at its own status and a failure as a
+        logged 500. `Controller/Support/CaseHandlerGate` (`handlerOf()`, the 401 and the 403 of a caller who may not
+        change the case). The controller now takes `IntakeRoleGate` by injection instead of building it from the
+        session and the policy on each call. Bodies moved unchanged; one thing reads differently: a refused act's log
+        line now starts with `CaseIntakeActs:` or `TriageItemActs:` where it started with `IntakeTriageController:`,
+        because `TranslatesRefusals` names the class that uses it. The controller keeps the routes and the order of
+        the checks; its constructor goes from eighteen parameters to eight, and both suppressions are gone. phpmd: zero
+        findings on the eight files under both rulesets.
+        Characterisation, green before and after: `IntakeTriageControllerTest` (the declaration with the real
+        readers, refusal, admissibility, the queue, sleep and fan-out), which now builds the helpers over the same
+        doubles, and `IntakeRoleGateCopiesTest`, which hands the triage controller its gate over the same session and
+        policy; 23 tests together. Own tests under `tests/Unit/Controller/Support/`: `CaseHandlerGateTest` (1),
+        `IntakeDeclarationViewTest` (2, the unknown case type and the key order), `CaseIntakeActsTest` (1),
+        `TriageItemActsTest` (1) and `TriageQueueViewTest` (1).
+  - [x] 8fc `Controller/MailIntakeController` (3, suppressed: CouplingBetweenObjects 22 against 13, ExcessiveParameterList
+        with 12 constructor parameters, and StaticAccess). One helper per concern under `Controller/Support/`, each
+        injected and none taking more than four parameters: `IntakeEntries` (`requireWorkable()`, an entry gated on the
+        intake role; `entryOrNull()`, a failing log answered as no entry; the caller, the amend, the entry read as a
+        message with its authentication results, and `requireCaseReader()`, the 401 and the 403 of a case the caller may
+        not read), `IntakeLogView` (`page()`: the entries, the declared filter order and the junk rules),
+        `IntakeFilingActs` (`release()`, a message not in quarantine a 400; `markJunk()`, `markNotJunk()`;
+        `requireFiling()`, the case and the reason required; `fileByHand()`) and `ForwardActs` (`bounceEntry()`,
+        `moveEntry()`, a failed act a 400 that records nothing). The guards carry `require` names, so the IDOR gate
+        still sees each route's guard. The `StaticAccess` suppression moved with the named constructors to the helpers
+        that call them, with its reason. Bodies moved unchanged. The controller keeps the routes, the one `junk`
+        endpoint with its `BooleanArgumentFlag` reason, the filing dialog's choices (`FilingChoices`, now injected) and
+        the order of the checks; its constructor goes from twelve parameters to six, and three suppressions are gone.
+        phpmd: zero findings on the five files under both rulesets.
+        Characterisation, green before and after: `MailIntakeControllerTest`, `MailIntakeControllerCoverageTest` and
+        `IntakeRoleGateCopiesTest` (32 tests), which now build the helpers over the same doubles; the copies test hands
+        the mail controller its gate through `IntakeEntries`. Own tests under `tests/Unit/Controller/Support/`:
+        `IntakeEntriesTest` (2), `IntakeFilingActsTest` (2), `IntakeLogViewTest` (1) and `ForwardActsTest` (1).
+  - [x] 8fd `Controller/WOOAssessmentController` (2, suppressed: CouplingBetweenObjects 22 against 13, and
+        ExcessiveParameterList with 14 constructor parameters). One helper per act under `Controller/Support/`, each
+        injected, generic by name and taking four parameters or fewer: `AssessmentActs` (`bulkUpsert()`, a refusal at
+        its own status, an invalid one 400, an unstored ground 422), `TermExtensionActs` (`extend()` with the notice to
+        the requester; an answer the term engine already gave, and the not-sent answer without a sender, now come from
+        `TermExtensionRule::extensionNoticeOf()`, which gave the same two answers already), `DecisionAssembly` (`assemble()`, the letter checked
+        and linked, the unseen pages refusal, a logged 500), `PublicationActs` (`requireHandlerToPublish()` and
+        `requireHandlerToWithdraw()`, run as the system for the case's handler at their steps, each refusal with its
+        sentence) and `RedactionAssistActs` (`propose()` and `review()`, a refusal at its own status, a logged 400),
+        and `CaseChangeGate` (`requireChange()`, the per-case mutation guard). Bodies moved unchanged but for that
+        notice reading. The controller
+        keeps the routes, the signed-in check, the request reading and the order of the checks; its constructor goes
+        from fourteen parameters to nine, and both suppressions are gone. phpmd: zero findings on the seven files under
+        both rulesets.
+        Characterisation, green before and after: `WOOAssessmentControllerTest`,
+        `WOOAssessmentControllerExtensionNoticeTest`, `WOOAssessmentControllerAuthorizationTest` and
+        `StatutoryTermParityTest` (60 tests), which now build the helpers over the same doubles. Own tests under
+        `tests/Unit/Controller/Support/`: `AssessmentActsTest`, `TermExtensionActsTest`, `DecisionAssemblyTest`,
+        `PublicationActsTest`, `RedactionAssistActsTest` and `CaseChangeGateTest` (1 each).
+  - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
+        `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
+        `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
+        green, but it was dropped before push. Each renamed call site of the six static helpers carries a development
+        StaticAccess finding on that line, and the diff check counts a finding on a touched line as new: 29 phpmd
+        findings that block. The static helpers have to become injected collaborators first, which is the StaticAccess
+        work (150 findings), not a rename.

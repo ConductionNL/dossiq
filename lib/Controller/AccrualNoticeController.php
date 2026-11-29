@@ -274,7 +274,7 @@ class AccrualNoticeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for register(); behaviour covered by the register() tests.
 	 */
@@ -328,7 +328,7 @@ class AccrualNoticeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-003)
 	 *
 	 * @contract exclude Deprecated path alias for show(); behaviour covered by the show() tests.
 	 */

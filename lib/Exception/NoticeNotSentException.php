@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
  * dossiq's own (`no-email-address`, `no-sender-address`, `mail-failed`,
  * `in-flight`).
  *
- * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
  */
 class NoticeNotSentException extends RuntimeException {
 
@@ -65,7 +65,7 @@ class NoticeNotSentException extends RuntimeException {
 	 *
 	 * @return string The code.
 	 *
-	 * @spec openspec/changes/termijn-notices-send/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-term-notice-is-mailed-after-integriq-allows-it-req-term-070
 	 */
 	public function getReasonCode(): string {
 		return $this->reasonCode;

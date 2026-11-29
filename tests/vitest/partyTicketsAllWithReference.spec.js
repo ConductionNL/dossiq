@@ -6,7 +6,7 @@
  * tickets under the open ones, each as "PQ-2026-0402 · Aanvraag · behandelaar
  * Fatma Yildiz", a handled one green with "Klaar <date>".
  *
- * @spec openspec/changes/party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+ * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
  */
 
 import fs from 'fs'

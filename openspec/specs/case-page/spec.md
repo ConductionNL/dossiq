@@ -329,3 +329,50 @@ The report card SHALL lay its facts out in three columns, as board DqSociaalDome
 #### Scenario: DqSociaalDomein De melding
 
 - **THEN** Zaaktype, Grondslag and Gemeld door share the first row, Onderzoek klaar, Regisseur and Gezinsplan the second
+
+### Requirement: A social domain case lists its investigation steps
+
+Melding Jeugdwet SHALL carry a sensitive list-of-records field
+`onderzoeksstappen`. The case page SHALL show an "Onderzoek" tab that lists
+those steps from the case as the reader received it, and counts them; a reader
+who does not receive sensitive answers SHALL see no steps.
+
+#### Scenario: the Oosthaven case
+- GIVEN the Oosthaven example case with two investigation steps
+- WHEN a dossiq-sensitive reader opens it
+- THEN the tab reads "Onderzoek 2" and lists "Gesprek met de ouders..." and "Informatie opgevraagd bij school..."
+
+### Requirement: The social history shows what people did and which documents they viewed
+
+The case page's social side history SHALL leave out entries by the System actor, and SHALL label a document view with the
+document's name.
+
+#### Scenario: Fatma Kaya opens the medical report
+
+- **WHEN** Fatma Kaya opens "Medisch verslag" on the case
+- **THEN** the Historie card shows "Inzage Medisch verslag" with her name and the date
+
+### Requirement: The note form is its own card under the history
+
+The case Historie tab SHALL show the history card and, under it, a "Notitie
+toevoegen" card holding the note form. The history card's "Notitie toevoegen"
+button SHALL bring that card into view.
+
+#### Scenario: writing a note
+- GIVEN the Historie tab of a case
+- WHEN the handler writes a note in the "Notitie toevoegen" card and adds it
+- THEN the history card above lists the note
+
+#### Scenario: both cards framed and titled
+- GIVEN the Historie tab of a case
+- WHEN it opens
+- THEN the history and the note form each stand in a card, the note card titled "Notitie toevoegen" with "Komt op de tijdlijn hierboven, intern tenzij u hem zichtbaar maakt" under it
+
+### Requirement: The Who card is a short unruled list
+
+The case page's side card "Who" SHALL list its people as a stacked list (`density: "stacked"`), with no rule above a row.
+
+#### Scenario: DqSociaalDomein
+
+- **GIVEN** the case "Melding Jeugdwet gezin Oosthaven"
+- **THEN** "Wie" lists Fatma Kaya and Pieter Jansen 10px apart, with no rule between them

@@ -36,7 +36,7 @@ require_once __DIR__ . '/../../Fixtures/FakeTermijnStore.php';
  * A late fee of 100 cents a day accrues from startDate; the store plays
  * OpenRegister's save-time materialisation of the stored calculation.
  *
- * @spec openspec/changes/penalty-is-a-stored-calculation/specs/accruing-amount/spec.md
+ * @spec openspec/specs/accruing-amount/spec.md
  */
 final class AccruingAmountSettlerTest extends TestCase {
 	use MakesCaseDateNormaliser;

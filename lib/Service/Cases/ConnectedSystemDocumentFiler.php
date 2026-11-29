@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+ * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * Files a connected system's document on a case.
  *
- * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+ * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
  */
 class ConnectedSystemDocumentFiler {
 
@@ -67,7 +67,7 @@ class ConnectedSystemDocumentFiler {
 	 *
 	 * @throws RuntimeException When no temporary file can be written.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
 	 */
 	public function file(array $operation, array $documentTypes, array $case, string $system): array {
 		$content  = ($operation['content'] ?? '');
@@ -120,7 +120,7 @@ class ConnectedSystemDocumentFiler {
 	 *
 	 * @return string The document type id, or '' when the operation names none or it is not mapped.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
 	 */
 	private function documentType(array $operation, array $documentTypes): string {
 		$typeName = self::text(value: ($operation['documentTypeName'] ?? ''));
@@ -140,7 +140,7 @@ class ConnectedSystemDocumentFiler {
 	 *
 	 * @return array<string, string> The metadata.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
 	 */
 	private function documentMetadata(array $operation, string $type): array {
 		$fileName = basename(self::text(value: ($operation['fileName'] ?? '')));
@@ -168,7 +168,7 @@ class ConnectedSystemDocumentFiler {
 	 *
 	 * @return array{identifier?: string, refusal?: string, kind?: string} The outcome.
 	 *
-	 * @spec openspec/changes/stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-document-from-a-connected-system-takes-the-upload-path
 	 */
 	private function filedOutcome(array $result, string $system): array {
 		if (($result['success'] ?? false) !== true) {

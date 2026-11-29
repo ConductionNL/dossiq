@@ -29,18 +29,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
+use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
+use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
+use OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\RelationSearch;
-use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
-use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\MapsZgwRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -64,8 +60,9 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class DrcController extends ZgwController {
-	use MapsZgwRows;
 	use GuardsZgwRequests;
+	use MapsAndStoresDocumentContent;
+	use MapsZgwRows;
 
 	/**
 	 * The ZGW API identifier for the Documenten register.
@@ -82,22 +79,39 @@ class DrcController extends ZgwController {
 	private const EIO_RESOURCE = 'enkelvoudiginformatieobjecten';
 
 	/**
-	 * The API and resource of each mapping that holds relations to a document: OIO, ZIO and BIO.
-	 *
-	 * @var array<int, array{0: string, 1: string}>
-	 */
-	private const DOCUMENT_RELATIONS = [
-		[self::ZGW_API, 'objectinformatieobjecten'],
-		['zaken', 'zaakinformatieobjecten'],
-		['besluiten', 'besluitinformatieobjecten'],
-	];
-
-	/**
 	 * Default chunk size for bestandsdelen (10 MB).
 	 *
 	 * @var int
 	 */
 	private const DEFAULT_CHUNK_SIZE = 10485760;
+
+	/**
+	 * The calls on the object service for an object of a mapped schema.
+	 *
+	 * @var MappedObjectCalls
+	 */
+	private readonly MappedObjectCalls $objects;
+
+	/**
+	 * Refuses a delete a document's references forbid, and keeps its usage rights in step.
+	 *
+	 * @var DocumentReferenceRules
+	 */
+	private readonly DocumentReferenceRules $referenceRules;
+
+	/**
+	 * Locks and unlocks a document.
+	 *
+	 * @var DrcDocumentLocks
+	 */
+	private readonly DrcDocumentLocks $locks;
+
+	/**
+	 * Runs a PUT or PATCH of a document.
+	 *
+	 * @var DrcDocumentUpdate
+	 */
+	private readonly DrcDocumentUpdate $documentUpdate;
 
 	/**
 	 * Constructor.
@@ -114,6 +128,10 @@ class DrcController extends ZgwController {
 		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: $appName, request: $request);
+		$this->objects        = new MappedObjectCalls();
+		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
+		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
+		$this->documentUpdate = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
 	}//end __construct()
 
 	/**
@@ -248,7 +266,7 @@ class DrcController extends ZgwController {
 		if ($resource === 'gebruiksrechten') {
 			$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
-				$this->updateIndicationGebruiksrecht(response: $response);
+				$this->referenceRules->markFromCreated(response: $response);
 			}
 
 			return $response;
@@ -365,13 +383,7 @@ class DrcController extends ZgwController {
 
 		$englishData = $this->eioEnglishData(body: $body, mappingConfig: $mappingConfig);
 
-		$object = $this->zgwService->getObjectService()->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				))
-		);
+		$object = $this->objects->save(objectService: $this->zgwService->getObjectService(), data: $englishData, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
@@ -411,47 +423,6 @@ class DrcController extends ZgwController {
 	}//end eioEnglishData()
 
 	/**
-	 * Map an EIO body to English field names; content sent as inhoud is stored as a file and
-	 * never travels in the object.
-	 *
-	 * @param array $body The validated body.
-	 * @param array $mappingConfig The EIO mapping.
-	 *
-	 * @return array The mapped object.
-	 */
-	private function mapEioBody(array $body, array $mappingConfig): array {
-		$englishData = $this->zgwService->applyInboundMapping(
-			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig
-		);
-
-		if (empty($body['inhoud'] ?? null) === false) {
-			unset($englishData['content']);
-		}
-
-		return $englishData;
-	}//end mapEioBody()
-
-	/**
-	 * Map a saved document back to its ZGW shape.
-	 *
-	 * @param array $objectData The saved document.
-	 * @param array $mappingConfig The EIO mapping.
-	 * @param string $baseUrl The collection URL.
-	 *
-	 * @return array The ZGW document.
-	 */
-	private function mapEioOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
-			objectData: $objectData,
-			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig,
-			baseUrl: $baseUrl
-		);
-	}//end mapEioOut()
-
-	/**
 	 * The fileParts marker of a document whose content arrives in chunks.
 	 *
 	 * @param int $fileSize The declared bestandsomvang.
@@ -468,107 +439,6 @@ class DrcController extends ZgwController {
 			]
 		);
 	}//end pendingFileParts()
-
-	/**
-	 * Store a document's base64 inhoud and stamp its size and file id on the object.
-	 *
-	 * @param array $objectData The saved document.
-	 * @param string $objectUuid The document uuid.
-	 * @param mixed $inhoud The base64 content.
-	 * @param array $mappingConfig The EIO mapping.
-	 *
-	 * @return array The document, with fileSize and fileId when they were stamped.
-	 */
-	private function storeInhoud(array $objectData, string $objectUuid, mixed $inhoud, array $mappingConfig): array {
-		$fileName = $this->documentFileName(objectData: $objectData);
-
-		$fileSize = $this->zgwService->getDocumentService()->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
-
-		// The file id, and NOT only the size. Three surfaces resolve a
-		// document through `fileId` and each of them fails SILENTLY
-		// without one: `openInFiles()` and `VersionHistoryPanel` both
-		// return early on a falsy id, and Files comments hang off the
-		// same node. Only the upload path stamped it, so a document
-		// created over this API rendered an Open in Files action, a
-		// Version history action and a comments sidebar that all did
-		// nothing and reported nothing.
-		//
-		// The old guard is why: keyed on `fileSize` alone, a caller
-		// that supplied `bestandsomvang` skipped the write entirely
-		// and the id never landed at all.
-		$fileId = $this->resolveStoredFileId(uuid: $objectUuid, fileName: $fileName);
-		$needsSize = (empty($objectData['fileSize']) === true);
-		$needsFileId = ($fileId > 0 && (int)($objectData['fileId'] ?? 0) !== $fileId);
-
-		if ($needsSize === true || $needsFileId === true) {
-			$objectData = $this->withFileFacts(objectData: $objectData, fileSize: $fileSize, fileId: $fileId);
-			$objectData = $this->saveWholeEio(objectData: $objectData, objectUuid: $objectUuid, mappingConfig: $mappingConfig);
-		}
-
-		return $objectData;
-	}//end storeInhoud()
-
-	/**
-	 * The file name a document's content is stored under: its fileName, or 'document'.
-	 *
-	 * @param array $objectData The stored document.
-	 *
-	 * @return string The file name.
-	 */
-	private function documentFileName(array $objectData): string {
-		$fileName = $objectData['fileName'] ?? 'document';
-		if ($fileName === '') {
-			$fileName = 'document';
-		}
-
-		return $fileName;
-	}//end documentFileName()
-
-	/**
-	 * Stamp the stored file's size (when the document has none) and its file id on a document.
-	 *
-	 * @param array $objectData The saved document.
-	 * @param int $fileSize The stored file's size.
-	 * @param int $fileId The stored file's id, 0 when unresolved.
-	 *
-	 * @return array The stamped document.
-	 */
-	private function withFileFacts(array $objectData, int $fileSize, int $fileId): array {
-		if (empty($objectData['fileSize']) === true) {
-			$objectData['fileSize'] = $fileSize;
-		}
-
-		if ($fileId > 0) {
-			$objectData['fileId'] = $fileId;
-		}
-
-		return $objectData;
-	}//end withFileFacts()
-
-	/**
-	 * Save a whole document back under its uuid.
-	 *
-	 * @param array $objectData The document.
-	 * @param string $objectUuid The document uuid.
-	 * @param array $mappingConfig The EIO mapping.
-	 *
-	 * @return array The document, with its uuid set.
-	 */
-	private function saveWholeEio(array $objectData, string $objectUuid, array $mappingConfig): array {
-		// The WHOLE object, never a partial: ObjectService::saveObject
-		// REPLACES, and a partial write drops the four properties the
-		// informatieobject schema requires (#1960).
-		$objectData['uuid'] = $objectUuid;
-		$this->zgwService->getObjectService()->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				))
-		);
-
-		return $objectData;
-	}//end saveWholeEio()
 
 	/**
 	 * The bestandsdelen of a document with a pending chunked upload, else [].
@@ -591,7 +461,6 @@ class DrcController extends ZgwController {
 			totalParts: ($chunkInfo['totalParts'] ?? 1)
 		);
 	}//end pendingBestandsdelen()
-
 
 	/**
 	 * Retrieve a single resource by UUID.
@@ -659,7 +528,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->handleEioUpdate(run: new EioUpdateRun(resource: $resource, uuid: $uuid, partial: false));
+			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false);
@@ -690,7 +559,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->handleEioUpdate(run: new EioUpdateRun(resource: $resource, uuid: $uuid, partial: true));
+			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true);
@@ -740,10 +609,10 @@ class DrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function destroyGebruiksrecht(string $uuid): JSONResponse {
-		$grData = $this->getGebruiksrechtData(uuid: $uuid);
+		$grData = $this->referenceRules->documentOf(uuid: $uuid);
 		$response = $this->zgwService->handleDestroy($this->request, self::ZGW_API, 'gebruiksrechten', $uuid);
 		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $grData !== null) {
-			$this->checkAndClearIndicationGebruiksrecht(eioUuid: $grData['informatieobjectUuid']);
+			$this->referenceRules->clearWhenNoneRemain(eioUuid: $grData['informatieobjectUuid']);
 		}
 
 		return $response;
@@ -765,7 +634,7 @@ class DrcController extends ZgwController {
 		$hasStoredFiles = $this->isReadableEio(uuid: $uuid);
 
 		// Drc-008a (VNG): Block EIO deletion when OIO relations exist.
-		$refusal = $this->refuseRelatedEioDelete(uuid: $uuid);
+		$refusal = $this->referenceRules->deleteRefusal(uuid: $uuid);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -790,46 +659,12 @@ class DrcController extends ZgwController {
 	 */
 	private function cleanUpDeletedEio(string $uuid, bool $hasStoredFiles): void {
 		// Drc-008 (VNG): Cascade delete gebruiksrechten after EIO deletion.
-		$this->cascadeDeleteGebruiksrechten(eioUuid: $uuid);
+		$this->referenceRules->cascadeDelete(eioUuid: $uuid);
 
 		if ($hasStoredFiles === true) {
 			$this->deleteStoredFiles(uuid: $uuid);
 		}
 	}//end cleanUpDeletedEio()
-
-	/**
-	 * Refuse deleting a document that ObjectInformatieObjecten still point at, or whose relations could not be checked.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the document may be deleted.
-	 */
-	private function refuseRelatedEioDelete(string $uuid): ?JSONResponse {
-		try {
-			$relations = $this->findOioRelationsForEio(eioUuid: $uuid);
-		} catch (\Throwable $e) {
-			// The search did not run, so nobody knows whether relations point here. Refuse.
-			return $this->relationCheckNotCompleted(uuid: $uuid, cause: $e->getMessage());
-		}
-
-		if (empty($relations) === false) {
-			return new JSONResponse(
-				[
-					'detail' => $this->l10n->t('The document cannot be deleted: there are related ObjectInformatieObjecten.'),
-					'invalidParams' => [
-						[
-							'name' => 'nonFieldErrors',
-							'code' => 'pending-relations',
-							'reason' => $this->l10n->t('The document cannot be deleted.'),
-						],
-					],
-				],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		return null;
-	}//end refuseRelatedEioDelete()
 
 	/**
 	 * Delete a deleted document's stored files, logging a failure instead of raising it.
@@ -850,26 +685,6 @@ class DrcController extends ZgwController {
 	}//end deleteStoredFiles()
 
 	/**
-	 * The answer when the relation check of a document delete could not run (drc-008a).
-	 *
-	 * The same refusal the rules give, logged with the rule and the document. Nothing is deleted.
-	 *
-	 * @param string $uuid The document uuid.
-	 * @param string $cause Why the check could not run.
-	 *
-	 * @return JSONResponse
-	 */
-	private function relationCheckNotCompleted(string $uuid, string $cause): JSONResponse {
-		$refusal = (new ZtcHelperFactory())->zgwRuleResults(logger: $this->zgwService->getLogger())
-			->notVerified(rule: 'drc-008a', object: 'document ' . $uuid, cause: $cause);
-
-		return new JSONResponse(
-			data: $this->zgwService->buildValidationError(ruleResult: $refusal),
-			statusCode: $refusal['status']
-		);
-	}//end relationCheckNotCompleted()
-
-	/**
 	 * Whether the document can be read, which is what decides whether its files are cleaned up.
 	 *
 	 * @param string $uuid The document uuid.
@@ -887,13 +702,7 @@ class DrcController extends ZgwController {
 		}
 
 		try {
-			$this->zgwService->getObjectService()->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
+			$this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
 			return true;
 		} catch (\Throwable $e) {
 			return false;
@@ -965,13 +774,7 @@ class DrcController extends ZgwController {
 	 * @throws \Throwable When the document or its file cannot be read.
 	 */
 	private function downloadStoredFile(string $uuid, array $mappingConfig): DataDownloadResponse|JSONResponse {
-		$object = $this->zgwService->getObjectService()->find(
-			id: $uuid,
-			options: new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
+		$object = $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
 		$fileName = $this->documentFileName(objectData: $objectData);
@@ -1012,198 +815,8 @@ class DrcController extends ZgwController {
 			return $objectService;
 		}
 
-		// Check if already locked (entity lock or data blob fallback).
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($this->storedLockIdFor(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid) !== null) {
-			return $this->alreadyLockedResponse();
-		}
-
-		try {
-			return $this->lockWithNewLockId(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-		} catch (\OCA\OpenRegister\Exception\LockedException $e) {
-			return $this->alreadyLockedResponse();
-		} catch (\Throwable $e) {
-			// Fallback: OpenRegister lock may fail without a Nextcloud user
-			// session (JWT-only context). Use manual lock via saveObject.
-			return $this->lockFallback(objectService: $objectService, uuid: $uuid, original: $e);
-		}//end try
+		return $this->locks->lock(objectService: $objectService, uuid: $uuid);
 	}//end lock()
-
-	/**
-	 * The lockId stored for a document (entity lock or data blob), null when unlocked or unmapped.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array|null $mappingConfig The EIO mapping, null when not configured.
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return string|null The stored lockId.
-	 */
-	private function storedLockIdFor(object $objectService, ?array $mappingConfig, string $uuid): ?string {
-		if ($mappingConfig === null) {
-			return null;
-		}
-
-		return $this->resolveStoredLockId(document: new EioDocument(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid));
-	}//end storedLockIdFor()
-
-	/**
-	 * The refusal for locking a document that is already locked.
-	 *
-	 * @return JSONResponse
-	 */
-	private function alreadyLockedResponse(): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => $this->l10n->t('Document is already locked.')],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end alreadyLockedResponse()
-
-	/**
-	 * Lock a document through OpenRegister and store a generated ZGW lockId on it.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array|null $mappingConfig The EIO mapping, null when not configured.
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse The new lock.
-	 *
-	 * @throws \Throwable When OpenRegister refuses or fails the lock.
-	 */
-	private function lockWithNewLockId(object $objectService, ?array $mappingConfig, string $uuid): JSONResponse {
-		$objectService->lockObject(new LockRequest(identifier: $uuid));
-
-		// OpenRegister's lock system doesn't produce a ZGW lockId.
-		// Generate one and store it in the data blob for verification.
-		$lockId = bin2hex(random_bytes(16));
-		if ($mappingConfig !== null) {
-			$this->storeLockIdInData(document: new EioDocument(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid), lockId: $lockId);
-		}
-
-		return new JSONResponse(
-			data: ['lock' => $lockId],
-			statusCode: Http::STATUS_OK
-		);
-	}//end lockWithNewLockId()
-
-	/**
-	 * Fallback lock implementation for when OpenRegister's LockHandler
-	 * fails due to missing Nextcloud user session (JWT-only context).
-	 *
-	 * @param object $objectService The OpenRegister ObjectService
-	 * @param string $uuid The document UUID
-	 * @param \Throwable $original The original exception
-	 *
-	 * @return JSONResponse
-	 */
-	private function lockFallback(object $objectService, string $uuid, \Throwable $original): JSONResponse {
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($mappingConfig === null) {
-			return $this->fallbackBadRequest(detail: $original->getMessage());
-		}
-
-		try {
-			return $this->lockViaSave(document: new EioDocument(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid));
-		} catch (\Throwable $e) {
-			return $this->fallbackFailure(logPrefix: 'DRC lock fallback error: ', e: $e);
-		}//end try
-	}//end lockFallback()
-
-	/**
-	 * Lock a document by writing a fresh lockId into its stored data.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws \Throwable When the object cannot be read or saved.
-	 */
-	private function lockViaSave(EioDocument $document): JSONResponse {
-		$existingData = $this->fallbackObjectData(document: $document);
-
-		$lockId = bin2hex(random_bytes(16));
-
-		unset($existingData['@self'], $existingData['id'], $existingData['organisation']);
-		$existingData['locked'] = true;
-		$existingData['lockId'] = $lockId;
-
-		$this->saveFallbackObject(document: $document, data: $existingData);
-
-		return new JSONResponse(data: ['lock' => $lockId], statusCode: Http::STATUS_OK);
-	}//end lockViaSave()
-
-	/**
-	 * Read a document's stored data for the lock fallbacks.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return array The object data
-	 *
-	 * @throws \Throwable When the object cannot be found.
-	 */
-	private function fallbackObjectData(EioDocument $document): array {
-		$existing = $document->objectService->find(
-			$document->uuid,
-			new ObjectFindOptions(
-				register: $document->mappingConfig['sourceRegister'],
-				schema: $document->mappingConfig['sourceSchema']
-			)
-		);
-		return $this->objectToArray(row: $existing);
-	}//end fallbackObjectData()
-
-	/**
-	 * Save a document's data for the lock fallbacks.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 * @param array       $data     The object data to save
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When the object cannot be saved.
-	 */
-	private function saveFallbackObject(EioDocument $document, array $data): void {
-		$document->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $document->mappingConfig['sourceRegister'],
-						schema: $document->mappingConfig['sourceSchema']
-					),
-				uuid: $document->uuid
-			)
-		);
-	}//end saveFallbackObject()
-
-	/**
-	 * Log a lock fallback failure and build the 400 response.
-	 *
-	 * @param string     $logPrefix The log message prefix
-	 * @param \Throwable $e         The caught failure
-	 *
-	 * @return JSONResponse
-	 */
-	private function fallbackFailure(string $logPrefix, \Throwable $e): JSONResponse {
-		$this->zgwService->getLogger()->error(
-			$logPrefix . $e->getMessage(),
-			['exception' => $e]
-		);
-
-		return $this->fallbackBadRequest(detail: $e->getMessage());
-	}//end fallbackFailure()
-
-	/**
-	 * Build a 400 response carrying a detail message.
-	 *
-	 * @param string $detail The detail message
-	 *
-	 * @return JSONResponse
-	 */
-	private function fallbackBadRequest(string $detail): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => $detail],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end fallbackBadRequest()
 
 	/**
 	 * Unlock an EIO document.
@@ -1227,156 +840,8 @@ class DrcController extends ZgwController {
 			return $objectService;
 		}
 
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-
-		$refusal = $this->unlockRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		// Try OpenRegister's LockHandler, fall back to clearing data blob.
-		try {
-			return $this->unlockAndClearLockId(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-		} catch (\Throwable $e) {
-			// Fallback: unlock via saveObject when LockHandler fails
-			// (e.g., no Nextcloud user session in JWT-only context).
-			return $this->unlockFallback(objectService: $objectService, uuid: $uuid, original: $e);
-		}
+		return $this->locks->unlock(objectService: $objectService, uuid: $uuid);
 	}//end unlock()
-
-	/**
-	 * Refuse unlocking a document that is not locked, or an unforced unlock with the wrong lockId.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array|null $mappingConfig The EIO mapping, null when not configured.
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the unlock may go ahead.
-	 */
-	private function unlockRefusal(object $objectService, ?array $mappingConfig, string $uuid): ?JSONResponse {
-		// Check if the document is actually locked (entity or data blob).
-		$storedLockId = $this->storedLockIdFor(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-
-		if ($storedLockId === null) {
-			return new JSONResponse(
-				data: ['detail' => $this->l10n->t('Document is not locked.')],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		$body = $this->zgwService->getRequestBody($this->request);
-		$lockId = $body['lock'] ?? '';
-
-		// Determine if this is a forced unlock (wrong/empty lockId + scope).
-		return $this->refuseUnforcedUnlock(lockId: $lockId, storedLockId: $storedLockId);
-	}//end unlockRefusal()
-
-	/**
-	 * Unlock a document through OpenRegister and clear its stored lockId.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array|null $mappingConfig The EIO mapping, null when not configured.
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws \Throwable When OpenRegister fails the unlock.
-	 */
-	private function unlockAndClearLockId(object $objectService, ?array $mappingConfig, string $uuid): JSONResponse {
-		$objectService->unlockObject(new UnlockRequest(identifier: $uuid));
-
-		// Clear lockId from the data blob.
-		if ($mappingConfig !== null) {
-			$this->clearLockIdInData(document: new EioDocument(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid));
-		}
-
-		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
-	}//end unlockAndClearLockId()
-
-	/**
-	 * Refuse an unlock with a wrong or empty lock id from a consumer without the
-	 * geforceerd-bijwerken scope.
-	 *
-	 * @param mixed $lockId The lock id the caller sent.
-	 * @param string $storedLockId The lock id the document holds.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the unlock may proceed.
-	 */
-	private function refuseUnforcedUnlock(mixed $lockId, string $storedLockId): ?JSONResponse {
-		if ($lockId === $storedLockId
-			|| $this->zgwService->consumerHasScope($this->request, 'documenten', 'geforceerd-bijwerken') === true
-		) {
-			return null;
-		}
-
-		$detail = $this->l10n->t('Lock ID does not match and forced unlocking is not allowed.');
-		if ($lockId === '') {
-			$detail = $this->l10n->t('Forced unlocking is not allowed without the correct scope.');
-		}
-
-		return new JSONResponse(
-			data: [
-				'detail' => $detail,
-				'invalidParams' => [
-					[
-						'name' => 'nonFieldErrors',
-						'code' => 'incorrect-lock-id',
-						'reason' => $detail,
-					],
-				],
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end refuseUnforcedUnlock()
-
-	/**
-	 * Fallback unlock for when OpenRegister's LockHandler fails (no NC session).
-	 *
-	 * @param object $objectService The OpenRegister ObjectService
-	 * @param string $uuid The document UUID
-	 * @param \Throwable $original The original exception
-	 *
-	 * @return JSONResponse
-	 */
-	private function unlockFallback(object $objectService, string $uuid, \Throwable $original): JSONResponse {
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($mappingConfig === null) {
-			return $this->fallbackBadRequest(detail: $original->getMessage());
-		}
-
-		try {
-			return $this->unlockViaSave(document: new EioDocument(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid));
-		} catch (\Throwable $e) {
-			return $this->fallbackFailure(logPrefix: 'DRC unlock fallback error: ', e: $e);
-		}//end try
-	}//end unlockFallback()
-
-	/**
-	 * Unlock a document by clearing the lock fields in its stored data.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws \Throwable When the object cannot be read or saved.
-	 */
-	private function unlockViaSave(EioDocument $document): JSONResponse {
-		$existingData = $this->fallbackObjectData(document: $document);
-
-		unset($existingData['@self'], $existingData['id'], $existingData['organisation']);
-		$existingData['locked'] = false;
-		$existingData['lockId'] = '';
-
-		foreach ($existingData as $key => $value) {
-			if ($value === null) {
-				unset($existingData[$key]);
-			}
-		}
-
-		$this->saveFallbackObject(document: $document, data: $existingData);
-
-		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
-	}//end unlockViaSave()
 
 	/**
 	 * List audit trail entries for a resource.
@@ -1419,528 +884,6 @@ class DrcController extends ZgwController {
 	public function audittrailShow(string $resource, string $uuid, string $auditUuid): JSONResponse {
 		return $this->audittrailEntry(resource: $resource, uuid: $uuid, auditUuid: $auditUuid);
 	}//end audittrailShow()
-
-	/**
-	 * Find relations for an EIO by UUID (drc-008a VNG).
-	 *
-	 * Checks OIO, ZIO, and BIO schemas for references to the given document.
-	 *
-	 * @param string $eioUuid The EIO UUID
-	 *
-	 * @return array List of related object IDs linked to this EIO
-	 *
-	 * @throws \Throwable When a schema cannot be searched.
-	 */
-	private function findOioRelationsForEio(string $eioUuid): array {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
-		$lookup = new EioRelationLookup(objectService: $objectService, eioUuid: $eioUuid);
-		foreach ($this->relationSchemas() as $schemaInfo) {
-			$ids = $this->searchRelationsInSchema(lookup: $lookup, schemaInfo: $schemaInfo);
-			if (empty($ids) === false) {
-				return $ids;
-			}
-		}
-
-		return [];
-	}//end findOioRelationsForEio()
-
-	/**
-	 * The schemas that hold relations to a document: OIO, ZIO and BIO, as far as they are mapped.
-	 *
-	 * Every mapping is read before any of them is searched.
-	 *
-	 * @return array<int, array{register: mixed, schema: mixed}> The register and schema of each.
-	 */
-	private function relationSchemas(): array {
-		$schemasToCheck = [];
-		foreach (self::DOCUMENT_RELATIONS as [$zgwApi, $resource]) {
-			$config = $this->zgwService->loadMappingConfig($zgwApi, $resource);
-			if ($config !== null) {
-				$schemasToCheck[] = [
-					'register' => $config['sourceRegister'],
-					'schema' => $config['sourceSchema'],
-				];
-			}
-		}
-
-		return $schemasToCheck;
-	}//end relationSchemas()
-
-	/**
-	 * Search for document relations in a specific schema.
-	 *
-	 * @param EioRelationLookup $lookup     The lookup: the object service and the document UUID.
-	 * @param array             $schemaInfo The register and schema to search.
-	 *
-	 * @return array List of related object IDs. Empty means the search ran and found none.
-	 *
-	 * @throws \Throwable When the schema cannot be searched.
-	 */
-	private function searchRelationsInSchema(EioRelationLookup $lookup, array $schemaInfo): array {
-		// Try exact UUID match (OIO may store just the UUID).
-		$exact = $this->relationSearch(schemaInfo: $schemaInfo, requestParams: ['document' => $lookup->eioUuid, '_limit' => 1]);
-		$ids = $this->relationIdsMatching(lookup: $lookup, search: $exact);
-		if (empty($ids) === false) {
-			return $ids;
-		}
-
-		// Fallback: full-text search by UUID (document field stores
-		// the full URL, and field-specific LIKE is not supported).
-		$fullText = $this->relationSearch(schemaInfo: $schemaInfo, requestParams: ['_search' => $lookup->eioUuid, '_limit' => 1]);
-
-		return $this->relationIdsMatching(lookup: $lookup, search: $fullText);
-	}//end searchRelationsInSchema()
-
-	/**
-	 * One relation search in a schema.
-	 *
-	 * @param array $schemaInfo    The register and schema to search.
-	 * @param array $requestParams The search parameters.
-	 *
-	 * @return RelationSearch
-	 */
-	private function relationSearch(array $schemaInfo, array $requestParams): RelationSearch {
-		return new RelationSearch(register: $schemaInfo['register'], schema: $schemaInfo['schema'], requestParams: $requestParams);
-	}//end relationSearch()
-
-	/**
-	 * The ids of the relations one search finds.
-	 *
-	 * @param EioRelationLookup $lookup The lookup: the object service.
-	 * @param RelationSearch    $search The register, schema and parameters to search with.
-	 *
-	 * @return array The ids found, [] when none.
-	 */
-	private function relationIdsMatching(EioRelationLookup $lookup, RelationSearch $search): array {
-		$query = $lookup->objectService->buildSearchQuery(
-			requestParams: $search->requestParams,
-			register: $search->register,
-			schema: $search->schema
-		);
-
-		return $this->extractIdsFromResults(result: $lookup->objectService->searchObjectsPaginated(query: $query));
-	}//end relationIdsMatching()
-
-	/**
-	 * Extract IDs from a search result set.
-	 *
-	 * @param array $result The search result from searchObjectsPaginated
-	 *
-	 * @return array<string> Array of object IDs
-	 */
-	private function extractIdsFromResults(array $result): array {
-		$ids = [];
-		foreach (($result['results'] ?? []) as $obj) {
-			$data = $this->objectToArray(row: $obj);
-
-			$id = $data['id'] ?? ($data['@self']['id'] ?? null);
-			if ($id !== null) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
-	}//end extractIdsFromResults()
-
-	/**
-	 * Cascade delete all gebruiksrechten for an EIO (drc-008 VNG).
-	 *
-	 * @param string $eioUuid The EIO UUID
-	 *
-	 * @return void
-	 */
-	private function cascadeDeleteGebruiksrechten(string $eioUuid): void {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return;
-		}
-
-		$grScope = $this->cascadeGebruiksrechtenScope(eioUuid: $eioUuid);
-		if ($grScope === null) {
-			return;
-		}
-
-		$this->deleteGebruiksrechtenOrWarn(objectService: $objectService, grScope: $grScope, eioUuid: $eioUuid);
-	}//end cascadeDeleteGebruiksrechten()
-
-	/**
-	 * Delete the gebruiksrechten that point at a document, logging a failure instead of raising it.
-	 *
-	 * @param object $objectService The object service.
-	 * @param ZgwSearchScope $grScope The gebruiksrechten scope.
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return void
-	 */
-	private function deleteGebruiksrechtenOrWarn(object $objectService, ZgwSearchScope $grScope, string $eioUuid): void {
-		try {
-			$this->deleteGebruiksrechtenOf(objectService: $objectService, grScope: $grScope, eioUuid: $eioUuid);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'drc-008: Failed to cascade delete gebruiksrechten for EIO ' . $eioUuid . ': ' . $e->getMessage()
-			);
-		}//end try
-	}//end deleteGebruiksrechtenOrWarn()
-
-	/**
-	 * The searchable gebruiksrechten scope for a delete cascade, null (and logged when unsearchable) without one.
-	 *
-	 * @param string $eioUuid The EIO UUID being deleted.
-	 *
-	 * @return ZgwSearchScope|null
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
-	 */
-	private function cascadeGebruiksrechtenScope(string $eioUuid): ?ZgwSearchScope {
-		$grConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'gebruiksrechten');
-		if ($grConfig === null) {
-			return null;
-		}
-
-		// An unsearchable scope answers this cascade with an empty page and no
-		// error ({@see ZgwSearchScope}), so the EIO goes and its gebruiksrechten
-		// stay behind pointing at a document that no longer exists. Name it.
-		$grScope = ZgwSearchScope::fromMapping(mappingConfig: $grConfig);
-		if ($grScope === null) {
-			$this->zgwService->getLogger()->error(
-				'drc-008: gebruiksrechten mapping has no searchable register/schema, so the '
-				. 'gebruiksrechten of ' . $eioUuid . ' are being left behind as orphans'
-			);
-			return null;
-		}
-
-		return $grScope;
-	}//end cascadeGebruiksrechtenScope()
-
-	/**
-	 * Delete the gebruiksrechten that point at a document.
-	 *
-	 * @param object $objectService The object service.
-	 * @param ZgwSearchScope $grScope The gebruiksrechten scope.
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When searching or deleting fails.
-	 */
-	private function deleteGebruiksrechtenOf(object $objectService, ZgwSearchScope $grScope, string $eioUuid): void {
-		$query = $objectService->buildSearchQuery(
-			requestParams: ['document' => '%' . $eioUuid . '%', '_limit' => 100],
-			register: $grScope->register,
-			schema: $grScope->schema
-		);
-		$result = $objectService->searchObjectsPaginated(query: $query);
-
-		foreach (($result['results'] ?? []) as $gr) {
-			$grData = $this->objectToArray(row: $gr);
-
-			$grUuid = $grData['id'] ?? ($grData['@self']['id'] ?? '');
-			if ($grUuid !== '') {
-				$objectService->deleteObject(new ObjectDeletion(uuid: $grUuid));
-			}
-		}
-	}//end deleteGebruiksrechtenOf()
-
-	/**
-	 * Update indicatieGebruiksrecht on an EIO after creating a gebruiksrecht (drc-006 VNG).
-	 *
-	 * Sets indicatieGebruiksrecht to true on the related informatieobject.
-	 *
-	 * @param JSONResponse $response The create response containing the gebruiksrecht data
-	 *
-	 * @return void
-	 */
-	private function updateIndicationGebruiksrecht(JSONResponse $response): void {
-		$data = $response->getData();
-		if (is_array($data) === false) {
-			return;
-		}
-
-		$ioUrl = $data['informatieobject'] ?? '';
-		if ($ioUrl === '') {
-			return;
-		}
-
-		$this->setIndicationGebruiksrecht(ioUrl: $ioUrl, value: true);
-	}//end updateIndicatieGebruiksrecht()
-
-	/**
-	 * Get gebruiksrecht data before deletion (drc-006 VNG).
-	 *
-	 * @param string $uuid The gebruiksrecht UUID
-	 *
-	 * @return array|null Array with informatieobjectUuid, or null
-	 */
-	private function getGebruiksrechtData(string $uuid): ?array {
-		$source = $this->gebruiksrechtSource();
-		if ($source === null) {
-			return null;
-		}
-
-		[$objectService, $mappingConfig] = $source;
-		try {
-			$obj = $objectService->find(
-				$uuid,
-				new ObjectFindOptions(register: $mappingConfig['sourceRegister'], schema: $mappingConfig['sourceSchema'])
-			);
-			return $this->informatieobjectUuidOf(data: $this->objectToArray(row: $obj));
-		} catch (\Throwable $e) {
-			// Not found.
-		}
-
-		return null;
-	}//end getGebruiksrechtData()
-
-	/**
-	 * The object service and the gebruiksrechten mapping.
-	 *
-	 * @return array{0: object, 1: array}|null Null when either is unavailable.
-	 */
-	private function gebruiksrechtSource(): array|null {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'gebruiksrechten');
-		if ($mappingConfig === null) {
-			return null;
-		}
-
-		return [$objectService, $mappingConfig];
-	}//end gebruiksrechtSource()
-
-	/**
-	 * The informatieobject uuid a gebruiksrecht refers to.
-	 *
-	 * @param array $data The gebruiksrecht.
-	 *
-	 * @return array|null Array with informatieobjectUuid, or null when it names none.
-	 */
-	private function informatieobjectUuidOf(array $data): array|null {
-		$ioRef = $data['document'] ?? ($data['informatieobject'] ?? '');
-		$uuidPattern = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
-		if (preg_match($uuidPattern, (string)$ioRef, $grMatches) === 1) {
-			return ['informatieobjectUuid' => $grMatches[1]];
-		}
-
-		return null;
-	}//end informatieobjectUuidOf()
-
-	/**
-	 * Check if EIO still has gebruiksrechten after deletion (drc-006 VNG).
-	 *
-	 * If no gebruiksrechten remain, sets indicatieGebruiksrecht to null.
-	 *
-	 * @param string $eioUuid The EIO UUID
-	 *
-	 * @return void
-	 */
-	private function checkAndClearIndicationGebruiksrecht(string $eioUuid): void {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return;
-		}
-
-		$grScope = $this->indicationGebruiksrechtenScope(eioUuid: $eioUuid);
-		if ($grScope === null) {
-			return;
-		}
-
-		$this->clearIndicationWhenNoneRemain(objectService: $objectService, grScope: $grScope, eioUuid: $eioUuid);
-	}//end checkAndClearIndicatieGebruiksrecht()
-
-	/**
-	 * Clear indicatieGebruiksrecht when no gebruiksrechten remain, logging a failed count instead of raising it.
-	 *
-	 * @param object $objectService The object service.
-	 * @param ZgwSearchScope $grScope The gebruiksrechten scope.
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return void
-	 */
-	private function clearIndicationWhenNoneRemain(object $objectService, ZgwSearchScope $grScope, string $eioUuid): void {
-		try {
-			$total = $this->countGebruiksrechtenOf(objectService: $objectService, grScope: $grScope, eioUuid: $eioUuid);
-
-			if ($total === 0) {
-				// No more gebruiksrechten — clear indicatieGebruiksrecht.
-				$this->clearIndicationGebruiksrecht(objectService: $objectService, eioUuid: $eioUuid);
-			}
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'drc-006: Failed to check remaining gebruiksrechten: ' . $e->getMessage()
-			);
-		}//end try
-	}//end clearIndicationWhenNoneRemain()
-
-	/**
-	 * The searchable gebruiksrechten scope for the indicatieGebruiksrecht check, null (and logged when unsearchable) without one.
-	 *
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return ZgwSearchScope|null
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
-	 */
-	private function indicationGebruiksrechtenScope(string $eioUuid): ?ZgwSearchScope {
-		$grConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'gebruiksrechten');
-		if ($grConfig === null) {
-			return null;
-		}
-
-		// 🔴 A ZERO THIS CODE CANNOT TRUST MUST NOT CLEAR A USAGE RIGHT.
-		// `total: 0` is also what a gebruiksrechten mapping whose register or
-		// schema OpenRegister cannot resolve answers, with no error at all
-		// ({@see ZgwSearchScope}). Clearing indicatieGebruiksrecht on that
-		// zero states "this document carries no usage restrictions" about a
-		// document whose gebruiksrechten were never counted.
-		$grScope = ZgwSearchScope::fromMapping(mappingConfig: $grConfig);
-		if ($grScope === null) {
-			$this->zgwService->getLogger()->warning(
-				'drc-006: gebruiksrechten mapping has no searchable register/schema, '
-				. 'leaving indicatieGebruiksrecht as it is for ' . $eioUuid
-			);
-			return null;
-		}
-
-		return $grScope;
-	}//end indicationGebruiksrechtenScope()
-
-	/**
-	 * Count the gebruiksrechten that still point at a document.
-	 *
-	 * @param object $objectService The object service.
-	 * @param ZgwSearchScope $grScope The gebruiksrechten scope.
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return mixed The total the search reports.
-	 *
-	 * @throws \Throwable When the search fails.
-	 */
-	private function countGebruiksrechtenOf(object $objectService, ZgwSearchScope $grScope, string $eioUuid): mixed {
-		$query = $objectService->buildSearchQuery(
-			requestParams: ['document' => $eioUuid, '_limit' => 1],
-			register: $grScope->register,
-			schema: $grScope->schema
-		);
-		$result = $objectService->searchObjectsPaginated(query: $query);
-
-		return $result['total'] ?? count($result['results'] ?? []);
-	}//end countGebruiksrechtenOf()
-
-	/**
-	 * Clear indicatieGebruiksrecht on a document, logging a failure instead of raising it.
-	 *
-	 * @param object $objectService The object service.
-	 * @param string $eioUuid The EIO UUID.
-	 *
-	 * @return void
-	 */
-	private function clearIndicationGebruiksrecht(object $objectService, string $eioUuid): void {
-		$eioConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($eioConfig !== null) {
-			try {
-				$this->writeUsageRightsIndication(
-					document: new EioDocument(objectService: $objectService, mappingConfig: $eioConfig, uuid: $eioUuid),
-					value: null
-				);
-			} catch (\Throwable $e) {
-				$this->zgwService->getLogger()->warning(
-					'drc-006: Failed to clear indicatieGebruiksrecht: ' . $e->getMessage()
-				);
-			}//end try
-		}//end if
-	}//end clearIndicationGebruiksrecht()
-
-	/**
-	 * Write usageRightsIndication on a document and save it.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 * @param bool|null   $value    The value to set (true or null).
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When finding or saving the document fails.
-	 */
-	private function writeUsageRightsIndication(EioDocument $document, ?bool $value): void {
-		$eioObj = $document->objectService->find(
-			$document->uuid,
-			new ObjectFindOptions(
-				register: $document->mappingConfig['sourceRegister'],
-				schema: $document->mappingConfig['sourceSchema']
-			)
-		);
-		$eioData = $this->objectToArray(row: $eioObj);
-
-		$eioData['usageRightsIndication'] = $value;
-
-		unset($eioData['@self'], $eioData['id'], $eioData['organisation']);
-		$document->objectService->saveObject(
-			object: $eioData,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $document->mappingConfig['sourceRegister'],
-						schema: $document->mappingConfig['sourceSchema']
-					),
-				uuid: $document->uuid
-			)
-		);
-	}//end writeUsageRightsIndication()
-
-	/**
-	 * Set indicatieGebruiksrecht on an EIO (drc-006 VNG).
-	 *
-	 * @param string $ioUrl The informatieobject URL
-	 * @param bool|null $value The value to set (true or null)
-	 *
-	 * @return void
-	 */
-	private function setIndicationGebruiksrecht(string $ioUrl, ?bool $value): void {
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return;
-		}
-
-		$uuidPattern = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
-		if (preg_match($uuidPattern, $ioUrl, $ioMatches) !== 1) {
-			return;
-		}
-
-		$eioConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($eioConfig === null) {
-			return;
-		}
-
-		$this->setUsageRightsIndicationOrWarn(
-			document: new EioDocument(objectService: $objectService, mappingConfig: $eioConfig, uuid: $ioMatches[1]),
-			value: $value
-		);
-	}//end setIndicatieGebruiksrecht()
-
-	/**
-	 * Write usageRightsIndication on a document, logging a failure instead of raising it.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 * @param bool|null   $value    The value to set (true or null).
-	 *
-	 * @return void
-	 */
-	private function setUsageRightsIndicationOrWarn(EioDocument $document, ?bool $value): void {
-		try {
-			$this->writeUsageRightsIndication(document: $document, value: $value);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'drc-006: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
-			);
-		}//end try
-	}//end setUsageRightsIndicationOrWarn()
 
 	/**
 	 * Upload a chunk (bestandsdeel) for a document.
@@ -2024,13 +967,7 @@ class DrcController extends ZgwController {
 	 */
 	private function receiveChunk(string $uuid, object $objectService, array $mappingConfig): JSONResponse {
 		// Find the EIO object.
-		$existing = $objectService->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
+		$existing = $this->objects->find(objectService: $objectService, uuid: $uuid, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $existing);
 
 		// Verify this document has a pending chunked upload, and the volgnummer (query
@@ -2159,16 +1096,7 @@ class DrcController extends ZgwController {
 			$objectData['fileId'] = $mergedFileId;
 		}
 
-		$this->zgwService->getObjectService()->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $mappingConfig['sourceRegister'],
-						schema: $mappingConfig['sourceSchema']
-					),
-				uuid: $uuid
-			)
-		);
+		$this->objects->save(objectService: $this->zgwService->getObjectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
 
 		return $mergedSize;
 	}//end mergeUploadedChunks()
@@ -2256,13 +1184,7 @@ class DrcController extends ZgwController {
 	 * @throws \Throwable When the document cannot be found.
 	 */
 	private function storedEioData(string $uuid, array $mappingConfig): array {
-		$existing = $this->zgwService->getObjectService()->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
+		$existing = $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
 
 		return $this->objectToArray(row: $existing);
 	}//end storedEioData()
@@ -2288,35 +1210,6 @@ class DrcController extends ZgwController {
 
 		return $bestandsdelen;
 	}//end shownBestandsdelen()
-
-	/**
-	 * Resolve the Nextcloud file id of a stored document, or 0.
-	 *
-	 * Never throws. A missing file id costs three delegated surfaces (Open in
-	 * Files, version history, the Files comments sidebar); a document that
-	 * cannot be stamped is a worse outcome than one that cannot be created, so
-	 * a failure here degrades the metadata rather than failing the write the
-	 * caller already committed.
-	 *
-	 * @param string $uuid The informatieobject UUID
-	 * @param string $fileName The stored file name
-	 *
-	 * @return int The Nextcloud file id, or 0 when it cannot be resolved
-	 */
-	private function resolveStoredFileId(string $uuid, string $fileName): int {
-		try {
-			return $this->zgwService->getDocumentService()->getFileId(
-				uuid: $uuid,
-				fileName: $fileName
-			);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'DRC could not resolve the file id for ' . $uuid . ': ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return 0;
-		}
-	}//end resolveStoredFileId()
 
 	/**
 	 * Parse the fileParts JSON field from an object data array.
@@ -2380,495 +1273,4 @@ class DrcController extends ZgwController {
 
 		return $bestandsdelen;
 	}//end buildBestandsdelenArray()
-
-	/**
-	 * Handle EIO-specific update with lock checking and inhoud handling.
-	 *
-	 * @param EioUpdateRun $run The update: resource, uuid and whether it is partial.
-	 *
-	 * @return JSONResponse
-	 */
-	private function handleEioUpdate(EioUpdateRun $run): JSONResponse {
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $run->resource);
-		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $run->resource);
-		}
-
-		$run->mappingConfig = $mappingConfig;
-
-		return $this->updateEioOrRefuse(run: $run);
-	}//end handleEioUpdate()
-
-	/**
-	 * Update the document, answering any failure as a 400 with its message.
-	 *
-	 * @param EioUpdateRun $run The update, its mapping loaded.
-	 *
-	 * @return JSONResponse
-	 */
-	private function updateEioOrRefuse(EioUpdateRun $run): JSONResponse {
-		try {
-			return $this->updateEio(run: $run);
-		} catch (\Throwable $e) {
-			return $this->loggedFailure(logPrefix: 'DRC update error: ', e: $e);
-		}
-	}//end updateEioOrRefuse()
-
-	/**
-	 * Check the lock and the business rules, then save, store and answer the document.
-	 *
-	 * @param EioUpdateRun $run The update, its mapping loaded.
-	 *
-	 * @return JSONResponse
-	 */
-	private function updateEio(EioUpdateRun $run): JSONResponse {
-		$run->body = $this->zgwService->getRequestBody($this->request);
-
-		// Check document lock (drc-009).
-		$lockError = $this->checkDocumentLock(run: $run);
-		if ($lockError !== null) {
-			return $lockError;
-		}
-
-		$ruleError = $this->applyUpdateRules(run: $run);
-		if ($ruleError !== null) {
-			return $ruleError;
-		}
-
-		return $this->respondUpdated(run: $run, objectData: $this->saveUpdatedEio(run: $run));
-	}//end updateEio()
-
-	/**
-	 * Validate the update against the business rules and take their enriched body.
-	 *
-	 * @param EioUpdateRun $run The update, its body read.
-	 *
-	 * @return JSONResponse|null The rules' refusal, or null when they accept.
-	 */
-	private function applyUpdateRules(EioUpdateRun $run): ?JSONResponse {
-		$ruleResult = $this->validateUpdate(run: $run);
-		if ($ruleResult['valid'] === false) {
-			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
-				statusCode: $ruleResult['status']
-			);
-		}
-
-		$run->body = $ruleResult['enrichedBody'];
-
-		return null;
-	}//end applyUpdateRules()
-
-	/**
-	 * What the business rules answer for this update.
-	 *
-	 * @param EioUpdateRun $run The update, its body read.
-	 *
-	 * @return array<string, mixed> The rule result.
-	 */
-	private function validateUpdate(EioUpdateRun $run): array {
-		$action = 'update';
-		if ($run->partial === true) {
-			$action = 'partial_update';
-		}
-
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $run->resource,
-			action: $action,
-			body: $run->body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $run->mappingConfig
-		);
-	}//end validateUpdate()
-
-	/**
-	 * Save the update keeping the stored lock, then store its inhoud.
-	 *
-	 * @param EioUpdateRun $run The update, its body accepted.
-	 *
-	 * @return array The saved document.
-	 */
-	private function saveUpdatedEio(EioUpdateRun $run): array {
-		$objectData = $this->saveEioKeepingItsLock(run: $run);
-
-		$run->objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? $run->uuid);
-
-		return $this->storeUpdatedInhoud(run: $run, objectData: $objectData);
-	}//end saveUpdatedEio()
-
-	/**
-	 * Store the file content the update sent, if it sent any.
-	 *
-	 * @param EioUpdateRun $run        The update, its document saved.
-	 * @param array        $objectData The saved document.
-	 *
-	 * @return array The document, with fileSize and fileId when they were stamped.
-	 */
-	private function storeUpdatedInhoud(EioUpdateRun $run, array $objectData): array {
-		$inhoud = $run->body['inhoud'] ?? null;
-		if (empty($inhoud) === true || $run->objectUuid === '') {
-			return $objectData;
-		}
-
-		return $this->storeInhoud(
-			objectData: $objectData,
-			objectUuid: $run->objectUuid,
-			inhoud: $inhoud,
-			mappingConfig: $run->mappingConfig
-		);
-	}//end storeUpdatedInhoud()
-
-	/**
-	 * Announce the updated document and answer it in its ZGW shape.
-	 *
-	 * @param EioUpdateRun $run        The update, its document saved.
-	 * @param array        $objectData The saved document.
-	 *
-	 * @return JSONResponse
-	 */
-	private function respondUpdated(EioUpdateRun $run, array $objectData): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $run->resource);
-		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $run->mappingConfig, baseUrl: $baseUrl);
-
-		$this->zgwService->publishNotification(
-			self::ZGW_API,
-			$run->resource,
-			$baseUrl . '/' . $run->objectUuid,
-			'update'
-		);
-
-		return new JSONResponse(data: $mapped);
-	}//end respondUpdated()
-
-	/**
-	 * Save an updated document, keeping the lock state the stored one holds.
-	 *
-	 * @param EioUpdateRun $run The update: the document, its mapping and the body.
-	 *
-	 * @return array The saved document.
-	 */
-	private function saveEioKeepingItsLock(EioUpdateRun $run): array {
-		$uuid          = $run->uuid;
-		$mappingConfig = $run->mappingConfig;
-		$englishData   = $this->mapEioBody(body: $run->body, mappingConfig: $mappingConfig);
-		$objectService = $this->zgwService->getObjectService();
-		$existingData = $this->objectToArray(
-			row: $objectService->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			)
-		);
-
-		// Preserve lock state.
-		$englishData['locked'] = $existingData['locked'] ?? false;
-		$englishData['lockId'] = $existingData['lockId'] ?? '';
-
-		return $this->objectToArray(
-			row: $objectService->saveObject(
-				object: $englishData,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: $mappingConfig['sourceRegister'],
-							schema: $mappingConfig['sourceSchema']
-						),
-					uuid: $uuid
-				)
-			)
-		);
-	}//end saveEioKeepingItsLock()
-
-	/**
-	 * Check document lock state before allowing update.
-	 *
-	 * Validates DRC business rules:
-	 * - drc-009a/b: Document must be locked for updates.
-	 * - drc-009d/e: Lock ID must be provided.
-	 * - drc-009h/i: Lock ID must match the stored lock.
-	 *
-	 * @param EioUpdateRun $run The update: the document, its mapping, the body and whether it is partial.
-	 *
-	 * @return JSONResponse|null Error response if lock check fails, null if OK.
-	 */
-	private function checkDocumentLock(EioUpdateRun $run): ?JSONResponse {
-		// Drc-009a/b: Document must be locked to allow updates.
-		// Try OpenRegister's LockHandler first, then check the object data
-		// blob (used by lockFallback in JWT-only contexts).
-		$storedLockId = $this->resolveStoredLockId(
-			document: new EioDocument(
-				objectService: $this->zgwService->getObjectService(),
-				mappingConfig: $run->mappingConfig,
-				uuid: $run->uuid
-			)
-		);
-
-		if ($storedLockId === null) {
-			return $this->unlockedRefusal();
-		}
-
-		return $this->lockIdRefusal(run: $run, storedLockId: $storedLockId);
-	}//end checkDocumentLock()
-
-	/**
-	 * Refuse an update of a locked document whose lock ID is missing or does not match.
-	 *
-	 * @param EioUpdateRun $run          The update: the body and whether it is partial.
-	 * @param string       $storedLockId The document's lock ID.
-	 *
-	 * @return JSONResponse|null Error response if the lock ID is missing or wrong, null if it matches.
-	 */
-	private function lockIdRefusal(EioUpdateRun $run, string $storedLockId): ?JSONResponse {
-		$providedLockId = $run->body['lock'] ?? '';
-
-		// Drc-009d/e: Lock ID must be provided.
-		if ($providedLockId === '') {
-			return $this->missingLockIdRefusal(run: $run);
-		}
-
-		// Drc-009h/i: Lock ID must match.
-		if ($providedLockId !== $storedLockId) {
-			return $this->incorrectLockIdRefusal();
-		}
-
-		return null;
-	}//end lockIdRefusal()
-
-	/**
-	 * Refuse an update of a locked document that names no lock ID.
-	 *
-	 * PUT (full update): lock is a required field (drc-009d). PATCH (partial):
-	 * lock is missing for lock enforcement (drc-009e).
-	 *
-	 * @param EioUpdateRun $run The update: whether it is partial.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function missingLockIdRefusal(EioUpdateRun $run): JSONResponse {
-		$missing = ['name' => 'nonFieldErrors', 'code' => 'missing-lock-id'];
-		if ($run->partial === false) {
-			$missing = ['name' => 'lock', 'code' => 'required'];
-		}
-
-		return $this->lockRefusal(
-			detail: $this->l10n->t('Lock ID is required for editing a locked document.'),
-			invalidParam: $missing + ['reason' => $this->l10n->t('Lock ID is missing from the request.')]
-		);
-	}//end missingLockIdRefusal()
-
-	/**
-	 * Refuse an update of a document that is not locked (drc-009a/b).
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function unlockedRefusal(): JSONResponse {
-		return $this->lockRefusal(
-			detail: $this->l10n->t('Only locked documents may be edited.'),
-			invalidParam: [
-				'name' => 'nonFieldErrors',
-				'code' => 'unlocked',
-				'reason' => $this->l10n->t('The document is not locked. Lock the document first.'),
-			]
-		);
-	}//end unlockedRefusal()
-
-	/**
-	 * Refuse an update whose lock ID does not match the stored lock (drc-009h/i).
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function incorrectLockIdRefusal(): JSONResponse {
-		return $this->lockRefusal(
-			detail: $this->l10n->t('Lock ID does not match.'),
-			invalidParam: [
-				'name' => 'nonFieldErrors',
-				'code' => 'incorrect-lock-id',
-				'reason' => $this->l10n->t('Lock ID does not match the stored lock.'),
-			]
-		);
-	}//end incorrectLockIdRefusal()
-
-	/**
-	 * A 400 refusing an update for its lock, in the ZGW invalidParams envelope.
-	 *
-	 * @param string                $detail       The detail.
-	 * @param array<string, string> $invalidParam The one invalid param: name, code and reason.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function lockRefusal(string $detail, array $invalidParam): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => $detail, 'invalidParams' => [$invalidParam]],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end lockRefusal()
-
-	/**
-	 * Resolve the stored lock ID from either OpenRegister's LockHandler
-	 * or the object data blob (fallback lock).
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return string|null The stored lock ID, or null if not locked
-	 */
-	private function resolveStoredLockId(EioDocument $document): ?string {
-		// Try OpenRegister's dedicated lock system first, then the object data blob.
-		return $this->lockIdFromLockSystem(objectService: $document->objectService, uuid: $document->uuid)
-			?? $this->lockIdFromObject(document: $document);
-	}//end resolveStoredLockId()
-
-	/**
-	 * The lock id OpenRegister's lock system holds for the object, if it has that system.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param string $uuid The document uuid.
-	 *
-	 * @return string|null The lock id, or null when there is none or no lock system.
-	 */
-	private function lockIdFromLockSystem(object $objectService, string $uuid): ?string {
-		if (method_exists($objectService, 'getLockInfo') === false) {
-			return null;
-		}
-
-		try {
-			$lockId = $objectService->getLockInfo($uuid)['lock_id'] ?? null;
-			if ($lockId !== null && $lockId !== '') {
-				return $lockId;
-			}
-		} catch (\Throwable $e) {
-			// GetLockInfo not available — fall through to data blob check.
-			return null;
-		}
-
-		return null;
-	}//end lockIdFromLockSystem()
-
-	/**
-	 * The lock id stored on the object by lock/lockFallback, or 'entity-lock' for a locked flag.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return string|null The lock id, or null when the object is not locked or not found.
-	 */
-	private function lockIdFromObject(EioDocument $document): ?string {
-		try {
-			$existingData = $this->objectToArray(
-				row: $document->objectService->find(
-					$document->uuid,
-					new ObjectFindOptions(
-						register: $document->mappingConfig['sourceRegister'],
-						schema: $document->mappingConfig['sourceSchema']
-					)
-				)
-			);
-		} catch (\Throwable $e) {
-			// Object not found — treat as not locked.
-			return null;
-		}
-
-		$lockId = $existingData['lockId'] ?? null;
-		if ($lockId !== null && $lockId !== '') {
-			return (string)$lockId;
-		}
-
-		// Fallback: check locked field (boolean or entity lock structure).
-		$isLocked = $existingData['locked'] ?? false;
-		if (in_array($isLocked, [true, 'true', 1], true) === true || is_array($isLocked) === true) {
-			return 'entity-lock';
-		}
-
-		return null;
-	}//end lockIdFromObject()
-
-	/**
-	 * Store a ZGW lockId in the object data blob.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 * @param string      $lockId   The lock ID to store
-	 *
-	 * @return void
-	 */
-	private function storeLockIdInData(EioDocument $document, string $lockId): void {
-		try {
-			$existingData = $this->lockDataOf(document: $document);
-			$existingData['locked'] = true;
-			$existingData['lockId'] = $lockId;
-
-			$this->saveLockData(document: $document, data: $existingData);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning('DRC: Failed to store lockId in data blob: ' . $e->getMessage());
-		}//end try
-	}//end storeLockIdInData()
-
-	/**
-	 * Clear the ZGW lockId from the object data blob after unlocking.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return void
-	 */
-	private function clearLockIdInData(EioDocument $document): void {
-		try {
-			$existingData = $this->lockDataOf(document: $document);
-			$existingData['locked'] = false;
-			$existingData['lockId'] = '';
-
-			$this->saveLockData(document: $document, data: $existingData);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning('DRC: Failed to clear lockId in data blob: ' . $e->getMessage());
-		}//end try
-	}//end clearLockIdInData()
-
-	/**
-	 * The document's stored data, without the keys a save must not carry.
-	 *
-	 * @param EioDocument $document The document, its object service and its mapping.
-	 *
-	 * @return array<string, mixed> The data to write back.
-	 *
-	 * @throws \Throwable When the document cannot be found.
-	 */
-	private function lockDataOf(EioDocument $document): array {
-		$existing = $document->objectService->find(
-			$document->uuid,
-			new ObjectFindOptions(
-				register: $document->mappingConfig['sourceRegister'],
-				schema: $document->mappingConfig['sourceSchema']
-			)
-		);
-		$existingData = $this->objectToArray(row: $existing);
-
-		unset($existingData['@self'], $existingData['id'], $existingData['organisation']);
-
-		return $existingData;
-	}//end lockDataOf()
-
-	/**
-	 * Write the document's data back.
-	 *
-	 * @param EioDocument          $document The document, its object service and its mapping.
-	 * @param array<string, mixed> $data     The data to write.
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When the save fails.
-	 */
-	private function saveLockData(EioDocument $document, array $data): void {
-		$document->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $document->mappingConfig['sourceRegister'],
-						schema: $document->mappingConfig['sourceSchema']
-					),
-				uuid: $document->uuid
-			)
-		);
-	}//end saveLockData()
 }//end class

@@ -5,7 +5,7 @@
  * Boards DqContact and DqOrganisatie write side-card dates with the month
  * spelled out: "Laatst gewijzigd op 3 oktober", "bij het contactmoment van 4 oktober".
  *
- * @spec openspec/changes/party-dates-longdate/specs/party-pages/spec.md#requirement-a-partys-side-cards-spell-the-month-out
+ * @spec openspec/changes/archive/2026-11-28-party-dates-longdate/specs/party-pages/spec.md#requirement-a-partys-side-cards-spell-the-month-out
  */
 
 import fs from 'fs'

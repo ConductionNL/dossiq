@@ -6,7 +6,7 @@
  * gelogd." is true: the BSN arrives masked and Tonen reads it from OpenRegister
  * with _reveal, which checks and records the look.
  *
- * @spec openspec/changes/bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
+ * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
  */
 
 import fs from 'fs'
@@ -33,7 +33,7 @@ describe('DqContact BSN reveal', () => {
 		expect(nl[line.text]).toBe('Het tonen van het BSN wordt gelogd.')
 	})
 
-	/** @spec openspec/changes/identity-bsn-inline/specs/party-pages/spec.md#requirement-the-bsn-and-tonen-share-one-line */
+	/** @spec openspec/changes/archive/2026-11-28-identity-bsn-inline/specs/party-pages/spec.md#requirement-the-bsn-and-tonen-share-one-line */
 	it('draws the BSN, its mask and Tonen on one line across the card', () => {
 		const fields = pages.find((page) => page.id === 'ContactDetail').config.sideColumn.find((entry) => entry.id === 'side-identity').content.fields
 		expect(fields.find((field) => field.path === 'citizenServiceNumber').inline).toBe(true)

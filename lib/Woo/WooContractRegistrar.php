@@ -19,26 +19,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Woo;
 
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetVerifierInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
-use OCA\Dossiq\Kernel\Contracts\WooGatherAddInterface;
-use OCA\Dossiq\Kernel\Contracts\WooReceivedAnswersInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
 use OCA\Dossiq\Kernel\Contracts\WooReportReadLogInterface;
 use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSearchPlansInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSourcesInterface;
 use OCA\Dossiq\Kernel\Contracts\WooThroughputReportInterface;
-use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
  * Binds the Kernel contracts the Woo component implements, so callers in
- * other components get the same shared instance through the contract.
+ * other components get the same shared instance through the contract. This
+ * one binds the intake of a request and the reports; gathering the documents
+ * and delivering them are bound by the composition root's
+ * DocumentCollectionContractRegistrar and DocumentDeliveryContractRegistrar.
  *
  * @category Woo
  * @package  OCA\Dossiq\Woo
@@ -56,22 +47,11 @@ class WooContractRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec exclude Composition root wiring, no functional requirement.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(WooCaseDocumentsInterface::class, WooCaseDocuments::class);
-		$context->registerServiceAlias(WooCollectionInterface::class, WooCollection::class);
-		$context->registerServiceAlias(WooCollectionQueriesInterface::class, WooCollectionQueries::class);
-		$context->registerServiceAlias(WooDeliveredSetVerifierInterface::class, WooDeliveredSetVerifier::class);
-		$context->registerServiceAlias(WooDeliveredSetWriterInterface::class, WooDeliveredSetWriter::class);
-		$context->registerServiceAlias(WooDossierReturnInterface::class, SourceCollectionReturn::class);
-		$context->registerServiceAlias(WooGatherAddInterface::class, WooGatherAdd::class);
-		$context->registerServiceAlias(WooReceivedAnswersInterface::class, WooReceivedAnswers::class);
-		$context->registerServiceAlias(WooRecordedDeliveryInterface::class, WooDeliveredSetWriter::class);
 		$context->registerServiceAlias(WooReportReadLogInterface::class, WooReportReadLog::class);
 		$context->registerServiceAlias(WooRequestIntakeInterface::class, WooRequestIntake::class);
-		$context->registerServiceAlias(WooSearchPlansInterface::class, WooSearchPlans::class);
-		$context->registerServiceAlias(WooSourcesInterface::class, WooSources::class);
 		$context->registerServiceAlias(WooThroughputReportInterface::class, WooThroughputReport::class);
 	}//end register()
 }//end class

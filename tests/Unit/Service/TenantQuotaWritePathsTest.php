@@ -83,6 +83,13 @@ class TenantQuotaWritePathsTest extends TestCase {
 	private array $saves = [];
 
 	/**
+	 * The RBAC and organisation-filter flags of every saveObject() call, in order.
+	 *
+	 * @var array<int, array{rbac: bool, multitenancy: bool}>
+	 */
+	private array $saveAccess = [];
+
+	/**
 	 * Every limit written onto the Organisation, in order.
 	 *
 	 * @var array<int, array{quotaType: string, limit: int|null}>
@@ -104,11 +111,12 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$objectService = $this->createMock(QuotaWritePathObjectServiceStub::class);
 		$objectService->method('findAll')->willReturn($rows);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->saves[] = $object;
+				$this->saveAccess[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 
 				return $object;
 			}
@@ -277,6 +285,33 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$this->assertSame([], $this->organisationWrites, 'an unmapped type has no column to write to');
 		$this->assertCount(1, $this->saves);
 		$this->assertSame(99, $this->saves[0]['limit']);
+	}
+
+	/**
+	 * A consumed case is counted on the tenant's row, whichever organisation wrote it.
+	 *
+	 * The member creating a case works with the tenant organisation active,
+	 * and the row usually carries the default organisation of the
+	 * administrator who set the quota. OpenRegister refused that write ("You
+	 * may not change this object"), so the usage never rose and the limit
+	 * never bit. The write keeps RBAC and drops only the organisation filter.
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAConsumedCaseIsCountedPastTheOrganisationFilterButNotPastRbac(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-3');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 500, 'currentUsage' => 499, 'enforcement' => 'block']);
+
+		$result = $this->quotaService(rows: [$row])
+			->consume(tenantId: 'tenant-a', quotaType: 'cases_per_month');
+
+		$this->assertSame(500, $result['currentUsage']);
+		$this->assertCount(1, $this->saves);
+		$this->assertSame(500, $this->saves[0]['currentUsage']);
+		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->saveAccess);
 	}
 
 	/**

@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Dossiq",
-        "version": "0.4.64-unstable.20261125075337",
+        "version": "0.4.72-unstable.20261128180520",
         "description": "The JSON API of Dossiq, the case management app for Nextcloud: cases and their tasks, deadlines, decisions, documents, mandates, work queues, intake and the settings behind them. The case objects themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Dossiq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -10126,6 +10126,51 @@
                 "operationId": "settlement-grant-chain",
                 "summary": "The grant chain of the case",
                 "description": "The executions of the case's grants, each with the amount its decision granted, the advances paid, its interim reports and its settlements, reached through the case's applications. The case page's grant actions (record and assess an interim report, settle the grant) read it to pick the row they act on. A case the user may not read answers 403 before anything is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "settlement"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/grant-accountability": {
+            "get": {
+                "operationId": "settlement-grant-accountability",
+                "summary": "The accountability of the case's grants",
+                "description": "The interim reports of the case's grant executions, the latest period first, with their assessment; the recoveries the settlements proposed, with the amount, what is paid back, the terms and the state; and the evidence documents linked to the case's applications, interim reports and settlements, with their kind, retention end and archive state. The case page's Interim reports, Recovery and Evidence cards read it. A case the user may not read answers 403 before anything is read. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "settlement"
                 ],

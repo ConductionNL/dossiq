@@ -158,7 +158,7 @@ export function substitutionAdminUrl() {
  * @param {object} component The component every manifest route renders.
  *
  * @return {Array<object>} vue-router route records.
- * @spec openspec/changes/case-page-and-list-as-a-place/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-page-and-list-as-a-place/specs/case-management/spec.md
  */
 export function routesFromManifest(manifest, component) {
 	const routes = buildManifestRoutes(manifest, {

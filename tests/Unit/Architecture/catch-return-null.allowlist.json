@@ -732,17 +732,17 @@
     },
     {
       "file": "lib/Service/KpiAggregationService.php",
-      "method": "objectService",
-      "occurrence": 1,
-      "class": "degradation",
-      "reason": "`objectService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"[KpiAggregationService] OpenRegister is installed but its ObjectService did not resolve\") and the caller carries on without it."
-    },
-    {
-      "file": "lib/Service/KpiAggregationService.php",
       "method": "rows",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`rows()` answers `return []` when the read fails; the catch logs at warning (\"[KpiAggregationService] Read failed, reporting an empty set for this metric\"), so a failed read and an absent record are the same answer."
+    },
+    {
+      "file": "lib/Service/KpiOpenRegisterServices.php",
+      "method": "objectService",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`objectService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"[KpiAggregationService] OpenRegister is installed but its ObjectService did not resolve\") and the caller carries on without it."
     },
     {
       "file": "lib/Service/LhsLookupService.php",
@@ -1040,10 +1040,10 @@
     },
     {
       "file": "lib/Service/Stuf/StufRegisterAccess.php",
-      "method": "findAll",
+      "method": "rows",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`findAll()` answers `return []` when the read fails; the catch logs at warning, so a failed read and an absent record are the same answer."
+      "reason": "`rows()` (behind `findAll()` and `endpointOfSource()`) answers `return []` when the read fails; the catch logs at warning, so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/Stuf/StufRegisterAccess.php",
@@ -1284,11 +1284,11 @@
       "reason": "`save()` answers `return null` when the write fails; the catch logs at error (\"TermInstanceStore persist failed\"), so a refused write and an absent record are the same answer. It was `TermijnService::save()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
-      "file": "lib/Service/TermijnTimerService.php",
+      "file": "lib/Service/Termijn/EngineTimerCalls.php",
       "method": "arm",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
+      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermijnTimerService::arm()` until the engine timer calls were split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Transfer/InternalHandover.php",

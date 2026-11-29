@@ -582,7 +582,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-money-is-configuration/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-004)
 	 */
 	public function testTheAnnualStatementReadsFinancesPayouts(): void {
 		$asked = null;
