@@ -13256,6 +13256,8 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Print and post: %s": "Print and post: %s",
+        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task."
     }
 }

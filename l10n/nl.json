@@ -13256,6 +13256,8 @@
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Print and post: %s": "Afdrukken en per post versturen: %s",
+        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "De aanvrager wil brieven per post ontvangen. Druk de brief af die bij deze zaak is opgeslagen, verstuur hem per post en rond daarna deze taak af."
     }
 }
