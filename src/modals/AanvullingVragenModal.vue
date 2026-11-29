@@ -149,7 +149,7 @@ export function refusalSentenceOf(body) {
  * sentence, and the form reports no success of its own: on a sent request it
  * emits `sent` and closes, and the case page shows the suspended term.
  *
- * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
+ * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
  */
 export default {
 	name: 'AanvullingVragenModal',
@@ -190,7 +190,7 @@ export default {
 		 * The term field's help, naming the case type's limit when it has one (board DqAanvullingVragen).
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		durationHelp() {
 			if (this.maxDays > 0) {
@@ -282,7 +282,7 @@ export default {
 		 * The request as the endpoint takes it.
 		 *
 		 * @return {object} The payload.
-		 * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		payload() {
 			return {
@@ -326,7 +326,7 @@ export default {
 		 * Send the request; show the server's sentence when it is refused.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
+		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		async send() {
 			const payload = this.payload()

@@ -11,7 +11,7 @@
  * applicant receives, a refusal shown as the server's own words, and the
  * header action that offers the form only while the case can be asked.
  *
- * @spec openspec/changes/handler-asks-the-applicant-for-missing-information/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
+ * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
