@@ -24,8 +24,7 @@
  * left menu is the admin's `cn_saved_view_menu` preference; it is read before
  * the run and written back as it was, so no pinned entry outlives the run.
  *
- * RUN LIVE 2026-11-29 (own Nextcloud 34 + MariaDB, OpenRegister main, dossiq development):
- * 7 passed, the board-wording test stays fixme (task 1/2).
+ * RUN LIVE 2026-11-29 (own Nextcloud 34 + MariaDB, OpenRegister main, dossiq development).
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -84,6 +83,7 @@ const LABEL = {
 	cancel: /^(Cancel|Annuleren)$/,
 	deleteGoes: /(leaves your list and the menu on the left|verdwijnt uit uw lijst en uit het menu links)/,
 	cannotUndo: /(cannot be undone|niet ongedaan maken)/,
+	deleteSentence: /^(The view leaves your list and the menu on the left\. The cases themselves stay\. This cannot be undone\.|De weergave verdwijnt uit uw lijst en uit het menu links\. De zaken zelf blijven staan\. Dit kunt u niet ongedaan maken\.)$/,
 }
 
 let api: APIRequestContext
@@ -412,7 +412,6 @@ test.describe('A saved view is managed from the side panel', () => {
 
 	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
 	test('the delete confirm reads the sentence the board words', async ({ page }) => {
-		test.fixme(true, 'task 1/2 open: nextcloud-vue words the confirm "Wat erin staat, blijft bestaan", not "De zaken zelf blijven staan", and names the view')
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Zin`)
 
@@ -421,9 +420,10 @@ test.describe('A saved view is managed from the side panel', () => {
 		await manageEntry(page, 'delete', id).click()
 		const dialog = deleteDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await expect(dialog).toContainText(
-			'De weergave verdwijnt uit uw lijst en uit het menu links. De zaken zelf blijven staan. Dit kunt u niet ongedaan maken.',
-		)
+		// The board's sentence (nextcloud-vue savedViewDeleteStays, the Cases page's "The cases themselves stay."),
+		// with the view named in the subtitle and not again in the sentence.
+		await expect(dialog.getByText(LABEL.deleteSentence), 'the confirm reads the board\'s sentence').toBeVisible()
+		await expect(dialog, 'the subtitle names the view').toContainText(`${RUN_PREFIX} Zin`)
 	})
 
 	// @e2e openspec/changes/saved-filters-manage-and-defaults/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
