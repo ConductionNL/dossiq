@@ -61,6 +61,7 @@ class BezwaarSubscriptionRegistrarTest extends TestCase {
 				[ObjectCreatedEvent::class, BezwaarLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
 				[ObjectUpdatedEvent::class, BezwaarLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
 				[ObjectCreatedEvent::class, BezwaarLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectUpdatedEvent::class, BezwaarLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 			],
 			\OCA\OpenRegister\Event\ObjectEventSubscription::$calls
 		);
@@ -105,10 +106,11 @@ class BezwaarSubscriptionRegistrarTest extends TestCase {
 				[ObjectCreatedEvent::class, BezwaarLifecycleListener::class],
 				[ObjectUpdatedEvent::class, BezwaarLifecycleListener::class],
 				[ObjectCreatedEvent::class, BezwaarLegalHoldListener::class],
+				[ObjectUpdatedEvent::class, BezwaarLegalHoldListener::class],
 			],
 			$added
 		);
-		self::assertCount(3, $warnings);
+		self::assertCount(4, $warnings);
 		self::assertSame(
 			'OpenRegister ObjectEventSubscription unavailable: ' . BezwaarLegalHoldListener::class
 			. ' fell back to an UNFILTERED registration for ' . ObjectCreatedEvent::class
