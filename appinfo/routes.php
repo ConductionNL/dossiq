@@ -1284,6 +1284,10 @@ $extra = [
     ['name' => 'savedMail#read',                   'url' => '/api/cases/{caseId}/files/{fileId}/read-as-message', 'verb' => 'POST'],
     // A case file opened in the editor: the file is shared with the caller for editing after the case checks.
     ['name' => 'caseFileEditor#open',              'url' => '/api/cases/{caseId}/files/{fileId}/editor',      'verb' => 'POST'],
+    // A case file's earlier versions, read through the case as the file's owner (the reader's versions DAV holds none of them).
+    ['name' => 'caseFileVersions#index',           'url' => '/api/cases/{caseId}/files/{fileId}/versions',    'verb' => 'GET'],
+    ['name' => 'caseFileVersions#download',        'url' => '/api/cases/{caseId}/files/{fileId}/versions/{revision}', 'verb' => 'GET'],
+    ['name' => 'caseFileVersions#restore',         'url' => '/api/cases/{caseId}/files/{fileId}/versions/{revision}/restore', 'verb' => 'POST'],
     // people-on-the-case: who can be asked for a file, and the asking.
     ['name' => 'fileRequest#parties',              'url' => '/api/cases/{caseId}/file-requests/parties',       'verb' => 'GET'],
     ['name' => 'fileRequest#create',               'url' => '/api/cases/{caseId}/file-requests',               'verb' => 'POST'],
