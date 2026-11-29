@@ -446,7 +446,8 @@
 									"from": "object",
 									"label": "Cases",
 									"path": "usage.objects",
-									"limitPath": "quota.objects"
+									"limitPath": "quota.objects",
+									"format": "number"
 								},
 								{
 									"as": "meter",
@@ -463,7 +464,8 @@
 									"from": "object",
 									"label": "Users",
 									"path": "usage.users",
-									"limitPath": "quota.users"
+									"limitPath": "quota.users",
+									"format": "number"
 								},
 								{
 									"as": "meter",
@@ -471,14 +473,16 @@
 									"from": "object",
 									"label": "Requests this hour",
 									"path": "usage.requests",
-									"limitPath": "quota.requests"
+									"limitPath": "quota.requests",
+									"format": "number"
 								},
 								{
 									"as": "meter",
 									"key": "cases-this-month",
 									"label": "Cases this month",
 									"path": "currentUsage",
-									"limitPath": "limit"
+									"limitPath": "limit",
+									"format": "number"
 								}
 							],
 							"emptyText": "No usage recorded for this organisation",
