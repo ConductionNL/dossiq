@@ -23,6 +23,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -37,7 +38,6 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { openCasePanel } from './helpers/case-panels.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** The uid Playwright signs in as. */
