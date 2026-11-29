@@ -603,15 +603,23 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		}
 
 		try {
-			$this->patchObjectAsArray(
+			// The case schema declares both fields readOnly (a client never
+			// writes them), and OpenRegister refuses a readOnly change unless
+			// a trusted system operation stamps it. Unelevated, every write
+			// failed with "Cannot modify readOnly properties" and the flag
+			// was never set (live, 29 Nov 2026).
+			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: [
-					'waitingOnApplicant' => ($since !== null),
-					'waitingOnApplicantSince' => $since,
-				]
+				operation: fn (): ?array => $this->patchObjectAsArray(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					id: $caseId,
+					changes: [
+						'waitingOnApplicant' => ($since !== null),
+						'waitingOnApplicantSince' => $since,
+					]
+				)
 			);
 		} catch (Throwable $e) {
 			// The flag is a convenience over rows that are already correct. A

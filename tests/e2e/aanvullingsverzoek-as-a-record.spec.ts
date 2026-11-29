@@ -75,6 +75,17 @@ test.describe('A case records what it asked the applicant for', () => {
 			isFinal: false,
 		})
 
+		// The statutory term a case gets is bound from a deadlineDefinition
+		// keyed on the case type SLUG; `processingDeadline` alone binds none
+		// ("no active TermijnDefinitie for case type ..."), and with no
+		// running term every ask is refused with no-running-term-to-suspend.
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: `${RUN_PREFIX.toLowerCase()}-aanvulling`,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 30,
+		})
+
 		const seed = async (key: string) => {
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${key}`,
@@ -164,6 +175,9 @@ test.describe('A case records what it asked the applicant for', () => {
 		(
 			await api.get(
 				`/index.php/apps/${REGISTER}/api/cases/${caseId}/aanvullingsverzoeken`,
+				// CSRF-checked like every dossiq API call: without the token
+				// Nextcloud answers 412 and the request list reads undefined.
+				{ headers: { requesttoken: await getRequestToken(api) } },
 			)
 		).json()
 
