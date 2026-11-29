@@ -18,6 +18,7 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
+import { isOrApiPath } from './orApiPath.ts'
 
 /**
  * The budget ONE full page load gets, in milliseconds.
@@ -428,8 +429,8 @@ export function trackDossiqErrors(page: Page): string[] {
 
 		const url = r.url()
 		if (
-			url.includes('/apps/openregister/api/objects/')
-			|| url.includes('/apps/openregister/api/cases/')
+			isOrApiPath(url, 'objects/')
+			|| isOrApiPath(url, 'cases/')
 		) {
 			dangling += 1
 		}

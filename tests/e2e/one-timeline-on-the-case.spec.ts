@@ -54,6 +54,7 @@ import {
 	seedSuspendableCaseType,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
+import { orApiPattern } from './helpers/orApiPath.ts'
 
 /** OpenRegister's own API, which owns the timeline. */
 const OR = '/index.php/apps/openregister/api'
@@ -399,7 +400,7 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 	}) => {
 		// Without `/index.php`: an instance with pretty URLs serves the page's
 		// requests without it, so a route that requires it intercepts nothing.
-		await page.route('**/apps/openregister/api/objects/**/timeline*', (route) =>
+		await page.route(orApiPattern('objects/.+/timeline'), (route) =>
 			route.fulfill({ status: 500, body: '{"message":"no"}' }),
 		)
 
