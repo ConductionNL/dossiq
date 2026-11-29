@@ -89,7 +89,7 @@ class DependentTermOfferTest extends TestCase {
 
 		$this->tasks->method('mirrorImport')->willReturnCallback(
 			function (array $task, string $caseId, ?string $actor): string {
-				$this->written[] = ['task' => $task, 'case' => $caseId];
+				$this->written[] = ['task' => $task, 'case' => $caseId, 'actor' => $actor];
 				return 'engine-' . count($this->written);
 			}
 		);
@@ -129,6 +129,36 @@ class DependentTermOfferTest extends TestCase {
 			$this->written[0]['task']['metadata']['dossiq']
 		);
 	}//end testEveryWaitingCaseIsOfferedTheMove()
+
+	/**
+	 * The offer is written as the person who moved the term: the engine
+	 * refuses a task with no acting identity, which left every offer unwritten.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
+	 */
+	public function testTheOfferIsWrittenAsWhoeverMovedTheTerm(): void {
+		$this->waitingOn([['id' => 'case-b', 'title' => 'Vergunning B']]);
+		$this->termsAreRunning();
+
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('behandelaar');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$service = new DependentTermOffer(
+			store: $this->store,
+			terms: $this->terms,
+			extension: $this->extension,
+			tasks: $this->tasks,
+			logger: new NullLogger(),
+			userSession: $session
+		);
+
+		$this->assertSame(1, $service->offer(sourceCaseId: 'case-a', sourceTitle: 'Bezwaar A', daysImpact: 14));
+		$this->assertSame('behandelaar', $this->written[0]['actor']);
+	}//end testTheOfferIsWrittenAsWhoeverMovedTheTerm()
 
 	/**
 	 * A case nobody waits on offers nothing.

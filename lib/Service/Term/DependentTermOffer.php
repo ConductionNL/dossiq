@@ -47,6 +47,7 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Service\TermijnTimerService;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,6 +86,8 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 * @param LoggerInterface          $logger    Logger.
 	 * @param TermijnTimerService|null $timerService The working calendar the
 	 *                                               proposed end date is rolled on.
+	 * @param IUserSession|null        $userSession  Who moved the term: the
+	 *                                               offer is written as them.
 	 */
 	public function __construct(
 		private readonly CaseRelationStore $store,
@@ -93,6 +96,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 		private readonly EngineTaskGateway $tasks,
 		private readonly LoggerInterface $logger,
 		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -439,7 +443,10 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	private function writeOffer(TermMove $move, array $dependent): string {
 		$task = $this->followTask(move: $move, dependent: $dependent);
 		try {
-			return $this->tasks->mirrorImport(task: $task, caseId: $dependent['caseId'], actor: null);
+			// The engine refuses a task with no acting identity ("Verb 'create'
+			// denied: no acting identity"), so the offer is written as the
+			// person whose move it is, as AskPersonTaskStore writes its tasks.
+			return $this->tasks->mirrorImport(task: $task, caseId: $dependent['caseId'], actor: $this->actor());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the moved term of "' . $move->sourceCaseId . '" could not be offered to "'
@@ -449,6 +456,22 @@ class DependentTermOffer implements DependentTermOfferInterface {
 			return '';
 		}
 	}//end writeOffer()
+
+	/**
+	 * Who moved the term, as the engine's acting identity.
+	 *
+	 * @return string|null The signed-in user id, or null when there is none.
+	 *
+	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
+	 */
+	private function actor(): ?string {
+		$uid = $this->userSession?->getUser()?->getUID();
+		if ($uid === null || trim($uid) === '') {
+			return null;
+		}
+
+		return $uid;
+	}//end actor()
 
 	/**
 	 * The engine task one offer is.
