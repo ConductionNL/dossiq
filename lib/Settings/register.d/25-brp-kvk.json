@@ -12,12 +12,12 @@
             "brpPerson": {
                 "slug": "brpPerson",
                 "icon": "AccountOutline",
-                "version": "1.8.0",
+                "version": "1.8.1",
                 "x-schema-org": "schema:Person",
                 "x-zgw-equivalent": "Rol betrokkene natuurlijk_persoon",
                 "x-openregister-registry": { "registry": "brp", "identity": "citizenServiceNumber", "owned": ["name", "birth", "residence", "indicatieGeheim"] },
                 "title": "BRP person (test register set)",
-                "description": "Simplified BRP person register set following Haal Centraal BRP Personen bevragen field naming. NOT a registry connection: seeded exclusively with official fictitious personas from the BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock), which double as the BRP contract-lane fixtures. Live BRP adapters are owned by external-integrations-test-environments.",
+                "description": "Simplified BRP person register set following Haal Centraal BRP Personen bevragen field naming. NOT a registry connection: seeded exclusively with official fictitious personas from the BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock), which double as the BRP contract-lane fixtures. Live BRP adapters are owned by external-integrations-test-environments. The seeded rows keep the slug brp-<BSN> on purpose: every BSN in this set is an official fictitious test number from the personen-mock, not a real person, and OpenRegister freezes a slug once set, so renaming would only duplicate the rows on existing installs. Production BRP rows never get a BSN slug.",
                 "type": "object",
                 "required": [
                     "name"
