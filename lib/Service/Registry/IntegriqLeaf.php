@@ -94,8 +94,10 @@ final class IntegriqLeaf {
 	 * @return string The reason.
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-bag-location-is-checked-through-integriq-where-the-check-is-switched-on
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function unavailableReason(array $answer): string {
+	public function unavailableReason(array $answer): string {
 		if (is_string($answer['reason'] ?? null) === true && $answer['reason'] !== '') {
 			return $answer['reason'];
 		}

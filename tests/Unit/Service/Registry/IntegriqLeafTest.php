@@ -147,9 +147,11 @@ class IntegriqLeafTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUnavailableReasonPrefersTheAnswersOwn(): void {
-		self::assertSame('bag-disabled', IntegriqLeaf::unavailableReason(answer: ['reason' => 'bag-disabled']));
-		self::assertSame('unreachable', IntegriqLeaf::unavailableReason(answer: []));
-		self::assertSame('unreachable', IntegriqLeaf::unavailableReason(answer: ['reason' => '']));
-		self::assertSame('unreachable', IntegriqLeaf::unavailableReason(answer: ['reason' => 503]));
+		$leaf = $this->leaf(installed: []);
+
+		self::assertSame(expected: 'bag-disabled', actual: $leaf->unavailableReason(answer: ['reason' => 'bag-disabled']));
+		self::assertSame(expected: 'unreachable', actual: $leaf->unavailableReason(answer: []));
+		self::assertSame(expected: 'unreachable', actual: $leaf->unavailableReason(answer: ['reason' => '']));
+		self::assertSame(expected: 'unreachable', actual: $leaf->unavailableReason(answer: ['reason' => 503]));
 	}//end testTheUnavailableReasonPrefersTheAnswersOwn()
 }//end class

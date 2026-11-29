@@ -33,7 +33,9 @@ class WaitingRequestRowsTest extends TestCase {
 	public function testARowWithoutACaseLeadsToTheCaseList(): void {
 		$caseRoute = ['name' => 'CaseDetail', 'params' => ['id' => 'case-1']];
 
-		$this->assertSame(['name' => 'Cases'], WaitingRequestRows::routeOf('', $caseRoute));
-		$this->assertSame($caseRoute, WaitingRequestRows::routeOf('case-1', $caseRoute));
+		$rows      = new WaitingRequestRows(closedStatuses: []);
+
+		$this->assertSame(expected: ['name' => 'Cases'], actual: $rows->routeOf(case: '', caseRoute: $caseRoute));
+		$this->assertSame(expected: $caseRoute, actual: $rows->routeOf(case: 'case-1', caseRoute: $caseRoute));
 	}//end testARowWithoutACaseLeadsToTheCaseList()
 }//end class
