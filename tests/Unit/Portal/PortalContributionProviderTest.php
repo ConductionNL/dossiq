@@ -672,6 +672,8 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertNotContains('direction', $action['fields']);
 		$this->assertNotContains('supplierRef', $action['fields']);
 		$this->assertNotContains('caseRef', $action['fields'], 'no supplier collection can guard a case reference');
+		$this->assertSame('sentAt', $action['createdAtField'], 'the server stamps when the supplier wrote');
+		$this->assertNotContains('sentAt', $action['fields'], 'the supplier cannot backdate a reply');
 		$this->assertSame(['body'], $action['requiredFields']);
 		$this->assertSame(
 			PortalConversation::ATTACHMENTS_FIELD,
