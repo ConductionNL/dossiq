@@ -104,21 +104,25 @@ test.describe('The handler answers a resident from the case', () => {
 		expect(questions[0].followUp).toBe('open')
 
 		await page.goto(`/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-		await openCaseTab(page, /^(Case history|Historie)\b/)
+		await openCaseTab(page, /^(History|Historie)\b/)
 
 		const entry = page
-			.getByTestId('case-timeline-entry')
+			.getByTestId('cn-timeline-entry')
 			.filter({ hasText: `${RUN_PREFIX} Termijn` })
-		await expect(entry.getByTestId('case-timeline-followup-open')).toBeVisible(
+		await expect(entry.getByTestId('cn-timeline-followup-open')).toBeVisible(
 			PAGE_LOAD,
 		)
 
-		await entry.getByTestId(/^case-timeline-reply-/).click()
+		await entry.getByTestId(/^cn-timeline-action-reply-/).click()
 		const dialog = page.getByTestId('portal-message-dialog')
 		await expect(dialog).toBeVisible()
+		// NcTextArea puts the test id on the textarea itself (attribute
+		// passthrough), not on a wrapper around it; accept both shapes.
 		await dialog
-			.getByTestId('portal-message-content')
-			.locator('textarea')
+			.locator(
+				'textarea[data-testid="portal-message-content"], [data-testid="portal-message-content"] textarea',
+			)
+			.first()
 			.fill('Within two weeks.')
 		await dialog.getByTestId('portal-message-send').click()
 		await expect(dialog).toHaveCount(0, PAGE_LOAD)
