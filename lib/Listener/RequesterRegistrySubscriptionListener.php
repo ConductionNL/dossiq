@@ -125,8 +125,10 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return string The uuid, '' when none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private static function reference(mixed $value): string {
-		return ReferenceId::of(value: $value);
+		return (new ReferenceId())->idOf(value: $value);
 	}//end reference()
 }//end class

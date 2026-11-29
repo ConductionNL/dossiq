@@ -329,8 +329,10 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 * @param mixed $result The ObjectService result.
 	 *
 	 * @return array<string, mixed> The normalised record.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray($result): array {
-		return CastArray::of(value: $result);
+		return (new CastArray())->toArray(value: $result);
 	}//end toArray()
 }//end class

@@ -42,18 +42,20 @@ final class ObjectArray {
 	 * @return array<mixed> The array; empty when the value is neither an array nor an object.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function of(mixed $value): array {
+	public function toArray(mixed $value): array {
 		if (is_array($value) === true) {
 			return $value;
 		}
 
 		if (is_object($value) === true) {
-			return self::ofObject(value: $value);
+			return $this->ofObject(value: $value);
 		}
 
 		return [];
-	}//end of()
+	}//end toArray()
 
 	/**
 	 * An object's jsonSerialize() array, else its toArray() array, else its public properties.
@@ -61,8 +63,10 @@ final class ObjectArray {
 	 * @param object $value The object.
 	 *
 	 * @return array<mixed> The array.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function ofObject(object $value): array {
+	private function ofObject(object $value): array {
 		if (method_exists($value, 'jsonSerialize') === true) {
 			$serialised = $value->jsonSerialize();
 			if (is_array($serialised) === true) {
