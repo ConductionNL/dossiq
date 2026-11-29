@@ -118,7 +118,7 @@ class PortalFeeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusIsReadForTheAssertedSubjectAndReference(): void {
-		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['reference' => '2026-0042', 'subjectRef' => 'subj-mallory']);
+		$controller = $this->controller(assertion: PortalAssertionVerifierTest::mint(), body: ['reference' => '2026-0042', 'subjectRef' => 'subj-mallory']);
 		$this->payments->expects(self::once())->method('status')
 			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], '2026-0042')
 			->willReturn(['status' => 200, 'body' => ['reference' => '2026-0042', 'paymentState' => 'paid', 'paymentStateCheckedAt' => 'now']]);
@@ -134,7 +134,7 @@ class PortalFeeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusWithoutAValidAssertionIs401(): void {
-		$controller = $this->controller('not-a-jwt', ['reference' => '2026-0042']);
+		$controller = $this->controller(assertion: 'not-a-jwt', body: ['reference' => '2026-0042']);
 		$this->payments->expects(self::never())->method('status');
 
 		self::assertSame(expected: 401, actual: $controller->status()->getStatus());
@@ -146,7 +146,7 @@ class PortalFeeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusRefusesASupplier(): void {
-		$controller = $this->controller(PortalAssertionVerifierTest::mint(['audience' => 'supplier']), ['reference' => '2026-0042']);
+		$controller = $this->controller(assertion: PortalAssertionVerifierTest::mint(['audience' => 'supplier']), body: ['reference' => '2026-0042']);
 		$this->payments->expects(self::never())->method('status');
 
 		self::assertSame(expected: 403, actual: $controller->status()->getStatus());
