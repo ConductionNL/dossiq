@@ -187,7 +187,7 @@ test.describe('Unread state on the case', () => {
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await page.getByRole('tab', { name: /^(Unread|Ongelezen)$/ }).click()
+		await page.getByRole('button', { name: /^(Unread|Ongelezen)$/ }).click()
 
 		const moved = page.getByText(`${RUN_PREFIX} unread moved`)
 		await expect(moved).toBeVisible(PAGE_LOAD)
