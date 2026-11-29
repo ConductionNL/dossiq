@@ -275,9 +275,9 @@ class CasePaymentReaderTest extends TestCase {
 
 		$projection = $this->reader(installed: true, leaf: $leaf)->stateOf(caseId: 'case-1');
 
-		$this->assertSame(CasePaymentState::PAID, $projection['paymentState']);
-		$this->assertSame(['dossiq', 'dossiq', 'case', 'case-1'], $leaf->askedAsApp);
-		$this->assertNull($leaf->asked);
+		$this->assertSame(expected: CasePaymentState::PAID, actual: $projection['paymentState']);
+		$this->assertSame(expected: ['dossiq', 'dossiq', 'case', 'case-1'], actual: $leaf->askedAsApp);
+		$this->assertNull(actual: $leaf->asked);
 	}//end testTheCaseIsReadAsDossiqWhereShillinqOffersIt()
 
 	/**
@@ -294,8 +294,8 @@ class CasePaymentReaderTest extends TestCase {
 
 		$projection = $this->reader(installed: true, leaf: $leaf)->stateOf(caseId: 'case-1');
 
-		$this->assertSame(CasePaymentState::NOT_REQUIRED, $projection['paymentState']);
-		$this->assertInstanceOf(ObjectRef::class, $leaf->asked);
+		$this->assertSame(expected: CasePaymentState::NOT_REQUIRED, actual: $projection['paymentState']);
+		$this->assertInstanceOf(expected: ObjectRef::class, actual: $leaf->asked);
 	}//end testWithoutTheGrantTheReadFallsBackToTheCallersRights()
 
 	/**
@@ -310,7 +310,8 @@ class CasePaymentReaderTest extends TestCase {
 		$broken         = new FakeAppPaymentLeaf();
 		$broken->refuse = 'the ledger is down';
 
-		$this->assertSame(CasePaymentState::STALE, $this->reader(installed: true, leaf: $broken)->stateOf(caseId: 'case-1')['paymentState']);
-		$this->assertNull($broken->asked);
+		$state = $this->reader(installed: true, leaf: $broken)->stateOf(caseId: 'case-1')['paymentState'];
+		$this->assertSame(expected: CasePaymentState::STALE, actual: $state);
+		$this->assertNull(actual: $broken->asked);
 	}//end testAFailingAppReadIsStale()
 }//end class

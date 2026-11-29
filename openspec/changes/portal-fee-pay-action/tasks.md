@@ -31,4 +31,4 @@ Tier: V1. Kind: code. Half: portaliq `intake-pay-on-submit`, buildiq `forms-fee-
 
 ## 4. Live check
 
-- [ ] 4.1 (live pass, decision 139) buildiq `forms-fee-on-submit` T07: a form with a fee of 25 EUR on the dev portal, signed in at `substantial`, submits, shows "Pay €25.00 now", and returns as paid with integriq's `log` provider.
+- [x] 4.1 (live pass, decision 139; walked 29 Nov 2026 18:43Z on NC 34.0.6, MariaDB behind https, OpenRegister main, portaliq#3030, shillinq `cloud/b-buildiq-dep-list-as-app` and this branch: buildiq `tests/e2e/forms-fee-on-submit.spec.ts` 3 passed with `BUILDIQ_E2E_PAY_WALK=1`, and the return page shows "Betaald" from `feeStatus`) buildiq `forms-fee-on-submit` T07: a form with a fee of 25 EUR on the dev portal, signed in at `substantial`, submits, shows "Pay €25.00 now", and returns as paid with integriq's `log` provider.
