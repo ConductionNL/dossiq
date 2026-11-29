@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Timeline;
 
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCP\IUserSession;
 
 /**
@@ -119,24 +120,33 @@ class StatusMoveEntry {
 	 *
 	 * @return void
 	 *
+	 * The record says how the actor made the move (`via`, REQ-CRS-24): the
+	 * entry carries it in its fields, and the handler's sentence names it.
+	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function recordMove(string $caseId, array $move): void {
 		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
 		$record = $move['record'];
+		$via = (string)($record['via'] ?? '');
+		$fields = [
+			'from' => $move['from'],
+			'to' => $move['to'],
+			'actor' => $this->actor(named: $move['actor']),
+			'explanation' => (string)($move['comment'] ?? ''),
+			'label' => $move['label'],
+			'statusRecordId' => (string)($record['id'] ?? ($record['@self']['id'] ?? '')),
+		];
+		if ($via !== '') {
+			$fields['via'] = $via;
+		}
 
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKinds::STATUS_CHANGE,
-			message: $this->sentence(move: $move, publicLabel: $publicLabel),
-			fields: [
-				'from' => $move['from'],
-				'to' => $move['to'],
-				'actor' => $this->actor(named: $move['actor']),
-				'explanation' => (string)($move['comment'] ?? ''),
-				'label' => $move['label'],
-				'statusRecordId' => (string)($record['id'] ?? ($record['@self']['id'] ?? '')),
-			],
+			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
+			fields: $fields,
 			visibility: $this->visibility(publicLabel: $publicLabel),
 		);
 	}//end recordMove()
@@ -172,24 +182,37 @@ class StatusMoveEntry {
 	 * public words is announced in them: "Status: In behandeling". Every other
 	 * move keeps the handler's sentence, because nobody outside reads it.
 	 *
-	 * @param array<string, mixed> $move        The statusType entered as `to`, the one left as `from` ('' on a first status).
+	 * A MOVE MADE THROUGH THE ASSISTANT SAYS SO on the handler's sentence:
+	 * the handler confirmed it and it ran with their rights, and the history
+	 * names them and that it went through the assistant (REQ-CRS-24). The
+	 * public words stay as they are; how a handler works is internal.
+	 *
+	 * @param array<string, mixed> $move        The statusType entered as `to`, the one left as `from` ('' on a first status),
+	 *                                          and `via`.
 	 * @param string               $publicLabel The status's public label, '' when it has none.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function sentence(array $move, string $publicLabel): string {
 		if ($publicLabel !== '') {
 			return 'Status: ' . $publicLabel;
 		}
 
+		$suffix = '';
+		if ((string)($move['via'] ?? '') === TransitionAsk::VIA_ASSISTANT) {
+			$suffix = ' (via de assistent)';
+		}
+
 		$to = $this->statusName(statusTypeId: (string)$move['to']);
 		$from = $this->statusName(statusTypeId: (string)$move['from']);
 
 		if ($from === '') {
-			return 'Status gezet op ' . $to;
+			return 'Status gezet op ' . $to . $suffix;
 		}
 
-		return 'Status gewijzigd van ' . $from . ' naar ' . $to;
+		return 'Status gewijzigd van ' . $from . ' naar ' . $to . $suffix;
 	}//end sentence()
 
 	/**

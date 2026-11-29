@@ -54,6 +54,13 @@ import { openHeaderActionsMenu, PAGE_LOAD } from './helpers/nav.ts'
 /** The gate every Inspect entry is hidden or shown by. */
 const AVAILABILITY = '/index.php/apps/dossiq/api/inspect/availability'
 
+/**
+ * The gate is an ordinary app route, so Nextcloud checks CSRF on it: the page
+ * sends its request token, and an API context without one is answered 412
+ * before the controller runs. `OCS-APIRequest` is how a script passes that check.
+ */
+const API_HEADERS = { 'OCS-APIRequest': 'true' }
+
 /** The account that is not an administrator. */
 const HANDLER = 'e2e-inspect-handler'
 
@@ -115,6 +122,10 @@ test.describe('Inspect, on a case page', () => {
 			title: `${RUN_PREFIX} Zaak om in te kijken`,
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
+			// A handler reads the cases assigned to them (the case schema's
+			// read rule matches `assignee`); on an unassigned case the handler
+			// gets Not found, and the absent entries below would prove nothing.
+			assignee: HANDLER,
 		})
 		caseId = objectId(seeded)
 		expect(caseId, 'the fixture case must have an id').not.toBe('')
@@ -170,10 +181,24 @@ test.describe('Inspect, on a case page', () => {
 		await expect(entry).toBeVisible({ timeout: 20_000 })
 		await entry.click()
 
-		await expect(page).toHaveURL(/openregister/, { timeout: 30_000 })
-		expect(page.url(), 'the runs page must be filtered to this case').toContain(
-			caseId,
-		)
+		// The entry opens the case's runs in a dialog (#7203): OpenRegister has
+		// no runs list per subject to navigate to, so the old link landed on
+		// its start page. Each run in the dialog links to OpenRegister's run
+		// page, where its steps and variables are.
+		const dialog = page.getByTestId('case-flow-runs-dialog')
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+		await expect(
+			dialog
+				.getByTestId('case-flow-runs-empty')
+				.or(dialog.getByTestId('case-flow-runs-list')),
+			'the dialog must answer with the runs or say there are none',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.getByTestId('case-flow-runs-error')).toHaveCount(0)
+		for (const href of await dialog
+			.getByTestId('case-flow-runs-link')
+			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
+			expect(href).toMatch(/\/apps\/openregister\/flow-runs\/[^/]+$/)
+		}
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#handlers-do-not-see-inspect
@@ -183,14 +208,14 @@ test.describe('Inspect, on a case page', () => {
 		// The control first. Without it a false could mean the endpoint is
 		// broken, or missing, or that the whole app is down, and the handler
 		// assertion below would read as a pass either way.
-		const asAdmin = await request.get(AVAILABILITY)
+		const asAdmin = await request.get(AVAILABILITY, { headers: API_HEADERS })
 		expect(
 			asAdmin.ok(),
 			`the gate must answer at all; got ${asAdmin.status()}`,
 		).toBeTruthy()
 		expect((await asAdmin.json())?.isAdmin).toBe(true)
 
-		const asHandler = await handlerApi!.get(AVAILABILITY)
+		const asHandler = await handlerApi!.get(AVAILABILITY, { headers: API_HEADERS })
 		expect(
 			asHandler.ok(),
 			`a handler must be ANSWERED, not refused; a 403 hides the entry too, so a refusal here would look like a pass. Got ${asHandler.status()}`,

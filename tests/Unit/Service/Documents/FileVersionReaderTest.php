@@ -28,6 +28,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
 
 /**
@@ -214,7 +215,8 @@ final class FileVersionReaderTest extends TestCase {
 		$container->method('has')->willReturnCallback(fn (string $id): bool => $this->hasManager === true && $id === FileVersionReader::VERSION_MANAGER);
 		$container->method('get')->willReturnCallback(function (string $id) {
 			if ($this->hasManager === false || $id !== FileVersionReader::VERSION_MANAGER) {
-				throw new RuntimeException('not there');
+				throw new class('not there') extends RuntimeException implements NotFoundExceptionInterface {
+				};
 			}
 
 			return $this->manager;
@@ -253,6 +255,23 @@ final class FileVersionReaderTest extends TestCase {
 		$this->reader(users: $users)->versions(file: $this->file(owner: null));
 
 		$this->assertSame(expected: $store, actual: $this->manager->askedAs);
+	}
+
+	/**
+	 * The app container answers has() false for another app's service while
+	 * get() resolves it through the server; the reader asks get().
+	 *
+	 * @return void
+	 */
+	public function testReadsTheManagerTheAppContainerOnlyResolvesThroughTheServer(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+		$container->method('get')->with(FileVersionReader::VERSION_MANAGER)->willReturn($this->manager);
+		$reader = new FileVersionReader(container: $container, userManager: $this->createMock(originalClassName: IUserManager::class));
+
+		$rows = $reader->versions(file: $this->file(owner: $this->createMock(originalClassName: IUser::class)));
+
+		$this->assertSame(expected: ['2000', '1000'], actual: array_column($rows, 'revision'));
 	}
 
 	/**

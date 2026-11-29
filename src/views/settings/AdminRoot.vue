@@ -821,6 +821,7 @@ import {
 	CnSettingsSection,
 	CnWidgetObjectTable,
 	CnWorkingCalendarWidget,
+	sharedSettingsRead,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
@@ -1682,14 +1683,18 @@ export default {
 		},
 
 		/**
-		 * Read the register and schema ids from dossiq's settings.
+		 * Read the register and schema ids from dossiq's settings. The page's
+		 * settings sections read the same `/api/settings` while it loads, so
+		 * this joins their in-flight read instead of sending its own
+		 * (PERF-HANDOFF 29 Nov: five reads on #system, six on #advanced).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async loadRegisterConfiguration() {
+			const url = generateUrl('/apps/dossiq/api/settings')
 			try {
-				const { data } = await axios.get(generateUrl('/apps/dossiq/api/settings'))
+				const { data } = await sharedSettingsRead(url, () => axios.get(url))
 				this.registerConfiguration = data?.config ?? {}
 			} catch {
 				this.registerConfiguration = {}

@@ -5,6 +5,35 @@ Send case data to another zaaksysteem over StUF-ZKN: build the envelopes, keep p
 
 @e2e exclude The StUF-ZKN/BG outbound gateway is a SOAP integration engine: envelope construction (Lk01/Lk02/Lv01/Du01), Bv01/La01/Fo02 response parsing, WSSE-from-vault, HTTPS-only + mTLS transport, circuit-breaker thresholds, retry scheduling and contact-betrokkene mapping are all backend behaviours proven by the Vitest-free PHPUnit unit suite (`StufMessageBuilderOutboundTest`, `StufMessageParserTest`, `CircuitBreakerServiceTest`, `ContactBetrokkeneMapperTest`) and, where a live peer is required, by the env-gated live-e2e + Newman jobs that talk to a seeded zaaksysteem. There is no dossiq-only browser surface that drives a real StUF round-trip without an external zaaksysteem endpoint installed; the two admin read-only views (StufEndpoints, StufAuditLog) only render what the backend persists. Mirrors the `zgw-autorisaties-api` (Newman/PHPUnit, no Playwright UI) precedent.
 
+**Who performs each requirement (decision 193).**
+
+Dossiq keeps this spec: it states what dossiq needs of a StUF-ZKN zaaksysteem. Since decision 193
+(change `stuf-onto-integriq`) dossiq sends no StUF itself; integriq's StUF-ZDS case client does,
+asked with `StufZdsCaseRequestedEvent` (integriq spec `stuf-zds-case-client`). Each requirement
+below therefore names its performer. Where integriq performs it, integriq's spec carries the
+behaviour and this requirement is what dossiq relies on; it does not restate it.
+
+| Requirement | Performed by | Where |
+| --- | --- | --- |
+| Outbound envelope construction | integriq | `stuf-zds-case-client` "Case message construction" (`StufZdsMessageBuilder`, writes `<stuf:functie>`) |
+| Document payload limit | integriq | "Case message construction"; dossiq may pass `payloadLimitBytes` on the request |
+| Secure credential handling | integriq | "Credentials stay encrypted": the integriq source's broker credential, not a dossiq vault |
+| Secure transport | integriq | "Secure transport" |
+| Response parsing | integriq | "Response reading" |
+| Synchronous zaak query | integriq | "Case operations" (`geefZaakdetails`, answered at once) |
+| Zaak identificatie allocation | integriq | "Case operations" (`genereerZaakIdentificatie`) |
+| Free message templates | integriq | "Case message construction" (template-named Du01) |
+| Outbound audit log | integriq | "Every case message is audited": integriq's message row; dossiq keeps no `stufMessage` rows for outbound |
+| Bidirectional mapping | dossiq | `zaaksysteemMapping` stays case data in dossiq (`register.d/80-stuf-zkn-outbound.json`) |
+| Circuit breaker and retry | integriq | "Circuit breaker and retry" |
+| Needs-input escalation | dossiq | `StufZdsCaseConcludedListener` + `NeedsInputDispatcher` on integriq's failed conclusion |
+| Outbound orchestration | integriq | "Case operations" and "Case messages are a cross-app command" |
+| Outbound REST surface | dossiq | `StufController` (admin views, `POST /api/stuf/outbound` through `StufIntegriqBridge`) |
+| Async confirmation | integriq | "Asynchronous confirmations conclude the message" |
+| Outbound StUF goes through integriq | dossiq | `StufIntegriqBridge` |
+| Confirmations go to integriq only | integriq | dossiq exposes no confirmation route (`StufWireBelongsToIntegriqTest`) |
+| A failed message still reaches the administrators | dossiq | `StufZdsCaseConcludedListener` |
+
 ## Requirements
 ### Requirement: Outbound envelope construction
 
