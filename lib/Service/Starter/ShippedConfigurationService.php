@@ -105,17 +105,6 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
-	 * The installed version of every set, read from the ledger once per request
-	 * and kept across requests until this service writes the ledger again.
-	 *
-	 * Only this service writes the ledger it remembers; without one injected it
-	 * is a per-request memo.
-	 *
-	 * @var InstalledSetVersions
-	 */
-	private InstalledSetVersions $setVersions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param StarterStore       $store       The OpenRegister seam.
@@ -123,9 +112,6 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param ShippedFingerprint $fingerprint The hash that says whether an object moved.
 	 * @param LoggerInterface    $logger      Logger.
 	 * @param TranslatedText     $text        Reads a translatable title or name as text, in the reader's language.
-	 * @param InstalledSetVersions|null $setVersions The installed set versions; null keeps them for this request only.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function __construct(
 		private readonly StarterStore $store,
@@ -133,9 +119,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		private readonly ShippedFingerprint $fingerprint,
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
-		?InstalledSetVersions $setVersions = null,
 	) {
-		$this->setVersions = ($setVersions ?? new InstalledSetVersions());
 	}//end __construct()
 
 	/**
@@ -254,7 +238,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
-		$this->setVersions->forget();
+		$this->sets->installed()->forget();
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -280,7 +264,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 			id: $updates,
 		);
 		// Again after the write: a read that ran during it must not be kept.
-		$this->setVersions->forget();
+		$this->sets->installed()->forget();
 
 		return ($saved !== null);
 	}//end writeStamp()
@@ -367,7 +351,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		// The package catalogue asks once per package, and a page's setup status
 		// asks for the catalogue more than once: the first ask reads the whole
 		// ledger once and answers every set.
-		return $this->setVersions->versionOf(store: $this->store, ledgerKey: self::LEDGER, set: $set);
+		return $this->sets->installed()->versionOf(store: $this->store, ledgerKey: self::LEDGER, set: $set);
 	}//end installedVersion()
 
 	/**

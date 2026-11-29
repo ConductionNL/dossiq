@@ -352,19 +352,18 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * @return ShippedConfigurationService
 	 */
 	private function request(StarterStoreHarness $harness, ArrayCache $cache, string $uid): ShippedConfigurationService {
-		$factory = $this->createMock(ICacheFactory::class);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ShippedConfigurationService(
 			store: $harness->store,
-			sets: new ShippedSets(),
+			sets: new ShippedSets(installed: new InstalledSetVersions(cacheFactory: $factory, userSession: $session)),
 			fingerprint: new ShippedFingerprint(),
 			logger: new NullLogger(),
-			setVersions: new InstalledSetVersions(cacheFactory: $factory, userSession: $session),
 		);
 	}//end request()
 
