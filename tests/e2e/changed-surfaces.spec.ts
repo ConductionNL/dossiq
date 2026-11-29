@@ -125,7 +125,9 @@ test.describe('workflow definitions projected onto flows', () => {
 
 		await expect(
 			page
-				.getByRole('button', { name: 'Add Workflow Template', exact: true })
+				// The label is built from the schema title ('Workflow template'),
+				// so only the first word is capitalised.
+				.getByRole('button', { name: /^Add workflow template$/i })
 				.first(),
 			'the definitions page must still render for a deep link',
 		).toBeVisible({ timeout: 60000 })
