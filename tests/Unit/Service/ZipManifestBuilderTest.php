@@ -281,6 +281,37 @@ class ZipManifestBuilderTest extends TestCase {
 	}//end testUnreadableAndNamelessDocumentsAreSkipped()
 
 	/**
+	 * A document that lives on the case is read from its file by id, not from
+	 * a folder named after its record, where it is not.
+	 *
+	 * @return void
+	 */
+	public function testADocumentOnTheCaseIsReadFromItsFileById(): void {
+		$documents = $this->createMock(ZgwDocumentService::class);
+		$documents->method('getContent')->willThrowException(new \RuntimeException('not in the record folder'));
+		$file = $this->createMock(\OCP\Files\File::class);
+		$file->method('getContent')->willReturn('bytes-of-the-case-file');
+		$root = $this->createMock(\OCP\Files\IRootFolder::class);
+		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => $id === 42 ? $file : null);
+		$builder = new ZipManifestBuilder(documentService: $documents, accessGuard: $this->guard, logger: $this->createMock(LoggerInterface::class), rootFolder: $root);
+		$docs = [
+			['id' => 'inf-1', 'fileName' => 'aanvraag.pdf', 'fileId' => 42, 'vertrouwelijkheidaanduiding' => 'openbaar'],
+			['id' => 'inf-2', 'fileName' => 'zgw.pdf', 'vertrouwelijkheidaanduiding' => 'openbaar'],
+		];
+
+		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
+		$this->tmpPaths[] = $path;
+		$builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_FLAT);
+
+		$zip = new \ZipArchive();
+		$zip->open($path);
+		$this->assertSame('bytes-of-the-case-file', $zip->getFromName('aanvraag.pdf'));
+		// Without a fileId the ZGW folder convention still applies; this one is not there.
+		$this->assertFalse($zip->getFromName('zgw.pdf'));
+		$zip->close();
+	}//end testADocumentOnTheCaseIsReadFromItsFileById()
+
+	/**
 	 * Duplicate filenames are de-duplicated within the archive.
 	 *
 	 * @return void
