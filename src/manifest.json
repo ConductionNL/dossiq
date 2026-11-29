@@ -13147,6 +13147,341 @@
 						"missingText": "This report is in Pipelinq. Pipelinq is not installed."
 					}
 				],
+				"widgetsSection": {
+					"_note": "pipelinq kcc-report-top-occupancy-forecast-export, board DqRapportages: the KCC report read from pipelinq's reporting routes, drawn under the report cards. Dossiq counts nothing here (Ruben, 6 Nov). The tiles read /kpis and the channel bars /channels for the period; the top 10, occupancy and forecast also take the channel and employee filters. Not yet drawn: the Team filter (pipelinq exposes no list of its teams, which are Nextcloud groups).",
+					"title": "KCC volume and SLA",
+					"description": "For team leads: how customer contact is going and what capacity next week needs",
+					"requiresApp": "pipelinq",
+					"dateRange": {
+						"enabled": true,
+						"presets": [
+							{
+								"id": "last-7",
+								"label": "Last 7 days",
+								"days": 7
+							},
+							{
+								"id": "last-30",
+								"label": "Last 30 days",
+								"days": 30
+							},
+							{
+								"id": "last-90",
+								"label": "Last 90 days",
+								"days": 90
+							}
+						],
+						"persistKey": "dossiq-reports-kcc"
+					},
+					"pageFilters": [
+						{
+							"key": "channel",
+							"label": "Channel",
+							"clearable": true,
+							"placeholder": "All channels",
+							"options": [
+								{
+									"value": "telefoon",
+									"label": "Phone"
+								},
+								{
+									"value": "email",
+									"label": "Email"
+								},
+								{
+									"value": "balie",
+									"label": "Desk"
+								},
+								{
+									"value": "chat",
+									"label": "Chat"
+								},
+								{
+									"value": "social",
+									"label": "Social media"
+								}
+							]
+						},
+						{
+							"key": "employee",
+							"label": "Employee",
+							"clearable": true,
+							"placeholder": "Everyone",
+							"optionsFrom": {
+								"url": "/apps/pipelinq/api/routing/team-load",
+								"responsePath": "results",
+								"valueField": "userId",
+								"labelField": "displayName"
+							}
+						}
+					],
+					"headerActions": [
+						{
+							"id": "kcc-export-xlsx",
+							"type": "api-call",
+							"label": "Export: Excel",
+							"method": "GET",
+							"url": "/apps/pipelinq/api/rapportage/export",
+							"params": {
+								"from": "@workspace.dateFrom",
+								"to": "@workspace.dateTo",
+								"channel": "@workspace.channel?",
+								"employee": "@workspace.employee?",
+								"format": "xlsx"
+							},
+							"download": true,
+							"filename": "kcc-report.xlsx",
+							"successMessage": "Download started"
+						},
+						{
+							"id": "kcc-export-pdf",
+							"type": "api-call",
+							"label": "Export: PDF",
+							"method": "GET",
+							"url": "/apps/pipelinq/api/rapportage/export",
+							"params": {
+								"from": "@workspace.dateFrom",
+								"to": "@workspace.dateTo",
+								"channel": "@workspace.channel?",
+								"employee": "@workspace.employee?",
+								"format": "pdf"
+							},
+							"download": true,
+							"filename": "kcc-report.pdf",
+							"successMessage": "Download started"
+						}
+					],
+					"kpiRow": [
+						"kcc-sla",
+						"kcc-total",
+						"kcc-aht",
+						"kcc-fcr"
+					],
+					"kpiColumns": 4
+				},
+				"widgets": [
+					{
+						"id": "kcc-sla",
+						"type": "stat",
+						"title": "SLA on time",
+						"content": {
+							"label": "SLA on time",
+							"layout": "stacked",
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/rapportage/kpis",
+								"path": "slaCompliance",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								}
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 1,
+								"suffix": "%"
+							},
+							"caption": "within the channel's target"
+						}
+					},
+					{
+						"id": "kcc-total",
+						"type": "stat",
+						"title": "Contacts",
+						"content": {
+							"label": "Contacts",
+							"layout": "stacked",
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/rapportage/kpis",
+								"path": "total",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								}
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "contact moments in the period"
+						}
+					},
+					{
+						"id": "kcc-aht",
+						"type": "stat",
+						"title": "Average handling time",
+						"content": {
+							"label": "Average handling time",
+							"layout": "stacked",
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/rapportage/kpis",
+								"path": "avgHandlingTime",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								}
+							},
+							"caption": "h:mm"
+						}
+					},
+					{
+						"id": "kcc-fcr",
+						"type": "stat",
+						"title": "Resolved at first contact",
+						"content": {
+							"label": "Resolved at first contact",
+							"layout": "stacked",
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/rapportage/kpis",
+								"path": "fcrRate",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								}
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 1,
+								"suffix": "%"
+							},
+							"caption": "no follow-up needed"
+						}
+					},
+					{
+						"id": "kcc-channels",
+						"type": "chart",
+						"title": "Contact volume per channel",
+						"content": {
+							"chartKind": "bar-list",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/rapportage/channels",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo"
+								},
+								"responsePath": "distribution",
+								"entries": true,
+								"entriesName": "Contacts",
+								"entryLabels": {
+									"telefoon": "Phone",
+									"email": "Email",
+									"balie": "Desk",
+									"chat": "Chat",
+									"social": "Social media"
+								}
+							}
+						}
+					},
+					{
+						"id": "kcc-top-subjects",
+						"type": "chart",
+						"title": "Top 10 topics",
+						"content": {
+							"chartKind": "bar-list",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/rapportage/top-subjects",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo",
+									"channel": "@workspace.channel?",
+									"employee": "@workspace.employee?"
+								},
+								"responsePath": "subjects",
+								"labelsPath": "subject",
+								"series": [
+									{
+										"name": "Contacts",
+										"path": "count"
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "kcc-occupancy",
+						"type": "chart",
+						"title": "Occupancy per employee and hour",
+						"content": {
+							"chartKind": "matrix",
+							"valueFormat": "percent",
+							"footnote": "Darker is busier.",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/rapportage/occupancy",
+								"params": {
+									"from": "@workspace.dateFrom",
+									"to": "@workspace.dateTo",
+									"channel": "@workspace.channel?",
+									"employee": "@workspace.employee?"
+								},
+								"labelsPath": "hours",
+								"rowsPath": "employees",
+								"rowLabelPath": "employee",
+								"rowValuesPath": "values"
+							}
+						}
+					},
+					{
+						"id": "kcc-forecast",
+						"type": "chart",
+						"title": "Capacity forecast, next seven days",
+						"content": {
+							"chartKind": "bar-list",
+							"footnote": "Expected contacts per day from the daily average; closed days count zero.",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/rapportage/forecast",
+								"params": {
+									"channel": "@workspace.channel?",
+									"employee": "@workspace.employee?"
+								},
+								"responsePath": "days",
+								"labelsPath": "weekday",
+								"series": [
+									{
+										"name": "Expected",
+										"path": "expected"
+									}
+								]
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "kcc-channels",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "2",
+						"widgetId": "kcc-top-subjects",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "3",
+						"widgetId": "kcc-occupancy",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "4",
+						"widgetId": "kcc-forecast",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 4
+					}
+				],
 				"categories": {
 					"throughput": "Throughput and deadlines",
 					"process": "Process analysis",
