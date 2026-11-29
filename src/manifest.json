@@ -6397,6 +6397,15 @@
 						"gridWidth": 12,
 						"gridHeight": 8,
 						"showTitle": true
+					},
+					{
+						"id": "case-inspection",
+						"widgetId": "case-inspection-checklist",
+						"gridX": 0,
+						"gridY": 43,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": true
 					}
 				],
 				"sidebar": {
@@ -6816,6 +6825,29 @@
 						"label": "Settle grant",
 						"icon": "ScaleBalance",
 						"target": "GrantSettleDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "@context.caseType.grantChain",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "grant-recover",
+						"type": "open-modal",
+						"label": "Impose recovery",
+						"icon": "CashRefund",
+						"target": "GrantRecoverDialog",
 						"props": {
 							"caseId": "@objectId"
 						},
@@ -7686,10 +7718,10 @@
 					},
 					{
 						"id": "case-inspect-runs",
-						"type": "navigate",
+						"type": "open-modal",
 						"label": "Inspect flow runs",
 						"icon": "MagnifyScan",
-						"target": "/index.php/apps/openregister/#/flows/runs?subjectUuid={objectId}",
+						"target": "CaseFlowRunsDialog",
 						"visibleWhen": {
 							"endpoint": "/index.php/apps/dossiq/api/inspect/availability",
 							"field": "isAdmin",

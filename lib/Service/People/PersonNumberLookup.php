@@ -103,6 +103,8 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 * @param string $value The value.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	public static function isBsn(string $value): bool {
 		if (preg_match('/^[0-9]{9}$/', $value) !== 1) {

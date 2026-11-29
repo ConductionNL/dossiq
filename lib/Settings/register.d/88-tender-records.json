@@ -15,7 +15,7 @@
    "bid": {
     "slug": "bid",
     "icon": "HandCoin",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "searchable": false,
     "title": "Bid",
     "description": "One supplier's submission (inschrijving) on a tender case or one of its lots (REQ-TND-007). Its state follows a declared lifecycle; no bid service decides it.",
@@ -26,7 +26,6 @@
      "case",
      "supplier",
      "submittedAt",
-     "responses",
      "state"
     ],
     "properties": {

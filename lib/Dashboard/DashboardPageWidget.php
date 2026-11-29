@@ -102,7 +102,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 		// Shared vendor chunks emitted by webpack splitChunks (see webpack.config.js).
 		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-vendor');
 		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-nc-vue');
-		// nextcloud-vue's stylesheet, copied to css/ by the build (webpack.config.js).
+		// The nextcloud-vue stylesheet, copied to css/ by the build (webpack.config.js).
 		Util::addStyle(AppIdentity::APP_ID, 'nextcloud-vue');
 		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-dashboardWidgets');
 		Util::addStyle(AppIdentity::APP_ID, 'dashboardWidgets');

@@ -56,7 +56,7 @@ use Throwable;
  * description ({@see BackfilledTemplateLabels::MARKER}), never by its title,
  * which an administrator may have renamed. Running it twice changes nothing.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
  */
 class RebindCasesOffTheBasisFlow implements IRepairStep {
 	use SearchesObjects;
@@ -82,6 +82,8 @@ class RebindCasesOffTheBasisFlow implements IRepairStep {
 	 * Get the name of this repair step.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
 	public function getName(): string {
 		return 'Dossiq: move open cases off the backfilled basis flow onto the flow their case type names';
@@ -94,7 +96,7 @@ class RebindCasesOffTheBasisFlow implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
@@ -128,7 +130,7 @@ class RebindCasesOffTheBasisFlow implements IRepairStep {
 	 *
 	 * @return int The cases moved.
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
 	public function rebindAll(FlowRebindRun $run): int {
 		$moved = 0;

@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
+use Override;
 
 /**
  * Migrates one case, or every case of every CMMN case type.
@@ -95,6 +96,7 @@ class CasePlanMigrationService implements CasePlanMigrationServiceInterface {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	public function migrateAll(bool $dryRun): array {
 		$objects = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
@@ -180,6 +182,7 @@ class CasePlanMigrationService implements CasePlanMigrationServiceInterface {
 	 *
 	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-002-in-flight-cases-are-drained-losslessly
 	 */
+	#[Override]
 	public function migrateCaseById(string $caseId, bool $dryRun): array {
 		$objects = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');

@@ -111,4 +111,44 @@ class PortalFeeControllerTest extends TestCase {
 
 		self::assertSame([409, ['error' => 'nothing_to_pay']], [$response->getStatus(), $response->getData()]);
 	}//end testARefusalKeepsItsStatus()
+
+	/**
+	 * The status is read for the asserted subject, never a subject in the body.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusIsReadForTheAssertedSubjectAndReference(): void {
+		$controller = $this->controller(assertion: PortalAssertionVerifierTest::mint(), body: ['reference' => '2026-0042', 'subjectRef' => 'subj-mallory']);
+		$this->payments->expects(self::once())->method('status')
+			->with(['subject' => 'subject-ref-anna', 'trust' => 'substantial'], '2026-0042')
+			->willReturn(['status' => 200, 'body' => ['reference' => '2026-0042', 'paymentState' => 'paid', 'paymentStateCheckedAt' => 'now']]);
+
+		$response = $controller->status();
+
+		self::assertSame(expected: [200, 'paid'], actual: [$response->getStatus(), $response->getData()['paymentState']]);
+	}//end testTheStatusIsReadForTheAssertedSubjectAndReference()
+
+	/**
+	 * Without a valid assertion the status is 401.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusWithoutAValidAssertionIs401(): void {
+		$controller = $this->controller(assertion: 'not-a-jwt', body: ['reference' => '2026-0042']);
+		$this->payments->expects(self::never())->method('status');
+
+		self::assertSame(expected: 401, actual: $controller->status()->getStatus());
+	}//end testTheStatusWithoutAValidAssertionIs401()
+
+	/**
+	 * A supplier is refused the status.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusRefusesASupplier(): void {
+		$controller = $this->controller(assertion: PortalAssertionVerifierTest::mint(['audience' => 'supplier']), body: ['reference' => '2026-0042']);
+		$this->payments->expects(self::never())->method('status');
+
+		self::assertSame(expected: 403, actual: $controller->status()->getStatus());
+	}//end testTheStatusRefusesASupplier()
 }//end class

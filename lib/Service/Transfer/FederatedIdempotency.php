@@ -66,6 +66,8 @@ class FederatedIdempotency {
 	 *
 	 * @return array{key: string|null, answer: array<string, mixed>|null} The key, and the
 	 *         answer to give straight back when there is one.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
 	public function precheck(
 		?string $remoteCloudId,
@@ -125,6 +127,8 @@ class FederatedIdempotency {
 	 * @param object $objectService The resolved OR ObjectService
 	 *
 	 * @return array|null The existing transfer data, or null when none found
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#case-transfer-extends-across-federation-with-idempotent-acceptreject-and-a-custody-audit-trail
 	 */
 	public function findByKey(string $idempotencyKey, int $register, int $schema, object $objectService): ?array {
 		try {

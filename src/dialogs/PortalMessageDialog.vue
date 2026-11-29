@@ -26,6 +26,18 @@
 				rows="8"
 				data-testid="portal-message-content"
 				@update:modelValue="(v) => (form.content = v)" />
+			<div class="portal-message__files">
+				<label for="portal-message-files" class="portal-message__files-label">
+					{{ t('dossiq', 'Attachments') }}
+				</label>
+				<input
+					id="portal-message-files"
+					type="file"
+					multiple
+					:accept="acceptedTypes"
+					data-testid="portal-message-files"
+					@change="pickFiles">
+			</div>
 			<div v-if="error" role="alert">
 				<NcNoteCard type="error">
 					{{ error }}
@@ -82,6 +94,14 @@ import { logContactMoment } from '../services/pipelinqCaseApi.js'
  * @spec openspec/specs/portal-contribution/spec.md
  */
 /**
+ * The file kinds a handler may attach: the same list a resident may send back
+ * (lib/Portal/PortalConversation.php ATTACHMENTS_FIELD).
+ *
+ * @type {Array<string>}
+ */
+const ACCEPTED_TYPES = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.odt']
+
+/**
  * The portal account a case's messages go to.
  *
  * @param {object|null} kase The case.
@@ -134,10 +154,25 @@ export default {
 				content: this.text,
 			},
 
+			files: [],
+
 			kase: null,
 			sending: false,
 			error: '',
 		}
+	},
+
+	computed: {
+		/**
+		 * The file kinds a message may carry: the ones the resident may send
+		 * back (PortalConversation::ATTACHMENTS_FIELD), so both directions agree.
+		 *
+		 * @return {string} The accept attribute.
+		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 */
+		acceptedTypes() {
+			return ACCEPTED_TYPES.join(',')
+		},
 	},
 
 	watch: {
@@ -160,6 +195,52 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Keep the files the handler picked.
+		 *
+		 * @param {Event} event The input's change event.
+		 * @return {void}
+		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 */
+		pickFiles(event) {
+			this.files = Array.from(event?.target?.files || [])
+		},
+
+		/**
+		 * Put the picked files in the message's own folder, where portaliq
+		 * serves a message's attachments from (`_files`, design D-2 of
+		 * communication-portal-conversation-on-the-case).
+		 *
+		 * @param {string} messageId The message just written.
+		 * @return {Promise<boolean>} Whether every file was added.
+		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 */
+		async uploadAttachments(messageId) {
+			const files = Array.isArray(this.files) ? this.files : []
+			if (files.length === 0) {
+				return true
+			}
+			if (messageId === '') {
+				return false
+			}
+			const body = new FormData()
+			for (const file of files) {
+				body.append('files[]', file)
+			}
+			try {
+				await axios.post(
+					generateUrl(
+						`/apps/openregister/api/objects/dossiq/portaalBericht/${encodeURIComponent(messageId)}/files-multipart`,
+					),
+					body,
+				)
+				return true
+			} catch {
+				return false
+			}
+		},
+
 		/**
 		 * Read the case: its portal subject and its reference.
 		 *
@@ -292,6 +373,14 @@ export default {
 				),
 				payload,
 			)
+			if (await this.uploadAttachments(String(data?.id || data?.uuid || '')) === false) {
+				this.$emit('sent', data)
+				this.error = t(
+					'dossiq',
+					'The message was sent, but its attachments could not be added.',
+				)
+				return
+			}
 			await this.afterSent(data, payload)
 		},
 
@@ -329,6 +418,16 @@ export default {
 
 .portal-message__intro {
 	color: var(--color-text-maxcontrast);
+}
+
+.portal-message__files {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.portal-message__files-label {
+	font-weight: bold;
 }
 
 .portal-message__actions {
