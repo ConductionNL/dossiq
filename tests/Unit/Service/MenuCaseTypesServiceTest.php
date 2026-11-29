@@ -503,7 +503,7 @@ class MenuCaseTypesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	public function testByIdentifierCarriesTheDescription(): void {
 		$service = $this->service(

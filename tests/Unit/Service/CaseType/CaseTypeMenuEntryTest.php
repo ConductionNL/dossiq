@@ -104,7 +104,7 @@ class CaseTypeMenuEntryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/saved-filters-manage-and-defaults
+	 * @spec openspec/specs/saved-filters-manage-and-defaults/spec.md
 	 */
 	public function testTheDescriptionIsReadAndCarriedWhenPresent(): void {
 		$entries = $this->entries();
