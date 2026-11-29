@@ -27,6 +27,7 @@
 
 ## 5. Checks
 
-- [ ] 5.1 `tests/e2e/social-domain-consent.spec.ts`: the scenarios of REQ-SDC-CONSENT-01, REQ-SDC-SAFE-01 and REQ-SDC-ANON-01.
+- [x] 5.1 `tests/e2e/social-domain-consent.spec.ts`: the scenarios of REQ-SDC-CONSENT-01, REQ-SDC-SAFE-01 and REQ-SDC-ANON-01.
+  - Live 29 Nov 2026 (sandbox NC 34.0.6 + MariaDB, php -S, OpenRegister main ac28fe08, dossiq development 0e9a109f, fresh install): 4 passed, 1 skipped (the team-only scenario stays `fixme` with task 3.2, which is open on a question). Seen red under mutation: with the consent gate answering "not required" for every case type, the two share tests fail (the share is not refused); with the anonymised export keeping identifying fields, the export test fails (the BSN is in the answer). Reverted, green again.
 - [ ] 5.2 Live pass against board DqSociaalDomein.
 - [ ] 5.3 `openspec/parity/capabilities.json` row 14.2: built when 2 to 4 are live.
