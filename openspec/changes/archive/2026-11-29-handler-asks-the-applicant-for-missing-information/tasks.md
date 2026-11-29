@@ -4,7 +4,8 @@ Filed 10 Oct 2026 by lane L2 (decision 170, Q-dossiq-L2-2). Replaces `site-resid
 
 ## 1. Board
 
-- [ ] 1.1 Draw `DqAanvullingVragen` (design backlog row in `dossiq/design-backlog.md`): the case page's "Aanvulling vragen" action and its form, with the sentence that tells the handler what the applicant receives. (UI waits for board DqAanvullingVragen, decision 162)
+- [x] 1.1 Draw `DqAanvullingVragen` (design backlog row in `dossiq/design-backlog.md`): the case page's "Aanvulling vragen" action and its form, with the sentence that tells the handler what the applicant receives. (UI waits for board DqAanvullingVragen, decision 162)
+  - Drawn: board `dossiq/DqAanvullingVragen` (https://identity.conduction.nl/screens/board?id=dossiq/DqAanvullingVragen, set zuiddrecht). The form built in section 2 before the board existed was brought to it on 29 Nov 2026: help under the missing items ("the applicant sees this list as written"), the case type's suspension limit as the term field's help, help under the rationale ("goes into the letter and into the case history"), the notice under the heading "What the applicant receives" with the board's second sentence (the term runs again once the items are in or the applicant's term lapses), the primary button "Send and suspend the term", and a server refusal headed "Not sent". Not taken from the board: the per-row list editor for the missing items (one line per item stays), the recipient's channel sentence (it names the portal of one example municipality), and the "View open request" button on the refusal (no route opens one request). Tests: `tests/vitest/aanvullingVragenModal.spec.js`.
 
 ## 2. The form
 

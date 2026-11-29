@@ -107,7 +107,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 The two new schemas have to exist in the register for any of this.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('a plan carries two goals and three interventions, one goal with two', async ({
 		playwright,
@@ -183,7 +183,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * A typed provider name is refused by the endpoint, not only by the form.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('a typed provider name is refused on the wire', async ({
 		playwright,
@@ -212,7 +212,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 Overdue is computed against today, on a date this test controls.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('an intervention past its target date reads as overdue', async ({
 		playwright,
@@ -253,7 +253,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * A plan whose review date passed says it is due for review.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
 	 */
 	test('a stale plan says it is stale, and a review clears it', async ({
 		playwright,
@@ -289,7 +289,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 No ground, no answer.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
 	 */
 	test('a lookup with no ground is refused, naming what is missing', async ({
 		playwright,
@@ -320,7 +320,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 The answer is three fields, and the Jeugdwet case is found at all.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
 	 */
 	test('a consulent learns the household is known to Jeugdwet, and nothing else', async ({
 		playwright,
@@ -365,7 +365,7 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	 * OpenRegister dropped the properties this change added, which is the seam
 	 * only a live register can show.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
 	 */
 	test('both lookups come back with their grounds and their dates', async ({
 		playwright,

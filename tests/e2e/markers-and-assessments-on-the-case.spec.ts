@@ -164,7 +164,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 			await createObject(api, token, 'adviceRequest', {
 				case: cases.marked,
 				question: `${RUN_PREFIX} advies brandveiligheid`,
-				status: 'requested',
+				advisor: 'brandweer',
+				requestedBy: 'admin',
+				status: 'open',
 				deadline: '2020-01-01',
 			}),
 		)

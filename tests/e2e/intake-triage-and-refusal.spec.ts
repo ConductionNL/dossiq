@@ -191,7 +191,7 @@ test.describe('what a case must answer before it exists', () => {
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} incomplete`,
 			caseType: declaringCaseTypeId,
-			communicationChannel: 'https://example.gemeente.nl/portaal',
+			communicationChannel: 'portal',
 			confidentiality: 'openbaar',
 		})
 

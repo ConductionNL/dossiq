@@ -125,14 +125,31 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		await seed('derived', bezwaarType, { impact: 'medium', urgency: 'medium' })
 		await seed('override', bezwaarType, { impact: 'medium', urgency: 'medium' })
 		await seed('clear', bezwaarType, { impact: 'medium', urgency: 'medium' })
-		await seed('raised', bezwaarType, { impact: 'medium', urgency: 'medium' })
-		await seed('extended', bezwaarType, { impact: 'medium', urgency: 'medium' })
+		// `priorityFloor` and `priorityRaisedBy` are readOnly on the case: only
+		// the term rule (CasePriorityRaiseService, run by OpenRegister's
+		// escalation engine) writes them, and OpenRegister refuses them on an
+		// update ('Cannot modify readOnly properties'). A create may still carry
+		// them, so these two cases are seeded the way the rule leaves them.
+		await seed('raised', bezwaarType, {
+			impact: 'medium',
+			urgency: 'medium',
+			priorityFloor: 'high',
+			priorityRaisedBy: 'case-priority-term-raise',
+		})
+		await seed('extended', bezwaarType, {
+			impact: 'medium',
+			urgency: 'medium',
+			priorityFloor: 'urgent',
+			priorityRaisedBy: 'case-priority-term-raise',
+		})
 		await seed('escalated', bezwaarType, { impact: 'high', urgency: 'high' })
 		await seed('bezwaarCell', bezwaarType, { impact: 'high', urgency: 'low' })
 		await seed('meldingCell', meldingType, { impact: 'high', urgency: 'low' })
 		// Deliberately says nothing at all, so the case type's declared
 		// defaults are the only thing that can answer.
-		await seed('intake', meldingType)
+		// `seedCase` fills impact and urgency with medium by default, so they
+		// are cleared here (undefined drops out of the JSON body).
+		await seed('intake', meldingType, { impact: undefined, urgency: undefined })
 		await seed('sortLow', bezwaarType, { impact: 'medium', urgency: 'low' })
 		await seed('sortUrgent', bezwaarType, { impact: 'high', urgency: 'high' })
 
@@ -352,25 +369,30 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		baseURL,
 	}) => {
 		const api = await playwright.request.newContext({ baseURL })
-		const token = await getRequestToken(api)
 
-		expect((await showObject(api, 'case', cases.raised)).priority).toBe('normal')
-
-		// What OpenRegister's engine hands dossiq when the 2-day rung fires:
-		// the declared floor, and the rule that asked for it. dossiq evaluates
-		// no condition and owns no clock here, so driving the floor IS driving
-		// dossiq's half of the rule.
-		await updateObject(api, token, 'case', cases.raised, {
-			priorityFloor: 'high',
-			priorityRaisedBy: 'case-priority-term-raise',
-		})
-
+		// The case was seeded with what OpenRegister's engine hands dossiq when
+		// the 2-day rung fires: the declared floor, and the rule that asked for
+		// it. dossiq evaluates no condition and owns no clock here, so carrying
+		// the floor IS dossiq's half of the rule. A person cannot write it: the
+		// fields are readOnly, which the last assertion pins.
 		const after = await showObject(api, 'case', cases.raised)
 		expect(after.priority, 'the case rose').toBe('high')
 		expect(after.priorityDerived, 'the matrix still says normal').toBe('normal')
 		expect(after.priorityRaisedBy, 'and the case records the rule').toBe(
 			'case-priority-term-raise',
 		)
+
+		// Nobody types the floor: an update that moves it is refused.
+		const token = await getRequestToken(api)
+		const typed = await api.put(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.raised}`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				data: { ...after, priorityFloor: 'urgent' },
+			},
+		)
+		expect(typed.status(), 'a typed floor is refused').toBe(400)
+		expect(await typed.text()).toContain('priorityFloor')
 
 		await api.dispose()
 	})
@@ -383,10 +405,6 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		await updateObject(api, token, 'case', cases.extended, {
-			priorityFloor: 'urgent',
-			priorityRaisedBy: 'case-priority-term-raise',
-		})
 		expect((await showObject(api, 'case', cases.extended)).priority).toBe(
 			'urgent',
 		)

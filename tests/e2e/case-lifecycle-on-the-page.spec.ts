@@ -88,7 +88,7 @@ const DAY = 24 * 60 * 60 * 1000
  * The four header actions that used to be here are folded into it.
  *
  * @param page The page under test.
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 async function openLifecycleMenu(page: Page) {
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
@@ -107,7 +107,7 @@ async function openLifecycleMenu(page: Page) {
  *
  * @param page The page under test.
  * @param act  The act id, as the menu renders it.
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 async function pickAct(page: Page, act: string) {
 	await openLifecycleMenu(page)
