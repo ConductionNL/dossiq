@@ -247,7 +247,7 @@ test.describe('field rules per role', () => {
 			title: `${RUN_PREFIX} Zaak met veldregels`,
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
-			[HIDDEN_FIELD]: 7,
+			[HIDDEN_FIELD]: 0.7,
 			[READ_ONLY_FIELD]: 'intern',
 		})
 		caseId = objectId(seeded)
