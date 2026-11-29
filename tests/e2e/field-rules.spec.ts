@@ -214,6 +214,17 @@ test.describe('field rules per role', () => {
 		await updateObject(adminApi, adminToken, 'caseType', machine.caseTypeId, {
 			initialStatus: machine.statusReceived,
 			fieldRoleRules: FIELD_ROLE_RULES,
+			// What publishing asks of every case type
+			// (PublicationChecks::REQUIRED_FIELDS), as in
+			// case-types-declare-field-rules.spec.ts. The state machine seeds a
+			// lifecycle, not the catalogue fields.
+			purpose: 'Een vergunning beoordelen.',
+			trigger: 'Aanvraag van een inwoner.',
+			subject: 'Vergunning',
+			processingDeadline: 'P56D',
+			origin: 'aanvragen',
+			confidentiality: 'openbaar',
+			responsibleUnit: 'Team Vergunningen',
 		})
 
 		const published = await adminApi.post(
