@@ -45,6 +45,8 @@ use OCP\IUserSession;
  * per reader, because the ledger is read with the reader's rights, and under a
  * generation token every ledger write replaces: a read that started before a
  * write lands under the old token and is never answered again.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-the-setup-status-remembers-the-installed-set-versions-across-requests
  */
 class InstalledSetVersions {
 
