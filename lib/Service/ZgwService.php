@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
@@ -85,38 +86,6 @@ class ZgwService implements ZgwServiceInterface {
 		'communicationChannel',
 		'archiveStatus',
 		'parentCase',
-	];
-
-	/**
-	 * OpenRegister audit trail actions by the ZGW actie they map to.
-	 *
-	 * @var array<string, string>
-	 */
-	private const AUDIT_ACTIONS = [
-		'save' => 'create',
-		'create' => 'create',
-		'update' => 'update',
-		'patch' => 'partial_update',
-		'delete' => 'destroy',
-		'lock' => 'create',
-		'unlock' => 'destroy',
-		'publish' => 'update',
-		'depublish' => 'update',
-		'referential_integrity.cascade_delete' => 'destroy',
-	];
-
-	/**
-	 * How each ZGW actie is shown.
-	 *
-	 * @var array<string, string>
-	 */
-	private const AUDIT_ACTION_DISPLAY = [
-		'create' => 'Object aangemaakt',
-		'update' => 'Object bijgewerkt',
-		'partial_update' => 'Object deels bijgewerkt',
-		'destroy' => 'Object verwijderd',
-		'list' => 'Objecten opgevraagd',
-		'retrieve' => 'Object opgevraagd',
 	];
 
 	/**
@@ -184,6 +153,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwParentStateResolver|null
 	 */
 	private ?ZgwParentStateResolver $parentStateResolver = null;
+
+	/**
+	 * The audit trail reader, built on first use.
+	 *
+	 * @var ZgwAuditTrail|null
+	 */
+	private ?ZgwAuditTrail $auditTrail = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -2140,17 +2116,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 */
 	private function auditTrailIndex(ResourceRoute $route): JSONResponse {
-		$audited = $this->auditedResource(route: $route);
-
-		// Fetch real audit trail from OpenRegister.
-		$entries = $this->auditTrailEntries(audited: $audited);
-
-		// If no entries found, return a synthetic creation entry.
-		if (empty($entries) === true) {
-			$entries[] = $this->mapAuditTrailToZgw(log: ['uuid' => $route->uuid . '-audit-1'], audited: $audited);
-		}
-
-		return new JSONResponse(data: $entries);
+		return new JSONResponse(data: $this->auditTrail()->entries(audited: $this->auditedResource(route: $route)));
 	}//end auditTrailIndex()
 
 	/**
@@ -2162,13 +2128,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 */
 	private function auditTrailEntry(ResourceRoute $route, string $auditUuid): JSONResponse {
-		$audited = $this->auditedResource(route: $route);
-
-		// Try to find the specific audit trail entry from OpenRegister; fall
-		// back to a synthetic entry with the requested UUID.
-		return new JSONResponse(
-			data: $this->auditEntry(audited: $audited, auditUuid: $auditUuid) ?? $this->mapAuditTrailToZgw(log: ['uuid' => $auditUuid], audited: $audited)
-		);
+		return new JSONResponse(data: $this->auditTrail()->entry(audited: $this->auditedResource(route: $route), auditUuid: $auditUuid));
 	}//end auditTrailEntry()
 
 	/**
@@ -2185,125 +2145,19 @@ class ZgwService implements ZgwServiceInterface {
 	}//end auditedResource()
 
 	/**
-	 * Every entry of the object's audit trail in OpenRegister, mapped; on a failure, those read before it.
+	 * The reader of OpenRegister's audit trail in the ZGW shape, built on first use.
 	 *
-	 * @param ZgwAuditedResource $audited The object.
+	 * @return ZgwAuditTrail
 	 *
-	 * @return array<int, array<string, mixed>> The entries.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function auditTrailEntries(ZgwAuditedResource $audited): array {
-		$entries = [];
-		try {
-			foreach ($this->auditLogs(audited: $audited) as $log) {
-				$entries[] = $this->mapAuditTrailToZgw(log: $log, audited: $audited);
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Failed to fetch audit trail for ' . $audited->uuid . ': ' . $e->getMessage()
-			);
+	private function auditTrail(): ZgwAuditTrail {
+		if ($this->auditTrail === null) {
+			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
 		}
 
-		return $entries;
-	}//end auditTrailEntries()
-
-	/**
-	 * The entry of the object's audit trail in OpenRegister with this uuid, mapped.
-	 *
-	 * @param ZgwAuditedResource $audited   The object.
-	 * @param string             $auditUuid The audit trail entry UUID.
-	 *
-	 * @return array<string, mixed>|null The entry, or null when there is none or it cannot be read.
-	 */
-	private function auditEntry(ZgwAuditedResource $audited, string $auditUuid): ?array {
-		try {
-			foreach ($this->auditLogs(audited: $audited) as $log) {
-				if (($this->auditLogData(log: $log)['uuid'] ?? '') === $auditUuid) {
-					return $this->mapAuditTrailToZgw(log: $log, audited: $audited);
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Failed to fetch audit trail entry ' . $auditUuid . ': ' . $e->getMessage()
-			);
-		}
-
-		return null;
-	}//end auditEntry()
-
-	/**
-	 * The object's audit trail entries in OpenRegister, none when OpenRegister is absent.
-	 *
-	 * @param ZgwAuditedResource $audited The object.
-	 *
-	 * @return iterable<object|array> The entries, as OpenRegister answers them.
-	 */
-	private function auditLogs(ZgwAuditedResource $audited): iterable {
-		if ($this->objectService === null) {
-			return [];
-		}
-
-		return $this->objectService->getLogs($audited->uuid, [], false, false);
-	}//end auditLogs()
-
-	/**
-	 * An OpenRegister audit trail entry as an array.
-	 *
-	 * @param object|array $log The entry.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function auditLogData(object|array $log): array {
-		if (is_array($log) === true) {
-			return $log;
-		}
-
-		return $log->jsonSerialize();
-	}//end auditLogData()
-
-	/**
-	 * Map an OpenRegister AuditTrail entry to ZGW audittrail format.
-	 *
-	 * A log that carries only a uuid maps to the synthetic creation entry.
-	 *
-	 * @param object|array       $log     The OpenRegister audit trail entry
-	 * @param ZgwAuditedResource $audited The object the entry is about
-	 *
-	 * @return array ZGW-formatted audit trail entry
-	 */
-	private function mapAuditTrailToZgw(object|array $log, ZgwAuditedResource $audited): array {
-		$logData = $this->auditLogData(log: $log);
-
-		return [
-			'uuid' => $logData['uuid'] ?? '',
-			// `bron` and `applicatieId` are FROZEN at `procest`. They are the
-			// ZGW audit-trail SOURCE identifiers this app writes into the
-			// external zaaksysteem's audit trail; every entry already written
-			// carries them and consumers filter on them, so renaming would
-			// split one system's history into two. `applicatieWeergave` is a
-			// display label and does follow the brand.
-			'bron' => 'procest',
-			'applicatieId' => $logData['user'] ?? 'procest',
-			'applicatieWeergave' => $logData['userName'] ?? 'Dossiq',
-			...$this->auditAction(logData: $logData),
-			'result' => 200,
-			...$audited->zgwFields(),
-			'aanmaakdatum' => $logData['created'] ?? date('c'),
-		];
-	}//end mapAuditTrailToZgw()
-
-	/**
-	 * The ZGW actie of an OpenRegister audit trail entry, and how it is shown.
-	 *
-	 * @param array<string, mixed> $logData The entry.
-	 *
-	 * @return array{action: string, actieWeergave: string}
-	 */
-	private function auditAction(array $logData): array {
-		$orAction = $logData['action'] ?? 'create';
-		$zgwAction = self::AUDIT_ACTIONS[$orAction] ?? $orAction;
-
-		return ['action' => $zgwAction, 'actieWeergave' => self::AUDIT_ACTION_DISPLAY[$zgwAction] ?? ucfirst($orAction)];
-	}//end auditAction()
+		return $this->auditTrail;
+	}//end auditTrail()
 
 	/**
 	 * Resolve whether a zaak is closed (has einddatum set).

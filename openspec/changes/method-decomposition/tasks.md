@@ -2779,3 +2779,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         resolver together with the two edges that now name the address on the request. `tests/Unit/Service/Zgw` (362) and
         `tests/Unit/Middleware` (89) green after; `tests/Unit/Architecture` and `tests/Unit/Support` fail the same 14 as
         before (CalendarDay's time zone literal, OpenRegister stub drift), none in a touched file.
+  - [x] 8fx `ZgwService` (4 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+        TooManyPublicMethods; 2,398 lines). The audit trail read leaves it: reading an object's entries from
+        OpenRegister, the action table and its labels, the frozen `bron`/`applicatieId`, the synthetic creation entry and
+        what a failing read keeps move unchanged to `Service/Zgw/ZgwAuditTrail` (`entries()`, `entry()`), which the
+        service builds on first use over its own ObjectService and logger, the way it builds `ZgwParentStateResolver`,
+        so its constructor and the container are unchanged. The service keeps the two routes and the object's ZGW URL
+        (`buildBaseUrl()`). Eight private methods and the two audit constants go: 2,398 lines to 2,252. The four
+        suppressions stay; this is one concern out of the class, not the split by resource they need. phpmd: no new
+        finding on either class under both rulesets. Characterisation, green on the old service first and unchanged
+        after: `ZgwAuditTrailGoldenTest` (5 tests through `handleAudittrailIndex()`/`handleAudittrailShow()`). Own test:
+        `tests/Unit/Service/Zgw/ZgwAuditTrailTest` (5: every action and label, the source and resource fields, the
+        synthetic entry, a failing read, one entry by uuid), seen red with `patch` mapped to `update`.
+        `tests/Unit/Service/Zgw` (367), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (588) green after.
