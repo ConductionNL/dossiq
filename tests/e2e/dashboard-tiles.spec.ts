@@ -242,6 +242,18 @@ function rows(table: Locator): Locator {
 	return table.locator('[data-testid="cn-object-row"]')
 }
 
+/**
+ * The rows of the My work widget. It is the library task widget
+ * (CnTasksWidget, manifest `type: tasks`), which lists one `<li>` per open
+ * task, not an object table, so it has no `cn-object-row`.
+ *
+ * @param widgetLocator The my-work widget locator.
+ * @return The row locator.
+ */
+function taskRows(widgetLocator: Locator): Locator {
+	return widgetLocator.locator('li.cn-tasks-widget__row')
+}
+
 test.describe('Dashboard tiles', () => {
 	test.setTimeout(180_000)
 
@@ -584,13 +596,13 @@ test.describe('Dashboard tiles', () => {
 			await openMyWork(page)
 			const table = widget(page, 'my-work')
 			await expect(table).toBeVisible({ timeout: 30_000 })
-			await expect(rows(table).first()).toBeVisible({ timeout: 30_000 })
+			await expect(taskRows(table).first()).toBeVisible({ timeout: 30_000 })
 
 			// ONCE each. This is the whole point of the merge: the two tiles this
 			// table replaces showed seven of these ten rows twice between them.
 			for (const title of [TASK_SOON, TASK_MID, TASK_LATE]) {
 				await expect(
-					rows(table).filter({ hasText: title }),
+					taskRows(table).filter({ hasText: title }),
 					`${title} on My work`,
 				).toHaveCount(1)
 			}
@@ -601,15 +613,15 @@ test.describe('Dashboard tiles', () => {
 			// that is neither of the three is residue an earlier run left on this
 			// account — a finding, not noise.
 			await expect(
-				rows(table),
+				taskRows(table),
 				'My work holds the three seeded tasks and nothing else',
 			).toHaveCount(3)
 
 			// The task due tomorrow reads its distance, not its date. Which phrase
 			// depends on the clock: the seed is 09:00 UTC tomorrow, so a run late
 			// in the day on a machine ahead of UTC can legitimately read "today".
-			const soon = rows(table).filter({ hasText: TASK_SOON })
-			await expect(soon).toContainText(/1 days remaining|Due today/)
+			const soon = taskRows(table).filter({ hasText: TASK_SOON })
+			await expect(soon).toContainText(/1 days remaining|Due today|Due tomorrow|Due in 1 day/)
 
 			// No uuid anywhere in the row. The tile used to carry a Case
 			// column, and the assertion here was that it named the case rather
@@ -676,7 +688,7 @@ test.describe('Dashboard tiles', () => {
 			await openMyWork(page)
 			const table = widget(page, 'my-work')
 			await expect(table).toBeVisible({ timeout: 30_000 })
-			await rows(table).filter({ hasText: TASK_SOON }).first().click()
+			await taskRows(table).filter({ hasText: TASK_SOON }).first().click()
 			await expect(page).toHaveURL(/\/tasks\/[^/]+$/, { timeout: 15_000 })
 			// The view, by its own root, and then the task it resolved. Both:
 			// the root alone renders for an id that resolves to nothing, and
