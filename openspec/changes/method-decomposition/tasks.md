@@ -2751,3 +2751,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         answers (false for a value the format does not read), so a `Date` header reads exactly as before. phpmd: zero
         findings on the class under both rulesets. Green before and after: `MessageThreadReaderTest` (the UTC date and the
         unreadable one), `CaseMailThreadsTest` and `WooGatherAddTest` (32 tests).
+  - [x] 8fu `composer phpstan` was red on development with one finding, `function.alreadyNarrowedType` on the
+        `method_exists($options, 'withWooCase')` guard in `FilinqRedactionClient::anonymizeOptions()`: phpstan reads the
+        filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
+        no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
+        `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
