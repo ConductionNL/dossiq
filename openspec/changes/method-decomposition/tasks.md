@@ -2807,3 +2807,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         configuration), seen red with the failing read of `authorisaties()` answering the unrestricted null.
         `tests/Unit/Service/Zgw` (372), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
         service suites (593) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8fz `ZgwService` (the same four class-level suppressions; 2,181 lines). Translating a ZGW list query to
+        OpenRegister filters leaves it: the reserved routing and paging parameters, the mapped field or the parameter's
+        own name, the `.operator` suffix and the UUID cut from a URL value move unchanged to the stateless
+        `Service/Zgw/ZgwQueryFilters::fromQuery()`, which `translateQueryParams()` builds as
+        `(new ZgwQueryFilters())->fromQuery()` (the 8dt2 pattern), so the published `ZgwServiceInterface` method and its
+        mocks are unchanged. Two private methods go: 2,181 lines to 2,118. phpmd: no new finding under both rulesets.
+        Characterisation, written first and green on the old service, unchanged after:
+        `tests/Unit/Service/ZgwServiceQueryParamsTest` (2: every rule in one query, including an int key and an
+        unmapped parameter; a non-string value is never cut and no mapping filters nothing). Own test:
+        `tests/Unit/Service/Zgw/ZgwQueryFiltersTest` (2), seen red with the operator joined by `_`.
+        `tests/Unit/Service/Zgw` (374) and `tests/Unit/Controller` (2,738) green after; `tests/Unit/Architecture` and
+        `tests/Unit/Support` fail only their inherited 1 and 13.
