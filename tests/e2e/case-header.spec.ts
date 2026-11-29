@@ -37,16 +37,22 @@ import {
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /**
- * The five tabs boards DqZaak and DqZaakMeer draw (REQ-CDV-16), English or
- * Dutch by the test user's language; a tab may carry its count ("Bestanden 7").
- * Every other panel is listed under More.
+ * The strip of the default (simple) case page, English or Dutch by the test
+ * user's language; a tab may carry its count ("Bestanden 7"). Boards
+ * DqZaakEmail and DqZaakAssistent draw E-mail and the assistant between Taken
+ * and Historie, and Historie last (the library keeps the activity tab at the
+ * end of a board strip). tests/vitest/simpleCasePage.spec.js pins the same
+ * seven in the manifest; this asks whether the page draws them. Every other
+ * panel is listed under More.
  */
 const WORK_TABS = [
 	/^(Overview|Overzicht)\b/,
 	/^(Files|Bestanden)\b/,
 	/^Contact\b/,
 	/^(Tasks|Taken)\b/,
-	/^(Case history|Historie)\b/,
+	/^(Email|E-mail)\b/,
+	/^(Assistant|AI-toezicht)\b/,
+	/^(History|Historie)\b/,
 ]
 
 /**
@@ -84,16 +90,6 @@ function tile(page: Page, index: number) {
 	return page.locator('.cn-detail-page__grid-item').nth(index)
 }
 
-/**
- * The value one identity tile prints, without its label.
- *
- * @param page The page under test.
- * @param index The tile's layout position, from TILE.
- * @return The tile's value element.
- */
-function tileValue(page: Page, index: number) {
-	return tile(page, index).locator('.cn-kpi-card__value')
-}
 
 test.describe('Case header — identity, trail and tab order', () => {
 	test.setTimeout(180_000)
@@ -181,100 +177,65 @@ test.describe('Case header — identity, trail and tab order', () => {
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#the-number-reads-under-the-title
 	//
-	// 🔴 THIS GUARDED THE MECHANISM THE SCENARIO DOES NOT NAME. It measured as
-	// verified on 2026-09-11 and as partial on 2026-09-12. The scenario has two
-	// THENs: the page TITLE reads the case title, and the SUBTITLE under it
-	// reads the identifier. This test asserted neither. It read
-	// `case-header-identifier`, a `dd` in `CaseHeaderRow.vue`, so two
-	// mechanisms print the case number and the test guarded the one the
-	// scenario is not about; the page title was never asserted at all.
+	// Board DqZaak draws the header as the title, then the case type and the
+	// status as pills, then the trail "Alle zaken / 2026-0110". There is no
+	// identity tile: the number reads under the title as the last crumb of the
+	// trail, which is what the default (simple) structure profile renders
+	// (src/menu-layout.simple.json). The tiles REQ-CDV-14 describes belong to
+	// the full profile, and the default page has none to read, so this test
+	// reads what the board draws.
 	//
-	// ⚠️ AND THE MECHANISM REQ-CDV-14 NAMES RENDERS NOTHING. The requirement
-	// says `CaseDetail` SHALL set `config.subtitleField` to `identifier`, "so
-	// the case number reads under the title". The manifest does set it. Nothing
-	// consumes it: in @conduction/nextcloud-vue 2.41 `subtitleField` is read by
-	// `CnObjectRow`, `CnIndexPage` and `CnObjectList`, and by no detail-page
-	// code at all, so a `type: "detail"` page's `config.subtitleField` is inert.
-	// That is why deleting it from the manifest changes nothing on screen, and
-	// it is a finding about the product rather than about this test.
-	//
-	// ✅ MUTATION CHECK RUN 2026-09-12, with `tests/e2e/helpers/mutate-bundle.ts`:
-	//
-	//   find    /displayTitle\(\)\{return this\.objectDisplayName\|\|this\.resolvedTitle\}/
-	//   replace 'displayTitle(){return this.resolvedTitle}'
-	//   page    the header read "Case", the manifest's page title
-	//   red on  "the case page must name the case in its own title"
-	//
-	// The assertions this test carried before proved nothing about the page
-	// title at all, so they stay green through that break.
-	//
-	// So the clause is asserted by what it MEANS rather than by the key that
-	// was supposed to deliver it: the case number is on the page, and it is
-	// BELOW the title. Both halves, because either alone is satisfied by a
-	// layout the requirement exists to rule out. The page title is asserted
-	// outright, which closes the THEN that was never covered by anything.
+	// The page title is asserted outright: the mutation check of 2026-09-12
+	// (displayTitle returning the manifest's page title "Case") still reddens
+	// the first expect below.
 	test('the case number and the case type read under the title', async ({
 		page,
 	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const numberTile = tileValue(page, TILE.number)
-		await expect(numberTile).toBeVisible({ timeout: 30_000 })
-
 		// THEN the page title reads the case title.
 		const pageTitle = page.locator('.cn-detail-page__title')
 		await expect(
 			pageTitle,
 			'the case page must name the case in its own title',
-		).toHaveText(caseTitle, { timeout: 20_000 })
+		).toHaveText(caseTitle, { timeout: 30_000 })
 
-		await expect(numberTile).toHaveText(caseIdentifier, { timeout: 20_000 })
+		// AND the case number reads UNDER it, at the end of the trail.
+		const number = page.locator('.cn-detail-page__breadcrumbs [aria-current="page"]')
+		await expect(number).toHaveText(caseIdentifier, { timeout: 20_000 })
 
-		// AND the number reads UNDER it, which is the clause the scenario
-		// states, measured against the element that delivers it. That element
-		// is a tile rather than the subtitle the requirement names, because
-		// `config.subtitleField` is inert on a detail page in
-		// @conduction/nextcloud-vue 2.49: CnObjectRow, CnIndexPage and
-		// CnObjectList read it and no detail-page code does.
+		// The case type is a uuid on the case. A pill printing that uuid would
+		// pass "renders something" and fail the feature.
+		const typePill = page.getByTestId('cn-detail-page-pill-type')
+		await expect(typePill).toHaveText(caseTypeTitle, { timeout: 20_000 })
+		await expect(typePill).not.toContainText(
+			/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
+		)
+
 		const titleBox = await pageTitle.boundingBox()
-		const numberBox = await numberTile.boundingBox()
+		const numberBox = await number.boundingBox()
+		const typeBox = await typePill.boundingBox()
 		expect(titleBox, 'the page title must have a box').not.toBeNull()
 		expect(numberBox, 'the case number must have a box').not.toBeNull()
+		expect(typeBox, 'the case type pill must have a box').not.toBeNull()
 		expect(
 			numberBox!.y,
 			`the case number must read under the title, not beside or above it: `
 				+ `title at y=${titleBox!.y}, number at y=${numberBox!.y}`,
 		).toBeGreaterThan(titleBox!.y)
+		expect(
+			typeBox!.y,
+			`the case type must read under the title: title at y=${titleBox!.y}, type at y=${typeBox!.y}`,
+		).toBeGreaterThan(titleBox!.y)
 
-		// The case type is a uuid on the case. A tile printing that uuid would
-		// pass "renders something" and fail the feature.
-		const typeTile = tileValue(page, TILE.type)
-		await expect(typeTile).toHaveText(caseTypeTitle, { timeout: 20_000 })
-
-		// The row sits ABOVE the tab strip: an identity a reader has to scroll
-		// to is the state this row replaced.
-		const rowBox = await tile(page, TILE.number).boundingBox()
+		// The header sits ABOVE the tab strip: an identity a reader has to
+		// scroll to is the state the header replaced.
 		const stripBox = await page.locator('.cn-tabs-widget').boundingBox()
-		expect(rowBox, 'the identity row must have a box').not.toBeNull()
 		expect(stripBox, 'the tab strip must have a box').not.toBeNull()
-		expect(rowBox!.y).toBeLessThan(stripBox!.y)
-
-		// AND NO TILE SPANS THE ROW. That is the whole of Ruben's 2026-09-12
-		// ruling, and it is a geometry claim, so it belongs in a browser: the
-		// band this replaced was twelve columns wide and mostly air.
-		const pageWidth = (await page.locator('.cn-detail-page').boundingBox())!
-			.width
-		for (const index of Object.values(TILE)) {
-			const box = await tile(page, index).boundingBox()
-			expect(box, `tile ${index} must have a box`).not.toBeNull()
-			expect(
-				box!.width,
-				`tile ${index} is ${box!.width}px of a ${pageWidth}px row`,
-			).toBeLessThan(pageWidth * 0.9)
-		}
+		expect(numberBox!.y).toBeLessThan(stripBox!.y)
+		expect(typeBox!.y).toBeLessThan(stripBox!.y)
 	})
-
 	// @e2e openspec/specs/case-dashboard-view/spec.md#status-and-deadline-sit-in-the-header-row
 	test('the status reads in the Data tab and the overdue countdown sits in the row', async ({
 		page,
@@ -347,7 +308,7 @@ test.describe('Case header — identity, trail and tab order', () => {
 	})
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#the-strip-holds-five-tabs-and-meer
-	test('the strip shows five tabs, in order, and the rest under More', async ({
+	test('the strip shows its seven tabs, in order, and the rest under More', async ({
 		page,
 	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
@@ -361,7 +322,14 @@ test.describe('Case header — identity, trail and tab order', () => {
 
 		expect(labels).toHaveLength(WORK_TABS.length)
 		labels.forEach((label, index) => expect(label).toMatch(WORK_TABS[index]))
-		await expect(strip.locator('.cn-tabs__more')).toBeVisible()
+		// The other panels wait under the strip's Actions menu, where a board
+		// strip lists its overflow tabs (DqZaakMeer).
+		const actions = strip.getByRole('button', { name: /^(Actions|Acties)$/ })
+		await expect(actions).toBeVisible()
+		await actions.click()
+		await expect(
+			page.getByRole('menuitem', { name: /^(Notes|Notities)\b/ }),
+		).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#the-strip-holds-five-tabs-and-meer
