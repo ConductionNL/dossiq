@@ -7,8 +7,8 @@
  * analysis groups its days by. The register import creates a shipped object
  * once and leaves a stored one alone, so an instance that stored its status
  * types before the property existed has them without a phase, and the
- * analysis draws each such status as a column of its own. This step copies
- * the shipped phase onto such a row, found by its shipped slug.
+ * analysis draws each such status as a column of its own. This step gives
+ * such a row the shipped phase, found by its shipped slug.
  *
  * It writes only a row that names no phase, so an administrator's choice
  * survives, it never creates a row, and a second run writes nothing.
@@ -32,16 +32,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
-use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Dossiq\Repair\Support\ShippedStatusPhases;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Copies each shipped status type's phase onto its stored row. Idempotent, non-fatal.
+ * Gives each stored status type without a phase the shipped one. Idempotent, non-fatal.
  *
  * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
  */
@@ -52,16 +51,14 @@ class CopyShippedStatusPhases implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Bridge to OpenRegister and the status type schema.
-	 * @param LoggerInterface $logger          Logger.
-	 * @param string          $registerFile    The shipped register file; '' for the app's own.
-	 * @param string          $fragmentDir     The shipped register fragments; '' for the app's own.
+	 * @param SettingsService     $settingsService Bridge to OpenRegister and the status type schema.
+	 * @param LoggerInterface     $logger          Told which status type kept no phase, and why.
+	 * @param ShippedStatusPhases $shipped         The phases the register ships, by slug.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly string $registerFile = '',
-		private readonly string $fragmentDir = '',
+		private readonly ShippedStatusPhases $shipped = new ShippedStatusPhases(),
 	) {
 	}//end __construct()
 
@@ -77,7 +74,7 @@ class CopyShippedStatusPhases implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Copy every missing phase. Never throws.
+	 * Fill every missing phase. Never throws.
 	 *
 	 * @param IOutput $output Progress reporting.
 	 *
@@ -86,90 +83,64 @@ class CopyShippedStatusPhases implements IRepairStep {
 	 * @spec openspec/specs/process-mining/spec.md#requirement-an-existing-install-gets-the-shipped-phases
 	 */
 	public function run(IOutput $output): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('status_type_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		$store = $this->settingsService->getObjectService();
+		$where = [
+			'register' => $this->settingsService->getConfigValue('register'),
+			'schema'   => $this->settingsService->getConfigValue('status_type_schema'),
+		];
+		if ($store === null || in_array('', $where, true) === true) {
 			$output->info('OpenRegister or the status type schema is unavailable, skipping the status phases.');
 			return;
 		}
 
-		$copied = 0;
-		foreach ($this->shippedPhases() as $slug => $phase) {
-			try {
-				$stored = (array)$this->runAsSystemIfAvailable(
-					objectService: $objectService,
-					operation: fn (): array => ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $slug) ?? [])
-				);
-				$id = (string)($stored['id'] ?? '');
-				if ($id === '' || empty($stored['phase']) === false) {
-					continue;
-				}
+		$filled = 0;
+		foreach ($this->shipped->bySlug() as $slug => $phase) {
+			if ($this->fill(store: $store, where: $where, slug: $slug, phase: $phase) === true) {
+				$filled++;
+			}
+		}
 
-				$this->runAsSystemIfAvailable(
-					objectService: $objectService,
-					operation: fn (): ?array => $this->patchObjectAsArray(
-						objectService: $objectService,
-						register: $register,
-						schema: $schema,
-						id: $id,
-						changes: ['phase' => $phase],
-					)
-				);
-				$copied++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'CopyShippedStatusPhases: a status type kept its row without a phase',
-					['statusType' => $slug, 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end foreach
-
-		$output->info("Copied the phase onto {$copied} stored status type(s).");
+		$output->info("Copied the phase onto {$filled} stored status type(s).");
 	}//end run()
 
 	/**
-	 * The phase the shipped register gives each status type, by its slug.
+	 * Give one stored status type the shipped phase, when it is held and names none.
 	 *
-	 * The register file with its fragments merged in, as the import reads it.
+	 * @param object                                 $store The OpenRegister object service.
+	 * @param array{register: string, schema: string} $where The register and the status type schema.
+	 * @param string                                 $slug  The shipped slug.
+	 * @param mixed                                  $phase The shipped phase.
 	 *
-	 * @return array<string, mixed> The phase (a translatable text) by slug.
+	 * @return bool Whether the row was written.
 	 */
-	private function shippedPhases(): array {
-		$settings = dirname(__DIR__) . '/Settings';
-		$file = $this->registerFile;
-		if ($file === '') {
-			$file = $settings . '/dossiq_register.json';
-		}
+	private function fill(object $store, array $where, string $slug, mixed $phase): bool {
+		try {
+			return (bool)$this->runAsSystemIfAvailable(
+				objectService: $store,
+				operation: function () use ($store, $where, $slug, $phase): bool {
+					$row = (
+						$this->findObjectAsArray(objectService: $store, register: $where['register'], schema: $where['schema'], id: $slug) ?? []
+					);
+					if ((string)($row['id'] ?? '') === '' || empty($row['phase']) === false) {
+						return false;
+					}
 
-		$dir = $this->fragmentDir;
-		if ($dir === '') {
-			$dir = $settings . '/register.d';
-		}
-
-		if (file_exists($file) === false) {
-			return [];
-		}
-
-		$base = json_decode((string)file_get_contents($file), true);
-		if (is_array($base) === false) {
-			return [];
-		}
-
-		[$config] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $dir);
-
-		$found = [];
-		foreach ((array)($config['components']['objects'] ?? []) as $row) {
-			if (is_array($row) === false || ($row['@self']['schema'] ?? '') !== 'statusType') {
-				continue;
-			}
-
-			$slug = (string)($row['@self']['slug'] ?? '');
-			if ($slug !== '' && empty($row['phase']) === false) {
-				$found[$slug] = $row['phase'];
-			}
-		}
-
-		return $found;
-	}//end shippedPhases()
+					$this->patchObjectAsArray(
+						objectService: $store,
+						register: $where['register'],
+						schema: $where['schema'],
+						id: (string)$row['id'],
+						changes: ['phase' => $phase]
+					);
+					return true;
+				}
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'CopyShippedStatusPhases: a status type kept its row without a phase',
+				['statusType' => $slug, 'error' => $e->getMessage()]
+			);
+			return false;
+		}//end try
+	}//end fill()
 }//end class

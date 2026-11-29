@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CopyShippedStatusPhases;
+use OCA\Dossiq\Repair\Support\ShippedStatusPhases;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\Migration\IOutput;
@@ -33,6 +34,8 @@ use Psr\Log\NullLogger;
  * A stored status type from before phases gets the shipped phase, once; nothing else changes.
  *
  * @covers \OCA\Dossiq\Repair\CopyShippedStatusPhases
+ *
+ * @covers \OCA\Dossiq\Repair\Support\ShippedStatusPhases
  *
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
@@ -76,7 +79,11 @@ class CopyShippedStatusPhasesTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? $default)
 		);
 
-		return new CopyShippedStatusPhases(settingsService: $settings, logger: new NullLogger(), registerFile: $registerFile, fragmentDir: $fragmentDir);
+		return new CopyShippedStatusPhases(
+			settingsService: $settings,
+			logger: new NullLogger(),
+			shipped: new ShippedStatusPhases(registerFile: $registerFile, fragmentDir: $fragmentDir)
+		);
 	}//end step()
 
 	/**
