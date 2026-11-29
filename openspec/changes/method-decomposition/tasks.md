@@ -2591,3 +2591,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
           Left: `EventObjectPayload::of()`, whose class also serves the static `firstOf()` and `fromValue()` to five
           other callers, and `ObjectAuditEvents::of()`, whose five parameters count as a new unit finding under a new
           name; it needs a parameter object for the actor first.
+    - [x] 8dt3 `EventObjectPayload` is a stateless instance too: `payloadOf()` (was `of()`), `firstOf()` and
+          `fromValue()`, called as `(new EventObjectPayload())->...` at their ten call sites, which lose their
+          StaticAccess finding; one more `ShortMethodName` goes. No behaviour changes. Characterisation, green before
+          and after: `EventObjectPayloadTest`, `EventObjectPayloadFirstOfTest`, `ResultRowCopiesTest` and the
+          listener suites. Left of 8dt: `ObjectAuditEvents::of()` (see 8dt2).

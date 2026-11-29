@@ -70,7 +70,7 @@ final class CreatedCaseRecord {
 			return null;
 		}
 
-		$payload = EventObjectPayload::of(event: $event);
+		$payload = (new EventObjectPayload())->payloadOf(event: $event);
 		if ($payload === null || $this->slugResolver->resolveFromPayload(payload: $payload) !== $this->schema) {
 			return null;
 		}

@@ -85,10 +85,12 @@ class DependentTermListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		try {
-			$object = EventObjectPayload::firstOf(event: $event, methods: ['getObject', 'getNewObject']);
+			$object = (new EventObjectPayload())->firstOf(event: $event, methods: ['getObject', 'getNewObject']);
 			if ($object === null || $this->isTermEvent(object: $object) === false) {
 				return;
 			}
