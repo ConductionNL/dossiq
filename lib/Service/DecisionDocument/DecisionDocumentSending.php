@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Dossiq BeschikkingSending.
+ * Dossiq DecisionDocumentSending.
  *
  * Sending one beschikking: read it, refuse a send its status does not allow,
  * hand it to a transport, and only when a transport took it store it as sent,
  * start its objection term and put it on the case timeline.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,9 +26,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
 use OCA\Dossiq\Service\StateMachineService;
 use RuntimeException;
 
@@ -41,23 +43,23 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingSending {
+class DecisionDocumentSending {
 
 	/**
 	 * Constructor.
 	 *
 	 * @param StateMachineService      $stateMachine  The state-machine guard.
 	 * @param BeschikkingRepository    $repository    Beschikking persistence.
-	 * @param BeschikkingDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
-	 * @param BeschikkingObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
+	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
+	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
 		private readonly BeschikkingRepository $repository,
-		private readonly BeschikkingDispatch $dispatch,
-		private readonly BeschikkingObjectionTerm $objectionTerm,
+		private readonly DecisionDocumentDispatch $dispatch,
+		private readonly DecisionObjectionTerm $objectionTerm,
 	) {
 	}//end __construct()
 

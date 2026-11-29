@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Dossiq BeschikkingArchive.
+ * Dossiq DecisionDocumentArchive.
  *
  * What is kept of a beschikking: its copy in durable storage with the TMLO
  * metadata it was archived with, and the verifiable audit packet.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,9 +25,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
+use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
+use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\StateMachineService;
 use RuntimeException;
 
@@ -40,7 +43,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingArchive {
+class DecisionDocumentArchive {
 
 	/**
 	 * Constructor.

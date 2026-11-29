@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Dossiq BeschikkingSignatureRequest.
+ * Dossiq DecisionSignatureRequest.
  *
  * Asking filinq to have one beschikking signed: the transition check, the
  * refusal while a request is still open, the seat a case type insists on,
  * and the `signing` record the decision waits under.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,9 +26,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Dossiq\Service\StateMachineService;
@@ -43,7 +44,7 @@ use RuntimeException;
  * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingSignatureRequest {
+class DecisionSignatureRequest {
 
 	/**
 	 * A signing request filinq took and has not concluded.

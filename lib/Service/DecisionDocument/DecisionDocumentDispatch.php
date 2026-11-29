@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Dossiq BeschikkingDispatch.
+ * Dossiq DecisionDocumentDispatch.
  *
  * Handing a beschikking to a transport, and what the outcome puts on the
  * case timeline: the public line for one a transport took, the internal line
  * and the refusal for one no transport took.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,21 +26,24 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 
 /**
  * Hands a beschikking to the transport and records the outcome on the case.
  *
- * Part of sending a beschikking, see {@see BeschikkingSending} (method-decomposition slice 8fp).
+ * Part of sending a beschikking, see {@see DecisionDocumentSending} (method-decomposition slice 8fp).
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingDispatch {
+class DecisionDocumentDispatch {
 
 	/**
 	 * The recorder of a send's outcome on the case timeline.

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category  Test
- * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @package   OCA\Dossiq\Tests\Unit\Service\DecisionDocument
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2
@@ -18,11 +18,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingArchive;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 use OCA\Dossiq\Service\StateMachineService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,9 +32,9 @@ use RuntimeException;
 /**
  * Pins the refusal before ingest, the archive record with its TMLO metadata, and the audit packet's source.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingArchive
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
  */
-class BeschikkingArchiveTest extends TestCase {
+class DecisionDocumentArchiveTest extends TestCase {
 
 	/**
 	 * The state-machine guard.
@@ -80,10 +80,10 @@ class BeschikkingArchiveTest extends TestCase {
 	/**
 	 * The archive under test.
 	 *
-	 * @return BeschikkingArchive
+	 * @return DecisionDocumentArchive
 	 */
-	private function archive(): BeschikkingArchive {
-		return new BeschikkingArchive(
+	private function archive(): DecisionDocumentArchive {
+		return new DecisionDocumentArchive(
 			stateMachine: $this->stateMachine,
 			repository: $this->repository,
 			archivalAdapter: $this->adapter,

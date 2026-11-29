@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category  Test
- * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @package   OCA\Dossiq\Tests\Unit\Service\DecisionDocument
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2
@@ -18,10 +18,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
@@ -33,9 +33,9 @@ use RuntimeException;
 /**
  * Pins the refusals before filinq is asked, the seat check before the request, and the waiting record.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  */
-class BeschikkingSignatureRequestTest extends TestCase {
+class DecisionSignatureRequestTest extends TestCase {
 
 	/**
 	 * The state-machine guard.
@@ -81,10 +81,10 @@ class BeschikkingSignatureRequestTest extends TestCase {
 	/**
 	 * The request under test.
 	 *
-	 * @return BeschikkingSignatureRequest
+	 * @return DecisionSignatureRequest
 	 */
-	private function request(): BeschikkingSignatureRequest {
-		return new BeschikkingSignatureRequest(
+	private function request(): DecisionSignatureRequest {
+		return new DecisionSignatureRequest(
 			stateMachine: $this->stateMachine,
 			repository: $this->repository,
 			coordinator: $this->coordinator,
@@ -111,8 +111,8 @@ class BeschikkingSignatureRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheServiceKeepsTheConstantAsAnAlias(): void {
-		$this->assertSame(expected: BeschikkingSignatureRequest::REQUESTED, actual: BeschikkingService::SIGNING_REQUESTED);
-		$this->assertSame(expected: 'requested', actual: BeschikkingSignatureRequest::REQUESTED);
+		$this->assertSame(expected: DecisionSignatureRequest::REQUESTED, actual: BeschikkingService::SIGNING_REQUESTED);
+		$this->assertSame(expected: 'requested', actual: DecisionSignatureRequest::REQUESTED);
 	}//end testTheServiceKeepsTheConstantAsAnAlias()
 
 	/**

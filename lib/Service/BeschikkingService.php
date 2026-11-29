@@ -42,10 +42,10 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Service\Beschikking\BeschikkingArchive;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
 use OCA\Dossiq\Service\Beschikking\SuccessorRequest;
@@ -58,10 +58,10 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
  *
- * Sending a beschikking ({@see BeschikkingSending}) and asking for its
- * signature ({@see BeschikkingSignatureRequest}) are classes of their own, as
+ * Sending a beschikking ({@see DecisionDocumentSending}) and asking for its
+ * signature ({@see DecisionSignatureRequest}) are classes of their own, as
  * is what is kept of it, the archived copy and the audit packet
- * ({@see BeschikkingArchive}) (method-decomposition slice 8fp); the service keeps the lifecycle order,
+ * ({@see DecisionDocumentArchive}) (method-decomposition slice 8fp); the service keeps the lifecycle order,
  * the mandate, the number and the successors. `CoordinatorRequirement`, the
  * seat a case type may insist on, is checked inside the signature request, so
  * every caller of `onderteken()` still meets it.
@@ -99,15 +99,15 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const SIGNING_REQUESTED = BeschikkingSignatureRequest::REQUESTED;
+	public const SIGNING_REQUESTED = DecisionSignatureRequest::REQUESTED;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param StateMachineService $stateMachine The state-machine guard.
-	 * @param BeschikkingSending $sending Sends the beschikking and, only when a transport took it, marks it sent.
-	 * @param BeschikkingSignatureRequest $signatureRequest Asks filinq for the signature.
-	 * @param BeschikkingArchive $archive Archives the beschikking and assembles its audit packet.
+	 * @param DecisionDocumentSending $sending Sends the beschikking and, only when a transport took it, marks it sent.
+	 * @param DecisionSignatureRequest $signatureRequest Asks filinq for the signature.
+	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
 	 * @param BeschikkingRepository $repository Beschikking persistence.
 	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
@@ -120,9 +120,9 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
-		private readonly BeschikkingSending $sending,
-		private readonly BeschikkingSignatureRequest $signatureRequest,
-		private readonly BeschikkingArchive $archive,
+		private readonly DecisionDocumentSending $sending,
+		private readonly DecisionSignatureRequest $signatureRequest,
+		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
 		private readonly BeschikkingRepository $repository,
 		private readonly MandaatVerifier $mandateVerifier,
@@ -457,7 +457,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	/**
 	 * Assemble and PKCS#7-sign the verifiable audit-pakket ZIP. [T10]
 	 *
-	 * Delegates to {@see BeschikkingArchive::auditPacket()}.
+	 * Delegates to {@see DecisionDocumentArchive::auditPacket()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *

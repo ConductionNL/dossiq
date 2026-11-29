@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category  Test
- * @package   OCA\Dossiq\Tests\Unit\Service\Beschikking
+ * @package   OCA\Dossiq\Tests\Unit\Service\DecisionDocument
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2
@@ -18,14 +18,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDispatch;
-use OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
+use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
@@ -38,15 +38,15 @@ use RuntimeException;
 /**
  * Pins the order of a send: the status check, the transport, then the save, the term and the clock.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingSending
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingDispatch
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
  *
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class BeschikkingSendingTest extends TestCase {
+class DecisionDocumentSendingTest extends TestCase {
 
 	/**
 	 * The state-machine guard.
@@ -109,14 +109,14 @@ class BeschikkingSendingTest extends TestCase {
 	/**
 	 * The send under test, over the real dispatch and objection term.
 	 *
-	 * @return BeschikkingSending
+	 * @return DecisionDocumentSending
 	 */
-	private function sending(): BeschikkingSending {
-		return new BeschikkingSending(
+	private function sending(): DecisionDocumentSending {
+		return new DecisionDocumentSending(
 			stateMachine: $this->stateMachine,
 			repository: $this->repository,
-			dispatch: new BeschikkingDispatch(delivery: $this->delivery, timeline: $this->timeline),
-			objectionTerm: new BeschikkingObjectionTerm(bezwaarScheduler: $this->scheduler, remedy: $this->remedy),
+			dispatch: new DecisionDocumentDispatch(delivery: $this->delivery, timeline: $this->timeline),
+			objectionTerm: new DecisionObjectionTerm(bezwaarScheduler: $this->scheduler, remedy: $this->remedy),
 		);
 	}//end sending()
 

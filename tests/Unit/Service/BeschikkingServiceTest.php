@@ -30,13 +30,13 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingArchive;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDispatch;
-use OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
+use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSending;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
@@ -190,11 +190,11 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder
  * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRun
  * @uses \OCA\Dossiq\Service\Beschikking\SuccessorRequest
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingArchive
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSending
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingDispatch
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingObjectionTerm
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSignatureRequest
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class BeschikkingServiceTest extends TestCase {
@@ -374,26 +374,32 @@ class BeschikkingServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $key === DocumentSigningRequester::LEVEL_KEY ? 'QES' : $default
 		);
 
-		$this->repository = new BeschikkingRepository($settings, $logger);
+		$this->repository = new BeschikkingRepository(settingsService: $settings, logger: $logger);
 		$this->service = new BeschikkingService(
 			$stateMachine,
-			new BeschikkingSending(
-				$stateMachine,
-				$this->repository,
-				new BeschikkingDispatch($delivery, $this->timeline),
-				new BeschikkingObjectionTerm(new BezwaarTermijnScheduler($settings, $logger), $this->remedy),
+			new DecisionDocumentSending(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
+				objectionTerm: new DecisionObjectionTerm(
+					bezwaarScheduler: new BezwaarTermijnScheduler(settingsService: $settings, logger: $logger),
+					remedy: $this->remedy,
+				),
 			),
-			new BeschikkingSignatureRequest(
-				$stateMachine,
-				$this->repository,
-				$this->createMock(CoordinatorRequirement::class),
-				new DocumentSigningRequester($dispatcher, $appConfig, $logger),
+			new DecisionSignatureRequest(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				coordinator: $this->createMock(originalClassName: CoordinatorRequirement::class),
+				signingRequester: new DocumentSigningRequester(dispatcher: $dispatcher, appConfig: $appConfig, logger: $logger),
 			),
-			new BeschikkingArchive(
-				$stateMachine,
-				$this->repository,
-				new OpenRegisterArchivalAdapter($this->createMock(ContainerInterface::class), $logger),
-				new AuditPacketBuilder($settings, $logger),
+			new DecisionDocumentArchive(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				archivalAdapter: new OpenRegisterArchivalAdapter(
+					container: $this->createMock(originalClassName: ContainerInterface::class),
+					logger: $logger,
+				),
+				auditPacket: new AuditPacketBuilder(settingsService: $settings, logger: $logger),
 			),
 			new MockTemplateEngineAdapter(),
 			$this->repository,

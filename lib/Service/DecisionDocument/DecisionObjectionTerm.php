@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Dossiq BeschikkingObjectionTerm.
+ * Dossiq DecisionObjectionTerm.
  *
  * The objection term a sent beschikking starts: the days the case type
  * declares, the end and reminder dates from the day it was sent, and the
  * trigger and the case clock that keep it.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,19 +26,22 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
+use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
+use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 
 /**
  * Reads, computes and starts the objection term of a sent beschikking.
  *
- * Part of sending a beschikking, see {@see BeschikkingSending} (method-decomposition slice 8fp).
+ * Part of sending a beschikking, see {@see DecisionDocumentSending} (method-decomposition slice 8fp).
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingObjectionTerm {
+class DecisionObjectionTerm {
 
 	/**
 	 * Constructor.
