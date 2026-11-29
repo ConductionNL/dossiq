@@ -171,8 +171,10 @@ class BeschikkingRepository {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end toArray()
 }//end class

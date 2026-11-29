@@ -335,8 +335,10 @@ class CaseIntakeFiling {
 	 * @param mixed $value An entity or an array.
 	 *
 	 * @return array<string, mixed> The array.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end asArray()
 }//end class

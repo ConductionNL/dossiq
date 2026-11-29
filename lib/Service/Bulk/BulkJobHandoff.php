@@ -359,8 +359,10 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 * @return array<string, mixed> The job.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $job): array {
-		return SerialisedResult::arrayOf(value: $job);
+		return (new SerialisedResult())->arrayOf(value: $job);
 	}//end asArray()
 }//end class

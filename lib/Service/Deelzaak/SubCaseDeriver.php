@@ -401,8 +401,10 @@ class SubCaseDeriver {
 	 * @param mixed $object The entity.
 	 *
 	 * @return array<string, mixed> The object.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $object): array {
-		return SerialisedResult::arrayOf(value: $object);
+		return (new SerialisedResult())->arrayOf(value: $object);
 	}//end asArray()
 }//end class

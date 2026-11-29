@@ -336,8 +336,10 @@ class CallbackService implements CallbackServiceInterface {
 	 * @param mixed $value The value to normalise.
 	 *
 	 * @return array<string, mixed> The normalised array.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
-		return SerialisedResult::arrayOf(value: $value);
+		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end toArray()
 }//end class
