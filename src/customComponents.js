@@ -18,12 +18,10 @@
 //   - @conduction/nextcloud-vue → docs/migrating-to-manifest.md
 
 // --- Surviving custom pages — see design.md "Custom-fallback inventory". ---
-import { createApp } from 'vue'
 import CaseDocumentsTab from './components/tabs/CaseDocumentsTab.vue'
 // --- Detail-tab custom components (one per cross-schema relation). ---
 // Stubs for v1 — full implementations follow in `procest-case-relation-tabs`.
 import CaseTasksTab from './components/tabs/CaseTasksTab.vue'
-import ReassignSelectionDialog from './dialogs/ReassignSelectionDialog.vue'
 // --- Case-email sidebar tab (leaf-first per ADR-022). ---
 // @spec openspec/changes/case-email-integration/tasks.md#T12
 import CaseEmailTab from './views/cases/components/CaseEmailTab.vue'
@@ -87,56 +85,8 @@ import TdQuarterlyWidget from './views/termijn/TdQuarterlyWidget.vue'
 //     CnFeaturesAndRoadmapView (the in-product roadmap surface powered by
 //     OpenRegister's github-issue-proxy). See ConductionNL/hydra#251. ---
 
-/**
- * Bulk-action handler for the Cases index: reassign the selected cases.
- *
- * CnIndexPage calls a function-typed `customComponents[handler]` with
- * `{ actionId, selectedIds, count }`, so the SELECTION arrives as an argument.
- * That matters: a handler that went and re-read the selection itself would be
- * one re-render away from acting on a different set than the user saw
- * highlighted.
- *
- * The dialog is mounted here rather than declared in the manifest because the
- * library's declarative modal path emits `open-modal` and nothing consumes it.
- *
- * @param {{actionId: string, selectedIds: Array<string>, count: number}} scope The selection.
- * @return {void}
- */
-function reassignSelection({ selectedIds }) {
-	const ids = Array.isArray(selectedIds) ? selectedIds : []
-	if (ids.length === 0) {
-		return
-	}
-
-	const host = document.createElement('div')
-	document.body.appendChild(host)
-
-	const app = createApp(ReassignSelectionDialog, {
-		open: true,
-		selectedIds: ids,
-		'onUpdate:open': (open) => {
-			if (open === false) {
-				app.unmount()
-				host.remove()
-			}
-		},
-		onReassigned: () => {
-			// The index has to re-read: the rows the user just moved are no
-			// longer theirs, and leaving them on screen invites a second
-			// reassignment of cases that already moved.
-			window.dispatchEvent(new CustomEvent('dossiq:cases-changed'))
-		},
-	})
-	app.mount(host)
-}
-
 export default {
 	// --- Genuine exceptions: no abstract analogue. ---
-	// The Cases page's `reassign` bulk action. A FUNCTION handler, not the
-	// manifest's declarative `handler: "open-modal"` path: that path emits an
-	// `open-modal` event and nothing in the library listens for it yet, so
-	// declaring it would ship a bulk action that does nothing when clicked.
-	reassignSelection,
 	MyWorkView, // current-user case index (assignee=uid) in card view — CnIndexPage wrapper
 	StoreGallery, // remote store cards — index renderer cannot address a REMOTE object
 	// CaseMapView removed — see import comment above.

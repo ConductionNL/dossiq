@@ -1100,7 +1100,8 @@
 						"id": "reassign",
 						"label": "Reassign",
 						"icon": "AccountSwitchOutline",
-						"handler": "reassignSelection"
+						"handler": "open-modal",
+						"target": "ReassignSelectionDialog"
 					}
 				],
 				"register": "dossiq",

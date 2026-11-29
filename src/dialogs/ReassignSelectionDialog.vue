@@ -60,8 +60,11 @@ export default {
 	components: { NcButton, NcDialog, NcNoteCard, NcTextField },
 
 	props: {
-		/** Whether the dialog is open. */
-		open: { type: Boolean, default: false },
+		/**
+		 * Whether the dialog is open. CnAppRoot mounts a registry modal only
+		 * while it is shown and passes no `open`, so mounted means open.
+		 */
+		open: { type: Boolean, default: true },
 		/** The case ids the user selected. */
 		selectedIds: { type: Array, default: () => [] },
 	},

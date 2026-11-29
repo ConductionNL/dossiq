@@ -28,6 +28,7 @@ import BesluitPublicatiePanel from './components/besluitvorming/BesluitPublicati
 // export-leaf URL client-side; no dossiq-side serialization (ADR-022).
 // @spec openspec/specs/case-list-export-via-or-export-leaf/spec.md
 import CaseListExportAction from './components/export/CaseListExportAction.vue'
+import ReassignSelectionDialog from './dialogs/ReassignSelectionDialog.vue'
 // The task half of the flow waiting relationship (case-flow-human-steps 6.1).
 // @spec openspec/changes/case-flow-human-steps/specs/task-management/spec.md
 import TaskWaitingCaseSection from './components/flow/TaskWaitingCaseSection.vue'
@@ -141,6 +142,16 @@ const registry = {
 		kind: 'page',
 		component: CaseListExportAction,
 		_note: 'Cases-page actions-slot "Export" menu (CSV/Excel); receives no props (CnIndexPage\'s #actions slot is unscoped). Builds the OR export-leaf URL client-side — no dossiq-side serialization (ADR-022).',
+	},
+
+	// --- The Cases page's `reassign` bulk action (manifest `handler: "open-modal"`). ---
+	// CnIndexPage merges the live selection into the props (`selectedIds`,
+	// `count`) and CnAppRoot mounts the dialog, so the selection the user saw
+	// highlighted is the one that moves.
+	// @spec openspec/changes/reassignment-is-a-bulk-action/specs/reassignment-bulk-action/spec.md#requirement-req-rba-004-reassignment-is-reachable-from-the-cases
+	ReassignSelectionDialog: {
+		kind: 'modal',
+		component: ReassignSelectionDialog,
 	},
 
 	// --- Genuine exceptions: no abstract manifest analogue. ---

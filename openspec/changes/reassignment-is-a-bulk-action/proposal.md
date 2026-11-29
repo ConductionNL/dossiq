@@ -45,3 +45,8 @@ the right way to declare this. It is not, yet: `CnIndexPage` emits an
 would ship a bulk action that does nothing when clicked. This uses the
 function-handler path dossiq already uses for the Voorstellen row action.
 Closing that gap in nextcloud-vue is worth doing, separately.
+
+Update: the gap is closed upstream. `CnIndexPage` now hands an `open-modal`
+bulk action to `CnAppRoot`'s `cnOpenModal`, with the selection merged into
+the modal's props, so the action is declared in the manifest and the dialog is
+a `kind: "modal"` registry entry.
