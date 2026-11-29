@@ -59,6 +59,12 @@ function caseApi(caseId: string, verb: string): string {
 
 let api: APIRequestContext
 let token: string
+
+/**
+ * The headers a read through the session needs. Without them Nextcloud's CSRF
+ * check answers 412 before the controller runs (live pass 29 Nov 2026).
+ */
+const READ_HEADERS = (): Record<string, string> => ({ requesttoken: token, 'OCS-APIRequest': 'true' })
 let caseTypeId = ''
 
 /**
@@ -124,7 +130,7 @@ test.describe('@spec REQ-CUS-01 the chain of custody', () => {
 			`handover -> ${handed.status()} ${await handed.text()}`,
 		).toBeTruthy()
 
-		const read = await api.get(caseApi(caseId, 'custody'))
+		const read = await api.get(caseApi(caseId, 'custody'), { headers: READ_HEADERS() })
 		expect(read.ok()).toBeTruthy()
 		const chain = await read.json()
 
@@ -161,12 +167,13 @@ test.describe('@spec REQ-CUS-01 the chain of custody', () => {
 			data: { team: teams.toezicht, reason: 'Handhaving' },
 		})
 
-		const read = await api.get(caseApi(caseId, 'custody'))
+		const read = await api.get(caseApi(caseId, 'custody'), { headers: READ_HEADERS() })
 		const chain = await read.json()
 		const openedAt = chain.holdings[1].from
 
 		const holder = await api.get(
 			`${caseApi(caseId, 'custody/holder')}?on=${encodeURIComponent(openedAt)}`,
+			{ headers: READ_HEADERS() },
 		)
 		expect(holder.ok()).toBeTruthy()
 		const answer = await holder.json()
@@ -211,14 +218,14 @@ test.describe('@spec REQ-CUS-02 asking the holder for a case', () => {
 			'A refusal is only an answer when it says why, and the reason has to be readable on the case.',
 		).toBe('Ik ben er al mee bezig, de hoorzitting is volgende week')
 
-		const onCase = await api.get(caseApi(caseId, 'takeovers'))
+		const onCase = await api.get(caseApi(caseId, 'takeovers'), { headers: READ_HEADERS() })
 		const listed = await onCase.json()
 		expect(
 			listed.requests.map((r: { status: string }) => r.status),
 			'The answer is on the case whichever way it went.',
 		).toContain('refused')
 
-		const custody = await (await api.get(caseApi(caseId, 'custody'))).json()
+		const custody = await (await api.get(caseApi(caseId, 'custody'), { headers: READ_HEADERS() })).json()
 		expect(
 			custody.holdings.length,
 			'A refusal writes no holding, because nothing moved.',
