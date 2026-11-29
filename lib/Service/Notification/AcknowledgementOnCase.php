@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Notification;
 
+use DateTimeImmutable;
+
 /**
  * Reads the acknowledgement facts off a case row.
  *
@@ -70,4 +72,24 @@ final class AcknowledgementOnCase {
 
 		return $duty;
 	}//end duty()
+	/**
+	 * The duty block a person records when receipt was confirmed another way.
+	 *
+	 * A duty met by post is met. What the case has to carry is who said so and
+	 * when, so the block names the person, the moment and how.
+	 *
+	 * @param string $recordedBy The user id of the person recording it.
+	 * @param string $how        How receipt was confirmed, in the recorder's words.
+	 * @param string $status     The met status the duty reads.
+	 *
+	 * @return array<string, mixed> `{required, status, metBy, metAt, metHow}`, `metAt` now in ISO 8601.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function metByHand(string $recordedBy, string $how, string $status): array {
+		$metAt = (new DateTimeImmutable())->format('c');
+
+		return ['required' => true, 'status' => $status, 'metBy' => $recordedBy, 'metAt' => $metAt, 'metHow' => $how];
+	}//end metByHand()
 }//end class

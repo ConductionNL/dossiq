@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
 use OCA\Dossiq\Service\AcknowledgementDelivery;
+use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
+use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\AcknowledgementTerms;
 use OCA\Dossiq\Service\AcknowledgementDeclaration;
 use OCA\Dossiq\Service\Term\TermNoticeSources;
@@ -61,6 +63,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
  * @covers \OCA\Dossiq\Service\AcknowledgementTerms
  * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\AcknowledgementService
@@ -254,7 +258,11 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 		$terms = new TermijnService(settingsService: $settings, logger: new NullLogger());
 
 		$acknowledgement = new AcknowledgementService(
-			settingsService: $settings,
+			cases: new AcknowledgementCaseRecord(
+				settingsService: $settings,
+				writer: new CaseFieldWriter(),
+				logger: new NullLogger(),
+			),
 			caseTypes: new AcknowledgementDeclaration(
 				caseTypeResolver: $resolver,
 				store: $store,
@@ -271,10 +279,9 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 			delivery: new AcknowledgementDelivery(
 				contacts: new CaseContactDirectory(),
 				portal: new PortalContributionProvider(),
-				writer: new CaseFieldWriter(),
 			),
 			logger: new NullLogger(),
-			timeline: $this->createMock(CaseTimeline::class),
+			lines: new AcknowledgementTimelineLines(timeline: $this->createMock(originalClassName: CaseTimeline::class)),
 		);
 
 		$jobList = $this->createMock(IJobList::class);

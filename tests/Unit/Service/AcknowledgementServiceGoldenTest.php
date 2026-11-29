@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AcknowledgementDelivery;
+use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
+use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\AcknowledgementTerms;
 use OCA\Dossiq\Service\AcknowledgementDeclaration;
 use OCA\Dossiq\Exception\NoticeNotSentException;
@@ -59,6 +61,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
  * @covers \OCA\Dossiq\Service\AcknowledgementTerms
  * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
@@ -213,7 +217,20 @@ class AcknowledgementServiceGoldenTest extends TestCase {
 
 		$caseType = ($world['caseType'] ?? ['id' => 'ct-1', 'identifier' => 'omgeving', 'responsible' => 'Team Vergunningen']);
 		$service = new AcknowledgementService(
-			settingsService: $settings,
+			cases: new AcknowledgementCaseRecord(
+				settingsService: $settings,
+				writer: $this->double(
+					class: CaseFieldWriter::class,
+					behaviour: [
+						'write' => static function (mixed ...$named) use ($world): void {
+							if (($world['writeFails'] ?? false) === true) {
+								throw new RuntimeException('write refused');
+							}
+						},
+					]
+				),
+				logger: $logger,
+			),
 			caseTypes: new AcknowledgementDeclaration(
 				caseTypeResolver: $this->double(class: CaseTypeResolver::class, behaviour: ['effectiveCaseType' => $caseType]),
 				store: $this->double(
@@ -242,19 +259,9 @@ class AcknowledgementServiceGoldenTest extends TestCase {
 					class: PortalContributionProvider::class,
 					behaviour: ['citizenCaseFields' => ['identifier', 'title', 'deadline', 'receivedAt', 'termStartsAt', 'receivedOutsideWorkingHours']]
 				),
-				writer: $this->double(
-					class: CaseFieldWriter::class,
-					behaviour: [
-						'write' => static function (mixed ...$named) use ($world): void {
-							if (($world['writeFails'] ?? false) === true) {
-								throw new RuntimeException('write refused');
-							}
-						},
-					]
-				),
 			),
 			logger: $logger,
-			timeline: $this->double(CaseTimeline::class, ['record' => 'tl-1']),
+			lines: new AcknowledgementTimelineLines(timeline: $this->double(class: CaseTimeline::class, behaviour: ['record' => 'tl-1'])),
 		);
 
 		try {
