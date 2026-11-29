@@ -467,7 +467,6 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md#selection-persists-on-the-case
-	// @e2e openspec/specs/initiator-display/spec.md#initiator-visible-on-the-case
 	test('picked persona persists as projection and shows on case detail with source link', async ({
 		page,
 	}) => {
@@ -508,7 +507,8 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		})
 	})
 
-	// @e2e openspec/specs/initiator-display/spec.md#no-initiator-no-clutter
+	// Not a citation of initiator-display: the initiator card left the case page on
+	// 2026-09-12, so "no initiator card renders" holds for every case and proves nothing.
 	test('a case created without initiator renders no initiator block', async ({
 		page,
 	}) => {

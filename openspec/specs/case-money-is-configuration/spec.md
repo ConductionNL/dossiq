@@ -31,7 +31,6 @@ A payout raised in the finance app SHALL carry its case in `linkedObjects`.
 - GIVEN a settled amount of 357 euros on case `c-1`
 - WHEN the handler prepares the payout
 - THEN shillinq receives a payable whose `linkedObjects` hold case `c-1`
-- @e2e exclude event contract; covered by PayoutRequesterTest
 
 ### Requirement: Money code is named for what it does (REQ-DQM-003)
 
