@@ -2567,7 +2567,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         so the class names thirteen classes again. No behaviour changes. phpmd: zero findings on the file under both
         rulesets. Characterisation, green before and after: `StufRegisterAccessTest` (15), plus
         `testAFailingListReadIsLoggedAndReadsAsEmpty` for the read `rows()` catches on the list path.
-  - [ ] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
+  - [x] 8dt The ten `ShortMethodName` findings (static `of()` on `CastArray`, `ObjectArray`, `ReferenceId`,
         `EventObjectPayload`, `SerialisedObject` and `ObjectAuditEvents`; instance `of()`/`is()` on `CreatedCaseRecord`,
         `IntakeObligationKinds`, `StatusDisplayName` and `ZgwRuleCall`). A rename was built and its unit suite was
         green, but it was dropped before push. Each renamed call site of the six static helpers carries a development
@@ -2596,3 +2596,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
           StaticAccess finding; one more `ShortMethodName` goes. No behaviour changes. Characterisation, green before
           and after: `EventObjectPayloadTest`, `EventObjectPayloadFirstOfTest`, `ResultRowCopiesTest` and the
           listener suites. Left of 8dt: `ObjectAuditEvents::of()` (see 8dt2).
+    - [x] 8dt4 `ObjectAuditEvents::eventFor()` (was the static `of()`): the actor is one `{id, name}` shape instead of
+          two parameters, so the builder takes four parameters and stays under the unit bound under its new name. Its
+          seven call sites build it inline and lose their StaticAccess finding; the last `ShortMethodName` goes, so all
+          ten of 8dt are done. No behaviour changes: each caller passes the same id and display name as before.
+          Characterisation, green before and after: `ObjectAuditEventsTest` (the named actor and the session user)
+          and the suites of the seven callers.
