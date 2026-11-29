@@ -350,7 +350,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return string The version, or '' when nothing from the set is recorded.
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 * @spec openspec/changes/setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
 	 */
 	public function installedVersion(string $set): string {
 		// The package catalogue asks once per package, and a page's setup status
