@@ -157,8 +157,18 @@ class DrcController extends ZgwController {
 		$this->locks            = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
 		$this->documentUpdate   = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
 		$this->chunkedUpload    = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->documentCreate   = new DrcDocumentCreate(zgwService: $zgwService, request: $request, objects: $this->objects, chunkedUpload: $this->chunkedUpload);
-		$this->documentRemoval  = new DrcDocumentRemoval(zgwService: $zgwService, request: $request, referenceRules: $this->referenceRules, objects: $this->objects);
+		$this->documentCreate   = new DrcDocumentCreate(
+			zgwService: $zgwService,
+			request: $request,
+			objects: $this->objects,
+			chunkedUpload: $this->chunkedUpload
+		);
+		$this->documentRemoval  = new DrcDocumentRemoval(
+			zgwService: $zgwService,
+			request: $request,
+			referenceRules: $this->referenceRules,
+			objects: $this->objects
+		);
 		$this->documentDownload = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
 	}//end __construct()
 

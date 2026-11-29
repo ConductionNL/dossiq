@@ -97,12 +97,7 @@ final class DrcDocumentCreate {
 		// Add bestandsdelen for chunked upload responses.
 		$mapped['bestandsdelen'] = $this->chunkedUpload->pendingBestandsdelen(objectData: $objectData, uuid: $objectUuid, fileSize: $bestandsomvang);
 
-		$this->zgwService->publishNotification(
-			self::ZGW_API,
-			$resource,
-			$baseUrl . '/' . $objectUuid,
-			'create'
-		);
+		$this->zgwService->publishNotification(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
 	}//end create()
