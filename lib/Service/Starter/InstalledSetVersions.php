@@ -68,7 +68,7 @@ class InstalledSetVersions {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
 	 */
-	public function of(StarterStore $store, string $ledgerKey, string $set): string {
+	public function versionOf(StarterStore $store, string $ledgerKey, string $set): string {
 		if (array_key_exists($set, $this->versions) === true) {
 			return $this->versions[$set];
 		}
@@ -85,7 +85,7 @@ class InstalledSetVersions {
 		$this->versions[$set] = ($this->highestPerSet(rows: $rows)[$set] ?? '');
 
 		return $this->versions[$set];
-	}//end of()
+	}//end versionOf()
 
 	/**
 	 * Drop every version read, so the next ask reads the ledger again.
