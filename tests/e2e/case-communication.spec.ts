@@ -22,7 +22,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { openCasePanel } from './helpers/case-panels.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	cleanupRunObjects,
@@ -35,7 +35,7 @@ import {
 	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction } from './helpers/nav.ts'
+import { dismissSupportDialog } from './helpers/nav.ts'
 
 /**
  * The fields the Log contact dialog asks a handler to fill, by test id.
@@ -133,16 +133,46 @@ async function openCommunicationTab(page, id: string) {
 	await page.goto(`/apps/${REGISTER}/cases/${id}`)
 	await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
 
-	// The SECTION, not the whole open panel. Now that the strip is folded
-	// instead of fourteen, a tab carries two collections, so an assertion made
-	// against the panel root can be satisfied by the wrong half of it. The
-	// tab-to-section mapping lives in helpers/case-panels.ts, so the next fold
-	// moves one table rather than every spec that opens a panel.
-	//
-	// It is a testid and not a widget id because CnDetailPage sets `aria-label`
-	// to the manifest widget id only on the top-level widgets it lays out, so a
-	// widget rendered inside a tab carries no such label.
-	return await openCasePanel(page, 'communication')
+	// The default case page (menu_structure `simple`, board DqZaakContact)
+	// draws the Contact tab as the conversation with the resident: one
+	// `cn-conversation-thread` whose messages are `cn-conversation-message`,
+	// read from the case's contact moments. The object-list section this suite
+	// first read (`cn-section-case-communication`) is only in the `full`
+	// structure's manifest.
+	await dismissSupportDialog(page)
+	await openCaseTab(page, /^Contact\b/)
+	const thread = page
+		.locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
+		.getByTestId('cn-conversation-thread')
+	await expect(
+		thread,
+		'the conversation with the resident did not render inside the Contact tab',
+	).toBeVisible({ timeout: 30_000 })
+	return thread
+}
+
+/**
+ * The messages of the conversation thread.
+ *
+ * @param thread The conversation thread.
+ */
+function messages(thread) {
+	return thread.getByTestId('cn-conversation-message')
+}
+
+/**
+ * Open the Log contact form from the case page header.
+ *
+ * The page header draws Record contact (REQ-KWZ-13's Log contact) as its own
+ * quick button, not as an entry of the header's Actions menu.
+ *
+ * @param page The page, already on the case.
+ */
+async function openLogContact(page) {
+	await dismissSupportDialog(page)
+	const entry = page.getByTestId('cn-detail-page-quick-log-contact')
+	await expect(entry).toBeVisible({ timeout: 20_000 })
+	await entry.click()
 }
 
 test.describe('Case detail — the Communication tab', () => {
@@ -217,7 +247,7 @@ test.describe('Case detail — the Communication tab', () => {
 	}) => {
 		const widget = await openCommunicationTab(page, caseId)
 
-		const rows = widget.locator('tbody tr')
+		const rows = messages(widget)
 		await expect(rows).toHaveCount(2, { timeout: 20_000 })
 
 		// The four columns the spec names, read off the row that holds the
@@ -225,7 +255,7 @@ test.describe('Case detail — the Communication tab', () => {
 		const call = rows.filter({ hasText: EARLIER_SUMMARY })
 		await expect(call).toHaveCount(1)
 		await expect(call).toContainText(/phone/i)
-		await expect(call).toContainText(/inbound/i)
+		await expect(call).toContainText(/inbound|incoming/i)
 		// The date column renders the start time. A date in the current year
 		// reads without its year ("May 4", "4 mei"), so the day and month prove
 		// the cell is bound.
@@ -234,7 +264,7 @@ test.describe('Case detail — the Communication tab', () => {
 		const mail = rows.filter({ hasText: LATER_SUMMARY })
 		await expect(mail).toHaveCount(1)
 		await expect(mail).toContainText(/e-?mail/i)
-		await expect(mail).toContainText(/outbound/i)
+		await expect(mail).toContainText(/outbound|outgoing/i)
 
 		// The other case's contact exists and is filtered out. Without the
 		// filter this widget would list every contact moment on the instance,
@@ -245,11 +275,11 @@ test.describe('Case detail — the Communication tab', () => {
 	// @e2e openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#newest-first
 	test('the newest contact is the first row', async ({ page }) => {
 		const widget = await openCommunicationTab(page, caseId)
-		await expect(widget.locator('tbody tr')).toHaveCount(2, {
+		await expect(messages(widget)).toHaveCount(2, {
 			timeout: 20_000,
 		})
 
-		const texts = await widget.locator('tbody tr').allInnerTexts()
+		const texts = await messages(widget).allInnerTexts()
 		const later = texts.findIndex((t) => t.includes(LATER_SUMMARY))
 		const earlier = texts.findIndex((t) => t.includes(EARLIER_SUMMARY))
 		expect(later, `rows: ${texts.join(' | ')}`).toBe(0)
@@ -295,7 +325,7 @@ test.describe('Case detail — the Communication tab', () => {
 			timeout: 30_000,
 		})
 
-		await clickHeaderAction(page, 'cn-action-log-contact')
+		await openLogContact(page)
 
 		const dialog = page.locator('[data-testid="log-contact-dialog"]')
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
@@ -363,7 +393,7 @@ test.describe('Case detail — the Communication tab', () => {
 			timeout: 30_000,
 		})
 
-		await clickHeaderAction(page, 'cn-action-log-contact')
+		await openLogContact(page)
 
 		const dialog = page.locator('[data-testid="log-contact-dialog"]')
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
@@ -425,9 +455,9 @@ test.describe('Case detail — the Communication tab', () => {
 		).toBe(me)
 
 		const widget = await openCommunicationTab(page, formCaseId)
-		const row = widget.locator('tbody tr').filter({ hasText: TYPED_SUMMARY })
+		const row = messages(widget).filter({ hasText: TYPED_SUMMARY })
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
 		await expect(row).toContainText(/phone/i)
-		await expect(row).toContainText(/inbound/i)
+		await expect(row).toContainText(/inbound|incoming/i)
 	})
 })
