@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Money;
 use DateTime;
 use OCA\Dossiq\Service\Money\CasePaymentReader;
 use OCA\Dossiq\Service\Money\CasePaymentState;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
@@ -52,17 +53,19 @@ class FakePaymentLeaf {
 	/** @var bool Whether `list()` throws instead of answering. */
 	public bool $throws = false;
 
+	/** @var ObjectRef|null The host object the last `list()` was asked about. */
+	public ?ObjectRef $asked = null;
+
 	/**
-	 * The leaf's list call.
+	 * The leaf's list call, with the signature shillinq's leaf has: an OpenRegister ObjectRef.
 	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $objectId The object id.
+	 * @param ObjectRef $ref The register, schema and id of the host object.
 	 * @param array<string, mixed> $filters Filters.
 	 *
 	 * @return array<string, mixed>|null The envelope.
 	 */
-	public function list(string $register, string $schema, string $objectId, array $filters = []): ?array {
+	public function list(ObjectRef $ref, array $filters = []): ?array {
+		$this->asked = $ref;
 		if ($this->throws === true) {
 			throw new RuntimeException('shillinq said no');
 		}
@@ -207,4 +210,23 @@ class CasePaymentReaderTest extends TestCase {
 		// And no money came across with it.
 		$this->assertSame(['paymentState', 'paymentStateCheckedAt'], array_keys($projection));
 	}//end testTheReportedStateIsWhatTheCaseCarries()
+
+	/**
+	 * shillinq's leaf is asked with an OpenRegister ObjectRef naming the case,
+	 * the signature `PaymentRequestLeafProvider::list()` has. Three loose
+	 * strings made every read throw a TypeError, which read as stale.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 */
+	public function testTheLeafIsAskedAboutTheCaseByObjectRef(): void {
+		$this->leaf->answer = ['items' => [['id' => 'r1', 'amount' => 25.0, 'reported' => ['state' => 'paid'], 'settlements' => []]], 'total' => 1];
+
+		$projection = $this->reader(installed: true, leaf: $this->leaf)->stateOf(caseId: 'case-1');
+
+		$this->assertNotSame(CasePaymentState::STALE, $projection['paymentState']);
+		$this->assertInstanceOf(ObjectRef::class, $this->leaf->asked);
+		$this->assertSame(['dossiq', 'case', 'case-1'], [$this->leaf->asked->register, $this->leaf->asked->schema, $this->leaf->asked->id]);
+	}//end testTheLeafIsAskedAboutTheCaseByObjectRef()
 }//end class

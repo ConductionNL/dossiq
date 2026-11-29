@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\AppFramework\IAppContainer;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -167,8 +168,9 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 * @return array|null The endpoint as plain array, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function endpointOfSource(string $sourceId): ?array {
 		if ($sourceId === '') {
 			return null;
@@ -203,12 +205,17 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	/**
 	 * The rows a read answers, each as a plain array; none when the read fails or answers no list.
 	 *
+	 * The read is a plain callable rather than a `\Closure`: the class name would
+	 * be one more dependency on a class already at the coupling limit.
+	 *
 	 * @param string   $schema The schema slug, for the log.
-	 * @param \Closure $read   The read.
+	 * @param callable $read   The read.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function rows(string $schema, \Closure $read): array {
+	private function rows(string $schema, callable $read): array {
 		try {
 			$objects = $read();
 		} catch (\Throwable $e) {

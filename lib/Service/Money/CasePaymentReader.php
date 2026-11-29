@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Money;
 
 use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Container\ContainerInterface;
@@ -139,7 +140,7 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	private function readState(object $leaf, array $read): array {
 		['caseId' => $caseId, 'now' => $now] = $read;
 		try {
-			$answer = $leaf->list(self::CASE_REGISTER, self::CASE_SCHEMA, $caseId);
+			$answer = $leaf->list(new ObjectRef(register: self::CASE_REGISTER, schema: self::CASE_SCHEMA, id: $caseId));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the payment state of a case could not be read from shillinq',
