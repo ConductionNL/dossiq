@@ -19,7 +19,7 @@
  * is written, because the settings are instance-wide and the rig is shared.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { STORAGE_STATE } from './helpers/auth.ts'
@@ -35,6 +35,8 @@ import { CasesSavedView, VIEW_OVERRIDES_APPLIED } from './helpers/page-component
 
 const ME = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
 const SETTINGS = '/index.php/settings/admin/dossiq'
+/** The tab the Queue urgency section sits on; the admin page keeps its tab in the URL fragment. */
+const URGENCY_TAB = /^(Advanced|Geavanceerd)\b/
 const HIGH = `${RUN_PREFIX} queue urgency high`
 const LOW = `${RUN_PREFIX} queue urgency low`
 const DEFAULTS = {
@@ -62,6 +64,39 @@ async function writeSettings(values: Record<string, string>): Promise<void> {
 		data: values,
 	})
 	expect(res.ok(), 'the settings write must answer 2xx').toBeTruthy()
+}
+
+/**
+ * Open the admin settings on the tab that holds the Queue urgency section.
+ *
+ * The admin page is one tabbed shell (admin-settings-tabs): the section is
+ * `#section-queue-urgency` on the Advanced tab, its fields are the library's
+ * `cn-settings-field-<key>` and its button `cn-settings-fields-save`.
+ *
+ * @param page The page.
+ * @return The section.
+ */
+async function openUrgencySection(page: Page): Promise<Locator> {
+	await page.goto(`${SETTINGS}#advanced`)
+	const tab = page.getByRole('tab', { name: URGENCY_TAB })
+	await expect(tab).toBeVisible({ timeout: 60_000 })
+	if ((await tab.getAttribute('aria-selected')) !== 'true') {
+		await tab.click()
+	}
+	const section = page.locator('#section-queue-urgency')
+	await expect(section).toBeVisible({ timeout: 60_000 })
+	return section
+}
+
+/**
+ * The input of one queue urgency field.
+ *
+ * @param section The Queue urgency section.
+ * @param key The app config key.
+ * @return The input.
+ */
+function urgencyInput(section: Locator, key: string): Locator {
+	return section.locator(`[data-testid="cn-settings-field-${key}"] input`)
 }
 
 /**
@@ -177,44 +212,30 @@ test.describe('configurable-queue-urgency', () => {
 
 	// @e2e openspec/specs/admin-settings/spec.md#scenario-the-section-shows-the-defaults
 	test('the admin section shows the defaults', async ({ page }) => {
-		await page.goto(SETTINGS)
-		const section = page.locator('[data-testid="queue-urgency-settings"]')
-		await expect(section).toBeVisible({ timeout: 60_000 })
+		const section = await openUrgencySection(page)
 
-		await expect(
-			section.locator('[data-testid="queue-urgency-criticalDays"] input'),
-		).toHaveValue('3')
-		await expect(
-			section.locator('[data-testid="queue-urgency-warningDays"] input'),
-		).toHaveValue('7')
-		await expect(
-			section.locator('[data-testid="queue-urgency-priorityWeight"] input'),
-		).toHaveValue('10')
-		await expect(
-			section.locator('[data-testid="queue-urgency-idleWeight"] input'),
-		).toHaveValue('0.5')
+		await expect(urgencyInput(section, 'queue_critical_days')).toHaveValue('3')
+		await expect(urgencyInput(section, 'queue_warning_days')).toHaveValue('7')
+		await expect(urgencyInput(section, 'queue_priority_weight')).toHaveValue('10')
+		await expect(urgencyInput(section, 'queue_idle_weight')).toHaveValue('0.5')
 	})
 
 	// @e2e openspec/specs/admin-settings/spec.md#scenario-a-saved-threshold-comes-back-after-a-reload
 	test('a saved threshold comes back after a reload', async ({ page }) => {
-		await page.goto(SETTINGS)
-		const section = page.locator('[data-testid="queue-urgency-settings"]')
-		await expect(section).toBeVisible({ timeout: 60_000 })
+		const section = await openUrgencySection(page)
 
-		await section
-			.locator('[data-testid="queue-urgency-criticalDays"] input')
-			.fill('5')
-		await section.locator('[data-testid="queue-urgency-save"]').click()
-		await expect(section.getByText(/^(Saved|Opgeslagen)$/)).toBeVisible({
+		await urgencyInput(section, 'queue_critical_days').fill('5')
+		await section.getByTestId('cn-settings-fields-save').click()
+		await expect(section.getByText(/^(Saved|Opgeslagen)\.?$/)).toBeVisible({
 			timeout: 30_000,
 		})
 
 		// Nextcloud's app config is cached per request for a few seconds; the
 		// reload reads the initial state the server renders.
 		await page.waitForTimeout(4_000)
-		await page.reload()
-		await expect(
-			section.locator('[data-testid="queue-urgency-criticalDays"] input'),
-		).toHaveValue('5', { timeout: 60_000 })
+		const reloaded = await openUrgencySection(page)
+		await expect(urgencyInput(reloaded, 'queue_critical_days')).toHaveValue('5', {
+			timeout: 60_000,
+		})
 	})
 })
