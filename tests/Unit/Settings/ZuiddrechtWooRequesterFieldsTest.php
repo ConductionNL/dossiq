@@ -43,7 +43,12 @@ class ZuiddrechtWooRequesterFieldsTest extends TestCase {
 	 */
 	private function wooRequests(): array {
 		$folder = __DIR__.'/../../../lib/Settings/example-sets';
-		$files  = array_merge([$folder.'/zuiddrecht.json'], (glob($folder.'/zuiddrecht.d/*.json') ?: []));
+		$fragments = glob($folder.'/zuiddrecht.d/*.json');
+		if ($fragments === false) {
+			$fragments = [];
+		}
+
+		$files = array_merge([$folder.'/zuiddrecht.json'], $fragments);
 		$cases  = [];
 		foreach ($files as $file) {
 			$set = json_decode((string) file_get_contents($file), true);
@@ -89,7 +94,8 @@ class ZuiddrechtWooRequesterFieldsTest extends TestCase {
 	public function testEachAnswerPointsAtItsCaseTypesDefinition(): void {
 		foreach ($this->wooRequests() as $key => $case) {
 			foreach (($case['data']['properties'] ?? []) as $answer) {
-				$this->assertSame(expected: 1, actual: preg_match('/^\{\{lookup:([A-Za-z]+)\}\}$/', (string) $answer['propertyDefinition'], $match), message: $key);
+				$found = preg_match('/^\{\{lookup:([A-Za-z]+)\}\}$/', (string) $answer['propertyDefinition'], $match);
+				$this->assertSame(expected: 1, actual: $found, message: $key);
 				$lookup = ($case['lookups'][$match[1]] ?? []);
 				$this->assertSame(expected: 'propertyDefinition', actual: ($lookup['schema'] ?? ''), message: $key);
 				$this->assertSame(
