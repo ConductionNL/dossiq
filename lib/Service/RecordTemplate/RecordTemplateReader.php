@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
+ * @spec openspec/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Reads OpenRegister record templates for the signed-in caller.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
+ * @spec openspec/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
  */
 class RecordTemplateReader implements RecordTemplateReaderInterface {
 
@@ -90,7 +90,7 @@ class RecordTemplateReader implements RecordTemplateReaderInterface {
 	 * @throws RuntimeException When OpenRegister is not installed.
 	 * @throws Throwable        When OpenRegister fails for any reason but "no such template".
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
+	 * @spec openspec/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
 	 */
 	public function find(string $uuid, string $schema): ?array {
 		$userId = $this->callerId();

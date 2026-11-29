@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use RuntimeException;
 /**
  * Reads, records and copies Woo search plans and request configurations.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
  */
 class WooSearchPlans implements WooSearchPlansInterface {
 
@@ -93,7 +93,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 *
 	 * @return array<string, mixed>|null The plan row.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function planOf(string $caseId): ?array {
 		return $this->rowOfCase(configKey: self::PLAN_SCHEMA, caseId: $caseId);
@@ -121,7 +121,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 *
 	 * @return array<string, mixed>|null The plan row.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function recorded(string $caseId): ?array {
 		$plan = $this->planOfCase(caseId: $caseId);
@@ -139,7 +139,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 *
 	 * @return array<int, string> The names.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	public function custodianNames(array $plan): array {
 		$names = [];
@@ -169,7 +169,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 *
 	 * @throws WooCorpusRefused When the plan is incomplete, or names a template the caller cannot use.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	public function record(string $caseId, array $input, string $userId, string $startedFrom=''): array {
 		$plan = $this->validated(input: $input);
@@ -237,7 +237,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 * @return array<string, mixed>|null The new configuration, null when `$from` names neither a case
 	 *                                   with a configuration nor a template the caller may use.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
 	public function startFrom(string $caseId, string $from): ?array {
 		if ($from === $caseId) {
@@ -317,7 +317,7 @@ class WooSearchPlans implements WooSearchPlansInterface {
 	 *
 	 * @return string The configured schema id, '' when the schema is not configured.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 	 */
 	public function templateSchema(): string {
 		return trim((string)$this->settingsService->getConfigValue(self::CONFIGURATION_SCHEMA));

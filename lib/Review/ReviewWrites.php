@@ -153,7 +153,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @return array{status: string, granted: int, revoked: int, refused: int} What the reconcile did.
 	 *
-	 * @spec openspec/changes/woo-review-recall-and-stopping/tasks.md#1-the-stopping-rule
+	 * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/tasks.md#1-the-stopping-rule
 	 */
 	public function ruleStored(string $caseId): array {
 		return $this->reviewerAccess->reconcile(caseId: $caseId);

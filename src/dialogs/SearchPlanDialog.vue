@@ -15,7 +15,7 @@
   files, the systems and the terms, never the period, and the recorded plan
   names the template it started from (REQ-WRC-005).
 
-  @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+  @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 -->
 <template>
 	<NcDialog
@@ -318,13 +318,13 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
+		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
 		targetCaseId() {
 			const given = this.caseId.startsWith('@') ? '' : this.caseId
 			return given || String(this.$route?.params?.id ?? '')
 		},
 
-		/** @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
+		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
 		complete() {
 			return (
 				this.custodianAndSystemNamed
@@ -354,7 +354,7 @@ export default {
 				&& this.periodFrom <= this.periodTo
 		},
 
-		/** @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
+		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
 		recordedLine() {
 			if (!this.plan?.recordedAt) {
 				return this.plan
@@ -368,7 +368,7 @@ export default {
 		},
 	},
 
-	/** @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
+	/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
 	async mounted() {
 		await Promise.all([this.loadSources(), this.loadPlan()])
 	},
@@ -381,7 +381,7 @@ export default {
 		 * The systems a plan can name, as the case's source list names them.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		async loadSources() {
 			try {
@@ -396,7 +396,7 @@ export default {
 		 * The plan as it stands, and its history.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		async loadPlan() {
 			try {
@@ -415,7 +415,7 @@ export default {
 		 *
 		 * @param {object|null} plan The plan.
 		 * @return {void}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		fill(plan) {
 			this.plan = plan
@@ -448,7 +448,7 @@ export default {
 		 *
 		 * @param {{uuid: string, values: object}|null} template The chosen template, null when cleared.
 		 * @return {void}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
 		 */
 		applyTemplate(template) {
 			this.startedFrom = template?.id ?? ''
@@ -477,7 +477,7 @@ export default {
 		 *
 		 * @param {string} planId The plan's uuid.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		async loadHistory(planId) {
 			try {
@@ -498,7 +498,7 @@ export default {
 		 *
 		 * @param {string} tail The path after the case.
 		 * @return {string} The url.
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		url(tail) {
 			return generateUrl(
@@ -512,7 +512,7 @@ export default {
 		 * @param {string} id The source id.
 		 * @param {boolean} on Whether it is ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		toggle(id, on) {
 			this.systems = on
@@ -524,7 +524,7 @@ export default {
 		 * Record the plan.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		async save() {
 			if (!this.complete || this.busy) {

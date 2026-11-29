@@ -9,7 +9,7 @@
  * are all given; the plan is sent to dossiq's PUT /woo/plan; and the history
  * is the plan's OpenRegister audit trail.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -52,7 +52,7 @@ interface RecordTemplateReaderInterface {
 	 * @throws RuntimeException When OpenRegister is not installed.
 	 * @throws Throwable        When OpenRegister fails for any reason but "no such template".
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
+	 * @spec openspec/specs/record-template-start/spec.md#requirement-a-named-record-template-is-read-as-the-caller-req-rts-001
 	 */
 	public function find(string $uuid, string $schema): ?array;
 }//end interface

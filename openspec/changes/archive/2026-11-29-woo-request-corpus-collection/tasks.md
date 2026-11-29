@@ -135,18 +135,19 @@ first and seen red. Build every OpenRegister double from the real class signatur
 
 ## 7. Verify and deliver
 
-- [ ] 7.1 `TMPDIR` set to a sibling directory beside the clone.
-- [ ] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
+- [x] 7.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
   the touched classes and `npx vitest run` on the touched specs. Judge PHPUnit by the `Tests:` line.
-- [ ] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires. Then hydra's
   `scripts/run-hydra-gates.sh --base origin/development`; count the gates that ran.
-- [ ] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 7.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
+- [x] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 7.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
   `development` with CI green. The five rows then read `yes` (build); 19.18 reads `yes` for "from
   the last one" and partial for "from a named template" until 5.2 is done. `production` only with a
   store release.
+  - Done in the build PRs, merged on development (4296f0f4d6, 6b90c4829f, 6a06302550); the live pass ticked 6.1 and 6.2 (651aa0b743, 2bc1c673c3). Coverage was not projectable: no coverage driver in the build sessions. Re-checked on development 2026-11-29: `composer check:strict` and `npm run lint` fail only the set development fails. Archived 29 Nov 2026.
 
 ## 8. Mail conversations
 

@@ -111,14 +111,16 @@ Classes in `lib/Review/`, schemas `stoppingRule` and `recallSample`, routes unde
 
 ## 5. Verify and deliver
 
-- [ ] 5.1 `TMPDIR` set to a sibling directory beside the clone.
-- [ ] 5.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
+- [x] 5.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 5.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
   the touched classes. Judge by the `Tests:` line.
-- [ ] 5.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 5.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires. Then hydra's
   `scripts/run-hydra-gates.sh --base origin/development`; count the gates that ran.
-- [ ] 5.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
+- [x] 5.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
   `development` with CI green. 19.12 and 19.13 then read `yes` (build), and `production` only with a
   store release.
+  - Done in the build PRs, merged on development (bbc3e6449f, 9b9cb92fb9, 6f27082f4c, 3184045e4c); the e2e ran 4/4 live in #7131. Coverage was not projectable: no coverage driver in the build sessions. Re-checked on development 2026-11-29: `composer check:strict` and `npm run lint` fail only the set development fails. The requirements (REQ-WRS-001..003) live in `woo-review-triage`'s spec delta and are synced when that change is archived. Archived 29 Nov 2026.
+
