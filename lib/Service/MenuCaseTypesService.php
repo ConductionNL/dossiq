@@ -234,7 +234,8 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	/**
 	 * The current visible case types with their handling teams, sorted by title.
 	 *
-	 * @return array<int, array{id: string, title: string, identifier: string, icon: string, description: string, teams: array<int, string>}> The case types.
+	 * @return array<int, array{id: string, title: string, identifier: string, icon: string, description: string, teams: array<int, string>}>
+	 *         The case types.
 	 *
 	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44

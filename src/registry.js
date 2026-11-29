@@ -133,6 +133,7 @@ const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
 const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
 const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
+const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDialog.vue'), 'GrantRecoverDialog')
 const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
 const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
 const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
@@ -143,6 +144,7 @@ const CaseLocationDialog = lazyComponent(() => import('./dialogs/CaseLocationDia
 const CasePlanFollowUpDialog = lazyComponent(() => import('./dialogs/CasePlanFollowUpDialog.vue'), 'CasePlanFollowUpDialog')
 const CasePublishDialog = lazyComponent(() => import('./dialogs/CasePublishDialog.vue'), 'CasePublishDialog')
 const CaseRawDataDialog = lazyComponent(() => import('./dialogs/CaseRawDataDialog.vue'), 'CaseRawDataDialog')
+const CaseFlowRunsDialog = lazyComponent(() => import('./dialogs/CaseFlowRunsDialog.vue'), 'CaseFlowRunsDialog')
 const CaseRebindDialog = lazyComponent(() => import('./dialogs/CaseRebindDialog.vue'), 'CaseRebindDialog')
 const CaseSplitDialog = lazyComponent(() => import('./dialogs/CaseSplitDialog.vue'), 'CaseSplitDialog')
 const CaseStartFlowDialog = lazyComponent(() => import('./dialogs/CaseStartFlowDialog.vue'), 'CaseStartFlowDialog')
@@ -484,6 +486,13 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `grant-settle` header action (REQ-SUB-CASE-01). Lists the case's settlements not determined yet with the granted amount, the advances and the actual costs as stored (GET /api/cases/{caseId}/grant-chain), and posts the three figures to POST /api/subsidies/vaststellingen/{id}/vast; the server settles and proposes a draft recovery when the advances exceed the settled amount, which the dialog reports.",
 	},
+	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	GrantRecoverDialog: {
+		kind: 'modal',
+		component: GrantRecoverDialog,
+		propsSchema: {},
+		_note: "CaseDetail `grant-recover` header action (REQ-SUB-CASE-01). Lists the case's recoveries still waiting for the manager (GET /api/cases/{caseId}/grant-accountability) and posts the chosen one to POST /api/subsidies/terugvorderingen/{id}/opleggen; the server imposes it with the objection and payment terms from today, and the dialog says when it is due.",
+	},
 	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
@@ -653,6 +662,15 @@ const registry = {
 		component: CaseRawDataDialog,
 		propsSchema: {},
 		_note: 'The Raw data entry of the CaseDetail Inspect action. NOT CnObjectMetadataModal, which the design named: that component takes a REQUIRED `objectData` object and an open-modal action forwards its props verbatim, so the manifest has no way to hand it the case, and what it renders is the `@self` block rather than the record, so it would answer who owns the case and never show a stored property. Deleted the day nextcloud-vue ships a metadata modal that resolves its own object from the page context. It reads the case from the ROUTE, for the reason CaseCopyDialog does. Hiding it from a handler is an affordance and not a control: the fetch goes to OpenRegister, which refuses on its own, and the dialog prints the refusal rather than opening empty.',
+	},
+
+	// --- Every flow run on the case, each opening OpenRegister's run page (row 2.22, REQ-CRS-27). ---
+	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+	CaseFlowRunsDialog: {
+		kind: 'modal',
+		component: CaseFlowRunsDialog,
+		propsSchema: {},
+		_note: 'The View flow runs entry of the CaseDetail Inspect action. It replaced a navigate to /apps/openregister/#/flows/runs?subjectUuid=…, which OpenRegister (HTML5 history router, no per-subject runs list) answered with its start page. Lists the case\'s running and finished runs from OpenRegister\'s subject-scoped reads and opens each on OpenRegister\'s run page, whose Steps and Context tabs hold the steps and the variables. Reads the case from the ROUTE, as CaseRawDataDialog does.',
 	},
 
 	// --- Start a sub-process for the case (case-actions-menu, row A25). ---

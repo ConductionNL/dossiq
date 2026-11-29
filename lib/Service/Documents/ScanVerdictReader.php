@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Reads the verdict `files_antivirus` recorded for a file id.
+ *
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 class ScanVerdictReader implements ScanVerdictReaderInterface {
 	/**

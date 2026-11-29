@@ -109,6 +109,8 @@ $extra = [
         // {vaststellingId}/{beschikkingId} against $determinationId/$decisionId
         // and answered HTTP 400 on every call.
     ['name' => 'subsidie#finalizeVaststelling', 'url' => '/api/subsidies/vaststellingen/{determinationId}/vast', 'verb' => 'POST'],
+        // The manager imposes a recovery the settlement proposed (grant-cases-from-application-to-settlement 1.2b).
+    ['name' => 'grantRecovery#impose', 'url' => '/api/subsidies/terugvorderingen/{recoveryId}/opleggen', 'verb' => 'POST'],
     ['name' => 'subsidie#signBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/sign', 'verb' => 'POST'],
     ['name' => 'subsidie#publishBeschikking', 'url' => '/api/subsidies/beschikkingen/{decisionId}/publish', 'verb' => 'POST'],
     ['name' => 'subsidie#transition', 'url' => '/api/subsidies/{id}/transition', 'verb' => 'POST'],
@@ -920,6 +922,7 @@ $extra = [
     // A resident pays the fee of the case they filed (portal-fee-pay-action REQ-PFP-001);
     // portaliq forwards the endpoint action `payFee` with a signed X-Portal-Subject assertion.
     ['name' => 'portalFee#pay', 'url' => '/api/portal/fee/pay', 'verb' => 'POST'],
+    ['name' => 'portalFee#status', 'url' => '/api/portal/fee/status', 'verb' => 'POST'],
     // Gather documents on a Woo case (woo-requests-gather-documents-from-sources D-2, D-3).
     ['name' => 'wooSources#index',  'url' => '/api/cases/{id}/woo/sources',        'verb' => 'GET'],
     ['name' => 'wooSources#search', 'url' => '/api/cases/{id}/woo/sources/search', 'verb' => 'POST'],

@@ -31,6 +31,19 @@ export async function loadGrantChain(caseId) {
 }
 
 /**
+ * Read the recoveries the settlements of the case's grants proposed.
+ *
+ * @param {string} caseId The case uuid.
+ * @return {Promise<Array<object>>} The recoveries, each with its amount, status and whether the manager approved it.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ */
+export async function loadRecoveries(caseId) {
+	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-accountability`))
+	return Array.isArray(data?.recoveries) ? data.recoveries : []
+}
+
+/**
  * The words for one execution in a picker: its application number, else its id.
  *
  * @param {object} execution An execution of the grant chain.
