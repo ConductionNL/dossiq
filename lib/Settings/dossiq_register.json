@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.109"
+        "version": "0.20.110"
     },
     "x-openregister": {
         "type": "application",
@@ -3765,7 +3765,6 @@
                             "medium",
                             "high"
                         ],
-                        "default": "medium",
                         "description": "How much it matters if this case goes wrong. One half of what the case type's matrix reads to derive the priority; urgency is the other half. They are two questions rather than one scale because a different person often knows each, and turning the pair into a priority is work the product should do rather than a handler.",
                         "title": "Impact",
                         "facetable": true,
@@ -3783,7 +3782,6 @@
                             "medium",
                             "high"
                         ],
-                        "default": "medium",
                         "description": "How soon this case matters. The other half of the pair the case type's matrix reads. A case type may declare a default for a new case, and an intake channel that creates cases takes that default rather than inventing one.",
                         "title": "Urgency",
                         "facetable": true,
@@ -5733,7 +5731,7 @@
             "caseObject": {
                 "slug": "caseObject",
                 "icon": "CubeOutline",
-                "version": "1.2.0",
+                "version": "1.2.1",
                 "x-zgw-equivalent": "ZaakObject",
                 "title": "Case Object",
                 "description": "Links an external object to a case",
@@ -5743,9 +5741,9 @@
                     "objectType"
                 ],
                 "configuration": {
-                    "objectNameField": "case | objectIdentification | objectType",
+                    "objectNameField": "{{ case | objectIdentification | objectType }}",
                     "objectDescriptionField": "description",
-                    "x-notes": "THE NAME OF A LINK ROW IS THE CASE IT BELONGS TO, and that is what makes the reverse view readable. OpenRegister's /referenced-by groups the records that reference an object and titles each row with the stored object NAME, which it fills from objectNameField at save time. A caseObject is the row that holds the reference, so the group on a building's page is a list of link rows; naming each one after its case is what turns that list into the answer to 'which cases is this building in'. THE FIRST LINK IN THE CHAIN IS THE RELATION ITSELF, NOT A MIRROR OF IT: `case` carries a $ref, so MetadataHydrationHandler resolves the uuid to the referenced case's own name through the name cache. A calculated mirror was tried first and is wrong here, because metadata is hydrated in SaveObject BEFORE ObjectCreatingEvent materialises a calculation, so the mirror is empty on the save that names the row and the name would only arrive on the next one. The chain falls back to the identification and then to the required objectType, so a row is never unnamed.",
+                    "x-notes": "THE NAME OF A LINK ROW IS THE CASE IT BELONGS TO, and that is what makes the reverse view readable. OpenRegister's /referenced-by groups the records that reference an object and titles each row with the stored object NAME, which it fills from objectNameField at save time. A caseObject is the row that holds the reference, so the group on a building's page is a list of link rows; naming each one after its case is what turns that list into the answer to 'which cases is this building in'. THE FIRST LINK IN THE CHAIN IS THE RELATION ITSELF, NOT A MIRROR OF IT: `case` carries a $ref, so MetadataHydrationHandler resolves the uuid to the referenced case's own name through the name cache. THE CHAIN IS WRITTEN AS A TEMPLATE ({{ ... }}) ON PURPOSE: OpenRegister resolves relations only inside a template; a bare `case | objectIdentification | objectType` chain stores the case uuid as the name (seen live 29 Nov 2026). A calculated mirror was tried first and is wrong here, because metadata is hydrated in SaveObject BEFORE ObjectCreatingEvent materialises a calculation, so the mirror is empty on the save that names the row and the name would only arrive on the next one. The chain falls back to the identification and then to the required objectType, so a row is never unnamed.",
                     "x-openregister-lenses": {
                         "objectTitle": {
                             "through": "objectUrl",

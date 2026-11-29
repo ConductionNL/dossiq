@@ -108,7 +108,8 @@ test.describe('My Work spec coverage', () => {
 		await expect(page.locator('table').getByText(TITLE)).toBeVisible({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/specs/my-work/spec.md#row-fields
+	// Not a citation of my-work "Row fields": it reads the identifier and title of
+	// the six fields that scenario names (group 3 of e2e-citation-integrity).
 	test('a card shows the identifier and title of the case', async ({ page }) => {
 		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
 		await openMyWork(page)

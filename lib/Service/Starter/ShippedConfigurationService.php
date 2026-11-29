@@ -105,16 +105,6 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
-	 * The installed version of every set, read from the ledger once per request.
-	 *
-	 * Constructed rather than injected: it is this service's per-request memo,
-	 * and only this service writes the ledger it remembers.
-	 *
-	 * @var InstalledSetVersions
-	 */
-	private InstalledSetVersions $setVersions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param StarterStore       $store       The OpenRegister seam.
@@ -130,7 +120,6 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
 	) {
-		$this->setVersions = new InstalledSetVersions();
 	}//end __construct()
 
 	/**
@@ -245,9 +234,11 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param LedgerStamp $stamp The stamp.
 	 *
 	 * @return bool True when the stamp was written.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
-		$this->setVersions->forget();
+		$this->sets->installed()->forget();
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -272,6 +263,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 			payload: $payload,
 			id: $updates,
 		);
+		// Again after the write: a read that ran during it must not be kept.
+		$this->sets->installed()->forget();
 
 		return ($saved !== null);
 	}//end writeStamp()
@@ -358,7 +351,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		// The package catalogue asks once per package, and a page's setup status
 		// asks for the catalogue more than once: the first ask reads the whole
 		// ledger once and answers every set.
-		return $this->setVersions->versionOf(store: $this->store, ledgerKey: self::LEDGER, set: $set);
+		return $this->sets->installed()->versionOf(store: $this->store, ledgerKey: self::LEDGER, set: $set);
 	}//end installedVersion()
 
 	/**

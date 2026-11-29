@@ -101,7 +101,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
 	 */
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
 
@@ -110,7 +110,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var array<string, mixed>
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
 	 */
 	private const SUPPLIER_ATTACHMENTS_FIELD = PortalConversation::ATTACHMENTS_FIELD;
 
@@ -824,8 +824,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/tasks.md#3
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/tasks.md#3
 	 */
 	private function supplierReplyAction(): array {
 		return [
