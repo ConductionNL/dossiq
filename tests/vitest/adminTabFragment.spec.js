@@ -75,6 +75,92 @@ describe('scrollToWhenDrawn', () => {
 		scrollToWhenDrawn('', { doc, nextFrame: (cb) => cb() })
 		expect(doc.getElementById).not.toHaveBeenCalled()
 	})
+
+	/**
+	 * An element whose top follows a script: before frame i its top becomes drift[i] (when given),
+	 * and scrolling it into view puts it back at 0.
+	 *
+	 * @param {number[]} drift The top the element moves to before each frame.
+	 * @return {object} The fake element.
+	 */
+	function driftingElement(drift) {
+		let frame = 0
+		let top = 0
+		return {
+			scrollIntoView: vi.fn(() => { top = 0 }),
+			getBoundingClientRect: vi.fn(() => ({ top })),
+			advance: () => {
+				if (frame < drift.length) {
+					top = drift[frame]
+				}
+				frame++
+			},
+		}
+	}
+
+	/**
+	 * A frame scheduler the test steps by hand.
+	 *
+	 * @return {object} nextFrame, run(count, before) and the number of pending frames.
+	 */
+	function frameQueue() {
+		const queue = []
+		return {
+			nextFrame: (cb) => queue.push(cb),
+			run(count, before = () => {}) {
+				for (let i = 0; i < count && queue.length > 0; i++) {
+					before()
+					queue.shift()()
+				}
+			},
+			get pending() { return queue.length },
+		}
+	}
+
+	it('scrolls back when a card above it loads and pushes the section down', () => {
+		const element = driftingElement([0, 0, 480])
+		const doc = { getElementById: () => element, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+		const frames = frameQueue()
+		scrollToWhenDrawn('section-x', { doc, nextFrame: frames.nextFrame, stableFrames: 3, settleFrames: 50 })
+		frames.run(50, () => element.advance())
+		// Once on finding it, once when the table above pushed it down by 480.
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
+		expect(frames.pending).toBe(0)
+		expect(doc.addEventListener).toHaveBeenCalledTimes(4)
+		expect(doc.removeEventListener).toHaveBeenCalledTimes(4)
+	})
+
+	it('stops watching once the reader scrolls themselves', () => {
+		const listeners = {}
+		const element = driftingElement([])
+		const doc = {
+			getElementById: () => element,
+			addEventListener: vi.fn((name, cb) => { listeners[name] = cb }),
+			removeEventListener: vi.fn(),
+		}
+		const frames = frameQueue()
+		scrollToWhenDrawn('section-x', { doc, nextFrame: frames.nextFrame, stableFrames: 100, settleFrames: 100 })
+		frames.run(2)
+		listeners.wheel()
+		element.getBoundingClientRect.mockReturnValue({ top: -900 })
+		frames.run(10)
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(1)
+		expect(frames.pending).toBe(0)
+	})
+
+	it('gives up keeping it in view after the settle budget', () => {
+		let top = 0
+		const element = {
+			scrollIntoView: vi.fn(),
+			getBoundingClientRect: () => ({ top: top += 10 }),
+		}
+		const frames = frameQueue()
+		scrollToWhenDrawn('section-x', { doc: { getElementById: () => element }, nextFrame: frames.nextFrame, stableFrames: 3, settleFrames: 5 })
+		frames.run(100)
+		// Found once, then scrolled back on each of the five frames it kept moving.
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(6)
+		expect(frames.pending).toBe(0)
+	})
 })
 
 describe('the admin page wiring', () => {

@@ -38,19 +38,31 @@ export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab'
 }
 
 /**
- * Scroll the element with this id into view as soon as it exists. A lazy tab
- * draws its panel a few frames after mount, so this looks again on each
- * animation frame, up to `frames` times.
+ * Scroll the element with this id into view as soon as it exists, and keep it
+ * there while the page settles. A lazy tab draws its panel a few frames after
+ * mount, so this looks again on each animation frame, up to `frames` times.
+ * Cards above the section then load their rows and push it down, so once it
+ * is in view this checks its position each frame and scrolls back when it
+ * moved, until it held still for `stableFrames` frames, `settleFrames` frames
+ * passed, or the reader scrolled, clicked or typed themselves.
  *
  * @param {string} id The element id.
  * @param {object} options The document and frame scheduler to use, and how many frames to wait.
  * @param {Document} options.doc The document to look in.
  * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
  * @param {number} options.frames How many frames to look before giving up.
+ * @param {number} options.stableFrames How many frames the element must hold still before watching stops.
+ * @param {number} options.settleFrames How many frames at most to keep the element in view.
  * @return {void}
  * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
-export function scrollToWhenDrawn(id, { doc = globalThis.document, nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb), frames = 120 } = {}) {
+export function scrollToWhenDrawn(id, {
+	doc = globalThis.document,
+	nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb),
+	frames = 120,
+	stableFrames = 30,
+	settleFrames = 600,
+} = {}) {
 	if (!id || !doc) {
 		return
 	}
@@ -58,6 +70,7 @@ export function scrollToWhenDrawn(id, { doc = globalThis.document, nextFrame = (
 		const element = doc.getElementById(id)
 		if (element) {
 			element.scrollIntoView({ block: 'start' })
+			keepInView(element, { doc, nextFrame, stableFrames, settleFrames })
 			return
 		}
 		if (left > 0) {
@@ -65,4 +78,54 @@ export function scrollToWhenDrawn(id, { doc = globalThis.document, nextFrame = (
 		}
 	}
 	look(frames)
+}
+
+/** The reader's own moves that end the watch: they now decide where the page is. */
+const READER_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+
+/**
+ * Hold a scrolled-to element in view while content above it still loads.
+ *
+ * @param {Element} element The element that was scrolled into view.
+ * @param {object} options See scrollToWhenDrawn.
+ * @param {Document} options.doc The document whose reader events end the watch.
+ * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
+ * @param {number} options.stableFrames How many frames the element must hold still before watching stops.
+ * @param {number} options.settleFrames How many frames at most to keep the element in view.
+ * @return {void}
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ */
+export function keepInView(element, { doc, nextFrame, stableFrames, settleFrames }) {
+	if (typeof element.getBoundingClientRect !== 'function') {
+		return
+	}
+	let stopped = false
+	const stop = () => {
+		stopped = true
+	}
+	const listen = typeof doc?.addEventListener === 'function'
+	if (listen) {
+		READER_EVENTS.forEach((name) => doc.addEventListener(name, stop, { once: true, passive: true, capture: true }))
+	}
+	const finish = () => {
+		if (listen && typeof doc.removeEventListener === 'function') {
+			READER_EVENTS.forEach((name) => doc.removeEventListener(name, stop, { capture: true }))
+		}
+	}
+	let top = element.getBoundingClientRect().top
+	const watch = (left, still) => {
+		if (stopped || left <= 0 || still >= stableFrames) {
+			finish()
+			return
+		}
+		const now = element.getBoundingClientRect().top
+		if (Math.abs(now - top) > 1) {
+			element.scrollIntoView({ block: 'start' })
+			top = element.getBoundingClientRect().top
+			nextFrame(() => watch(left - 1, 0))
+			return
+		}
+		nextFrame(() => watch(left - 1, still + 1))
+	}
+	nextFrame(() => watch(settleFrames, 0))
 }
