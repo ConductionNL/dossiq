@@ -534,6 +534,46 @@
                 },
                 "submitLabel": "Antwoord versturen",
                 "successMessage": "Wij hebben uw antwoord ontvangen. U hoort van ons of wij nog iets nodig hebben."
+            },
+            {
+                "id": "payFee",
+                "label": "Betalen",
+                "audiences": [
+                    "citizen",
+                    "client"
+                ],
+                "endpoint": "/index.php/apps/dossiq/api/portal/fee/pay",
+                "method": "POST",
+                "minTrust": "substantial",
+                "fields": [
+                    "reference",
+                    "amount",
+                    "currency",
+                    "description",
+                    "returnUrl"
+                ],
+                "requiredFields": [
+                    "reference",
+                    "amount"
+                ],
+                "fieldConfigs": {
+                    "reference": {
+                        "visible": false
+                    },
+                    "amount": {
+                        "visible": false
+                    },
+                    "currency": {
+                        "visible": false
+                    },
+                    "description": {
+                        "visible": false
+                    },
+                    "returnUrl": {
+                        "visible": false
+                    }
+                },
+                "submitLabel": "Betalen"
             }
         ],
         "collections": [
@@ -1673,6 +1713,46 @@
                 },
                 "submitLabel": "Antwoord versturen",
                 "successMessage": "Wij hebben uw antwoord ontvangen. U hoort van ons of wij nog iets nodig hebben."
+            },
+            {
+                "id": "payFee",
+                "label": "Betalen",
+                "audiences": [
+                    "citizen",
+                    "client"
+                ],
+                "endpoint": "/index.php/apps/dossiq/api/portal/fee/pay",
+                "method": "POST",
+                "minTrust": "substantial",
+                "fields": [
+                    "reference",
+                    "amount",
+                    "currency",
+                    "description",
+                    "returnUrl"
+                ],
+                "requiredFields": [
+                    "reference",
+                    "amount"
+                ],
+                "fieldConfigs": {
+                    "reference": {
+                        "visible": false
+                    },
+                    "amount": {
+                        "visible": false
+                    },
+                    "currency": {
+                        "visible": false
+                    },
+                    "description": {
+                        "visible": false
+                    },
+                    "returnUrl": {
+                        "visible": false
+                    }
+                },
+                "submitLabel": "Betalen"
             }
         ],
         "collections": [

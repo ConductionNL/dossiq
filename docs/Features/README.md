@@ -67,6 +67,7 @@ Dossiq is a Nextcloud case management app (zaaksysteem) for Dutch municipalities
 | Consultation Management | Public participation (inspraak) with response collection and nota van beantwoording | Omgevingswet, Awb | Planned | [consultation-management.md](consultation-management.md) |
 | WOO Case Type | Open Government Act disclosure requests with redaction, zienswijze, and publication | Woo, Forum Standaardisatie | Planned | [woo-case-type.md](woo-case-type.md) |
 | Legesberekening | Automated municipal fee calculation based on the legesverordening | Legesverordening | Planned | [legesberekening.md](legesberekening.md) |
+| Portal fee payment | A resident pays a form's fee for the case they filed, through shillinq | - | Built | [portal-fee-payment.md](portal-fee-payment.md) |
 | Case Email Integration | Link email communication to cases and create cases from incoming email | ZGW, Nextcloud Mail | Planned | [case-email-integration.md](case-email-integration.md) |
 | Appointment Scheduling | Schedule hearings, consultations, and inspections linked to cases | Nextcloud Calendar | Planned | [appointment-scheduling.md](appointment-scheduling.md) |
 | Case Sharing & Collaboration | Cross-department and federated case sharing with role-based access | Nextcloud Federation | Planned | [case-sharing-collaboration.md](case-sharing-collaboration.md) |
