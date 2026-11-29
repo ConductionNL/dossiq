@@ -152,9 +152,21 @@ test.describe('REQ-DT-30 the report says which clock it counted on', () => {
 			'wall-clock': 'Hours, wall clock',
 		}
 
-		await page.goto('/index.php/apps/dossiq/#/process-mining')
-		const table = page.getByTestId('pm-dwell-by-assignee')
-		await expect(table).toBeVisible({ timeout: 30_000 })
+		// By path: the app routes in history mode, and `#/process-mining`
+		// landed on the start page. The card is the manifest's
+		// `pm-dwell-by-assignee` widget, found by its title (no element carries
+		// the widget id); the dashboard mounts cards as they near the
+		// viewport, so scroll until it is there.
+		await page.goto('/index.php/apps/dossiq/process-mining')
+		const table = page.locator('.cn-widget-wrapper').filter({
+			has: page.getByRole('heading', { name: /^(Dwell time by handler|Doorlooptijd per behandelaar)$/ }),
+		})
+		for (let i = 0; i < 12 && (await table.count()) === 0; i++) {
+			await page.mouse.wheel(0, 800)
+			await page.waitForTimeout(500)
+		}
+		await table.first().scrollIntoViewIfNeeded()
+		await expect(table.first()).toBeVisible({ timeout: 30_000 })
 
 		// The header is the disclosure, so it is read off the rendered page
 		// rather than inferred from the payload: a page that computed the
