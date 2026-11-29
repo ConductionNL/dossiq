@@ -26,6 +26,8 @@ namespace OCA\Dossiq\Service\Routing;
 
 /**
  * Builds the `routingNote` of a case.
+ *
+ * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
  */
 final class RoutingNote {
 
