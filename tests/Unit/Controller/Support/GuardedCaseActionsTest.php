@@ -196,7 +196,7 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->decisions->expects($this->once())->method('generateBeschikking')
 			->with('case-1', 'refused', '')->willReturn(['id' => 'b-1']);
 		$this->samenwerk->expects($this->once())->method('initiateSamenwerking')
-			->with('case-1', 'provincie', 'advies nodig')->willReturn(['id' => 'sw-1']);
+			->with('case-1', 'provincie', 'advies nodig', 'gemeente-a')->willReturn(['id' => 'sw-1']);
 		$this->samenwerk->expects($this->once())->method('respondToSamenwerking')
 			->with('sw-1', true, '')->willReturn(['id' => 'sw-1', 'accepted' => true]);
 		$this->notifier->expects($this->once())->method('dispatchDoorgestuurd')
@@ -207,7 +207,8 @@ final class GuardedCaseActionsTest extends TestCase {
 			expected: ['id' => 'sw-1'],
 			actual: $this->samenwerkingen->startSamenwerking(
 				caseId: 'case-1',
-				body: ['requestedCompetentAuthority' => 'provincie', 'rationale' => 'advies nodig']
+				body: ['requestedCompetentAuthority' => 'provincie', 'rationale' => 'advies nodig'],
+				case: ['id' => 'case-1', 'competentAuthority' => 'gemeente-a'],
 			)
 		);
 		$this->assertTrue(condition: $this->samenwerkingen->answerSamenwerking(samenwerkId: 'sw-1', body: ['accept' => 1])['accepted']);
