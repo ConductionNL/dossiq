@@ -5,7 +5,7 @@
  * Board DqContact: Identiteit opens with how the person was identified at the
  * newest contact moment, Bereikbaar via says when the last contact was.
  *
- * @spec openspec/changes/contact-side-cards-from-moments/specs/party-pages/spec.md#requirement-a-contacts-side-cards-read-the-newest-contact-moment
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-contacts-side-cards-read-the-newest-contact-moment
  */
 
 import fs from 'fs'
