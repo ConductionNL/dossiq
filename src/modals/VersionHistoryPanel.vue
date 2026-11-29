@@ -77,11 +77,10 @@
 </template>
 
 <script>
-import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
+import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcModal } from '@nextcloud/vue'
 import History from 'vue-material-design-icons/History.vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
@@ -89,8 +88,8 @@ import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
 import { openable } from '../mixins/openable.js'
 
 /**
- * Version-history modal for one dossier document, over the Nextcloud Files
- * versions WebDAV API. Each version is downloadable; the restore action is
+ * Version-history modal for one dossier document, over dossiq's case route
+ * for the file's versions (the reader's versions WebDAV holds none of them). Each version is downloadable; the restore action is
  * disabled when the informatieobject status is definitief (mirroring the
  * server-side immutability rule).
  *
@@ -145,34 +144,6 @@ function scaledBytes(bytes) {
 		unit += 1
 	}
 	return { value, unit }
-}
-
-/**
- * The moment, author and size one multistatus response carries.
- *
- * 🔴 `author` USED TO BE THE LITERAL `''` HERE, and the template
- * renders `version.author || 'Unknown'`. So every version of
- * every document read Unknown, which looks exactly like a
- * server that did not send an author and is really a field
- * nobody ever parsed. REQ-ZAK-020 asks for the moment, the
- * author and the size, and two of the three were never read.
- *
- * The author lives in Nextcloud's own namespace, not in DAV:.
- * A server that does not send it still renders Unknown, which
- * is now a real absence rather than a hardcoded one.
- *
- * @param {Element} node The DAV:response element.
- * @return {{timestamp: string, author: string, size: (number|null)}} The properties.
- */
-function versionProperties(node) {
-	const lastModified = node.getElementsByTagNameNS('DAV:', 'getlastmodified')[0]
-	const author = node.getElementsByTagNameNS('http://nextcloud.org/ns', 'version-author')[0]
-	const size = node.getElementsByTagNameNS('DAV:', 'getcontentlength')[0]
-	return {
-		timestamp: lastModified ? lastModified.textContent : '',
-		author: author ? author.textContent : '',
-		size: size ? Number(size.textContent) : null,
-	}
 }
 
 export default {
@@ -255,17 +226,6 @@ export default {
 		},
 
 		/**
-		 * The signed-in user id, for the versions DAV path.
-		 *
-		 * @return {string} The user id, or empty string.
-		 * @spec openspec/specs/document-zaakdossier/spec.md
-		 */
-		userId() {
-			const user = getCurrentUser()
-			return user ? user.uid : ''
-		},
-
-		/**
 		 * Whether the restore action is disabled (definitief documents).
 		 *
 		 * @return {boolean} True when restore must be blocked.
@@ -345,50 +305,27 @@ export default {
 		},
 
 		/**
-		 * Fetch the document's versions from the Nextcloud versions API.
+		 * Fetch the document's earlier versions through the case.
+		 *
+		 * 🔴 NOT THE READER'S VERSIONS DAV ANY MORE (decision 29 Nov 2026,
+		 * option a). OpenRegister keeps every object folder in the
+		 * `openregister` account's home and shares nothing with the reader, so
+		 * `dav/versions/<reader>/versions/<fileId>` answered no versions for any
+		 * dossier file and this panel read "No previous versions" while the
+		 * versions backend held them. dossiq's route checks the reader's case
+		 * access, then asks the backend as the file's owner.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		async fetchVersions() {
-			if (this.resolvedFileId === 0 || !this.userId) {
+			if (this.resolvedFileId === 0 || this.resolvedCaseId === '') {
 				this.versions = []
 				return
 			}
 			this.loading = true
 			try {
-				// 🔴 `generateRemoteUrl`, NOT `generateUrl` (dossiq#2477). `generateUrl`
-				// builds an index.php-routed APP url: where the front controller is
-				// inactive it prefixes `/index.php`, so this PROPFIND went to
-				// `/index.php/remote.php/dav/versions/…`, which routes nowhere. The
-				// catch below turns that into an empty list, so the panel silently
-				// said "No previous versions" on every such instance — including the
-				// `php -S` instance this app's own E2E job runs on.
-				const url = generateRemoteUrl(
-					`dav/versions/${this.userId}/versions/${this.resolvedFileId}`,
-				)
-				// 🔴 THE PROPERTIES ARE NAMED, NOT LEFT TO ALLPROP. A PROPFIND
-				// with an empty body returns the DAV: live properties and the
-				// dead ones, and Nextcloud's own `nc:` live properties are in
-				// neither set. So the author has to be ASKED for, or it never
-				// arrives and the panel goes on reading Unknown. A property
-				// the server does not know comes back in a 404 propstat,
-				// which the parser simply does not find, so naming one costs
-				// nothing where it is absent.
-				const { data } = await axios.request({
-					method: 'PROPFIND',
-					url,
-					data:
-						'<?xml version="1.0"?>'
-						+ '<d:propfind xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">'
-						+ '<d:prop>'
-						+ '<d:getlastmodified/>'
-						+ '<d:getcontentlength/>'
-						+ '<nc:version-author/>'
-						+ '</d:prop>'
-						+ '</d:propfind>',
-					headers: { Depth: '1', 'Content-Type': 'application/xml' },
-				})
+				const { data } = await axios.get(this.versionsUrl())
 				this.versions = this.parseVersions(data)
 			} catch {
 				this.versions = []
@@ -398,51 +335,34 @@ export default {
 		},
 
 		/**
-		 * Parse the WebDAV multistatus response into a version list.
+		 * The case route for this file's versions, or one version under it.
 		 *
-		 * @param {string} xml The PROPFIND response body.
-		 * @return {Array} The parsed versions.
-		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
+		 * @param {string} [revision] The revision id, for one version.
+		 * @return {string} The URL.
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
-		parseVersions(xml) {
-			if (typeof xml !== 'string' || xml === '') {
-				return []
-			}
-			const parser = new DOMParser()
-			const doc = parser.parseFromString(xml, 'application/xml')
-			const responses = Array.from(
-				doc.getElementsByTagNameNS('DAV:', 'response'),
-			)
-			const versions = []
-			responses.forEach((node, index) => {
-				const version = this.versionFromResponse(node, responses.length - index)
-				if (version !== null) {
-					versions.push(version)
-				}
-			})
-			return versions
+		versionsUrl(revision = '') {
+			const base = `/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/files/${this.resolvedFileId}/versions`
+			return generateUrl(revision === '' ? base : `${base}/${encodeURIComponent(revision)}`)
 		},
 
 		/**
-		 * One version from one multistatus response, or null for a response
-		 * without an href and for the live node itself.
+		 * The route's version rows as the panel lists them, numbered newest highest.
 		 *
-		 * @param {Element} node The DAV:response element.
-		 * @param {number} number The version's number, newest highest.
-		 * @return {object|null} The version.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @param {object} data The route's answer, `{versions: [...]}`.
+		 * @return {Array} The versions.
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
-		versionFromResponse(node, number) {
-			const href = node.getElementsByTagNameNS('DAV:', 'href')[0]
-			if (
-				!href
-				|| href.textContent.endsWith(
-					'/versions/' + this.resolvedFileId + '/',
-				)
-			) {
-				return null
-			}
-			return { id: href.textContent, number, ...versionProperties(node) }
+		parseVersions(data) {
+			const rows = Array.isArray(data?.versions) ? data.versions : []
+			const versions = rows.filter((row) => row && typeof row.revision === 'string' && row.revision !== '')
+			return versions.map((row, index) => ({
+				id: row.revision,
+				number: versions.length - index,
+				timestamp: typeof row.timestamp === 'string' ? row.timestamp : '',
+				author: typeof row.author === 'string' ? row.author : '',
+				size: typeof row.size === 'number' ? row.size : null,
+			}))
 		},
 
 		/**
@@ -486,9 +406,9 @@ export default {
 		/**
 		 * Download one previous version.
 		 *
-		 * `version.id` is the DAV href PROPFIND returned, which is already the
-		 * download URL for that version. It is opened rather than fetched
-		 * because the browser must own the save dialog.
+		 * The case route serves the version's bytes after the same case checks
+		 * as the list. It is opened rather than fetched because the browser
+		 * must own the save dialog.
 		 *
 		 * @param {object} version The version to download.
 		 * @spec openspec/specs/document-zaakdossier/spec.md
@@ -497,7 +417,7 @@ export default {
 			if (!version || !version.id) {
 				return
 			}
-			window.open(version.id, '_blank')
+			window.open(this.versionsUrl(version.id), '_blank')
 		},
 
 		/**
@@ -520,32 +440,20 @@ export default {
 		/**
 		 * Restore the open document to one of its previous versions.
 		 *
-		 * Nextcloud restores a version by MOVEing its DAV node onto the
-		 * `restore/target` endpoint. The page's object-list is refetched
-		 * afterwards because the size and the modification date both change.
+		 * The case route restores it after the case's write checks. The page's
+		 * object-list is refetched afterwards because the size and the
+		 * modification date both change.
 		 *
 		 * @param {object} version The version to restore.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		async restoreVersion(version) {
-			if (!version || !version.id || !this.userId) {
+			if (!version || !version.id || this.restoreDisabled) {
 				return
 			}
 			try {
-				await axios.request({
-					method: 'MOVE',
-					url: version.id,
-					headers: {
-						// The same generateRemoteUrl rule and the same defect
-						// (dossiq#2477): a remote.php path built with generateUrl gains
-						// an /index.php prefix wherever the front controller is
-						// inactive, which lands here in a MOVE Destination header.
-						Destination: generateRemoteUrl(
-							`dav/versions/${this.userId}/restore/target`,
-						),
-					},
-				})
+				await axios.post(`${this.versionsUrl(version.id)}/restore`)
 				showSuccess(this.t('dossiq', 'Version restored'))
 				emit('cn:page:refresh')
 				await this.fetchVersions()
