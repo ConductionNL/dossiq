@@ -27,6 +27,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -38,6 +39,8 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	trackCreatedFromUrl,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import {
@@ -235,6 +238,11 @@ test.describe('The case Actions menu', () => {
 		expect(copies.length, 'the copy was written').toBeGreaterThan(0)
 
 		const copy = copies[0]
+		// The copy is made by the app, not by a fixture, so it is put in the
+		// run's ledger by hand: without it teardown cannot take the copy, and
+		// the case type the copy points at then refuses its own delete
+		// (case-type-in-use) and the run ends dirty.
+		trackCreatedObject('case', objectId(copy))
 		expect(copy.caseType).toBe(source.caseType)
 		expect(copy.confidentiality).toBe(source.confidentiality)
 		expect(copy.priority).toBe(source.priority)
@@ -289,6 +297,7 @@ test.describe('The case Actions menu', () => {
 		const copyId = new URL(page.url()).pathname.split('/').pop() ?? ''
 		expect(copyId, 'the page should have landed on the copy').not.toBe('')
 		expect(copyId).not.toBe(cases['copy-with-documents'])
+		trackCreatedFromUrl('case', page.url())
 
 		const linksOn = async (caseId: string) =>
 			(await listObjects(request, 'caseDocument', { case: caseId })).filter(
@@ -389,7 +398,9 @@ test.describe('The case Actions menu', () => {
 		await page.reload()
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: 'Related', exact: true }).click()
+		// Related is folded into the strip's overflow (Actions) menu on the
+		// default case page; the helper opens a tab wherever it sits.
+		await openCaseTab(page, /^Related\b/)
 
 		// The related-cases SECTION, inside the open panel. The Related tab also
 		// holds the sub-cases list, and the planned follow-up is a row of the
