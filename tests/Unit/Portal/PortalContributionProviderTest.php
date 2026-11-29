@@ -656,7 +656,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
 	 */
 	public function testASupplierRepliesToAMessageAsAnInboundSupplierMessage(): void {
 		$contribution = $this->provider->getContribution(['audience' => 'supplier']);
