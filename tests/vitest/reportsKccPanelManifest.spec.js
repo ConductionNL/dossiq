@@ -13,7 +13,8 @@
  * period sends `from=&to=`, which pipelinq refuses with a 400 the tile shows
  * as a dash.
  *
- * @spec openspec/changes/kcc-report-top-occupancy-forecast-export (pipelinq): the KCC panel on dossiq's reports page
+ * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-volume-and-sla-reporting-dashboard
+ *   (built for pipelinq's change kcc-report-top-occupancy-forecast-export, board DqRapportages)
  */
 
 import fs from 'fs'
