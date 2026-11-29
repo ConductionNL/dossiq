@@ -21,8 +21,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\CaseDateNormaliser;
+use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -80,7 +83,14 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 			static fn (mixed $value): string => $value.'T00:00:00+01:00'
 		);
 
-		return new DecidiqBesluitRecords(settings: $settings, dates: $dates);
+		$store = new DecidiqDecisionStore(
+			settings: $settings,
+			delegation: $this->createMock(originalClassName: ContractDecisionDelegationService::class),
+			dates: $dates,
+			userSession: $this->createMock(originalClassName: IUserSession::class)
+		);
+
+		return new DecidiqBesluitRecords(settings: $settings, dates: $dates, store: $store);
 	}//end records()
 
 	/**
@@ -159,7 +169,7 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 		self::assertSame(expected: 'zgw-besluit', actual: $stored['decisionType'], message: 'the decision stays a ZGW besluit');
 		self::assertSame(expected: 'decided', actual: $stored['lifecycle']);
 		self::assertSame(expected: 'brc:dec-1', actual: $stored['externalReference']);
-		self::assertSame(expected: 'https://ztc.example/besluittypen/7', actual: $stored['besluittype'], message: 'a field the correction leaves out stays');
+		self::assertSame(expected: 'https://ztc.example/besluittypen/7', actual: $stored['besluittype'], message: 'an omitted field stays');
 		self::assertSame(expected: ['register' => 'decidiq', 'schema' => '77', 'uuid' => 'dec-1'], actual: $this->objects->savedTo);
 		self::assertSame(expected: 'Gewijzigd', actual: $besluit['title']);
 	}//end testACorrectionKeepsTheDecisionsOwnFields()
@@ -185,7 +195,8 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 		$records = $this->records();
 		$this->objects->rows['dec-1'] = self::DECISION;
 
-		$page = $records->page(filters: ['case' => 'case-1', 'decisionType' => 'https://ztc.example/besluittypen/7', 'title' => 'x'], offset: 0, limit: 20);
+		$filters = ['case' => 'case-1', 'decisionType' => 'https://ztc.example/besluittypen/7', 'title' => 'x'];
+		$page    = $records->page(filters: $filters, offset: 0, limit: 20);
 
 		$asked = $this->objects->searches[0];
 		self::assertSame(expected: 'case-1', actual: $asked['subjectId']);

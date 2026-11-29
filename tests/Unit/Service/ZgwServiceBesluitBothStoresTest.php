@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -166,12 +167,50 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	}//end request()
 
 	/**
+	 * GET one besluit.
+	 *
+	 * @param ZgwService $service The service.
+	 * @param string     $uuid    The besluit.
+	 *
+	 * @return JSONResponse
+	 */
+	private function show(ZgwService $service, string $uuid): JSONResponse {
+		return $service->handleShow($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid);
+	}//end show()
+
+	/**
+	 * PUT, or PATCH when partial, one besluit.
+	 *
+	 * @param ZgwService           $service The service.
+	 * @param string               $uuid    The besluit.
+	 * @param array<string, mixed> $params  The body.
+	 * @param bool                 $partial Whether this is a PATCH.
+	 *
+	 * @return JSONResponse
+	 */
+	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
+		return $service->handleUpdate($this->request(uuid: $uuid, params: $params), 'besluiten', 'besluiten', $uuid, $partial);
+	}//end update()
+
+	/**
+	 * DELETE one besluit and answer the status.
+	 *
+	 * @param ZgwService $service The service.
+	 * @param string     $uuid    The besluit.
+	 *
+	 * @return int The status
+	 */
+	private function destroy(ZgwService $service, string $uuid): int {
+		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid)->getStatus();
+	}//end destroy()
+
+	/**
 	 * A besluit only decidiq holds is shown from decidiq.
 	 *
 	 * @return void
 	 */
 	public function testShowReadsDecidiqFirst(): void {
-		$response = $this->service(records: $this->records())->handleShow($this->request(uuid: self::IN_DECIDIQ), 'besluiten', 'besluiten', self::IN_DECIDIQ);
+		$response = $this->show(service: $this->service(records: $this->records()), uuid: self::IN_DECIDIQ);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: 'Besluit in decidiq', actual: $response->getData()['title']);
@@ -184,7 +223,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowFallsBackToTheLocalSchema(): void {
-		$response = $this->service(records: $this->records())->handleShow($this->request(uuid: self::LOCAL), 'besluiten', 'besluiten', self::LOCAL);
+		$response = $this->show(service: $this->service(records: $this->records()), uuid: self::LOCAL);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: 'Lokaal besluit', actual: $response->getData()['title']);
@@ -197,7 +236,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 */
 	public function testShowOfAnUnknownBesluitIs404(): void {
 		$uuid     = '33333333-3333-4333-8333-333333333333';
-		$response = $this->service(records: $this->records())->handleShow($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid);
+		$response = $this->show(service: $this->service(records: $this->records()), uuid: $uuid);
 
 		self::assertSame(expected: 404, actual: $response->getStatus());
 	}//end testShowOfAnUnknownBesluitIs404()
@@ -210,10 +249,10 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	public function testUpdateOfADecidiqBesluitIsStoredInDecidiq(): void {
 		$records = $this->records();
 		$records->expects(self::once())->method('save')
-			->with(self::IN_DECIDIQ, self::callback(static fn (array $data): bool => $data['titel'] === 'Gewijzigd'))
+			->with(self::IN_DECIDIQ, self::callback(callback: static fn (array $data): bool => $data['titel'] === 'Gewijzigd'))
 			->willReturn(['id' => self::IN_DECIDIQ, 'title' => 'Gewijzigd']);
 
-		$response = $this->service(records: $records)->handleUpdate($this->request(uuid: self::IN_DECIDIQ, params: ['titel' => 'Gewijzigd']), 'besluiten', 'besluiten', self::IN_DECIDIQ);
+		$response = $this->update(service: $this->service(records: $records), uuid: self::IN_DECIDIQ, params: ['titel' => 'Gewijzigd']);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: 'Gewijzigd', actual: $response->getData()['title']);
@@ -228,10 +267,11 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	public function testPatchOfADecidiqBesluitIsStoredInDecidiq(): void {
 		$records = $this->records();
 		$records->expects(self::once())->method('save')
-			->with(self::IN_DECIDIQ, self::callback(static fn (array $data): bool => $data['title'] === 'Besluit in decidiq'))
+			->with(self::IN_DECIDIQ, self::callback(callback: static fn (array $data): bool => $data['title'] === 'Besluit in decidiq'))
 			->willReturn(['id' => self::IN_DECIDIQ, 'title' => 'Besluit in decidiq']);
 
-		$response = $this->service(records: $records)->handleUpdate($this->request(uuid: self::IN_DECIDIQ, params: ['toelichting' => 'Aangevuld']), 'besluiten', 'besluiten', self::IN_DECIDIQ, true);
+		$service  = $this->service(records: $records);
+		$response = $this->update(service: $service, uuid: self::IN_DECIDIQ, params: ['toelichting' => 'Aangevuld'], partial: true);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: [], actual: $this->local->saved);
@@ -246,7 +286,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$records = $this->records();
 		$records->expects(self::never())->method('save');
 
-		$response = $this->service(records: $records)->handleUpdate($this->request(uuid: self::LOCAL, params: ['titel' => 'Gewijzigd']), 'besluiten', 'besluiten', self::LOCAL);
+		$response = $this->update(service: $this->service(records: $records), uuid: self::LOCAL, params: ['titel' => 'Gewijzigd']);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertCount(expectedCount: 1, haystack: $this->local->saved);
@@ -260,12 +300,12 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	public function testDestroyFindsTheBesluitInEitherStore(): void {
 		$service = $this->service(records: $this->records());
 
-		self::assertSame(expected: 204, actual: $service->handleDestroy($this->request(uuid: self::IN_DECIDIQ), 'besluiten', 'besluiten', self::IN_DECIDIQ)->getStatus());
-		self::assertSame(expected: 204, actual: $service->handleDestroy($this->request(uuid: self::LOCAL), 'besluiten', 'besluiten', self::LOCAL)->getStatus());
+		self::assertSame(expected: 204, actual: $this->destroy(service: $service, uuid: self::IN_DECIDIQ));
+		self::assertSame(expected: 204, actual: $this->destroy(service: $service, uuid: self::LOCAL));
 		self::assertSame(expected: [self::IN_DECIDIQ, self::LOCAL], actual: $this->local->deleted);
 
 		$unknown = '33333333-3333-4333-8333-333333333333';
-		self::assertSame(expected: 404, actual: $service->handleDestroy($this->request(uuid: $unknown), 'besluiten', 'besluiten', $unknown)->getStatus());
+		self::assertSame(expected: 404, actual: $this->destroy(service: $service, uuid: $unknown));
 	}//end testDestroyFindsTheBesluitInEitherStore()
 
 	/**
@@ -300,7 +340,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$records->expects(self::never())->method('pageOverBothStores');
 		$service = $this->service(records: $records);
 
-		self::assertSame(expected: 404, actual: $service->handleShow($this->request(uuid: self::IN_DECIDIQ), 'besluiten', 'besluiten', self::IN_DECIDIQ)->getStatus());
+		self::assertSame(expected: 404, actual: $this->show(service: $service, uuid: self::IN_DECIDIQ)->getStatus());
 		self::assertSame(expected: 1, actual: $service->handleIndex($this->request(), 'besluiten', 'besluiten')->getData()['count']);
 	}//end testWithoutDecidiqOnlyTheLocalSchemaIsRead()
 

@@ -96,12 +96,14 @@ class DecidiqBesluitRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService    $settings Resolves decidiq's schema and the object store.
-	 * @param CaseDateNormaliser $dates    The one date write path.
+	 * @param SettingsService      $settings Resolves decidiq's schema and the object store.
+	 * @param CaseDateNormaliser   $dates    The one date write path.
+	 * @param DecidiqDecisionStore $store    Reads a decision back as a besluit, the one read projection.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly CaseDateNormaliser $dates,
+		private readonly DecidiqDecisionStore $store,
 	) {
 	}//end __construct()
 
@@ -146,7 +148,7 @@ class DecidiqBesluitRecords {
 			return null;
 		}
 
-		return $this->asBesluit(decision: $decision);
+		return $this->store->asBesluit(decision: $decision);
 	}//end find()
 
 	/**
@@ -179,7 +181,7 @@ class DecidiqBesluitRecords {
 			)
 		);
 
-		return $this->asBesluit(decision: self::serialised(object: $saved));
+		return $this->store->asBesluit(decision: self::serialised(object: $saved));
 	}//end save()
 
 	/**
@@ -207,7 +209,7 @@ class DecidiqBesluitRecords {
 		$results = [];
 		if ($limit > 0) {
 			foreach (($result['results'] ?? []) as $decision) {
-				$results[] = $this->asBesluit(decision: self::serialised(object: $decision));
+				$results[] = $this->store->asBesluit(decision: self::serialised(object: $decision));
 			}
 		}
 
@@ -382,29 +384,6 @@ class DecidiqBesluitRecords {
 
 		return $fields;
 	}//end asDecisionFields()
-
-	/**
-	 * A decidiq decision in the BRC's field names, keeping its identity.
-	 *
-	 * The inverse of asDecisionFields(); an empty value is left out, as
-	 * DecidiqDecisionStore::asBesluit() reads a besluit back after a create.
-	 *
-	 * @param array<string, mixed> $decision The decision.
-	 *
-	 * @return array<string, mixed> The besluit
-	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	public function asBesluit(array $decision): array {
-		$besluit = array_intersect_key($decision, array_flip(['id', 'uuid', '@self']));
-		foreach (array_merge(array_combine(self::SAME_NAME, self::SAME_NAME), self::RENAMED) as $to => $from) {
-			if (isset($decision[$from]) === true && $decision[$from] !== '') {
-				$besluit[$to] = $decision[$from];
-			}
-		}
-
-		return $besluit;
-	}//end asBesluit()
 
 	/**
 	 * List filters under decidiq's field names; keys outside the besluit pass unchanged.

@@ -206,6 +206,20 @@ class ZgwService implements ZgwServiceInterface {
 	private $consumerMapper = null;
 
 	/**
+	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022); null without it.
+	 *
+	 * @var DecidiqDecisionStore|null
+	 */
+	private ?DecidiqDecisionStore $besluitStore = null;
+
+	/**
+	 * The besluiten decidiq holds, read before the local schema (REQ-BRC-023); null without them.
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $besluitRecords = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
@@ -216,8 +230,6 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
 	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
-	 * @param DecidiqDecisionStore|null $besluitStore Where a new besluit goes when decidiq carries it (REQ-BRC-022)
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, read first (REQ-BRC-023)
 	 *
 	 * @return void
 	 */
@@ -230,8 +242,6 @@ class ZgwService implements ZgwServiceInterface {
 		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
 		private readonly ?CommunicationChannel $channels = null,
-		private readonly ?DecidiqDecisionStore $besluitStore = null,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 		$container = \OC::$server;
 
@@ -253,6 +263,16 @@ class ZgwService implements ZgwServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ZgwService: ObjectService not available',
+				['exception' => $e->getMessage()]
+			);
+		}
+
+		try {
+			$this->besluitStore   = $container->get(DecidiqDecisionStore::class);
+			$this->besluitRecords = $container->get(DecidiqBesluitRecords::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'ZgwService: the decidiq besluit store is not available',
 				['exception' => $e->getMessage()]
 			);
 		}
