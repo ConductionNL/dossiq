@@ -186,6 +186,21 @@ describe('loading and saving', () => {
 		expect(p.registerConfiguration).toEqual({})
 	})
 
+	it('joins the settings read the sections have in flight instead of sending its own', async () => {
+		const p = page()
+		let answer
+		axios.get.mockImplementationOnce(() => new Promise((resolve) => {
+			answer = resolve
+		}))
+		const { sharedSettingsRead } = await import('@conduction/nextcloud-vue')
+		const sections = sharedSettingsRead('/index.php/apps/dossiq/api/settings', () => axios.get('/index.php/apps/dossiq/api/settings'))
+		const own = p.loadRegisterConfiguration()
+		answer({ data: { config: { register: 'shared' } } })
+		await Promise.all([sections, own])
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(p.registerConfiguration).toEqual({ register: 'shared' })
+	})
+
 	it('saves the register mapping, or shows why not', async () => {
 		const p = page()
 		axios.put.mockResolvedValueOnce({ data: { config: { register: 'saved' } } })
