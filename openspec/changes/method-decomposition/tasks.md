@@ -2793,3 +2793,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         synthetic entry, a failing read, one entry by uuid), seen red with `patch` mapped to `update`.
         `tests/Unit/Service/Zgw` (367), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
         service suites (588) green after.
+  - [x] 8fy `ZgwService` (the same four class-level suppressions; 2,252 lines). Which ZGW scopes the consumer behind a
+        bearer JWT holds leaves it: the consumer lookup by `client_id`, else `iss`, the superuser answer, the per-component
+        scopes and every fail-closed answer (no mapper, malformed token, no client, unknown client, a failing mapper)
+        move unchanged to `Service/Zgw/ConsumerScopes` (`hasScope()`, `authorisaties()`), which the service builds on
+        first use over its own ConsumerMapper and logger, as 8fx does. `consumerHasScope()` and
+        `getConsumerAuthorisaties()` stay on the service as one-line delegations, so their callers and every controller
+        test that mocks them are unchanged. 2,252 lines to 2,181. The `catch-return-null` allowlist entry moves with
+        its site (`ConsumerScopes::authorisaties#1`, same class and reason). phpmd: no new finding under both
+        rulesets. Characterisation, green on the old service first and unchanged after: `ZgwServiceConsumerScopeTest`
+        (4). Own test: `tests/Unit/Service/Zgw/ConsumerScopesTest` (5: every unestablished consumer denied on both
+        answers, superuser, a scoped consumer's own component only, `client_id` before `iss`, a consumer without a
+        configuration), seen red with the failing read of `authorisaties()` answering the unrestricted null.
+        `tests/Unit/Service/Zgw` (372), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (593) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.

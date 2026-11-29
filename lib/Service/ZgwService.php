@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ConsumerScopes;
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
@@ -160,6 +161,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwAuditTrail|null
 	 */
 	private ?ZgwAuditTrail $auditTrail = null;
+
+	/**
+	 * The consumer scope reader, built on first use.
+	 *
+	 * @var ConsumerScopes|null
+	 */
+	private ?ConsumerScopes $consumerScopes = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -889,34 +897,10 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		try {
-			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
-			// consumer all deny, never grant.
-			$authConfig = $this->getConsumerAuthConfig(request: $request);
-			if ($authConfig === null) {
-				return false;
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return true;
-			}
-
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component && in_array($scope, $auth['scopes'] ?? [], true) === true) {
-					return true;
-				}
-			}
-
-			return false;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not check consumer scope: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, deny the scope rather than grant it.
-			return false;
-		}//end try
+		return $this->consumerScopes()->hasScope(request: $request, component: $component, scope: $scope);
 	}//end consumerHasScope()
 
 	/**
@@ -931,79 +915,26 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array|null Array of autorisatie entries, or null if unrestricted
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		try {
-			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
-			// consumer all return the empty set (restricted), never null (unrestricted).
-			$authConfig = $this->getConsumerAuthConfig(request: $request);
-			if ($authConfig === null) {
-				return [];
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return null;
-			}
-
-			$result = [];
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component) {
-					$result[] = $auth;
-				}
-			}
-
-			return $result;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not get consumer autorisaties: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, return an empty authorisation set
-			// (caller treats [] as "no scopes granted" → deny) rather than null,
-			// which the caller treats as "unrestricted / allow all".
-			return [];
-		}//end try
+		return $this->consumerScopes()->authorisaties(request: $request, component: $component);
 	}//end getConsumerAuthorisaties()
 
 	/**
-	 * The authorisation configuration of the consumer a request's bearer JWT names.
+	 * The scopes of the consumer behind a request, read over the ConsumerMapper; built on first use.
 	 *
-	 * Errors from the mapper propagate, so each caller keeps its own fail-closed answer.
+	 * @return ConsumerScopes
 	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return array|null The configuration (empty when the consumer declares none), or null when
-	 *                    the mapper is unavailable, the JWT is malformed, it names no client, or
-	 *                    no consumer matches
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function getConsumerAuthConfig(IRequest $request): ?array {
-		if ($this->consumerMapper === null) {
-			return null;
+	private function consumerScopes(): ConsumerScopes {
+		if ($this->consumerScopes === null) {
+			$this->consumerScopes = new ConsumerScopes(consumerMapper: $this->consumerMapper, logger: $this->logger);
 		}
 
-		$token = str_replace('Bearer ', '', $request->getHeader('Authorization'));
-		$parts = explode('.', $token);
-		if (count($parts) !== 3) {
-			return null;
-		}
-
-		$payload = json_decode(base64_decode($parts[1]), true);
-		$clientId = $payload['client_id'] ?? ($payload['iss'] ?? null);
-		if ($clientId === null) {
-			return null;
-		}
-
-		$consumers = $this->consumerMapper->findAll(filters: ['name' => $clientId]);
-		if (empty($consumers) === true) {
-			return null;
-		}
-
-		$consumer = $consumers[0];
-		if (method_exists($consumer, 'getAuthorizationConfiguration') === false) {
-			return [];
-		}
-
-		return $consumer->getAuthorizationConfiguration() ?? [];
-	}//end getConsumerAuthConfig()
+		return $this->consumerScopes;
+	}//end consumerScopes()
 
 	/**
 	 * Publish a ZGW notification (non-blocking).
