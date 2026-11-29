@@ -246,7 +246,7 @@ class BeroepServiceGoldenTest extends TestCase {
 		$transitions = $this->createMock(StatusTransitionService::class);
 		$transitions->method('execute')->willReturnCallback(
 			static function (...$args) use ($behaviour, &$log): array {
-				$log[] = ['transition' => array_combine(['caseId', 'transitionId', 'comment', 'userId', 'resultTypeId'], array_pad($args, 5, null))];
+				$log[] = ['transition' => array_combine(['caseId', 'transitionId', 'comment', 'userId', 'resultTypeId'], array_pad(array_slice($args, 0, 5), 5, null))];
 				if (($behaviour['transitionThrows'] ?? false) === true) {
 					throw new RuntimeException('transition refused');
 				}
