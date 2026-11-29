@@ -59,7 +59,7 @@ const ME = process.env.ADMIN_USER ?? 'admin'
 /** The chips, in both languages: CI is English and this instance may be Dutch. */
 const CHIPS = {
 	all: /^(All|Alle)$/,
-	mine: /^(Mine|Van mij)$/,
+	mine: /^(My cases|Mijn zaken)$/,
 }
 
 /** The sidebar filter labels, in both languages. */
@@ -246,15 +246,24 @@ test.describe('Narrow to one case', () => {
 	// @e2e case-search-and-lists::narrowing-the-tasks-to-one-case
 	test("keeps that case's tasks and drops the other case's", async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
-		await page.getByRole('tab', { name: CHIPS.all }).click()
+		await page.getByRole('button', { name: CHIPS.all }).click()
 
 		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
 		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
 
 		// The case picker lists the cases by title; picking one is the whole
 		// interaction the requirement names.
-		await sidebar.getByText(FIELDS.case).first().click()
-		await page.getByText(`${RUN_PREFIX} search-alpha`).last().click()
+		// The Case field is the sidebar's first picker (it searches as you
+		// type); the option is picked from the picker's own list, not by text,
+		// since the case title also reads in the table's Subject column.
+		const casePicker = sidebar.getByRole('combobox').first()
+		await casePicker.click()
+		await casePicker.fill(`${RUN_PREFIX} search-alpha`)
+		await page
+			.getByRole('option')
+			.filter({ hasText: `${RUN_PREFIX} search-alpha` })
+			.first()
+			.click()
 
 		await expect(
 			row(page, 'alpha-task'),
@@ -279,7 +288,7 @@ test.describe('Due window inside a lens', () => {
 	// @e2e case-search-and-lists::a-due-window-narrows-inside-a-lens
 	test('narrows within Mine rather than replacing it', async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
-		await page.getByRole('tab', { name: CHIPS.mine }).click()
+		await page.getByRole('button', { name: CHIPS.mine }).click()
 
 		// Both are mine and both are open, so the lens alone keeps both. Only
 		// the window separates them.
@@ -305,9 +314,9 @@ test.describe('Due window inside a lens', () => {
 		// The lens is still the one that was picked: a field narrows within a
 		// lens, it does not replace it.
 		await expect(
-			page.getByRole('tab', { name: CHIPS.mine }),
+			page.getByRole('button', { name: CHIPS.mine }),
 			'the Mine lens is still active',
-		).toHaveAttribute('aria-selected', 'true')
+		).toHaveAttribute('aria-pressed', 'true')
 
 		await expect
 			.poll(() => new URL(page.url()).searchParams.get('dueAt'), {
