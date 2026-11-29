@@ -7349,6 +7349,7 @@
         "Primary party": "Primaire partij",
         "Primary team of the agent": "Primaire team van de medewerker",
         "Primary value (ja/nee/nvt, text, choice)": "Hoofdwaarde (ja/nee/nvt, tekst of keuze)",
+        "Print and post: %s": "Afdrukken en per post versturen: %s",
         "Prior beschikking being superseded": "Eerdere beschikking die wordt vervangen",
         "Prior mandate decision, forming the supersession chain.": "Vorig mandaatbesluit, dat de opvolgingsketen vormt.",
         "Prioriteit": "Prioriteit",
@@ -8352,7 +8353,6 @@
         "Routing take-backs": "Teruggenomen toewijzingen",
         "Row": "Rij",
         "Rows in the index": "Rijen in de index",
-        "The cases themselves stay.": "De zaken zelf blijven staan.",
         "Rows in the tables": "Rijen in de tabellen",
         "RSIN": "RSIN",
         "RSIN of the organization that created this case": "RSIN van de organisatie die deze zaak heeft aangemaakt",
@@ -9722,6 +9722,7 @@
         "The applicant added a document in the portal. Open the case to read it.": "De indiener heeft in het portaal een document toegevoegd. Open de zaak om het te lezen.",
         "The applicant answered a task in the portal. Open the case to see the answer.": "De indiener heeft in het portaal een taak beantwoord. Open de zaak om het antwoord te zien.",
         "The applicant answered your question in the portal. Open the case to read the answer and say whether the request is complete.": "De indiener heeft uw vraag in het portaal beantwoord. Open de zaak om het antwoord te lezen en te zeggen of het verzoek compleet is.",
+        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "De aanvrager wil brieven per post ontvangen. Druk de brief af die bij deze zaak is opgeslagen, verstuur hem per post en rond daarna deze taak af.",
         "The applicant changed an answer in the portal. Open the case to see what changed.": "De indiener heeft in het portaal een antwoord gewijzigd. Open de zaak om te zien wat er veranderd is.",
         "The applicant has answered": "De aanvrager heeft gereageerd",
         "The applicant may withdraw the case": "De aanvrager mag de zaak intrekken",
@@ -9924,6 +9925,7 @@
         "The cases now stand at {status}. Each case page shows the new status and the reason in the history.": "De zaken staan nu op {status}. Elke zaakpagina toont de nieuwe status en de reden in de historie.",
         "The cases of dossiq itself are complete.": "De zaken van dossiq zelf zijn compleet.",
         "The cases one submission of this intake form opens, one per destination.": "De zaken die één inzending van dit intakeformulier opent, één per bestemming.",
+        "The cases themselves stay.": "De zaken zelf blijven staan.",
         "The cases this one was filed over after the duplicate warning. Written once, when a coordinator files a case the case type would otherwise have blocked. Dossiq has no case-note store, so the reason lives on the case beside this list rather than in a note nobody can query.": "De zaken waarnaast deze is aangemaakt ondanks de waarschuwing voor een dubbele melding. Eén keer geschreven, wanneer een coördinator een zaak aanmaakt die het zaaktype anders zou hebben geblokkeerd. Dossiq heeft geen opslag voor zaaknotities, dus de reden staat op de zaak naast deze lijst in plaats van in een notitie die niemand kan bevragen.",
         "The cases with this outcome could not be read.": "De zaken met deze uitkomst konden niet gelezen worden.",
         "The catalogue could not be read.": "De catalogus kon niet worden gelezen.",
@@ -13256,8 +13258,6 @@
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar",
-        "Print and post: %s": "Afdrukken en per post versturen: %s",
-        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "De aanvrager wil brieven per post ontvangen. Druk de brief af die bij deze zaak is opgeslagen, verstuur hem per post en rond daarna deze taak af."
+        "{years} years": "{years} jaar"
     }
 }

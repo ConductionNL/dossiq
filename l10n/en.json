@@ -7349,6 +7349,7 @@
         "Primary party": "Primary party",
         "Primary team of the agent": "Primary team of the agent",
         "Primary value (ja/nee/nvt, text, choice)": "Primary value (ja/nee/nvt, text, choice)",
+        "Print and post: %s": "Print and post: %s",
         "Prior beschikking being superseded": "Prior beschikking being superseded",
         "Prior mandate decision, forming the supersession chain.": "Prior mandate decision, forming the supersession chain.",
         "Prioriteit": "Prioriteit",
@@ -8352,7 +8353,6 @@
         "Routing take-backs": "Routing take-backs",
         "Row": "Row",
         "Rows in the index": "Rows in the index",
-        "The cases themselves stay.": "The cases themselves stay.",
         "Rows in the tables": "Rows in the tables",
         "RSIN": "RSIN",
         "RSIN of the organization that created this case": "RSIN of the organization that created this case",
@@ -9722,6 +9722,7 @@
         "The applicant added a document in the portal. Open the case to read it.": "The applicant added a document in the portal. Open the case to read it.",
         "The applicant answered a task in the portal. Open the case to see the answer.": "The applicant answered a task in the portal. Open the case to see the answer.",
         "The applicant answered your question in the portal. Open the case to read the answer and say whether the request is complete.": "The applicant answered your question in the portal. Open the case to read the answer and say whether the request is complete.",
+        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.",
         "The applicant changed an answer in the portal. Open the case to see what changed.": "The applicant changed an answer in the portal. Open the case to see what changed.",
         "The applicant has answered": "The applicant has answered",
         "The applicant may withdraw the case": "The applicant may withdraw the case",
@@ -9924,6 +9925,7 @@
         "The cases now stand at {status}. Each case page shows the new status and the reason in the history.": "The cases now stand at {status}. Each case page shows the new status and the reason in the history.",
         "The cases of dossiq itself are complete.": "The cases of dossiq itself are complete.",
         "The cases one submission of this intake form opens, one per destination.": "The cases one submission of this intake form opens, one per destination.",
+        "The cases themselves stay.": "The cases themselves stay.",
         "The cases this one was filed over after the duplicate warning. Written once, when a coordinator files a case the case type would otherwise have blocked. Dossiq has no case-note store, so the reason lives on the case beside this list rather than in a note nobody can query.": "The cases this one was filed over after the duplicate warning. Written once, when a coordinator files a case the case type would otherwise have blocked. Dossiq has no case-note store, so the reason lives on the case beside this list rather than in a note nobody can query.",
         "The cases with this outcome could not be read.": "The cases with this outcome could not be read.",
         "The catalogue could not be read.": "The catalogue could not be read.",
@@ -13256,8 +13258,6 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years",
-        "Print and post: %s": "Print and post: %s",
-        "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.": "The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task."
+        "{years} years": "{years} years"
     }
 }
