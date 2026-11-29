@@ -2660,3 +2660,14 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         in the method itself, so no class gains a method. Their 4 unsuppressed StaticAccess findings go. No behaviour
         changes. Characterisation, green before and after: `OrganisationLookupTest` and the tenant migration, tenant
         resolver, partner migration and satellite orphan scan suites.
+  - [x] 8fn The last StaticAccess findings on two of dossiq's own classes. `ConflictResolutionOutcome::refused()` is gone:
+        the nine refusals in `ConflictResolutionService` build the outcome with its constructor and put the message under
+        `message`, as `refused()` did, so the answer is the same. `DecisionTemplateEngine::vendorSlugOf()` and
+        `vendorName()` are instance methods, which `FilinqTemplateEngineAdapter::renderFailure()` calls on the engine it
+        already holds. Their 11 unsuppressed StaticAccess findings go. No behaviour changes. Characterisation, green before
+        and after: `ConflictResolutionServiceTest`, `ConflictRecordControllerTest`, `DecisionTemplateEngineTest` and
+        `FilinqTemplateEngineAdapterTest`. The adapter test now stubs only `engineFor()`, so a failed vendor render reads
+        the real vendor name. Own tests: `ConflictResolutionOutcomeTest` (no static method) and
+        `DecisionTemplateEngineTest::testTheVendorReadersAreInstanceMethods`. Left on purpose:
+        `ApiCredentialResolver::refusalMessage()`. Seven suites mock the resolver, and an instance method on a mock
+        answers an empty message, so changing it needs those suites rewritten first.

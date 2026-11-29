@@ -223,16 +223,17 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function renderFailure(array $job, Throwable $e): RuntimeException {
 		['engine' => $engine, 'templateId' => $templateId] = $job;
-		$vendor = DecisionTemplateEngine::vendorSlugOf(engine: $engine);
+		$vendor = $this->engines->vendorSlugOf(engine: $engine);
 		if ($vendor !== null) {
 			$this->logger->error(
 				'A document vendor refused a beschikking render',
 				['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'source' => $vendor, 'exception' => $e->getMessage()]
 			);
-			return new RuntimeException(DecisionTemplateEngine::vendorName(slug: $vendor) . ' is niet bereikbaar', 0, $e);
+			return new RuntimeException($this->engines->vendorName(slug: $vendor) . ' is niet bereikbaar', 0, $e);
 		}
 
 		$this->logger->error(

@@ -25,8 +25,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Sync;
 
 /**
- * The status and body a resolve request answers with.
+ * The status and body a resolve request answers with. A refusal carries its
+ * message under `message`; the service builds it with the constructor, so the
+ * class has no static method.
  *
+ * @spec openspec/changes/method-decomposition/tasks.md
  * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
  */
 final class ConflictResolutionOutcome {
@@ -44,18 +47,4 @@ final class ConflictResolutionOutcome {
 		public readonly array $body,
 	) {
 	}//end __construct()
-
-	/**
-	 * A refusal with a message.
-	 *
-	 * @param int    $status  The HTTP status.
-	 * @param string $message The message the card shows.
-	 *
-	 * @return self
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
-	 */
-	public static function refused(int $status, string $message): self {
-		return new self(status: $status, body: ['message' => $message]);
-	}//end refused()
 }//end class
