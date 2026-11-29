@@ -53,8 +53,19 @@ async function applyView(page: Page): Promise<void> {
 		await chip.first().click()
 		return
 	}
-	await page.getByTestId('cn-saved-views-control').first().click()
+	// The toolbar control only SAVES a view now; the list of saved views lives
+	// in the side panel's Views tab (CnSavedViewsPanel), the way
+	// case-views-manage.spec.ts opens it. Clicking the control opened the
+	// "Save current view" dialog and the item stayed hidden behind it.
+	const sidebar = page.locator('.cn-index-sidebar-panel')
+	if (!(await sidebar.isVisible())) {
+		await page.getByTestId('cn-actions-bar-filter-button').click()
+	}
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	// By tab id, not by label: the library names the Views tab `filters-tab` in every language.
+	await sidebar.locator('#tab-button-filters-tab').click()
 	await page
+		.getByTestId('cn-saved-views-panel')
 		.locator(`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`)
 		.first()
 		.click()
@@ -84,7 +95,10 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 			query: {
 				filters: { assignee: 'admin' },
 				search: RUN_PREFIX,
-				sortKeys: SORT,
+				// A view stores its sort as `query.sort` (nextcloud-vue's
+				// buildViewCreatePayload writes it, extractViewState reads it);
+				// a `sortKeys` key here was stored and never applied.
+				sort: SORT,
 			},
 		},
 	})
@@ -102,6 +116,9 @@ test.afterAll(async () => {
 })
 
 test.describe('a saved view is a lens, not a place', () => {
+	// Each test opens the list, the side panel and a view: past 30 s on a cold instance.
+	test.setTimeout(120_000)
+
 	// @e2e openspec/specs/case-search-and-lists/spec.md#a-saved-view-narrows-the-list-at-the-pages-own-address
 	test("narrows the list at the page's own address", async ({ page }) => {
 		trackDossiqErrors(page)
@@ -145,7 +162,9 @@ test.describe('a saved view is a lens, not a place', () => {
 		trackDossiqErrors(fresh)
 		const listRequest = fresh.waitForRequest(
 			(request) =>
-				request.url().includes('/api/objects/')
+				// OpenRegister's list read is `/api/v1/objects/…` from the
+				// library's self-fetch, `/api/objects/…` elsewhere: either.
+				/\/api\/(v1\/)?objects\//.test(request.url())
 				&& request.url().includes('_order'),
 			{ timeout: 30_000 },
 		)
