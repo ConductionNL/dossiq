@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
+use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -94,6 +95,13 @@ class ZrcController extends ZgwController {
 		'geheim' => 7,
 		'zeer_geheim' => 8,
 	];
+
+	/**
+	 * The DRC document links, built on first use.
+	 *
+	 * @var ZrcDocumentLinkSync|null
+	 */
+	private ?ZrcDocumentLinkSync $documentLinks = null;
 
 	/**
 	 * Constructor.
@@ -1667,7 +1675,7 @@ class ZrcController extends ZgwController {
 	 */
 	private function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
 		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
-		$zioScope = $this->searchScopeOf(mappingConfig: $zioConfig);
+		$zioScope = $this->documentLinks()->searchScopeOf(mappingConfig: $zioConfig);
 		if ($zioConfig !== null && $zioScope === null) {
 			return $this->unsearchableZioRefusal(uuid: $uuid);
 		}
@@ -1835,61 +1843,6 @@ class ZrcController extends ZgwController {
 		);
 	}//end unsearchableZioRefusal()
 
-	/**
-	 * Sync-delete the DRC OIO of every ZIO of the zaak, paging through all of them (zrc-005b, L1).
-	 *
-	 * @param string $uuid The zaak.
-	 * @param ZgwSearchScope $zioScope The searchable ZIO scope.
-	 *
-	 * @return void
-	 */
-	private function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
-		$objectService = $this->zgwService->getObjectService();
-		try {
-			$page = 1;
-			do {
-				$query = $objectService->buildSearchQuery(
-					requestParams: ['case' => $uuid, '_limit' => 100, '_page' => $page],
-					register: $zioScope->register,
-					schema: $zioScope->schema
-				);
-				$objects = ($objectService->searchObjectsPaginated(query: $query)['results'] ?? []);
-				foreach ($objects as $obj) {
-					$this->syncDeleteOioOfZio(zio: $obj);
-				}
-
-				$page++;
-				$hasMore = count($objects) === 100;
-			} while ($hasMore === true);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'zrc-023: Failed to sync-delete OIOs for zaak ' . $uuid . ': ' . $e->getMessage()
-			);
-		}//end try
-	}//end syncDeleteOiosOfCase()
-
-	/**
-	 * Sync-delete the DRC OIO of one ZIO.
-	 *
-	 * @param mixed $zio The ZIO row.
-	 *
-	 * @return void
-	 */
-	private function syncDeleteOioOfZio(mixed $zio): void {
-		$data = $this->objectToArray(row: $zio);
-		$subUuid = $data['id'] ?? ($data['@self']['id'] ?? '');
-		if ($subUuid === '') {
-			return;
-		}
-
-		$zioData = $this->getZioDataForOioSync(uuid: $subUuid);
-		if ($zioData !== null) {
-			$this->syncDeleteObjectInformatieObject(
-				caseUrl: $zioData['zaakUrl'],
-				ioUrl: $zioData['ioUrl']
-			);
-		}
-	}//end syncDeleteOioOfZio()
 
 	/**
 	 * Delete the zaak object, translating a refusal (REQ-CM-35, ADR-105).
@@ -2276,160 +2229,31 @@ class ZrcController extends ZgwController {
 	}//end unknownRelatedCaseRefusal()
 
 	/**
-	 * Create an ObjectInformatieObject in the DRC when a ZaakInformatieObject is created (zrc-005a).
+	 * Create the zaak's ObjectInformatieObject in the DRC for a new ZaakInformatieObject (zrc-005a).
 	 *
 	 * @param string $caseUrl The zaak URL
 	 * @param string $ioUrl The informatieobject URL
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function syncCreateObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		if ($caseUrl === '' || $ioUrl === '') {
-			return;
-		}
-
-		try {
-			$this->createObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'zrc-005a: Failed to create ObjectInformatieObject: ' . $e->getMessage()
-			);
-		}//end try
+		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 	}//end syncCreateObjectInformatieObject()
 
 	/**
-	 * Save the ObjectInformatieObject linking a zaak and an informatieobject, when its mapping is configured.
-	 *
-	 * @param string $caseUrl The zaak URL.
-	 * @param string $ioUrl The informatieobject URL.
-	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When mapping or saving fails.
-	 */
-	private function createObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
-		if ($oioConfig === null) {
-			$this->zgwService->getLogger()->debug(
-				'zrc-005a: objectinformatieobject mapping not configured'
-			);
-			return;
-		}
-
-		$englishData = $this->oioEnglishData(oioConfig: $oioConfig, caseUrl: $caseUrl, ioUrl: $ioUrl);
-
-		$this->zgwService->getObjectService()->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $oioConfig['sourceRegister'],
-					schema: $oioConfig['sourceSchema']
-				))
-		);
-
-		$this->zgwService->getLogger()->info(
-			'zrc-005a: Created ObjectInformatieObject for zaak/io sync'
-		);
-	}//end createObjectInformatieObject()
-
-	/**
-	 * Map the ObjectInformatieObject of a zaak and an informatieobject to English field names.
-	 *
-	 * @param array $oioConfig The objectinformatieobject mapping.
-	 * @param string $caseUrl The zaak URL.
-	 * @param string $ioUrl The informatieobject URL.
-	 *
-	 * @return array The object to save.
-	 */
-	private function oioEnglishData(array $oioConfig, string $caseUrl, string $ioUrl): array {
-		$oioData = [
-			'object' => $caseUrl,
-			'objectType' => 'case',
-			'informatieobject' => $ioUrl,
-		];
-
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $oioConfig);
-		$englishData = $this->zgwService->applyInboundMapping(
-			body: $oioData,
-			mapping: $inboundMapping,
-			mappingConfig: $oioConfig
-		);
-
-		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-		if (is_array($englishData) === false) {
-			$englishData = $oioData;
-		}
-
-		return $englishData;
-	}//end oioEnglishData()
-
-	/**
-	 * Get ZaakInformatieObject data needed for OIO sync before deletion.
+	 * The zaak and informatieobject URLs a ZaakInformatieObject links, read before it is deleted.
 	 *
 	 * @param string $uuid The ZaakInformatieObject UUID
 	 *
 	 * @return array|null The zaakUrl and ioUrl, or null if not found
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function getZioDataForOioSync(string $uuid): ?array {
-		try {
-			return $this->readZioDataForOioSync(uuid: $uuid);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
-				'zrc-005b: Could not get ZIO data for OIO sync: ' . $e->getMessage()
-			);
-			return null;
-		}//end try
+		return $this->documentLinks()->getZioDataForOioSync(uuid: $uuid);
 	}//end getZioDataForOioSync()
-
-	/**
-	 * Read a ZaakInformatieObject and answer the zaak and informatieobject URLs it links.
-	 *
-	 * @param string $uuid The ZaakInformatieObject UUID.
-	 *
-	 * @return array|null The zaakUrl and ioUrl, or null if not found.
-	 *
-	 * @throws \Throwable When the ZaakInformatieObject cannot be read.
-	 */
-	private function readZioDataForOioSync(string $uuid): ?array {
-		$zioConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaakinformatieobjecten');
-		if ($zioConfig === null) {
-			return null;
-		}
-
-		$zioObj = $this->zgwService->getObjectService()->find(
-			$uuid,
-			new ObjectFindOptions(register: $zioConfig['sourceRegister'], schema: $zioConfig['sourceSchema'])
-		);
-		$zioData = $this->objectToArray(row: $zioObj);
-
-		return $this->zioLinkUrls(zioData: $zioData);
-	}//end readZioDataForOioSync()
-
-	/**
-	 * The zaak and informatieobject URLs a ZaakInformatieObject links, or null when either is missing.
-	 *
-	 * @param array $zioData The ZaakInformatieObject data.
-	 *
-	 * @return array|null The zaakUrl and ioUrl.
-	 */
-	private function zioLinkUrls(array $zioData): ?array {
-		// The ZIO stores 'case' as a UUID (format: uuid with $ref) and
-		// 'document' as a full URL (format: uri). Build the zaak URL from
-		// the case UUID, and use the document URL directly.
-		$zaakUuid = $zioData['case'] ?? ($zioData['zaak'] ?? '');
-		$ioUrl = $zioData['document'] ?? ($zioData['informatieobject'] ?? '');
-
-		if ($zaakUuid === '' || $ioUrl === '') {
-			return null;
-		}
-
-		// Build zaak URL from the UUID (case field stores UUID).
-		$caseBaseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
-
-		return [
-			'zaakUrl' => $caseBaseUrl . '/' . $zaakUuid,
-			'ioUrl' => $ioUrl,
-		];
-	}//end zioLinkUrls()
 
 	/**
 	 * Delete the ObjectInformatieObject in DRC when a ZaakInformatieObject is deleted (zrc-005b).
@@ -2438,117 +2262,39 @@ class ZrcController extends ZgwController {
 	 * @param string $ioUrl The informatieobject URL
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function syncDeleteObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		try {
-			$this->deleteObjectInformatieObjects(caseUrl: $caseUrl, ioUrl: $ioUrl);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'zrc-005b: Failed to delete ObjectInformatieObject: ' . $e->getMessage()
-			);
-		}//end try
+		$this->documentLinks()->syncDeleteObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 	}//end syncDeleteObjectInformatieObject()
 
 	/**
-	 * Delete the ObjectInformatieObjecten linking a zaak and an informatieobject, when they can be searched.
+	 * Delete the DRC OIO of every ZaakInformatieObject of a zaak, page by page (zrc-023).
 	 *
-	 * @param string $caseUrl The zaak URL.
-	 * @param string $ioUrl The informatieobject URL.
+	 * @param string                                  $uuid     The zaak.
+	 * @param ZgwSearchScope $zioScope The searchable ZIO scope.
 	 *
 	 * @return void
-	 *
-	 * @throws \Throwable When searching or deleting fails.
-	 */
-	private function deleteObjectInformatieObjects(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
-		if ($oioConfig === null) {
-			return;
-		}
-
-		// The OIO schema (documentLink) stores 'object' and 'document' as
-		// full URLs (format: uri). Search by the full URL values directly.
-		if ($caseUrl === '' || $ioUrl === '') {
-			return;
-		}
-
-		$oioScope = $this->oioDeleteScope(oioConfig: $oioConfig, ioUrl: $ioUrl);
-		if ($oioScope === null) {
-			return;
-		}
-
-		$this->deleteMatchingOios(oioScope: $oioScope, caseUrl: $caseUrl, ioUrl: $ioUrl);
-	}//end deleteObjectInformatieObjects()
-
-	/**
-	 * The searchable ObjectInformatieObject scope, or null (logged) when the mapping cannot be searched.
-	 *
-	 * @param array $oioConfig The objectinformatieobject mapping.
-	 * @param string $ioUrl The informatieobject URL.
-	 *
-	 * @return ZgwSearchScope|null
-	 */
-	private function oioDeleteScope(array $oioConfig, string $ioUrl): ?ZgwSearchScope {
-		// An unsearchable scope answers with an empty page and no error
-		// ({@see ZgwSearchScope}), which reads as "there is no OIO to
-		// delete" and leaves the DRC link behind. Name it instead.
-		$oioScope = $this->searchScopeOf(mappingConfig: $oioConfig);
-		if ($oioScope === null) {
-			$this->zgwService->getLogger()->error(
-				'zrc-005b: objectinformatieobject mapping has no searchable register/schema, '
-				. 'so the OIO for ' . $ioUrl . ' is being left behind as an orphan'
-			);
-			return null;
-		}
-
-		return $oioScope;
-	}//end oioDeleteScope()
-
-	/**
-	 * The searchable scope of a ZGW mapping, or null when it cannot be searched.
-	 *
-	 * @param array<string, mixed>|null $mappingConfig The stored ZGW mapping, or null.
-	 *
-	 * @return ZgwSearchScope|null
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
 	 */
-	private function searchScopeOf(?array $mappingConfig): ?ZgwSearchScope {
-		return ZgwSearchScope::fromMapping(mappingConfig: $mappingConfig);
-	}//end searchScopeOf()
+	private function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
+		$this->documentLinks()->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
+	}//end syncDeleteOiosOfCase()
 
 	/**
-	 * Delete every ObjectInformatieObject that links the zaak and the informatieobject.
+	 * The DRC document links of this request's zaken, built on first use.
 	 *
-	 * @param ZgwSearchScope $oioScope The ObjectInformatieObject scope.
-	 * @param string $caseUrl The zaak URL.
-	 * @param string $ioUrl The informatieobject URL.
+	 * @return ZrcDocumentLinkSync
 	 *
-	 * @return void
-	 *
-	 * @throws \Throwable When searching or deleting fails.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function deleteMatchingOios(ZgwSearchScope $oioScope, string $caseUrl, string $ioUrl): void {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['object' => $caseUrl, 'document' => $ioUrl],
-			register: $oioScope->register,
-			schema: $oioScope->schema
-		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
-
-		foreach (($result['results'] ?? []) as $oioObj) {
-			$oioData = $this->objectToArray(row: $oioObj);
-
-			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
-			if ($oioUuid !== '') {
-				$this->zgwService->getObjectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
-				$this->zgwService->getLogger()->info(
-					'zrc-005b: Deleted ObjectInformatieObject ' . $oioUuid
-				);
-			}
+	private function documentLinks(): ZrcDocumentLinkSync {
+		if ($this->documentLinks === null) {
+			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request);
 		}
-	}//end deleteMatchingOios()
+
+		return $this->documentLinks;
+	}//end documentLinks()
 }//end class

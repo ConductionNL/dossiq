@@ -2834,3 +2834,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         red with `endDate` dropped from the default nullables. `tests/Unit/Service/Zgw` (378), `tests/Unit/Middleware`
         (89), `tests/Unit/Controller` (2,738) and the `Zgw*` service suites (601) green after; `tests/Unit/Architecture`
         and `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8gb `ZrcController` (4 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+        TooManyPublicMethods, plus CouplingBetweenObjects; 2,554 lines). Keeping the DRC's ObjectInformatieObjecten in
+        step with a zaak's ZaakInformatieObjecten leaves it: the create on a new ZIO (zrc-005a), the delete on a
+        deleted ZIO and on every ZIO of a deleted zaak, paged by 100 (zrc-005b, zrc-023), the ZIO read that names the
+        zaak and document URLs, the unsearchable-mapping log and the named-constructor scope read (its StaticAccess
+        suppression moves with it, so the count is unchanged). They move unchanged, method names kept, to
+        `Controller/Support/ZrcDocumentLinkSync`, beside DrcController's helpers (8ex, 8ff), built on first use over the
+        controller's ZGW service and request. Under `Controller/Support` its one catch that answers null
+        (`getZioDataForOioSync()`) stays outside `lib/Service`, where it was not counted before either, so the
+        `catch-return-null` ceiling is unchanged. The controller keeps the case-delete refusal
+        (`syncDeleteOiosBeforeCaseDelete()`) and four one-line private delegations whose names
+        `ZrcControllerCoverageTest` reaches by reflection, so that characterisation runs unchanged. 2,554 lines to
+        2,300. phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and
+        unchanged after: `ZrcControllerCoverageTest` (21), `ZrcShowDestroyTest` (2), `ZrcDestroyCascadeScopeTest` (4),
+        `ZrcDestroyCaseTest` (9). Own test: `tests/Unit/Controller/Support/ZrcDocumentLinkSyncTest` (4: the created link
+        saved where its mapping says, every matching link deleted by id or `@self` id, the unsearchable mapping's
+        orphan named, a deleted zaak paged through its ZIOs), seen red with a full page taken as 99.
+        `tests/Unit/Controller` (2,742) and `tests/Unit/Service/Zgw` (378) green after; `tests/Unit/Architecture` and
+        `tests/Unit/Support` fail only their inherited 1 and 13.
