@@ -84,6 +84,7 @@ import { emit } from '@nextcloud/event-bus'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcModal } from '@nextcloud/vue'
 import History from 'vue-material-design-icons/History.vue'
+import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
 import { openable } from '../mixins/openable.js'
 
@@ -184,7 +185,7 @@ export default {
 		History,
 	},
 
-	mixins: [openable, fileNodeDialog],
+	mixins: [openable, fileNodeDialog, caseDialogResolved],
 
 	props: {
 		/** The clicked zaakinformatieobject row, with informatieobject extended in. */
@@ -199,6 +200,8 @@ export default {
 		return {
 			versions: [],
 			loading: false,
+			/** The document's dossier row, read by file id when no row was handed in. */
+			record: null,
 		}
 	},
 
@@ -211,9 +214,10 @@ export default {
 		 */
 		document() {
 			const informatieobject = this.row && this.row.informatieobject
-			return informatieobject && typeof informatieobject === 'object'
-				? informatieobject
-				: {}
+			if (informatieobject && typeof informatieobject === 'object') {
+				return informatieobject
+			}
+			return this.record && typeof this.record === 'object' ? this.record : {}
 		},
 
 		/**
@@ -304,12 +308,42 @@ export default {
 			handler(isOpen) {
 				if (isOpen) {
 					this.fetchVersions()
+					this.fetchRecord()
 				}
 			},
 		},
 	},
 
 	methods: {
+		/**
+		 * Read the document's dossier row by its file id, for its status.
+		 *
+		 * The `case-files` leaf hands this panel the clicked node's `fileId`
+		 * and no row, so without this read `document.status` was always empty
+		 * and Restore stayed active on a final document (REQ-ZAK-006b). The
+		 * case's dossier listing carries every visible document with its
+		 * `fileId` and `status`, as DocumentMetadataDialog reads it. A handed-in
+		 * row wins; a failed or empty read leaves the row as it was.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-zaakdossier/spec.md
+		 */
+		async fetchRecord() {
+			const handed = this.row && this.row.informatieobject
+			if ((handed && typeof handed === 'object') || this.resolvedFileId === 0 || this.resolvedCaseId === '') {
+				return
+			}
+			try {
+				const { data } = await axios.get(generateUrl(
+					`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/dossier`,
+				))
+				const rows = Array.isArray(data?.informatieobjecten) ? data.informatieobjecten : []
+				this.record = rows.find((row) => Number(row.fileId) === this.resolvedFileId) || null
+			} catch {
+				this.record = null
+			}
+		},
+
 		/**
 		 * Fetch the document's versions from the Nextcloud versions API.
 		 *
