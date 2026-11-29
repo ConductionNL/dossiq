@@ -46,6 +46,8 @@ trait ReadsCaseWrites {
 	 * @param ObjectEntity $entity The entity carried by the event.
 	 *
 	 * @return array<string, mixed>|null The payload, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function payload(ObjectEntity $entity): ?array {
 		return (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: self::PAYLOAD_CHECK);
@@ -58,10 +60,10 @@ trait ReadsCaseWrites {
 	 *
 	 * @return bool True when this is a case.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaMembership::belongsTo() is a pure predicate on the payload.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_schema'));
 	}//end isCaseSchema()
 
 	/**

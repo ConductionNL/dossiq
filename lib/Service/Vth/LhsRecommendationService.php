@@ -419,9 +419,11 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 * @param mixed $cells The cells field of the matrix row
 	 *
 	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function indexCells(mixed $cells): array {
-		$cells = StoredArray::from(value: $cells);
+		$cells = (new StoredArray())->from(value: $cells);
 
 		$index = [];
 		foreach ($cells as $cell) {

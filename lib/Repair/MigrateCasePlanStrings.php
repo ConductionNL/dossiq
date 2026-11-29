@@ -285,9 +285,11 @@ class MigrateCasePlanStrings implements IRepairStep {
 	 * @param string               $key  The property.
 	 *
 	 * @return array<int, string> The texts, in the order they were written.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function textsOf(array $plan, string $key): array {
-		$raw = StoredArray::from(value: ($plan[$key] ?? []));
+		$raw = (new StoredArray())->from(value: ($plan[$key] ?? []));
 
 		$texts = [];
 		foreach ($raw as $value) {

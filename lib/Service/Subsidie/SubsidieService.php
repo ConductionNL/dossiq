@@ -341,9 +341,11 @@ class SubsidieService implements SubsidieServiceInterface {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function rowsOf(mixed $value): array {
-		return RowList::from(value: $value);
+		return (new RowList())->from(value: $value);
 	}//end rowsOf()
 
 	/**

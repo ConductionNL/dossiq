@@ -41,8 +41,10 @@ final class FlowMigrationSummary {
 	 * @return array<string, mixed> The summary: total, created, updated, skipped, failed, rows, note.
 	 *
 	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function empty(string $note): array {
+	public function empty(string $note): array {
 		return [
 			'total' => 0,
 			'created' => 0,

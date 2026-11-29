@@ -145,10 +145,12 @@ class SubmissionClosingDateGuard implements IEventListener {
 	 * @param array<string, mixed> $submission The record being created (incl. `@self`).
 	 *
 	 * @return array{case: string, closesOn: string, receivedAt: string}|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function fieldsFor(array $submission): ?array {
 		foreach (self::SUBMISSIONS as $configKey => $fields) {
-			if (SchemaMembership::belongsTo(object: $submission, expected: $this->settingsService->getConfigValue($configKey)) === true) {
+			if ((new SchemaMembership())->belongsTo(object: $submission, expected: $this->settingsService->getConfigValue($configKey)) === true) {
 				return $fields;
 			}
 		}

@@ -133,9 +133,11 @@ class TermStatusClockListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return string The uuid, empty when there is none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
-		return ReferencedUuid::inReference(value: $value);
+		return (new ReferencedUuid())->inReference(value: $value);
 	}//end referenced()
 
 	/**
@@ -144,8 +146,10 @@ class TermStatusClockListener implements IEventListener {
 	 * @param array<string, mixed> $object The object payload.
 	 *
 	 * @return bool True when it does.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));
 	}//end isCaseSchema()
 }//end class

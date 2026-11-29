@@ -95,16 +95,18 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @return array<string, mixed> The summary: total, created, updated, skipped, failed, rows.
 	 *
 	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
-			return FlowMigrationSummary::empty(note: 'OpenRegister is not available.');
+			return (new FlowMigrationSummary())->empty(note: 'OpenRegister is not available.');
 		}
 
 		$flowService = $this->flowService();
 		if ($flowService === null) {
-			return FlowMigrationSummary::empty(note: 'OpenRegister exposes no FlowService on this instance.');
+			return (new FlowMigrationSummary())->empty(note: 'OpenRegister exposes no FlowService on this instance.');
 		}
 
 		return $objectService->runAs(
@@ -167,9 +169,11 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @param int $total How many actions the run walks.
 	 *
 	 * @return array<string, mixed> The summary.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function startSummary(int $total): array {
-		$summary = FlowMigrationSummary::empty(note: '');
+		$summary = (new FlowMigrationSummary())->empty(note: '');
 		$summary['total'] = $total;
 		unset($summary['note']);
 

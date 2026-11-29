@@ -232,9 +232,11 @@ class CasePlanReview implements CasePlanReviewInterface {
 	 * @param array<string, mixed> $plan The plan.
 	 *
 	 * @return array<int, array<string, mixed>> The reviews.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function reviewsOf(array $plan): array {
-		$raw = StoredArray::from(value: ($plan['reviews'] ?? []));
+		$raw = (new StoredArray())->from(value: ($plan['reviews'] ?? []));
 
 		return array_values(array_filter($raw, static fn ($row): bool => is_array($row) === true));
 	}//end reviewsOf()
