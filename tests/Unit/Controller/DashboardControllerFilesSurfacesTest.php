@@ -61,14 +61,14 @@ class DashboardControllerFilesSurfacesTest extends TestCase
 
 
     /**
-     * Every page dispatches the Viewer's load event, and not the Files app's.
+     * A page dispatches no load event: the Viewer's and the Files app's wait for an object's page.
      *
      * @return void
      */
-    public function testThePageDispatchesOnlyTheViewersLoadEvent(): void
+    public function testThePageDispatchesNoLoadEvent(): void
     {
         $this->controllerExpecting(expected: DashboardController::PAGE_SURFACE_EVENTS)->page();
-    }//end testThePageDispatchesOnlyTheViewersLoadEvent()
+    }//end testThePageDispatchesNoLoadEvent()
 
 
     /**
@@ -94,9 +94,12 @@ class DashboardControllerFilesSurfacesTest extends TestCase
      *
      * @return void
      */
-    public function testTheEventsAreTheViewersOnThePageAndTheAdditionalScriptsOnTheFilesPage(): void
+    public function testThePageHasNoEventsAndTheFilesPageTheAdditionalScriptsAndTheViewer(): void
     {
-        $this->assertSame(expected: ['OCA\\Viewer\\Event\\LoadViewer'], actual: DashboardController::PAGE_SURFACE_EVENTS);
-        $this->assertSame(expected: ['OCA\\Files\\Event\\LoadAdditionalScriptsEvent'], actual: DashboardController::FILES_SURFACE_EVENTS);
-    }//end testTheEventsAreTheViewersOnThePageAndTheAdditionalScriptsOnTheFilesPage()
+        $this->assertSame(expected: [], actual: DashboardController::PAGE_SURFACE_EVENTS);
+        $this->assertSame(
+            expected: ['OCA\\Files\\Event\\LoadAdditionalScriptsEvent', 'OCA\\Viewer\\Event\\LoadViewer'],
+            actual: DashboardController::FILES_SURFACE_EVENTS
+        );
+    }//end testThePageHasNoEventsAndTheFilesPageTheAdditionalScriptsAndTheViewer()
 }//end class

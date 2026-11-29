@@ -71,14 +71,17 @@ final class SurfaceLoadEventsTest extends TestCase {
 	}//end testEachPageDispatchesItsOwnInstalledEvents()
 
 	/**
-	 * The page carries the Viewer's event and the files page the Files app's, nothing else.
+	 * The page carries no event; the files page the Files app's and the Viewer's, nothing else.
 	 *
 	 * @return void
 	 */
-	public function testThePageEventsAreTheViewersAndTheFilesEventsTheFilesApps(): void {
-		$this->assertSame(expected: ['OCA\\Viewer\\Event\\LoadViewer'], actual: SurfaceLoadEvents::PAGE_SURFACE_EVENTS);
-		$this->assertSame(expected: ['OCA\\Files\\Event\\LoadAdditionalScriptsEvent'], actual: SurfaceLoadEvents::FILES_SURFACE_EVENTS);
-	}//end testThePageEventsAreTheViewersAndTheFilesEventsTheFilesApps()
+	public function testThePageHasNoEventsAndTheFilesPageTheFilesAppsAndTheViewers(): void {
+		$this->assertSame(expected: [], actual: SurfaceLoadEvents::PAGE_SURFACE_EVENTS);
+		$this->assertSame(
+			expected: ['OCA\\Files\\Event\\LoadAdditionalScriptsEvent', 'OCA\\Viewer\\Event\\LoadViewer'],
+			actual: SurfaceLoadEvents::FILES_SURFACE_EVENTS
+		);
+	}//end testThePageHasNoEventsAndTheFilesPageTheFilesAppsAndTheViewers()
 
 	/**
 	 * The service worker is allowed the whole scope and may fetch this Nextcloud; the manifest has its own type.

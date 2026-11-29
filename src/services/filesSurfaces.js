@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The files browser's actions arrive once an object's page opens, not with every page.
+ * The files browser's actions and the Viewer arrive once an object's page opens, not with every page.
  *
  * The Files app and its plugins register their file actions and New menu
  * entries on the Files app's additional-scripts load event. Those scripts weigh
@@ -13,6 +13,9 @@
  * once, a bare page the server renders with that event dispatched, and adds
  * what it names that this page lacks: the initial state first (scripts read
  * it while they run), then the stylesheets, then the scripts in their order.
+ * The Viewer comes the same way (its scripts cost every page ~150-300 ms);
+ * until it has loaded a file opens through the library's fallback (preview,
+ * new tab or the Files app).
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
  */

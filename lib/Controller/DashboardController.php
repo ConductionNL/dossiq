@@ -74,19 +74,14 @@ class DashboardController extends Controller {
 	 * @var string
 	 */
 	/**
-	 * The load event every dossiq page dispatches: the Viewer's.
-	 *
-	 * The files tab on an object's page opens a file in the Viewer, over the
-	 * page. The Viewer registers the handlers of other apps (the PDF viewer)
-	 * on DOMContentLoaded, so it has to be on the page from the start; it is
-	 * small next to the Files app's scripts.
+	 * The load events every dossiq page dispatches: none (the Viewer's moved to {@see filesSurfaces()}).
 	 *
 	 * @var list<string> Class names, looked up at run time because the Viewer app is not a dependency.
 	 */
 	public const PAGE_SURFACE_EVENTS = SurfaceLoadEvents::PAGE_SURFACE_EVENTS;
 
 	/**
-	 * The load event behind the files browser's actions, served by {@see filesSurfaces()}.
+	 * The load events behind the files browser's actions and the Viewer, served by {@see filesSurfaces()}.
 	 *
 	 * On this event the Files app and its plugins (files_sharing, text,
 	 * versions, and whatever else is installed) register their file actions
