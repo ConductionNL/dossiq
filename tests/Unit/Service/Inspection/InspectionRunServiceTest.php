@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Task\TaskAnswer;
 
 /**
  * Tests for {@see InspectionRunService}.
@@ -226,6 +227,24 @@ final class InspectionRunServiceTest extends TestCase {
 	}//end testARunWithoutTheTaskLayerIsRefused()
 
 	/**
+	 * The template is read unscoped: the case's assignee need not be able to read templates.
+	 *
+	 * Live pass of inspection-checklists-onto-task 4.4: an inspector outside
+	 * every group, assigned to the case, was told "Unknown checklist template"
+	 * because the lookup ran under their rights.
+	 *
+	 * @return void
+	 */
+	public function testTheTemplateIsReadWithoutTheCallersRights(): void {
+		$settings = $this->settings(templates: [], folded: ['inspectieChecklist/old-3' => self::template()]);
+		$service = new InspectionRunService($settings, $this->createMock(EngineInboxQuery::class));
+
+		$service->templateFor(templateId: 'old-3');
+
+		$this->assertSame([[false, false], [false, false]], $settings->getObjectService()->scopes, 'the uuid find and the folded-template search both read unscoped');
+	}//end testTheTemplateIsReadWithoutTheCallersRights()
+
+	/**
 	 * A uuid lookup that throws falls through to the older-checklist lookup.
 	 *
 	 * @return void
@@ -262,6 +281,13 @@ final class InspectionRunServiceTest extends TestCase {
 			 * @param array<string, array<string, mixed>> $folded     By legacyRef.
 			 * @param bool                                $findThrows Whether find throws.
 			 */
+			/**
+			 * The rbac and multitenancy flags of every read, in order.
+			 *
+			 * @var array<int, array{0: bool, 1: bool}>
+			 */
+			public array $scopes = [];
+
 			public function __construct(private readonly array $templates, private readonly array $folded, private readonly bool $findThrows) {
 			}//end __construct()
 
@@ -278,6 +304,7 @@ final class InspectionRunServiceTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				unset($register, $schema);
+				$this->scopes[] = [$_rbac, $_multitenancy];
 				if ($this->findThrows === true) {
 					throw new RuntimeException('not a template uuid: ' . $id);
 				}
@@ -291,11 +318,14 @@ final class InspectionRunServiceTest extends TestCase {
 			 * @param string               $register The register.
 			 * @param string               $schema   The schema.
 			 * @param array<string, mixed> $filters  The filters.
+			 * @param bool                 $_rbac         Whether rights apply.
+			 * @param bool                 $_multitenancy Whether the organisation applies.
 			 *
 			 * @return array<int, array<string, mixed>> The hits.
 			 */
-			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				unset($register, $schema);
+				$this->scopes[] = [$_rbac, $_multitenancy];
 				$hit = ($this->folded[$filters['legacyRef'] ?? ''] ?? null);
 
 				return $hit === null ? [] : [$hit];
@@ -369,17 +399,20 @@ final class InspectionRunServiceTest extends TestCase {
 			/**
 			 * Record a complete.
 			 *
-			 * @param string                                $uuid       The task.
-			 * @param string                                $outcome    The outcome.
-			 * @param string|null                           $resultText The result text.
-			 * @param string|null                           $comment    The comment.
-			 * @param string|null                           $actor      The actor.
-			 * @param array<int, array<string, mixed>>|null $responses  The answers.
-			 * @param array<int, string>|null               $evidence   The file ids.
+			 * The current OpenRegister completion verb: one TaskAnswer.
+			 *
+			 * @param string      $uuid   The task.
+			 * @param TaskAnswer  $answer The outcome, comment, responses and evidence.
+			 * @param string|null $actor  The actor.
 			 *
 			 * @return object The task.
 			 */
-			public function complete(string $uuid, string $outcome, ?string $resultText, ?string $comment, ?string $actor, ?array $responses = null, ?array $evidence = null): object {
+			public function completeWithAnswer(string $uuid, TaskAnswer $answer, ?string $actor): object {
+				$outcome = $answer->outcome;
+				$resultText = $answer->resultText;
+				$comment = $answer->comment;
+				$responses = $answer->payload->responses;
+				$evidence = $answer->payload->evidence;
 				$this->completed[] = compact('uuid', 'outcome', 'resultText', 'comment', 'actor', 'responses', 'evidence');
 				$row = ['uuid' => $uuid, 'objectUuid' => $this->created[0]['data']['objectUuid'], 'templateId' => $this->created[0]['data']['templateId'], 'state' => 'completed', 'completedBy' => $actor, 'completedAt' => '2026-10-10T12:00:00+00:00', 'outcome' => $outcome, 'comment' => $comment, 'responses' => $responses, 'evidence' => $evidence];
 
