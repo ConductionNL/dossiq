@@ -28,7 +28,12 @@
   - The board's one action "Correctie starten" is the row action on the beschikking in force:
     `POST /api/beschikkingen/{id}/successor?decisionType=amendment`, then the list is read again; a
     refusal shows under the list.
-- [ ] 2.3 e2e: a case with a beschikking and two corrections lists all three in issue order with
+- [x] 2.3 e2e: a case with a beschikking and two corrections lists all three in issue order with
   in force / replaced. (live pass, decision 139)
-  - Written: `tests/e2e/decision-letter-chain.spec.ts` (the route's order and states, the card's three
-    rows, Start a correction on the one in force only). The live pass is still to run.
+  - `tests/e2e/decision-letter-chain.spec.ts`, 3/3 green live on 29 Nov 2026 on an own sandbox
+    (NC 34.0.6 on PostgreSQL 16, OpenRegister main, dossiq development): the route's order and
+    states, the card's three rows with Replaced by <number> / In force now, Start a correction on the
+    one in force only, and clicking it adds a draft "started from" that number while the original
+    reads as replaced. The fixture makes the corrections through the successor route itself.
+    The live run found that corrections made within one second sorted by number; `DecisionLetterChain`
+    now breaks such ties on the chain (a correction follows what it corrects), with a unit test.

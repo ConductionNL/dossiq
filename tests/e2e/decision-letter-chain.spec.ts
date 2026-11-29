@@ -8,8 +8,8 @@
  * first two replaced by the next one's number and the last in force, and
  * offers Start a correction on the one in force only.
  *
- * Rows are addressed by their run-prefixed number, never by position alone: a
- * shared instance collects other sessions' fixtures while this one runs.
+ * The card is found by the run-prefixed number of the first beschikking; its
+ * rows are the run's own case's, so their order is the chain's.
  *
  * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
  */
@@ -37,7 +37,7 @@ let api: APIRequestContext
 let token: string
 let caseId: string
 let menuBefore = ''
-const numbers = [`${RUN_PREFIX}-B1`, `${RUN_PREFIX}-B2`, `${RUN_PREFIX}-B3`]
+const numbers: string[] = []
 
 /**
  * Save the app's menu structure.
@@ -65,28 +65,35 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 	caseId = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} decision letter chain`, caseType: caseTypeId }))
 
-	// A beschikking and two corrections, issued in this order; each earlier
-	// one names its successor, as the successor route writes it.
-	const ids: string[] = []
-	const kinds = ['toekenning', 'amendment', 'amendment']
-	for (const [index, reference] of numbers.entries()) {
-		const made = await createObject(api, token, 'beschikking', {
-			caseId,
-			reference,
-			decisionType: kinds[index],
-			currentStatus: 'signed',
-			supersedes: index > 0 ? ids[index - 1] : '',
-			announcementDate: `2026-0${index + 7}-12`,
+	// A signed beschikking and two corrections, made through the successor
+	// route the card's Start a correction calls; each correction is then
+	// signed, so the earlier one is replaced and the last is in force.
+	const first = await createObject(api, token, 'beschikking', {
+		caseId,
+		reference: `${RUN_PREFIX}-B1`,
+		decisionType: 'toekenning',
+		currentStatus: 'signed',
+		announcementDate: '2026-08-12',
+	})
+	let previous = objectId(first)
+	numbers.push(String(first.reference))
+	for (let index = 0; index < 2; index++) {
+		const res = await api.post(`/index.php/apps/${REGISTER}/api/beschikkingen/${previous}/successor?decisionType=amendment`, {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 		})
-		ids.push(objectId(made))
+		expect(res.status(), `successor of ${previous}`).toBe(201)
+		const successor = await res.json()
+		await updateObject(api, token, 'beschikking', objectId(successor), { currentStatus: 'signed' })
+		numbers.push(String(successor.reference))
+		previous = objectId(successor)
 	}
-	await updateObject(api, token, 'beschikking', ids[0], { supersededBy: ids[1] })
-	await updateObject(api, token, 'beschikking', ids[1], { supersededBy: ids[2] })
 })
 
 test.afterAll(async () => {
 	await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
-	await cleanupRunObjects(api, token, ['beschikking', 'case'])
+	// A signed beschikking is archival and refuses a delete by design; the
+	// run's case goes, its beschikkingen stay with their run-prefixed case id.
+	await cleanupRunObjects(api, token, ['case'])
 	await api.dispose()
 })
 
@@ -106,10 +113,9 @@ test.describe('the decision letters of a case', () => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(`${APP_URL}cases/${caseId}#case-decisions-panel`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		const card = page.locator('section, article, div').filter({ hasText: /Decision letters on this case|Beschikkingen van deze zaak/ }).last()
-		await expect(card).toBeVisible()
-
-		const rows = card.locator('li, [role="listitem"]').filter({ hasText: RUN_PREFIX })
+		await expect(page.getByText(/Decision letters on this case|Beschikkingen van deze zaak/).first()).toBeVisible()
+		const card = page.locator('[data-testid="cn-record-list"]').filter({ hasText: numbers[0] })
+		const rows = card.locator('[data-testid="cn-record-list-item"]')
 		await expect(rows).toHaveCount(3)
 		// Issue order, each with its number.
 		for (const [index, reference] of numbers.entries()) {
@@ -126,5 +132,21 @@ test.describe('the decision letters of a case', () => {
 		await expect(rows.nth(1).getByRole('button', { name: correct })).toHaveCount(0)
 
 		expect(errors).toHaveLength(0)
+	})
+
+	test('a correction started from the one in force is a draft, and the original reads as replaced', async ({ page }) => {
+		await page.goto(`${APP_URL}cases/${caseId}#case-decisions-panel`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		const card = page.locator('[data-testid="cn-record-list"]').filter({ hasText: numbers[0] })
+		const rows = card.locator('[data-testid="cn-record-list-item"]')
+		await expect(rows).toHaveCount(3)
+
+		await rows.nth(2).getByRole('button', { name: /Start a correction|Correctie starten/ }).click()
+
+		await expect(rows).toHaveCount(4)
+		await expect(rows.nth(3)).toContainText(/Draft|Concept/)
+		await expect(rows.nth(3)).toContainText(new RegExp(`(started from|gestart vanuit) ${numbers[2]}`))
+		await expect(rows.nth(2)).toContainText(/Replaced by|Vervangen door/)
+		await expect(rows.nth(2).getByRole('button', { name: /Start a correction|Correctie starten/ })).toHaveCount(0)
 	})
 })
