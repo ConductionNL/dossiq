@@ -130,7 +130,12 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	 * @return DecisionTemplateEngine The double.
 	 */
 	private function engines(): DecisionTemplateEngine {
-		$engines = $this->createMock(DecisionTemplateEngine::class);
+		// Only the per-template lookup is stubbed: the vendor slug and name are
+		// the real readers, which the adapter asks when a vendor render fails.
+		$engines = $this->getMockBuilder(DecisionTemplateEngine::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['engineFor'])
+			->getMock();
 		$engines->method('engineFor')->willReturnCallback(fn (): string => $this->engine);
 
 		return $engines;
