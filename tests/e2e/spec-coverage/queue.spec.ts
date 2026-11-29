@@ -80,7 +80,7 @@ function recordListAnswers(page: Page): ListAnswer[] {
 	page.on('response', async (response) => {
 		const url = decodeURIComponent(response.url())
 		if (
-			/\/api\/objects\/dossiq\/case\?/.test(url) === false
+			/\/api\/(v1\/)?objects\/dossiq\/case\?/.test(url) === false
 			|| url.includes('_page=') === false
 			|| response.request().method() !== 'GET'
 		) {

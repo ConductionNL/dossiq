@@ -231,7 +231,11 @@ test.describe('the classification that is an access rule', () => {
 		expect(seeded.insightLevel).toBe('behandelaar')
 	})
 
-	// @e2e openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	// NO `@e2e` CITATION (e2e-citation-integrity 6.2). It pointed at a
+	// requirement heading in an archived change, which credits nothing, and no
+	// scenario under REQ-TRIAGE-02 is what this proves: it is the positive
+	// side of "an unresolvable scheme fails closed", a declaration that says
+	// the scheme DOES resolve. The test stays as that check, uncited.
 	test('the declaration says the scheme resolves on this instance', async () => {
 		const response = await api.get(requirementsUrl(classifiedCaseTypeId), {
 			headers: { requesttoken: token },

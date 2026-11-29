@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Beschikking;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,15 @@ use RuntimeException;
  * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class BeschikkingRepository {
+
+	use SearchesObjects;
+
+	/**
+	 * The most beschikkingen one case is read with: a first one and its corrections.
+	 *
+	 * @var integer
+	 */
+	private const CASE_LIMIT = 100;
 	/**
 	 * Constructor.
 	 *
@@ -93,6 +103,35 @@ class BeschikkingRepository {
 			return null;
 		}
 	}//end find()
+
+	/**
+	 * The beschikkingen of one case, as the caller may read them.
+	 *
+	 * A case holds a handful (a first beschikking and its corrections), so one
+	 * page of 100 is all of them.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The stored beschikkingen; empty when storage is unconfigured.
+	 *
+	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	public function findByCase(string $caseId): array {
+		$store = $this->settingsService->getObjectService();
+		$where = $this->resolveRegisterSchema();
+		if ($store === null || $caseId === '' || in_array('', $where, true) === true) {
+			return [];
+		}
+
+		// No catch: "this case has no beschikkingen" and "they could not be
+		// read" are different answers, and the card must not show the first
+		// for the second.
+		$onTheCase = ['caseId' => $caseId, '_limit' => self::CASE_LIMIT];
+
+		return $this->searchObjectsAsArrays(objectService: $store, register: $where[0], schema: $where[1], filters: $onTheCase);
+	}//end findByCase()
 
 	/**
 	 * Load a beschikking or throw.

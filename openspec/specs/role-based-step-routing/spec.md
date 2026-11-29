@@ -4,8 +4,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude Role-based step routing is V1; role-filtered task generation is backend logic covered by PHPUnit.
-
 > Enforcement mechanism: see `migrate-role-routing-to-or-rbac` — step/transition
 > access is enforced on the OpenRegister RBAC group model using `roleType.ncGroupId`
 > as the canonical NC group identifier. Roles are resolved to literal group ids at
@@ -187,7 +185,6 @@ source and the date it was administered.
 - **THEN** the held area SHALL be Noord
 
 #### Scenario: An address outside every boundary uses the fallback
-@e2e exclude unit; CaseAreaResolutionTest
 
 - **GIVEN** an address that falls in no administered boundary
 - **WHEN** the case is routed
