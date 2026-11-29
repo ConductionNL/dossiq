@@ -651,8 +651,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "large",
-						"columns": 2,
+						"size": "normal",
+						"columns": 1,
 						"includeFields": [
 							"caseType",
 							"title",
@@ -1199,8 +1199,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "large",
-						"columns": 2,
+						"size": "normal",
+						"columns": 1,
 						"includeFields": [
 							"caseType",
 							"title",
@@ -3348,6 +3348,13 @@
 				"register": "dossiq",
 				"schema": "case",
 				"subtitleField": "identifier",
+				"_columnOptsNote": "REQ-CDV-14 and REQ-CDV-16: the identity tiles stand side by side and the tab strip above the fold at 1024. The library default stacks the body grid to one column below 1000px of GRID width, which a 1280 window with the app navigation already is, so every tile spanned the row and the strip fell below a 768px fold. 12 columns at 600px are 50px a column, enough for a tile; below 600px it stacks as the default does.",
+				"columnOpts": {
+					"columnMax": 12,
+					"breakpoints": [{ "w": 600, "c": 1 }],
+					"layout": "moveScale",
+					"breakpointForWindow": false
+				},
 				"visibilityContext": {"caseType": {"field": "caseType", "register": "dossiq", "schema": "caseType"}, "parentCase": {"field": "parentCase", "register": "dossiq", "schema": "case"}},
 				"_accessPurposeNote": "The case's own handler opens it without the dialog and handling makes the reader the handler (Ruben, 26 October 2026, access-purpose-handler): checkUrl asks GET /api/cases/{id}/access-purpose first, the roles are app config access_purpose_roles. Purpose logging (Ruben, 20 October 2026): a case whose case type lists special categories of personal data (caseType.specialDataCategories) opens only after the reader states why, and the purpose goes to the case's audit trail with the reader and the time (POST /api/cases/{id}/access-purpose, CaseAccessPurposeService). The options are CaseAccessPurposeService::PURPOSES minus other, which the library adds. Asked once per case per browser session. Needs nextcloud-vue detail-access-purpose; on an older release the key is ignored and the case opens as before.",
 				"accessPurpose": {"when": {"field": "@context.caseType.specialDataCategories", "op": "notEmpty"}, "title": "Why are you opening this case?", "description": "You are not this case's handler, so we ask why you open it. This case holds special categories of personal data. Your purpose is recorded with your name and the time, in the case's history.", "options": [{"value": "handling", "label": "Handling the case", "hint": "This makes you the case's handler."}, {"value": "advice", "label": "Advice or consultation on the case"}, {"value": "quality-check", "label": "Supervision or a quality check"}, {"value": "legal-obligation", "label": "A legal obligation"}, {"value": "data-subject-request", "label": "A request from the person concerned"}], "url": "/apps/dossiq/api/cases/{objectId}/access-purpose", "checkUrl": "/apps/dossiq/api/cases/{objectId}/access-purpose"},
