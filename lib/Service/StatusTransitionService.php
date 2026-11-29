@@ -227,6 +227,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 * @param string|null $comment Optional free-form comment
 	 * @param string|null $userId Optional explicit user UID; defaults to IUserSession
 	 * @param string|null $resultTypeId ResultType chosen for a closing transition
+	 * @param string $via How the actor made the move: '' by hand, `assistant` on confirming the assistant's proposal
 	 *
 	 * @return array{
 	 *     status: string,
@@ -244,7 +245,7 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 	 *                          found, or a closing transition arrives without a result type
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function execute(
 		string $caseId,
@@ -252,9 +253,12 @@ class StatusTransitionService implements StatusTransitionServiceInterface {
 		?string $comment,
 		?string $userId = null,
 		?string $resultTypeId = null,
+		string $via = '',
 	): array {
 		$actor = $this->resolveUserId(explicit: $userId);
-		$step = $this->stepFor(ask: new TransitionAsk(caseId: $caseId, transitionId: $transitionId, userId: $actor, resultTypeId: $resultTypeId));
+		$step = $this->stepFor(
+			ask: new TransitionAsk(caseId: $caseId, transitionId: $transitionId, userId: $actor, resultTypeId: $resultTypeId, via: $via)
+		);
 		$eval = $this->assertTransitionAllowed(step: $step);
 
 		return $this->carryOut(step: $step, move: ['evaluatedGuards' => $eval, 'comment' => $comment]);

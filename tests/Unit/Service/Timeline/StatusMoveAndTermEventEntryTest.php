@@ -158,6 +158,72 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	}//end testAFirstStatusIsSetRatherThanChanged()
 
 	/**
+	 * A move made through the assistant names it on the handler's line and in
+	 * its fields; a public line keeps its public words; a move by hand has no via.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveThroughTheAssistantIsMarkedOnTheHandlersLine(): void {
+		$this->statuses->method('nameFor')->willReturnMap([['st-new', 'Nieuw'], ['st-busy', 'In behandeling']]);
+
+		$this->statusEntry()->record(
+			caseId: 'case-1',
+			toStatus: 'st-busy',
+			fromStatus: 'st-new',
+			label: 'Oppakken',
+			comment: null,
+			record: ['id' => 'record-1'],
+			actor: 'henk',
+			via: StatusMoveEntry::VIA_ASSISTANT,
+		);
+		$this->statusEntry()->record(
+			caseId: 'case-1',
+			toStatus: 'st-busy',
+			fromStatus: 'st-new',
+			label: 'Oppakken',
+			comment: null,
+			record: ['id' => 'record-2'],
+			actor: 'henk',
+		);
+
+		self::assertSame('Status gewijzigd van Nieuw naar In behandeling (via de assistent)', $this->calls[0]['message']);
+		self::assertSame('henk', $this->calls[0]['fields']['actor']);
+		self::assertSame('assistant', $this->calls[0]['fields']['via']);
+		self::assertSame('Status gewijzigd van Nieuw naar In behandeling', $this->calls[1]['message']);
+		self::assertArrayNotHasKey('via', $this->calls[1]['fields']);
+	}//end testAMoveThroughTheAssistantIsMarkedOnTheHandlersLine()
+
+	/**
+	 * A public status line reads its public words only, also when the move went through the assistant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAPublicLineThroughTheAssistantKeepsItsPublicWords(): void {
+		$statuses = $this->createMock(StatusTypeLookup::class);
+		$statuses->method('announcedLabelOf')->willReturn('In behandeling');
+		$this->statuses = $statuses;
+
+		$this->statusEntry()->record(
+			caseId: 'case-1',
+			toStatus: 'st-busy',
+			fromStatus: 'st-new',
+			label: 'Oppakken',
+			comment: null,
+			record: ['id' => 'record-1'],
+			actor: 'henk',
+			via: StatusMoveEntry::VIA_ASSISTANT,
+		);
+
+		self::assertSame('Status: In behandeling', $this->calls[0]['message']);
+		self::assertSame('assistant', $this->calls[0]['fields']['via']);
+		self::assertSame(CaseTimeline::PUBLIC_ENTRY, $this->calls[0]['visibility']);
+	}//end testAPublicLineThroughTheAssistantKeepsItsPublicWords()
+
+	/**
 	 * A status whose name cannot be read, or reads blank, is named by its id,
 	 * so the sentence never ends in nothing.
 	 *

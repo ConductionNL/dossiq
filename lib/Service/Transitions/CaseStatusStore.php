@@ -158,12 +158,14 @@ class CaseStatusStore {
 	 * @param array<int, array<string, mixed>> $evaluatedGuards Guard snapshots.
 	 * @param bool $noWorkflowTemplate Flag for free-form transitions.
 	 * @param string $actor Who made the move, or the empty string when the caller names nobody.
+	 * @param string $via How the actor made it: '' by hand, `assistant` on confirming the assistant's proposal.
 	 *
 	 * @return array<string, mixed> The written statusRecord.
 	 *
 	 * @throws RuntimeException When OpenRegister or the statusRecord schema is unavailable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function writeStatusRecord(
 		string $caseId,
@@ -174,9 +176,10 @@ class CaseStatusStore {
 		array $evaluatedGuards,
 		bool $noWorkflowTemplate,
 		string $actor = '',
+		string $via = '',
 	): array {
 		$move = ['caseId' => $caseId, 'toStatus' => $toStatus, 'fromStatus' => $fromStatus];
-		$move += ['label' => $label, 'comment' => $comment, 'actor' => $actor];
+		$move += ['label' => $label, 'comment' => $comment, 'actor' => $actor, 'via' => $via];
 		$record = $this->saveStatusRecord(move: $move, verdict: ['evaluatedGuards' => $evaluatedGuards, 'noWorkflowTemplate' => $noWorkflowTemplate]);
 		$this->recordMoveEntry(move: $move, record: $record);
 
@@ -186,7 +189,7 @@ class CaseStatusStore {
 	/**
 	 * Save the statusRecord row of a move.
 	 *
-	 * @param array<string, mixed> $move    The move: caseId, toStatus, fromStatus, label, comment, actor.
+	 * @param array<string, mixed> $move    The move: caseId, toStatus, fromStatus, label, comment, actor, via.
 	 * @param array<string, mixed> $verdict The evaluatedGuards snapshots and the noWorkflowTemplate flag.
 	 *
 	 * @return array<string, mixed> The written statusRecord.
@@ -218,8 +221,9 @@ class CaseStatusStore {
 			$payload['actor'] = $move['actor'];
 		}
 
-		// The prior statusType UUID and the comment, each only when neither null nor empty.
-		foreach (['fromStatus' => $move['fromStatus'], 'description' => $move['comment']] as $key => $value) {
+		// The prior statusType UUID, the comment and how the actor made the
+		// move (REQ-CRS-24), each only when neither null nor empty.
+		foreach (['fromStatus' => $move['fromStatus'], 'description' => $move['comment'], 'via' => $move['via']] as $key => $value) {
 			if ((string)$value !== '') {
 				$payload[$key] = $value;
 			}
@@ -252,6 +256,7 @@ class CaseStatusStore {
 			comment: $move['comment'],
 			record: $record,
 			actor: $move['actor'],
+			via: $move['via'],
 		);
 	}//end recordMoveEntry()
 

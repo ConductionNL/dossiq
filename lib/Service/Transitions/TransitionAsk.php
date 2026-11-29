@@ -26,12 +26,16 @@ final class TransitionAsk {
 	 * @param string      $transitionId The transition's id.
 	 * @param string      $userId       The acting user's UID.
 	 * @param string|null $resultTypeId The result a closing transition carries.
+	 * @param string      $via          How the actor made the move: '' by hand, `assistant` on confirming the assistant's proposal.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function __construct(
 		public readonly string $caseId,
 		public readonly string $transitionId,
 		public readonly string $userId,
 		public readonly ?string $resultTypeId,
+		public readonly string $via = '',
 	) {
 	}//end __construct()
 }//end class

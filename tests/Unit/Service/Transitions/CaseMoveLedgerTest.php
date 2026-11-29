@@ -238,6 +238,19 @@ class CaseMoveLedgerTest extends TestCase {
 	}//end testTheSaveCarriesTheStatusAndTheVersionRead()
 
 	/**
+	 * A move made through the assistant hands `via` to the store.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveThroughTheAssistantKeepsItsVia(): void {
+		$this->ledger()->record(caseId: 'case-1', move: (self::MOVE + ['via' => 'assistant']));
+
+		$this->assertSame('assistant', $this->seen[0][1][8]);
+	}//end testAMoveThroughTheAssistantKeepsItsVia()
+
+	/**
 	 * The record is written from the move, and the actions run with the move and the record as context.
 	 *
 	 * @return void
@@ -250,7 +263,7 @@ class CaseMoveLedgerTest extends TestCase {
 
 		$this->assertSame(['id' => 'rec-1'], $record);
 		$this->assertSame(
-			['case-1', 'st-closed', 'st-open', 'Besluiten', 'Klaar.', [['type' => 'role', 'passed' => true]], false, 'jan'],
+			['case-1', 'st-closed', 'st-open', 'Besluiten', 'Klaar.', [['type' => 'role', 'passed' => true]], false, 'jan', ''],
 			$this->seen[0][1]
 		);
 		$this->assertSame([['type' => 'notify', 'ok' => true]], $dispatched);

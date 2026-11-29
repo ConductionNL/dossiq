@@ -153,7 +153,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		);
 		$store->method('writeStatusRecord')->willReturnCallback(
 			function (...$arguments): array {
-				$names         = ['caseId', 'toStatus', 'fromStatus', 'label', 'comment', 'evaluatedGuards', 'noWorkflowTemplate', 'actor'];
+				$names         = ['caseId', 'toStatus', 'fromStatus', 'label', 'comment', 'evaluatedGuards', 'noWorkflowTemplate', 'actor', 'via'];
 				$this->calls[] = ['writeStatusRecord', array_combine($names, $arguments)];
 				return ['id' => 'rec-1'];
 			}
@@ -446,6 +446,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 				'evaluatedGuards'    => [['type' => 'role', 'passed' => true]],
 				'noWorkflowTemplate' => false,
 				'actor'              => 'jan',
+				'via'                => '',
 			],
 			$this->calls[2][1]
 		);
@@ -499,6 +500,21 @@ class StatusTransitionServiceOrderTest extends TestCase {
 
 		$this->assertSame(['version' => 7], $this->calls[0][1]['@self']);
 	}//end testTheVersionReadTravelsWithTheSave()
+
+	/**
+	 * A move the handler confirmed through the assistant reaches the record as made by the handler, via the assistant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveThroughTheAssistantIsRecordedAsTheHandlers(): void {
+		$this->engine()->execute(caseId: 'case-1', transitionId: 't1', comment: null, userId: 'jan', via: 'assistant');
+
+		$records = array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'writeStatusRecord'));
+		$this->assertSame('jan', $records[0][1]['actor']);
+		$this->assertSame('assistant', $records[0][1]['via']);
+	}//end testAMoveThroughTheAssistantIsRecordedAsTheHandlers()
 
 	/**
 	 * A save that fails stops the move there: no timer, no record, no side effect.

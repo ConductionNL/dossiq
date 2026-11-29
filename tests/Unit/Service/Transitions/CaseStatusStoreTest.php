@@ -221,6 +221,36 @@ class CaseStatusStoreTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A move made through the assistant says so on its record and hands it to the timeline.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	public function testAMoveMadeThroughTheAssistantIsRecordedAsSuch(): void {
+		$this->objects->saveResult = ['id' => 'rec-2'];
+		$moveEntry = $this->createMock(StatusMoveEntry::class);
+		$moveEntry->expects($this->once())->method('record')->with(
+			'case-1', 's2', 's1', 'Approve', null, ['id' => 'rec-2'], 'alice', 'assistant',
+		);
+
+		$this->store($moveEntry)->writeStatusRecord(
+			caseId: 'case-1',
+			toStatus: 's2',
+			fromStatus: 's1',
+			label: 'Approve',
+			comment: null,
+			evaluatedGuards: [],
+			noWorkflowTemplate: false,
+			actor: 'alice',
+			via: 'assistant',
+		);
+
+		$this->assertSame('alice', $this->objects->calls[0][1]['actor']);
+		$this->assertSame('assistant', $this->objects->calls[0][1]['via']);
+	}
+
 	public function testWriteStatusRecordOmitsAnEmptyActorOriginAndComment(): void {
 		$this->store()->writeStatusRecord(
 			caseId: 'case-1',
@@ -242,7 +272,8 @@ class CaseStatusStoreTest extends TestCase {
 				'dispatchedActions' => [],
 				'noWorkflowTemplate' => true,
 			],
-			$this->objects->calls[0][1]
+			$this->objects->calls[0][1],
+			'a move made by hand carries no via'
 		);
 	}
 

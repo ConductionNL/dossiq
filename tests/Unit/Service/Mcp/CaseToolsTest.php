@@ -170,7 +170,7 @@ class CaseToolsTest extends TestCase {
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
 		$answer = ['status' => 'ok', 'statusRecord' => ['id' => 'sr-1'], 'dispatchedActions' => [], 'failedActions' => [], 'version' => 4];
 		$this->transitions->expects($this->once())->method('execute')
-			->with('c-1', 't-close', null, 'henk', 'rt-granted')
+			->with('c-1', 't-close', null, 'henk', 'rt-granted', 'assistant')
 			->willReturn($answer);
 
 		$this->assertSame($answer, $this->tools->transitionCase(caseId: 'c-1', transitionId: 't-close', resultTypeId: 'rt-granted'));
