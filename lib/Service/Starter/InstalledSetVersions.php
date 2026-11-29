@@ -18,7 +18,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
- * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+ * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class InstalledSetVersions {
 	 * @param ICacheFactory|null $cacheFactory The cache factory.
 	 * @param IUserSession|null  $userSession  The session naming the reader.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function __construct(
 		?ICacheFactory $cacheFactory = null,
@@ -151,7 +151,7 @@ class InstalledSetVersions {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function forget(): void {
 		$this->versions = [];
@@ -166,7 +166,7 @@ class InstalledSetVersions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function readRemembered(?string $key): void {
 		if ($key === null) {
@@ -233,7 +233,7 @@ class InstalledSetVersions {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function readAll(StarterStore $store, string $ledgerKey, ?string $key): void {
 		$rows = $store->rows(configKey: $ledgerKey, filters: ['_limit' => self::READ_LIMIT]);

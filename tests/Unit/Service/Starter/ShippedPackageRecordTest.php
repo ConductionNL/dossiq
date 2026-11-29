@@ -261,7 +261,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * A complete read is kept for the next request of the same reader, which
 	 * answers without reading the ledger.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */
@@ -282,7 +282,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * A ledger write in one request makes the next request read the ledger
 	 * again, and see the new version.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */
@@ -301,7 +301,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * The ledger is read with the reader's rights, so another reader reads it
 	 * itself rather than taking a kept read.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */
@@ -321,7 +321,7 @@ final class ShippedPackageRecordTest extends TestCase {
 	 * A whole-ledger read during which another request writes the ledger is
 	 * not kept: the next request reads the ledger again.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */

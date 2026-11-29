@@ -125,7 +125,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @param TranslatedText     $text        Reads a translatable title or name as text, in the reader's language.
 	 * @param InstalledSetVersions|null $setVersions The installed set versions; null keeps them for this request only.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function __construct(
 		private readonly StarterStore $store,
@@ -251,7 +251,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return bool True when the stamp was written.
 	 *
-	 * @spec openspec/changes/archive/SPECDATE-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
 		$this->setVersions->forget();
