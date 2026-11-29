@@ -353,7 +353,9 @@ class WooPublicationServiceTest extends TestCase {
 			publicationCategory: new PublicationCategory(),
 			appManager: $this->appManager,
 			logger: $logger,
-			preconditions: new PublishPreconditions(pagesSeen: new PagesSeen(reviews: new DocumentRelevance(settingsService: $settings, logger: $logger), depth: new ReviewDepth())),
+			preconditions: new PublishPreconditions(
+				pagesSeen: new PagesSeen(reviews: new DocumentRelevance(settingsService: $settings, logger: $logger), depth: new ReviewDepth())
+			),
 		);
 		$this->apiClient->expects($this->never())->method('createPublication');
 
