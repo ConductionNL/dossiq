@@ -355,26 +355,35 @@ test.describe('Case lifecycle on the case page', () => {
 	}
 
 	/**
-	 * The clickable element of one stage. The case page draws the stages as
-	 * bars (CnStagesWidget `bars`): a stage the case can move to is a
-	 * `<button>` label carrying the stage testid and, when refused,
-	 * `aria-disabled="true"`; the current stage is a plain label.
+	 * The stage row of the timeline, by the status it leads to.
+	 *
+	 * The suite's baseline is menu_structure=full (ci-seed.sh sets it), and
+	 * there the case page draws `case-stages` from manifest.json: the vertical
+	 * timeline (CnStagesWidget without a `variant`, so CnTimelineStages). Each
+	 * stage is a `.cn-timeline-stages__stage` row carrying the state class
+	 * (`--completed`, `--current`, `--upcoming`), `aria-current="step"` on the
+	 * current one and `aria-disabled="true"` on a move that is refused, and it
+	 * is the row that takes the click. The stage testid sits on the label
+	 * inside it. The `bars` variant (with `cn-stages-widget-bar-<id>`) is only
+	 * the simple structure's layout (menu-layout.simple.json), which this
+	 * suite does not run on.
 	 *
 	 * @param page The Playwright page.
 	 * @param statusId The statusType uuid.
 	 */
 	const stageControl = (page: any, statusId: string) =>
-		page.getByTestId(`cn-stages-widget-stage-${statusId}`)
+		page
+			.getByTestId('cn-stages-widget')
+			.locator('.cn-timeline-stages__stage')
+			.filter({ has: page.getByTestId(`cn-stages-widget-stage-${statusId}`) })
 
 	/**
-	 * One stage's bar step, the `<li>` that carries the state class
-	 * (`--done`, `--current`, `--todo`) and `aria-current="step"`.
+	 * One stage's row, which carries the state class and `aria-current`.
 	 *
 	 * @param page The Playwright page.
 	 * @param statusId The statusType uuid.
 	 */
-	const stageStep = (page: any, statusId: string) =>
-		page.getByTestId(`cn-stages-widget-bar-${statusId}`)
+	const stageStep = stageControl
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#display-available-transitions-on-case-detail
 	test('the timeline offers only the moves this user may make', async ({
@@ -773,19 +782,19 @@ test.describe('Case lifecycle on the case page', () => {
 		const widget = page.getByTestId('cn-stages-widget')
 		await expect(widget).toBeVisible({ timeout: 25_000 })
 
-		const stages = widget.locator('.cn-stages-widget__bar-step')
+		const stages = widget.locator('.cn-timeline-stages__stage')
 		// Four, in the case type's `order`: the stage list is the PROCESS, not
 		// the moves on offer, which is why a role-hidden target still renders.
 		await expect(stages).toHaveCount(4, { timeout: 25_000 })
 		await expect(stages.nth(0)).toHaveClass(
-			/cn-stages-widget__bar-step--done/,
+			/cn-timeline-stages__stage--completed/,
 		)
-		await expect(stages.nth(1)).toHaveClass(/cn-stages-widget__bar-step--current/)
+		await expect(stages.nth(1)).toHaveClass(/cn-timeline-stages__stage--current/)
 		await expect(stages.nth(2)).toHaveClass(
-			/cn-stages-widget__bar-step--todo/,
+			/cn-timeline-stages__stage--upcoming/,
 		)
 		await expect(stages.nth(3)).toHaveClass(
-			/cn-stages-widget__bar-step--todo/,
+			/cn-timeline-stages__stage--upcoming/,
 		)
 		// The active stage is the one a screen reader is told about.
 		await expect(widget.locator('[aria-current="step"]')).toHaveCount(1)
@@ -796,9 +805,9 @@ test.describe('Case lifecycle on the case page', () => {
 		await openCase(page, 'stepper')
 		const stages = page
 			.getByTestId('cn-stages-widget')
-			.locator('.cn-stages-widget__bar-step')
+			.locator('.cn-timeline-stages__stage')
 		await expect(stages.nth(1)).toHaveClass(
-			/cn-stages-widget__bar-step--current/,
+			/cn-timeline-stages__stage--current/,
 			{
 				timeout: 25_000,
 			},
@@ -815,13 +824,13 @@ test.describe('Case lifecycle on the case page', () => {
 		// cn:page:refresh so the page re-reads the case, and re-reads which
 		// stages the case can reach from where it now is.
 		await expect(stages.nth(3)).toHaveClass(
-			/cn-stages-widget__bar-step--current/,
+			/cn-timeline-stages__stage--current/,
 			{
 				timeout: 25_000,
 			},
 		)
 		await expect(stages.nth(1)).toHaveClass(
-			/cn-stages-widget__bar-step--done/,
+			/cn-timeline-stages__stage--completed/,
 		)
 	})
 })
