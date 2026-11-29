@@ -132,7 +132,12 @@ class OrganisationLookupTest extends TestCase {
 			}//end findByUuid()
 		};
 
-		self::assertSame($organisation, OrganisationLookup::byUuid($found, 'org-1'));
-		self::assertNull(OrganisationLookup::byUuid($missing, 'org-1'));
+		$lookup = new OrganisationLookup(
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(originalClassName: ContainerInterface::class)
+		);
+
+		self::assertSame(expected: $organisation, actual: $lookup->byUuid(mapper: $found, uuid: 'org-1'));
+		self::assertNull(actual: $lookup->byUuid(mapper: $missing, uuid: 'org-1'));
 	}//end testByUuidAnswersTheOrganisationOrNull()
 }//end class

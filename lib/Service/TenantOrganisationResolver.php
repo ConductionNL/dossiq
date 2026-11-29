@@ -184,6 +184,8 @@ class TenantOrganisationResolver {
 	 * @return object|null The Organisation entity, or null.
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function findOrganisation(string $uuid): ?object {
 		$mapper = $this->getOrganisationMapper();
@@ -191,7 +193,8 @@ class TenantOrganisationResolver {
 			return null;
 		}
 
-		return OrganisationLookup::byUuid(mapper: $mapper, uuid: $uuid);
+		$lookup = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
+		return $lookup->byUuid(mapper: $mapper, uuid: $uuid);
 	}//end findOrganisation()
 
 	/**

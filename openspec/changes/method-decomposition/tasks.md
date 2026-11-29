@@ -2654,3 +2654,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         rows once in `waitingRows()`, and `ApprovalSource` and `ConsultationSource` call it there. Their 6 unsuppressed
         StaticAccess findings go. No behaviour changes. Characterisation, green before and after: `CaseRegisterReadsTest`,
         `IntegriqLeafTest`, `WaitingRequestRowsTest` and the registry, queue, relation and session suites.
+  - [x] 8fm `OrganisationLookup::byUuid()` is an instance method. Its four callers (`TenantMigrationService::placeTenant()`,
+        `TenantOrganisationResolver::findOrganisation()`, `PartnerMigrationService::migratePartner()` and
+        `SatelliteOrphanScanner::tenantResolves()`) build the lookup the way their `getOrganisationMapper()` already does,
+        in the method itself, so no class gains a method. Their 4 unsuppressed StaticAccess findings go. No behaviour
+        changes. Characterisation, green before and after: `OrganisationLookupTest` and the tenant migration, tenant
+        resolver, partner migration and satellite orphan scan suites.
