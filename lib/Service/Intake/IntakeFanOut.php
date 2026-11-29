@@ -369,6 +369,8 @@ class IntakeFanOut implements IntakeFanOutInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function noteRouting(FanOutRun $run): void {
 		$created = $run->created;
@@ -382,7 +384,7 @@ class IntakeFanOut implements IntakeFanOutInterface {
 		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
 		foreach ($created as $case) {
 			$siblings = array_values(array_diff(array_column($created, 'title'), [$case['title']]));
-			$note = RoutingNote::intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $failed);
+			$note = (new RoutingNote())->intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $failed);
 			try {
 				$this->patchObjectAsArray(
 					objectService: $objectService,

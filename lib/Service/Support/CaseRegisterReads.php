@@ -96,8 +96,10 @@ final class CaseRegisterReads {
 	 * @return string The uuid, or ''.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function uuidOf(mixed $value): string {
+	public function uuidOf(mixed $value): string {
 		if (is_string($value) === true) {
 			return trim($value);
 		}

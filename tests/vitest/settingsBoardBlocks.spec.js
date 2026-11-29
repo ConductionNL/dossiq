@@ -16,7 +16,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { lastRunSeconds } from '../../src/services/searchIndexApi.js'
-import { indexRowFacts, runFacts } from '../../src/utils/searchIndexFacts.js'
+import { indexedText, indexRowFacts, runFacts } from '../../src/utils/searchIndexFacts.js'
 import { queueOrderFields, textsAndAccessFields } from '../../src/views/settings/adminFields.js'
 import { adviceRows, publicationRows, wooRefusalGroundColumns } from '../../src/views/settings/adminSettingsBlocks.js'
 
@@ -39,9 +39,18 @@ describe('the search index facts', () => {
 	})
 
 	it('writes the duration in minutes and seconds and the counts per kind', () => {
-		const rows = runFacts({ ...NEVER_RAN, lastRun: '2026-10-01T14:32:12Z', lastRunSeconds: 252, indexed: { cases: 12, documents: 31 } })
+		const rows = runFacts({ ...NEVER_RAN, lastRun: '2026-10-01T14:32:12Z', lastRunSeconds: 252, indexed: { case: 12, document: 31 } })
 		expect(rows[1].value).toBe('4 min 12 s')
 		expect(rows[2].value).toBe('12 cases, 31 documents')
+	})
+
+	it('reads the indexed rows by the schema slugs OpenRegister answers, not by a plural kind', () => {
+		// OpenRegister keys `indexed` by schema slug; dossiq's are `case` and `document`.
+		expect(indexedText({ case: 118, caseType: 4 })).toBe('118 cases')
+		expect(indexedText({ document: 7 })).toBe('7 documents')
+		// The plural keys are not what OpenRegister sends, so they name nothing.
+		expect(indexedText({ cases: 12, documents: 31 })).toBe('nothing yet')
+		expect(indexedText(null)).toBe('nothing yet')
 	})
 
 	it('leaves out a row count OpenRegister does not report, and names the rebuild command', () => {

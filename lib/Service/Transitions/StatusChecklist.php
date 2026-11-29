@@ -98,12 +98,14 @@ class StatusChecklist {
 	 * @return array<int, array{title: string, required: bool}> The items.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function itemsFor(string $statusTypeId): array {
 		// The property is declared as an array, but a store that round-trips it
 		// through a text column hands back the JSON. Reading only the array
 		// shape is how a checklist silently becomes an empty list.
-		$raw = StoredArray::from(value: ($this->statusTypeLookup->rowFor(statusTypeId: $statusTypeId)['checklist'] ?? []));
+		$raw = (new StoredArray())->from(value: ($this->statusTypeLookup->rowFor(statusTypeId: $statusTypeId)['checklist'] ?? []));
 
 		$items = [];
 		foreach ($raw as $item) {

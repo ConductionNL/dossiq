@@ -24,7 +24,7 @@ class RoutingNoteTest extends TestCase {
 	public function testARefusedHandoverIsAnError(): void {
 		$this->assertSame(
 			['kind' => 'handover-refused', 'level' => 'error', 'team' => 'zuid', 'reason' => 'team_full'],
-			RoutingNote::handoverRefused('zuid', 'team_full')
+			(new RoutingNote())->handoverRefused(team: 'zuid', reason: 'team_full')
 		);
 	}//end testARefusedHandoverIsAnError()
 
@@ -37,8 +37,15 @@ class RoutingNoteTest extends TestCase {
 				'siblings' => ['case-2', 'case-3'],
 				'failed' => [['destination' => 'noord', 'reason' => 'no_case_type']],
 			],
-			RoutingNote::intakeSplit('sub-1', ['case-2', 'case-3'], [['destination' => 'noord', 'reason' => 'no_case_type', 'trace' => 'internal']])
+			(new RoutingNote())->intakeSplit(
+				submission: 'sub-1',
+				siblings: ['case-2', 'case-3'],
+				failed: [['destination' => 'noord', 'reason' => 'no_case_type', 'trace' => 'internal']]
+			)
 		);
-		$this->assertSame([], RoutingNote::intakeSplit('sub-1', [], [])['failed']);
+		$this->assertSame(
+			expected: [],
+			actual: (new RoutingNote())->intakeSplit(submission: 'sub-1', siblings: [], failed: [])['failed']
+		);
 	}//end testAnIntakeSplitKeepsOnlyDestinationAndReasonOfEachFailure()
 }//end class

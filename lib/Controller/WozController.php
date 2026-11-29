@@ -210,9 +210,11 @@ class WozController extends Controller {
 	 *
 	 * @return JSONResponse|null A 401 response when unauthenticated, else
 	 *                           null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function requireUser(): ?JSONResponse {
-		return SignedIn::refusal(session: $this->userSession);
+		return (new SignedIn())->refusal(session: $this->userSession);
 	}//end requireUser()
 
 	/**

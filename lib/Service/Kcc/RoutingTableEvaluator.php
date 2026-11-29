@@ -217,10 +217,12 @@ class RoutingTableEvaluator {
 	 * @param array<int, array<string, mixed>> $rules Routing rules.
 	 *
 	 * @return array{columns: array<int, array<string, mixed>>, rules: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function compile(array $rules): array {
 		$columns = [];
-		$rows = $this->ruleRows(enabled: RoutingRuleOrder::enabledByPriority(rules: $rules), columns: $columns);
+		$rows = $this->ruleRows(enabled: (new RoutingRuleOrder())->enabledByPriority(rules: $rules), columns: $columns);
 
 		return ['columns' => $columns, 'rules' => $this->alignedRules(rows: $rows, names: array_column($columns, 'name'))];
 	}//end compile()
@@ -441,6 +443,8 @@ class RoutingTableEvaluator {
 	 * @param array{contactMoment: array<string, mixed>, now: DateTimeImmutable} $moment  The contact moment and the reference time.
 	 *
 	 * @return array<string, mixed> Values keyed by column name.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function deriveInputs(array $columns, array $moment): array {
 		$contactMoment = $moment['contactMoment'];
@@ -455,7 +459,7 @@ class RoutingTableEvaluator {
 		foreach ($columns as $column) {
 			$inputs[$column['name']] = match ($column['kind']) {
 				'channel' => (string)($contactMoment['channel'] ?? ''),
-				'customerType' => RoutingRuleOrder::customerType(contactMoment: $contactMoment),
+				'customerType' => (new RoutingRuleOrder())->customerType(contactMoment: $contactMoment),
 				'dayOfWeek' => strtolower($now->format('l')),
 				'minutesOfDay' => (((int)$now->format('G')) * 60) + ((int)$now->format('i')),
 				'keyword' => str_contains($haystack, (string)$column['payload']['needle']),

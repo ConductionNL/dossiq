@@ -125,8 +125,15 @@ class SchemaMembershipTest extends TestCase {
 	 */
 	public function testTheSharedCheckAnswersTheTable(): void {
 		foreach (self::payloads() as $name => [$payload, $expected]) {
-			$this->assertSame($expected, SchemaMembership::belongsTo(object: $payload, expected: 'target'), $name);
-			$this->assertFalse(SchemaMembership::belongsTo(object: $payload, expected: ''), $name . ', nothing expected');
+			$this->assertSame(
+				expected: $expected,
+				actual: (new SchemaMembership())->belongsTo(object: $payload, expected: 'target'),
+				message: $name
+			);
+			$this->assertFalse(
+				condition: (new SchemaMembership())->belongsTo(object: $payload, expected: ''),
+				message: $name . ', nothing expected'
+			);
 		}
 	}//end testTheSharedCheckAnswersTheTable()
 

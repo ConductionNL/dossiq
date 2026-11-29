@@ -318,8 +318,10 @@ class BeschikkingImmutabilityListener implements IEventListener {
 	 * @param array<string, mixed> $object Object payload (incl. `@self`).
 	 *
 	 * @return bool True when this is a beschikking.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isBeschikkingSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('beschikking_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('beschikking_schema'));
 	}//end isBeschikkingSchema()
 }//end class

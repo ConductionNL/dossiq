@@ -66,9 +66,11 @@ final class StandardProtocolPaths {
 	 * @return bool True for a standard protocol path.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function matches(string $path): bool {
-		$relative = self::appRelative(path: $path);
+	public function matches(string $path): bool {
+		$relative = $this->appRelative(path: $path);
 		foreach (self::PATTERNS as $pattern) {
 			if (preg_match($pattern, $relative) === 1) {
 				return true;
@@ -86,8 +88,10 @@ final class StandardProtocolPaths {
 	 * @return string The app-relative path.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function appRelative(string $path): string {
+	public function appRelative(string $path): string {
 		$candidate = '/'.ltrim($path, '/');
 		$rootAt    = strpos($candidate, self::APP_ROOT.'/');
 		if ($rootAt === false) {

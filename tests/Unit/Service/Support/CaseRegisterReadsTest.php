@@ -118,12 +118,12 @@ class CaseRegisterReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUuidOf(): void {
-		$this->assertSame('abc', CaseRegisterReads::uuidOf(value: ' abc '));
-		$this->assertSame('i1', CaseRegisterReads::uuidOf(value: ['id' => ' i1 ', 'uuid' => 'u1']));
-		$this->assertSame('u1', CaseRegisterReads::uuidOf(value: ['id' => 7, 'uuid' => 'u1']));
-		$this->assertSame('', CaseRegisterReads::uuidOf(value: ['name' => 'x']));
-		$this->assertSame('', CaseRegisterReads::uuidOf(value: 42));
-		$this->assertSame('', CaseRegisterReads::uuidOf(value: null));
+		$this->assertSame(expected: 'abc', actual: $this->reads()->uuidOf(value: ' abc '));
+		$this->assertSame(expected: 'i1', actual: $this->reads()->uuidOf(value: ['id' => ' i1 ', 'uuid' => 'u1']));
+		$this->assertSame(expected: 'u1', actual: $this->reads()->uuidOf(value: ['id' => 7, 'uuid' => 'u1']));
+		$this->assertSame(expected: '', actual: $this->reads()->uuidOf(value: ['name' => 'x']));
+		$this->assertSame(expected: '', actual: $this->reads()->uuidOf(value: 42));
+		$this->assertSame(expected: '', actual: $this->reads()->uuidOf(value: null));
 	}//end testUuidOf()
 
 	/**

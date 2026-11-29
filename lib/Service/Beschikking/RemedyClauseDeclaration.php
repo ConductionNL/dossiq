@@ -114,9 +114,11 @@ class RemedyClauseDeclaration {
 	 *         `caseType` is the case type a lodged remedy opens, '' when none is named.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function declarationFor(array $caseType): array {
-		$declared = StoredArray::from(value: ($caseType[self::DECLARATION] ?? null));
+		$declared = (new StoredArray())->from(value: ($caseType[self::DECLARATION] ?? null));
 
 		return [
 			'kind' => strtolower(trim((string)($declared['kind'] ?? ''))),

@@ -41,8 +41,10 @@ final class RowList {
 	 * @return array<int, array<mixed>> The rows, re-indexed; empty when there are none.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function from(mixed $value): array {
+	public function from(mixed $value): array {
 		if (is_string($value) === true) {
 			$value = json_decode($value, true);
 		}
@@ -51,7 +53,7 @@ final class RowList {
 			return [];
 		}
 
-		return self::rowsIn(list: $value);
+		return $this->rowsIn(list: $value);
 	}//end from()
 
 	/**
@@ -60,8 +62,10 @@ final class RowList {
 	 * @param array<mixed> $list The list.
 	 *
 	 * @return array<int, array<mixed>> The rows.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function rowsIn(array $list): array {
+	private function rowsIn(array $list): array {
 		$rows = [];
 		foreach ($list as $row) {
 			if (is_array($row) === true) {

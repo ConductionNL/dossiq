@@ -2620,3 +2620,43 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `(new SerialisedResult())->...` at their 22 call sites, which lose their StaticAccess finding. No behaviour changes.
         Characterisation, green before and after: `SerialisedResultTest` (plus one test that neither reading is static)
         and the suites of the 22 callers.
+  - [x] 8fh `Listener/Support/TimerFire` (15 unsuppressed StaticAccess findings). As in 8fg: `metadataFrom()`, `isBreach()`
+        and `runAsAccount()` are instance methods, called as `(new TimerFire())->...` in the six timer listeners, whose 15
+        call sites lose their StaticAccess finding. No behaviour changes. Characterisation, green before and after:
+        `TimerFireTest` (plus one test that none of the three is static) and the six timer listener suites.
+  - [x] 8fi Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
+        instance: `WooStartFromListener::payload()`, `BezwaarLifecycleListener::extractObject()` and
+        `DocumentJoinHomingListener::payload()` call `(new EventObjectPayload())->...`, so PHPMD reports nothing for
+        the rule without them. Found by lifting every `@SuppressWarnings(PHPMD.*)` in `lib/` one at a time against
+        both rulesets the `phpmd` script runs; these three were the only ones that report nothing. Docblocks only; no
+        code moved. `phpmd.suppressWarnings` 177 to 174 (baseline 178 to 174).
+  - [x] 8fj Five more stateless readers are instances, as in 8fg: `Listener/Support/SchemaMembership::belongsTo()`,
+        `Flow/FlowMigrationSummary::empty()`, `Support/StoredArray::from()`, `Support/RowList::from()` and
+        `Support/ReferencedUuid::inDossierReference()` / `inReference()`. Every call site calls them as `(new X())->...`;
+        the 33 unsuppressed StaticAccess findings on them go, and three StaticAccess suppressions that only covered
+        `SchemaMembership` are removed. No behaviour changes. Characterisation, green before and after:
+        `SchemaMembershipTest`, `FlowMigrationSummaryTest`, `ReferencedUuidAndCastArrayTest`, `StoredArrayCopiesTest`,
+        `RowListCopiesTest` and the suites of the callers. Own test: `StatelessReadersTest` (the two `from()` readings
+        directly, and no method of the five is static). `phpmd.suppressWarnings` 174 to 171.
+  - [x] 8fk Five more stateless classes without a constructor are instances, as in 8fg: `Kcc/RoutingRuleOrder`,
+        `Listener/Support/SerialisedObject`, `Controller/Support/SignedIn`, `Middleware/Support/StandardProtocolPaths` and
+        `Routing/RoutingNote`. Every call site calls them as `(new X())->...`; their 11 unsuppressed StaticAccess findings
+        go, and three StaticAccess suppressions that only covered `SerialisedObject` or `StandardProtocolPaths` are
+        removed (`phpmd.suppressWarnings` 171 to 168). `ApiPathAliases` stays static, since `appinfo/routes.php` calls it
+        outside any container. No behaviour changes. Characterisation, green before and after: `RoutingRuleOrderTest`,
+        `SerialisedObjectTest`, `CallerGatesTest`, `OpenApiDocumentTest`, `RoutingNoteTest` and the suites of the callers.
+        `StatelessReadersTest` now also holds these five to no static method.
+  - [x] 8fl Three static helpers on classes that have collaborators are reached through an instance the caller already
+        has. `CaseRegisterReads::uuidOf()` is an instance method that `RoleLinkService` and `SessionService` call on their
+        own `reads()`. `IntegriqLeaf::unavailableReason()` is an instance method that `BagObjectReader` and
+        `PersonRelationReader` call on the leaf the answer came through; their `normalised()` takes that leaf and is no
+        longer static. `WaitingRequestRows::routeOf()` is an instance method; the `WaitingRequestItems` trait builds the
+        rows once in `waitingRows()`, and `ApprovalSource` and `ConsultationSource` call it there. Their 6 unsuppressed
+        StaticAccess findings go. No behaviour changes. Characterisation, green before and after: `CaseRegisterReadsTest`,
+        `IntegriqLeafTest`, `WaitingRequestRowsTest` and the registry, queue, relation and session suites.
+  - [x] 8fm `OrganisationLookup::byUuid()` is an instance method. Its four callers (`TenantMigrationService::placeTenant()`,
+        `TenantOrganisationResolver::findOrganisation()`, `PartnerMigrationService::migratePartner()` and
+        `SatelliteOrphanScanner::tenantResolves()`) build the lookup the way their `getOrganisationMapper()` already does,
+        in the method itself, so no class gains a method. Their 4 unsuppressed StaticAccess findings go. No behaviour
+        changes. Characterisation, green before and after: `OrganisationLookupTest` and the tenant migration, tenant
+        resolver, partner migration and satellite orphan scan suites.

@@ -227,6 +227,8 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @return string The case uuid, or '' when the object belongs to no case.
 	 *
 	 * @throws InvalidArgumentException When the target cannot be read.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function resolveLinkedCase(RoleLinkScope $scope, string $targetId): string {
 		$location = $scope->location;
@@ -250,7 +252,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			return $targetId;
 		}
 
-		return CaseRegisterReads::uuidOf(value: ($target[$definition->targetCaseField] ?? ''));
+		return $this->reads()->uuidOf(value: ($target[$definition->targetCaseField] ?? ''));
 	}//end resolveLinkedCase()
 
 	/**

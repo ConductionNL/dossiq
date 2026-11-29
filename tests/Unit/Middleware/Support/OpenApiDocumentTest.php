@@ -56,7 +56,7 @@ class OpenApiDocumentTest extends TestCase {
 			if (isset($item['servers']) === true) {
 				// A path that implements an external standard keeps its unversioned URL and names that base.
 				$this->assertStringEndsWith(suffix: '/apps/dossiq/api', string: $item['servers'][0]['url']);
-				$this->assertTrue(condition: StandardProtocolPaths::matches(path: '/api'.$path), message: $path.' is not a standard protocol path');
+				$this->assertTrue(condition: (new StandardProtocolPaths())->matches(path: '/api'.$path), message: $path.' is not a standard protocol path');
 				$protocol[] = '/api'.self::shape(path: $path);
 				continue;
 			}
@@ -80,7 +80,7 @@ class OpenApiDocumentTest extends TestCase {
 		$this->assertSame(expected: [], actual: array_values(array_diff($protocol, $urls)), message: 'documented protocol paths without a route');
 		foreach ($declared['routes'] as $route) {
 			$url = '/'.ltrim((string) $route['url'], '/');
-			if (str_starts_with($url, '/api/v1/') === true && StandardProtocolPaths::matches(path: $url) === false) {
+			if (str_starts_with($url, '/api/v1/') === true && (new StandardProtocolPaths())->matches(path: $url) === false) {
 				$routed[] = strtoupper((string) ($route['verb'] ?? 'GET')).' '.self::shape(path: $url);
 			}
 		}

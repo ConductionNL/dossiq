@@ -83,8 +83,10 @@ final class OrganisationLookup {
 	 * @return object|null The Organisation, or null when none matches.
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md#requirement-the-active-tenant-is-openregisters-active-organisation-req-tao-002
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function byUuid(object $mapper, string $uuid): ?object {
+	public function byUuid(object $mapper, string $uuid): ?object {
 		try {
 			return $mapper->findByUuid($uuid);
 		} catch (Throwable $e) {

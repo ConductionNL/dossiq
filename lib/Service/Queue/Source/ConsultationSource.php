@@ -134,11 +134,13 @@ class ConsultationSource extends RegisterBackedSource {
 	 * @param string               $id  The row's id.
 	 *
 	 * @return QueueItem
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['parentCase'] ?? ''));
 		// The case has no consultations tab, so the row opens the case itself.
-		$route = WaitingRequestRows::routeOf(
+		$route = $this->waitingRows()->routeOf(
 			case: $case,
 			caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]
 		);

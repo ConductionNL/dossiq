@@ -174,8 +174,10 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return string The uuid, empty when there is none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
-		return ReferencedUuid::inReference(value: $value);
+		return (new ReferencedUuid())->inReference(value: $value);
 	}//end referenced()
 }//end class

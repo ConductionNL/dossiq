@@ -95,9 +95,11 @@ trait SavedObjectPayload {
 	 * @param string               $configured The configured schema id or slug.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function inSchema(array $object, string $configured): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $configured);
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $configured);
 	}//end inSchema()
 
 	/**

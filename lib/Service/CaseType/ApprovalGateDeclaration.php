@@ -239,8 +239,10 @@ final class ApprovalGateDeclaration {
 	 * @param mixed $value The stored property.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, non-arrays dropped.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private static function rowsOf(mixed $value): array {
-		return RowList::from(value: $value);
+		return (new RowList())->from(value: $value);
 	}//end rowsOf()
 }//end class

@@ -224,9 +224,11 @@ class RoutingController extends Controller {
 	 * @param mixed $value The raw value (string or array)
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function decodeSteps(mixed $value): array {
-		return RowList::from(value: $value);
+		return (new RowList())->from(value: $value);
 	}//end decodeSteps()
 
 	/**

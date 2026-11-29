@@ -41,6 +41,8 @@ final class CaseTypeSchema {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Holds the configured case type schema.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -56,9 +58,9 @@ final class CaseTypeSchema {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaMembership::belongsTo() is a pure predicate on the payload.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function contains(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_type_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_type_schema'));
 	}//end contains()
 }//end class

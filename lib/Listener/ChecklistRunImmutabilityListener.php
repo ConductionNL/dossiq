@@ -205,9 +205,11 @@ class ChecklistRunImmutabilityListener implements IEventListener {
 	 * @param array<string, mixed> $object Object payload
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isChecklistRunSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('inspection_checklist_run_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('inspection_checklist_run_schema'));
 	}//end isChecklistRunSchema()
 
 	/**
@@ -254,8 +256,10 @@ class ChecklistRunImmutabilityListener implements IEventListener {
 	 * @param string $method Accessor name (getNewObject / getOldObject)
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event, string $method): ?array {
-		return SerialisedObject::fromEvent(event: $event, methods: [$method]);
+		return (new SerialisedObject())->fromEvent(event: $event, methods: [$method]);
 	}//end extractObject()
 }//end class

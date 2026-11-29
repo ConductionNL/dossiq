@@ -6,7 +6,7 @@
  * Board DqZaak/DqZaakMeer "Uren registreren": humaniq's hours leaf in the board
  * look, the week line naming the case.
  *
- * @spec openspec/changes/hours-card-board-look/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'

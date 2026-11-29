@@ -209,9 +209,11 @@ class CaseMergeStore {
 	 * @param mixed $value The stored reference.
 	 *
 	 * @return string The uuid, empty when there is none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function referencedId(mixed $value): string {
-		return ReferencedUuid::inReference(value: $value);
+		return (new ReferencedUuid())->inReference(value: $value);
 	}//end referencedId()
 
 	/**

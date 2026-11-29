@@ -82,6 +82,8 @@ class CaseJournal {
 	 * @return array<int, array<string, mixed>> The entries, oldest first.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function entries(array $case): array {
 		$raw = ($case[self::FIELD] ?? '');
@@ -89,7 +91,7 @@ class CaseJournal {
 			$raw = (string)$raw;
 		}
 
-		return RowList::from(value: $raw);
+		return (new RowList())->from(value: $raw);
 	}//end entries()
 
 	/**

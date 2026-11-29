@@ -213,9 +213,11 @@ class DependentTermListener implements IEventListener {
 	 * @param array<string, mixed> $object The object payload.
 	 *
 	 * @return bool True when it does.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isTermEvent(array $object): bool {
-		return SchemaMembership::belongsTo(
+		return (new SchemaMembership())->belongsTo(
 			object: $object,
 			expected: (string)$this->settingsService->getConfigValue(self::WATCHED_SCHEMA_CONFIG_KEY)
 		);

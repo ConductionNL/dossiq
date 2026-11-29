@@ -49,9 +49,11 @@ final class ReferencedUuid {
 	 * @return string The trimmed uuid, or an empty string.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function inDossierReference(mixed $value): string {
-		return self::read(value: $value, fromRow: self::underDossierKey(...));
+	public function inDossierReference(mixed $value): string {
+		return $this->read(value: $value, fromRow: $this->underDossierKey(...));
 	}//end inDossierReference()
 
 	/**
@@ -62,9 +64,11 @@ final class ReferencedUuid {
 	 * @return string The trimmed uuid, or an empty string.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function inReference(mixed $value): string {
-		return self::read(value: $value, fromRow: static fn (array $row): string => trim((string)($row['id'] ?? '')));
+	public function inReference(mixed $value): string {
+		return $this->read(value: $value, fromRow: static fn (array $row): string => trim((string)($row['id'] ?? '')));
 	}//end inReference()
 
 	/**
@@ -74,8 +78,10 @@ final class ReferencedUuid {
 	 * @param callable $fromRow Reads the uuid out of a row.
 	 *
 	 * @return string The uuid, or an empty string.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function read(mixed $value, callable $fromRow): string {
+	private function read(mixed $value, callable $fromRow): string {
 		if (is_string($value) === true) {
 			return trim($value);
 		}
@@ -93,8 +99,10 @@ final class ReferencedUuid {
 	 * @param array<string, mixed> $row The reference row.
 	 *
 	 * @return string The uuid, or an empty string.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function underDossierKey(array $row): string {
+	private function underDossierKey(array $row): string {
 		foreach (self::DOSSIER_KEYS as $key) {
 			if (isset($row[$key]) === true && is_string($row[$key]) === true) {
 				return trim($row[$key]);

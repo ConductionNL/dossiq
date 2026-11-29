@@ -268,11 +268,14 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 * @return bool True when the organisation exists.
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function tenantResolves(array &$tenants, string $tenantRef): bool {
 		if (array_key_exists($tenantRef, $tenants['resolves']) === false) {
+			$lookup = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
 			$tenants['resolves'][$tenantRef] = ($tenantRef !== ''
-				&& OrganisationLookup::byUuid(mapper: $tenants['mapper'], uuid: $tenantRef) !== null);
+				&& $lookup->byUuid(mapper: $tenants['mapper'], uuid: $tenantRef) !== null);
 		}
 
 		return $tenants['resolves'][$tenantRef];

@@ -58,16 +58,23 @@ export function durationText(seconds) {
 /**
  * What the last run indexed, per kind ("12.418 cases, 31.902 documents").
  *
- * @param {object|null} indexed Counts by kind (`cases`, `documents`).
+ * OpenRegister answers `indexed` keyed by schema slug, summed over the
+ * registers that hold the slug (its zoeken-filteren requirement "The search
+ * index status names how many rows it covers"). dossiq's schemas are `case`
+ * and `document`, so those are the keys read; any other slug is left out.
+ *
+ * @param {object|null} indexed Counts by schema slug (`case`, `document`).
  * @return {string} The counts, or "nothing yet".
+ *
+ * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/admin-settings/spec.md
  */
-function indexedText(indexed) {
+export function indexedText(indexed) {
 	const parts = []
-	if (indexed && Number.isFinite(Number(indexed.cases))) {
-		parts.push(t('dossiq', '{count} cases', { count: formatCount(indexed.cases) }))
+	if (indexed && Number.isFinite(Number(indexed.case))) {
+		parts.push(t('dossiq', '{count} cases', { count: formatCount(indexed.case) }))
 	}
-	if (indexed && Number.isFinite(Number(indexed.documents))) {
-		parts.push(t('dossiq', '{count} documents', { count: formatCount(indexed.documents) }))
+	if (indexed && Number.isFinite(Number(indexed.document))) {
+		parts.push(t('dossiq', '{count} documents', { count: formatCount(indexed.document) }))
 	}
 	return parts.length > 0 ? parts.join(', ') : t('dossiq', 'nothing yet')
 }

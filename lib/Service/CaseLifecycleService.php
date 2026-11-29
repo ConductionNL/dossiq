@@ -593,6 +593,8 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @return array<int, array<string, mixed>> The journal entries, oldest first
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function readJournal(array $case): array {
 		$raw = ($case[self::JOURNAL_FIELD] ?? '');
@@ -600,7 +602,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 			$raw = (string)$raw;
 		}
 
-		return RowList::from(value: $raw);
+		return (new RowList())->from(value: $raw);
 	}//end readJournal()
 
 	/**
