@@ -47,6 +47,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -127,7 +128,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	private const FIELD_MAP = [
 		'title' => 'title',
 		'description' => 'text',
-		'decisionType' => 'decisionType',
+		'decisionType' => 'besluittype',
 		'responsibleOrganisation' => 'responsibleOrganisation',
 		'decisionDate' => 'decisionDate',
 		'effectiveDate' => 'effectiveDate',
@@ -504,9 +505,20 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 * @param string $sourceId The source uuid.
 	 *
 	 * @return array<string, mixed> The target object.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	private function project(array $row, string $sourceId): array {
-		$target = ['externalReference' => self::PROVENANCE_PREFIX . $sourceId];
+		// The shape a BRC write through the decision seam takes (FINISH-ORDER
+		// DECISIONS 29 Nov 2026, where the ZGW besluittype lives, option (a)):
+		// decidiq's vocabulary entry for a ZGW besluit in `decisionType`, the
+		// ZTC besluittype in `besluittype`, and a decision already taken.
+		$target = [
+			'externalReference' => self::PROVENANCE_PREFIX . $sourceId,
+			'decisionType' => DecidiqBesluitStore::DECISION_TYPE,
+			'lifecycle' => 'decided',
+			'outcome' => 'adopted',
+		];
 
 		foreach (self::FIELD_MAP as $from => $to) {
 			$value = ($row[$from] ?? null);

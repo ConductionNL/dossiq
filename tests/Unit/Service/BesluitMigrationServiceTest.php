@@ -248,6 +248,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 			'id' => $id,
 			'title' => 'Vergunning verleend',
 			'case' => 'zaak-1',
+			'decisionType' => 'https://ztc.example/besluittypen/3',
 			'description' => 'De vergunning is verleend.',
 			'explanation' => 'Voldoet aan de voorwaarden.',
 			'governingBody' => 'college',
@@ -386,6 +387,27 @@ final class BesluitMigrationServiceTest extends TestCase {
 		$this->assertSame('dossiq', $written['sourceApp']);
 
 	}//end testTheProjectionKeepsEveryFieldAndRoutesTheCase()
+
+	/**
+	 * A migrated besluit has the shape a BRC write through the seam has: the
+	 * ZGW besluit vocabulary entry, the ZTC besluittype in its own field, and a
+	 * decision already taken.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 *
+	 * @return void
+	 */
+	public function testAMigratedBesluitIsATakenZgwBesluit(): void {
+		$this->service('166', [$this->besluit('a')])->migrate(commit: true);
+
+		$written = $this->written[0];
+
+		$this->assertSame(expected: 'zgw-besluit', actual: $written['decisionType']);
+		$this->assertSame(expected: 'https://ztc.example/besluittypen/3', actual: $written['besluittype']);
+		$this->assertSame(expected: 'decided', actual: $written['lifecycle']);
+		$this->assertSame(expected: 'adopted', actual: $written['outcome']);
+
+	}//end testAMigratedBesluitIsATakenZgwBesluit()
 
 	/**
 	 * A second run skips what is already across. The provenance stamp is the
