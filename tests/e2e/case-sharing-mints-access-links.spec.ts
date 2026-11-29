@@ -155,7 +155,11 @@ test.describe('A case share is an access link', () => {
 		expect(served.link.capabilities).toContain('comment')
 	})
 
-	// @e2e case-share-via-shares-leaf::the-preview-carries-no-case-internals
+	// Not a citation of case-share-via-shares-leaf "The preview carries no case
+	// internals": its GIVEN is an `@self` that carries an owner, an
+	// organisation, a folder and groups, and a live case's `@self` carries none
+	// of the four, so this cannot stage it. CaseAccessLinkServiceTest::
+	// testPreviewDropsSelfInternals does, and the spec's exclusion names it.
 	//
 	// Asserted over the keys that came back rather than over a fixed list, so
 	// a key OpenRegister starts publishing tomorrow fails this rather than
@@ -187,6 +191,13 @@ test.describe('A case share is an access link', () => {
 				`@self carried ${key} to a holder`,
 			).toContain(key)
 		}
+
+		// AND what identifies the case to the holder is still there, which an
+		// empty `@self` would otherwise pass. Live, OpenRegister names the case
+		// by `id` (no `uuid` key) and leaves `published` out of an unpublished
+		// case, so those two are what is asserted.
+		expect(self.id, '@self lost the case id').toBe(caseId)
+		expect(String(self.name ?? ''), '@self lost the case name').not.toBe('')
 	})
 
 	// @e2e case-share-via-shares-leaf::the-handler-sees-the-state-of-every-link
