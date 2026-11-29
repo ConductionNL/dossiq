@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
@@ -582,6 +583,28 @@ class DsoControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'targetBevoegdGezag is required'], $response->getData());
 	}//end testDoorsturenRejectsAMissingTargetBevoegdGezagWith400()
+
+	/**
+	 * A collaboration nobody can be named the initiator of answers the refusal's 422 and sentence, not a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testInitiateSamenwerkingAnswersARefusalWithItsStatusAndSentence(): void {
+		$this->signIn();
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1']);
+		$this->samenwerkService->method('initiateSamenwerking')->willThrowException(
+			new RefusedException(rule: 'collaboration-initiator-unknown', sentence: 'Name the organisation first.', status: 422)
+		);
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel"}')
+			->initiateSamenwerking(caseId: 'zaak-1');
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['error' => 'collaboration-initiator-unknown', 'message' => 'Name the organisation first.'], $response->getData());
+	}//end testInitiateSamenwerkingAnswersARefusalWithItsStatusAndSentence()
 
 	/**
 	 * An unknown case answers 404 and dispatches nothing.

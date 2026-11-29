@@ -25,7 +25,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use Exception;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\SamenwerkverzoekServiceInterface;
 use OCA\Dossiq\Service\Support\SavedObjectArray;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -66,6 +68,8 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @param IEventDispatcher $eventDispatcher The event dispatcher
 	 * @param LoggerInterface $logger The logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
+	 * @param ActiveOrganisationProfileInterface|null $organisation The handler's active organisation, the initiating
+	 *        competent authority when the case names none.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -75,6 +79,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?ActiveOrganisationProfileInterface $organisation = null,
 	) {
 		$this->saves = new SavedObjectArray();
 	}//end __construct()
@@ -109,6 +114,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 
 		$samenwerkverzoek = [
 			'caseId' => $caseId,
+			'initiatorCompetentAuthority' => $this->initiator(case: $case),
 			'permitApplicationRef' => $requestRef,
 			'requestedCompetentAuthority' => $aangezochtGezag,
 			'rationale' => $rationale,
@@ -118,6 +124,36 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 
 		return $this->saveAndAnnounce(store: $store, samenwerkverzoek: $samenwerkverzoek);
 	}//end initiateSamenwerking()
+
+	/**
+	 * The competent authority that starts the collaboration: the one the case names, else the handler's organisation.
+	 *
+	 * The samenwerkverzoek schema requires it, and nothing else on the request says who asks.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string The OIN or name of the initiating authority.
+	 *
+	 * @throws RefusedException When neither the case nor the active organisation names one (422).
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	private function initiator(array $case): string {
+		$named = trim((string)($case['competentAuthority'] ?? ''));
+		if ($named === '') {
+			$named = trim((string)($this->organisation?->read()['name'] ?? ''));
+		}
+
+		if ($named === '') {
+			throw new RefusedException(
+				rule: 'collaboration-initiator-unknown',
+				sentence: 'Neither the case nor your organisation names a competent authority, so no collaboration can be started. Give the organisation a name first.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+
+		return $named;
+	}//end initiator()
 
 	/**
 	 * Store a new samenwerkverzoek and announce it.
