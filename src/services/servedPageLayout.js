@@ -110,75 +110,125 @@ export function taskPanelOf(layout) {
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
  */
 export function applyTaskPanel(config, panel, target) {
-	if (!panel || !config || !Array.isArray(config.widgets) || !target) {
+	const found = panel && target ? locateTaskList(config, target) : null
+	if (!found) {
 		return config
 	}
-	const widgets = config.widgets
+	const moved = withoutTaskList(config, found, target)
+	if (panel.placement === 'none') {
+		return withParts(config, moved)
+	}
+	const named = panel.tabs.map((id) => dossiqTabId(found.tabs, id)).filter((id) => id !== null)
+	if (panel.placement === 'tab') {
+		return withParts(config, asOwnTab(moved, found, target, named))
+	}
+	return withParts(config, asSideCard(config, moved, found, { ...panel, named }))
+}
+
+/**
+ * The parts of the page config the task list lives in.
+ *
+ * @param {object} config The page config.
+ * @param {{tabsWidget: string, host: string, widget: string, label?: string}} target The page parts involved.
+ * @return {object|null} `{tabsWidget, host, taskSection, tabs, label}`, or null when the page has no such task list.
+ */
+function locateTaskList(config, target) {
+	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
 	const tabsWidget = widgets.find((widget) => widget && widget.id === target.tabsWidget)
 	const host = widgets.find((widget) => widget && widget.id === target.host)
-	const sections = Array.isArray(host?.content?.sections) ? host.content.sections : null
-	const taskSection = sections ? sections.find((section) => section?.widget?.id === target.widget) : null
-	const tabs = Array.isArray(tabsWidget?.content?.tabs) ? tabsWidget.content.tabs : null
-	if (!taskSection || !tabs) {
-		return config
+	const sections = Array.isArray(host?.content?.sections) ? host.content.sections : []
+	const taskSection = sections.find((section) => section?.widget?.id === target.widget)
+	const tabs = tabsWidget?.content?.tabs
+	if (!taskSection || !Array.isArray(tabs)) {
+		return null
 	}
-
 	const hostTabIndex = tabs.findIndex((tab) => tab && tab.widgetId === target.host)
-	const restSections = sections.filter((section) => section !== taskSection)
-	const nextHost = { ...host, content: { ...host.content, sections: restSections } }
-	// A host left with nothing has no tab to keep; a host that keeps other
-	// work is named for that work (its own title), no longer for the tasks.
-	let nextTabs = restSections.length === 0
-		? tabs.filter((tab) => !(tab && tab.widgetId === target.host))
-		: tabs.map((tab) => (tab && tab.widgetId === target.host && typeof host.title === 'string' && host.title !== ''
-			? { ...tab, label: host.title }
-			: tab))
-	const nextWidgets = widgets.map((widget) => (widget === host ? nextHost : widget))
-	const taskWidget = taskSection.widget
-	const label = target.label || taskSection.label || tabs[hostTabIndex]?.label || taskWidget.title || ''
+	const label = target.label || taskSection.label || tabs[hostTabIndex]?.label || taskSection.widget.title || ''
+	return { tabsWidget, host, taskSection, tabs, hostTabIndex, label }
+}
 
-	if (panel.placement === 'none') {
-		return withParts(config, nextWidgets, tabsWidget, nextTabs, config.sideColumn)
+/**
+ * The widgets and tabs once the task list has left its host. A host left
+ * with nothing has no tab to keep; a host that keeps other work is named for
+ * that work (its own title), no longer for the tasks.
+ *
+ * @param {object} config The page config.
+ * @param {object} found The parts `locateTaskList` found.
+ * @param {{host: string}} target The page parts involved.
+ * @return {{widgets: Array<object>, tabsWidget: object, tabs: Array<object>}} The parts without the task list.
+ */
+function withoutTaskList(config, found, target) {
+	const { host, taskSection, tabs, tabsWidget } = found
+	const rest = host.content.sections.filter((section) => section !== taskSection)
+	const nextHost = { ...host, content: { ...host.content, sections: rest } }
+	const isHostTab = (tab) => Boolean(tab) && tab.widgetId === target.host
+	const title = typeof host.title === 'string' ? host.title : ''
+	const nextTabs = rest.length === 0
+		? tabs.filter((tab) => !isHostTab(tab))
+		: tabs.map((tab) => (isHostTab(tab) && title !== '' ? { ...tab, label: title } : tab))
+	return {
+		widgets: config.widgets.map((widget) => (widget === host ? nextHost : widget)),
+		tabsWidget,
+		tabs: nextTabs,
 	}
+}
 
-	const named = panel.tabs.map((id) => dossiqTabId(tabs, id)).filter((id) => id !== null)
-
-	if (panel.placement === 'tab') {
-		const entry = { id: target.widget, widgetId: target.widget, label }
-		const last = named.length > 0
-			? Math.max(...named.map((id) => nextTabs.findIndex((tab) => tabIdOf(tab) === id)))
-			: -1
-		const at = last >= 0
-			? last + 1
-			: Math.min(hostTabIndex >= 0 ? hostTabIndex : nextTabs.length, nextTabs.length)
-		nextTabs = [...nextTabs.slice(0, at), entry, ...nextTabs.slice(at)]
-		return withParts(config, [...nextWidgets, taskWidget], tabsWidget, nextTabs, config.sideColumn)
+/**
+ * The task list as a tab of its own, after the last named tab, else where
+ * the tasks were.
+ *
+ * @param {object} moved The parts without the task list.
+ * @param {object} found The parts `locateTaskList` found.
+ * @param {{widget: string}} target The page parts involved.
+ * @param {Array<string>} named The dossiq ids of the named tabs.
+ * @return {object} The parts with the task tab.
+ */
+function asOwnTab(moved, found, target, named) {
+	const tabs = moved.tabs
+	const last = named.reduce((max, id) => Math.max(max, tabs.findIndex((tab) => tabIdOf(tab) === id)), -1)
+	const where = found.hostTabIndex >= 0 ? found.hostTabIndex : tabs.length
+	const at = last >= 0 ? last + 1 : Math.min(where, tabs.length)
+	const entry = { id: target.widget, widgetId: target.widget, label: found.label }
+	return {
+		...moved,
+		widgets: [...moved.widgets, found.taskSection.widget],
+		tabs: [...tabs.slice(0, at), entry, ...tabs.slice(at)],
 	}
+}
 
-	// `side`: a card in the side column, beside the named tabs only.
-	const card = { ...taskWidget, title: taskWidget.title || label }
-	if (named.length > 0) {
-		card.tabs = named.filter((id) => nextTabs.some((tab) => tabIdOf(tab) === id))
+/**
+ * The task list as the first card of the side column, beside the named tabs
+ * only (every tab when none is named), folded when served collapsed.
+ *
+ * @param {object} config The page config.
+ * @param {object} moved The parts without the task list.
+ * @param {object} found The parts `locateTaskList` found.
+ * @param {{named: Array<string>, collapsed: boolean}} panel The served panel with its named tabs.
+ * @return {object} The parts with the side card.
+ */
+function asSideCard(config, moved, found, panel) {
+	const widget = found.taskSection.widget
+	const card = { ...widget, title: widget.title || found.label }
+	if (panel.named.length > 0) {
+		card.tabs = panel.named.filter((id) => moved.tabs.some((tab) => tabIdOf(tab) === id))
 	}
 	if (panel.collapsed) {
 		card.collapsible = true
 		card.collapsed = true
 	}
 	const side = Array.isArray(config.sideColumn) ? config.sideColumn : []
-	return withParts(config, nextWidgets, tabsWidget, nextTabs, [card, ...side])
+	return { ...moved, sideColumn: [card, ...side] }
 }
 
 /**
- * A copy of the page config with new widgets, tabs and side column.
+ * A copy of the page config with new widgets, tabs and, when given, side column.
  *
  * @param {object} config The page config.
- * @param {Array<object>} widgets The widgets.
- * @param {object} tabsWidget The body's tabs widget as declared.
- * @param {Array<object>} tabs Its tabs.
- * @param {Array|undefined} sideColumn The side column.
+ * @param {{widgets: Array<object>, tabsWidget: object, tabs: Array<object>, sideColumn?: Array}} parts The new parts.
  * @return {object} The new config.
  */
-function withParts(config, widgets, tabsWidget, tabs, sideColumn) {
+function withParts(config, parts) {
+	const { widgets, tabsWidget, tabs, sideColumn } = parts
 	const next = {
 		...config,
 		widgets: widgets.map((widget) => (widget === tabsWidget
