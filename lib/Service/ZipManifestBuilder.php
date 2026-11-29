@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCP\Files\File;
+use OCP\Files\IRootFolder;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -71,11 +73,13 @@ class ZipManifestBuilder {
 	 * @param ZgwDocumentService $documentService Binary file storage service.
 	 * @param InformatieobjectAccessGuard $accessGuard Confidentiality guard.
 	 * @param LoggerInterface $logger Logger.
+	 * @param IRootFolder|null               $rootFolder Reads a case document's file by id.
 	 */
 	public function __construct(
 		private readonly ZgwDocumentService $documentService,
 		private readonly InformatieobjectAccessGuard $accessGuard,
 		private readonly LoggerInterface $logger,
+		private readonly ?IRootFolder $rootFolder = null,
 	) {
 	}//end __construct()
 
@@ -217,7 +221,7 @@ class ZipManifestBuilder {
 
 		try {
 			// Read one file at a time; content is released before the next iteration.
-			$content = $this->documentService->getContent(uuid: $infoId, fileName: $fileName);
+			$content = $this->contentOf(doc: $doc, infoId: $infoId, fileName: $fileName);
 			$run->zip->addFromString($entryName, $content);
 			unset($content);
 		} catch (\Throwable $e) {
@@ -226,6 +230,36 @@ class ZipManifestBuilder {
 			);
 		}
 	}//end addDocument()
+
+	/**
+	 * The bytes of one document's file.
+	 *
+	 * A document that lives on the case names its file by `fileId`, in the
+	 * case's folder; only a document the ZGW API stored sits in a folder named
+	 * after its own record. Looking every file up by the record's folder found
+	 * none of the case's documents, and the archive held only its manifest
+	 * (live, NC 34, e2e-citation-integrity 2.2). The caller's clearance was
+	 * applied before this runs.
+	 *
+	 * @param array<string, mixed> $doc      The document record.
+	 * @param string               $infoId   The record's id.
+	 * @param string               $fileName The file name.
+	 *
+	 * @return string The content.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
+	 */
+	private function contentOf(array $doc, string $infoId, string $fileName): string {
+		$fileId = (int)($doc['fileId'] ?? 0);
+		if ($fileId > 0 && $this->rootFolder !== null) {
+			$node = $this->rootFolder->getFirstNodeById($fileId);
+			if ($node instanceof File === true) {
+				return $node->getContent();
+			}
+		}
+
+		return $this->documentService->getContent(uuid: $infoId, fileName: $fileName);
+	}//end contentOf()
 
 	/**
 	 * Compute the unique in-archive entry name for a document.
