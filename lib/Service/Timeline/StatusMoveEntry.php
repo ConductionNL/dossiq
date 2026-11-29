@@ -202,9 +202,11 @@ class StatusMoveEntry {
 	 * @param string $statusTypeId The statusType uuid, or ''.
 	 *
 	 * @return string The name, the id, or '' when nothing was asked for.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function statusName(string $statusTypeId): string {
-		return $this->statusNames->of(statusTypeId: $statusTypeId);
+		return $this->statusNames->nameOf(statusTypeId: $statusTypeId);
 	}//end statusName()
 
 	/**

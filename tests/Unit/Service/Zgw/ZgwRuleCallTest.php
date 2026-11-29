@@ -39,10 +39,10 @@ final class ZgwRuleCallTest extends TestCase {
 	public function testOnlyTheExactResourceAndActionMatch(): void {
 		$call = new ZgwRuleCall(resource: 'zaken', action: 'create', body: ['a' => 1], existingObject: null);
 
-		$this->assertTrue($call->is(resource: 'zaken', action: 'create'));
-		$this->assertFalse($call->is(resource: 'zaken', action: 'update'), 'same resource, other action');
-		$this->assertFalse($call->is(resource: 'statussen', action: 'create'), 'same action, other resource');
-		$this->assertFalse($call->is(resource: 'Zaken', action: 'create'), 'the match is case-sensitive');
-		$this->assertFalse($call->is(resource: 'create', action: 'zaken'), 'the halves are not interchangeable');
+		$this->assertTrue(condition: $call->matches(resource: 'zaken', action: 'create'));
+		$this->assertFalse(condition: $call->matches(resource: 'zaken', action: 'update'), message: 'same resource, other action');
+		$this->assertFalse(condition: $call->matches(resource: 'statussen', action: 'create'), message: 'same action, other resource');
+		$this->assertFalse(condition: $call->matches(resource: 'Zaken', action: 'create'), message: 'the match is case-sensitive');
+		$this->assertFalse(condition: $call->matches(resource: 'create', action: 'zaken'), message: 'the halves are not interchangeable');
 	}//end testOnlyTheExactResourceAndActionMatch()
 }//end class
