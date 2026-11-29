@@ -41,6 +41,7 @@ use DateTimeInterface;
 use OCP\Files\File;
 use OCP\IUser;
 use OCP\IUserManager;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -249,16 +250,23 @@ class FileVersionReader {
 	/**
 	 * The version manager, or null when files_versions is not there.
 	 *
+	 * Asked with get(), never decided by has(): the app's own container
+	 * answers has() false for a service another app registers, even when
+	 * get() resolves it through the server, so a has() guard read every
+	 * instance as having no versions and the route answered 503 (live,
+	 * NC 34, e2e-citation-integrity 1.8).
+	 *
 	 * @return object|null
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function manager(): ?object {
-		if ($this->container->has(self::VERSION_MANAGER) === false) {
+		try {
+			$manager = $this->container->get(self::VERSION_MANAGER);
+		} catch (ContainerExceptionInterface) {
 			return null;
 		}
 
-		$manager = $this->container->get(self::VERSION_MANAGER);
 		if (is_object($manager) === false) {
 			return null;
 		}
