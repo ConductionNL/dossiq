@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+ * @spec openspec/specs/tenant-configuration/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\TenantConfigurationService;
 /**
  * Refuses a setting outside its bounds or choices.
  *
- * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+ * @spec openspec/specs/tenant-configuration/spec.md
  */
 class SettingValueRules implements SettingValueRulesInterface {
 	public const RULE_UNKNOWN_ZONE = 'unknown-timezone';
@@ -59,7 +59,7 @@ class SettingValueRules implements SettingValueRulesInterface {
 	 *
 	 * @throws RefusedException A 400 naming the zone, or the setting and what it allows.
 	 *
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/tenant-configuration/spec.md
+	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
 	public function assertValid(array $data): void {
 		$this->assertKnownZone(data: $data);

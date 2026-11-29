@@ -66,7 +66,7 @@ class DerivedCaseTypePayload {
 	 * @return array<string, mixed> The payload to save as a new object.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
-	 * @spec openspec/changes/admin-tabs-carry-the-settings-board-blocks/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
 	 */
 	public function duplicate(array $source): array {
 		$payload = $this->stripIdentity(data: $source);
