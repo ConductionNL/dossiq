@@ -47,8 +47,8 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return RequesterNoticeSender
 	 */
 	private function sender(PaperPostChannel&MockObject $paper, int $mails): RequesterNoticeSender {
-		$email = $this->createMock(TermNoticeSender::class);
-		$email->expects(self::exactly($mails))->method('send')->willReturn(['messageId' => 'mail-1', 'sentOn' => '2026-11-29T18:00:00+00:00']);
+		$email = $this->createMock(originalClassName: TermNoticeSender::class);
+		$email->expects(self::exactly(count: $mails))->method('send')->willReturn(value: ['messageId' => 'mail-1', 'sentOn' => '2026-11-29T18:00:00+00:00']);
 
 		return new RequesterNoticeSender(email: $email, paperPost: $paper);
 	}//end sender()
@@ -59,16 +59,16 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testPaperGoesFirstForAPostRequester(): void {
-		$paper = $this->createMock(PaperPostChannel::class);
+		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
 		$paper->expects(self::once())->method('deliver')
-			->willReturn(['sent' => true, 'messageId' => 'print-task:task-1', 'sentAt' => '2026-11-29T18:00:00+00:00']);
+			->willReturn(value: ['sent' => true, 'messageId' => 'print-task:task-1', 'sentAt' => '2026-11-29T18:00:00+00:00']);
 
-		$result = $this->sender(paper: $paper, mails: 0)->send(self::CASE, 'ontvangstbevestiging', ['subject' => 'S', 'body' => 'B'], 'acknowledgement');
+		$result = $this->sender(paper: $paper, mails: 0)->send(case: self::CASE, template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement');
 
-		self::assertSame('sent', $result['status']);
-		self::assertSame('post', $result['channel']);
-		self::assertSame('print-task:task-1', $result['messageId']);
-		self::assertSame([], $result['channelsTried']);
+		self::assertSame(expected: 'sent', actual: $result['status']);
+		self::assertSame(expected: 'post', actual: $result['channel']);
+		self::assertSame(expected: 'print-task:task-1', actual: $result['messageId']);
+		self::assertSame(expected: [], actual: $result['channelsTried']);
 	}//end testPaperGoesFirstForAPostRequester()
 
 	/**
@@ -77,15 +77,17 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPaperRefusalFallsThrough(): void {
-		$paper = $this->createMock(PaperPostChannel::class);
-		$paper->method('deliver')->willReturn(['sent' => false, 'reasonCode' => 'paper-post-no-letter', 'reason' => 'Filinq is not installed, so no letter for post can be made.']);
+		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
+		$paper->method('deliver')->willReturn(
+			value: ['sent' => false, 'reasonCode' => 'paper-post-no-letter', 'reason' => 'Filinq is not installed, so no letter for post can be made.']
+		);
 
-		$result = $this->sender(paper: $paper, mails: 1)->send(self::CASE, 'ontvangstbevestiging', ['subject' => 'S', 'body' => 'B'], 'acknowledgement');
+		$result = $this->sender(paper: $paper, mails: 1)->send(case: self::CASE, template: 'ontvangstbevestiging', rendered: ['subject' => 'S', 'body' => 'B'], moment: 'acknowledgement');
 
-		self::assertSame('sent', $result['status']);
-		self::assertSame('email', $result['channel']);
-		self::assertSame('post', $result['channelsTried'][0]['channel']);
-		self::assertSame('paper-post-no-letter', $result['channelsTried'][0]['reasonCode']);
+		self::assertSame(expected: 'sent', actual: $result['status']);
+		self::assertSame(expected: 'email', actual: $result['channel']);
+		self::assertSame(expected: 'post', actual: $result['channelsTried'][0]['channel']);
+		self::assertSame(expected: 'paper-post-no-letter', actual: $result['channelsTried'][0]['reasonCode']);
 	}//end testAPaperRefusalFallsThrough()
 
 	/**
@@ -94,17 +96,17 @@ final class RequesterNoticeSenderPaperPostTest extends TestCase {
 	 * @return void
 	 */
 	public function testALimitedSendSkipsPaper(): void {
-		$paper = $this->createMock(PaperPostChannel::class);
+		$paper = $this->createMock(originalClassName: PaperPostChannel::class);
 		$paper->expects(self::never())->method('deliver');
 
 		$result = $this->sender(paper: $paper, mails: 1)->send(
-			self::CASE,
-			'ontvangstbevestiging',
-			['subject' => 'S', 'body' => 'B'],
-			'acknowledgement',
-			['channels' => [RequesterNoticeSender::CHANNEL_EMAIL]]
+			case: self::CASE,
+			template: 'ontvangstbevestiging',
+			rendered: ['subject' => 'S', 'body' => 'B'],
+			moment: 'acknowledgement',
+			options: ['channels' => [RequesterNoticeSender::CHANNEL_EMAIL]]
 		);
 
-		self::assertSame('email', $result['channel']);
+		self::assertSame(expected: 'email', actual: $result['channel']);
 	}//end testALimitedSendSkipsPaper()
 }//end class

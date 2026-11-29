@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\AssigneeResolver;
+use OCA\Dossiq\Service\Notification\PaperLetter;
 use OCA\Dossiq\Service\Notification\PaperPostChannel;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
@@ -30,6 +31,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
+ * @covers \OCA\Dossiq\Service\Notification\PaperLetter
  * @uses \OCA\Dossiq\Service\AssigneeResolver
  */
 final class PaperPostChannelTest extends TestCase {
@@ -49,18 +51,18 @@ final class PaperPostChannelTest extends TestCase {
 	private array $tasksWritten = [];
 
 	/**
+	 * The letters filed, as the filer was called.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $filed = [];
+
+	/**
 	 * The engine double.
 	 *
 	 * @var EngineTaskGateway&MockObject
 	 */
 	private EngineTaskGateway&MockObject $tasks;
-
-	/**
-	 * The filer double.
-	 *
-	 * @var GeneratedDocumentFilerInterface&MockObject
-	 */
-	private GeneratedDocumentFilerInterface&MockObject $filer;
 
 	/**
 	 * The notice every test sends.
@@ -76,20 +78,19 @@ final class PaperPostChannelTest extends TestCase {
 	];
 
 	/**
-	 * Build the doubles.
+	 * Build the engine double.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->requests = [];
 		$this->tasksWritten = [];
-		$this->tasks = $this->createMock(EngineTaskGateway::class);
-		$this->tasks->method('mirrorImport')->willReturnCallback(function (array $task, string $caseId, ?string $actor): string {
+		$this->filed = [];
+		$this->tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$this->tasks->method('mirrorImport')->willReturnCallback(function (array $task, string $caseId): string {
 			$this->tasksWritten[] = [$task, $caseId];
 			return 'task-1';
 		});
-		$this->filer = $this->createMock(GeneratedDocumentFilerInterface::class);
-		$this->filer->method('file')->willReturn(['id' => 'doc-1']);
 	}//end setUp()
 
 	/**
@@ -100,28 +101,32 @@ final class PaperPostChannelTest extends TestCase {
 	 * @return PaperPostChannel
 	 */
 	private function channel(?array $filinqResult = ['fileId' => 42, 'mime' => 'application/pdf']): PaperPostChannel {
-		$events = $this->createMock(IEventDispatcher::class);
+		$events = $this->createMock(originalClassName: IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (object $event) use ($filinqResult): void {
 			if ($event instanceof DocumentGenerationRequestedEvent) {
 				$this->requests[] = $event->getRequest();
 				if ($filinqResult !== null) {
-					$event->setResult($filinqResult);
+					$event->setResult(result: $filinqResult);
 				}
 			}
 		});
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '');
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+		$filer = $this->createMock(originalClassName: GeneratedDocumentFilerInterface::class);
+		$filer->method('file')->willReturnCallback(function (string $caseId, int $fileId, string $title, string $mime, array $metadata): array {
+			$this->filed[] = ['caseId' => $caseId, 'fileId' => $fileId, 'title' => $title, 'mime' => $mime, 'metadata' => $metadata];
+			return ['id' => 'doc-1'];
+		});
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '')
+		);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf(format: $text, values: $params));
 
 		return new PaperPostChannel(
 			tasks: $this->tasks,
-			events: $events,
-			filer: $this->filer,
-			settings: $settings,
+			letters: new PaperLetter(events: $events, filer: $filer, settings: $settings),
 			assignees: new AssigneeResolver(logger: new NullLogger()),
 			l10n: $l10n,
-			logger: new NullLogger(),
 		);
 	}//end channel()
 
@@ -142,9 +147,9 @@ final class PaperPostChannelTest extends TestCase {
 	public function testACaseWithoutPostIsNotOffered(): void {
 		$answer = $this->channel()->deliver(case: ['id' => 'case-1', 'communicationChannel' => 'email'], notice: $this->notice);
 
-		self::assertNull($answer);
-		self::assertSame([], $this->requests);
-		self::assertSame([], $this->tasksWritten);
+		self::assertNull(actual: $answer);
+		self::assertSame(expected: [], actual: $this->requests);
+		self::assertSame(expected: [], actual: $this->tasksWritten);
 	}//end testACaseWithoutPostIsNotOffered()
 
 	/**
@@ -153,32 +158,25 @@ final class PaperPostChannelTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePostNoticeBecomesALetterAndAPrintTask(): void {
-		$this->filer->expects(self::once())->method('file')->with(
-			'case-1',
-			42,
-			'Ontvangstbevestiging van uw aanvraag',
-			'application/pdf',
-			self::callback(static fn (array $metadata): bool => ($metadata[GeneratedDocumentFilerInterface::FILED_BY_CALLER] ?? false) === true
-				&& ($metadata['direction'] ?? '') === 'outgoing')
-		);
-
 		$answer = $this->channel()->deliver(case: $this->postCase(), notice: $this->notice);
 
-		self::assertTrue($answer['sent']);
-		self::assertSame('print-task:task-1', $answer['messageId']);
-		self::assertCount(1, $this->requests);
-		self::assertSame('pdf', $this->requests[0]['format']);
-		self::assertSame('Wij hebben uw aanvraag ontvangen.', $this->requests[0]['template']);
-		self::assertSame('case-1', $this->requests[0]['object']['id']);
+		self::assertTrue(condition: $answer['sent']);
+		self::assertSame(expected: 'print-task:task-1', actual: $answer['messageId']);
+		self::assertCount(expectedCount: 1, haystack: $this->requests);
+		self::assertSame(expected: 'pdf', actual: $this->requests[0]['format']);
+		self::assertSame(expected: 'Wij hebben uw aanvraag ontvangen.', actual: $this->requests[0]['template']);
+		self::assertSame(expected: 'case-1', actual: $this->requests[0]['object']['id']);
+
+		self::assertSame(expected: ['case-1', 42, 'Ontvangstbevestiging van uw aanvraag'], actual: [$this->filed[0]['caseId'], $this->filed[0]['fileId'], $this->filed[0]['title']]);
+		self::assertTrue(condition: $this->filed[0]['metadata'][GeneratedDocumentFilerInterface::FILED_BY_CALLER]);
+		self::assertSame(expected: 'outgoing', actual: $this->filed[0]['metadata']['direction']);
 
 		[$task, $caseId] = $this->tasksWritten[0];
-		self::assertSame('case-1', $caseId);
-		self::assertSame('Print and post: Ontvangstbevestiging van uw aanvraag', $task['title']);
-		self::assertSame('available', $task['status']);
-		self::assertSame('jan', $task['assignee']);
-		self::assertSame('behandelaars', $task['assigneeGroup']);
-		self::assertSame('doc-1', $task['metadata']['dossiq']['paperPost']['letter']);
-		self::assertArrayNotHasKey('onceKey', $task);
+		self::assertSame(expected: 'case-1', actual: $caseId);
+		self::assertSame(expected: 'Print and post: Ontvangstbevestiging van uw aanvraag', actual: $task['title']);
+		self::assertSame(expected: ['available', 'jan', 'behandelaars'], actual: [$task['status'], $task['assignee'], $task['assigneeGroup']]);
+		self::assertSame(expected: 'doc-1', actual: $task['metadata']['dossiq']['paperPost']['letter']);
+		self::assertArrayNotHasKey(key: 'onceKey', array: $task);
 	}//end testThePostNoticeBecomesALetterAndAPrintTask()
 
 	/**
@@ -189,9 +187,10 @@ final class PaperPostChannelTest extends TestCase {
 	public function testNoLetterIsARefusalAndNoTask(): void {
 		$answer = $this->channel(filinqResult: null)->deliver(case: $this->postCase(), notice: $this->notice);
 
-		self::assertFalse($answer['sent']);
-		self::assertSame('paper-post-no-letter', $answer['reasonCode']);
-		self::assertSame([], $this->tasksWritten);
+		self::assertFalse(condition: $answer['sent']);
+		self::assertSame(expected: 'paper-post-no-letter', actual: $answer['reasonCode']);
+		self::assertSame(expected: [], actual: $this->tasksWritten);
+		self::assertSame(expected: [], actual: $this->filed);
 	}//end testNoLetterIsARefusalAndNoTask()
 
 	/**
@@ -200,15 +199,15 @@ final class PaperPostChannelTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnwrittenTaskIsARefusal(): void {
-		$this->tasks = $this->createMock(EngineTaskGateway::class);
-		$this->tasks->method('mirrorImport')->willReturn('');
-		$this->tasks->method('lastError')->willReturn('engine down');
+		$this->tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		$this->tasks->method('mirrorImport')->willReturn(value: '');
+		$this->tasks->method('lastError')->willReturn(value: 'engine down');
 
 		$answer = $this->channel()->deliver(case: $this->postCase(), notice: $this->notice);
 
-		self::assertFalse($answer['sent']);
-		self::assertSame('paper-post-no-task', $answer['reasonCode']);
-		self::assertStringContainsString('engine down', $answer['reason']);
+		self::assertFalse(condition: $answer['sent']);
+		self::assertSame(expected: 'paper-post-no-task', actual: $answer['reasonCode']);
+		self::assertStringContainsString(needle: 'engine down', haystack: $answer['reason']);
 	}//end testAnUnwrittenTaskIsARefusal()
 
 	/**
@@ -228,11 +227,11 @@ final class PaperPostChannelTest extends TestCase {
 		$taken = true;
 		$second = $channel->deliver(case: $this->postCase(), notice: $notice);
 
-		self::assertSame('print-task:task-1', $first['messageId']);
-		self::assertSame('dossiq:paper-post:case-1:ack-1', $this->tasksWritten[0][0]['onceKey']);
-		self::assertTrue($second['sent']);
-		self::assertTrue($second['duplicate']);
-		self::assertCount(1, $this->tasksWritten);
-		self::assertCount(1, $this->requests);
+		self::assertSame(expected: 'print-task:task-1', actual: $first['messageId']);
+		self::assertSame(expected: 'dossiq:paper-post:case-1:ack-1', actual: $this->tasksWritten[0][0]['onceKey']);
+		self::assertTrue(condition: $second['sent']);
+		self::assertTrue(condition: $second['duplicate']);
+		self::assertCount(expectedCount: 1, haystack: $this->tasksWritten);
+		self::assertCount(expectedCount: 1, haystack: $this->requests);
 	}//end testADedupedNoticeWritesOneTask()
 }//end class

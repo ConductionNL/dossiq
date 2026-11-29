@@ -123,6 +123,13 @@ class RequesterNoticeSender {
 	private readonly CaseNoticeLog $noticeLog;
 
 	/**
+	 * The addresses registered on a case.
+	 *
+	 * @var CaseContactDirectory
+	 */
+	private readonly CaseContactDirectory $contacts;
+
+	/**
 	 * Constructor.
 	 *
 	 * Every collaborator but the e-mail transport is optional: a channel whose
@@ -134,7 +141,6 @@ class RequesterNoticeSender {
 	 * @param SettingsService|null     $settings    The register, the schemas and the object service.
 	 * @param IAppManager|null         $appManager  Whether portaliq is installed.
 	 * @param CaseFieldWriter|null     $writer      Partial writes to the stored case.
-	 * @param CaseContactDirectory     $contacts    The addresses registered on a case.
 	 * @param LoggerInterface          $logger      Logger.
 	 * @param PaperPostChannel|null    $paperPost   Letters on paper, for a requester who asked for post.
 	 */
@@ -144,12 +150,12 @@ class RequesterNoticeSender {
 		private readonly ?SettingsService $settings = null,
 		private readonly ?IAppManager $appManager = null,
 		private readonly ?CaseFieldWriter $writer = null,
-		private readonly CaseContactDirectory $contacts = new CaseContactDirectory(),
 		private readonly LoggerInterface $logger = new NullLogger(),
 		private readonly ?PaperPostChannel $paperPost = null,
 	) {
 		$this->portalInbox = new PortalInboxChannel(appManager: $appManager, logger: $logger);
 		$this->noticeLog = new CaseNoticeLog(writer: $writer, logger: $logger);
+		$this->contacts = new CaseContactDirectory();
 	}//end __construct()
 
 	/**
@@ -312,11 +318,28 @@ class RequesterNoticeSender {
 				notice: $delivery->notice,
 				store: $this->storeFor(schemaKey: 'portaal_bericht_schema')
 			),
-			self::CHANNEL_POST => $this->paperPost?->deliver(case: $delivery->case, notice: $delivery->notice),
+			self::CHANNEL_POST => $this->paperTo(delivery: $delivery),
 			self::CHANNEL_DIGITAL_POST => $this->digitalPostTo(case: $delivery->case, notice: $delivery->notice),
 			default => $this->emailTo(case: $delivery->case, notice: $delivery->notice),
 		};
 	}//end through()
+
+	/**
+	 * Paper, when the requester asked for post and the paper channel is wired.
+	 *
+	 * @param NoticeDelivery $delivery The delivery: the case row and the notice.
+	 *
+	 * @return array<string, mixed>|null Null when paper is not offered for this requester.
+	 *
+	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-notice-to-a-requester-who-asked-for-post-becomes-a-print-and-post-task-req-portal-018
+	 */
+	private function paperTo(NoticeDelivery $delivery): ?array {
+		if ($this->paperPost === null) {
+			return null;
+		}
+
+		return $this->paperPost->deliver(case: $delivery->case, notice: $delivery->notice);
+	}//end paperTo()
 
 	/**
 	 * Digital post over integriq, when the requester's BSN is known.

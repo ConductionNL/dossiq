@@ -42,15 +42,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\AssigneeResolver;
-use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -66,16 +60,6 @@ class PaperPostChannel {
 	public const CASE_CHANNEL = 'post';
 
 	/**
-	 * The Filinq event that renders the letter.
-	 */
-	public const REQUEST_EVENT = 'OCA\\Filinq\\Event\\DocumentGenerationRequestedEvent';
-
-	/**
-	 * The document type the letter is filed under.
-	 */
-	public const DOCUMENT_TYPE = 'Brief';
-
-	/**
 	 * The prefix of the message id: the task the letter waits in.
 	 */
 	public const MESSAGE_PREFIX = 'print-task:';
@@ -83,22 +67,19 @@ class PaperPostChannel {
 	/**
 	 * Constructor.
 	 *
-	 * @param EngineTaskGateway               $tasks     Writes the print-and-post task.
-	 * @param IEventDispatcher                $events    Asks Filinq for the letter.
-	 * @param GeneratedDocumentFilerInterface $filer     Files the letter in the case dossier.
-	 * @param SettingsService                 $settings  The register and the case schema.
-	 * @param AssigneeResolver                $assignees Who on the case gets the task.
-	 * @param IL10N                           $l10n      The task's title and description.
-	 * @param LoggerInterface                 $logger    Logger.
+	 * The refusals carry their reason, which the sender records on the case
+	 * and logs, so this channel logs nothing of its own.
+	 *
+	 * @param EngineTaskGateway $tasks     Writes the print-and-post task.
+	 * @param PaperLetter       $letters   Makes the letter and files it on the case.
+	 * @param AssigneeResolver  $assignees Who on the case gets the task.
+	 * @param IL10N             $l10n      The task's title and description.
 	 */
 	public function __construct(
 		private readonly EngineTaskGateway $tasks,
-		private readonly IEventDispatcher $events,
-		private readonly GeneratedDocumentFilerInterface $filer,
-		private readonly SettingsService $settings,
+		private readonly PaperLetter $letters,
 		private readonly AssigneeResolver $assignees,
 		private readonly IL10N $l10n,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -132,21 +113,15 @@ class PaperPostChannel {
 			return null;
 		}
 
-		$caseId = trim((string)$case['id']);
-		$key = $this->onceKey(caseId: $caseId, notice: $notice);
+		$key = $this->onceKey(caseId: trim((string)$case['id']), notice: $notice);
 		if ($key !== '' && $this->alreadyHanded(key: $key) === true) {
 			return ['sent' => true, 'messageId' => $key, 'sentAt' => $this->now(), 'duplicate' => true];
 		}
 
 		try {
-			$letter = $this->letter(caseId: $caseId, case: $case, notice: $notice);
+			$letter = $this->letters->make(case: $case, notice: $notice, title: $this->title(notice: $notice));
 		} catch (Throwable $e) {
-			$this->logger->error('Dossiq requester notice: the letter for post could not be made', ['exception' => $e, 'case' => $caseId]);
-			return $this->refused(code: 'paper-post-no-letter', reason: 'The letter for post could not be made: ' . $e->getMessage());
-		}
-
-		if (isset($letter['sent']) === true) {
-			return $letter;
+			return $this->refused(code: 'paper-post-no-letter', reason: $e->getMessage());
 		}
 
 		return $this->handOver(case: $case, notice: $notice, letter: $letter, key: $key);
@@ -183,82 +158,22 @@ class PaperPostChannel {
 	private function alreadyHanded(string $key): bool {
 		try {
 			return $this->tasks->keyTaken(key: $key) === true;
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq requester notice: could not look up the print-and-post task', ['exception' => $e->getMessage(), 'key' => $key]);
+		} catch (Throwable) {
 			return false;
 		}
 	}//end alreadyHanded()
 
 	/**
-	 * Render the notice as a letter PDF through Filinq and file it on the case.
-	 *
-	 * @param string                $caseId The case.
-	 * @param array<string, mixed>  $case   The case row.
-	 * @param array<string, string> $notice The notice.
-	 *
-	 * @return array{id: string, fileId: int}|array{sent: false, reasonCode: string, reason: string}
-	 *         The filed letter, or the refusal.
-	 */
-	private function letter(string $caseId, array $case, array $notice): array {
-		if (class_exists(self::REQUEST_EVENT) === false) {
-			return $this->refused(code: 'paper-post-no-letter', reason: 'Filinq is not installed, so no letter for post can be made.');
-		}
-
-		$title = $this->title(notice: $notice);
-		$metadata = [
-			'informatieobjecttype' => self::DOCUMENT_TYPE,
-			'direction' => 'outgoing',
-			'addressees' => 'case',
-			GeneratedDocumentFilerInterface::FILED_BY_CALLER => true,
-		];
-		$event = new DocumentGenerationRequestedEvent(
-			request: [
-				'template' => (string)($notice['body'] ?? ''),
-				'templateName' => $title,
-				'filename' => $title,
-				'format' => 'pdf',
-				'storeFile' => true,
-				'data' => $case,
-				'object' => [
-					'register' => $this->settings->getConfigValue(key: 'register'),
-					'schema' => $this->settings->getConfigValue(key: 'case_schema'),
-					'id' => $caseId,
-				],
-				'metadata' => $metadata,
-			],
-			requestingApp: AppIdentity::APP_ID
-		);
-		$this->events->dispatchTyped($event);
-
-		$result = $event->getResult();
-		$fileId = (int)(($result ?? [])['fileId'] ?? 0);
-		if ($event->isHandled() === false || $fileId <= 0) {
-			return $this->refused(code: 'paper-post-no-letter', reason: trim('Filinq made no letter for post. ' . (string)$event->getError()));
-		}
-
-		$filed = $this->filer->file(
-			caseId: $caseId,
-			fileId: $fileId,
-			title: $title,
-			mime: (string)($result['mime'] ?? 'application/pdf'),
-			metadata: $metadata
-		);
-
-		return ['id' => (string)($filed['id'] ?? ''), 'fileId' => $fileId];
-	}//end letter()
-
-	/**
 	 * Write the print-and-post task for the handler.
 	 *
-	 * @param array<string, mixed>        $case   The case row.
-	 * @param array<string, string>       $notice The notice.
+	 * @param array<string, mixed>           $case   The case row.
+	 * @param array<string, string>          $notice The notice.
 	 * @param array{id: string, fileId: int} $letter The filed letter.
-	 * @param string                      $key    The task key, or ''.
+	 * @param string                         $key    The task key, or ''.
 	 *
 	 * @return array<string, mixed> The sent answer, or the refusal.
 	 */
 	private function handOver(array $case, array $notice, array $letter, string $key): array {
-		$caseId = trim((string)$case['id']);
 		$task = [
 			'title' => $this->l10n->t('Print and post: %s', [$this->title(notice: $notice)]),
 			'description' => $this->l10n->t(
@@ -282,7 +197,7 @@ class PaperPostChannel {
 			$task['onceKey'] = $key;
 		}
 
-		$taskId = $this->tasks->mirrorImport(task: $task, caseId: $caseId, actor: null);
+		$taskId = $this->tasks->mirrorImport(task: $task, caseId: trim((string)$case['id']), actor: null);
 		if ($taskId === '') {
 			return $this->refused(
 				code: 'paper-post-no-task',
