@@ -259,7 +259,8 @@ class TermCarryOverTest extends TestCase {
 		$this->timers->method('armBeslistermijn')->willReturn('t4');
 		$this->timers->method('suspendBeslistermijn')->willReturn(true);
 
-		$this->term()->carry(caseId: 'case-1', term: $this->mapped(open: true, suspended: true, deadline: '', extensions: 1), definitionSlug: 'type-a', extensionDays: 14);
+		$mapped = $this->mapped(open: true, suspended: true, deadline: '', extensions: 1);
+		$this->term()->carry(caseId: 'case-1', term: $mapped, definitionSlug: 'type-a', extensionDays: 14);
 
 		self::assertArrayNotHasKey(key: 'endDateCurrent', array: $patches[0], message: 'The end the instance already has is left as it is.');
 	}//end testAnExtensionAlreadyCountedDoesNotMoveTheEndTwice()
