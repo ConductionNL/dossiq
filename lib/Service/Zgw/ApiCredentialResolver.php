@@ -87,22 +87,6 @@ class ApiCredentialResolver {
 	private ?WeakMap $resolved = null;
 
 	/**
-	 * What a refusal says, per resolver or validator message: the kind of
-	 * credential that failed and why, never the credential itself. A token
-	 * refusal other than expiry says only that the token is not valid, so the
-	 * answer cannot be used to find out which issuers exist.
-	 *
-	 * @var array<string, string>
-	 */
-	private const REFUSALS = [
-		'Unknown API key' => 'The API key is not known.',
-		'Untrusted certificate header' => 'The certificate header does not come from a trusted proxy.',
-		'Unknown certificate' => 'The certificate is not known.',
-		'Unsupported authorization scheme' => 'The authorization scheme is not supported.',
-		'Authorization service is unavailable' => 'The authorization service is unavailable.',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ZgwJwtValidator $jwtValidator   Decodes and verifies a bearer JWT.
@@ -154,29 +138,6 @@ class ApiCredentialResolver {
 
 		return $consumer;
 	}//end resolve()
-
-	/**
-	 * The message a refused request answers with, for the failure the
-	 * resolver or the token validator raised.
-	 *
-	 * @param \Throwable $failure The refusal.
-	 *
-	 * @return string The kind of credential that failed and why, without its value.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/tasks.md#2.2
-	 */
-	public static function refusalMessage(\Throwable $failure): string {
-		$message = $failure->getMessage();
-		if (isset(self::REFUSALS[$message]) === true) {
-			return self::REFUSALS[$message];
-		}
-
-		if (stripos($message, 'expired') !== false) {
-			return 'The token has expired.';
-		}
-
-		return 'The token is not valid.';
-	}//end refusalMessage()
 
 	/**
 	 * The consumer of the first credential the request carries.

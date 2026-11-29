@@ -824,6 +824,10 @@ if (class_exists('\\OCA\\OpenRegister\\AppHost\\Controller\\GenericHealthControl
 	include_once __DIR__ . '/Stubs/AppHost/Controller/GenericHealthController.php';
 }
 
+if (class_exists('\\OCA\\OpenRegister\\AppHost\\Observability\\MetricsAccessGuard') === false) {
+	include_once __DIR__ . '/Stubs/AppHost/Observability/MetricsAccessGuard.php';
+}
+
 if (class_exists('\\OCA\\OpenRegister\\AppHost\\Controller\\GenericMetricsController') === false) {
 	include_once __DIR__ . '/Stubs/AppHost/Controller/GenericMetricsController.php';
 }

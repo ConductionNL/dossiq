@@ -58,9 +58,9 @@ test.describe('Dashboard page render', () => {
 		await expect(
 			page.locator('.app-content').getByRole('heading', {
 				name: /^(Dashboard)$/i,
-				level: 2,
+				level: 1,
 			}),
-			'the dashboard must render its level-2 heading',
+			'the dashboard must render its page title (h1, CnPageHeader)',
 		).toBeVisible({ timeout: 15000 })
 
 		// The deployed @conduction/nextcloud-vue renders the manifest dashboard
@@ -141,10 +141,10 @@ test.describe('Doorlooptijd page render', () => {
 		// puts it.
 		await expect(
 			page.locator('.app-content').getByRole('heading', {
-				name: 'Processing time',
-				level: 2,
+				name: /^(Lead time|Doorlooptijd)$/,
+				level: 1,
 			}),
-			'the doorlooptijd page must render the "Processing time" heading',
+			'the doorlooptijd page must render its title as board DqDoorlooptijd draws it',
 		).toBeVisible({ timeout: 15000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 	})

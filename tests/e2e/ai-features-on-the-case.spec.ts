@@ -89,7 +89,8 @@ async function openAssistant(page: Page): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	const sidebar = await openCaseSidebar(page)
-	await sidebar.getByRole('tab', { name: 'Assistant' }).click()
+	// The sidebar tab (id `assistant`) is labelled AI features.
+	await sidebar.getByRole('tab', { name: /^(AI features|AI-functies)$/ }).click()
 	await expect(page.getByTestId('case-ai-features')).toBeVisible()
 }
 

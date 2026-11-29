@@ -105,13 +105,14 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	private ?ShippedRowAdopter $adopter = null;
 
 	/**
-	 * The installed version of each set read so far, by set name. Dropped by
-	 * every ledger write ({@see self::writeStamp()}), the only way the ledger
-	 * changes, so a read after an install in the same request sees the install.
+	 * The installed version of every set, read from the ledger once per request.
 	 *
-	 * @var array<string, string>
+	 * Constructed rather than injected: it is this service's per-request memo,
+	 * and only this service writes the ledger it remembers.
+	 *
+	 * @var InstalledSetVersions
 	 */
-	private array $installedVersions = [];
+	private InstalledSetVersions $setVersions;
 
 	/**
 	 * Constructor.
@@ -129,6 +130,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 		private readonly LoggerInterface $logger,
 		private readonly TranslatedText $text = new TranslatedText(),
 	) {
+		$this->setVersions = new InstalledSetVersions();
 	}//end __construct()
 
 	/**
@@ -245,7 +247,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return bool True when the stamp was written.
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
-		$this->installedVersions = [];
+		$this->setVersions->forget();
 		$existing = $this->ledgerRow(targetSchema: $stamp->targetSchema, targetObject: $stamp->targetObject);
 		$payload = [
 			'set' => $stamp->set,
@@ -354,23 +356,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 */
 	public function installedVersion(string $set): string {
 		// The package catalogue asks once per package, and a page's setup status
-		// asks for the catalogue more than once: one ledger read per set per request.
-		if (array_key_exists($set, $this->installedVersions) === true) {
-			return $this->installedVersions[$set];
-		}
-
-		$rows = $this->store->rows(configKey: self::LEDGER, filters: ['set' => $set]);
-		$highest = '';
-		foreach (($rows ?? []) as $row) {
-			$version = (string)($row['setVersion'] ?? '');
-			if (($row['set'] ?? '') === $set && ($highest === '' || version_compare($version, $highest, '>') === true)) {
-				$highest = $version;
-			}
-		}
-
-		$this->installedVersions[$set] = $highest;
-
-		return $highest;
+		// asks for the catalogue more than once: the first ask reads the whole
+		// ledger once and answers every set.
+		return $this->setVersions->versionOf(store: $this->store, ledgerKey: self::LEDGER, set: $set);
 	}//end installedVersion()
 
 	/**

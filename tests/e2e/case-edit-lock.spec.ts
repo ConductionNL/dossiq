@@ -89,6 +89,11 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 			await seedCase(api, token, {
 				title: `${RUN_PREFIX} betwiste zaak`,
 				caseType: caseTypeId,
+				// The second handler has to be able to READ the case to meet
+				// its lock: an ordinary account in no team sees a case only
+				// when it is theirs, so the case is in their name. The lock is
+				// still taken by the admin, so the holder is not them.
+				assignee: OTHER_USER,
 			}),
 		)
 

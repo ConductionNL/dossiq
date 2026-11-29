@@ -70,7 +70,15 @@ export function field(dialog: Locator, key: string): Locator {
  */
 export async function pick(page: Page, dialog: Locator, key: string, option: RegExp): Promise<void> {
 	await field(dialog, key).getByRole('combobox').click()
-	await page.getByRole('option').filter({ hasText: option }).first().click()
+	// An option may carry its group before the value ("composite · array",
+	// as the property type picker draws OpenRegister's vocabulary), or an
+	// empty group as leading space (" markdown", the format picker). An
+	// anchored pattern then matches the value after either.
+	const body = option.source.replace(/^\^/, '').replace(/\$$/, '')
+	const grouped = new RegExp(`(?:^\\s*|·\\s*)(?:${body})\\s*$`, option.flags)
+	// Visible only: a picker closed earlier in the same form keeps its options
+	// in the DOM, and the first match can be one of those.
+	await page.getByRole('option').filter({ hasText: grouped, visible: true }).first().click()
 }
 
 /**
@@ -80,9 +88,16 @@ export async function pick(page: Page, dialog: Locator, key: string, option: Reg
  * @param section The section heading.
  */
 export async function unfold(dialog: Locator, section: RegExp): Promise<void> {
-	const toggle = dialog.getByTestId('cn-form-dialog-section-toggle').filter({ hasText: section })
-	if ((await toggle.getAttribute('aria-expanded')) === 'false') {
-		await toggle.click()
+	// The form can fold several groups under the same heading (each field
+	// group has its own "More options"); open every one that is folded, so
+	// the field the caller wants is shown whichever group holds it.
+	const toggles = dialog.getByTestId('cn-form-dialog-section-toggle').filter({ hasText: section })
+	const count = await toggles.count()
+	for (let i = 0; i < count; i++) {
+		const toggle = toggles.nth(i)
+		if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+			await toggle.click()
+		}
 	}
 }
 

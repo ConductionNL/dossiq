@@ -24,5 +24,15 @@ if (class_exists(ManifestLoader::class) === false) {
 	 * Loads an adopter's declarative observability manifest.
 	 */
 	class ManifestLoader {
+		/**
+		 * Load an adopter's observability manifest.
+		 *
+		 * @param string $appId The adopting app.
+		 *
+		 * @return object
+		 */
+		public function load(string $appId): object {
+			return new \stdClass();
+		}//end load()
 	}//end class
 }//end if
