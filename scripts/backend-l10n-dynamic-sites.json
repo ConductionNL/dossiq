@@ -1,0 +1,45 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys come from outside that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/CaseAccessPurposeController.php::refusal::$e->getSentence()": {
+			"source": "tree",
+			"from": "the access-purpose refusals' sentences, written in lib/ where each is thrown"
+		},
+		"lib/Controller/CaseActsController.php::refusedUnlessHandler::$sentence": {
+			"source": "tree",
+			"from": "the literal two lines above the call"
+		},
+		"lib/Controller/CaseActsController.php::answered::$sentence": {
+			"source": "tree",
+			"from": "the literal two lines above the call"
+		},
+		"lib/Controller/PortalWooRequestController.php::refusalBody::$sentence": {
+			"source": "tree",
+			"from": "WooRequestRefused details, written where lib/Woo throws them"
+		},
+		"lib/Controller/Support/AutorisatieScopeFields.php::missingRequiredFields::$field['reason']": {
+			"source": "tree",
+			"from": "the 'reason' literals of the field list in the same class"
+		},
+		"lib/Controller/Support/TranslatesRefusals.php::refusalSentence::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences, written in lib/ where each is thrown; a sentence built at runtime (an exception message passed on) is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Service/KpiAggregationService.php::monthName::$names[(int)$date->format('n')]": {
+			"source": "tree",
+			"from": "the month-name array literal in the same method"
+		},
+		"lib/Service/Lifecycle/CaseActsMenu.php::sentence::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Service/ProcessMining/ReportViews.php::reworkNotice::self::REWORK_NOTICE": {
+			"source": "tree",
+			"from": "the class constant REWORK_NOTICE"
+		}
+	}
+}
