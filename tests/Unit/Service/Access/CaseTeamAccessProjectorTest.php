@@ -218,10 +218,13 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 *
 	 * Read from the real fragment-merged register: the roles the notification
 	 * dispatcher reads stay, the assignee and the background account read and
-	 * update, the staff group creates, administrators alone delete, and no
-	 * entry grants `authenticated` or `public` without a match.
+	 * update, the staff group creates (and portaliq's app principal, create
+	 * only, REQ-WRI-006), administrators alone delete, and no entry grants
+	 * `authenticated` or `public` without a match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
 	 */
 	public function testTheShippedCaseBlockIsClosed(): void {
 		$block = $this->projector(rows: [])->shippedBlock();
@@ -230,7 +233,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$this->assertArrayHasKey('roles', $block);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['read']);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
-		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service'], $block['create']);
+		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
 
 		foreach (['read', 'create', 'update', 'delete'] as $action) {
