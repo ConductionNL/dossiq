@@ -98,11 +98,8 @@ final class AcknowledgementCaseRecord {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function read(string $caseId): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
-
-		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
+		$target = $this->target();
+		if ($target === null || $caseId === '') {
 			return null;
 		}
 
@@ -111,12 +108,7 @@ final class AcknowledgementCaseRecord {
 		// the same sentence, and the second one closes a statutory duty. The
 		// refusal carries 503, which is neither yes nor no.
 		return $this->readOrRefuse(
-			read: fn (): ?array => $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-			),
+			read: fn (): ?array => $this->findObjectAsArray(...$target, id: $caseId),
 			what: 'case ' . $caseId . ' for its acknowledgement of receipt',
 			rule: 'acknowledgement-case-unreadable',
 			sentence: 'We could not read the case, so we cannot say whether receipt was confirmed.',
@@ -139,11 +131,8 @@ final class AcknowledgementCaseRecord {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function write(string $caseId, array $changes): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
-
-		if ($this->isConfigured(objectService: $objectService, register: $register, schema: $schema) === false) {
+		$target = $this->target();
+		if ($target === null) {
 			$this->logger->error(
 				'Dossiq acknowledgement: the register is not configured, so case {case} records nothing',
 				['case' => $caseId],
@@ -153,13 +142,7 @@ final class AcknowledgementCaseRecord {
 		}
 
 		try {
-			$this->writer->write(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				case: ['id' => $caseId],
-				changes: $changes,
-			);
+			$this->writer->write(...$target, case: ['id' => $caseId], changes: $changes);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq acknowledgement: case {case} could not record the acknowledgement',
@@ -169,17 +152,21 @@ final class AcknowledgementCaseRecord {
 	}//end write()
 
 	/**
-	 * Whether the object service, register and case schema are all there to write to.
+	 * Where the case lives: the object service, the register and the case schema, or null when one is missing.
 	 *
-	 * @param object|null $objectService OpenRegister's object service.
-	 * @param string      $register      The register id.
-	 * @param string      $schema        The case schema id.
-	 *
-	 * @return bool
+	 * @return array{objectService: object, register: string, schema: string}|null The target, as named arguments.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function isConfigured(?object $objectService, string $register, string $schema): bool {
-		return $objectService !== null && $register !== '' && $schema !== '';
-	}//end isConfigured()
+	private function target(): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue(key: 'register');
+		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
+
+		if ($objectService === null || $register === '' || $schema === '') {
+			return null;
+		}
+
+		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end target()
 }//end class

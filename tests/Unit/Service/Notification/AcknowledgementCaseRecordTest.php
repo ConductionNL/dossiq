@@ -48,7 +48,8 @@ class AcknowledgementRecordStore {
 	/**
 	 * Find one case.
 	 *
-	 * @param string $id The case id.
+	 * @param string $id   The case id.
+	 * @param mixed  ...$rest The find options OpenRegister passes, not read here.
 	 *
 	 * @return array<string, mixed>|null The case, or null.
 	 */
@@ -149,7 +150,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);
 		$writer->expects($this->never())->method('write');
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with($this->stringContains('the register is not configured'));
+		$logger->expects($this->once())->method('error')->with($this->stringContains(string: 'the register is not configured'));
 		$this->record(store: new AcknowledgementRecordStore(), register: '', writer: $writer, logger: $logger)
 			->write(caseId: 'c-1', changes: ['acknowledgementDuty' => []]);
 
@@ -157,7 +158,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 		$failing->method('write')->willThrowException(new RuntimeException('write refused'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
-			$this->stringContains('could not record the acknowledgement'),
+			$this->stringContains(string: 'could not record the acknowledgement'),
 			['case' => 'c-1', 'reason' => 'write refused'],
 		);
 		$this->record(store: new AcknowledgementRecordStore(), writer: $failing, logger: $logger)

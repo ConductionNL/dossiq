@@ -261,7 +261,7 @@ class AcknowledgementServiceGoldenTest extends TestCase {
 				),
 			),
 			logger: $logger,
-			lines: new AcknowledgementTimelineLines(timeline: $this->double(CaseTimeline::class, ['record' => 'tl-1'])),
+			lines: new AcknowledgementTimelineLines(timeline: $this->double(class: CaseTimeline::class, behaviour: ['record' => 'tl-1'])),
 		);
 
 		try {
