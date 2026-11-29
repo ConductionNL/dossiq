@@ -52,6 +52,13 @@ use RuntimeException;
 class BeschikkingRepository {
 
 	use SearchesObjects;
+
+	/**
+	 * The most beschikkingen one case is read with: a first one and its corrections.
+	 *
+	 * @var integer
+	 */
+	private const CASE_LIMIT = 100;
 	/**
 	 * Constructor.
 	 *
@@ -112,18 +119,18 @@ class BeschikkingRepository {
 	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
 	 */
 	public function findByCase(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		[$register, $schema] = $this->resolveRegisterSchema();
-		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
+		$store = $this->settingsService->getObjectService();
+		$where = $this->resolveRegisterSchema();
+		if ($store === null || $caseId === '' || in_array('', $where, true) === true) {
 			return [];
 		}
 
-		return $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: ['caseId' => $caseId, '_limit' => 100],
-		);
+		// No catch: "this case has no beschikkingen" and "they could not be
+		// read" are different answers, and the card must not show the first
+		// for the second.
+		$onTheCase = ['caseId' => $caseId, '_limit' => self::CASE_LIMIT];
+
+		return $this->searchObjectsAsArrays(objectService: $store, register: $where[0], schema: $where[1], filters: $onTheCase);
 	}//end findByCase()
 
 	/**

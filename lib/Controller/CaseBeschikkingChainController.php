@@ -3,9 +3,8 @@
 /**
  * Dossiq Case Beschikking Chain Controller
  *
- * The beschikkingen of a case in issue order, each saying whether it is in
- * force, replaced (and by which number) or a draft, for the case page's card
- * "Beschikkingen van deze zaak" (board DqZaakBesluiten).
+ * Answers the case page's card "Beschikkingen van deze zaak" (board
+ * DqZaakBesluiten): every beschikking of the case in issue order.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -26,20 +25,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Service\Beschikking\BeschikkingChain;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Beschikking\BeschikkingChainReader;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Reads a case's beschikkingen as a chain.
+ * GET /api/cases/{id}/beschikkingen.
  *
  * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
  */
@@ -47,20 +41,14 @@ class CaseBeschikkingChainController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                   $appName     The app name.
-	 * @param IRequest                 $request     The request.
-	 * @param BeschikkingRepository    $repository  Reads the case's beschikkingen.
-	 * @param IUserSession             $userSession The current user.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization (fails closed).
-	 * @param LoggerInterface          $logger      The logger.
+	 * @param string                 $appName The app name.
+	 * @param IRequest               $request The request.
+	 * @param BeschikkingChainReader $chain   Reads the case's beschikkingen for the signed-in user.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BeschikkingRepository $repository,
-		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $accessGuard,
-		private readonly LoggerInterface $logger,
+		private readonly BeschikkingChainReader $chain,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -68,34 +56,24 @@ class CaseBeschikkingChainController extends Controller {
 	/**
 	 * The case's beschikkingen in issue order.
 	 *
+	 * A read that fails is not answered here: the framework logs it and
+	 * answers 500, so the card says it could not load rather than showing a
+	 * case without beschikkingen.
+	 *
 	 * @param string $id The case UUID.
 	 *
-	 * @return JSONResponse `{results}`; 401 anonymous, 403 without read access to the case, 500 when the read fails.
+	 * @return JSONResponse `{results}`; the refusal's sentence with 401 or 403.
 	 *
 	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
-			return new JSONResponse(['error' => 'You may not read this case'], Http::STATUS_FORBIDDEN);
-		}
-
 		try {
-			$rows = (new BeschikkingChain())->rowsOf(rows: $this->repository->findByCase(caseId: $id));
-		} catch (Throwable $failure) {
-			$this->logger->error(
-				'CaseBeschikkingChainController: reading the chain failed',
-				['exception' => $failure->getMessage(), 'caseId' => $id],
-			);
-
-			return new JSONResponse(['error' => 'Could not complete the request'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			$results = $this->chain->forCase(caseId: $id);
+		} catch (RefusedException $refusal) {
+			return new JSONResponse(['error' => $refusal->getSentence()], $refusal->getStatus());
 		}
 
-		return new JSONResponse(['results' => $rows]);
+		return new JSONResponse(['results' => $results]);
 	}//end index()
 }//end class
