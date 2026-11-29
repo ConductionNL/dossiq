@@ -21,7 +21,7 @@ running cases) and `WooVerzoek` (the request form on a page of its own), design-
 
 ## 3. Live
 
-- [ ] 3.1 After merge, on an upgraded instance: a non-admin account in `behandelaars` lists an
+- [x] 3.1 After merge, on an upgraded instance: a non-admin account in `behandelaars` lists an
   unassigned Woo request; a resident without a dossier opens the tile and sends a request.
   - 28 Nov (own NC 34 + MariaDB, OpenRegister main 4d96808d, dossiq 0.4.47 upgraded to development,
     portaliq development): the resident half passes. A citizen dev session on the default organisation gets
@@ -31,3 +31,9 @@ running cases) and `WooVerzoek` (the request form on a page of its own), design-
     on a second 0.4.47 upgrade). OpenRegister's reconciler (REQ-RAH-003) strips it again after any app's import
     and hourly, because the projected team rules are not in `declared_group_rights_dossiq`. That is queued
     as a question for Ruben. Tick this task after it is resolved.
+  - 29 Nov (own NC 34.0.6 + MariaDB, OpenRegister main a55c0826 with openregister#11404, dossiq development
+    + this PR): resolved. `CaseTeamAccessProjector` declares its block through `RuntimeGroupRightsInterface`.
+    Before: the reconciler (`GroupReconcilerJob`) took the case schema's team rules from 2 to 0. After
+    `occ maintenance:repair` with this PR, `runtime_group_rights_dossiq` holds the case block, the reconciler
+    leaves both team rules (`behandelaars`, `dossiq-sociaal-domein`), and a non-admin `behandelaars` account
+    lists an unassigned Woo request (case type `woo-verzoek`) before and after the reconciler runs.

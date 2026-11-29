@@ -75,6 +75,13 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	private ?object $baselines = null;
 
 	/**
+	 * OpenRegister's runtime group rights store stand-in, or null when it has none.
+	 *
+	 * @var object|null
+	 */
+	private ?object $runtime = null;
+
+	/**
 	 * Every warning the projector logged.
 	 *
 	 * @var array<int, string>
@@ -153,6 +160,14 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			$services['OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore'] = $this->baselines;
 		}
 
+		// Reachable by `get()` only, as live: OpenRegister binds the contract in
+		// its own app container, which Nextcloud's container reaches on `get()`
+		// and does not report on `has()`.
+		$getOnly = [];
+		if ($this->runtime !== null) {
+			$getOnly['OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface'] = $this->runtime;
+		}
+
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => (string)json_encode($this->managedTeams));
 		$config->method('setValueString')->willReturnCallback(
@@ -166,7 +181,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => isset($services[$id]));
-		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($services[$id] ?? $getOnly[$id] ?? throw new \RuntimeException('no service ' . $id))
+		);
 
 		return new CaseTeamAccessProjector(
 			store: $store,
@@ -709,4 +726,97 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$this->assertFalse($this->projector(rows: [], hasMapper: false)->reapply());
 		$this->assertSame(0, $this->mapper->writes);
 	}//end testWithoutOpenRegisterNothingIsWritten()
+	/**
+	 * A runtime group rights store keeping every declaration, or throwing on one.
+	 *
+	 * @param bool $throws Whether `declare()` throws.
+	 *
+	 * @return object The store.
+	 */
+	private static function runtimeStore(bool $throws = false): object {
+		return new class ($throws) {
+			/**
+			 * Every declaration, in order.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $declared = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param bool $throws Whether `declare()` throws.
+			 */
+			public function __construct(private bool $throws) {
+			}
+
+			/**
+			 * Record a declaration, as RuntimeGroupRightsInterface::declare() takes it.
+			 *
+			 * @param string               $appId         The app.
+			 * @param string               $kind          `schema` or `register`.
+			 * @param string               $slug          The slug.
+			 * @param array<string, mixed> $authorization The rules.
+			 *
+			 * @return void
+			 */
+			public function declare(string $appId, string $kind, string $slug, array $authorization): void {
+				if ($this->throws === true) {
+					throw new \RuntimeException('runtime store unavailable');
+				}
+
+				$this->declared[] = compact('appId', 'kind', 'slug', 'authorization');
+			}
+		};
+	}//end runtimeStore()
+
+	/**
+	 * The team rules are declared to OpenRegister as dossiq's runtime rights.
+	 *
+	 * OpenRegister's reconciler strips every rule for an app's declared group
+	 * that the app did not declare, after any app's import and hourly. The team
+	 * rules are not in the register JSON, so without this declaration a
+	 * behandelaar lost every unassigned Woo request as soon as it ran. The
+	 * declaration is repeated when the block on the schema is unchanged, so an
+	 * instance projected before OpenRegister had the store is declared too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 */
+	public function testTheTeamRulesAreDeclaredAsRuntimeRights(): void {
+		$this->runtime = self::runtimeStore();
+		$projector = $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]]);
+
+		$this->assertTrue(condition: $projector->reapply());
+		$this->assertFalse(condition: $projector->reapply());
+
+		$this->assertCount(expectedCount: 2, haystack: $this->runtime->declared);
+		$first = $this->runtime->declared[0];
+		$this->assertSame(expected: ['dossiq', 'schema', 'case'], actual: [$first['appId'], $first['kind'], $first['slug']]);
+		$this->assertContains(
+			needle: ['group' => 'behandelaars', 'match' => ['caseType' => ['$in' => ['ct-woo']]]],
+			haystack: $first['authorization']['read']
+		);
+		$this->assertSame(expected: $this->schema->authorization['read'], actual: $first['authorization']['read']);
+	}//end testTheTeamRulesAreDeclaredAsRuntimeRights()
+
+	/**
+	 * A runtime store that throws is logged and the schema is still written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 */
+	public function testAThrowingRuntimeStoreKeepsTheSchemaWrite(): void {
+		$this->runtime = self::runtimeStore(throws: true);
+
+		$this->assertTrue(condition: $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
+		$this->assertSame(expected: 1, actual: $this->mapper->writes);
+		$declareWarnings = array_filter(
+			array: $this->warnings,
+			callback: static fn (string $w): bool => str_contains(haystack: $w, needle: 'could not declare the handling team rules')
+		);
+		$this->assertNotEmpty(actual: $declareWarnings);
+	}//end testAThrowingRuntimeStoreKeepsTheSchemaWrite()
 }//end class
