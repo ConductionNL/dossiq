@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
+ * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
  */
 
 declare(strict_types=1);
@@ -215,7 +215,7 @@ class CaseDocumentProvenanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function testAMailAnswersItsConversation(): void {
 		$this->copied(id: 'mail-t', provenance: ['threadId' => ' t-1 ', 'messageId' => '<m2@gemeente.nl>', 'parentIds' => [' <m1@gemeente.nl> ', '', ['nested'], 7], 'sentAt' => ['not', 'text']]);
@@ -236,7 +236,7 @@ class CaseDocumentProvenanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function testAThreadIsReadFromTheRecordHandedIn(): void {
 		$this->copied(id: 'mail-r', provenance: ['threadId' => 'stored']);
@@ -252,7 +252,7 @@ class CaseDocumentProvenanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function testTheCasesThreadsListOnlyDocumentsWithAThread(): void {
 		$this->copied(id: 'mail-1', provenance: ['threadId' => 't-1', 'messageId' => '<a>']);
@@ -270,7 +270,7 @@ class CaseDocumentProvenanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function testAMailAnswersItsThread(): void {
 		$this->copied(id: 'mail-t', provenance: ['threadId' => ' t-1 ', 'messageId' => '<m2@gemeente.nl>', 'parentIds' => [' <m1@gemeente.nl> ', '', ['nested'], '<m0@gemeente.nl>'], 'sentAt' => '2026-03-04T09:00:00+01:00']);

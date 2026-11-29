@@ -44,7 +44,7 @@ interface WooCollectionQueriesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The queries.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	public function forCase(string $caseId): array;
 
@@ -59,7 +59,7 @@ interface WooCollectionQueriesInterface {
 	 *
 	 * @throws WooCorpusRefused 404 when the query is not one of this case.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	public function rerun(string $caseId, string $queryId, string $userId): array;
 
@@ -74,7 +74,7 @@ interface WooCollectionQueriesInterface {
 	 *
 	 * @throws WooCorpusRefused 400 for an unknown source.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	public function store(string $caseId, array $search, string $userId): array;
 }//end interface

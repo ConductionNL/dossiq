@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\StoppingRules
  *
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
- * @spec openspec/changes/woo-review-recall-and-stopping/tasks.md#1-the-stopping-rule
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/tasks.md#1-the-stopping-rule
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\ReviewWrites

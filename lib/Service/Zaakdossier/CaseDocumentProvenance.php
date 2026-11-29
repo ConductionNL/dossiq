@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
+ * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
 /**
  * Reads and filters the provenance of the documents on a case.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
+ * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
  */
 class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 
@@ -76,7 +76,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @return array<string, string> Every field of FIELDS; '' where unknown.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
+	 * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
 	 */
 	public function forDocument(string $caseId, string $documentId, ?array $record = null): array {
 		return $this->normalise(stored: $this->stored(document: [$caseId, $documentId], record: $record));
@@ -89,7 +89,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @return array<string, array<string, string>> Keyed by document uuid.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
+	 * @spec openspec/specs/document-provenance/spec.md#requirement-a-collected-document-carries-its-provenance-for-any-case-type-req-dpv-001
 	 */
 	public function forCase(string $caseId): array {
 		$rows = [];
@@ -110,7 +110,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @throws InvalidArgumentException When the filter names a field provenance does not carry.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
+	 * @spec openspec/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
 	 */
 	public function select(string $caseId, array $filter): array {
 		$unknown = array_diff(array_keys($filter), self::FILTER_FIELDS);
@@ -136,7 +136,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
+	 * @spec openspec/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
 	 */
 	public function matches(array $provenance, array $filter): bool {
 		foreach ($filter as $field => $value) {
@@ -156,7 +156,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 *
 	 * @return list<string> The values.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
+	 * @spec openspec/specs/document-provenance/spec.md#requirement-documents-are-selected-by-their-provenance-req-dpv-002
 	 */
 	public function valuesOf(string $caseId, string $field): array {
 		if (in_array($field, self::FILTER_FIELDS, true) === false) {
@@ -269,7 +269,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 * @return array{threadId: string, messageId: string, parentIds: list<string>, sentAt: string}
 	 *         Every field empty for a document that is no collected mail.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function threadOf(string $caseId, string $documentId, ?array $record = null): array {
 		return $this->threadFields(stored: $this->stored(document: [$caseId, $documentId], record: $record));
@@ -307,7 +307,7 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 * @return array<string, array{threadId: string, messageId: string, parentIds: list<string>, sentAt: string}>
 	 *         threadOf() per document uuid, only documents that carry a thread.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
 	public function threadsForCase(string $caseId): array {
 		$threads = [];

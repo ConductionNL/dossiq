@@ -17391,9 +17391,9 @@
 					"openspec/changes/woo-request-scoped-access",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi",
 					"openspec/changes/woo-requester-notices-really-go-out",
-					"openspec/changes/woo-request-corpus-collection",
+					"openspec/changes/archive/2026-11-29-woo-request-corpus-collection",
 					"openspec/changes/woo-review-triage",
-					"openspec/changes/woo-review-recall-and-stopping",
+					"openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping",
 					"openspec/changes/woo-review-reports"
 				]
 			},

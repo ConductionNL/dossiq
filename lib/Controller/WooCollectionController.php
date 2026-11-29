@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use RuntimeException;
 /**
  * The corpus endpoints of a Woo case, each behind a per-case guard.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
  */
 class WooCollectionController extends Controller {
 
@@ -82,7 +82,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{plan, recorded, templateSchema}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	#[NoAdminRequired]
 	public function plan(string $id): JSONResponse {
@@ -105,7 +105,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The plan as stored, or 400 naming what is missing.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	#[NoAdminRequired]
 	public function recordPlan(string $id): JSONResponse {
@@ -133,7 +133,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{custodians, systems, exclusions, arrived, assessed, excluded, outstanding}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	#[NoAdminRequired]
 	public function report(string $id): JSONResponse {
@@ -148,7 +148,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The exclusion, or 400/404/409.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
 	#[NoAdminRequired]
 	public function exclude(string $id, string $documentRef): JSONResponse {
@@ -172,7 +172,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{queries}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function queries(string $id): JSONResponse {
@@ -186,7 +186,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The query as stored.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function storeQuery(string $id): JSONResponse {
@@ -208,7 +208,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{rows}` each with `new`, or 503 when the source cannot answer.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function rerun(string $id, string $queryId): JSONResponse {

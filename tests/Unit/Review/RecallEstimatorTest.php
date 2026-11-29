@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Review\RecallEstimator
  *
- * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
  */
 class RecallEstimatorTest extends TestCase {
 
