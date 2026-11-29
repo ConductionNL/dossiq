@@ -324,7 +324,7 @@ class DsoController extends Controller {
 				return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 			}
 
-			return new JSONResponse($this->samenwerking->startSamenwerking(caseId: $caseId, body: $body), Http::STATUS_CREATED);
+			return new JSONResponse($this->samenwerking->startSamenwerking(caseId: $caseId, body: $body, case: $case), Http::STATUS_CREATED);
 		} catch (\Exception $e) {
 			return $this->failure(
 				exception: $e,

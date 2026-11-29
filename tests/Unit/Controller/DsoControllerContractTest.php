@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\DsoController;
@@ -376,6 +377,13 @@ class DsoControllerContractTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
+	 * The active organisation mock.
+	 *
+	 * @var ActiveOrganisationProfileInterface|MockObject
+	 */
+	private ActiveOrganisationProfileInterface $organisation;
+
+	/**
 	 * The case history mock.
 	 *
 	 * @var CaseTimelineInterface|MockObject
@@ -405,6 +413,7 @@ class DsoControllerContractTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->timeline = $this->createMock(CaseTimelineInterface::class);
+		$this->organisation = $this->createMock(ActiveOrganisationProfileInterface::class);
 	}//end setUp()
 
 	/**
@@ -426,7 +435,12 @@ class DsoControllerContractTest extends TestCase {
 				doorsturenNotifier: $this->doorsturenNotifier,
 				timeline: $this->timeline,
 			),
-			samenwerking: new CooperationRequestActions(repository: $this->repository, samenwerkService: $this->samenwerkService),
+			samenwerking: new CooperationRequestActions(
+				repository: $this->repository,
+				samenwerkService: $this->samenwerkService,
+				organisation: $this->organisation,
+				timeline: $this->timeline,
+			),
 			userSession: $this->userSession,
 			logger: $this->logger,
 		);
@@ -618,7 +632,75 @@ class DsoControllerContractTest extends TestCase {
 	}//end testDoorsturenRecordsTheForwardOnTheCaseHistory()
 
 	/**
-	 * A collaboration nobody can be named the initiator of answers the refusal's 422 and sentence, not a 500.
+	 * A collaboration starts as the competent authority the case names, and is recorded on the case history.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testInitiateSamenwerkingAsksAsTheCasesAuthorityAndRecordsIt(): void {
+		$this->signIn();
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1', 'competentAuthority' => 'gm0518']);
+		$this->samenwerkService->expects($this->once())->method('initiateSamenwerking')
+			->with('zaak-1', 'Waterschap Amstel', 'Waterdeel', 'gm0518')
+			->willReturn(['id' => 'sw-1', 'status' => 'requested']);
+		$this->timeline->expects($this->once())->method('record')->with(
+			'zaak-1',
+			'bericht',
+			'Collaboration requested through the DSO from Waterschap Amstel',
+			['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => 'Waterschap Amstel'],
+		);
+
+		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel","rationale":"Waterdeel"}')
+			->initiateSamenwerking(caseId: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}//end testInitiateSamenwerkingAsksAsTheCasesAuthorityAndRecordsIt()
+
+	/**
+	 * A case that names no competent authority asks as the handler's active organisation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testInitiateSamenwerkingFallsBackToTheActiveOrganisation(): void {
+		$this->signIn();
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1']);
+		$this->organisation->method('read')->willReturn(['available' => true, 'name' => 'Gemeente Zuiddrecht', 'logo' => '']);
+		$this->samenwerkService->expects($this->once())->method('initiateSamenwerking')
+			->with('zaak-1', 'Waterschap Amstel', '', 'Gemeente Zuiddrecht')
+			->willReturn(['id' => 'sw-1']);
+
+		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel"}')
+			->initiateSamenwerking(caseId: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}//end testInitiateSamenwerkingFallsBackToTheActiveOrganisation()
+
+	/**
+	 * With neither the case nor an organisation naming an authority, nothing is stored or recorded: 422 with the reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 */
+	public function testInitiateSamenwerkingWithoutAnyAuthorityIsRefusedBeforeAnythingIsStored(): void {
+		$this->signIn();
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1']);
+		$this->organisation->method('read')->willReturn(['available' => false, 'name' => '', 'logo' => '']);
+		$this->samenwerkService->expects($this->never())->method('initiateSamenwerking');
+		$this->timeline->expects($this->never())->method('record');
+
+		$response = $this->controllerWith(content: '{"requestedCompetentAuthority":"Waterschap Amstel"}')
+			->initiateSamenwerking(caseId: 'zaak-1');
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('collaboration-initiator-unknown', $response->getData()['error']);
+	}//end testInitiateSamenwerkingWithoutAnyAuthorityIsRefusedBeforeAnythingIsStored()
+
+	/**
+	 * A refusal from the service answers its own status and sentence, not a 500.
 	 *
 	 * @return void
 	 *
@@ -626,7 +708,7 @@ class DsoControllerContractTest extends TestCase {
 	 */
 	public function testInitiateSamenwerkingAnswersARefusalWithItsStatusAndSentence(): void {
 		$this->signIn();
-		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1']);
+		$this->repository->method('findZaak')->willReturn(['id' => 'zaak-1', 'competentAuthority' => 'gm0518']);
 		$this->samenwerkService->method('initiateSamenwerking')->willThrowException(
 			new RefusedException(rule: 'collaboration-initiator-unknown', sentence: 'Name the organisation first.', status: 422)
 		);
