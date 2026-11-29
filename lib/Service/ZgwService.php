@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
@@ -844,7 +845,7 @@ class ZgwService implements ZgwServiceInterface {
 			$consumer = $this->credentials->resolve(request: $request);
 		} catch (\Throwable $e) {
 			$this->logger->warning('ZGW authentication failed: ' . $e->getMessage(), ['app' => 'dossiq']);
-			return self::notAuthenticated(detail: ApiCredentialResolver::refusalMessage(failure: $e));
+			return self::notAuthenticated(detail: (new CredentialRefusal())->messageFor(failure: $e));
 		}
 
 		if ($consumer === null) {

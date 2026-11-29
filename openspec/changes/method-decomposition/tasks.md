@@ -2738,3 +2738,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         builds the sweep the same way. `ApiCredentialResolver::refusalMessage()` (2 more findings) was left: its two callers
         mock the resolver in their tests, so an instance method there would be stubbed; it needs its own class, which
         raises the callers' coupling, so it is a slice of its own.
+  - [x] 8fs `ApiCredentialResolver::refusalMessage()` leaves the resolver (2 unsuppressed StaticAccess findings, in
+        `ZgwService::credentialRefusal()` and `ZgwAuthMiddleware::consumerConfiguration()`; the slice 8fr left open). The
+        refusal text and its message table move unchanged to the stateless `Service/Zgw/CredentialRefusal::messageFor()`,
+        which both callers build as `(new CredentialRefusal())->messageFor()`, so the mocked resolver in their tests no
+        longer decides the text. phpmd on development: 13 findings to 11; no coupling finding on either caller. The ten
+        refusal cases move from `ApiCredentialResolverTest` to `CredentialRefusalTest` (11 tests, seen red with the expired
+        line broken). Green before and after: `tests/Unit/Service/Zgw` and `tests/Unit/Middleware` (434 tests) and the
+        `ZgwService` suites; the full suite's failing set is development's.
