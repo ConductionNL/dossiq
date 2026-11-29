@@ -610,7 +610,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// was never set (live, 29 Nov 2026).
 			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): array => $this->patchObjectAsArray(
+				operation: fn (): ?array => $this->patchObjectAsArray(
 					objectService: $objectService,
 					register: $register,
 					schema: $schema,
