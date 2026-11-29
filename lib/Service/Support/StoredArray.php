@@ -40,8 +40,10 @@ final class StoredArray {
 	 * @return array<mixed> The array, empty when the value holds none.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function from(mixed $value): array {
+	public function from(mixed $value): array {
 		if (is_string($value) === true) {
 			$value = json_decode($value, true);
 		}

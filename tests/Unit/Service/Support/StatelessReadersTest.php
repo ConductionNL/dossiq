@@ -1,0 +1,97 @@
+<?php
+
+/**
+ * The stateless readers are instances: StoredArray, RowList, ReferencedUuid,
+ * SchemaMembership and FlowMigrationSummary
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Support;
+
+use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
+use OCA\Dossiq\Service\Support\ReferencedUuid;
+use OCA\Dossiq\Service\Support\RowList;
+use OCA\Dossiq\Service\Support\StoredArray;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * @covers \OCA\Dossiq\Service\Support\StoredArray
+ * @covers \OCA\Dossiq\Service\Support\RowList
+ * @covers \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @covers \OCA\Dossiq\Service\Flow\FlowMigrationSummary
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+final class StatelessReadersTest extends TestCase {
+
+	/**
+	 * A stored value reads as its array: a JSON string decoded, an array kept, anything else empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAStoredValueReadsAsItsArray(): void {
+		$reader = new StoredArray();
+
+		$this->assertSame(expected: ['a' => 1], actual: $reader->from(value: '{"a":1}'));
+		$this->assertSame(expected: ['b' => 2], actual: $reader->from(value: ['b' => 2]));
+		$this->assertSame(expected: [], actual: $reader->from(value: 'not json'));
+		$this->assertSame(expected: [], actual: $reader->from(value: 7));
+	}//end testAStoredValueReadsAsItsArray()
+
+	/**
+	 * A stored list reads as its rows, re-indexed, with anything that is no row left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAStoredListReadsAsItsRows(): void {
+		$reader = new RowList();
+
+		$this->assertSame(expected: [['id' => 'a'], ['id' => 'b']], actual: $reader->from(value: '[{"id":"a"},"x",{"id":"b"}]'));
+		$this->assertSame(expected: [['id' => 'c']], actual: $reader->from(value: ['k' => ['id' => 'c'], 'l' => 3]));
+		$this->assertSame(expected: [], actual: $reader->from(value: null));
+	}//end testAStoredListReadsAsItsRows()
+
+	/**
+	 * No public method of the five readers is static, so no caller reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testNoReaderMethodIsStatic(): void {
+		$classes = [
+			StoredArray::class,
+			RowList::class,
+			ReferencedUuid::class,
+			SchemaMembership::class,
+			FlowMigrationSummary::class,
+		];
+		foreach ($classes as $class) {
+			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
+				$this->assertFalse(condition: $method->isStatic(), message: $class.'::'.$method->getName().' is static');
+			}
+		}
+	}//end testNoReaderMethodIsStatic()
+}//end class

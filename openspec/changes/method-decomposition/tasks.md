@@ -2624,3 +2624,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         and `runAsAccount()` are instance methods, called as `(new TimerFire())->...` in the six timer listeners, whose 15
         call sites lose their StaticAccess finding. No behaviour changes. Characterisation, green before and after:
         `TimerFireTest` (plus one test that none of the three is static) and the six timer listener suites.
+  - [x] 8fi Five more stateless readers are instances, as in 8fg: `Listener/Support/SchemaMembership::belongsTo()`,
+        `Flow/FlowMigrationSummary::empty()`, `Support/StoredArray::from()`, `Support/RowList::from()` and
+        `Support/ReferencedUuid::inDossierReference()` / `inReference()`. Every call site calls them as `(new X())->...`;
+        the 33 unsuppressed StaticAccess findings on them go, and three StaticAccess suppressions that only covered
+        `SchemaMembership` are removed. No behaviour changes. Characterisation, green before and after:
+        `SchemaMembershipTest`, `FlowMigrationSummaryTest`, `ReferencedUuidAndCastArrayTest`, `StoredArrayCopiesTest`,
+        `RowListCopiesTest` and the suites of the callers. Own test: `StatelessReadersTest` (the two `from()` readings
+        directly, and no method of the five is static).

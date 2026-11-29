@@ -42,7 +42,7 @@ class FlowMigrationSummaryTest extends TestCase {
 	public function testEmptySummaryCarriesTheNote(): void {
 		$this->assertSame(
 			expected: ['total' => 0, 'created' => 0, 'updated' => 0, 'skipped' => 0, 'failed' => 0, 'rows' => [], 'note' => 'OpenRegister is not installed'],
-			actual: FlowMigrationSummary::empty(note: 'OpenRegister is not installed')
+			actual: (new FlowMigrationSummary())->empty(note: 'OpenRegister is not installed')
 		);
 	}//end testEmptySummaryCarriesTheNote()
 
@@ -52,6 +52,6 @@ class FlowMigrationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptySummaryForARunAboutToStart(): void {
-		$this->assertSame(expected: '', actual: FlowMigrationSummary::empty(note: '')['note']);
+		$this->assertSame(expected: '', actual: (new FlowMigrationSummary())->empty(note: '')['note']);
 	}//end testEmptySummaryForARunAboutToStart()
 }//end class

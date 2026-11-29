@@ -28,21 +28,21 @@ use PHPUnit\Framework\TestCase;
 final class ReferencedUuidAndCastArrayTest extends TestCase {
 
 	public function testADossierReferenceIsReadFromTheFirstStringKeyInOrder(): void {
-		$this->assertSame('u-1', ReferencedUuid::inDossierReference(' u-1 '));
-		$this->assertSame('id-1', ReferencedUuid::inDossierReference(['uuid' => 'u-1', 'id' => ' id-1 ']));
-		$this->assertSame('u-1', ReferencedUuid::inDossierReference(['id' => 7, 'uuid' => 'u-1']));
-		$this->assertSame('c-1', ReferencedUuid::inDossierReference(['case' => 'c-1', 'target' => 't-1']));
-		$this->assertSame('t-1', ReferencedUuid::inDossierReference(['target' => 't-1']));
-		$this->assertSame('', ReferencedUuid::inDossierReference(['name' => 'x']));
-		$this->assertSame('', ReferencedUuid::inDossierReference(42));
-		$this->assertSame('', ReferencedUuid::inDossierReference(null));
+		$this->assertSame(expected: 'u-1', actual: (new ReferencedUuid())->inDossierReference(value: ' u-1 '));
+		$this->assertSame(expected: 'id-1', actual: (new ReferencedUuid())->inDossierReference(value: ['uuid' => 'u-1', 'id' => ' id-1 ']));
+		$this->assertSame(expected: 'u-1', actual: (new ReferencedUuid())->inDossierReference(value: ['id' => 7, 'uuid' => 'u-1']));
+		$this->assertSame(expected: 'c-1', actual: (new ReferencedUuid())->inDossierReference(value: ['case' => 'c-1', 'target' => 't-1']));
+		$this->assertSame(expected: 't-1', actual: (new ReferencedUuid())->inDossierReference(value: ['target' => 't-1']));
+		$this->assertSame(expected: '', actual: (new ReferencedUuid())->inDossierReference(value: ['name' => 'x']));
+		$this->assertSame(expected: '', actual: (new ReferencedUuid())->inDossierReference(value: 42));
+		$this->assertSame(expected: '', actual: (new ReferencedUuid())->inDossierReference(value: null));
 	}//end testADossierReferenceIsReadFromTheFirstStringKeyInOrder()
 
 	public function testAPlainReferenceReadsOnlyTheId(): void {
-		$this->assertSame('x-1', ReferencedUuid::inReference(' x-1 '));
-		$this->assertSame('id-1', ReferencedUuid::inReference(['id' => ' id-1 ', 'uuid' => 'u-1']));
-		$this->assertSame('', ReferencedUuid::inReference(['uuid' => 'u-1']));
-		$this->assertSame('', ReferencedUuid::inReference(1.5));
+		$this->assertSame(expected: 'x-1', actual: (new ReferencedUuid())->inReference(value: ' x-1 '));
+		$this->assertSame(expected: 'id-1', actual: (new ReferencedUuid())->inReference(value: ['id' => ' id-1 ', 'uuid' => 'u-1']));
+		$this->assertSame(expected: '', actual: (new ReferencedUuid())->inReference(value: ['uuid' => 'u-1']));
+		$this->assertSame(expected: '', actual: (new ReferencedUuid())->inReference(value: 1.5));
 	}//end testAPlainReferenceReadsOnlyTheId()
 
 	public function testAnyValueCastsToAnArray(): void {

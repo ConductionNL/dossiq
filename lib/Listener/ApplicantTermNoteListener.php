@@ -190,8 +190,10 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * @param array<string, mixed> $object Object payload (incl. `@self`).
 	 *
 	 * @return bool True when this is a case.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));
 	}//end isCaseSchema()
 }//end class

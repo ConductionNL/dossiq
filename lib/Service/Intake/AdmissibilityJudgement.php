@@ -155,9 +155,11 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 * @return array{enabled: bool, inadmissibleResultType: string, moment: string} The declaration.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-an-inadmissible-verdict-ends-the-case-at-intake-req-dec-02
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function declarationFor(array $caseType): array {
-		$declared = StoredArray::from(value: ($caseType[self::DECLARATION] ?? null));
+		$declared = (new StoredArray())->from(value: ($caseType[self::DECLARATION] ?? null));
 
 		$moment = trim((string)($declared['moment'] ?? ''));
 		if ($moment === '') {

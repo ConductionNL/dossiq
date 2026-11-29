@@ -176,9 +176,11 @@ trait ProjectsOntoFlows {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return array<int, array<string, mixed>> The decoded list.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function decodeList(mixed $value): array {
-		return RowList::from(value: $value);
+		return (new RowList())->from(value: $value);
 	}//end decodeList()
 
 }//end trait

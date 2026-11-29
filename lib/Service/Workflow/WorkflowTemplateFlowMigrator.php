@@ -101,20 +101,22 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 * @return array<string, mixed> The summary.
 	 *
 	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
-			return FlowMigrationSummary::empty(note: 'OpenRegister is not available.');
+			return (new FlowMigrationSummary())->empty(note: 'OpenRegister is not available.');
 		}
 
 		$flowService = $this->flowService();
 		if ($flowService === null) {
-			return FlowMigrationSummary::empty(note: 'OpenRegister exposes no FlowService on this instance.');
+			return (new FlowMigrationSummary())->empty(note: 'OpenRegister exposes no FlowService on this instance.');
 		}
 
 		if (method_exists($objectService, 'runAs') === false) {
-			return FlowMigrationSummary::empty(note: 'OpenRegister exposes no runAs(); the migration needs an owner for the flows it creates.');
+			return (new FlowMigrationSummary())->empty(note: 'OpenRegister exposes no runAs(); the migration needs an owner for the flows it creates.');
 		}
 
 		return $objectService->runAs(
@@ -131,6 +133,8 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 * @param boolean $dryRun      Report only.
 	 *
 	 * @return array<string, mixed> The summary.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function migrateAll(object $flowService, bool $dryRun): array {
 		$templates = $this->fetchTemplates();
@@ -139,7 +143,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 		// template: every template in a pass resolves against the same index.
 		$statusNames = $this->statusNames();
 
-		$summary = FlowMigrationSummary::empty(note: '');
+		$summary = (new FlowMigrationSummary())->empty(note: '');
 		$summary['total'] = count($templates);
 		unset($summary['note']);
 

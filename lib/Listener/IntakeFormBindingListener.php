@@ -124,8 +124,10 @@ class IntakeFormBindingListener implements IEventListener {
 	 * @param array<string, mixed> $object The object payload, `@self` included.
 	 *
 	 * @return boolean True when the payload belongs to the case type schema.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isCaseTypeSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_type_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_type_schema'));
 	}//end isCaseTypeSchema()
 }//end class

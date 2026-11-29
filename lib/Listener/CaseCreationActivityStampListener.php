@@ -87,6 +87,8 @@ class CaseCreationActivityStampListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function stampIfMissing(ObjectCreatingEvent $creating): void {
 		$case = $this->caseBeingCreated(event: $creating);
@@ -109,14 +111,14 @@ class CaseCreationActivityStampListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload with the modified data on top.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaMembership::belongsTo() is a pure predicate on the payload.
-	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function caseBeingCreated(ObjectCreatingEvent $event): ?array {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'activity stamp on creation');
 		if ($payload === null
-			|| SchemaMembership::belongsTo(object: $payload, expected: $this->settingsService->getConfigValue('case_schema')) === false
+			|| (new SchemaMembership())->belongsTo(object: $payload, expected: $this->settingsService->getConfigValue('case_schema')) === false
 		) {
 			return null;
 		}

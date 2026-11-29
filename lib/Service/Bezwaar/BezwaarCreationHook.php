@@ -324,9 +324,11 @@ class BezwaarCreationHook implements BezwaarCreationHookInterface {
 	 * @param mixed $value The reference value.
 	 *
 	 * @return string The UUID, or '' when none could be derived.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function extractUuid(mixed $value): string {
-		return ReferencedUuid::inDossierReference(value: $value);
+		return (new ReferencedUuid())->inDossierReference(value: $value);
 	}//end extractUuid()
 
 	/**

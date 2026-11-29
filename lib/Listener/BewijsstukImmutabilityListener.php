@@ -186,8 +186,10 @@ class BewijsstukImmutabilityListener implements IEventListener {
 	 * @param array<string, mixed> $object Object payload (incl. `@self`).
 	 *
 	 * @return bool True when this is a bewijsstuk.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isBewijsstukSchema(array $object): bool {
-		return SchemaMembership::belongsTo(object: $object, expected: $this->settingsService->getConfigValue('bewijsstuk_schema'));
+		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('bewijsstuk_schema'));
 	}//end isBewijsstukSchema()
 }//end class
