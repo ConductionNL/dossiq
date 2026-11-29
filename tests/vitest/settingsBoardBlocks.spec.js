@@ -16,7 +16,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { lastRunSeconds } from '../../src/services/searchIndexApi.js'
-import { indexRowFacts, indexedText, runFacts } from '../../src/utils/searchIndexFacts.js'
+import { indexedText, indexRowFacts, runFacts } from '../../src/utils/searchIndexFacts.js'
 import { queueOrderFields, textsAndAccessFields } from '../../src/views/settings/adminFields.js'
 import { adviceRows, publicationRows, wooRefusalGroundColumns } from '../../src/views/settings/adminSettingsBlocks.js'
 
