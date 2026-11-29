@@ -49,6 +49,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
  */
 class WooPublicationDeliveredSetTest extends TestCase {

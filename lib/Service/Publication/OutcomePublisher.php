@@ -36,17 +36,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
-use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
 use OCA\Dossiq\Kernel\Contracts\WooPublicationServiceInterface;
-use OCA\Dossiq\Service\Assessment\NothingToDisclose;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\CatalogTransport;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationSources;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -55,12 +50,6 @@ use RuntimeException;
  * Service for publishing WOO decisions through OpenCatalogi.
  *
  * @psalm-suppress UnusedClass
- *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen, one over the threshold. The
- *   last is NothingToDisclose (decision D2), an optional collaborator the container
- *   wires like PagesSeen and SourceCollectionReturn beside it, so a publish with nothing
- *   to disclose by record publishes the decision alone. Splitting the publish
- *   step to save one class would put the refusal and its exception in two places.
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -114,11 +103,18 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 	private readonly CatalogTransport $transport;
 
 	/**
-	 * Says whether the disclosable documents may go out: every file read, none under an access exception.
+	 * What must hold before a publish goes out: pages seen, files readable, something to disclose.
 	 *
-	 * @var DisclosableDocumentCheck
+	 * @var PublishPreconditions
 	 */
-	private readonly DisclosableDocumentCheck $documentCheck;
+	private readonly PublishPreconditions $preconditions;
+
+	/**
+	 * Builds, marks and saves the publication record on the decision.
+	 *
+	 * @var DecisionPublicationRecord
+	 */
+	private readonly DecisionPublicationRecord $record;
 
 	/**
 	 * Constructor.
@@ -130,10 +126,11 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param WooDossierReturnInterface|null $dossierReturn Brings the decision back to its source dossier (C6).
 	 * @param CasePublicationState|null $caseLedger Finds the case's Woo decision and writes the case's publication state.
-	 * @param WooCaseDocumentsInterface|null $caseDocuments Loads a case document with its file content.
-	 * @param PagesSeenInterface|null $pagesSeen The pages seen per document; publishing waits for the required ones.
-	 * @param NothingToDisclose|null $nothingToDisclose Whether the case records that nothing can be made public,
-	 *        so the decision is published alone; without it an empty disclosable set is refused as before.
+	 * @param PublicationSources|null $sources Loads the case, the decision and the disclosable documents with their
+	 *        file content; without it the documents are loaded without a case-documents reader, as before.
+	 * @param PublishPreconditions|null $preconditions What must hold before a publish goes out: the required
+	 *        pages seen, the files readable and, for an empty disclosable set, that the case records nothing
+	 *        can be made public. Without it none of the optional checks is wired, as before.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -145,14 +142,14 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		LoggerInterface $logger,
 		private readonly ?WooDossierReturnInterface $dossierReturn = null,
 		?CasePublicationState $caseLedger = null,
-		?WooCaseDocumentsInterface $caseDocuments = null,
-		private readonly ?PagesSeenInterface $pagesSeen = null,
-		private readonly ?NothingToDisclose $nothingToDisclose = null,
+		?PublicationSources $sources = null,
+		?PublishPreconditions $preconditions = null,
 	) {
 		$this->caseLedger = ($caseLedger ?? new CasePublicationState(settingsService: $settingsService, logger: $logger));
-		$this->sources    = new PublicationSources(settingsService: $settingsService, caseDocuments: $caseDocuments);
+		$this->sources    = ($sources ?? new PublicationSources(settingsService: $settingsService));
 		$this->transport  = new CatalogTransport(settingsService: $settingsService, apiClient: $apiClient, logger: $logger, caseLedger: $this->caseLedger);
-		$this->documentCheck = new DisclosableDocumentCheck();
+		$this->preconditions = ($preconditions ?? new PublishPreconditions());
+		$this->record        = new DecisionPublicationRecord(settingsService: $settingsService);
 	}//end __construct()
 
 	/**
@@ -346,7 +343,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 			$decisionId = $resolved['decisionId'];
 		}
 
-		$unseen = $this->unseenPages(caseId: $caseId);
+		$unseen = $this->preconditions->unseenPages(caseId: $caseId);
 		if ($unseen !== []) {
 			return ['available' => false, 'reason' => 'pages_unseen', 'unseen' => $unseen];
 		}
@@ -380,15 +377,9 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		);
 
 		$delivery = $this->sources->delivery(objectService: $objectService, register: $register, caseId: $caseId);
-		$refusal = $this->documentCheck->refusal(documents: $delivery['documents']);
+		$refusal = $this->preconditions->deliveryRefusal(case: $case, caseId: $caseId, delivery: $delivery);
 		if ($refusal !== null) {
 			return ['refusal' => $refusal];
-		}
-
-		if (count($delivery['documents']) === 0
-			&& $this->nothingToDisclose?->recorded(case: $case, caseId: $caseId, assessments: $delivery['assessments']) !== true
-		) {
-			return ['refusal' => ['available' => false, 'reason' => 'no_publishable_documents']];
 		}
 
 		return [
@@ -416,9 +407,10 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		$publicationUrl = $this->buildPublicationUrl(publicationId: $publicationId);
 		$published = ['caseId' => $source['caseId'], 'publicationId' => $publicationId, 'publicationUrl' => $publicationUrl];
 
-		$this->saveDecisionPublication(
-			source: $source,
-			record: $this->wooPublicationRecord(published: $published, category: $source['payload']['wooCategory']),
+		$this->record->save(
+			objectService: $source['objectService'],
+			decisionId: $source['decisionId'],
+			decision: $this->record->published(decision: $source['decision'], published: $published, category: $source['payload']['wooCategory']),
 		);
 
 		$withheld = $this->caseLedger->recordWithheld(publicationId: $publicationId, assessments: $source['delivery']['assessments']);
@@ -434,45 +426,6 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 			'withheldRecord' => $withheld['record'],
 		];
 	}//end recordPublication()
-
-	/**
-	 * Note the publication on the decision and save it.
-	 *
-	 * @param array<string, mixed> $source The publication source.
-	 * @param array<string, mixed> $record The publication record kept on the decision.
-	 *
-	 * @return void
-	 */
-	private function saveDecisionPublication(array $source, array $record): void {
-		$decision = $source['decision'];
-		$decision['wooPublication'] = $record;
-
-		$source['objectService']->saveObject(
-			object: $decision,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $source['register'], schema: $source['decisionSchema']),
-				uuid: $source['decisionId']
-			)
-		);
-	}//end saveDecisionPublication()
-
-	/**
-	 * The publication record kept on the decision.
-	 *
-	 * @param array<string, mixed> $published The publication id and URL.
-	 * @param mixed                $category  The Woo category.
-	 *
-	 * @return array<string, mixed> The record.
-	 */
-	private function wooPublicationRecord(array $published, mixed $category): array {
-		return [
-			'publicationId' => $published['publicationId'],
-			'publicationUrl' => $published['publicationUrl'],
-			'status' => self::STATUS_PUBLISHED,
-			'category' => $category,
-			'publishedAt' => date('c'),
-		];
-	}//end wooPublicationRecord()
 
 	/**
 	 * Write the published state onto the case.
@@ -506,19 +459,6 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 
 		$this->dossierReturn?->tellTheResident(case: $source['case'], caseId: $source['caseId'], publicationId: $publicationId);
 	}//end returnToDossier()
-
-	/**
-	 * The in-scope documents with required pages nobody has seen yet.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<string, list<int>> The unseen pages by document; empty without the review schema.
-	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
-	 */
-	private function unseenPages(string $caseId): array {
-		return ($this->pagesSeen?->unseenInCase(caseId: $caseId) ?? []);
-	}//end unseenPages()
 
 	/**
 	 * Withdraw (depublish) a previously published WOO decision.
@@ -572,15 +512,12 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 			return $refusal;
 		}
 
-		$decision = $this->markedWithdrawn(decision: $decision);
+		$decision = $this->record->withdrawn(decision: $decision);
 
 		// The set stays frozen and records the withdraw (REQ-WDS-002).
 		$this->caseLedger->markWithdrawn(caseId: (string)($decision['case'] ?? $caseId), publicationId: $publicationId);
 
-		$objectService->saveObject(
-			object: $decision,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $decisionSchema), uuid: $decisionId)
-		);
+		$this->record->save(objectService: $objectService, decisionId: $decisionId, decision: $decision);
 
 		return $this->clearWithheld(publicationId: $publicationId, caseId: (string)($decision['case'] ?? $caseId));
 	}//end withdrawDecision()
@@ -605,20 +542,6 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 
 		return null;
 	}//end depublishRefusal()
-
-	/**
-	 * The decision with its publication marked withdrawn, now.
-	 *
-	 * @param array<string, mixed> $decision The decision.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function markedWithdrawn(array $decision): array {
-		$decision['wooPublication']['status'] = self::STATUS_WITHDRAWN;
-		$decision['wooPublication']['withdrawnAt'] = date('c');
-
-		return $decision;
-	}//end markedWithdrawn()
 
 	/**
 	 * The decision to withdraw: the one given, or the case's Woo decision.

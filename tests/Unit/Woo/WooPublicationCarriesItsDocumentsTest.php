@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Woo;
 
+use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
@@ -56,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses   \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses   \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses   \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses   \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
  */
@@ -262,7 +265,10 @@ class WooPublicationCarriesItsDocumentsTest extends TestCase {
 			logger: $logger,
 			dossierReturn: null,
 			caseLedger: new CasePublicationState(settingsService: $settings, logger: $logger, urlGenerator: $urls),
-			caseDocuments: new WooCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $logger),
+			sources: new PublicationSources(
+				settingsService: $settings,
+				caseDocuments: new WooCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $logger),
+			),
 		);
 	}//end service()
 }//end class
