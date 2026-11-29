@@ -107,7 +107,7 @@ final class OrganisationLookup {
 	 *
 	 * @return string The uuid, or '' when no Organisation has the slug.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
 	public function uuidOfSlug(object $mapper, string $slug): string {
 		if ($slug === '' || method_exists($mapper, 'findBySlug') === false) {
