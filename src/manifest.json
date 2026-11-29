@@ -6397,6 +6397,15 @@
 						"gridWidth": 12,
 						"gridHeight": 8,
 						"showTitle": true
+					},
+					{
+						"id": "case-inspection",
+						"widgetId": "case-inspection-checklist",
+						"gridX": 0,
+						"gridY": 43,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": true
 					}
 				],
 				"sidebar": {
