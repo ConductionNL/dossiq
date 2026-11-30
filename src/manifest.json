@@ -5828,6 +5828,9 @@
 										"type": "integration",
 										"integrationId": "collectives",
 										"title": "Pages linked to this case",
+										"visibleWhen": {
+											"appInstalled": "collectives"
+										},
 										"_note": "The pages somebody linked to THIS case, through OpenRegister's `collectives` leaf. Beside the case type's own instruction rather than instead of it: one is what this municipality does with every case of this kind, the other is what somebody found out about this one. The leaf carries its own `requiredApp: \"collectives\"` and a leaf whose app is absent is never registered, so this section goes missing rather than drawing an empty knowledge base."
 									}
 								}
@@ -6591,6 +6594,37 @@
 								"order": 1
 							},
 							"participant": {
+								"widget": "party",
+								"placeholder": "Name, BSN, trade name or KvK number",
+								"testid": "participant-picker-search",
+								"_note": "REQ-ROLE-008: a person or an organisation, picked as a party record, so RoleRowPartyLinkListener links the picked party on the case in this role and the Roles card lists it. The sources are the Roles card's own (manage.add).",
+								"sources": [
+									{
+										"id": "person",
+										"register": "dossiq",
+										"schema": "brpPerson",
+										"lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" },
+										"label": "Resident",
+										"title": "{displayName}",
+										"secondary": "{residence.street} {residence.houseNumber}"
+									},
+									{
+										"id": "company",
+										"register": "dossiq",
+										"schema": "kvkCompany",
+										"label": "Organisation",
+										"title": "{tradeName}",
+										"secondary": "CoC {kvkNumber}"
+									},
+									{
+										"id": "colleague",
+										"register": "dossiq",
+										"schema": "colleague",
+										"label": "Colleague",
+										"title": "{displayName}",
+										"secondary": "{jobTitle}"
+									}
+								],
 								"description": "",
 								"order": 3
 							},
@@ -6774,7 +6808,7 @@
 					{
 						"id": "award-propose",
 						"type": "open-modal",
-						"label": "Propose award",
+						"label": "Record award decision",
 						"icon": "HandshakeOutline",
 						"target": "AwardProposeDialog",
 						"props": {
@@ -6878,6 +6912,51 @@
 									"field": "@context.caseType.grantChain",
 									"op": "eq",
 									"value": true
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "pay-advance",
+						"type": "open-modal",
+						"label": "Pay an advance",
+						"icon": "CashFast",
+						"target": "GrantPayAdvanceDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "@context.caseType.grantChain",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "record-finding",
+						"type": "open-modal",
+						"label": "Record finding",
+						"icon": "Gavel",
+						"target": "RecordFindingDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "@context.caseType.findingVerdicts",
+									"op": "notEmpty"
 								},
 								{
 									"field": "@self.archived",

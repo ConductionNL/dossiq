@@ -1,0 +1,62 @@
+{
+    "version": 1,
+    "mappings": {
+        "decision": {
+            "zgwResource": "decision",
+            "propertyMapping": {
+                "identificatie": "{{ title }}",
+                "toelichting": "{{ explanation }}",
+                "zaak": "{{ _baseUrl | replace({\"besluiten/v1/besluiten\": \"zaken/v1/zaken\"}) }}/{{ case }}",
+                "besluittype": "{{ _baseUrl | replace({\"besluiten/v1/besluiten\": \"catalogi/v1/besluittypen\"}) }}/{{ decisionType }}",
+                "verantwoordelijkeOrganisatie": "{{ responsibleOrganisation }}",
+                "bestuursorgaan": "{{ governingBody }}",
+                "datum": "{{ decisionDate }}",
+                "ingangsdatum": "{{ effectiveDate }}",
+                "vervaldatum": "{{ expiryDate }}",
+                "publicatiedatum": "{{ publicationDate }}",
+                "verzenddatum": "{{ deliveryDate }}"
+            },
+            "reverseMapping": {
+                "title": "{{ identificatie }}",
+                "explanation": "{{ toelichting }}",
+                "case": "{% if zaak is defined and zaak %}{{ zaak | zgw_extract_uuid }}{% endif %}",
+                "decisionType": "{{ besluittype | zgw_extract_uuid }}",
+                "responsibleOrganisation": "{{ verantwoordelijkeOrganisatie }}",
+                "governingBody": "{{ bestuursorgaan }}",
+                "decisionDate": "{{ datum }}",
+                "effectiveDate": "{{ ingangsdatum }}",
+                "expiryDate": "{{ vervaldatum }}",
+                "publicationDate": "{{ publicatiedatum }}",
+                "deliveryDate": "{{ verzenddatum }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "zaak": {
+                    "field": "case",
+                    "extractUuid": true
+                }
+            }
+        },
+        "besluitinformatieobject": {
+            "zgwResource": "besluitinformatieobject",
+            "propertyMapping": {
+                "decision": "{{ _baseUrl | replace({\"besluiten/v1/besluitinformatieobjecten\": \"besluiten/v1/besluiten\"}) }}/{{ decision }}",
+                "informatieobject": "{{ document }}"
+            },
+            "reverseMapping": {
+                "decision": "{{ besluit | zgw_extract_uuid }}",
+                "document": "{{ informatieobject }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "besluit": {
+                    "field": "decision",
+                    "extractUuid": true
+                },
+                "informatieobject": {
+                    "field": "document"
+                }
+            }
+        }
+    }
+}

@@ -15,6 +15,12 @@
  * SENDING IS A WRITE. It puts a message in a resident's portal inbox and a
  * contact moment on the case, so the send step is tagged @needs-live and
  * fixme by default; DOSSIQ_E2E_LIVE_SEND=1 runs it on a disposable rig.
+ *
+ * The resident thread (`case-resident-thread`) is declared by the simple
+ * structure only (src/menu-layout.simple.json, the product default). The CI
+ * seed sets `full`, whose Contact tab draws Communication instead, so this file
+ * turns the setting to `simple` for its run and puts back what it found, the
+ * way simple-structure-menu.spec.ts does (the suite runs on one worker).
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -31,19 +37,12 @@ import {
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
-/**
- * The hint and the switch are nextcloud-vue props that are not released yet.
- * Set DOSSIQ_E2E_UNRELEASED_NCV=1 on an instance built against that branch to
- * run them before the release.
- */
-const NEEDS_RELEASE = 'needs nextcloud-vue feat/r23-conversation-reply-option (b514274e1), batch 24t1b, '
-	+ 'not in 2.127.0. Drop this fixme when dossiq\'s lock carries that release.'
-
-const UNRELEASED = process.env.DOSSIQ_E2E_UNRELEASED_NCV !== '1'
+const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
 
 let api: APIRequestContext
 let token = ''
 let caseId = ''
+let structureBefore = ''
 
 /**
  * Open the case on its Contact tab and return the conversation's reply area.
@@ -63,17 +62,35 @@ async function openConversation(page: Page) {
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
+	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	expect(current.status(), 'GET /api/settings').toBe(200)
+	const settings = await current.json()
+	structureBefore = String((settings.config ?? settings).menu_structure ?? '')
+	const saved = await api.post(SETTINGS_API, {
+		headers: { requesttoken: token, 'Content-Type': 'application/json' },
+		data: { menu_structure: 'simple' },
+	})
+	expect(saved.status(), 'POST /api/settings menu_structure=simple').toBe(200)
 	const machine = await seedStateMachine(api, token)
 	caseId = objectId(
 		await seedCase(api, token, {
 			title: `${RUN_PREFIX} Antwoord aan de inwoner`,
 			caseType: machine.caseTypeId,
 			description: 'Seeded by the reply-logs-a-contact-moment layer.',
+			// The dialog writes to the case's portal account and refuses a
+			// case without one ("no portal account to write to").
+			portalSubject: `${RUN_PREFIX}-inwoner`,
 		}),
 	)
 })
 
 test.afterAll(async () => {
+	// An instance that never set the key gets `simple` back, which is what an
+	// unset key reads as.
+	await api.post(SETTINGS_API, {
+		headers: { requesttoken: token, 'Content-Type': 'application/json' },
+		data: { menu_structure: structureBefore === 'full' ? 'full' : 'simple' },
+	})
 	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
@@ -83,7 +100,6 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 
 	// @e2e openspec/specs/portal-contribution/spec.md#answer-a-residents-question-from-the-case
 	test('the reply box says where the answer goes and the switch is on by default', async ({ page }) => {
-		test.fixme(UNRELEASED, NEEDS_RELEASE)
 		const errors = trackDossiqErrors(page)
 		const option = await openConversation(page)
 
@@ -105,7 +121,6 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 	// @needs-live: sends a portal message and logs a contact moment.
 	// @e2e openspec/specs/portal-contribution/spec.md#answer-a-residents-question-from-the-case
 	test('@needs-live sending with the switch on logs an outgoing contact moment', async ({ page }) => {
-		test.fixme(UNRELEASED, NEEDS_RELEASE)
 		test.fixme(
 			process.env.DOSSIQ_E2E_LIVE_SEND !== '1',
 			'@needs-live: sending writes a portal message and a contact moment. '

@@ -40,9 +40,9 @@ namespace OCA\Dossiq\Service\Zaakdossier;
 
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\Actions\AddressesTheCase;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\ZaakdossierService;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -66,13 +66,13 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 * Constructor.
 	 *
 	 * @param ZaakdossierService $dossier     The case dossier.
-	 * @param IRootFolder        $rootFolder  Reads the file Filinq stored.
+	 * @param OwnedFileFinder    $files       Reads the file Filinq stored, through its owner's folder.
 	 * @param IUserSession       $userSession Supplies the author.
 	 * @param ContainerInterface $container   Resolves the party writer, for {@see AddressesTheCase}.
 	 */
 	public function __construct(
 		private readonly ZaakdossierService $dossier,
-		private readonly IRootFolder $rootFolder,
+		private readonly OwnedFileFinder $files,
 		private readonly IUserSession $userSession,
 		private readonly ContainerInterface $container,
 	) {
@@ -188,19 +188,20 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	}//end recipients()
 
 	/**
-	 * The file Filinq stored, by id.
+	 * The file Filinq stored, by id, through its owner's folder when the root cannot see it yet.
 	 *
 	 * @param int $fileId The file id.
 	 *
 	 * @return File The file.
 	 *
 	 * @throws RuntimeException When no file answers to the id.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function readFile(int $fileId): File {
-		foreach ($this->rootFolder->getById($fileId) as $node) {
-			if ($node instanceof File) {
-				return $node;
-			}
+		$node = $this->files->byId(fileId: $fileId);
+		if ($node !== null) {
+			return $node;
 		}
 
 		throw new RuntimeException('The generated document (file ' . $fileId . ') could not be read to file it on the case.');

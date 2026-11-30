@@ -60,7 +60,7 @@ final class ObjectFindTarget {
 	 *
 	 * @spec exclude Value object of the ObjectService::find() facade; read behaviour owned by object-interactions.
 	 */
-	public static function fromFindOptions(ObjectFindOptions $options): self {
+	public static function fromFindOptions(ObjectFindOptions $options): static {
 		$register = $options->register;
 		if ($register instanceof RegisterInterface && ($register instanceof Register) === false) {
 			$register = $register->getId();

@@ -356,13 +356,37 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 			$object->setOrganisation(($row[5] ?? 'org-home'));
 			$object->setOwner('intake');
 			$object->setObject(['caseType' => $caseType, 'assignedGroup' => $team, 'status' => $status, 'confidentiality' => $level, 'assignee' => $assignee]);
-			if ($permissions->hasPermission(schema: $schema, action: $action, userId: $uid, objectOwner: 'intake', object: $object) === true) {
+			if ($this->asks(permissions: $permissions, schema: $schema, action: $action, uid: $uid, object: $object) === true) {
 				$admitted[] = $uuid;
 			}
 		}
 
 		return $admitted;
 	}//end admitted()
+
+	/**
+	 * One single-object verdict, in the shape the checkout's handler takes.
+	 *
+	 * OpenRegister main asks one PermissionAsk; older checkouts took named arguments.
+	 *
+	 * @param object $permissions The permission handler.
+	 * @param object $schema      The schema.
+	 * @param string $action      The action.
+	 * @param string $uid         The user.
+	 * @param object $object      The object.
+	 *
+	 * @return bool The verdict.
+	 */
+	private function asks(object $permissions, object $schema, string $action, string $uid, object $object): bool {
+		$askClass = 'OCA\\OpenRegister\\Service\\Object\\PermissionAsk';
+		$first = ((new \ReflectionMethod($permissions, 'hasPermission'))->getParameters()[0] ?? null);
+		if ($first?->getName() !== 'ask') {
+			return $permissions->hasPermission(schema: $schema, action: $action, userId: $uid, objectOwner: 'intake', object: $object);
+		}
+
+		$ask = (new $askClass(schema: $schema, action: $action))->askedBy(userId: $uid, objectOwner: 'intake')->about(object: $object, register: null);
+		return $permissions->hasPermission($ask);
+	}//end asks()
 
 	/**
 	 * The cases the SQL list returns for one user.

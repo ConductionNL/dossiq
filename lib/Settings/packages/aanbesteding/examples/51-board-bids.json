@@ -1,0 +1,84 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "bid"
+  },
+  "rows": [
+    {
+      "id": "82c7117d-dfb3-50b1-815e-f4df7fb39b3a",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "supplier": "ada297c7-79d4-5af6-90b5-9f58dac1d026",
+      "submittedAt": "{{datetime:-21 10:12}}",
+      "submissionRef": "TN-2026-412889-01",
+      "priceAmount": 1712000,
+      "responses": {
+        "planVanAanpak": "Plan van aanpak, bijlage A",
+        "duurzaamheid": "Duurzaamheidsplan, bijlage B",
+        "socialReturn": "Social return, bijlage C"
+      },
+      "state": "admissible"
+    },
+    {
+      "id": "6957c48b-115b-50fc-b329-991f5e6fc7aa",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "supplier": "0baa1f22-8c9e-5803-8eb1-60690b1b91ef",
+      "submittedAt": "{{datetime:-20 15:30}}",
+      "submissionRef": "TN-2026-412889-02",
+      "priceAmount": 1655000,
+      "responses": {
+        "planVanAanpak": "Plan van aanpak, bijlage A",
+        "duurzaamheid": "Duurzaamheidsplan, bijlage B",
+        "socialReturn": "Social return, bijlage C"
+      },
+      "state": "admissible"
+    },
+    {
+      "id": "02a09481-6510-5434-85db-4a63075d8a41",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "supplier": "4f2ff189-b701-542e-8f2b-20eb3d403178",
+      "submittedAt": "{{datetime:-19 09:45}}",
+      "submissionRef": "TN-2026-412889-03",
+      "priceAmount": 1798000,
+      "responses": {
+        "planVanAanpak": "Plan van aanpak, bijlage A",
+        "duurzaamheid": "Duurzaamheidsplan, bijlage B",
+        "socialReturn": "Social return, bijlage C"
+      },
+      "state": "admissible"
+    },
+    {
+      "id": "ea56c0e8-38b7-56aa-bec5-3665312660b7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "supplier": "464ac019-6233-50b3-8e5f-b711fd3c4098",
+      "submittedAt": "{{datetime:-18 11:20}}",
+      "submissionRef": "TN-2026-412889-04",
+      "priceAmount": 1840000,
+      "responses": {
+        "planVanAanpak": "Plan van aanpak, bijlage A",
+        "duurzaamheid": "Duurzaamheidsplan, bijlage B",
+        "socialReturn": "Social return, bijlage C"
+      },
+      "state": "admissible"
+    },
+    {
+      "id": "556b6fc4-4066-5d93-8057-1cb4750b78e7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "supplier": "36159d7a-7646-5069-94b8-a7f3165f555c",
+      "submittedAt": "{{datetime:-17 16:05}}",
+      "submissionRef": "TN-2026-412889-05",
+      "priceAmount": 1912000,
+      "responses": {
+        "planVanAanpak": "Plan van aanpak, bijlage A",
+        "duurzaamheid": "Duurzaamheidsplan, bijlage B",
+        "socialReturn": "Social return, bijlage C"
+      },
+      "state": "admissible"
+    }
+  ]
+}

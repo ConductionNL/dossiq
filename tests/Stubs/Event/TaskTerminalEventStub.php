@@ -56,8 +56,10 @@ if (class_exists(TaskTerminalEvent::class) === false) {
 
 		/**
 		 * @return Task The task.
+		 *         OpenRegister main declares TaskInterface; the stub declares no
+		 *         type, so it says nothing the real class does not.
 		 */
-		public function getTask(): Task {
+		public function getTask() {
 			return $this->task;
 		}//end getTask()
 

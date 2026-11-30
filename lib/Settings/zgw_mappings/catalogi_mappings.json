@@ -1,0 +1,374 @@
+{
+    "version": 1,
+    "mappings": {
+        "catalogus": {
+            "zgwResource": "catalogus",
+            "propertyMapping": {
+                "domein": "{{ domein }}",
+                "rsin": "{{ rsin }}",
+                "contactpersoonBeheerNaam": "{{ contactPersonManagementName }}",
+                "contactpersoonBeheerTelefoonnummer": "{{ contactPersonManagementPhoneNumber }}",
+                "contactpersoonBeheerEmailadres": "{{ contactPersonManagementEmailAddress }}",
+                "zaaktypen": "[]",
+                "besluittypen": "[]",
+                "informatieobjecttypen": "[]"
+            },
+            "cast": {
+                "zaaktypen": "jsonToArray",
+                "besluittypen": "jsonToArray",
+                "informatieobjecttypen": "jsonToArray"
+            },
+            "reverseMapping": {
+                "domein": "{{ domein }}",
+                "rsin": "{{ rsin }}",
+                "contactPersonManagementName": "{{ contactpersoonBeheerNaam }}",
+                "contactPersonManagementPhoneNumber": "{{ contactpersoonBeheerTelefoonnummer }}",
+                "contactPersonManagementEmailAddress": "{{ contactpersoonBeheerEmailadres }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "domein": {
+                    "field": "domein"
+                },
+                "rsin": {
+                    "field": "rsin"
+                }
+            }
+        },
+        "caseType": {
+            "zgwResource": "caseType",
+            "propertyMapping": {
+                "identificatie": "{{ identifier }}",
+                "omschrijving": "{{ title }}",
+                "omschrijvingGeneriek": "{{ description }}",
+                "catalogus": "{{ _baseUrl | replace({\"catalogi/v1/zaaktypen\": \"catalogi/v1/catalogussen\"}) }}/{{ catalogus }}",
+                "doel": "{{ purpose }}",
+                "aanleiding": "{{ trigger }}",
+                "onderwerp": "{{ subject }}",
+                "doorlooptijd": "{{ processingDeadline }}",
+                "vertrouwelijkheidaanduiding": "{{ confidentiality }}",
+                "concept": "{{ isDraft }}",
+                "beginGeldigheid": "{{ validFrom }}",
+                "eindeGeldigheid": "{{ validUntil }}",
+                "handelingInitiator": "{{ origin }}",
+                "indicatieInternOfExtern": "{{ internalOrExternal }}",
+                "handelingBehandelaar": "{{ handlerAction }}",
+                "opschortingEnAanhoudingMogelijk": "{{ suspensionAllowed }}",
+                "verlengingMogelijk": "{{ extensionAllowed }}",
+                "verlengingstermijn": "{{ extensionPeriod }}",
+                "publicatieIndicatie": "{{ publicationRequired }}",
+                "productenOfDiensten": "{{ productsOrServices | json_encode }}",
+                "selectielijstDossiqype": "{{ selectionListProcessType }}",
+                "referentieproces": "{{ referenceProcess | json_encode }}",
+                "verantwoordelijke": "{{ responsible }}",
+                "gerelateerdeZaaktypen": "{{ relatedCaseTypes | json_encode }}",
+                "besluittypen": "decisionTypes",
+                "informatieobjecttypen": "[]"
+            },
+            "reverseMapping": {
+                "title": "{{ omschrijving }}",
+                "description": "{{ omschrijvingGeneriek }}",
+                "identifier": "{{ identificatie }}",
+                "catalogus": "{{ catalogus | zgw_extract_uuid }}",
+                "purpose": "{{ doel }}",
+                "trigger": "{{ aanleiding }}",
+                "subject": "{{ onderwerp }}",
+                "processingDeadline": "{{ doorlooptijd }}",
+                "confidentiality": "{{ vertrouwelijkheidaanduiding }}",
+                "isDraft": "{{ concept }}",
+                "validFrom": "{{ beginGeldigheid }}",
+                "validUntil": "{{ eindeGeldigheid }}",
+                "origin": "{{ handelingInitiator }}",
+                "internalOrExternal": "{{ indicatieInternOfExtern }}",
+                "handlerAction": "{{ handelingBehandelaar }}",
+                "suspensionAllowed": "{{ opschortingEnAanhoudingMogelijk }}",
+                "extensionAllowed": "{{ verlengingMogelijk }}",
+                "extensionPeriod": "{{ verlengingstermijn }}",
+                "publicationRequired": "{{ publicatieIndicatie }}",
+                "selectionListProcessType": "{{ selectielijstDossiqype }}",
+                "responsible": "{{ verantwoordelijke }}",
+                "productsOrServices": "{{ productenOfDiensten | json_encode }}",
+                "referenceProcess": "{{ referentieproces | json_encode }}",
+                "relatedCaseTypes": "{{ gerelateerdeZaaktypen | json_encode }}",
+                "versionDate": "{{ versiedatum }}"
+            },
+            "reverseCast": {
+                "isDraft": "bool",
+                "suspensionAllowed": "bool",
+                "extensionAllowed": "bool",
+                "publicationRequired": "bool",
+                "productsOrServices": "jsonToArray"
+            },
+            "cast": {
+                "concept": "bool",
+                "opschortingEnAanhoudingMogelijk": "bool",
+                "extensionPossible": "bool",
+                "publicatieIndicatie": "bool",
+                "productenOfDiensten": "jsonToArray",
+                "gerelateerdeZaaktypen": "jsonToArray",
+                "informatieobjecttypen": "jsonToArray",
+                "referentieproces": "jsonToArray"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "identificatie": {
+                    "field": "identifier"
+                },
+                "catalogus": {
+                    "field": "catalogus",
+                    "extractUuid": true
+                }
+            }
+        },
+        "statustype": {
+            "zgwResource": "statustype",
+            "propertyMapping": {
+                "omschrijving": "{{ name }}",
+                "omschrijvingGeneriek": "{{ description }}",
+                "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/statustypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+                "volgnummer": "{{ order }}",
+                "isEindstatus": "{{ isFinal }}",
+                "statustekst": "{{ publicLabel | default(name) }}"
+            },
+            "reverseMapping": {
+                "name": "{{ omschrijving }}",
+                "description": "{{ omschrijvingGeneriek }}",
+                "caseType": "{{ zaaktype | zgw_extract_uuid }}",
+                "order": "{{ volgnummer }}",
+                "isFinal": "{{ isEindstatus }}",
+                "publicLabel": "{{ statustekst }}"
+            },
+            "reverseCast": {
+                "order": "int",
+                "isFinal": "bool"
+            },
+            "cast": {
+                "sequenceNumber": "int",
+                "isEindstatus": "bool"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "zaaktype": {
+                    "field": "caseType",
+                    "extractUuid": true
+                }
+            }
+        },
+        "resultaattype": {
+            "zgwResource": "resultaattype",
+            "propertyMapping": {
+                "omschrijving": "{{ name }}",
+                "omschrijvingGeneriek": "{{ genericDescription }}",
+                "toelichting": "{{ description }}",
+                "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/resultaattypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+                "archiefnominatie": "{{ archivalAction }}",
+                "archiefactietermijn": "{{ archivalPeriod }}",
+                "brondatumArchiefprocedure": "{{ sourceDateArchiveProcedure | json_encode }}",
+                "selectielijstklasse": "{{ selectionListClass }}"
+            },
+            "reverseMapping": {
+                "name": "{{ omschrijving }}",
+                "genericDescription": "{{ omschrijvingGeneriek }}",
+                "description": "{{ toelichting }}",
+                "caseType": "{{ zaaktype | zgw_extract_uuid }}",
+                "archivalAction": "{{ archiefnominatie }}",
+                "archivalPeriod": "{{ archiefactietermijn }}",
+                "sourceDateArchiveProcedure": "{{ brondatumArchiefprocedure | json_encode }}",
+                "selectionListClass": "{{ selectielijstklasse }}"
+            },
+            "valueMapping": {
+                "archivalAction": {
+                    "bewaren": "bewaren",
+                    "vernietigen": "vernietigen",
+                    "blijvend_bewaren": "blijvend_bewaren"
+                }
+            },
+            "cast": {
+                "sourceDateArchiveProcedure": "jsonToArray"
+            },
+            "reverseCast": [],
+            "nullableFields": [
+                "archiefactietermijn",
+                "omschrijvingGeneriek",
+                "brondatumArchiefprocedure",
+                "selectielijstklasse"
+            ],
+            "queryParameterMapping": {
+                "zaaktype": {
+                    "field": "caseType",
+                    "extractUuid": true
+                }
+            }
+        },
+        "roltype": {
+            "zgwResource": "roltype",
+            "propertyMapping": {
+                "omschrijving": "{{ name }}",
+                "omschrijvingGeneriek": "{{ description }}",
+                "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/roltypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}"
+            },
+            "reverseMapping": {
+                "name": "{{ omschrijving }}",
+                "description": "{{ omschrijvingGeneriek }}",
+                "caseType": "{{ zaaktype | zgw_extract_uuid }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "zaaktype": {
+                    "field": "caseType",
+                    "extractUuid": true
+                }
+            }
+        },
+        "eigenschap": {
+            "zgwResource": "eigenschap",
+            "propertyMapping": {
+                "naam": "{{ name }}",
+                "definitie": "{{ definition }}",
+                "toelichting": "{{ description }}",
+                "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/eigenschappen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+                "specificatie": "{{ {formaat: propertyType ?: \"tekst\"} | json_encode }}"
+            },
+            "reverseMapping": {
+                "name": "{{ naam }}",
+                "definition": "{{ definitie }}",
+                "description": "{{ toelichting }}",
+                "caseType": "{{ zaaktype | zgw_extract_uuid }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "zaaktype": {
+                    "field": "caseType",
+                    "extractUuid": true
+                }
+            }
+        },
+        "besluittype": {
+            "zgwResource": "besluittype",
+            "propertyMapping": {
+                "omschrijving": "{{ name }}",
+                "toelichting": "{{ description }}",
+                "catalogus": "{{ _baseUrl | replace({\"catalogi/v1/besluittypen\": \"catalogi/v1/catalogussen\"}) }}/{{ catalogus }}",
+                "zaaktypen": "caseTypes",
+                "concept": "{{ isDraft }}",
+                "publicatieIndicatie": "{{ publicationRequired }}",
+                "informatieobjecttypen": "documentTypes",
+                "beginGeldigheid": "{{ validFrom }}",
+                "eindeGeldigheid": "{{ validUntil }}"
+            },
+            "reverseMapping": {
+                "name": "{{ omschrijving }}",
+                "description": "{{ toelichting }}",
+                "catalogus": "{{ catalogus | zgw_extract_uuid }}",
+                "isDraft": "{{ concept }}",
+                "publicationRequired": "{{ publicatieIndicatie }}",
+                "caseTypes": "zaaktypen",
+                "documentTypes": "informatieobjecttypen",
+                "validFrom": "{{ beginGeldigheid }}",
+                "validUntil": "{{ eindeGeldigheid }}"
+            },
+            "reverseCast": {
+                "isDraft": "bool",
+                "publicationRequired": "bool"
+            },
+            "cast": {
+                "concept": "bool",
+                "publicatieIndicatie": "bool"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "zaaktypen": {
+                    "field": "caseType",
+                    "extractUuid": true
+                },
+                "catalogus": {
+                    "field": "catalogus",
+                    "extractUuid": true
+                },
+                "omschrijving": {
+                    "field": "name"
+                }
+            }
+        },
+        "informatieobjecttype": {
+            "zgwResource": "informatieobjecttype",
+            "propertyMapping": {
+                "omschrijving": "{{ name }}",
+                "toelichting": "{{ description }}",
+                "catalogus": "{{ _baseUrl | replace({\"catalogi/v1/informatieobjecttypen\": \"catalogi/v1/catalogussen\"}) }}/{{ catalogus }}",
+                "concept": "{{ isDraft }}",
+                "vertrouwelijkheidaanduiding": "{{ confidentiality }}",
+                "informatieobjectcategorie": "{{ category }}",
+                "beginGeldigheid": "{{ validFrom }}",
+                "eindeGeldigheid": "{{ validUntil }}",
+                "verplicht": "{{ isRequired }}"
+            },
+            "reverseMapping": {
+                "name": "{{ omschrijving }}",
+                "description": "{{ toelichting }}",
+                "catalogus": "{{ catalogus | zgw_extract_uuid }}",
+                "isDraft": "{{ concept }}",
+                "confidentiality": "{{ vertrouwelijkheidaanduiding }}",
+                "category": "{{ informatieobjectcategorie }}",
+                "validFrom": "{{ beginGeldigheid }}",
+                "validUntil": "{{ eindeGeldigheid }}",
+                "isRequired": "{{ verplicht }}"
+            },
+            "reverseCast": {
+                "isDraft": "bool",
+                "isRequired": "bool"
+            },
+            "cast": {
+                "concept": "bool",
+                "verplicht": "bool"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "catalogus": {
+                    "field": "catalogus",
+                    "extractUuid": true
+                }
+            }
+        },
+        "zaaktypeinformatieobjecttype": {
+            "zgwResource": "zaaktypeinformatieobjecttype",
+            "propertyMapping": {
+                "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/zaaktype-informatieobjecttypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+                "informatieobjecttype": "{{ _baseUrl | replace({\"catalogi/v1/zaaktype-informatieobjecttypen\": \"catalogi/v1/informatieobjecttypen\"}) }}/{{ informatieobjecttype }}",
+                "volgnummer": "{{ sequenceNumber }}",
+                "richting": "{{ direction | default(\"\") | zgw_enum(\"direction\", _valueMappings) }}",
+                "statustype": "{{ statustype }}"
+            },
+            "reverseMapping": {
+                "caseType": "{{ zaaktype | zgw_extract_uuid }}",
+                "informatieobjecttype": "{{ informatieobjecttype | zgw_extract_uuid }}",
+                "sequenceNumber": "{{ volgnummer }}",
+                "direction": "{{ richting | default(\"\") | zgw_enum_reverse(\"direction\", _valueMappings) }}",
+                "statustype": "{{ statustype }}"
+            },
+            "reverseCast": {
+                "sequenceNumber": "int"
+            },
+            "cast": {
+                "volgnummer": "int"
+            },
+            "valueMapping": {
+                "direction": {
+                    "inbound": "inkomend",
+                    "internal": "intern",
+                    "outbound": "uitgaand"
+                }
+            },
+            "queryParameterMapping": {
+                "zaaktype": {
+                    "field": "caseType",
+                    "extractUuid": true
+                },
+                "informatieobjecttype": {
+                    "field": "informatieobjecttype",
+                    "extractUuid": true
+                }
+            }
+        }
+    }
+}

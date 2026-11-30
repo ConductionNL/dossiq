@@ -110,6 +110,13 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 				'completeVia' => ['app' => 'dossiq', 'action' => 'completeChecklistTask'],
 				'partyReference' => 'party:sub-42',
 				'inspection' => 'visit-3',
+				'checklist' => [
+					'field' => 'responses',
+					'items' => [
+						['itemId' => 'q1', 'label' => 'Wapening', 'kind' => 'yes_no_na', 'required' => true],
+						['itemId' => 'q2', 'label' => 'Maatvoering', 'kind' => 'yes_no_na', 'required' => false],
+					],
+				],
 			],
 			actual: $data['metadata']
 		);

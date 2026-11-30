@@ -64,6 +64,16 @@
         {
           "name": "sluiting",
           "value": "13 okt 2026, 12:00"
+        },
+        {
+          "propertyDefinition": "49eb18e1-e586-521a-995e-58223c022c01",
+          "name": "scoringFormula",
+          "value": "relative-price"
+        },
+        {
+          "propertyDefinition": "6b3e461d-5f1c-5bc6-9e2d-c1dccba50198",
+          "name": "maxPoints",
+          "value": "10"
         }
       ],
       "tags": [

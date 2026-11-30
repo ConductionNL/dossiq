@@ -117,13 +117,25 @@ baseline-uncovered violations in *untouched* files; zero new ones introduced).
 Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consumer lookups moved out of `AcController` into `lib/Controller/Support/ApplicatieDirectory.php` (requested clientId, token client_id for the refusal message, list by primary then extra clientId), beside the earlier `ApplicatieRules` and `ApplicatieRepresentation`. The controller's three class-level PHPMD suppressions (ExcessiveClassComplexity, CyclomaticComplexity, NPathComplexity) are gone with PHPMD green. Behaviour pinned by the unchanged `AcControllerCharacterisationTest` (35 tests, mapper call order included); new `ApplicatieDirectoryTest`. 038 to 040 stay open: there is no autorisatie-creation or scope-validation handler yet.
 
 
-- [ ] **TASK-DECOMP-038**: Extract `AcController/AutorisatieHandler.php` with scope validation, client verification, autorisatie creation (REQ-DECOMP-09a)
+- [x] **TASK-DECOMP-038**: Extract `AcController/AutorisatieHandler.php` with scope validation, client verification, autorisatie creation (REQ-DECOMP-09a)
+  - Built 2026-11-30 as `lib/Controller/Support/AutorisatieHandler.php`, beside the earlier `Applicatie*` support classes: `verifyClient()` (the consumer JWT), `requireScope()` (the ac.* scope and its 403 naming the caller's client_id), `refuseBody()` (superuser escalation, then the AC rules ac-001/002/003) and `createAutorisatie()` (the consumer store). Pinned by the unchanged `AcControllerCharacterisationTest` and the new `AutorisatieHandlerTest`.
 - [ ] **TASK-DECOMP-039**: Create `ScopeValidator` with scope format, existence, combination rules (REQ-DECOMP-09c)
-- [ ] **TASK-DECOMP-040**: Update AcController to delegate to handler
+- [x] **TASK-DECOMP-040**: Update AcController to delegate to handler
+  - `AcController` keeps its route handlers and response helpers; `requireAcScope()`, `refuseSuperuserEscalation()` and `rules()` moved into the handler (614 to 527 lines), constructor and DI unchanged. 039 stays open: rejecting unknown scopes changes what the AC API accepts from ZGW clients, so it needs the VNG scope list wired and the ZGW Newman run first.
 
 ### ZgwRulesBase Decomposition (4 suppressions)
 
-- [ ] **TASK-DECOMP-041**: Move helper methods from ZgwRulesBase to FieldValidator and ZgwReferenceResolver
+- [x] **TASK-DECOMP-041**: Move helper methods from ZgwRulesBase to FieldValidator and ZgwReferenceResolver
+  - Done 2026-11-30: the field-format helpers already delegate to `FieldValidator` (036), the store reads to
+    `Zgw/ZgwRuleLookups` and the answers to `Zgw/ZgwRuleResults`. The last checks with their own logic, the URL
+    references of a body (type URL resolves to a published stored type, document URL, external URL ending in a
+    UUID), moved with their four private helpers and the URL error sentences into `lib/Service/Zgw/ZgwReferenceResolver.php`,
+    built in the base's constructor over the base's own lookups so it reads in the request's context. The base keeps the three
+    protected methods as one-line delegations, so no rules class changes. ZgwRulesBase 723 to 553 lines.
+    Behaviour pinned by the unchanged `ZgwRulesBaseRefusalsTest`; new `ZgwReferenceResolverTest` (published, serialised row,
+    draft or silent draft flag, missing type, no register or schema read, document miss logged, no store, external URL).
+    The outbound fetch stays in the base: `httpGet()` and `outboundGuard()` are the seams `OutboundFakes` overrides.
+    TASK-DECOMP-019's wider resolver (nested objects, circular references) is not part of this.
 - [ ] **TASK-DECOMP-042**: Keep base class lean: only shared error handling, logging, common type resolution
   - [x] The SSRF guard is out of the base, and out of two more classes that carried a copy of
         it: `NotificatieService` (subscriber callbacks) and `Ai/AiEndpointGuard` (the model
@@ -157,15 +169,21 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ### LoadDefaultZgwMappings Repair Step (4 suppressions)
 
-- [ ] **TASK-DECOMP-043**: Create `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json`, `catalogi_mappings.json`
-- [ ] **TASK-DECOMP-044**: Extract mapping loaders: `loadZaakMappings()`, `loadDocumentMappings()`, `loadBesluitMappings()`, `loadCatalogiMappings()` (REQ-DECOMP-10a)
-- [ ] **TASK-DECOMP-045**: Implement idempotent mapping updates using version field in JSON files (REQ-DECOMP-10c)
-- [ ] **TASK-DECOMP-046**: Verify LoadDefaultZgwMappings class length <=1000 lines
+- [x] **TASK-DECOMP-043**: Create `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json`, `catalogi_mappings.json`
+  - Built 2026-11-30: `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json` and `catalogi_mappings.json` (`{"version": 1, "mappings": {<resource key>: <mapping>}}`), generated from the three constant classes `CaseResourceMappings`, `CatalogueResourceMappings` and `DocumentResourceMappings`, which are gone. Pinned by the unchanged `LoadDefaultZgwMappingsGoldenTest`: every resource's stored mapping and source setting is identical.
+- [x] **TASK-DECOMP-044**: Extract mapping loaders: `loadZaakMappings()`, `loadDocumentMappings()`, `loadBesluitMappings()`, `loadCatalogiMappings()` (REQ-DECOMP-10a)
+  - `Repair/Support/ZgwMappingFiles`: the four loaders, `byResource()` (order and schema setting stay in `DefaultMappingTables::SCHEMA_SETTINGS`), one read per process. `LoadDefaultZgwMappings::getDefaultMappings()` and `Zgw/ZgwStoredStringFields` read it. Own test: `ZgwMappingFilesTest` (5).
+- [x] **TASK-DECOMP-045**: Implement idempotent mapping updates using version field in JSON files (REQ-DECOMP-10c)
+  - `Repair/Support/ZgwDefaultMappings` (`forRegister()`, `reimportChanged()`) + `LoadDefaultZgwMappings::reimportChangedFiles()`: a file whose version differs from the one recorded in `zgw_default_mapping_versions` rewrites its resources by resource key (update, never a duplicate). A file with no recorded version is only recorded, so this release rewrites nothing on an existing instance. Tests: `ZgwDefaultMappingsTest` (4), two in `LoadDefaultZgwMappingsRunTest`.
+- [x] **TASK-DECOMP-046**: Verify LoadDefaultZgwMappings class length <=1000 lines
+  - 512 lines, no PHPMD suppression (the mapping data had already moved to the Support classes; now to the files).
 
 ### Single-Suppression Files (Coupling Reduction)
 
-- [ ] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
-- [ ] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+- [x] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
+  - Premise gone, measured 2026-11-30 on development: `ZgwMappingService` is 242 lines with no PHPMD suppression and no transformation logic left (it stores and reads mapping configs; the mapping data moved to `lib/Settings/zgw_mappings/` under 043). PHPMD reports nothing for it, so there is nothing for a `MappingTransformService` to take.
+- [x] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+  - Premise gone, measured 2026-11-30 on development: `ZgwDocumentService` (457 lines), `NotificatieService` (441) and `ZgwAuthMiddleware` (433) carry no CouplingBetweenObjects suppression (the middleware keeps two UnusedFormalParameter ones the Middleware interface forces), and PHPMD with `phpmd.xml` reports nothing for any of them. No lazy loading needed.
 
 ### Verification Tasks (Priority 2)
 
@@ -178,7 +196,8 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 - [ ] **TASK-DOCS-001**: Update architecture documentation if handler/service patterns are novel
 - [ ] **TASK-DOCS-002**: Document FieldValidator, ZgwReferenceResolver, StatusTransitionValidator usage in code comments
-- [ ] **TASK-DOCS-003**: Add JSON schema for zgw_mappings files in `lib/Settings/zgw_mappings/README.md`
+- [x] **TASK-DOCS-003**: Add JSON schema for zgw_mappings files in `lib/Settings/zgw_mappings/README.md`
+  - `lib/Settings/zgw_mappings/README.md`: the files, their shape, and how a version change reaches installed instances.
 
 ## Final Acceptance
 
@@ -354,11 +373,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] `ZgwRulesBase::checkFieldUniqueness` (1): the per-hit match (including the coerced
         "000000000" / 0 / "" cases) is `storedValueMatches()`. Characterisation:
         `tests/Unit/Service/ZgwRulesBaseUniquenessTest.php` (4 tests, green before and after).
-  - [ ] LoadDefaultZgwMappings (2 method length + class length/complexity): NOT split. The
+  - [x] LoadDefaultZgwMappings (2 method length + class length/complexity): NOT split. The
         three long methods are mapping DATA (ZGW property templates per resource), not logic;
         cutting an array literal into pieces to pass a length rule hides nothing. Under decision 182
         the honest fix is to move the default mappings into a configuration file the repair step
         reads, which is a refactor-programme decision, not a decomposition slice. Left for that.
+        Done 2026-11-30 under TASK-DECOMP-043 to 046 (REQ-DECOMP-10 names the files): the data
+        is in `lib/Settings/zgw_mappings/`, the class carries no suppression.
   - [x] `ContactMomentService` (2: `mergeUpdate` CyclomaticComplexity and the class-level
         ExcessiveClassComplexity; #3563 has landed). What a contact moment may hold on create and
         on update moved to the new `lib/Service/Kcc/ContactMomentPayload.php` (`forCreate()`,
@@ -3113,6 +3134,125 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceShowTest` (2), seen red with the decidiq read dropped.
         `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and `tests/Unit/Middleware` (3,274) green after; the full
         suite fails only its inherited tests that need an OpenRegister checkout beside the app.
+  - [x] 8zg3 `ZgwService` (the same four class-level suppressions; 1,812 lines). The delete of one stored object leaves
+        it: the business rules first (a refusal is their validation error with the rule's status), then the store's
+        delete, a failing rule check or delete the store failure answer for `ZGW delete`, and only then the delete
+        notification, whose failure is logged and not answered. `destroy()` moves unchanged to
+        `Service/Zgw/ZgwResourceDestroy` (three constructor parameters: the ZGW service, the write rules and the object
+        service). `checkRules()` and `ruleRefusal()`, shared by create, update and delete, move unchanged to
+        `Service/Zgw/ZgwWriteRules` (`check()`, `refusal()`; the validation error body is still asked of the ZGW
+        service). Both are built on first use. 1,812 lines to 1,793. phpmd: no new finding. Characterisation, green on
+        the old service and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (its nine destroy paths and
+        every create and update path), `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
+        `tests/Unit/Service/Zgw/ZgwResourceDestroyTest` (3: an accepted delete is checked with the store and the
+        existing object, done, announced and a 204; a refusal deletes nothing; a failing delete is the store failure
+        answer and is not announced), seen red with the notification moved before the delete. `tests/Unit/Service/Zgw`,
+        `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files (3,297) green after.
+  - [x] 8zr1 `ZrcController` (the same five class-level suppressions; 1,230 lines). The delete path leaves it: a zaak
+        needs a reachable store and mapping and passes the stored-zaak refusals, then its ObjectInformatieObjecten in
+        DRC, its relations and the object go and the delete is announced (zrc-023); a sub-resource resolves its zaak's
+        closed state (zrc-007), and a deleted ZaakInformatieObject also deletes its ObjectInformatieObject (zrc-005b).
+        `destroySubResource()`, `zioDataBeforeDestroy()`, `syncOioAfterDestroy()`, `destroyCase()`, `removeCase()` and
+        `caseDeleteRefusal()` move unchanged to `Controller/Support/ZrcDestroy` (`destroy()`; four constructor
+        parameters: the ZGW service, the request, the controller's `ZrcDocumentLinkSync` and a `ZrcCaseRemoval`; it
+        builds its own `ZrcClosedCaseState`), built on first use. The zaken.verwijderen check, the first step of both
+        paths (C3, C4), stays in the controller's `destroy()` after the token check through its `scopeDenial()`, so the
+        order of refusals is unchanged; the controller's `caseRemoval()` accessor goes. 1,230 lines to 1,089 (class
+        1,015 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other four). phpmd: no new finding;
+        diff-check green apart from gates 23/66/119/124, which name only other files, as on development.
+        Characterisation, green on the old controller first and unchanged after: `ZrcDestroyCaseTest` (9),
+        `ZrcDestroyCascadeScopeTest` (4, red with the controller's scope check dropped), `ZrcShowDestroyTest` (2),
+        `ZrcControllerCoverageTest` (21). Own test: `tests/Unit/Controller/Support/ZrcDestroyTest` (5: a deleted ZIO
+        deletes its OIO with the closed state passed on, a failed or other delete syncs nothing, no store or mapping
+        answers the service's response, the zaak delete's five steps in order with no scope asked, a refused OIO
+        cleanup or failed object delete stops it), seen red with the 204 check on the OIO sync dropped.
+        `tests/Unit/Controller` (2,785) green after; the full suite fails the same 22 tests as development.
+  - [x] 8zg4 `ZgwService` (the same four class-level suppressions; 1,793 lines). The update of one stored object
+        leaves it: the body read, the business rules asked (a refusal is their validation error), the accepted body
+        mapped inbound with its id (merged over the stored object for a PATCH, the direct fields applied after the
+        merge), saved in decidiq when it holds the besluit (REQ-BRC-023) else in the mapping's register and schema,
+        announced and answered outbound; any failure logged as `ZGW update error (…)` and answered 400.
+        `update()`, `updateFailure()` and `updatedData()` move unchanged to `Service/Zgw/ZgwResourceUpdate`;
+        `storeUpdated()` and `updatedResponse()` to `Service/Zgw/ZgwUpdateStore` (`store()`, `answer()`), so neither
+        class passes phpmd's coupling limit; `mapInbound()` and `outboundFor()`, shared with create, to
+        `Service/Zgw/ZgwWriteMapping`. The decidiq records lookup is handed over as a closure and still asked when the
+        update is stored, inside the update's failure handling, as before; the logger is the ZGW service's. The five
+        write classes (8zg3 and 8zg4) take the ZGW service as `ZgwServiceInterface`, which declares every method they
+        ask, so the maintainability floor's module coupling holds (it dropped 5.25 to 5.22 typed on the class).
+        ZgwService keeps its write parts (rules, mapping, update, delete) in one cache of parts built on first use, so
+        it stays inside phpmd's field limit.
+        1,793 lines to 1,641. phpmd: no new finding under both rulesets. Characterisation, green on the old service
+        and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every update and patch path),
+        `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
+        `tests/Unit/Service/Zgw/ZgwResourceUpdateTest` (4: an accepted update mapped, saved, announced and answered
+        with the decidiq lookup asked once; a besluit decidiq holds saved there; a refusal never asks decidiq and
+        saves nothing; a failure logged and a 400), seen red with the decidiq branch of the store dropped.
+        `tests/Unit/Service/Zgw`, `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files
+        (3,301) green after.
+  - [x] 8zg5 `ZgwService` (the same four class-level suppressions; 1,641 lines). The create of one object leaves it:
+        the body read, the business rules asked (a refusal is their validation error), the accepted body mapped
+        inbound without the keys that name a stored object; a new besluit goes to decidiq when decidiq carries it
+        (REQ-BRC-022), a refused delegation a 503 with nothing stored (REQ-PDCD-002); everything else saved in the
+        mapping's register and schema; announced and answered outbound with a 201; any failure logged as
+        `ZGW create error: …` and answered 400. The create and the update (8zg4) now share one class each, so the
+        maintainability gate finds no duplicated fragment between them: `create()` and 8zg4's `update()` live in
+        `Service/Zgw/ZgwResourceWrite` (one shared step reads the body and asks the rules); `storeCreated()`,
+        `storeInDecidiq()`, `createdResponse()` and 8zg4's store and answer live in `Service/Zgw/ZgwWriteStore`;
+        the update's data build (`updatedData()`) and the create's (`createdData()`: the inbound mapping and the
+        dropped keys) live in `Service/Zgw/ZgwWriteMapping`. `ZgwResourceUpdate` and `ZgwUpdateStore` are gone. The
+        decidiq store lookup is handed over as a closure and still asked when the object is stored, inside the
+        create's failure handling, as before. 1,641 lines to 1,534. phpmd: no new finding under both rulesets (every
+        class at or under the coupling limit). Characterisation, green on the old service and unchanged after:
+        `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every create, update and patch path),
+        `ZgwServiceDecisionToDecidiqTest`, `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own
+        test: `tests/Unit/Service/Zgw/ZgwResourceWriteTest` (8; it replaces `ZgwResourceUpdateTest`: an accepted
+        create mapped without `uuid`, saved, announced and a 201 with the decidiq lookup asked once; a new besluit
+        written to decidiq and a refused delegation a 503 with nothing announced; a refused create never asks
+        decidiq; a failing create logged and a 400; and 8zg4's four update cases, an update keeping its direct
+        fields as sent), seen red with the stored object's keys no longer dropped.
+  - [x] 8zr2 `ZrcController` (five class-level suppressions; 1,089 lines, class 1,015 against phpmd's 1,000). The update
+        and patch path after its refusals leaves it: the stored resource's zaak-closed state resolved (zrc-007), the
+        shared handler's update, a successful join answering its immutable aardRelatieWeergave (zrc-004b/c) and a zaak
+        routing its inbound relevanteAndereZaken through the guarded relation service and re-emitting them.
+        `applyUpdate()` and `enrichUpdated()` move unchanged to `Controller/Support/ZrcUpdate` (`applyUpdate()`; three
+        constructor parameters: the ZGW service, the request and the controller's `ZrcRelatedCases`; it builds its own
+        `ZrcClosedCaseState` and `ZrcJoinAnswer`), built on first use. The controller keeps `update()`, `patch()` and
+        `updateRefusal()` (token, zaken.bijwerken, the zaak body checks); its `closedState()` accessor goes, as nothing
+        else in it reads the closed state since 8zr1. 1,089 lines to 1,033. The five suppressions stay: phpmd over the
+        whole of `lib` (as `composer phpmd` runs it) counts the two traits' lines into the class, 1,015 against its
+        1,000, although the file alone measures under it; the others are CouplingBetweenObjects 23,
+        ExcessiveClassComplexity 80, TooManyMethods 39, TooManyPublicMethods 17. phpmd: no new finding. Characterisation, green on the old
+        controller first and unchanged after: `ZrcWritePathTest`, `ZrcControllerContractTest` (10),
+        `ZrcControllerCoverageTest` (21; `testEnrichUpdatedPassesOtherResourcesThrough` now reaches the same method on
+        the helper the controller builds, as 8gm did for the closed state). Own test:
+        `tests/Unit/Controller/Support/ZrcUpdateTest` (4: a patch reaches the handler as partial with the closed state,
+        a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
+        in and out and a refused relation is the answer), seen red with the status check dropped.
+        `tests/Unit/Controller` (2,789) green after.
+  - [x] 8zr3 `ZrcController` (five class-level suppressions; 1,033 lines, class 1,015 against phpmd's 1,000 with the
+        two traits counted in). The nine collaborators the controller builds on first use (body checks, related cases,
+        document links, update path, destroy path, case read access, create checks, create store, join answer) are
+        each built and kept in one `??=` line instead of an `if (… === null)` block; every accessor keeps its name, so
+        the suites that reach a part through the controller are unchanged. 1,033 lines to 995, and
+        ExcessiveClassLength is no longer suppressed: `composer phpmd` (both rulesets) reports the same findings as on
+        development, none on ZrcController. The other four stay (CouplingBetweenObjects, ExcessiveClassComplexity,
+        TooManyMethods, TooManyPublicMethods). Own test: `tests/Unit/Controller/ZrcControllerPartsTest` (10: each part
+        built once and reused, two controllers never share one, the update path holds the related cases the
+        controller hands out), seen red with the create store built on every call.
+  - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
+        acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
+        mapping's register and schema and serialised; a failing read the store failure answer for the operation,
+        nothing stored the 404. `readExisting()` and `findSerialized()` move unchanged to
+        `Service/Zgw/ZgwStoredObject` (`read()`; two constructor parameters: the ZGW service as
+        `ZgwServiceInterface` and the object service), built on first use in the cache of write parts. The decidiq
+        records lookup is handed over as a closure and still asked inside the read's failure handling. The decidiq
+        lookups themselves (`besluitRecordsFor()`, `besluitStoreFor()`) stay: the characterisation tests set the
+        properties they read. 1,534 lines to 1,498. phpmd: no new finding under both rulesets. Characterisation, green on
+        the old service and unchanged after: `tests/Unit/Service/ZgwServiceStoreFailureTest`,
+        `ZgwServiceBesluitBothStoresTest` and `ZgwServiceWriteGoldenTest` (every update and delete of a missing or
+        unreadable object). Own test: `tests/Unit/Service/Zgw/ZgwStoredObjectTest` (3: the mapped schema read and an
+        entity serialised; nothing stored the 404 and a failing read the store failure; decidiq read first without
+        asking the local store, a failing lookup the store failure), seen red with the decidiq read dropped.
   - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
         grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
         concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,
