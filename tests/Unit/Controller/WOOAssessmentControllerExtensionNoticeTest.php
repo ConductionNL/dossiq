@@ -65,16 +65,16 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Service\WOODeadlineService
+ * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
+ * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
  * @uses \OCA\Dossiq\Controller\Support\PublicationActs
  * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @covers \OCA\Dossiq\Service\WOODeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
- * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
- * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\CaseAccessGuard
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender

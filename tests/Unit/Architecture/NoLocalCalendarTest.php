@@ -234,7 +234,7 @@ class NoLocalCalendarTest extends TestCase {
 		$source = (string)file_get_contents(self::ROOT.'/lib/Service/Term/WorkingDayRoll.php');
 		$this->assertStringContainsString('Koningsdag', $source, 'the control file still names a holiday');
 
-		$this->assertNotContains('lib/Service/Term/WorkingDayRoll.php', $this->holders());
+		$this->assertNotContains(needle: 'lib/Service/Term/WorkingDayRoll.php', haystack: $this->holders());
 	}
 
 	/**
