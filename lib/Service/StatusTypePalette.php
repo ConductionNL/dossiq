@@ -52,6 +52,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Ontvangst' => 'blue',
 		'Received' => 'blue',
 		'Voorbereiding' => 'blue',
+		'Wacht op deponering' => 'blue',
 		'Advies' => 'purple',
 		'Ambtelijk advies' => 'purple',
 		'Assessment' => 'purple',
@@ -103,6 +104,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Gepland' => 'orange',
 		'Gereed voor agendering' => 'orange',
 		'Hoorzitting gepland' => 'orange',
+		'In liquidatie' => 'orange',
 		'Lakken / Anonimiseren' => 'orange',
 		'Ter goedkeuring' => 'orange',
 		'Vergadering' => 'orange',
@@ -139,10 +141,13 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Geweigerd' => 'red',
 		'Invordering' => 'red',
 		'Niet-ontvankelijk' => 'red',
+		'Te laat' => 'red',
 		'Verbeuring' => 'red',
 		'Beëindigd' => 'grey',
 		'Gearchiveerd' => 'grey',
 		'Ingetrokken' => 'grey',
+		'Overgedragen' => 'grey',
+		'Uitgeschreven' => 'grey',
 	];
 
 	/**
