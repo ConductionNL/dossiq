@@ -740,7 +740,7 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Service\Subsidie\BewijsstukService;
 use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
 use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
+use OCA\Dossiq\Service\Subsidie\InterimReportSteps;
 use OCA\Dossiq\Service\Subsidie\VaststellingService;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
@@ -1283,7 +1283,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(TransferredCaseFollowInterface::class, TransferredCaseFollow::class);
 		$context->registerServiceAlias(TriageChannelInterface::class, TriageChannel::class);
 		$context->registerServiceAlias(TriageSleepInterface::class, TriageSleep::class);
-		$context->registerServiceAlias(TussenrapportageServiceInterface::class, TussenrapportageService::class);
+		$context->registerServiceAlias(TussenrapportageServiceInterface::class, InterimReportSteps::class);
 		$context->registerServiceAlias(UnmatchedMailIntakeInterface::class, UnmatchedMailIntake::class);
 		$context->registerServiceAlias(UnpaidCaseGateInterface::class, UnpaidCaseGate::class);
 		$context->registerServiceAlias(VaststellingServiceInterface::class, VaststellingService::class);
