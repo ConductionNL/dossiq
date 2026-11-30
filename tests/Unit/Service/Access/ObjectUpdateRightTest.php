@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\ObjectUpdateRight;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -70,6 +73,40 @@ class UpdateRightHandlerDouble {
 }//end class
 
 /**
+ * OpenRegister main's evaluator: one PermissionAsk, recording it.
+ */
+class UpdateRightAskHandlerDouble {
+
+	/**
+	 * The question last asked.
+	 *
+	 * @var PermissionAsk|null
+	 */
+	public ?PermissionAsk $asked = null;
+
+	/**
+	 * Whether RBAC applied to the last question.
+	 *
+	 * @var bool|null
+	 */
+	public ?bool $rbac = null;
+
+	/**
+	 * Answer a permission question.
+	 *
+	 * @param PermissionAsk $ask   The question.
+	 * @param bool          $_rbac Whether RBAC applies.
+	 *
+	 * @return bool The answer.
+	 */
+	public function hasPermission(PermissionAsk $ask, bool $_rbac = true): bool {
+		$this->asked = $ask;
+		$this->rbac = $_rbac;
+		return true;
+	}//end hasPermission()
+}//end class
+
+/**
  * The update right is OpenRegister's answer, and no answer is a refusal.
  *
  * @covers \OCA\Dossiq\Service\Access\ObjectUpdateRight
@@ -82,14 +119,15 @@ class ObjectUpdateRightTest extends TestCase {
 	 * @param object|null $handler   The evaluator, or null when it cannot be resolved.
 	 * @param bool        $installed Whether OpenRegister is installed.
 	 * @param array       $lookedUp  Collects the schema ids looked up.
+	 * @param object|null $schemaEntity The schema the lookup answers with.
 	 *
 	 * @return ObjectUpdateRight The check.
 	 */
-	private function right(?object $handler, bool $installed = true, array &$lookedUp = []): ObjectUpdateRight {
+	private function right(?object $handler, bool $installed = true, array &$lookedUp = [], ?object $schemaEntity = null): ObjectUpdateRight {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 
-		$schemaEntity = new \stdClass();
+		$schemaEntity = ($schemaEntity ?? new \stdClass());
 		$mapper = new class($schemaEntity, $lookedUp) {
 			/**
 			 * Constructor.
@@ -234,4 +272,48 @@ class ObjectUpdateRightTest extends TestCase {
 			$this->assertNull($handler->asked['objectOwner'], $label);
 		}
 	}//end testWithoutItsOwnSchemaOrOwnerTheGivenSchemaAndNoOwnerAreUsed()
+
+	/**
+	 * A handler that takes one PermissionAsk (OpenRegister main) gets the same question in that shape.
+	 *
+	 * The named-argument call throws against it, which the catch turned into a
+	 * refusal of every update.
+	 *
+	 * @return void
+	 */
+	public function testAHandlerTakingAPermissionAskIsAskedTheSameQuestion(): void {
+		$handler = new UpdateRightAskHandlerDouble();
+		$schema = new Schema();
+		$lookedUp = [];
+		$object = new class extends ObjectEntity {
+			/**
+			 * The owner.
+			 *
+			 * @return string|null
+			 */
+			public function getOwner(): ?string {
+				return 'anja';
+			}//end getOwner()
+
+			/**
+			 * The register.
+			 *
+			 * @return string|null
+			 */
+			public function getRegister(): ?string {
+				return '7';
+			}//end getRegister()
+		};
+		$object->setSchema('42');
+
+		$this->assertTrue($this->right($handler, true, $lookedUp, $schema)->allows(object: $object, schema: 'inspectionChecklistRun'));
+		$this->assertSame($schema, $handler->asked->schema);
+		$this->assertSame('update', $handler->asked->action);
+		$this->assertNull($handler->asked->userId);
+		$this->assertSame('anja', $handler->asked->objectOwner);
+		$this->assertSame($object, $handler->asked->object);
+		$this->assertSame('7', $handler->asked->register);
+		$this->assertTrue($handler->rbac);
+		$this->assertSame(['42'], $lookedUp);
+	}//end testAHandlerTakingAPermissionAskIsAskedTheSameQuestion()
 }//end class
