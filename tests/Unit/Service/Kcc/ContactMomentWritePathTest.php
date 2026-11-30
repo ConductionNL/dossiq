@@ -322,7 +322,8 @@ class ContactMomentWritePathTest extends TestCase {
 			}
 		}
 
-		$this->assertSame('agent2', $service->get('m-1', new KccCaller(agentId: 'agent1', seesEveryAgent: true))['kccAgentRef']);
+		$lead = new KccCaller(agentId: 'agent1', seesEveryAgent: true);
+		$this->assertSame(expected: 'agent2', actual: $service->get('m-1', $lead)['kccAgentRef']);
 
 		$this->objects->findThrows = true;
 		$this->expectExceptionMessage('Contact moment not found');
@@ -338,7 +339,8 @@ class ContactMomentWritePathTest extends TestCase {
 		$service = $this->service();
 		$this->objects->store['m-1'] = ['id' => 'm-1'];
 
-		$rows = $service->list(['channel' => 'phone', 'outcome' => '', 'assignedTeam' => 'kcc', 'subject' => 'x'], new KccCaller(agentId: 'agent1', seesEveryAgent: false));
+		$agent = new KccCaller(agentId: 'agent1', seesEveryAgent: false);
+		$rows = $service->list(['channel' => 'phone', 'outcome' => '', 'assignedTeam' => 'kcc', 'subject' => 'x'], $agent);
 		$service->list([], new KccCaller(agentId: 'agent1', seesEveryAgent: true));
 
 		$this->assertSame([['id' => 'm-1']], $rows);
@@ -364,6 +366,6 @@ class ContactMomentWritePathTest extends TestCase {
 
 		$this->assertSame(['m-2', 'm-3'], array_column($related, 'id'));
 		$this->assertSame(['filters' => ['register' => 7, 'schema' => 31, 'customerRef' => 'c-1']], $this->objects->queries[0]);
-		$this->assertSame([], $service->related('m-3', new KccCaller(agentId: 'agent1', seesEveryAgent: false)));
+		$this->assertSame(expected: [], actual: $service->related('m-3', new KccCaller(agentId: 'agent1', seesEveryAgent: false)));
 	}//end testRelatedLeavesTheMomentItselfOut()
 }//end class
