@@ -1,0 +1,1844 @@
+{
+  "caseType": [
+    {
+      "id": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "identifier": "kvk-afscherming-adres",
+      "title": "Afscherming bezoekadres",
+      "shortName": "Afscherming",
+      "category": "Kwaliteit en handhaving",
+      "colour": "red",
+      "icon": "ShieldLockOutline",
+      "description": "Een ondernemer vraagt om het bezoekadres af te schermen, bijvoorbeeld bij een concrete dreiging. Na afscherming is het adres niet meer openbaar in het Handelsregister. Een verzoek met spoed gaat voor.",
+      "purpose": "Wie bedreigd wordt, staat niet met een bezoekadres in het openbare register.",
+      "trigger": "Een verzoek via Mijn KVK, of het formulier voor afschermen bij dreiging per e-mail.",
+      "subject": "Afscherming van een bezoekadres",
+      "processingDeadline": "P1D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "initialStatus": "8621d0b1-e5a8-58eb-8fc1-abbc2369e1d9",
+      "handling": {
+        "defaultGroup": "kvk-afscherming"
+      },
+      "workflowDefinition": "5168b200-d3f2-542a-899f-149d72435755",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw",
+        "bsn",
+        "strafrechtelijk"
+      ],
+      "remedy": {
+        "enabled": true,
+        "kind": "bezwaar",
+        "termDays": 42,
+        "body": "de Kamer van Koophandel",
+        "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
+        "id": "objection",
+        "label": "Bezwaar registreren",
+        "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
+      },
+      "defaultUrgency": "high",
+      "defaultImpact": "high"
+    },
+    {
+      "id": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "identifier": "kvk-terugmelding",
+      "title": "Terugmelding en gegeven in onderzoek",
+      "shortName": "Terugmelding",
+      "category": "Kwaliteit en handhaving",
+      "colour": "red",
+      "icon": "MagnifyScan",
+      "description": "Een overheidsorganisatie, een burger of de onderneming zelf meldt dat een gegeven in het Handelsregister niet klopt. KVK zet het gegeven in onderzoek, vraagt de onderneming om bewijs en besluit daarna of het gegeven verandert. Komt het gegeven uit de BRP of de BAG, dan gaat de melding naar de beheerder van dat register.",
+      "purpose": "Twijfel over een gegeven wordt onderzocht en leidt tot een besluit, zodat het Handelsregister juist blijft.",
+      "trigger": "Een terugmelding via Digimelding, het online formulier of een melding van een UBO-discrepantie.",
+      "subject": "Onderzoek naar een gegeven in het Handelsregister",
+      "processingDeadline": "P8W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "636b707b-6621-5884-b36d-0c82db6705eb",
+      "handling": {
+        "defaultGroup": "kvk-kwaliteit"
+      },
+      "workflowDefinition": "ab8ec286-ae2d-5aa3-8c65-3684c0c8c4ed",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw"
+      ],
+      "remedy": {
+        "enabled": true,
+        "kind": "bezwaar",
+        "termDays": 42,
+        "body": "de Kamer van Koophandel",
+        "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
+        "id": "objection",
+        "label": "Bezwaar registreren",
+        "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
+      }
+    },
+    {
+      "id": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "identifier": "kvk-deregistratie",
+      "title": "Deregistratie inactieve onderneming",
+      "shortName": "Deregistratie",
+      "category": "Kwaliteit en handhaving",
+      "colour": "red",
+      "icon": "DeleteClockOutline",
+      "description": "KVK schrijft een onderneming zonder rechtspersoonlijkheid uit die niet meer actief lijkt. De ondernemer krijgt eerst een brief met het voornemen en vier weken om te laten zien dat de onderneming wel actief is.",
+      "purpose": "Het Handelsregister toont alleen ondernemingen die echt actief zijn.",
+      "trigger": "Een vergelijking met gegevens van de Belastingdienst, of een tip.",
+      "subject": "Ambtshalve uitschrijving van een inactieve onderneming",
+      "processingDeadline": "P10W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "3161d833-d932-59e8-a7ef-48934996f39c",
+      "handling": {
+        "defaultGroup": "kvk-handhaving"
+      },
+      "workflowDefinition": "65c4b479-af5e-583f-9228-9efebb1b5aed",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw"
+      ],
+      "remedy": {
+        "enabled": true,
+        "kind": "bezwaar",
+        "termDays": 42,
+        "body": "de Kamer van Koophandel",
+        "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
+        "id": "objection",
+        "label": "Bezwaar registreren",
+        "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
+      }
+    },
+    {
+      "id": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "identifier": "kvk-ambtshalve-ontbinding",
+      "title": "Ambtshalve ontbinding rechtspersoon",
+      "shortName": "Ambtshalve ontbinding",
+      "category": "Kwaliteit en handhaving",
+      "colour": "red",
+      "icon": "Gavel",
+      "description": "KVK ontbindt een slapende rechtspersoon als ten minste twee gronden gelden, zoals een jaar geen bereikbare bestuurders of een jaar geen jaarrekening. Eerst volgt een aangetekende brief met het voornemen. Na acht weken ontbindt KVK bij beschikking, tenzij de gronden weg zijn. Tegen de beschikking staat beroep open bij het College van Beroep voor het bedrijfsleven.",
+      "purpose": "Rechtspersonen die niet meer functioneren verdwijnen uit het Handelsregister (Burgerlijk Wetboek boek 2, artikel 19a).",
+      "trigger": "Signalen dat een rechtspersoon niet meer functioneert, zoals een gegeven in onderzoek of een ontbrekende jaarrekening.",
+      "subject": "Ambtshalve ontbinding van een rechtspersoon",
+      "processingDeadline": "P16W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "575dca48-4ca1-5ab8-91e1-449e150305ea",
+      "handling": {
+        "defaultGroup": "kvk-handhaving"
+      },
+      "workflowDefinition": "96086c64-021b-52fd-8e38-ed64e31bcca6",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw"
+      ],
+      "remedy": {
+        "enabled": true,
+        "kind": "beroep",
+        "termDays": 42,
+        "body": "het College van Beroep voor het bedrijfsleven",
+        "caseType": "b3c1a000-0000-4000-a000-00000000be30",
+        "id": "objection",
+        "label": "Beroep registreren",
+        "description": "Pas na de bekendgemaakte beschikking. Maakt een beroepszaak die aan deze zaak hangt."
+      }
+    },
+    {
+      "id": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "identifier": "kvk-bestuursverbod",
+      "title": "Bestuursverbod registreren",
+      "shortName": "Bestuursverbod",
+      "category": "Kwaliteit en handhaving",
+      "colour": "red",
+      "icon": "AlertOctagonOutline",
+      "description": "De griffier van de rechtbank stuurt een onherroepelijk bestuursverbod. KVK schrijft het verbod in en schrijft de bestuurder uit bij de rechtspersonen die het verbod noemt.",
+      "purpose": "Een bestuursverbod staat zo snel mogelijk in het Handelsregister.",
+      "trigger": "Een bericht van de griffier met een onherroepelijke uitspraak.",
+      "subject": "Inschrijving van een bestuursverbod",
+      "processingDeadline": "P2D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "4cdc0df4-3f87-597d-a150-a12c120c4333",
+      "handling": {
+        "defaultGroup": "kvk-juridische-zaken"
+      },
+      "workflowDefinition": "fdfabb1f-a25b-5b4d-820d-1455dc3d8654",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw",
+        "strafrechtelijk"
+      ],
+      "remedy": {
+        "enabled": false
+      },
+      "defaultUrgency": "high"
+    },
+    {
+      "id": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "identifier": "kvk-uittreksel",
+      "title": "Uittreksel Handelsregister",
+      "shortName": "Uittreksel",
+      "category": "Producten",
+      "colour": "teal",
+      "icon": "FileCertificateOutline",
+      "description": "Iemand bestelt een uittreksel uit het Handelsregister of het UBO-register, bijvoorbeeld een digitaal gewaarmerkt uittreksel voor de bank. Dit is een product, geen besluit.",
+      "purpose": "Wie een uittreksel bestelt, krijgt het snel en betaald.",
+      "trigger": "Een bestelling op kvk.nl, in Mijn KVK of op kantoor.",
+      "subject": "Levering van een uittreksel",
+      "processingDeadline": "P1D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "b5cff012-d5f1-5c99-b9e1-9df6b4b3d61c",
+      "handling": {
+        "defaultGroup": "kvk-registratie"
+      },
+      "workflowDefinition": "a974dfb1-4a3d-5b61-882a-75bc214200ad",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw"
+      ],
+      "remedy": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "identifier": "kvk-lei",
+      "title": "LEI aanvragen of verlengen",
+      "shortName": "LEI",
+      "category": "Producten",
+      "colour": "teal",
+      "icon": "TagOutline",
+      "description": "Een rechtspersoon vraagt een Legal Entity Identifier aan of verlengt die. Een LEI moet ieder jaar worden verlengd.",
+      "purpose": "De rechtspersoon heeft een geldige LEI.",
+      "trigger": "Een aanvraag of verlenging online.",
+      "subject": "Uitgifte of verlenging van een LEI",
+      "processingDeadline": "P1W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "1da2b087-ed16-5dad-bd0d-5d99bef7e1d8",
+      "handling": {
+        "defaultGroup": "kvk-registratie"
+      },
+      "workflowDefinition": "93195665-8983-5bf1-9e21-ab78cb44d591",
+      "legalBasis": "public_task",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw"
+      ],
+      "remedy": {
+        "enabled": false
+      }
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "6feacbcd-e3b8-59d2-a8f7-f78294473caf",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "8841e376-144e-5282-80f4-83d944fadb89",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "d2bfeb07-545b-5fb9-a474-3032f2085e75",
+      "name": "indieningswijze",
+      "definition": "Ingediend via",
+      "description": "Hoe de opgave of melding binnenkwam.",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 3,
+      "enumValues": [
+        "online",
+        "afspraak op kantoor",
+        "notaris",
+        "post",
+        "Digimelding",
+        "griffie"
+      ],
+      "group": "Registratie"
+    },
+    {
+      "id": "23a99b50-33c6-56f6-b565-ad52a78244b7",
+      "name": "grondAfscherming",
+      "definition": "Grond voor afscherming",
+      "description": "Waarom het adres wordt afgeschermd (Handelsregisterbesluit 2008, artikel 51).",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 4,
+      "enumValues": [
+        "eenmanszaak met openbaar postadres",
+        "concrete dreiging",
+        "beroepsgebonden dreiging"
+      ],
+      "group": "Afscherming"
+    },
+    {
+      "id": "d34bc5bb-f87d-5ae6-9f73-69ea842dd9eb",
+      "name": "spoed",
+      "definition": "Spoed",
+      "description": "De indiener vraagt om spoed vanwege een dreiging.",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 5,
+      "enumValues": [
+        "ja",
+        "nee"
+      ],
+      "group": "Afscherming"
+    },
+    {
+      "id": "d39f6fc7-7c2a-530e-b5eb-3db0c95de38c",
+      "name": "correspondentieadres",
+      "definition": "Correspondentieadres",
+      "description": "Het adres waar KVK de ondernemer na de afscherming bereikt.",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 6,
+      "group": "Afscherming",
+      "sensitive": true
+    },
+    {
+      "id": "0f28bc22-20c4-5ed7-a4f1-b54b8411cffd",
+      "name": "datumAfscherming",
+      "definition": "Datum afscherming",
+      "description": "De dag waarop het adres is afgeschermd.",
+      "propertyType": "date",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 7,
+      "group": "Afscherming"
+    },
+    {
+      "id": "4e81e9c6-72f4-5a0c-a26b-5acba565d831",
+      "name": "weigeringsgrond",
+      "definition": "Weigeringsgrond",
+      "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
+      "propertyType": "string",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "order": 8,
+      "enumValues": [
+        "indiener niet bevoegd",
+        "in strijd met de wet of openbare orde",
+        "onvolledig of tegenstrijdig",
+        "in strijd met een ander basisregister",
+        "gerede twijfel"
+      ],
+      "group": "Besluit"
+    },
+    {
+      "id": "b35c4cf7-7e68-5aab-a6e9-d00d26ff92c5",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "e027fd4a-0a9d-517e-aaaf-d2c470ab046a",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "13820d55-1d7a-5aad-b3ca-2a28e51fb4ab",
+      "name": "indieningswijze",
+      "definition": "Ingediend via",
+      "description": "Hoe de opgave of melding binnenkwam.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 3,
+      "enumValues": [
+        "online",
+        "afspraak op kantoor",
+        "notaris",
+        "post",
+        "Digimelding",
+        "griffie"
+      ],
+      "group": "Registratie"
+    },
+    {
+      "id": "5c890a20-37b9-52fa-9123-5c7dab198a9f",
+      "name": "soortMelder",
+      "definition": "Melder",
+      "description": "Wie de melding deed.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 4,
+      "enumValues": [
+        "bestuursorgaan",
+        "burger",
+        "de onderneming zelf",
+        "instelling met een UBO-discrepantie",
+        "KVK zelf"
+      ],
+      "group": "Melding"
+    },
+    {
+      "id": "fe62ee3e-ede7-54e7-b5c9-54a616735bab",
+      "name": "betwistGegeven",
+      "definition": "Betwist gegeven",
+      "description": "Welk gegeven volgens de melder niet klopt, bijvoorbeeld het bezoekadres.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 5,
+      "group": "Melding"
+    },
+    {
+      "id": "92df57d7-a432-5815-8d9a-a317bd3827c5",
+      "name": "voorgesteldeWaarde",
+      "definition": "Voorgestelde waarde",
+      "description": "Wat het gegeven volgens de melder moet zijn, als dat bekend is.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 6,
+      "group": "Melding"
+    },
+    {
+      "id": "dc107862-bab1-5524-b92b-fc30fe0f8c72",
+      "name": "reactietermijnTot",
+      "definition": "Reactietermijn tot",
+      "description": "De dag waarop de reactie van de onderneming binnen moet zijn.",
+      "propertyType": "date",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 7,
+      "group": "Onderzoek"
+    },
+    {
+      "id": "6e0de32b-9447-50d4-8838-c5d38e944a59",
+      "name": "uitkomst",
+      "definition": "Uitkomst",
+      "description": "Wat KVK over het gegeven besluit.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 8,
+      "enumValues": [
+        "gegeven gewijzigd",
+        "gegeven gehandhaafd",
+        "onderneming uitgeschreven"
+      ],
+      "group": "Besluit"
+    },
+    {
+      "id": "c94233d9-7473-53e2-86d6-885665bf3bd1",
+      "name": "doorgestuurdNaar",
+      "definition": "Doorgestuurd naar",
+      "description": "Waar de melding naartoe ging als KVK er niet over gaat.",
+      "propertyType": "string",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "order": 9,
+      "enumValues": [
+        "beheerder BRP",
+        "beheerder BAG",
+        "Minister van Financiën"
+      ],
+      "group": "Melding"
+    },
+    {
+      "id": "3ffa2de5-18f0-5ccd-abb1-ec90d2d774d4",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "57e1647c-439e-5ddf-a4fd-d8e0dde66de4",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "0dc77242-b874-51f1-931f-d68e37e03051",
+      "name": "rechtsvorm",
+      "definition": "Rechtsvorm",
+      "description": "De rechtsvorm zoals die in het Handelsregister komt.",
+      "propertyType": "string",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 3,
+      "enumValues": [
+        "eenmanszaak",
+        "vennootschap onder firma",
+        "maatschap",
+        "commanditaire vennootschap",
+        "besloten vennootschap",
+        "naamloze vennootschap",
+        "stichting",
+        "vereniging",
+        "vereniging van eigenaars",
+        "coöperatie",
+        "buitenlandse rechtspersoon"
+      ],
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "42df6610-4f3b-57f3-99e5-bc33c4105f6a",
+      "name": "aanleiding",
+      "definition": "Aanleiding",
+      "description": "Waarom de onderneming is geselecteerd.",
+      "propertyType": "string",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 4,
+      "enumValues": [
+        "vergelijking met de Belastingdienst",
+        "tip",
+        "geen adres"
+      ],
+      "group": "Selectie"
+    },
+    {
+      "id": "39ecd443-8601-5763-aa8d-9eb7668aff63",
+      "name": "reactietermijnTot",
+      "definition": "Reactietermijn tot",
+      "description": "Vier weken na de brief over het voornemen. De reactietermijn begint met de brief over het voornemen.",
+      "propertyType": "date",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 5,
+      "group": "Voornemen"
+    },
+    {
+      "id": "683ebd21-4a93-5a0d-ba10-8096addd378e",
+      "name": "uitkomst",
+      "definition": "Uitkomst",
+      "description": "Of de onderneming ingeschreven blijft.",
+      "propertyType": "string",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 6,
+      "enumValues": [
+        "activiteit aangetoond",
+        "uitgeschreven"
+      ],
+      "group": "Besluit"
+    },
+    {
+      "id": "e563fb32-70ab-5f2d-861f-1d2779ed52c8",
+      "name": "datumInschrijving",
+      "definition": "Datum inschrijving",
+      "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
+      "propertyType": "date",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "order": 7,
+      "group": "Registratie"
+    },
+    {
+      "id": "a136d622-4984-5ffd-94df-412f206b8fcf",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "2384a915-2453-5984-bd90-8b90e4b3c219",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "c4958228-6779-52cc-8b32-2c53741f0082",
+      "name": "rechtsvorm",
+      "definition": "Rechtsvorm",
+      "description": "De rechtsvorm zoals die in het Handelsregister komt.",
+      "propertyType": "string",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 3,
+      "enumValues": [
+        "eenmanszaak",
+        "vennootschap onder firma",
+        "maatschap",
+        "commanditaire vennootschap",
+        "besloten vennootschap",
+        "naamloze vennootschap",
+        "stichting",
+        "vereniging",
+        "vereniging van eigenaars",
+        "coöperatie",
+        "buitenlandse rechtspersoon"
+      ],
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "6c3da392-be53-5cac-9717-c23bc6c789df",
+      "name": "gronden",
+      "definition": "Gronden",
+      "description": "De gronden voor ontbinding die gelden. Er moeten er ten minste twee zijn.",
+      "propertyType": "string",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 4,
+      "group": "Voornemen"
+    },
+    {
+      "id": "ebf00054-66fd-5dc0-b988-da9b2f70dfb4",
+      "name": "datumVoornemen",
+      "definition": "Datum voornemen",
+      "description": "De dag waarop de aangetekende brief met het voornemen is verstuurd.",
+      "propertyType": "date",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 5,
+      "group": "Voornemen"
+    },
+    {
+      "id": "a86f4808-1401-53fa-9c4f-e088720c0820",
+      "name": "eindeWachttermijn",
+      "definition": "Einde wachttermijn",
+      "description": "Acht weken na het voornemen. Daarna kan KVK ontbinden.",
+      "propertyType": "date",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 6,
+      "group": "Voornemen"
+    },
+    {
+      "id": "b0caca97-b022-511e-8166-b7a57b287f49",
+      "name": "publicatieStaatscourant",
+      "definition": "Publicatie in de Staatscourant",
+      "description": "De verwijzing naar de publicatie, als het voornemen in de Staatscourant moet.",
+      "propertyType": "string",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 7,
+      "group": "Voornemen"
+    },
+    {
+      "id": "44d8fc28-6de2-508d-a830-79e9aa45cd7f",
+      "name": "datumOntbinding",
+      "definition": "Datum ontbinding",
+      "description": "De dag van de beschikking tot ontbinding.",
+      "propertyType": "date",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "order": 8,
+      "group": "Besluit"
+    },
+    {
+      "id": "2669e7e2-6027-5936-a6b8-a9c520ca5d56",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "6aee6181-7e29-56ee-aa7b-4d1c0407c323",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "a4cd8d34-ec18-536d-b63f-4a6535c4afe0",
+      "name": "zaaknummerRechtbank",
+      "definition": "Zaaknummer rechtbank",
+      "description": "Het zaaknummer van de uitspraak.",
+      "propertyType": "string",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 3,
+      "group": "Uitspraak"
+    },
+    {
+      "id": "8ae49c64-25f8-5b25-8846-545013dd8692",
+      "name": "datumIngangVerbod",
+      "definition": "Ingang verbod",
+      "description": "De eerste dag van het bestuursverbod.",
+      "propertyType": "date",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 4,
+      "group": "Uitspraak"
+    },
+    {
+      "id": "4f82c00f-9a6c-51cc-afff-cc8259b3cad8",
+      "name": "datumEindeVerbod",
+      "definition": "Einde verbod",
+      "description": "De laatste dag van het bestuursverbod.",
+      "propertyType": "date",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 5,
+      "group": "Uitspraak"
+    },
+    {
+      "id": "b79a3f07-bc14-5477-a8ca-a8d6ba5c6e17",
+      "name": "datumInschrijving",
+      "definition": "Datum inschrijving",
+      "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
+      "propertyType": "date",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "order": 6,
+      "group": "Registratie"
+    },
+    {
+      "id": "40191e06-945b-5fb9-ae94-0750fc83a427",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "e4b6355e-be3a-5c55-8768-3b48fb280672",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "e8114ad0-82ee-52d5-b270-97533c577f31",
+      "name": "soortUittreksel",
+      "definition": "Soort uittreksel",
+      "description": "Welk uittreksel is besteld.",
+      "propertyType": "string",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "order": 3,
+      "enumValues": [
+        "online inzien",
+        "digitaal gewaarmerkt",
+        "papier gewaarmerkt",
+        "UBO-register"
+      ],
+      "group": "Bestelling"
+    },
+    {
+      "id": "22dd0962-aa8e-5aa5-8404-96578702ba0c",
+      "name": "prijs",
+      "definition": "Prijs",
+      "description": "De prijs in euro. Een digitaal gewaarmerkt uittreksel kost 9,60 euro.",
+      "propertyType": "number",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "order": 4,
+      "defaultValue": "9.60",
+      "group": "Kosten",
+      "minimum": 0
+    },
+    {
+      "id": "c7daed11-9834-5618-bbc4-8448e5ae745b",
+      "name": "datumBetaling",
+      "definition": "Datum betaling",
+      "description": "De dag waarop de betaling binnenkwam.",
+      "propertyType": "date",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "order": 5,
+      "group": "Bestelling"
+    },
+    {
+      "id": "857f14c9-463d-5911-8ec8-870385c160b3",
+      "name": "kvkNummer",
+      "definition": "KVK-nummer",
+      "description": "Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.",
+      "propertyType": "string",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 1,
+      "pattern": "^[0-9]{8}$",
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "b610893b-282e-5fea-800f-6ee149619d2d",
+      "name": "handelsnaam",
+      "definition": "Handelsnaam",
+      "description": "De naam waaronder de onderneming handelt.",
+      "propertyType": "string",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 2,
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
+      "id": "dd2883d6-ffaf-528c-91fc-90c663f8d4f9",
+      "name": "soortAanvraag",
+      "definition": "Soort aanvraag",
+      "description": "Of het een nieuwe LEI, een verlenging of een heropening is.",
+      "propertyType": "string",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 3,
+      "enumValues": [
+        "eerste registratie",
+        "verlenging",
+        "heropening"
+      ],
+      "group": "LEI"
+    },
+    {
+      "id": "2a0efe53-1ffd-59cd-be66-5980f148bbf9",
+      "name": "prijs",
+      "definition": "Prijs",
+      "description": "De prijs in euro: 80,00 euro voor een eerste registratie, 49,20 euro voor een verlenging.",
+      "propertyType": "number",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 4,
+      "defaultValue": "80.00",
+      "group": "Kosten",
+      "minimum": 0
+    },
+    {
+      "id": "17a1b680-c99c-5950-916d-fe4c58de19dd",
+      "name": "datumBetaling",
+      "definition": "Datum betaling",
+      "description": "De dag waarop de betaling binnenkwam.",
+      "propertyType": "date",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 5,
+      "group": "LEI"
+    },
+    {
+      "id": "18be1903-a3d4-5e60-b7ad-239f6880f2a5",
+      "name": "leiCode",
+      "definition": "LEI-code",
+      "description": "De code van twintig tekens.",
+      "propertyType": "string",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 6,
+      "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+      "group": "LEI"
+    },
+    {
+      "id": "430495d4-14aa-5da1-beca-be274eba2684",
+      "name": "verlengdatum",
+      "definition": "Verlengdatum",
+      "description": "De dag waarop de LEI opnieuw moet worden verlengd.",
+      "propertyType": "date",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "order": 7,
+      "group": "LEI"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "8621d0b1-e5a8-58eb-8fc1-abbc2369e1d9",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "De opgave is binnengekomen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "93ec6643-bd1a-586b-9cd8-567ff2d9c7ea",
+      "phase": "Controle",
+      "name": "In behandeling",
+      "description": "We controleren of de indiener bevoegd is en of de opgave juist is.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "in-progress",
+      "checklist": [
+        {
+          "title": "Grond voor afscherming vaststellen",
+          "required": false
+        },
+        {
+          "title": "Bewijs van de dreiging beoordelen",
+          "required": false
+        },
+        {
+          "title": "Correspondentieadres vastleggen",
+          "required": false
+        }
+      ],
+      "colour": "purple"
+    },
+    {
+      "id": "ce7c6a25-4326-5826-979b-54630aef8d24",
+      "phase": "Controle",
+      "name": "Wacht op aanvulling",
+      "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "pending-info",
+      "phaseTermDays": 14,
+      "waitingOn": "applicant",
+      "colour": "orange"
+    },
+    {
+      "id": "be85125c-6c4e-5e34-aca1-572c301f2b25",
+      "phase": "Beoordeling",
+      "name": "Beoordeling",
+      "description": "De opgave is gecontroleerd. De medewerker schrijft in of bereidt een weigering voor.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "review",
+      "colour": "purple"
+    },
+    {
+      "id": "2e1995f5-89ea-5d8e-a35b-9a8e508f16a7",
+      "name": "Afgehandeld",
+      "description": "Het bezoekadres is afgeschermd. De indiener heeft een bevestiging.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "e31dcb40-57c4-554b-a2ca-e17338c2ab7f",
+      "offPath": true,
+      "name": "Geweigerd",
+      "description": "De opgave is geweigerd. De indiener kan bezwaar maken.",
+      "order": 96,
+      "isFinal": true,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "closed",
+      "colour": "red"
+    },
+    {
+      "id": "e92ed43a-031d-5795-87ff-a9e88c4eeefc",
+      "offPath": true,
+      "name": "Ingetrokken",
+      "description": "De indiener heeft de opgave ingetrokken.",
+      "order": 97,
+      "isFinal": true,
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "636b707b-6621-5884-b36d-0c82db6705eb",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "De melding is binnengekomen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "01b57dbd-d5b3-5132-8994-15e6d2c0f060",
+      "phase": "Onderzoek",
+      "name": "In onderzoek",
+      "description": "Het gegeven staat in onderzoek. Ieder uittreksel laat dat zien.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "in-progress",
+      "checklist": [
+        {
+          "title": "Aantekening in onderzoek plaatsen",
+          "required": false
+        },
+        {
+          "title": "Brief aan de onderneming sturen",
+          "required": false
+        }
+      ],
+      "colour": "purple"
+    },
+    {
+      "id": "12c80494-de6e-5d98-a551-79803076d496",
+      "phase": "Onderzoek",
+      "name": "Wacht op aanvulling",
+      "description": "De onderneming is om bewijs gevraagd. We wachten op de reactie.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "pending-info",
+      "phaseTermDays": 14,
+      "waitingOn": "applicant",
+      "colour": "orange"
+    },
+    {
+      "id": "3d5bb882-bc7b-5cdb-b47a-f525c6711479",
+      "phase": "Besluit",
+      "name": "Beoordeling",
+      "description": "We wegen het bewijs en bereiden het besluit voor.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "review",
+      "colour": "purple"
+    },
+    {
+      "id": "a8d7f97d-85c0-5329-84bd-28b454b3b3d7",
+      "name": "Afgehandeld",
+      "description": "Het besluit is genomen en bekendgemaakt aan de onderneming en de melder.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "2608e070-ecab-5513-86a0-e025f160e778",
+      "offPath": true,
+      "name": "Overgedragen",
+      "description": "De melding is doorgestuurd naar wie erover gaat.",
+      "order": 96,
+      "isFinal": true,
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "3161d833-d932-59e8-a7ef-48934996f39c",
+      "phase": "Selectie",
+      "name": "Geselecteerd",
+      "description": "De onderneming lijkt niet meer actief en is geselecteerd.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "a75d4343-7b56-52d2-af9d-6ed0ef9e4ffe",
+      "phase": "Voornemen",
+      "name": "Voornemen verzonden",
+      "description": "De ondernemer heeft het voornemen gekregen en vier weken om te reageren.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "role": "pending-info",
+      "phaseTermDays": 28,
+      "waitingOn": "applicant",
+      "colour": "orange"
+    },
+    {
+      "id": "9d8397b4-73b6-5171-9108-cb7247caba65",
+      "phase": "Besluit",
+      "name": "Beoordeling",
+      "description": "We beoordelen de reactie, of het uitblijven ervan.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "role": "review",
+      "colour": "purple"
+    },
+    {
+      "id": "fe2cc265-8764-5937-ad81-8d0d146ca776",
+      "name": "Afgehandeld",
+      "description": "De onderneming is actief en blijft ingeschreven.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "1e1aa563-5fc4-52d7-be9b-a8b2f89547d9",
+      "name": "Uitgeschreven",
+      "description": "De onderneming is ambtshalve uitgeschreven.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "575dca48-4ca1-5ab8-91e1-449e150305ea",
+      "phase": "Signaal",
+      "name": "Geselecteerd",
+      "description": "Signalen wijzen erop dat de rechtspersoon niet meer functioneert.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "role": "intake",
+      "checklist": [
+        {
+          "title": "Gronden vaststellen, ten minste twee",
+          "required": false
+        }
+      ],
+      "colour": "blue"
+    },
+    {
+      "id": "b2f021ec-f848-5575-860c-3c660e1f2e43",
+      "phase": "Voornemen",
+      "name": "Voornemen verzonden",
+      "description": "Het voornemen is aangetekend verstuurd en staat in het register. De wachttermijn loopt acht weken.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "role": "pending-info",
+      "phaseTermDays": 56,
+      "waitingOn": "applicant",
+      "checklist": [
+        {
+          "title": "Voornemen in het register aantekenen",
+          "required": false
+        },
+        {
+          "title": "Voornemen in de Staatscourant publiceren als dat moet",
+          "required": false
+        }
+      ],
+      "colour": "orange"
+    },
+    {
+      "id": "25ffc82f-4b88-5299-9835-8cda42709cff",
+      "phase": "Besluit",
+      "name": "Beoordeling",
+      "description": "We gaan na of de gronden er nog zijn.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "role": "review",
+      "colour": "purple"
+    },
+    {
+      "id": "40e94ba8-77fc-5633-8091-67e17bf088a0",
+      "name": "Ontbonden",
+      "description": "De rechtspersoon is bij beschikking ontbonden.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "0d74d9bd-b1c9-5bb3-a016-28d34065f431",
+      "name": "Ingetrokken",
+      "description": "Het voornemen is ingetrokken. De rechtspersoon blijft bestaan.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "4cdc0df4-3f87-597d-a150-a12c120c4333",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "Het bericht van de griffier is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "235448ad-4eda-58e3-9079-449ae0eac7f2",
+      "phase": "Verwerking",
+      "name": "In behandeling",
+      "description": "We controleren de uitspraak en schrijven de bestuurder uit.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "role": "in-progress",
+      "checklist": [
+        {
+          "title": "Bestuurder uitschrijven bij iedere genoemde rechtspersoon",
+          "required": false
+        }
+      ],
+      "colour": "purple"
+    },
+    {
+      "id": "f730adae-70bb-5703-b298-635fe876b901",
+      "name": "Ingeschreven",
+      "description": "Het bestuursverbod staat in het Handelsregister.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "b5cff012-d5f1-5c99-b9e1-9df6b4b3d61c",
+      "phase": "Bestelling",
+      "name": "Besteld",
+      "description": "De bestelling is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "d4003b8b-756a-57d9-bbc7-b05f61f76b8c",
+      "phase": "Levering",
+      "name": "Betaald",
+      "description": "De betaling is binnen.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "role": "in-progress",
+      "colour": "green"
+    },
+    {
+      "id": "e67596ae-422c-5694-9c56-23094d3c63dc",
+      "name": "Geleverd",
+      "description": "Het uittreksel is geleverd.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "808cee72-792f-5fec-9066-bd538f9fb574",
+      "offPath": true,
+      "name": "Ingetrokken",
+      "description": "De bestelling is geannuleerd.",
+      "order": 94,
+      "isFinal": true,
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "role": "closed",
+      "colour": "grey"
+    },
+    {
+      "id": "1da2b087-ed16-5dad-bd0d-5d99bef7e1d8",
+      "phase": "Aanvraag",
+      "name": "Besteld",
+      "description": "De aanvraag is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "612ff204-7d10-55d3-9ed8-8966cb4cade2",
+      "phase": "Controle",
+      "name": "Betaald",
+      "description": "De betaling is binnen. We controleren de gegevens van de rechtspersoon.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "role": "in-progress",
+      "colour": "green"
+    },
+    {
+      "id": "307f5fc3-83d4-53f4-9eec-81676cd04b49",
+      "name": "Uitgegeven",
+      "description": "De LEI is uitgegeven of verlengd.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "a1974c92-e43a-57a9-87ba-fb80ca3526b9",
+      "offPath": true,
+      "name": "Ingetrokken",
+      "description": "De aanvraag is geannuleerd.",
+      "order": 94,
+      "isFinal": true,
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "role": "closed",
+      "colour": "grey"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "4862ea5b-701a-5c7a-b9c0-68a62b53e203",
+      "name": "Ondernemer",
+      "description": "De ondernemer die de opgave doet.",
+      "genericRole": "initiator",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "830e8f31-c16b-5bda-84fd-31f44a631f6c",
+      "name": "Medewerker afscherming",
+      "description": "De medewerker die het verzoek beoordeelt en het adres afschermt.",
+      "genericRole": "handler",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "83268332-c7d0-5c21-a64a-b2e294d369de",
+      "name": "Juridisch medewerker",
+      "description": "Neemt het besluit bij een weigering of een ambtshalve besluit.",
+      "genericRole": "decision_maker",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "e6670c4c-83f1-553d-bb34-482fcd27b546",
+      "name": "Teamleider",
+      "description": "Kijkt mee bij een weigering en bij escalaties.",
+      "genericRole": "coordinator",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "3b35cc68-ddf3-5b6b-81eb-9afdb8d06525",
+      "name": "Melder",
+      "description": "De organisatie of persoon die het gegeven meldde.",
+      "genericRole": "initiator",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "a8995dda-975a-5cad-bd8a-75143b21dcb7",
+      "name": "Onderneming",
+      "description": "De onderneming of rechtspersoon waar het gegeven over gaat.",
+      "genericRole": "stakeholder",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "f915f12b-4a34-5287-b2fa-8a1ac42f341f",
+      "name": "Medewerker kwaliteit",
+      "description": "De medewerker die het gegeven onderzoekt.",
+      "genericRole": "handler",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "e17b4e33-0e2c-58f8-ae0b-9f70dae66fe8",
+      "name": "Juridisch medewerker",
+      "description": "Neemt het besluit bij een weigering of een ambtshalve besluit.",
+      "genericRole": "decision_maker",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "a881068e-c4c9-5344-8ab5-f7985e6be51f",
+      "name": "Teamleider",
+      "description": "Kijkt mee bij een weigering en bij escalaties.",
+      "genericRole": "coordinator",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "1082f578-1e3c-59bb-8f6b-a02352e1827e",
+      "name": "Ondernemer",
+      "description": "De ondernemer die de opgave doet.",
+      "genericRole": "initiator",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "8a942b57-b24b-56b6-82ac-89e5a9149853",
+      "name": "Medewerker handhaving",
+      "description": "De medewerker die de deregistratie behandelt.",
+      "genericRole": "handler",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "e277bb68-a9fb-5add-a269-b091038afc8b",
+      "name": "Juridisch medewerker",
+      "description": "Neemt het besluit bij een weigering of een ambtshalve besluit.",
+      "genericRole": "decision_maker",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "63eda4c8-f2f7-59e0-834b-84fc3ab6a095",
+      "name": "Teamleider",
+      "description": "Kijkt mee bij een weigering en bij escalaties.",
+      "genericRole": "coordinator",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "a4f47a7b-9ce0-5424-ac3e-d9ed137ea130",
+      "name": "Rechtspersoon",
+      "description": "De rechtspersoon die KVK wil ontbinden.",
+      "genericRole": "stakeholder",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "d6890ff5-e050-53cd-a0ef-6015f9ce8a24",
+      "name": "Bestuurder",
+      "description": "Een ingeschreven bestuurder, die het voornemen ook krijgt.",
+      "genericRole": "stakeholder",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "e7d7abe8-2402-5edd-8e0c-fbcf4c03f723",
+      "name": "Medewerker handhaving",
+      "description": "De medewerker die de ontbinding voorbereidt.",
+      "genericRole": "handler",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "910f0587-031f-5c70-9f07-b93abbd0a2ef",
+      "name": "Juridisch medewerker",
+      "description": "Neemt het besluit bij een weigering of een ambtshalve besluit.",
+      "genericRole": "decision_maker",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "2e3f47e5-adaa-536d-8c46-afc3990bc9f2",
+      "name": "Teamleider",
+      "description": "Kijkt mee bij een weigering en bij escalaties.",
+      "genericRole": "coordinator",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "1d50324b-ffe3-5754-961a-d5e76fe919e4",
+      "name": "Griffier",
+      "description": "De griffier van de rechtbank die de uitspraak stuurt.",
+      "genericRole": "initiator",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426"
+    },
+    {
+      "id": "49da09bd-cd5a-574e-bb24-9d379f2ebbf5",
+      "name": "Betrokkene",
+      "description": "De bestuurder tegen wie het verbod geldt.",
+      "genericRole": "stakeholder",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426"
+    },
+    {
+      "id": "bccc65dc-9813-5d92-a3aa-19d4c999280f",
+      "name": "Juridisch medewerker",
+      "description": "De medewerker die het verbod inschrijft.",
+      "genericRole": "handler",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426"
+    },
+    {
+      "id": "a9843410-a685-5431-b2ce-d0a5313633e1",
+      "name": "Teamleider",
+      "description": "Kijkt mee bij een weigering en bij escalaties.",
+      "genericRole": "coordinator",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426"
+    },
+    {
+      "id": "755bba1e-8c71-5d85-9f23-9a8ae1d3fb8c",
+      "name": "Besteller",
+      "description": "Wie het uittreksel bestelt.",
+      "genericRole": "initiator",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692"
+    },
+    {
+      "id": "f7fe7613-45f5-5d22-a3a3-c385dc6c0e41",
+      "name": "Medewerker",
+      "description": "De medewerker die de bestelling volgt.",
+      "genericRole": "handler",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692"
+    },
+    {
+      "id": "d48e8e77-9620-508b-938a-d208bbeda739",
+      "name": "Bestuurder",
+      "description": "De bestuurder die de opgave namens de rechtspersoon doet.",
+      "genericRole": "initiator",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b"
+    },
+    {
+      "id": "c3a922ce-abcf-5cb4-95e4-e30496bbf434",
+      "name": "Medewerker",
+      "description": "De medewerker die de aanvraag controleert.",
+      "genericRole": "handler",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b"
+    }
+  ],
+  "documentTypes": [
+    {
+      "id": "0f7f3437-cfa8-5093-a4fa-037a6d986aa3",
+      "name": "Verzoek afscherming",
+      "description": "Het verzoek, of het formulier voor afschermen bij dreiging.",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "category": "Opgave"
+    },
+    {
+      "id": "dc7ad47a-f632-5c18-abc5-e3c504999fd1",
+      "name": "Bewijs van dreiging",
+      "description": "Een bewijs van de dreiging, zoals een kopie van de aangifte of een bewijs van politiebescherming.",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "category": "Opgave"
+    },
+    {
+      "id": "7068e334-2df9-5eb4-ab37-d464905093b7",
+      "name": "Aanvulling",
+      "description": "Gegevens of stukken die de indiener op ons verzoek nastuurt.",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "category": "Opgave"
+    },
+    {
+      "id": "846b0be3-34a5-5a66-96d5-ac8c890fe6e6",
+      "name": "Bevestiging",
+      "description": "Het bericht dat het adres is afgeschermd.",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "7488ca43-c94d-5971-90be-0158c267dfea",
+      "name": "Weigeringsbesluit",
+      "description": "Het besluit waarin staat waarom het verzoek is geweigerd, met de bezwaarclausule.",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zeer_geheim",
+      "category": "Besluit"
+    },
+    {
+      "id": "adc82e6d-e0c0-57a5-b8d6-7babfcf4a423",
+      "name": "Melding",
+      "description": "De terugmelding met het betwiste gegeven en het bewijs van de melder.",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "c9a20de3-4697-5cfe-bab4-bc6d42c8335f",
+      "name": "Brief aan de onderneming",
+      "description": "De brief waarin KVK de onderneming om bewijs vraagt.",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "df5e74ec-0e3f-5e32-ad63-b5ae381762d4",
+      "name": "Reactie onderneming",
+      "description": "Het bewijs dat de onderneming stuurt, zoals een huurcontract of recente facturen.",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "22f3cafd-01df-58d3-9525-f401ba8985ac",
+      "name": "Besluit",
+      "description": "Het besluit over het gegeven, met de bezwaarclausule.",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Besluit"
+    },
+    {
+      "id": "2affc3ab-f1ae-5f2a-826a-ab4723042dc2",
+      "name": "Voornemen tot uitschrijving",
+      "description": "De brief aan de ondernemer met het voornemen en de reactietermijn.",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "251f97a7-fd80-5b6a-b33f-a7cf9be2ee71",
+      "name": "Bewijs van activiteit",
+      "description": "Aangiften, recente zakelijke bankafschriften of e-mails die laten zien dat de onderneming actief is.",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "7d733bdb-7059-5cbe-8f17-4949ebed13ea",
+      "name": "Besluit tot uitschrijving",
+      "description": "Het besluit om de onderneming uit te schrijven, met de bezwaarclausule.",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Besluit"
+    },
+    {
+      "id": "d043a870-b3ba-5dab-9a69-f9ae51f9b78e",
+      "name": "Signaal",
+      "description": "De signalen die laten zien dat de rechtspersoon niet meer functioneert.",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "f85cc848-1b5c-55c1-b4e6-ceb4c3235062",
+      "name": "Voornemen tot ontbinding",
+      "description": "De aangetekende brief met het voornemen en de gronden.",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "2fc3d28d-c936-5dfe-aa20-212e8c1582b1",
+      "name": "Reactie rechtspersoon",
+      "description": "De reactie van de rechtspersoon of een bestuurder op het voornemen.",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "020f5ee0-3299-54f9-a8cb-953db08eb24f",
+      "name": "Beschikking tot ontbinding",
+      "description": "De beschikking waarmee KVK de rechtspersoon ontbindt.",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Besluit"
+    },
+    {
+      "id": "7ea9292e-a973-5ea5-8cdd-90d466572bdc",
+      "name": "Intrekking voornemen",
+      "description": "De brief waarin KVK het voornemen intrekt.",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "6af4caa2-146c-5226-be52-ebe108de1e9a",
+      "name": "Uitspraak",
+      "description": "De onherroepelijke uitspraak met het bestuursverbod.",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "f6f7a3ba-a6a7-5bdc-8f00-5efd97075e07",
+      "name": "Bevestiging",
+      "description": "Het bericht aan de griffier dat het verbod is ingeschreven.",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "d46db785-babf-5f24-8382-bfc04842d4ce",
+      "name": "Uittreksel",
+      "description": "Het geleverde uittreksel.",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    },
+    {
+      "id": "bbe1bb71-b6ab-51a9-9f20-7d50fe214bec",
+      "name": "Aanvraag LEI",
+      "description": "De aanvraag of verlenging.",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "isRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Opgave"
+    },
+    {
+      "id": "53ae9b9c-a5f3-56ee-8e24-cc346606afce",
+      "name": "Bevestiging",
+      "description": "Het bericht met de LEI-code.",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+      "isRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "category": "Uitgaand"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "7e1a3cca-a3bb-5d02-b0cb-1bc4a60bf8a7",
+      "name": "Afgeschermd",
+      "description": "Het bezoekadres is afgeschermd.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "c10c8dec-8cde-5984-bae2-0d4fd75fca62",
+      "name": "Geweigerd",
+      "description": "Het verzoek is geweigerd. Er staat bezwaar open.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "dd0331f7-7a01-5960-b9a0-f194dc9490cc",
+      "name": "Ingetrokken",
+      "description": "De indiener heeft de opgave ingetrokken.",
+      "archivalPeriod": "P2Y",
+      "archivalAction": "vernietigen",
+      "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba"
+    },
+    {
+      "id": "afebf0d9-296d-55fc-aeb6-5238a234b84c",
+      "name": "Gegeven gewijzigd",
+      "description": "KVK heeft het gegeven ambtshalve gewijzigd.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "2ae352af-e999-5ac5-8d1c-2bcf2c240c22",
+      "name": "Gegeven gehandhaafd",
+      "description": "Het gegeven klopt. De aantekening in onderzoek is weg.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "937ad4a2-1c18-5766-8d9c-f7aa0c13f1a2",
+      "name": "Doorgestuurd",
+      "description": "De melding is doorgestuurd naar de beheerder van een ander register of naar de Minister van Financiën.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "c0ea0aec-604e-5123-a81d-076e78f8fa26"
+    },
+    {
+      "id": "a92f0c62-3758-55fa-95ee-9f39c988c30d",
+      "name": "Uitgeschreven",
+      "description": "De onderneming is ambtshalve uitgeschreven.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "61f84865-f427-58a6-8432-d558840b7839",
+      "name": "Activiteit aangetoond",
+      "description": "De ondernemer heeft laten zien dat de onderneming actief is. Zij blijft ingeschreven.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298"
+    },
+    {
+      "id": "bf8b9c72-7df2-517d-907d-44739ac346b9",
+      "name": "Ontbonden",
+      "description": "De rechtspersoon is bij beschikking ontbonden.",
+      "archivalPeriod": "P20Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "f000eea7-edae-515e-a33e-90d53b50e08e",
+      "name": "Voornemen ingetrokken",
+      "description": "De gronden zijn weg. De rechtspersoon blijft bestaan.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0dd158ab-312b-5831-98a6-fec9f13ebd98"
+    },
+    {
+      "id": "ba6efce4-c3df-5668-8e31-32607174e3cc",
+      "name": "Ingeschreven",
+      "description": "Het bestuursverbod staat in het Handelsregister.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426"
+    },
+    {
+      "id": "e4e49e27-271a-57c5-8244-103c4402ab38",
+      "name": "Geleverd",
+      "description": "Het uittreksel is geleverd.",
+      "archivalPeriod": "P1Y",
+      "archivalAction": "vernietigen",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692"
+    },
+    {
+      "id": "96ab639c-8c1d-5bf9-ade3-ac99a5ddf823",
+      "name": "Geannuleerd",
+      "description": "De bestelling is geannuleerd.",
+      "archivalPeriod": "P1Y",
+      "archivalAction": "vernietigen",
+      "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692"
+    },
+    {
+      "id": "fc837c07-ac5b-5fb9-8f58-b9cff3ff3652",
+      "name": "Uitgegeven",
+      "description": "De LEI is uitgegeven of verlengd.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b"
+    },
+    {
+      "id": "612feb3e-4759-51f4-8073-b267eab39261",
+      "name": "Geannuleerd",
+      "description": "De aanvraag is geannuleerd.",
+      "archivalPeriod": "P1Y",
+      "archivalAction": "vernietigen",
+      "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b"
+    }
+  ]
+}
