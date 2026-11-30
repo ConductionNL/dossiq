@@ -135,7 +135,8 @@ describe('admin settings headings', () => {
 describe('a section does not repeat its own name', () => {
 	const sections = [
 		...adminRoot.matchAll(
-			/:name="t\('dossiq', '([^']+)'\)"[\s\S]*?<(\w+)(?=[\s/>])[^>]*\/?>\s*<\/CnSettingsSection>/g,
+			// The one thing a section renders, also when WhenNearView holds it back below the fold.
+			/:name="t\('dossiq', '([^']+)'\)"[\s\S]*?<(?!WhenNearView)(\w+)(?=[\s/>])[^>]*\/?>\s*(?:<\/WhenNearView>\s*)?<\/CnSettingsSection>/g,
 		),
 	]
 
