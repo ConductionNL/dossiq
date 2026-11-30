@@ -78,7 +78,7 @@ class WooReportReadLogTest extends TestCase {
 			caseIds: ['case-x', 'case-y', 'case-x', '']
 		);
 
-		$this->assertSame(2, $written);
+		$this->assertSame(expected: ['written' => 2, 'gone' => []], actual: $written);
 		$this->assertSame(['case-x', 'case-y'], array_column($trail->rows, 'object'));
 		foreach ($trail->rows as $row) {
 			$this->assertSame(WooReportReadLog::ACTION_THROUGHPUT, $row['action']);
@@ -95,11 +95,14 @@ class WooReportReadLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadOfNoCaseWritesNothing(): void {
-		$this->assertSame(0, $this->readLog(trail: null)->recordThroughputRead(readerId: 'lead', scope: ['case' => 'x'], caseIds: []));
+		$this->assertSame(
+			expected: ['written' => 0, 'gone' => []],
+			actual: $this->readLog(trail: null)->recordThroughputRead(readerId: 'lead', scope: ['case' => 'x'], caseIds: [])
+		);
 	}//end testAReadOfNoCaseWritesNothing()
 
 	/**
-	 * No audit trail, a refusing trail, or a case that cannot be found: the read is refused.
+	 * No audit trail or a refusing trail: the read is refused.
 	 *
 	 * @return void
 	 */
@@ -109,7 +112,6 @@ class WooReportReadLogTest extends TestCase {
 		$subjects = [
 			$this->readLog(trail: null),
 			$this->readLog(trail: $refusing),
-			$this->readLog(trail: new RecordingAuditTrailMapper(), cases: []),
 		];
 		foreach ($subjects as $index => $readLog) {
 			try {
@@ -121,4 +123,22 @@ class WooReportReadLogTest extends TestCase {
 			}
 		}
 	}//end testAReadThatCannotBeRecordedIsRefused()
+
+	/**
+	 * A case that is gone gets no entry and is named back; the cases that exist still get theirs.
+	 *
+	 * @return void
+	 */
+	public function testAGoneCaseGetsNoEntryAndIsNamedBack(): void {
+		$trail = new RecordingAuditTrailMapper();
+
+		$record = $this->readLog(trail: $trail, cases: ['case-x'])->recordThroughputRead(
+			readerId: 'lead',
+			scope: ['from' => '2026-11-01', 'to' => '2026-11-30'],
+			caseIds: ['case-x', 'case-gone']
+		);
+
+		$this->assertSame(expected: ['written' => 1, 'gone' => ['case-gone']], actual: $record);
+		$this->assertSame(expected: ['case-x'], actual: array_column($trail->rows, 'object'));
+	}//end testAGoneCaseGetsNoEntryAndIsNamedBack()
 }//end class
