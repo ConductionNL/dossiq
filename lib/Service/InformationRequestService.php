@@ -122,6 +122,9 @@ class InformationRequestService {
 	 * @param string $pauseReason The declared reason the suspension is registered
 	 *        under. It is what carries the reminder schedule, so an ask that names
 	 *        one gets chased and an ask that names none behaves as it always did.
+	 * @param array<string, mixed> $case The case row, handed to the sender so the
+	 *        letter is offered to the requester's portal inbox, digital post and
+	 *        paper as well as e-mail; [] sends on the case id alone.
 	 *
 	 * @return array{sent: bool, suspended: bool, instance: array<string, mixed>,
 	 *               record: array<string, mixed>|null, error: string}
@@ -139,9 +142,11 @@ class InformationRequestService {
 		int $durationDays,
 		string $rationale = '',
 		string $pauseReason = '',
+		array $case = [],
 	): array {
 		$run = new InformationRequestRun(caseId: $caseId, instance: $this->runningTermFor(caseId: $caseId));
 		$run->items = $this->cleanItems(items: $items);
+		$run->case = $case;
 		$this->refuseEmptyRequest(run: $run);
 
 		return $this->sendAndSuspend(
@@ -226,6 +231,10 @@ class InformationRequestService {
 				$run->instanceId,
 				$run->recipient,
 				['items' => $run->items, 'pauseDeadline' => $due, 'case' => $run->caseId],
+				// The case row, so the sender also offers the portal inbox,
+				// digital post and paper; without it only an e-mail address
+				// given as the recipient could ever be reached.
+				$run->case,
 			);
 		} catch (\Throwable $e) {
 			// Nothing went out, so nothing is suspended (Awb 4:15 lid 1 sub a,

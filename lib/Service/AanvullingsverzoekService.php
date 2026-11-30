@@ -242,6 +242,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			durationDays: $ask['durationDays'],
 			rationale: $ask['rationale'],
 			pauseReason: $ask['pauseReason'],
+			case: $this->caseRowOf(caseId: $ask['caseId']),
 		);
 
 		if (($outcome['sent'] ?? false) !== true) {
@@ -415,6 +416,40 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		return (string)(reset($keys));
 	}//end caseTypeOf()
+
+	/**
+	 * The case row the letter is sent on, or [] when it cannot be read.
+	 *
+	 * The sender picks the requester's channel from it (portal subject,
+	 * digital post, paper); without it a request on a portal case found no
+	 * channel and was refused as having no address (30 Nov 2026 live).
+	 *
+	 * Protected rather than private so a test can hand the row in without an
+	 * OpenRegister, like `portalSubjectOf()`.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, mixed> The case row.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 */
+	protected function caseRowOf(string $caseId): array {
+		try {
+			[$objectService, $register] = $this->openRegister();
+			$schema = (string)$this->settingsService->getConfigValue('case_schema');
+			if ($schema === '') {
+				return [];
+			}
+
+			$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+		} catch (Throwable) {
+			// Not logged here: the same read for the portal subject already
+			// says so, and the letter still goes out on the case id.
+			return [];
+		}
+
+		return is_array($case) === true ? $case : [];
+	}//end caseRowOf()
 
 	/**
 	 * The case's portal subject, or '' when it has none or cannot be read.
