@@ -126,7 +126,9 @@ test.describe('the case type carries its work instruction', () => {
 		)
 		await dismissSupportDialog(page)
 
-		await expect(page.getByText('Work instruction')).toBeVisible()
+		// Exact: the data widget also carries a visually hidden 'Edit Work
+		// instruction' hint for the field's edit control.
+		await expect(page.getByText('Work instruction', { exact: true })).toBeVisible()
 	})
 
 	// @e2e openspec/specs/case-knowledge-base/spec.md#every-case-of-a-type-shows-its-instruction
