@@ -308,14 +308,20 @@ test.describe('handing a case over', () => {
 	test('an externally homed case is in the same list and points at its home', async ({
 		page,
 	}) => {
-		await page.goto(CASES_URL, PAGE_LOAD)
-		await dismissSupportDialog(page)
-
-		await expect(page.getByText(`${RUN_PREFIX} elsewhere`)).toBeVisible()
-		await expect(page.getByText(`${RUN_PREFIX} moved`)).toBeVisible()
+		// Each case by its own exact `?title=` deep link: the unfiltered list
+		// holds every case on the instance, and two cases seeded a moment ago
+		// need not be on its first page. The claim is that an externally homed
+		// case is listed like any other, which the same list answers per title.
+		for (const title of [`${RUN_PREFIX} elsewhere`, `${RUN_PREFIX} moved`]) {
+			await page.goto(`${CASES_URL}?title=${encodeURIComponent(title)}`, PAGE_LOAD)
+			await dismissSupportDialog(page)
+			await expect(page.getByRole('row', { name: new RegExp(title, 'i') })).toBeVisible({ timeout: 30_000 })
+		}
 
 		await page.goto(`${APP_URL}cases/${cases.elsewhere}`, PAGE_LOAD)
-		await expect(page.getByText('Suite4Sociaal Domein')).toBeVisible()
+		// The home is named twice: the data card's value and the stage strip's
+		// reason line; either says it, as for the identifier below.
+		await expect(page.getByText('Suite4Sociaal Domein').first()).toBeVisible()
 		// The identifier is on the data card and in the stage strip's reason
 		// line ('handled in Suite4Sociaal Domein, as ...'); either says it.
 		await expect(page.getByText(`${RUN_PREFIX}-SD-4417`).first()).toBeVisible()

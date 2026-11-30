@@ -2978,3 +2978,14 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         rulesets. Characterisation, green on the old controller first and unchanged after: `ZrcCaseListsTest`,
         `ZrcControllerContractTest`. Own test: `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (2), seen red (with
         `ZrcCaseListsTest`) with the search keyed on `zaak` instead of `case`.
+  - [x] 8gm `ZrcController` (the same five class-level suppressions; 1,700 lines). The zaak-closed state of an existing
+        resource (zrc-007) leaves it: the stored resource read under its mapping, the shared service's verdict on its
+        zaak, the zaken.geforceerd-bijwerken scope asked only for a closed zaak, no mapping or store reading as unknown
+        and allowed, and any unexpected error denying (closed, no forced scope; fail-closed, Awb 4:5). They move
+        unchanged to `Controller/Support/ZrcClosedCaseState`, built on first use over the controller's ZGW service and
+        request; update, patch and the sub-resource delete ask it. `ZrcControllerCoverageTest`'s one reflected call of
+        `closedStateOf()` now reaches it on the helper, with the same arguments and assertions. 1,700 lines to 1,630.
+        phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and unchanged
+        after: `ZrcControllerCoverageTest` and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,143).
+        Own test: `tests/Unit/Controller/Support/ZrcClosedCaseStateTest` (3), seen red with an unreadable resource
+        answered as closed but with the forced scope.

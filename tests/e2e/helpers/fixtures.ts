@@ -610,6 +610,43 @@ export async function tryDeleteObject(
 }
 
 /**
+ * Remove the rows the server made for a run's Woo cases: the document
+ * assessments and the decisions a `woo/assessment` or `woo/decision` call
+ * writes. The run never created them, so `cleanupRunObjects` leaves them; an
+ * assessment that outlives its case is still counted by the period throughput
+ * report, whose read is then refused because it cannot be recorded on a case
+ * that is gone (woo-review-reports, 30 Nov 2026 live). Call it in `afterAll`
+ * before `cleanupRunObjects`.
+ *
+ * @param api     Authenticated request context.
+ * @param token   CSRF request-token.
+ * @param caseIds The run's cases.
+ * @return The number of rows removed.
+ */
+export async function removeServerMadeWooRows(
+	api: APIRequestContext,
+	token: string,
+	caseIds: string[],
+): Promise<number> {
+	let removed = 0
+	for (const caseId of caseIds.filter((id) => id !== '')) {
+		for (const [schema, field] of [['wooDocumentAssessment', 'caseRef'], ['decision', 'case']]) {
+			const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${field}=${encodeURIComponent(caseId)}&_limit=200`)
+			if (!res.ok()) {
+				continue
+			}
+			for (const row of ((await res.json())?.results ?? []) as unknown[]) {
+				const id = objectId(row)
+				if (id !== '' && (await tryDeleteObject(api, token, schema, id)).status < 300) {
+					removed++
+				}
+			}
+		}
+	}
+	return removed
+}
+
+/**
  * Monotonic counter making every seeded identifier unique WITHIN a worker.
  *
  * `RUN_PREFIX` is already unique per PROCESS, and a Playwright worker is a
