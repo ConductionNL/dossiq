@@ -60,12 +60,12 @@ final class CaseChangeGateTest extends TestCase {
 		$user = $this->createMock(originalClassName: IUser::class);
 
 		$refusal = (new CaseChangeGate(caseAccessGuard: $refusing))->refusal(caseId: 'c-1', user: $user);
-		$this->assertNotNull($refusal);
-		$this->assertSame(403, $refusal->getStatus());
-		$this->assertSame(['error' => 'Not authorized'], $refusal->getData());
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: 403, actual: $refusal->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $refusal->getData());
 
 		$allowing = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
 		$allowing->expects($this->once())->method('assertCaseMutationAccess')->with('c-1', $user);
-		$this->assertNull((new CaseChangeGate(caseAccessGuard: $allowing))->refusal(caseId: 'c-1', user: $user));
+		$this->assertNull(actual: (new CaseChangeGate(caseAccessGuard: $allowing))->refusal(caseId: 'c-1', user: $user));
 	}//end testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller()
 }//end class
