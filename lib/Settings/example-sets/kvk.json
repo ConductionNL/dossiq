@@ -603,8 +603,8 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0412",
-				"title": "Inschrijving eenmanszaak Bakkerij De Gouden Korst",
-				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, zes dagen voor haar startdatum, en kwam vandaag op afspraak naar het kantoor in Zuiddrecht. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
+				"title": "Inschrijving eenmanszaak {{cast:goudenkorst.name}}",
+				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, zes dagen voor haar startdatum, en kwam vandaag op afspraak naar het KVK-kantoor. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
 				"requester": "{{object:persoon-fenna.id}}",
@@ -784,12 +784,12 @@
 			}
 		},
 		{
-			"key": "kvk-goudenkorst-inschrijving-doc-huurovereenkomst-marktstraat-12",
+			"key": "kvk-goudenkorst-inschrijving-doc-huurovereenkomst-bezoekadres",
 			"register": "dossiq",
 			"schema": "informatieobject",
 			"data": {
-				"title": "Huurovereenkomst Marktstraat 12",
-				"fileName": "Huurovereenkomst Marktstraat 12.pdf",
+				"title": "Huurovereenkomst bezoekadres",
+				"fileName": "Huurovereenkomst bezoekadres.pdf",
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
 				"status": "final",
@@ -800,12 +800,12 @@
 			}
 		},
 		{
-			"key": "kvk-goudenkorst-inschrijving-zio-huurovereenkomst-marktstraat-12",
+			"key": "kvk-goudenkorst-inschrijving-zio-huurovereenkomst-bezoekadres",
 			"register": "dossiq",
 			"schema": "zaakinformatieobject",
 			"data": {
 				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
-				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-huurovereenkomst-marktstraat-12.id}}",
+				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-huurovereenkomst-bezoekadres.id}}",
 				"registrationDate": "{{datetime:0 10:00}}"
 			}
 		},
@@ -868,7 +868,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0414",
-				"title": "Inschrijving eenmanszaak Sem de Bruijn",
+				"title": "Inschrijving eenmanszaak {{cast:sem.displayName}}",
 				"description": "Sem wil als zelfstandige beginnen en vulde het inschrijfformulier in. Er is nog geen afspraak.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-ontvangen}}",
@@ -1079,7 +1079,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0378",
-				"title": "Inschrijving Groenwerk Zuiddrecht B.V.",
+				"title": "Inschrijving {{cast:groenwerkbv.name}}",
 				"description": "Notaris Oosterveld schreef de bv in na het passeren van de akte. In de kopie van het identiteitsbewijs van Mila van Dijk was het BSN onleesbaar; het notariskantoor stuurde binnen drie dagen een goede kopie.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-ingeschreven}}",
@@ -1268,11 +1268,11 @@
 			}
 		},
 		{
-			"key": "kvk-groenwerk-bv-doc-oprichtingsakte-groenwerk-zuiddrecht-b.v.",
+			"key": "kvk-groenwerk-bv-doc-oprichtingsakte",
 			"register": "dossiq",
 			"schema": "informatieobject",
 			"data": {
-				"title": "Oprichtingsakte Groenwerk Zuiddrecht B.V.",
+				"title": "Oprichtingsakte",
 				"fileName": "oprichtingsakte-groenwerk.pdf",
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
@@ -1284,12 +1284,12 @@
 			}
 		},
 		{
-			"key": "kvk-groenwerk-bv-zio-oprichtingsakte-groenwerk-zuiddrecht-b.v.",
+			"key": "kvk-groenwerk-bv-zio-oprichtingsakte",
 			"register": "dossiq",
 			"schema": "zaakinformatieobject",
 			"data": {
 				"case": "{{object:kvk-groenwerk-bv.id}}",
-				"informatieobject": "{{object:kvk-groenwerk-bv-doc-oprichtingsakte-groenwerk-zuiddrecht-b.v..id}}",
+				"informatieobject": "{{object:kvk-groenwerk-bv-doc-oprichtingsakte.id}}",
 				"registrationDate": "{{datetime:-26 10:00}}"
 			}
 		},
@@ -1447,7 +1447,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0379",
-				"title": "Voortzetting Groenwerk VOF als Groenwerk Zuiddrecht B.V.",
+				"title": "Voortzetting {{cast:groenwerkvof.name}} als {{cast:groenwerkbv.name}}",
 				"description": "De vof gaat verder als bv. De bv kreeg een nieuw KVK-nummer.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-ingeschreven}}",
@@ -1637,7 +1637,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0399",
-				"title": "UBO-opgave Groenwerk Zuiddrecht B.V.",
+				"title": "UBO-opgave {{cast:groenwerkbv.name}}",
 				"description": "Na de oprichting nam Mila van Dijk een deel van de aandelen van Gerrit over. De bv geeft de nieuwe verdeling op.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
@@ -1798,7 +1798,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0401",
-				"title": "Uitschrijving Groenwerk Van Dijk & Zn. VOF",
+				"title": "Uitschrijving {{cast:groenwerkvof.name}}",
 				"description": "Gerrit en Mila schrijven de vof uit per de dag dat de bv verderging.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-in-behandeling}}",
@@ -1930,7 +1930,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0355",
-				"title": "Terugmelding adres Stichting Buurtkracht Zuiddrecht",
+				"title": "Terugmelding adres {{cast:buurtkracht.name}}",
 				"description": "De gemeente meldde via Digimelding dat de stichting niet op het ingeschreven adres zit. Marco zette het adres in onderzoek en schreef het bestuur aan.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-in-onderzoek}}",
@@ -1996,11 +1996,11 @@
 			}
 		},
 		{
-			"key": "kvk-buurtkracht-terugmelding-doc-melding-gemeente-zuiddrecht",
+			"key": "kvk-buurtkracht-terugmelding-doc-melding-van-de-gemeente",
 			"register": "dossiq",
 			"schema": "informatieobject",
 			"data": {
-				"title": "Melding gemeente Zuiddrecht",
+				"title": "Melding van de gemeente",
 				"fileName": "melding-digimelding-buurtkracht.pdf",
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
@@ -2012,12 +2012,12 @@
 			}
 		},
 		{
-			"key": "kvk-buurtkracht-terugmelding-zio-melding-gemeente-zuiddrecht",
+			"key": "kvk-buurtkracht-terugmelding-zio-melding-van-de-gemeente",
 			"register": "dossiq",
 			"schema": "zaakinformatieobject",
 			"data": {
 				"case": "{{object:kvk-buurtkracht-terugmelding.id}}",
-				"informatieobject": "{{object:kvk-buurtkracht-terugmelding-doc-melding-gemeente-zuiddrecht.id}}",
+				"informatieobject": "{{object:kvk-buurtkracht-terugmelding-doc-melding-van-de-gemeente.id}}",
 				"registrationDate": "{{datetime:-38 10:00}}"
 			}
 		},
@@ -2101,7 +2101,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0371",
-				"title": "Ambtshalve ontbinding Stichting Buurtkracht Zuiddrecht",
+				"title": "Ambtshalve ontbinding {{cast:buurtkracht.name}}",
 				"description": "Ruim een jaar geen bereikbare bestuurder en niet bereikbaar op het ingeschreven adres. Petra stuurde het voornemen; de wachttermijn is in week zes.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-voornemen-verzonden}}",
@@ -2303,7 +2303,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0380",
-				"title": "Wijziging functionaris Stichting Buurtkracht Zuiddrecht",
+				"title": "Wijziging functionaris {{cast:buurtkracht.name}}",
 				"description": "Oud-voorzitter Joris Meulenbelt geeft het nieuwe bestuur van de stichting op.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-in-behandeling}}",
@@ -2458,7 +2458,7 @@
 			],
 			"data": {
 				"identifier": "HR-2025-0211",
-				"title": "Deponering jaarrekening 2024 Kwakkel Advies B.V.",
+				"title": "Deponering jaarrekening 2024 {{cast:kwakkel.name}}",
 				"description": "De jaarrekening 2024 kwam op tijd binnen via SBR.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-afgehandeld}}",
@@ -2639,7 +2639,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0349",
-				"title": "Deponering jaarrekening 2025 Kwakkel Advies B.V.",
+				"title": "Deponering jaarrekening 2025 {{cast:kwakkel.name}}",
 				"description": "Alle aandeelhouders zijn bestuurder, dus ondertekenen is vaststellen. De uiterste deponeerdatum is voorbij en de jaarrekening is er niet. Na een herinnering stelt Lotte het signaal aan het Openbaar Ministerie samen.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-te-laat}}",
@@ -2861,7 +2861,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0405",
-				"title": "Ontbinding rechtspersoon Kwakkel Advies B.V.",
+				"title": "Ontbinding rechtspersoon {{cast:kwakkel.name}}",
 				"description": "Bram Kwakkel wil de bv opheffen met een turboliquidatie. De jaarrekening 2025 moet eerst gedeponeerd zijn; de ontbinding wacht daarop.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-wacht-op-deponering}}",
@@ -3074,7 +3074,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0207",
-				"title": "Inschrijving Nordlicht Handels GmbH, vestiging Zuiddrecht",
+				"title": "Inschrijving {{cast:nordlicht.name}}, Nederlandse vestiging",
 				"description": "Notaris Oosterveld tekende formulier 6 met een week oud gewaarmerkt uittreksel uit het Duitse Handelsregister, de statuten in het Duits en de formulieren voor de Geschäftsführer en de gevolmachtigde.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-ingeschreven}}",
@@ -3197,7 +3197,7 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:kvk-nordlicht-inschrijving.id}}",
 				"participant": "{{object:persoon-lars.id}}",
-				"description": "Gevolmachtigde van de vestiging in Zuiddrecht."
+				"description": "Gevolmachtigde van de Nederlandse vestiging."
 			}
 		},
 		{
@@ -3348,7 +3348,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0410",
-				"title": "UBO-opgave Nordlicht Handels GmbH",
+				"title": "UBO-opgave {{cast:nordlicht.name}}",
 				"description": "Henrik Albers woont in Hamburg en heeft geen BSN. Iris vroeg een gewaarmerkte kopie van zijn identiteitsbewijs en het aandeelhoudersregister; de klok staat stil.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-wacht-op-aanvulling}}",
@@ -3500,7 +3500,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0409",
-				"title": "Afschermen bezoekadres Nordlicht Handels GmbH",
+				"title": "Afschermen bezoekadres {{cast:nordlicht.name}}",
 				"description": "De vestigingsmanager wordt via sociale media bedreigd. Ze stuurde het formulier voor afschermen bij dreiging met spoed en een kopie van de aangifte.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
@@ -3684,7 +3684,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0388",
-				"title": "Deregistratie Klusbedrijf Tim Bos",
+				"title": "Deregistratie {{cast:klusbedrijf.name}}",
 				"description": "De vergelijking met de Belastingdienst wees het klusbedrijf aan als niet actief. Tim heeft tot de reactiedatum om te laten zien dat hij werkt.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-voornemen-verzonden}}",
@@ -3883,7 +3883,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0393",
-				"title": "Wijziging handelsnaam Klusbedrijf Tim Bos",
+				"title": "Wijziging handelsnaam {{cast:klusbedrijf.name}}",
 				"description": "Tim wil verder als Tim Bos Klus & Onderhoud. Sanne vroeg hem de activiteiten bij de nieuwe naam te omschrijven.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-wacht-op-aanvulling}}",
