@@ -2866,3 +2866,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/CaseConfidentialityTest` (3), seen red with a maximum no longer reaching its own level
         (and `ZrcCaseReadAccessTest` with it). `tests/Unit/Controller` (2,742), `tests/Unit/Service/Zgw` (381) and
         `tests/Unit/Repair` (831) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8gd `ZgwRulesBase::VERTROUWELIJKHEID_LEVELS`, the second copy of the level table 8gc found, is now
+        `= CaseConfidentiality::LEVELS`: one table, the constant kept under its name so
+        `RenameDutchDirectionValuesTest`, which reads it by reflection to prove the statutory levels are never
+        rewritten, still reads the same eight levels. Nothing in `lib/` read the copy. phpmd, phpcs and phpstan: no
+        finding on the class. `RenameDutchDirectionValuesTest` (13) green after; the full suite fails the same 35 as
+        development.
