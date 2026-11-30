@@ -912,9 +912,11 @@ class WOOAssessmentControllerTest extends TestCase {
 
 		$this->anonymisationAssist->expects($this->never())->method('proposeSpans');
 
-		$this->expectException(\OCP\AppFramework\OCS\OCSForbiddenException::class);
+		// Answered as a 403: an OCSForbiddenException escaping this plain controller rendered a 500 page.
+		$response = $this->controller->proposeRedaction('case-uuid-001', 'doc-uuid-001');
 
-		$this->controller->proposeRedaction('case-uuid-001', 'doc-uuid-001');
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());
 	}//end testProposeRedactionEnforcesCaseMutationAuthorization()
 
 	/**
