@@ -3052,3 +3052,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ZrcCaseListsTest` (the list and its 500), and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites
         (3,163). Own test in `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (1), seen red with the mapping check
         dropped.
+  - [x] 8gs `ZrcController` (the same five class-level suppressions; 1,346 lines). The answer of a zaak-document join
+        leaves it: a join always answers with its immutable aardRelatieWeergave "Hoort bij, omgekeerd: kent" (zrc-004),
+        and a created one also with the registratiedatum the business rules set, unless the mapped answer carries one.
+        `enrichZioResponse()` and `enrichZioJsonResponse()` move unchanged to `Controller/Support/ZrcJoinAnswer`
+        (no dependencies, the relation display as its one constant), built on first use. 1,346 lines to 1,332.
+        Characterisation, green on the old controller first and unchanged after: `ZrcWritePathTest` (a join's update
+        answers the relation), `ZrcControllerCoverageTest` (its `enrichZioResponse()` case now reaches the
+        controller's `joinAnswer()`, same arguments and assertions), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,165). Own test: `tests/Unit/Controller/Support/ZrcJoinAnswerTest` (2), seen
+        red with the update's relation display dropped.

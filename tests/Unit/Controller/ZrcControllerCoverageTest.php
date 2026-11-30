@@ -286,6 +286,19 @@ class ZrcControllerCoverageTest extends TestCase {
 	}//end call()
 
 	/**
+	 * Enrich a created join through the join answer a controller builds (method-decomposition 8gs).
+	 *
+	 * @param array<string, mixed> $args Named arguments.
+	 *
+	 * @return array
+	 */
+	private function callJoinAnswer(array $args): array {
+		$controller = $this->controller();
+		$answer = (new \ReflectionMethod($controller, 'joinAnswer'))->invoke($controller);
+		return $answer->enrichZioResponse(...$args);
+	}//end callJoinAnswer()
+
+	/**
 	 * Call a public method of the DRC document links a controller builds (method-decomposition 8gp).
 	 *
 	 * @param string               $method The method.
@@ -411,11 +424,11 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testEnrichZioResponse(): void {
 		$this->assertSame(
 			expected: ['aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent', 'registratiedatum' => '2026-01-01'],
-			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => [], 'body' => ['registrationDate' => '2026-01-01']])
+			actual: $this->callJoinAnswer(args: ['mapped' => [], 'body' => ['registrationDate' => '2026-01-01']])
 		);
 		$this->assertSame(
 			expected: ['registratiedatum' => 'kept', 'aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent'],
-			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registratiedatum' => 'kept'], 'body' => ['registrationDate' => 'other']])
+			actual: $this->callJoinAnswer(args: ['mapped' => ['registratiedatum' => 'kept'], 'body' => ['registrationDate' => 'other']])
 		);
 	}//end testEnrichZioResponse()
 
