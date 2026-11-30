@@ -737,7 +737,7 @@ test.describe('Settings page', () => {
 		// The schema fields are the Configuration section's, on the System tab.
 		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
-		// Scope to the fields' labels — "Register" otherwise also matches
+		// Scope to the fields' labels: "Register" otherwise also matches
 		// section descriptions ("Register and schema settings", etc.). The
 		// `.settings-form` wrapper is gone with the tabbed page.
 		const form = page.locator('main label')
