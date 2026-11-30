@@ -150,6 +150,8 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 	 * @param array<string, mixed> $routing Its routing record.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md#requirement-work-not-taken-up-returns-to-the-pool-req-rtp-03
 	 */
 	private function accept(array $saved, array $routing): void {
 		$objectService = $this->settingsService->getObjectService();
@@ -158,12 +160,19 @@ class RoutedCaseAcceptanceListener implements IEventListener {
 		}
 
 		$routing['acceptedAt'] = $this->time->getDateTime()->format(DATE_ATOM);
-		$this->patchObjectAsArray(
+		// `routing` is readOnly on the case schema: the routing record is the
+		// server's account, so OpenRegister refused this stamp from the
+		// person whose edit accepted the case and the window was never
+		// cancelled. The stamp alone is written as the system.
+		$this->runAsSystemIfAvailable(
 			objectService: $objectService,
-			register: (string) $this->settingsService->getConfigValue('register'),
-			schema: (string) $this->settingsService->getConfigValue('case_schema'),
-			id: (string) $saved['id'],
-			changes: ['routing' => $routing],
+			operation: fn () => $this->patchObjectAsArray(
+				objectService: $objectService,
+				register: (string) $this->settingsService->getConfigValue('register'),
+				schema: (string) $this->settingsService->getConfigValue('case_schema'),
+				id: (string) $saved['id'],
+				changes: ['routing' => $routing],
+			),
 		);
 
 		$this->window->cancel(caseId: (string) $saved['id'], reason: 'Accepted by the person it was routed to');

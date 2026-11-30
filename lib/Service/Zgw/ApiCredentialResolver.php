@@ -208,7 +208,7 @@ class ApiCredentialResolver {
 			return null;
 		}
 
-		if ($this->fromTrustedProxy(remoteAddress: $this->remoteAddress()) === false) {
+		if ($this->fromTrustedProxy(remoteAddress: $this->remoteAddress(request: $request)) === false) {
 			throw new ZgwAuthValidationException(message: 'Untrusted certificate header');
 		}
 
@@ -316,12 +316,17 @@ class ApiCredentialResolver {
 	 *
 	 * `IRequest::getRemoteAddress()` answers the forwarded client once the
 	 * connection comes from a trusted proxy, which is exactly the address this
-	 * check must not use. Protected so a test can name the connection.
+	 * check must not use. The request's own server values hold the
+	 * connection's `REMOTE_ADDR` unchanged, so it is read from there.
+	 *
+	 * @param IRequest $request The request.
 	 *
 	 * @return string The connecting address, '' when unknown.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	protected function remoteAddress(): string {
-		return (string)($_SERVER['REMOTE_ADDR'] ?? '');
+	private function remoteAddress(IRequest $request): string {
+		return (string)($request->server['REMOTE_ADDR'] ?? '');
 	}//end remoteAddress()
 
 	/**

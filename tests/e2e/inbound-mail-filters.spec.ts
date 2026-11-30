@@ -39,10 +39,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { loadAllAdminSections, navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** The dossiq admin settings page, where the account is picked. */
-const ADMIN_SETTINGS_URL = '/settings/admin/dossiq'
+// With the front controller: an unprefixed deep link does not render the
+// admin page on every instance (pages.spec.ts, measured on CI).
+const ADMIN_SETTINGS_URL = '/index.php/settings/admin/dossiq'
 
 /** The in-app route the manifest gives the log. */
 const LOG_ROUTE = '/mail-intake-log'
@@ -129,24 +131,30 @@ test.describe('Inbound mail filters', () => {
 	test('the mail settings offer an account, not a password', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(ADMIN_SETTINGS_URL, PAGE_LOAD)
+		// The shared mailbox section sits on the admin page's System tab
+		// (AdminRoot.vue `section-mailbox`), a CnSettingsFieldsSection whose
+		// fields carry `cn-settings-field-<key>`.
+		await page.getByRole('tab', { name: /^System/ }).click()
+		await loadAllAdminSections(page)
+		const mailbox = page.locator('#section-mailbox')
 
-		const picker = page.locator('[data-testid="email-mail-account"]')
+		const picker = mailbox.getByTestId('cn-settings-field-email_mail_account_id')
 		await picker.scrollIntoViewIfNeeded()
 		await expect(picker).toBeVisible()
 
 		// The whole point of D12: the credential left dossiq. A password field
 		// anywhere on this page means it came back.
 		await expect(
-			page.locator('.email-settings input[type="password"]'),
+			mailbox.locator('input[type="password"]'),
 		).toHaveCount(0)
 		await expect(
-			page.locator('.email-settings #email_imap_password'),
+			mailbox.locator('#email_imap_password'),
 		).toHaveCount(0)
 		// @e2e openspec/specs/inbound-mail-filters/spec.md#nothing-in-dossiq-holds-a-sending-password
 		// Nor an outbound one: case mail leaves on the Mail account's own
 		// authentication (REQ-IMF-11).
 		await expect(
-			page.locator('.email-settings #email_smtp_password'),
+			mailbox.locator('#email_smtp_password'),
 		).toHaveCount(0)
 
 		expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([])
