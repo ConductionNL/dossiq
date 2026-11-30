@@ -146,7 +146,7 @@ final class CaseReadAndPatch {
 				)
 			);
 		} catch (Throwable $e) {
-			$this->warn(warning: $this->act . ' stamp write failed: ' . $e->getMessage(), context: ['caseId' => $caseId]);
+			$this->warn(warning: $this->act . ' write failed: ' . $e->getMessage(), context: ['caseId' => $caseId]);
 			throw new RuntimeException($this->act . '_write_failed');
 		}
 	}//end patchStamps()

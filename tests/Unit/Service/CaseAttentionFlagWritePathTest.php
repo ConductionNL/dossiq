@@ -92,8 +92,10 @@ class AttentionFlagCaseStore {
 	/**
 	 * Read one case.
 	 *
-	 * @param string                 $id      The id.
-	 * @param ObjectFindOptions|null $options Where to look.
+	 * @param string                 $id            The id.
+	 * @param ObjectFindOptions|null $options       Where to look.
+	 * @param bool                   $_rbac         Ignored.
+	 * @param bool                   $_multitenancy Ignored.
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -104,7 +106,9 @@ class AttentionFlagCaseStore {
 	/**
 	 * Patch one case, refusing what OpenRegister refuses.
 	 *
-	 * @param ObjectPatch $patch The patch.
+	 * @param ObjectPatch $patch         The patch.
+	 * @param bool        $_rbac         Ignored.
+	 * @param bool        $_multitenancy Ignored.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -136,6 +140,11 @@ final class CaseAttentionFlagWritePathTest extends TestCase {
 
 	private const CASE_ID = '9b1f3c4e-2d6a-4f1e-8a7b-5c3d2e1f0a9b';
 
+	/**
+	 * The store the service writes to.
+	 *
+	 * @var AttentionFlagCaseStore
+	 */
 	private AttentionFlagCaseStore $store;
 
 	/**
