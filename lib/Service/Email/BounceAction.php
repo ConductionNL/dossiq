@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -58,7 +59,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
  *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
+ *  `AuthenticationVerdict::unknown()`), which hold no
  *  state and exist so a caller cannot build a half-built value.
  */
 class BounceAction implements BounceActionInterface {
@@ -125,7 +126,7 @@ class BounceAction implements BounceActionInterface {
 	private function loggedForward(InboundMessage $message, array $forwarded): string {
 		$bounce = $forwarded['bounce'];
 		$recorded = self::recordedResults(results: $forwarded['results']);
-		$verdict = FilterVerdict::forward(filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient);
+		$verdict = new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient);
 		$noted = $this->recordedReason(bounce: $bounce, sent: $forwarded['sent']);
 		$entryId = $this->log->record(message: $message, verdict: $verdict, results: $recorded, outcome: IntakeLog::OUTCOME_FORWARDED, reason: $noted);
 

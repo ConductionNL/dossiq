@@ -35,11 +35,6 @@ namespace OCA\Dossiq\Service\Email\Filters;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 final class FilterVerdict {
 
@@ -60,81 +55,6 @@ final class FilterVerdict {
 	}//end __construct()
 
 	/**
-	 * A filter with no opinion.
-	 *
-	 * @param string $filterName The filter that looked.
-	 *
-	 * @return self The verdict.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function pass(string $filterName = ''): self {
-		return new self(outcome: FilterOutcome::PASS, filterName: $filterName);
-	}//end pass()
-
-	/**
-	 * This message must not become a case.
-	 *
-	 * @param string $filterName The filter that decided.
-	 * @param string $reason     Why.
-	 *
-	 * @return self The verdict.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function reject(string $filterName, string $reason): self {
-		return new self(outcome: FilterOutcome::REJECT, filterName: $filterName, reason: $reason);
-	}//end reject()
-
-	/**
-	 * A person decides about this message.
-	 *
-	 * @param string $filterName The filter that decided.
-	 * @param string $reason     Why.
-	 *
-	 * @return self The verdict.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function quarantine(string $filterName, string $reason): self {
-		return new self(outcome: FilterOutcome::QUARANTINE, filterName: $filterName, reason: $reason);
-	}//end quarantine()
-
-	/**
-	 * This message goes on to somebody else.
-	 *
-	 * @param string $filterName The filter that decided.
-	 * @param string $reason     Why.
-	 * @param string $forwardTo  The address it goes to.
-	 *
-	 * @return self The verdict.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function forward(string $filterName, string $reason, string $forwardTo): self {
-		return new self(
-			outcome: FilterOutcome::FORWARD,
-			filterName: $filterName,
-			reason: $reason,
-			forwardTo: $forwardTo
-		);
-	}//end forward()
-
-	/**
-	 * This message may become a case.
-	 *
-	 * @param string $filterName The filter that decided, or '' for the default.
-	 * @param string $reason     Why.
-	 *
-	 * @return self The verdict.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function accept(string $filterName = '', string $reason = ''): self {
-		return new self(outcome: FilterOutcome::ACCEPT, filterName: $filterName, reason: $reason);
-	}//end accept()
-
-	/**
 	 * Whether this verdict ends the pipeline.
 	 *
 	 * @return boolean True for everything except `pass`.
@@ -142,7 +62,7 @@ final class FilterVerdict {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function isDecisive(): bool {
-		return FilterOutcome::isDecisive(outcome: $this->outcome);
+		return (new FilterOutcome())->isDecisive(outcome: $this->outcome);
 	}//end isDecisive()
 
 	/**

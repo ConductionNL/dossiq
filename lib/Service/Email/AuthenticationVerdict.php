@@ -52,11 +52,6 @@ namespace OCA\Dossiq\Service\Email;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class AuthenticationVerdict {
 
@@ -110,7 +105,7 @@ class AuthenticationVerdict {
 	 */
 	public function hasFailure(array $results): bool {
 		foreach ($results as $result) {
-			if (AuthenticationResult::isFailure(value: $result) === true) {
+			if ((new AuthenticationResult())->isFailure(value: $result) === true) {
 				return true;
 			}
 		}
@@ -181,6 +176,6 @@ class AuthenticationVerdict {
 			return AuthenticationResult::UNAVAILABLE;
 		}
 
-		return AuthenticationResult::fromToken(raw: $matches[1]);
+		return (new AuthenticationResult())->fromToken(raw: $matches[1]);
 	}//end methodResult()
 }//end class

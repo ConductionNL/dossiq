@@ -50,11 +50,6 @@ namespace OCA\Dossiq\Service\Email;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class ThreadingCheck {
 
@@ -113,6 +108,6 @@ class ThreadingCheck {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function allowsSubjectTagLink(string $threadingResult): bool {
-		return (AuthenticationResult::isFailure(value: $threadingResult) === false);
+		return ((new AuthenticationResult())->isFailure(value: $threadingResult) === false);
 	}//end allowsSubjectTagLink()
 }//end class

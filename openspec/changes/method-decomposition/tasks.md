@@ -3440,3 +3440,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
         settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
         to `force: false`; `InstallShippedPackagesTest` already did.
+  - [x] 8ml1 The inbound-mail value objects are built and read without static calls (11 class-level StaticAccess
+        suppressions). `Email/Filters/FilterVerdict` loses its five named constructors (`pass()`, `reject()`,
+        `quarantine()`, `forward()`, `accept()`): every caller writes `new FilterVerdict(outcome: FilterOutcome::...)`
+        with named arguments, which the constructor already guarded, so a verdict is no more half-buildable than
+        before. `FilterOutcome::isDecisive()` and `AuthenticationResult::fromToken()`/`isKnown()`/`isFailure()` are
+        instance methods called as `(new X())->...`, as in 8gv; their constants stay. The suppressions of the six
+        filters (AutoReply, BlockedSender, BounceNotification, Junk, OutOfOffice, OwnNotificationLoop), `FilterVerdict`,
+        `AuthenticationVerdict`, `IntakePolicy`, `ThreadingCheck` and `Controller/Support/IntakeFilingActs` are gone;
+        the five left in `Email/` cover `InboundMessage::fromRow()`/`addressIn()` and `AuthenticationVerdict::unknown()`
+        only, and their text no longer names `FilterVerdict`. No behaviour change. StaticAccess findings under the
+        suppressions 140 to 113; `@SuppressWarnings(PHPMD.*)` in `lib/` 139 to 128, `.debt-baseline.json` with it.
+        Characterisation, green on the old code and unchanged after but for how a verdict is built: the email, controller
+        and support suites (4057 tests: `FilterPipelineOrderTest`, `FilterVerdictTest`, `FilterOutcomeTest`,
+        `AuthenticationResultTest`, `AuthenticationVerdictTest`, `InboundMailIntake*Test`, `ScreenedMessageTest`, ...).
+        `StatelessReadersTest` now also holds `AuthenticationResult`, `FilterOutcome` and `FilterVerdict` to no static
+        method.

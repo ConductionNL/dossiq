@@ -192,9 +192,9 @@ class AuthenticationVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAbsenceOfEvidenceIsNotAFailure(): void {
-		self::assertFalse(AuthenticationResult::isFailure(AuthenticationResult::NONE));
-		self::assertFalse(AuthenticationResult::isFailure(AuthenticationResult::UNAVAILABLE));
-		self::assertTrue(AuthenticationResult::isFailure(AuthenticationResult::FAIL));
+		self::assertFalse(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::NONE));
+		self::assertFalse(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::UNAVAILABLE));
+		self::assertTrue(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::FAIL));
 	}//end testAnAbsenceOfEvidenceIsNotAFailure()
 
 	/**
@@ -203,9 +203,9 @@ class AuthenticationVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testASoftfailIsAFailAndNotAnUnknown(): void {
-		self::assertSame(AuthenticationResult::FAIL, AuthenticationResult::fromToken('softfail'));
-		self::assertSame(AuthenticationResult::UNAVAILABLE, AuthenticationResult::fromToken('temperror'));
-		self::assertNotSame(AuthenticationResult::PASS, AuthenticationResult::fromToken('neutral'));
+		self::assertSame(expected: AuthenticationResult::FAIL, actual: (new AuthenticationResult())->fromToken(raw: 'softfail'));
+		self::assertSame(expected: AuthenticationResult::UNAVAILABLE, actual: (new AuthenticationResult())->fromToken(raw: 'temperror'));
+		self::assertNotSame(expected: AuthenticationResult::PASS, actual: (new AuthenticationResult())->fromToken(raw: 'neutral'));
 	}//end testASoftfailIsAFailAndNotAnUnknown()
 
 	/**

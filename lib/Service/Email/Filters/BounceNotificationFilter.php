@@ -43,11 +43,6 @@ use OCA\Dossiq\Service\Email\InboundMessage;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class BounceNotificationFilter implements InboundMailFilter {
 
@@ -97,10 +92,10 @@ class BounceNotificationFilter implements InboundMailFilter {
 	public function decide(InboundMessage $message): FilterVerdict {
 		$reason = ($this->headerReason(message: $message) ?? $this->senderReason(message: $message));
 		if ($reason !== null) {
-			return FilterVerdict::reject(filterName: self::NAME, reason: $reason);
+			return new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: self::NAME, reason: $reason);
 		}
 
-		return FilterVerdict::pass(filterName: self::NAME);
+		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 	}//end decide()
 
 	/**

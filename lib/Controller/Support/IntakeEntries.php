@@ -37,10 +37,9 @@ use Throwable;
  * Reads and amends intake log entries for the caller the intake role admits, and
  * refuses a case that caller may not read.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`), which hold no state and exist so a caller cannot
- *  build a half-built value.
+ * @SuppressWarnings(PHPMD.StaticAccess) — the static call here is a named
+ *  constructor (`InboundMessage::fromRow()`), which holds no state and exists so a
+ *  caller cannot build a half-built value.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
