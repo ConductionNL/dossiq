@@ -27,6 +27,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	createObject,
 	getRequestToken,
@@ -36,7 +37,6 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { openCaseSidebar } from './helpers/case-panels.ts'
 import { navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** dossiq's own term endpoints, addressed by case. */
