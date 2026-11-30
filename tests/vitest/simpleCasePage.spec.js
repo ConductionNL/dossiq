@@ -581,7 +581,7 @@ describe('the tabs', () => {
 		// The terms, flows and hours are cards of the Overview stack, titled as
 		// DqZaak titles them; the cards the simple page adds are its own.
 		// The banner stack is titled Status, as the side card DqZaak draws.
-		const patched = ['goal-plan', 'case-panels', 'case-stages', 'case-tile-deadline', 'case-terms', 'case-flow-runs', 'case-kpis-hours', 'case-email-panel', 'case-status-declaration', 'case-banner-stack', 'case-attention', 'case-special-categories', 'case-archival-panel', 'case-files', 'case-timeline-panel', 'case-notes-panel']
+		const patched = ['goal-plan', 'case-panels', 'case-stages', 'case-tile-deadline', 'case-terms', 'case-flow-runs', 'case-kpis-hours', 'case-email-panel', 'case-status-declaration', 'case-banner-stack', 'case-attention', 'case-archival-panel', 'case-files', 'case-timeline-panel', 'case-notes-panel']
 		const added = ['case-note-card', 'case-investigation-steps', 'case-request', 'case-details', 'case-priority-card', 'case-locations-card', 'case-plan-card', 'case-goals', 'case-publication', 'case-contact-moments-card', 'case-acknowledgement-card', 'case-conversations-card', 'case-customer-record-card', 'case-resident-thread', 'case-tasks-card', 'case-planned-actions-card', 'case-incidents-card', 'case-calendar-card', 'case-deck-card', 'case-parties-card', 'case-party-roles-card', 'case-seats-card', 'case-access-card', 'case-shares-card', 'case-objection-hearings', 'case-objection-advice', 'case-objection-decision', 'case-social-indications', 'case-social-meetings', 'case-tender-bids', 'case-objection-grounds', 'case-objection-advice-card', 'case-grant-decisions', 'case-grant-advances', 'case-related-card', 'case-sub-cases-card', 'case-objects-card', 'case-programme-card', 'case-object-types-link-card', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests', 'case-ai-activity', 'case-macros', 'case-assistant-chat', 'case-related-cases-card', 'case-household-cases-card', 'case-document-verdicts-card', 'case-refusal-grounds-card', 'case-completeness-card', 'case-projects-card', 'case-archive-marking-card', 'case-archive-mismatch', 'case-notes-tab']
 		const others = (config) =>
 			config.widgets.filter((widget) => !patched.includes(widget.id) && !added.includes(widget.id))
@@ -601,7 +601,18 @@ describe('the tabs', () => {
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
 		expect(others(simple)).toEqual(others(original))
-		expect(find(simple, 'case-banner-stack')).toEqual({ ...find(original, 'case-banner-stack'), title: 'Status', _note: expect.any(String) })
+		// DqSociaalDomein: the Status card leaves the special-categories strip out;
+		// the side warning cards name the categories (social-domain 5.2).
+		expect(find(simple, 'case-banner-stack')).toEqual({
+			...find(original, 'case-banner-stack'),
+			title: 'Status',
+			_note: expect.any(String),
+			_contentNote: expect.any(String),
+			content: {
+				...find(original, 'case-banner-stack').content,
+				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories'),
+			},
+		})
 		// Its attention strip asks the reason behind one button, with the board's hint.
 		const attention = find(original, 'case-attention')
 		expect(find(simple, 'case-attention')).toEqual({
