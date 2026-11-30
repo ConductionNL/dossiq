@@ -84,6 +84,7 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
+                    "plannedDecisionDate",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -407,6 +408,7 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
+                    "plannedDecisionDate",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -565,6 +567,7 @@
                 "defaultFilters": {
                     "state": "open"
                 },
+                "caseField": "case",
                 "rowActions": [
                     "beantwoordVraag"
                 ],
@@ -1498,6 +1501,7 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
+                    "plannedDecisionDate",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -1656,6 +1660,7 @@
                 "defaultFilters": {
                     "state": "open"
                 },
+                "caseField": "case",
                 "rowActions": [
                     "beantwoordVraag"
                 ],
@@ -2589,6 +2594,7 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
+                    "plannedDecisionDate",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -2747,6 +2753,7 @@
                 "defaultFilters": {
                     "state": "open"
                 },
+                "caseField": "case",
                 "rowActions": [
                     "beantwoordVraag"
                 ],

@@ -232,6 +232,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'termNote',
 		'legalDecisionDate',
 		'resultLink',
+		// THE DAY THE HANDLER PLANS TO DECIDE, as the case page shows it
+		// ("Verwacht besluit"; portal-case-page-next-step REQ-PCN-002). The
+		// date part of `plannedEndDate`, written by dossiq on every save.
+		'plannedDecisionDate',
 	];
 
 	/**

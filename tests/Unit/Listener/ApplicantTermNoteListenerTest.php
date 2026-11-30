@@ -250,6 +250,54 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	}//end testACaseWithoutAStatutoryTermTellsTheDeadlineItCarries()
 
 	/**
+	 * The handler's planned end date reaches the case as the day of the planned decision.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 */
+	public function testThePlannedEndDateBecomesThePlannedDecisionDate(): void {
+		$modified = $this->update([
+			'caseType' => 'ct-1',
+			'deadline' => '2026-12-01',
+			'legalDecisionDate' => '2026-12-01',
+			'termNote' => '',
+			'plannedEndDate' => '2026-11-24T00:00:00+01:00',
+		])->getModifiedData();
+
+		self::assertSame(['plannedDecisionDate' => '2026-11-24'], $modified);
+	}//end testThePlannedEndDateBecomesThePlannedDecisionDate()
+
+	/**
+	 * Without a planned end date the planned decision date goes, and an unchanged one is not written again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 */
+	public function testNoPlannedEndDateClearsThePlannedDecisionDate(): void {
+		$cleared = $this->update([
+			'caseType' => 'ct-1',
+			'deadline' => '2026-12-01',
+			'legalDecisionDate' => '2026-12-01',
+			'termNote' => '',
+			'plannedEndDate' => 'binnenkort',
+			'plannedDecisionDate' => '2026-11-24',
+		])->getModifiedData();
+		$unchanged = $this->update([
+			'caseType' => 'ct-1',
+			'deadline' => '2026-12-01',
+			'legalDecisionDate' => '2026-12-01',
+			'termNote' => '',
+			'plannedEndDate' => '2026-11-24',
+			'plannedDecisionDate' => '2026-11-24',
+		])->getModifiedData();
+
+		self::assertSame(['plannedDecisionDate' => null], $cleared);
+		self::assertSame([], $unchanged);
+	}//end testNoPlannedEndDateClearsThePlannedDecisionDate()
+
+	/**
 	 * Another schema is left alone, and a create is not handled.
 	 *
 	 * @return void
