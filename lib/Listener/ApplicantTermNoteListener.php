@@ -5,7 +5,8 @@
  *
  * Puts what the applicant is told about the term into every save of a case:
  * `termNote` and `legalDecisionDate`, from
- * {@see \OCA\Dossiq\Service\Term\ApplicantTermNote}. The portal projects
+ * {@see \OCA\Dossiq\Service\Term\ApplicantTermNote}, and
+ * `plannedDecisionDate`, the day the handler plans to decide. The portal projects
  * the case to a field list and cannot follow the term, the open request or
  * the journal, so the words live on the case.
  *
@@ -55,6 +56,13 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
  */
 class ApplicantTermNoteListener implements IEventListener {
+	/**
+	 * The case field that holds the day the handler plans to decide.
+	 *
+	 * @var string
+	 */
+	public const PLANNED_FIELD = 'plannedDecisionDate';
+
 	/**
 	 * Constructor.
 	 *
@@ -165,14 +173,17 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * @param array<string, mixed> $case What the save will hold.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
 	 */
 	private function noteFields(array $case): ?array {
 		try {
-			return $this->note->fieldsFor(
+			$fields = $this->note->fieldsFor(
 				case: $case,
 				deadline: (string)($case['deadline'] ?? ''),
 				extensionPeriod: fn (string $caseTypeId): string => $this->caseTypes->read(caseTypeId: $caseTypeId)['extensionPeriod'],
 			);
+			return array_merge($fields, [self::PLANNED_FIELD => $this->plannedDay(case: $case)]);
 		} catch (Throwable $e) {
 			// The save goes on with what it carried; the next save puts the
 			// note right. A sentence is never a reason to refuse a save.
@@ -183,6 +194,27 @@ class ApplicantTermNoteListener implements IEventListener {
 			return null;
 		}
 	}//end noteFields()
+
+	/**
+	 * The day the handler plans to decide: the date part of `plannedEndDate`.
+	 *
+	 * The portal shows it as "Verwacht besluit" beside the day the decision
+	 * is due. No date is planned when the handler set no end date.
+	 *
+	 * @param array<string, mixed> $case What the save will hold.
+	 *
+	 * @return string|null The day as `Y-m-d`, or null when none is planned.
+	 *
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 */
+	private function plannedDay(array $case): ?string {
+		$planned = ($case['plannedEndDate'] ?? null);
+		if (is_string($planned) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($planned)) !== 1) {
+			return null;
+		}
+
+		return substr(trim($planned), 0, 10);
+	}//end plannedDay()
 
 	/**
 	 * Whether the supplied payload belongs to the `case` schema.

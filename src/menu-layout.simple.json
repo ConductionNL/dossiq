@@ -5575,15 +5575,12 @@
 							{ "label": "Record contact", "icon": "PhonePlusOutline", "visibleWhen": { "field": "@self.archived", "op": "empty" }, "action": { "type": "open-modal", "target": "LogContactDialog", "props": { "caseId": "@objectId" } } }
 						],
 						"title": "Conversation with the resident",
-						"_note": "DqZaakContact \"Gesprek met de inwoner\": the contact moments on the case as a thread, oldest first, ours on the right, with the channel on each. Answering opens the portal message dialog with the reply already written, so the answer goes to the resident through the berichtenbox.",
+						"_note": "DqZaakContact \"Gesprek met de inwoner\": the contact moments on the case and the portal messages with the resident (GET /api/cases/{id}/resident-thread, REQ-PORTAL-RT-01, decision 29 Nov option b) as a thread, oldest first, ours on the right, with the channel on each. Answering opens the portal message dialog with the reply already written, so the answer goes to the resident through the berichtenbox.",
 						"content": {
 							"title": "Conversation with the resident",
 							"source": {
-								"register": "dossiq",
-								"schema": "contactmoment",
-								"filter": {
-									"case": "@objectId"
-								}
+								"url": "/apps/dossiq/api/cases/@objectId/resident-thread",
+								"responsePath": "results"
 							},
 							"directionField": "direction",
 							"outValue": "outbound",
@@ -9304,6 +9301,17 @@
 						}
 					}
 				},
+				"_rowGroupsNote": "DqZaaktypen: one section per package that placed the case types (caseType.package), headed by the package's title and summary from /api/packages; the organisation's own case types (package empty) come last.",
+				"rowGroups": {
+					"field": "package",
+					"source": {
+						"url": "/apps/dossiq/api/packages",
+						"path": "results"
+					},
+					"descriptionField": "summary",
+					"metaTemplate": "{count} case types · version {version}",
+					"ungroupedTitle": "Own case types"
+				},
 				"searchPlaceholder": "Search a case type",
 				"footerNote": "20 per page",
 				"allowExport": true,
@@ -9375,6 +9383,34 @@
 						"label": "Lead time",
 						"width": "158px",
 						"formatter": "processingTime"
+					},
+					{
+						"key": "steps",
+						"label": "Steps",
+						"aggregate": {
+							"schema": "statusType",
+							"op": "list",
+							"field": "name",
+							"sort": "order",
+							"where": {
+								"caseType": "@self.id"
+							}
+						}
+					},
+					{
+						"key": "fee",
+						"label": "Fee",
+						"formatter": "currency",
+						"_note": "The fee is the default of the case type's property in the group Kosten (the packages' fee group), whatever the field is called (inschrijfvergoeding, prijs).",
+						"aggregate": {
+							"schema": "propertyDefinition",
+							"op": "max",
+							"field": "defaultValue",
+							"where": {
+								"caseType": "@self.id",
+								"group": "Kosten"
+							}
+						}
 					},
 					{
 						"key": "version",
