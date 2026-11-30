@@ -310,7 +310,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_CASE_ROLE_NOTIFIED => $this->caseRoleNotifiedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_MILESTONE_BOTTLENECK => $this->milestoneBottleneckText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_CASES_REASSIGNED => $this->casesReassignedText(subjectRaw: $subjectRaw, l: $l),
-			self::SUBJECT_SUBSTITUTION_REGISTERED => $this->substitutionRegisteredText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_SUBSTITUTION_REGISTERED => (new SubstitutionRegisteredText())->render(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_ADVICE_REQUESTED_NL,
 			self::SUBJECT_ADVICE_REQUESTED,
 			self::SUBJECT_ADVICE_RECEIVED,
@@ -518,48 +518,6 @@ class Notifier implements INotifier, NotifierInterface {
 
 		return [$subject, $l->t('Open your case list to see what is new.')];
 	}//end casesReassignedText()
-
-	/**
-	 * The wording of a registered substitution, for whichever party receives it.
-	 *
-	 * `role` says who is reading: the substitute learns whom they cover and
-	 * until when, the absentee learns who covers them. Every parameter can be
-	 * missing, and the message then still says where to look.
-	 *
-	 * @param array<string, mixed> $subjectRaw The subject parameters (`role`, `absentee`, `substitute`, `startDate`, `endDate`).
-	 * @param \OCP\IL10N           $l          The recipient-language localisation.
-	 *
-	 * @return array{0:string,1:string} The [subject, message] pair.
-	 *
-	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#handler-registers-their-own-substitution
-	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#coordinator-registers-a-substitution-on-behalf-of-an-absent-handler
-	 */
-	private function substitutionRegisteredText(array $subjectRaw, \OCP\IL10N $l): array {
-		$absentee = trim((string)($subjectRaw['absentee'] ?? ''));
-		$substitute = trim((string)($subjectRaw['substitute'] ?? ''));
-		$start = trim((string)($subjectRaw['startDate'] ?? ''));
-		$end = trim((string)($subjectRaw['endDate'] ?? ''));
-		$hasPeriod = ($start !== '' && $end !== '');
-
-		if (($subjectRaw['role'] ?? '') === 'absentee') {
-			$subject = $l->t('A substitute was registered for you');
-			if ($substitute !== '' && $hasPeriod === true) {
-				return [$subject, $l->t('%1$s covers your work from %2$s through %3$s.', [$substitute, $start, $end])];
-			}
-
-			return [$subject, $l->t('Open your substitution settings to see who covers your work.')];
-		}
-
-		$subject = $l->t('You were registered as substitute');
-		if ($absentee !== '' && $hasPeriod === true) {
-			return [
-				$subject,
-				$l->t('You cover %1$s from %2$s through %3$s. Their open work shows in your My work.', [$absentee, $start, $end]),
-			];
-		}
-
-		return [$subject, $l->t('Open My work to see the work you cover.')];
-	}//end substitutionRegisteredText()
 
 	/**
 	 * The four advice wordings.

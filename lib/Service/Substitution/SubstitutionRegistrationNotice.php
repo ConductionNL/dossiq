@@ -41,6 +41,8 @@ use Throwable;
 
 /**
  * Sends the registration notices of one substitution.
+ *
+ * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-substitution-records-must-be-first-class-openregister-objects
  */
 class SubstitutionRegistrationNotice {
 
