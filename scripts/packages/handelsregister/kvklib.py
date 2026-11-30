@@ -320,12 +320,17 @@ def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_
     return t
 
 
-def registration_steps(done_step='Inschrijven of weigeren', counter=False):
-    s = [('Opgave registreren', 'Ontvangen', 'Leg vast wie de opgave doet, via welk kanaal en voor welke onderneming.')]
+def registration_steps(done, counter=False, closing='Afronding'):
+    """The steps the boards draw: five for a counter registration, four otherwise. The last step names the closing status."""
+    s = [('Ontvangst', 'Ontvangen', 'Leg vast wie de opgave doet, via welk kanaal en voor welke onderneming.')]
     if counter:
-        s += [('Afspraak plannen', 'Afspraak gepland', 'Plan de afspraak op kantoor. Dat kan tot acht weken vooruit.'),
-              ('Identiteit vaststellen', 'Identiteit vastgesteld', 'Controleer aan de balie het identiteitsbewijs van iedere indiener.')]
-    s += [('Bevoegdheid en juistheid controleren', 'In behandeling',
-           'Controleer of de indiener bevoegd is en of de gegevens kloppen met BRP en BAG.'),
-          (done_step, 'Beoordeling', 'Verwerk de opgave, of bereid een weigering voor. Laat de indiener eerst aanvullen.')]
+        s += [('Controle identiteit', 'Afspraak gepland',
+               'Plan de afspraak op kantoor en controleer daar het identiteitsbewijs van iedere indiener.'),
+              ('Beoordeling', 'In behandeling', 'Controleer of de indiener bevoegd is en of de gegevens kloppen met BRP en BAG.'),
+              ('Inschrijving', 'Beoordeling', 'Schrijf in en reik het KVK-nummer uit, of bereid een weigering voor.'),
+              ('Bevestiging', done, 'Stuur de bevestiging en de factuur. KVK geeft de inschrijving door aan de Belastingdienst.')]
+        return s
+    s += [('Controle bevoegdheid', 'In behandeling', 'Controleer of de indiener bevoegd is en of de gegevens kloppen met BRP en BAG.'),
+          ('Beoordeling', 'Beoordeling', 'Verwerk de opgave, of bereid een weigering voor. Laat de indiener eerst aanvullen.'),
+          (closing, done, 'De indiener krijgt een bevestiging.')]
     return s
