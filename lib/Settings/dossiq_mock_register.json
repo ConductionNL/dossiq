@@ -1068,7 +1068,7 @@
         "version": "1.0.0",
         "x-schema-org": "schema:LegalAction",
         "title": "Appeal",
-        "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. Immutability after appellantFilingDate is enforced by BeroepService; OpenRegister provides the per-save audit trail.",
+        "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is derived by BeroepEscalationListener.",
         "type": "object",
         "required": [
           "case",
