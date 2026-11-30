@@ -38,6 +38,8 @@ use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\Dossiq\Settings\AdminSettingsReads;
+use OCA\Dossiq\Settings\AdminTabState;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -183,10 +185,13 @@ class BespokeServiceRegistrar {
 				return new AdminSettings(
 					appManager: $c->get('OCP\\App\\IAppManager'),
 					initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
-					settingsService: $c->get('OCA\\Dossiq\\Service\\SettingsService'),
-					queueUrgency: $c->get('OCA\\Dossiq\\Service\\Queue\\QueueUrgencySettings'),
 					serverVersion: $c->get('OCP\\ServerVersion'),
-					packageTabs: $c->get('OCA\\Dossiq\\Kernel\\Contracts\\PackageAdminTabsInterface')
+					tabState: new AdminTabState(
+						settingsService: $c->get('OCA\\Dossiq\\Service\\SettingsService'),
+						queueUrgency: $c->get('OCA\\Dossiq\\Service\\Queue\\QueueUrgencySettings'),
+						packageTabs: $c->get('OCA\\Dossiq\\Kernel\\Contracts\\PackageAdminTabsInterface')
+					),
+					reads: new AdminSettingsReads(container: $c)
 				);
 			}
 		);

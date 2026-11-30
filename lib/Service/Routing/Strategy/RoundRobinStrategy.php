@@ -5,7 +5,8 @@
  *
  * Rotates across the participants of `roleType` for the case's caseType. The
  * cursor is persisted in IAppConfig under
- * `routing.rr.<caseTypeUuid>.<roleTypeUuid>` so rotation is stable across
+ * `routing.rr.<caseType>.<roleType>[.<team>]` (hashed when that passes
+ * IAppConfig's 64-character key limit) so rotation is stable across
  * worker processes and PHP-FPM restarts.
  *
  * @category Service
@@ -112,16 +113,32 @@ class RoundRobinStrategy implements RoutingStrategyInterface {
 	}//end rotationFor()
 
 	/**
+	 * The longest key IAppConfig stores; a longer one throws.
+	 *
+	 * @var int
+	 */
+	private const MAX_KEY_LENGTH = 64;
+
+	/**
 	 * The config key of the rotation cursor for one rule on one case type.
 	 *
 	 * The cursor is keyed by the TEAM as well, because two rules over one
 	 * roleType in two teams are two rotations; one cursor between them
 	 * would make each rule skip the other's turn.
 	 *
+	 * A key that would pass IAppConfig's 64-character limit is hashed. A
+	 * case type uuid and a roleType uuid alone make 83 characters, and since
+	 * `role.roleType` became a uuid reference every round-robin rule wrote
+	 * such a key, so routing answered 500 ("Value for key is too long") on
+	 * every case. A key that fits keeps its readable form, so the cursors of
+	 * existing rules carry on where they were.
+	 *
 	 * @param array<string, mixed> $rule The routing rule.
 	 * @param array<string, mixed> $case The case.
 	 *
-	 * @return string The key.
+	 * @return string The key, never longer than 64 characters.
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
 	private static function cursorKey(array $rule, array $case): string {
 		$team = trim((string)($rule['team'] ?? ''));
@@ -130,7 +147,13 @@ class RoundRobinStrategy implements RoutingStrategyInterface {
 			$suffix = ('.' . $team);
 		}
 
-		return sprintf('routing.rr.%s.%s%s', (string)($case['caseType'] ?? ''), (string)($rule['roleType'] ?? ''), $suffix);
+		$pair = sprintf('%s.%s%s', (string)($case['caseType'] ?? ''), (string)($rule['roleType'] ?? ''), $suffix);
+		$key = ('routing.rr.' . $pair);
+		if (strlen($key) <= self::MAX_KEY_LENGTH) {
+			return $key;
+		}
+
+		return ('routing.rr.' . sha1($pair));
 	}//end cursorKey()
 
 	/**

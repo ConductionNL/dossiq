@@ -24,7 +24,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{
@@ -180,11 +180,9 @@ test.describe('package vth', () => {
 			await expect(
 				detail.getByText(caseType.title, { exact: true }).first(),
 			).toBeVisible()
+			// Each flow under Versions, the case type page's list of its flows.
 			for (const flow of caseType.flows) {
-				await expect(
-					detail.getByText(flow).first(),
-					`${caseType.identifier} shows the flow ${flow}`,
-				).toBeVisible({ timeout: 30_000 })
+				await expectFlowUnderVersions(page, ids[caseType.identifier], flow)
 			}
 		}
 

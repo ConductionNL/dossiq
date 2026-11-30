@@ -1048,6 +1048,7 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **AND** the acknowledgement goes out through the next channel that takes it
 - @e2e exclude transport wiring, covered by PHPUnit `RequesterNoticeSenderPaperPostTest`
 
+
 ### Requirement: A resident pays the fee of the case they filed through dossiq's pay action (REQ-PFP-001)
 
 Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` audiences at `substantial` trust. The action MUST take portaliq's server-built body `{reference, amount, currency, description, returnUrl}` under a verified `X-Portal-Subject` assertion, find the case by its case number, earlier reference or uuid only when its `portalSubject` is the asserted subject, raise a `leges` payment request on that case through shillinq's payment leaf as `app:dossiq`, and answer `{checkoutUrl, paymentIntentId}`. Dossiq MUST NOT compute or store the amount itself.

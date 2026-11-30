@@ -676,6 +676,55 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	}//end testRenderHandsTheTemplatesEngineToFilinq()
 
 	/**
+	 * A vendor render that answers pending composes the beschikking with the
+	 * vendor's job id and no document: the document arrives when filinq
+	 * announces the settled render.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 */
+	public function testAPendingVendorRenderComposesWithItsJobAndNoDocument(): void {
+		$this->settings->method('getConfigValue')->willReturn('');
+		$this->engine = 'vendor:smartdocuments';
+		$this->givenFilinq(
+			result: [
+				'status' => 'pending',
+				'engine' => 'vendor:smartdocuments',
+				'vendorJobId' => 'job-77',
+				'content' => '',
+				'format' => 'pdf',
+				'output' => ['mode' => 'files', 'fileId' => null],
+			]
+		);
+
+		$composition = $this->adapter()->render(templateId: 'tpl-abc', context: ['caseId' => 'case-1']);
+
+		$this->assertSame(
+			expected: ['format' => 'pdf', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => 'job-77', 'status' => 'pending', 'paginas' => 0],
+			actual: $composition
+		);
+	}//end testAPendingVendorRenderComposesWithItsJobAndNoDocument()
+
+	/**
+	 * A vendor answer with neither a job nor a document is refused, never composed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 */
+	public function testAVendorAnswerWithoutJobOrDocumentIsRefused(): void {
+		$this->settings->method('getConfigValue')->willReturn('');
+		$this->engine = 'vendor:smartdocuments';
+		$this->givenFilinq(result: ['status' => 'pending', 'content' => '', 'output' => ['fileId' => null]]);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'filinq_render_empty');
+
+		$this->adapter()->render(templateId: 'tpl-abc', context: ['caseId' => 'case-1']);
+	}//end testAVendorAnswerWithoutJobOrDocumentIsRefused()
+
+	/**
 	 * A template on filinq's own engine says so to filinq.
 	 *
 	 * @return void

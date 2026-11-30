@@ -103,7 +103,11 @@ test.describe('decision outcomes on the case', () => {
 			approvalGates: [
 				{
 					act: 't1',
-					decisionType: 'besluit-approval',
+					// A type decidiq's shipped vocabulary accepts (its
+					// `decision_types` setting): an unknown slug such as
+					// `besluit-approval` is refused by decidiq, and dossiq then
+					// answers 503 'could not reach the approval service'.
+					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
 				},
 			],
@@ -117,7 +121,7 @@ test.describe('decision outcomes on the case', () => {
 		return { machine, caseId: objectId(created) }
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-case-waits-for-the-signatures
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-case-waits-for-the-signatures
 	test('a besluit is refused while its approval is outstanding, and the refusal names it', async ({
 		request,
 	}) => {
@@ -155,7 +159,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(after.approvalRefs ?? []).toEqual([])
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-case-says-who-it-is-waiting-for
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-case-says-who-it-is-waiting-for
 	test('the case says what it is waiting for, and on whom', async ({
 		request,
 	}) => {
@@ -206,7 +210,7 @@ test.describe('decision outcomes on the case', () => {
 		}
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-an-approved-case-proceeds
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#an-approved-case-proceeds
 	test('an approval decidiq reports as granted lets the besluit through', async ({
 		request,
 	}) => {
@@ -290,7 +294,7 @@ test.describe('decision outcomes on the case', () => {
 		return { caseId: objectId(created), result }
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-an-inadmissible-aanvraag-does-not-sit-in-intake
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#an-inadmissible-aanvraag-does-not-sit-in-intake
 	test('an inadmissible verdict closes the case with that result, and records the judge', async ({
 		request,
 	}) => {
@@ -320,7 +324,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(stored.admissibility?.reason).toContain(RUN_PREFIX)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-applicant-is-told
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-applicant-is-told
 	test('the applicant is told through the declared moment', async ({
 		request,
 	}) => {
@@ -404,7 +408,7 @@ test.describe('decision outcomes on the case', () => {
 		return decision
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-a-besluit-carries-its-bezwaarclausule
+	// @spec openspec/specs/beschikking-generatie/spec.md#a-besluit-carries-its-bezwaarclausule
 	test('a besluit prints the bezwaarclausule its case type declares', async ({
 		request,
 	}) => {
@@ -421,7 +425,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(clause).toContain(`het college ${RUN_PREFIX}`)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-a-change-in-the-law-is-one-configuration-change
+	// @spec openspec/specs/beschikking-generatie/spec.md#a-change-in-the-law-is-one-configuration-change
 	test('two case types on one template print their own terms', async ({
 		request,
 	}) => {
@@ -443,7 +447,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(String(four.legalRemediesClause)).not.toContain('42')
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-the-bezwaartermijn-starts-when-the-besluit-goes-out
+	// @spec openspec/specs/beschikking-generatie/spec.md#the-bezwaartermijn-starts-when-the-besluit-goes-out
 	test('sending the besluit binds a remedy term on the declared days', async ({
 		request,
 	}) => {
@@ -484,7 +488,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(span).toBeLessThan(42 + 7)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-is-this-still-open-to-bezwaar
+	// @spec openspec/specs/beschikking-generatie/spec.md#is-this-still-open-to-bezwaar
 	test('a remedy term sent fifty days ago on 42 days reads as expired', async ({
 		request,
 	}) => {

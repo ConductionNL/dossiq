@@ -2756,6 +2756,50 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
         no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
         `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
+  - [x] 8gg `Flow/DossiqAskPersonNode` (1, suppressed: CouplingBetweenObjects 18 against 13; its reason said every
+        dependency is load-bearing and a split would separate the ask from the wait it pairs). The ask and the wait
+        stay together, in one new class: `Flow/AskPersonExchange::run()` holds the create-once, re-read, answer cycle
+        (resume slot, task read, terminal status, suspension and heartbeat, the answer on the items, the task draft
+        with the rendered assignee), bodies unchanged. `Flow/AskPersonConfigCheck::check()` holds the refusals of a
+        step nobody could answer (question, assignee, a form declaration without OpenRegister's reader). The node keeps
+        what the flow catalogue asks of it; `validateConfig()` and `execute()` delegate, and `execute()` still checks
+        the step first. Both are built in the node's constructor from what it was given, so its constructor, the
+        container and the five suites that build it by hand are unchanged. The date-arithmetic audit row moves with
+        the two date lines (`docs/research/date-arithmetic-audit-2026-09-14.md`). phpmd: zero findings on the three
+        files under both rulesets; the suppression is gone. Characterisation, green before and after:
+        `tests/Unit/Flow` (138 tests: `DossiqAskPersonNodeTest`, `AskPersonHeartbeatRecoveryTest`,
+        `AskPersonFormDeclarationTest`, `CaseFlowDeclarationTest`) and `TaskDefaultsToCaseHandlerTest` (4). Own tests:
+        `tests/Unit/Flow/AskPersonExchangeTest` (6: the first pass stamps run and node, an outstanding task creates
+        nothing, a completed task answers without a signal, a withdrawn or gone task fails, no slot is refused) and
+        `AskPersonConfigCheckTest` (5).
+  - [x] 8gh `Notification/RequesterNoticeSender` (1, suppressed: CouplingBetweenObjects 14 against 13; its reason said
+        splitting the order from the transports would put REQ-WRN-002's order in two files). The order stays in the
+        sender (`tryChannels()`, `through()`); the e-mail channel becomes its own class, as the portal inbox already
+        was: `Notification/EmailNoticeChannel::deliver()` holds the address choice (the caller's, the Woo requester's,
+        a contact's, the mail intake sender's), the send through `TermNoticeSender` and its sent or refused answer,
+        bodies unchanged. The sender builds it from its own `email` argument, so its constructor and every caller are
+        unchanged. phpmd: zero findings on both files under both rulesets; the suppression is gone. Characterisation,
+        green before and after: `tests/Unit/Service/Notification` (72 tests, among them `RequesterNoticeSenderTest`,
+        `RequesterNoticeSenderChannelsTest` and `RequesterNoticeSenderPaperPostTest`), `BeschikkingServiceTest` (27),
+        `AcknowledgementDutyTest` (24), `WOOAssessmentControllerExtensionNoticeTest` and
+        `AcknowledgementDispatchJobServiceAccountTest`. Own test: `EmailNoticeChannelTest` (4: no address is no
+        channel, the case's address when the caller holds none, the caller's first and a duplicate said, a refusal
+        with its reason).
+  - [x] 8gi `Listener/Registrar/ObjectListenerRegistrar` (1, suppressed: CouplingBetweenObjects 30 against 13, not
+        the fourteen its reason said: each `::class` it names counts, the twelve subsystem registrars among them). It
+        keeps the listeners of no one subsystem (e-mail template versions, the submission closing date, map layer
+        hosts, tenant memberships) and calls three registrars of its own, in the order everything was always bound
+        in: `CacheInvalidationListenerRegistrar` (KPI caches, dependent terms, role resolution),
+        `DeleteGuardListenerRegistrar` (the case, Woo refusal ground and case type delete guards, on the delete and the
+        move away) and `SubsystemListenerRegistrars` (the twelve per-subsystem registrars), method bodies unchanged.
+        Coupling 30 to 12 (the subsystem class is at 13). phpmd: zero findings on the four files under both rulesets;
+        the suppression is gone and `.debt-baseline.json` goes 164 to 162 (with 8gg and 8gh). Characterisation, green
+        on the single class first: the new `tests/Unit/AppInfo/ObjectListenerRegistrationOrderTest` compares every
+        call the registrar makes on the context (101 `registerEventListener` calls, event, listener and priority, in
+        order) with `tests/fixtures/registrations/object-listener-registrar.json`, captured from the single class;
+        swapping two of the new registrars turns it red (checked). `tests/Unit/AppInfo` (244 tests) and
+        `CaseFolderNodeListenerTest` green before and after; `CaseAccessListenerRegistrarTest::testTheAppRegistrarCallsIt`
+        now reads the call from `SubsystemListenerRegistrars`, where it moved.
   - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
         `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
         `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the
@@ -2765,3 +2809,183 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         refuses with 409 `zaakinformatieobject-mapping-unsearchable` and searches nothing, no mapping lets the delete
         go on, a searchable one pages the zaak's ZIOs in its register and schema); dropping the refusal turns it red
         (checked). `tests/Unit/Controller` (2735 tests) green after.
+  - [x] 8fw `Zgw/ApiCredentialResolver::remoteAddress()` (1 unsuppressed Superglobals finding on `$_SERVER`). The
+        connection address behind a forwarded client certificate is read from the request's own server values
+        (`$request->server['REMOTE_ADDR']`, the `@property-read` OCP's `IRequest` declares), not from the process-wide
+        `$_SERVER`; Nextcloud fills those values from `$_SERVER` unchanged, so the address is the same one, and it is
+        still never `getRemoteAddress()`, which answers the forwarded client behind a trusted proxy. The method takes the
+        request and is private; the protected test seam that overrode it is gone, and the tests hand the resolver a real
+        request instead (`tests/Support/ConnectionRequest.php`, an `IRequest` holding headers and server values, since a
+        PHPUnit mock cannot carry the `server` property). phpmd: zero findings on the class under both rulesets
+        (development 9 to 8 under phpmd.xml). Characterisation, green before and after: the 18 tests of
+        `ApiCredentialResolverTest`, now unsubclassed. New: `ApiCredentialResolverEdgesTest::testTheProcessServerValuesAreNotRead`
+        (a trusted `$_SERVER['REMOTE_ADDR']` does not trust a request that names no address), seen red on the old
+        resolver together with the two edges that now name the address on the request. `tests/Unit/Service/Zgw` (362) and
+        `tests/Unit/Middleware` (89) green after; `tests/Unit/Architecture` and `tests/Unit/Support` fail the same 14 as
+        before (CalendarDay's time zone literal, OpenRegister stub drift), none in a touched file.
+  - [x] 8fx `ZgwService` (4 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+        TooManyPublicMethods; 2,398 lines). The audit trail read leaves it: reading an object's entries from
+        OpenRegister, the action table and its labels, the frozen `bron`/`applicatieId`, the synthetic creation entry and
+        what a failing read keeps move unchanged to `Service/Zgw/ZgwAuditTrail` (`entries()`, `entry()`), which the
+        service builds on first use over its own ObjectService and logger, the way it builds `ZgwParentStateResolver`,
+        so its constructor and the container are unchanged. The service keeps the two routes and the object's ZGW URL
+        (`buildBaseUrl()`). Eight private methods and the two audit constants go: 2,398 lines to 2,252. The four
+        suppressions stay; this is one concern out of the class, not the split by resource they need. phpmd: no new
+        finding on either class under both rulesets. Characterisation, green on the old service first and unchanged
+        after: `ZgwAuditTrailGoldenTest` (5 tests through `handleAudittrailIndex()`/`handleAudittrailShow()`). Own test:
+        `tests/Unit/Service/Zgw/ZgwAuditTrailTest` (5: every action and label, the source and resource fields, the
+        synthetic entry, a failing read, one entry by uuid), seen red with `patch` mapped to `update`.
+        `tests/Unit/Service/Zgw` (367), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (588) green after.
+  - [x] 8fy `ZgwService` (the same four class-level suppressions; 2,252 lines). Which ZGW scopes the consumer behind a
+        bearer JWT holds leaves it: the consumer lookup by `client_id`, else `iss`, the superuser answer, the per-component
+        scopes and every fail-closed answer (no mapper, malformed token, no client, unknown client, a failing mapper)
+        move unchanged to `Service/Zgw/ConsumerScopes` (`hasScope()`, `authorisaties()`), which the service builds on
+        first use over its own ConsumerMapper and logger, as 8fx does. `consumerHasScope()` and
+        `getConsumerAuthorisaties()` stay on the service as one-line delegations, so their callers and every controller
+        test that mocks them are unchanged. 2,252 lines to 2,181. The `catch-return-null` allowlist entry moves with
+        its site (`ConsumerScopes::authorisaties#1`, same class and reason). phpmd: no new finding under both
+        rulesets. Characterisation, green on the old service first and unchanged after: `ZgwServiceConsumerScopeTest`
+        (4). Own test: `tests/Unit/Service/Zgw/ConsumerScopesTest` (5: every unestablished consumer denied on both
+        answers, superuser, a scoped consumer's own component only, `client_id` before `iss`, a consumer without a
+        configuration), seen red with the failing read of `authorisaties()` answering the unrestricted null.
+        `tests/Unit/Service/Zgw` (372), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (593) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8fz `ZgwService` (the same four class-level suppressions; 2,181 lines). Translating a ZGW list query to
+        OpenRegister filters leaves it: the reserved routing and paging parameters, the mapped field or the parameter's
+        own name, the `.operator` suffix and the UUID cut from a URL value move unchanged to the stateless
+        `Service/Zgw/ZgwQueryFilters::fromQuery()`, which `translateQueryParams()` builds as
+        `(new ZgwQueryFilters())->fromQuery()` (the 8dt2 pattern), so the published `ZgwServiceInterface` method and its
+        mocks are unchanged. Two private methods go: 2,181 lines to 2,118. phpmd: no new finding under both rulesets.
+        Characterisation, written first and green on the old service, unchanged after:
+        `tests/Unit/Service/ZgwServiceQueryParamsTest` (2: every rule in one query, including an int key and an
+        unmapped parameter; a non-string value is never cut and no mapping filters nothing). Own test:
+        `tests/Unit/Service/Zgw/ZgwQueryFiltersTest` (2), seen red with the operator joined by `_`.
+        `tests/Unit/Service/Zgw` (374) and `tests/Unit/Controller` (2,738) green after; `tests/Unit/Architecture` and
+        `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8ga `ZgwService` (the same four class-level suppressions; 2,118 lines). Running a resource's mapping both
+        ways leaves it: outbound, the markers the mapping reads (`_baseUrl`, the value mappings, uuid and moments from
+        the object or its `@self`, a document's `_downloadUrl`) and the nullable fields left empty becoming null;
+        inbound, the routing parameters dropped and the empty nullable or date fields removed (`INBOUND_NULLABLE`
+        unless the mapping names its own); both ways the zaak's communicatiekanaal (decision 171). They move unchanged
+        to `Service/Zgw/ZgwFieldMapping` (`outbound()`, `inbound()`), built on first use over the service's own
+        MappingService and injected channel mapping, as 8fx does; `applyOutboundMapping()` and `applyInboundMapping()`
+        stay published on the service and delegate. The channel mapping is passed as `$this->channels ?? null`, as the
+        old `channels()` read it, so a service built without its constructor still maps. Seven private methods and
+        the constant go: 2,118 lines to 1,990. phpmd: no new finding under both rulesets. Characterisation, green on
+        the old service first and unchanged after: `ZgwMappingStepsGoldenTest` (5), `ZgwCommunicationChannelBoundaryTest`
+        (2), `ZgwCreateDropsCallerIdentityTest` (1). Own test: `tests/Unit/Service/Zgw/ZgwFieldMappingTest` (4), seen
+        red with `endDate` dropped from the default nullables. `tests/Unit/Service/Zgw` (378), `tests/Unit/Middleware`
+        (89), `tests/Unit/Controller` (2,738) and the `Zgw*` service suites (601) green after; `tests/Unit/Architecture`
+        and `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8gb `ZrcController` (5 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+        TooManyPublicMethods, plus CouplingBetweenObjects; 2,554 lines). Keeping the DRC's ObjectInformatieObjecten in
+        step with a zaak's ZaakInformatieObjecten leaves it: the create on a new ZIO (zrc-005a), the delete on a
+        deleted ZIO and on every ZIO of a deleted zaak, paged by 100 (zrc-005b, zrc-023), the ZIO read that names the
+        zaak and document URLs, the unsearchable-mapping log and the named-constructor scope read (its StaticAccess
+        suppression moves with it, so the count is unchanged). They move unchanged, method names kept, to
+        `Controller/Support/ZrcDocumentLinkSync`, beside DrcController's helpers (8ex, 8ff), built on first use over the
+        controller's ZGW service and request. Under `Controller/Support` its one catch that answers null
+        (`getZioDataForOioSync()`) stays outside `lib/Service`, where it was not counted before either, so the
+        `catch-return-null` ceiling is unchanged. The controller keeps the case-delete refusal
+        (`syncDeleteOiosBeforeCaseDelete()`) and four one-line private delegations whose names
+        `ZrcControllerCoverageTest` reaches by reflection, so that characterisation runs unchanged. 2,554 lines to
+        2,300. phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and
+        unchanged after: `ZrcControllerCoverageTest` (21), `ZrcShowDestroyTest` (2), `ZrcDestroyCascadeScopeTest` (4),
+        `ZrcDestroyCaseTest` (9). Own test: `tests/Unit/Controller/Support/ZrcDocumentLinkSyncTest` (4: the created link
+        saved where its mapping says, every matching link deleted by id or `@self` id, the unsearchable mapping's
+        orphan named, a deleted zaak paged through its ZIOs), seen red with a full page taken as 99.
+        `tests/Unit/Controller` (2,742) and `tests/Unit/Service/Zgw` (378) green after; `tests/Unit/Architecture` and
+        `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8gc `ZrcController` (the same five class-level suppressions; 2,300 lines). Which of a consumer's autorisaties
+        read zaken (`zaken.lezen` in their scopes) and whether they reach a zaak's vertrouwelijkheidaanduiding (an
+        unknown level on the zaak reads as openbaar; no or an unknown maximum, under either spelling of the key, reaches
+        every level) move unchanged, with the level table, to the stateless `Service/Zgw/CaseConfidentiality`
+        (`readAuthorisations()`, `allows()`, `LEVELS`), which the zaak read check (zrc-006b) and the list filter
+        (zrc-006a) build as `new CaseConfidentiality()`. The controller keeps both checks, their fail-closed catches and
+        the denial answer. 2,300 lines to 2,245. `ZgwRulesBase::VERTROUWELIJKHEID_LEVELS` is the same table a second time;
+        it is left, since `RenameDutchDirectionValuesTest` reads it by reflection, for a slice of its own. phpmd: no new
+        finding under both rulesets. Characterisation, green on the old controller first and unchanged after:
+        `ZrcCaseReadAccessTest` (10), `ZrcCaseListsTest` (2), `ZrcControllerCoverageTest` (21). Own test:
+        `tests/Unit/Service/Zgw/CaseConfidentialityTest` (3), seen red with a maximum no longer reaching its own level
+        (and `ZrcCaseReadAccessTest` with it). `tests/Unit/Controller` (2,742), `tests/Unit/Service/Zgw` (381) and
+        `tests/Unit/Repair` (831) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8gd `ZgwRulesBase::VERTROUWELIJKHEID_LEVELS`, the second copy of the level table 8gc found, is now
+        `= CaseConfidentiality::LEVELS`: one table, the constant kept under its name so
+        `RenameDutchDirectionValuesTest`, which reads it by reflection to prove the statutory levels are never
+        rewritten, still reads the same eight levels. Nothing in `lib/` read the copy. phpmd, phpcs and phpstan: no
+        finding on the class. `RenameDutchDirectionValuesTest` (13) green after; the full suite fails the same 35 as
+        development.
+  - [x] 8ge `ZrcController` (the same five class-level suppressions; 2,245 lines). The checks a zaak body passes before
+        it is written leave it: a communicatiekanaal that is no resource URL (`bad-url` for no URL or a garbled UUID,
+        `invalid-resource` for a collection endpoint; zrc-010) and a product the zaaktype does not list (its stored
+        `productsOrServices`, `productsAndServices` or `productenOfDiensten`, JSON or array; zrc-015), with the
+        best-effort fall-through when the body or the zaaktype cannot be read. They move unchanged to
+        `Controller/Support/ZrcCaseBodyChecks` (`bodyRefusal()`, `preValidateProductenOfDiensten()`), beside 8gb's
+        class, so the zaaktype read's catch that answers null stays outside `lib/Service` as before. The controller
+        keeps `preValidateCaseBody()` as a one-line delegation (with its unused `$isPatch` and the suppression for it,
+        unchanged), which `ZrcCreateGuardsTest` reaches by reflection. The six reflected calls of the product check in
+        `ZrcControllerCoverageTest` now go to the class the controller builds, through one helper, with the same
+        arguments and assertions: a delegation kept only for them was dead code to phpstan. 2,245 lines to 2,036.
+        phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and unchanged
+        after: `ZrcCreateGuardsTest` (3), `ZrcWritePathTest` (15), `ZrcControllerCoverageTest` (21). Own test:
+        `tests/Unit/Controller/Support/ZrcCaseBodyChecksTest` (3: the three channel codes, what passes, an unreadable
+        body), seen red with a garbled UUID answered as `invalid-resource`. `tests/Unit/Controller` (2,745) and
+        `tests/Unit/Service/Zgw` (381) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8gf `ZrcController` (the same five class-level suppressions; 2,036 lines). A zaak's relevanteAndereZaken both
+        ways leaves it: outbound, the owner id (a UUID in the uuid or identificatie, else in the self URL, else kept
+        verbatim), its relations as absolute zaak URLs with their aardRelatie (incomplete ones left out, always an
+        array), on a single zaak and on every object of a list; inbound, each URL routed in order through the guarded
+        relation service, the first that has no UUID or is refused with `access_denied` answering the ZGW validation
+        error with its index. They move unchanged to `Controller/Support/ZrcRelatedCases`, built on first use over the
+        controller's relation service, ZGW service and request. The controller keeps three one-line delegations for the
+        names its code and `ZrcRelatedCasesTest` call; that test's one call of the outbound builder now reaches it on
+        the helper the controller builds (a delegation kept only for it was dead code to phpstan). 2,036 lines to
+        1,873. phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and
+        unchanged after: `ZrcRelatedCasesTest` (3), `ZrcShowDestroyTest` (2), `ZrcWritePathTest` (15). Own test:
+        `tests/Unit/Controller/Support/ZrcRelatedCasesUnitTest` (2), seen red with `access_denied` no longer refusing.
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` green after; `tests/Unit/Architecture` fails only its
+        inherited time-zone test.
+  - [x] 8gj `DrcController` (CouplingBetweenObjects 17 against 13, class-level suppression). Its constructor built the
+        seven act helpers under `Controller/Support` (reference rules, locks, update, upload in parts, create, removal,
+        download) over one `MappedObjectCalls`, and the class named every one of them. They are built in the same order
+        by `Controller/Support/DrcDocumentActs` and reached through its accessors, so the controller couples to the
+        holder only: 17 to 11, and the coupling suppression goes (`phpmd.suppressWarnings` back to the 162 baseline).
+        No act body changes. Characterisation, green on the old controller first and unchanged after: every `Drc*`
+        controller suite and `ZgwRateLimitTest` (178). Own test: `tests/Unit/Controller/Support/DrcDocumentActsTest`
+        (2: one helper per act, built once; the create reads the holder's upload in parts, the removal its reference
+        rules, every helper the one MappedObjectCalls), seen red with the create given an upload of its own.
+  - [x] 8gk `ZrcController` (the same five class-level suppressions; 1,879 lines). The delete of a zaak past its scope
+        and store checks leaves it: a zaak that cannot be found (a find that throws or answers null is not-found), an
+        archived zaak without `zaken.geforceerd-verwijderen` (one `nog_te_archiveren` passes), the delete with the case
+        delete guard's refusal answered as its 409 and any other failure as the generic 400 (REQ-CM-35, ADR-105), the
+        relation cleanup that only logs a failure, and the destroy notification with its 204. They move unchanged to
+        `Controller/Support/ZrcCaseRemoval`, built on first use over the controller's ZGW service, request, l10n and
+        relation service; the StaticAccess suppression of `CaseHeldException::fromHookErrors()` moves with it, so the
+        count is unchanged. The controller keeps `destroyCase()`, `removeCase()`, the scope and store checks of
+        `caseDeleteRefusal()`, and the DRC sync (`syncDeleteOiosBeforeCaseDelete()`, `unsearchableZioRefusal()`), which
+        `ZrcControllerCoverageTest` reaches by reflection. It no longer names `CaseHeldException`,
+        `HookStoppedException` or `ObjectDeletion`. 1,879 lines to 1,747. phpmd: no new finding under both rulesets.
+        Characterisation, green on the old controller first and unchanged after: `ZrcDestroyCaseTest`,
+        `ZrcDestroyCascadeScopeTest`, `ZrcShowDestroyTest`, `ZrcControllerCoverageTest`. Own test:
+        `tests/Unit/Controller/Support/ZrcCaseRemovalTest` (4), seen red with `nog_te_archiveren` no longer passing.
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` (3,137) green after.
+  - [x] 8gl `ZrcController` (the same five class-level suppressions; 1,747 lines). The besluiten of a zaak
+        (GET /zaken/{uuid}/besluiten) leave it: the stored besluiten searched by the zaak's uuid in `case`, each mapped
+        outbound with the besluiten base URL, or the 500 that does not carry its message. They move unchanged to
+        `Controller/Support/ZrcCaseDecisions`, over the same `MapsZgwRows` row mapping and error answer; the JWT,
+        store and mapping checks of `zaakbesluitenIndex()` stay. 1,747 lines to 1,700. phpmd: no new finding under both
+        rulesets. Characterisation, green on the old controller first and unchanged after: `ZrcCaseListsTest`,
+        `ZrcControllerContractTest`. Own test: `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (2), seen red (with
+        `ZrcCaseListsTest`) with the search keyed on `zaak` instead of `case`.
+  - [x] 8gm `ZrcController` (the same five class-level suppressions; 1,700 lines). The zaak-closed state of an existing
+        resource (zrc-007) leaves it: the stored resource read under its mapping, the shared service's verdict on its
+        zaak, the zaken.geforceerd-bijwerken scope asked only for a closed zaak, no mapping or store reading as unknown
+        and allowed, and any unexpected error denying (closed, no forced scope; fail-closed, Awb 4:5). They move
+        unchanged to `Controller/Support/ZrcClosedCaseState`, built on first use over the controller's ZGW service and
+        request; update, patch and the sub-resource delete ask it. `ZrcControllerCoverageTest`'s one reflected call of
+        `closedStateOf()` now reaches it on the helper, with the same arguments and assertions. 1,700 lines to 1,630.
+        phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and unchanged
+        after: `ZrcControllerCoverageTest` and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,143).
+        Own test: `tests/Unit/Controller/Support/ZrcClosedCaseStateTest` (3), seen red with an unreadable resource
+        answered as closed but with the forced scope.

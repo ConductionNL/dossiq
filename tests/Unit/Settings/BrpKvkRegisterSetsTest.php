@@ -118,6 +118,27 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testEveryPropertyCarriesTitleAndDescription()
 
 	/**
+	 * A KvK company names the company it belongs to, and the party annotation
+	 * points OpenRegister's tree read at that property, so a mandate for a
+	 * group reaches the companies below it (portaliq party tree, REQ-PTV-001).
+	 * Without the edge every group mandate reaches its root alone.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyDeclaresItsParentForThePartyTree(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('kvkCompany', ($company['properties']['parentOrganisation']['$ref'] ?? null));
+		$this->assertSame('uuid', ($company['properties']['parentOrganisation']['format'] ?? null));
+		$this->assertSame(
+			'parentOrganisation',
+			($company['configuration']['x-openregister-party']['parentProperty'] ?? null)
+		);
+		$this->assertGreaterThan(0, (int)($company['configuration']['x-openregister-party']['maxDepth'] ?? 0));
+
+	}//end testKvkCompanyDeclaresItsParentForThePartyTree()
+
+	/**
 	 * Ten personen-mock personas are seeded, every BSN passes the
 	 * 11-proef (so OR's bsn format can never reject the import), and
 	 * every row carries the fictitious-fixture provenance description.

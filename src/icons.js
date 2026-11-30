@@ -191,6 +191,7 @@ import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed
 import PaperclipCheck from 'vue-material-design-icons/PaperclipCheck.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import PercentOutline from 'vue-material-design-icons/PercentOutline.vue'
 import Phone from 'vue-material-design-icons/Phone.vue'
 import PhoneForward from 'vue-material-design-icons/PhoneForward.vue'
@@ -432,6 +433,7 @@ export default {
 	PaperclipCheck,
 	PauseCircleOutline,
 	Pencil,
+	PencilOutline,
 	PercentOutline,
 	Phone,
 	PhoneForward,

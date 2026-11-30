@@ -336,6 +336,42 @@ class ComplaintServiceTest extends TestCase {
 	}//end testTransitionStatusSucceedsForValidTransition()
 
 	/**
+	 * A status move saves the whole complaint, not the status alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 */
+	public function testTransitionStatusSavesTheStoredComplaintWithTheNewStatus(): void {
+		$complaint = [
+			'status' => 'received',
+			'subject' => 'Lange wachttijd',
+			'description' => 'Drie weken niets gehoord',
+			'receiptDate' => '2026-11-02',
+			'@self' => ['id' => 'uuid-123'],
+		];
+
+		$objectServiceMock = $this->createMock(ComplaintObjectServiceStub::class);
+		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
+		$this->settingsService->method('getConfigValue')->willReturn('dossiq');
+		$objectServiceMock->method('find')->willReturn($complaint);
+		$saved = null;
+		$objectServiceMock->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): array {
+				$saved = $object;
+				return $object;
+			}
+		);
+
+		$this->service->transitionStatus('uuid-123', 'receipt_confirmed');
+
+		$this->assertSame(
+			['status' => 'receipt_confirmed', 'subject' => 'Lange wachttijd', 'description' => 'Drie weken niets gehoord', 'receiptDate' => '2026-11-02'],
+			$saved
+		);
+	}//end testTransitionStatusSavesTheStoredComplaintWithTheNewStatus()
+
+	/**
 	 * Status transition: invalid transition throws RuntimeException.
 	 *
 	 * @return void

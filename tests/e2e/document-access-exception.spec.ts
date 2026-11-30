@@ -36,7 +36,7 @@
  * the seeded record has no file, so the writer skips that step. The ZIP, the
  * portal and the Woo refusal are pinned in PHPUnit.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md
+ * @spec openspec/specs/document-access-exception/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -183,7 +183,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-a-reader-of-the-case-who-is-not-listed
+	 * @spec openspec/specs/document-access-exception/spec.md#a-reader-of-the-case-who-is-not-listed
 	 */
 	test('before the exception, the colleague reads the record', async ({
 		playwright,
@@ -196,7 +196,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-an-exception-without-people-groups-or-reason-is-refused
+	 * @spec openspec/specs/document-access-exception/spec.md#an-exception-without-people-groups-or-reason-is-refused
 	 */
 	test('an exception naming nobody, or without a reason, is refused and nothing is stored', async () => {
 		const nobody = await api.put(exceptionUrl(documentId), {
@@ -217,7 +217,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-setting-an-exception-records-it
+	 * @spec openspec/specs/document-access-exception/spec.md#setting-an-exception-records-it
 	 */
 	test('setting the exception records it, with who, when and why', async () => {
 		const adminUid = process.env.ADMIN_USER ?? 'admin'
@@ -246,7 +246,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-staff-who-are-not-listed-do-not-get-the-record-from-openregister
+	 * @spec openspec/specs/document-access-exception/spec.md#staff-who-are-not-listed-do-not-get-the-record-from-openregister
 	 */
 	test('a colleague the exception does not name no longer gets the record', async ({
 		playwright,
@@ -262,7 +262,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-a-raw-write-of-the-exception-is-refused
+	 * @spec openspec/specs/document-access-exception/spec.md#a-raw-write-of-the-exception-is-refused
 	 */
 	test('the colleague cannot lift the exception by writing the record', async ({
 		playwright,
@@ -279,7 +279,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-listed-people-the-handler-and-an-administrator
+	 * @spec openspec/specs/document-access-exception/spec.md#listed-people-the-handler-and-an-administrator
 	 */
 	test('a member of a listed group reads the record', async ({ playwright, baseURL }) => {
 		await setMembership(admin, COLLEAGUE, team.id, true)
@@ -295,7 +295,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-a-reader-who-may-not-change-the-case
+	 * @spec openspec/specs/document-access-exception/spec.md#a-reader-who-may-not-change-the-case
 	 */
 	test('the colleague cannot set or remove the exception through dossiq', async ({
 		playwright,
@@ -315,7 +315,7 @@ test.describe('A document with an access exception is seen only by whom it names
 	})
 
 	/**
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#scenario-removing-the-exception-records-it
+	 * @spec openspec/specs/document-access-exception/spec.md#removing-the-exception-records-it
 	 */
 	test('removing the exception records it, and the colleague reads again', async ({
 		playwright,

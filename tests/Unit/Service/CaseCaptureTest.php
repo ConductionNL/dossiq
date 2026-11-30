@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,6 +74,60 @@ class CaseCaptureTest extends TestCase {
 
 		$this->service = new CaseCaptureService(settingsService: $settings);
 	}//end setUp()
+
+	/**
+	 * The case document names the stored document by its uri, which its schema declares.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 */
+	public function testTheLinkIsTheStoredDocumentsUri(): void {
+		$register = new class extends InMemoryRegister {
+			/**
+			 * Save as the in-memory register does, and give a document its address.
+			 *
+			 * @param array<string, mixed> $object        The object.
+			 * @param ObjectSaveOptions    $options       Where it goes.
+			 * @param bool                 $_rbac         Ignored.
+			 * @param bool                 $_multitenancy Ignored.
+			 *
+			 * @return array<string, mixed> The stored object.
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): array {
+				$saved = parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+				if ((string)($options->target->schema ?? '') === 'document') {
+					$saved['@self'] = ['uri' => 'https://nc.example/index.php/apps/openregister/api/objects/1/2/' . $saved['id']];
+				}
+
+				return $saved;
+			}//end saveObject()
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($register);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'document_schema' => 'document',
+				'case_document_schema' => 'caseDocument',
+				default => '',
+			}
+		);
+
+		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(
+			caseId: 'case-2',
+			fileName: 'foto.png',
+			mimeType: 'image/png',
+			content: 'Ynl0ZXM=',
+		);
+
+		$this->assertSame('https://nc.example/index.php/apps/openregister/api/objects/1/2/generated-1', $result['document']['document']);
+	}//end testTheLinkIsTheStoredDocumentsUri()
 
 	/**
 	 * A constatering ter plaatse is a photo and a voice note, and both land on the case.
