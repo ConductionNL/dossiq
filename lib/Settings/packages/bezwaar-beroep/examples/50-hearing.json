@@ -4,6 +4,7 @@
     {
       "id": "1b3898e4-94ab-55f9-a35a-0e40f27b0739",
       "case": "b081ad8b-807e-5d5c-afcd-7fa5884428df",
+      "sessionKey": "hoorzitting",
       "title": "Hoorzitting bezwaar Molenweg 3",
       "scheduledDate": "{{datetime:-16 10:00}}",
       "location": "Stadhuis, zaal 2",

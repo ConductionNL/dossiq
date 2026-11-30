@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Controller\ZrcController;
+use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\ZgwService;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * Wire-contract tests for ZrcController.
  *
  * @covers \OCA\Dossiq\Controller\ZrcController
+ * @covers \OCA\Dossiq\Controller\ZrcNestedController
  *
  * The ZGW controllers inherit from ZgwController, which in turn composes the
  * NormalisesObjectRows trait, so exercising this controller necessarily runs
@@ -105,6 +107,13 @@ class ZrcControllerContractTest extends TestCase {
 	private ZrcController $controller;
 
 	/**
+	 * The nested routes controller over the controller under test (slice 8zr4).
+	 *
+	 * @var ZrcNestedController
+	 */
+	private ZrcNestedController $nested;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -126,6 +135,11 @@ class ZrcControllerContractTest extends TestCase {
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+		);
+		$this->nested = new ZrcNestedController(
+			request: $this->request,
+			zgwService: $this->zgwService,
+			zaken: $this->controller,
 		);
 	}//end setUp()
 
@@ -165,13 +179,13 @@ class ZrcControllerContractTest extends TestCase {
 		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
 		$responses = [
-			'zaakeigenschappenIndex' => $this->controller->zaakeigenschappenIndex(zaakUuid: 'zaak-1'),
-			'zaakeigenschappenCreate' => $this->controller->zaakeigenschappenCreate(zaakUuid: 'zaak-1'),
-			'zaakeigenschappenShow' => $this->controller->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'e-1'),
-			'zaakeigenschappenUpdate' => $this->controller->zaakeigenschappenUpdate(zaakUuid: 'zaak-1', uuid: 'e-1'),
-			'zaakeigenschappenPatch' => $this->controller->zaakeigenschappenPatch(zaakUuid: 'zaak-1', uuid: 'e-1'),
-			'zaakeigenschappenDestroy' => $this->controller->zaakeigenschappenDestroy(zaakUuid: 'zaak-1', uuid: 'e-1'),
-			'zaakbesluitenIndex' => $this->controller->zaakbesluitenIndex(zaakUuid: 'zaak-1'),
+			'zaakeigenschappenIndex' => $this->nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'),
+			'zaakeigenschappenCreate' => $this->nested->zaakeigenschappenCreate(zaakUuid: 'zaak-1'),
+			'zaakeigenschappenShow' => $this->nested->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'e-1'),
+			'zaakeigenschappenUpdate' => $this->nested->zaakeigenschappenUpdate(zaakUuid: 'zaak-1', uuid: 'e-1'),
+			'zaakeigenschappenPatch' => $this->nested->zaakeigenschappenPatch(zaakUuid: 'zaak-1', uuid: 'e-1'),
+			'zaakeigenschappenDestroy' => $this->nested->zaakeigenschappenDestroy(zaakUuid: 'zaak-1', uuid: 'e-1'),
+			'zaakbesluitenIndex' => $this->nested->zaakbesluitenIndex(zaakUuid: 'zaak-1'),
 			'zoek' => $this->controller->zoek(),
 		];
 
@@ -211,7 +225,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zaken', 'zaakeigenschappen')
 			->willReturn($expected);
 
-		$response = $this->controller->zaakeigenschappenIndex(zaakUuid: 'zaak-1');
+		$response = $this->nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1');
 
 		$this->assertSame($expected, $response);
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
@@ -232,7 +246,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zaken', 'zaakeigenschappen', 'eigenschap-9')
 			->willReturn($expected);
 
-		$response = $this->controller->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'eigenschap-9');
+		$response = $this->nested->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'eigenschap-9');
 
 		$this->assertSame($expected, $response);
 	}//end testZaakeigenschappenShowDelegatesWithTheSubResourceUuid()
@@ -251,7 +265,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
-		$response = $this->controller->zaakeigenschappenCreate(zaakUuid: 'zaak-1');
+		$response = $this->nested->zaakeigenschappenCreate(zaakUuid: 'zaak-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('permission_denied', $response->getData()['code']);
@@ -271,7 +285,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
-		$response = $this->controller->zaakeigenschappenUpdate(zaakUuid: 'zaak-1', uuid: 'e-1');
+		$response = $this->nested->zaakeigenschappenUpdate(zaakUuid: 'zaak-1', uuid: 'e-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('permission_denied', $response->getData()['code']);
@@ -291,7 +305,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
-		$response = $this->controller->zaakeigenschappenPatch(zaakUuid: 'zaak-1', uuid: 'e-1');
+		$response = $this->nested->zaakeigenschappenPatch(zaakUuid: 'zaak-1', uuid: 'e-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('permission_denied', $response->getData()['code']);
@@ -312,7 +326,7 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.verwijderen')
 			->willReturn(false);
 
-		$response = $this->controller->zaakeigenschappenDestroy(zaakUuid: 'zaak-1', uuid: 'e-1');
+		$response = $this->nested->zaakeigenschappenDestroy(zaakUuid: 'zaak-1', uuid: 'e-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('permission_denied', $response->getData()['code']);
@@ -335,7 +349,7 @@ class ZrcControllerContractTest extends TestCase {
 			)
 		);
 
-		$response = $this->controller->zaakbesluitenIndex(zaakUuid: 'zaak-1');
+		$response = $this->nested->zaakbesluitenIndex(zaakUuid: 'zaak-1');
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 	}//end testZaakbesluitenIndexReturns503WhenTheObjectStoreIsUnavailable()
@@ -352,7 +366,7 @@ class ZrcControllerContractTest extends TestCase {
 		$this->zgwService->method('getObjectService')->willReturn(new \stdClass());
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 
-		$response = $this->controller->zaakbesluitenIndex(zaakUuid: 'zaak-1');
+		$response = $this->nested->zaakbesluitenIndex(zaakUuid: 'zaak-1');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['detail' => 'Besluit mapping not configured'], $response->getData());
