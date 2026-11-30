@@ -107,24 +107,24 @@ final class ZgwRequestPartsInput {
 final class ZgwRequestPartsTest extends TestCase {
 
 	/**
-	 * Serve php://input from the stub.
+	 * Run a read with php://input served from the stub, and put the real php:// streams back before anything is asserted
+	 * (PHPUnit's failure diff opens php://memory, which the stub refuses).
 	 *
-	 * @return void
+	 * @param string   $input What php://input holds.
+	 * @param callable $read  The read.
+	 *
+	 * @return mixed What the read answers.
 	 */
-	protected function setUp(): void {
-		ZgwRequestPartsInput::$input = '';
+	private function served(string $input, callable $read): mixed {
+		ZgwRequestPartsInput::$input = $input;
 		stream_wrapper_unregister('php');
 		stream_wrapper_register('php', ZgwRequestPartsInput::class);
-	}//end setUp()
-
-	/**
-	 * Put the real php:// streams back.
-	 *
-	 * @return void
-	 */
-	protected function tearDown(): void {
-		stream_wrapper_restore('php');
-	}//end tearDown()
+		try {
+			return $read();
+		} finally {
+			stream_wrapper_restore('php');
+		}
+	}//end served()
 
 	/**
 	 * A request answering the given parameters.
@@ -145,9 +145,10 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJsonBodyTakesOnlyTheRouteKeysFromTheParameters(): void {
-		ZgwRequestPartsInput::$input = '{"uuid":"body","rollen":["r-1"]}';
+		$parts   = new ZgwRequestParts();
+		$request = $this->request(['uuid' => 'route', 'resource' => 'zaken', 'rollen' => []]);
 
-		$body = (new ZgwRequestParts())->body($this->request(['uuid' => 'route', 'resource' => 'zaken', 'rollen' => []]));
+		$body = $this->served('{"uuid":"body","rollen":["r-1"]}', fn () => $parts->body($request));
 
 		$this->assertSame(['uuid' => 'route', 'rollen' => ['r-1'], 'resource' => 'zaken'], $body);
 	}//end testTheJsonBodyTakesOnlyTheRouteKeysFromTheParameters()
@@ -158,12 +159,13 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutJsonTheParametersAreTheBodyAndAreKept(): void {
-		ZgwRequestPartsInput::$input = 'titel=x';
 		$parts = new ZgwRequestParts();
 
-		$this->assertSame(['titel' => 'x'], $parts->body($this->request(['titel' => 'x'])));
-		ZgwRequestPartsInput::$input = '{"titel":"y"}';
-		$this->assertSame(['titel' => 'x'], $parts->body($this->request(['titel' => 'z'])));
+		$first  = $this->served('titel=x', fn () => $parts->body($this->request(['titel' => 'x'])));
+		$second = $this->served('{"titel":"y"}', fn () => $parts->body($this->request(['titel' => 'z'])));
+
+		$this->assertSame(['titel' => 'x'], $first);
+		$this->assertSame(['titel' => 'x'], $second);
 	}//end testWithoutJsonTheParametersAreTheBodyAndAreKept()
 
 	/**
@@ -172,12 +174,13 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFieldIsReplacedOnceTheBodyIsRead(): void {
-		ZgwRequestPartsInput::$input = '{"a":1}';
 		$parts = new ZgwRequestParts();
 
 		$parts->replaceField(key: 'a', value: 9);
-		$this->assertSame(['a' => 1], $parts->body($this->request([])));
+		$first = $this->served('{"a":1}', fn () => $parts->body($this->request([])));
 		$parts->replaceField(key: 'a', value: 9);
+
+		$this->assertSame(['a' => 1], $first);
 		$this->assertSame(['a' => 9], $parts->body($this->request([])));
 	}//end testAFieldIsReplacedOnceTheBodyIsRead()
 

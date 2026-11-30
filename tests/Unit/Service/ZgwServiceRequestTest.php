@@ -125,25 +125,24 @@ final class ZgwRequestInputStream {
 final class ZgwServiceRequestTest extends TestCase {
 
 	/**
-	 * Serve php://input from the stub.
+	 * Run a read with php://input served from the stub, and put the real php:// streams back before anything is asserted
+	 * (PHPUnit's failure diff opens php://memory, which the stub refuses).
 	 *
-	 * @return void
+	 * @param string   $input What php://input holds.
+	 * @param callable $read  The read.
+	 *
+	 * @return mixed What the read answers.
 	 */
-	protected function setUp(): void {
-		ZgwRequestInputStream::$input  = '';
-		ZgwRequestInputStream::$opened = 0;
+	private function served(string $input, callable $read): mixed {
+		ZgwRequestInputStream::$input = $input;
 		stream_wrapper_unregister('php');
 		stream_wrapper_register('php', ZgwRequestInputStream::class);
-	}//end setUp()
-
-	/**
-	 * Put the real php:// streams back.
-	 *
-	 * @return void
-	 */
-	protected function tearDown(): void {
-		stream_wrapper_restore('php');
-	}//end tearDown()
+		try {
+			return $read();
+		} finally {
+			stream_wrapper_restore('php');
+		}
+	}//end served()
 
 	/**
 	 * A ZGW service over mocks.
@@ -181,12 +180,17 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters(): void {
-		ZgwRequestInputStream::$input = json_encode(['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]);
+		$service = $this->service();
 		$request = $this->request(['_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken', 'uuid' => 'route-uuid', 'omschrijving' => 'flattened', 'other' => 'x']);
+
+		$body = $this->served(
+			json_encode(['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]),
+			fn () => $service->getRequestBody($request)
+		);
 
 		$this->assertSame(
 			['omschrijving' => 'Melding', 'uuid' => 'route-uuid', 'statustypen' => ['st-1'], '_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken'],
-			$this->service()->getRequestBody($request)
+			$body
 		);
 	}//end testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters()
 
@@ -196,12 +200,11 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBodyIsReadOnce(): void {
-		ZgwRequestInputStream::$input = '{"a":1}';
+		ZgwRequestInputStream::$opened = 0;
 		$service = $this->service();
 
-		$first = $service->getRequestBody($this->request([]));
-		ZgwRequestInputStream::$input = '{"a":2}';
-		$second = $service->getRequestBody($this->request(['ignored' => true]));
+		$first  = $this->served('{"a":1}', fn () => $service->getRequestBody($this->request([])));
+		$second = $this->served('{"a":2}', fn () => $service->getRequestBody($this->request(['ignored' => true])));
 
 		$this->assertSame(['a' => 1], $first);
 		$this->assertSame($first, $second);
@@ -214,14 +217,15 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testInputThatIsNotJsonFallsBackToTheParameters(): void {
-		ZgwRequestInputStream::$input = '{broken';
 		$service = $this->service();
 
-		$this->assertSame(['titel' => 'Formulier'], $service->getRequestBody($this->request(['titel' => 'Formulier'])));
-		$this->assertSame(['titel' => 'Formulier'], $service->getRequestBody($this->request(['titel' => 'Anders'])));
+		$first  = $this->served('{broken', fn () => $service->getRequestBody($this->request(['titel' => 'Formulier'])));
+		$second = $this->served('{"titel":"json"}', fn () => $service->getRequestBody($this->request(['titel' => 'Anders'])));
+		$empty  = $this->served('', fn () => $this->service()->getRequestBody($this->request(['leeg' => true])));
 
-		ZgwRequestInputStream::$input = '';
-		$this->assertSame(['leeg' => true], $this->service()->getRequestBody($this->request(['leeg' => true])));
+		$this->assertSame(['titel' => 'Formulier'], $first);
+		$this->assertSame(['titel' => 'Formulier'], $second);
+		$this->assertSame(['leeg' => true], $empty);
 	}//end testInputThatIsNotJsonFallsBackToTheParameters()
 
 	/**
@@ -230,15 +234,17 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFieldIsReplacedOnlyInABodyAlreadyRead(): void {
-		ZgwRequestInputStream::$input = '{"informatieobjecttype":"Besluit"}';
 		$service = $this->service();
 
 		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$this->assertSame(['informatieobjecttype' => 'Besluit'], $service->getRequestBody($this->request([])));
+		$first = $this->served('{"informatieobjecttype":"Besluit"}', fn () => $service->getRequestBody($this->request([])));
 
 		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
 		$service->updateCachedBodyField(key: 'nieuw', value: ['x']);
-		$this->assertSame(['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], $service->getRequestBody($this->request([])));
+		$second = $service->getRequestBody($this->request([]));
+
+		$this->assertSame(['informatieobjecttype' => 'Besluit'], $first);
+		$this->assertSame(['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], $second);
 	}//end testAFieldIsReplacedOnlyInABodyAlreadyRead()
 
 	/**
