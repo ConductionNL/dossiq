@@ -183,7 +183,7 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 	 */
 	#[DataProvider('states')]
 	public function testTheMarkerRuleDecidesAsTheListener(array $beroep, array $bezwaar, bool $dwingend): void {
-		$this->assertSame($dwingend, self::markerRule()->holds(source: $beroep, target: $bezwaar));
+		$this->assertSame(expected: $dwingend, actual: self::markerRule()->holds(source: $beroep, target: $bezwaar));
 	}
 
 	/**
