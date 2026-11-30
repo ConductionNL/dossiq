@@ -2002,6 +2002,23 @@
 						}
 					},
 					{
+						"id": "side-tender-confidential",
+						"type": "banner",
+						"title": "Bids are confidential",
+						"_note": "DqAanbesteding: the notice under Wie that the bids stay confidential until the award, so only the evaluation team sees the prices and the scores. Shown on a case of a type that runs the tender chain; the tender case type lists it in its sideCards.",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"variant": "warning",
+							"icon": "LockOutline",
+							"lead": "Bids are confidential until the award.",
+							"text": "Only the evaluation team sees the prices and the scores."
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
@@ -2631,6 +2648,7 @@
 									}
 								},
 								{
+									"id": "case-files",
 									"widgetIds": [
 										"case-files",
 										"case-completeness-card",
@@ -2645,6 +2663,7 @@
 									"_labelNote": "DqZaak and every case tab board name this tab \"Bestanden 7\": Files, with the number of files in the case's folder (OpenRegister's file total)."
 								},
 								{
+									"id": "case-resident-thread",
 									"label": "Contact",
 									"countFrom": {
 										"register": "dossiq",
@@ -2664,6 +2683,7 @@
 									"_note": "DqZaakContact: the communication panel's sections as the board's cards, contact moments first, then the receipt confirmation, the live conversation and the customer record from pipelinq."
 								},
 								{
+									"id": "case-tasks-card",
 									"label": "Tasks",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/flow-tasks?objectUuid=@objectId&scope=all",
@@ -2679,6 +2699,7 @@
 									"_note": "DqZaakTaken: the work panel's sections as the board's cards, the tasks first, then what comes next, incidents, appointments and cards."
 								},
 								{
+									"id": "case-email-panel",
 									"label": "Email",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/emails",
@@ -2691,6 +2712,7 @@
 									]
 								},
 								{
+									"id": "case-timeline-panel",
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
@@ -2748,6 +2770,7 @@
 									"unreadKey": "notes"
 								},
 								{
+									"id": "case-parties-card",
 									"label": "Parties",
 									"icon": "AccountMultipleOutline",
 									"overflow": true,
@@ -2761,6 +2784,7 @@
 									"_note": "DqZaakBetrokkenen: the people panel's sections as the board's cards: the people on the case by role first (Partijen, the contacts tab in a card), the party model (Rollen), the seats, then who may open the case by link (Toegang). Who follows the case is the header's Follow popover only (Ruben, 20 Oct 2026), so the Followers card left this tab."
 								},
 								{
+									"id": "case-decisions-panel",
 									"label": "Decisions",
 									"icon": "Gavel",
 									"overflow": true,
@@ -2773,6 +2797,7 @@
 									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter, the case's decision letters in issue order, and the advice on the case as cards."
 								},
 								{
+									"id": "case-related-cases-card",
 									"label": "Related",
 									"icon": "LinkVariant",
 									"overflow": true,
@@ -2787,6 +2812,7 @@
 									"_note": "DqZaakGerelateerd: the typed related cases first, then the related panel's sections as the board's cards: the parent case, sub-cases and objects, then the programme. The object-type link is a link under the objects (footerLinks, administrators only), as the board draws it, so nothing the panel showed is lost."
 								},
 								{
+									"id": "case-payment-requests",
 									"label": "Fees and payments",
 									"icon": "CashMultiple",
 									"overflow": true,
@@ -2804,6 +2830,7 @@
 									"overflow": true
 								},
 								{
+									"id": "case-archival-panel",
 									"widgetIds": [
 										"case-archival-panel",
 										"case-custody-panel",
@@ -10025,6 +10052,12 @@
 										"case-type-collection",
 										"case-type-list-layout"
 									]
+								},
+								{
+									"id": "case-page",
+									"label": "Case page",
+									"overflow": true,
+									"widgetId": "case-type-case-page"
 								},
 								{
 									"id": "history",
