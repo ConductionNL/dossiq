@@ -1882,6 +1882,11 @@
 						"visibleWhen": {
 							"any": [
 								{
+									"field": "@context.caseType.sideCards",
+									"op": "contains",
+									"value": "side-social-people"
+								},
+								{
 									"field": "gezinsplanId",
 									"op": "notEmpty"
 								},
@@ -1896,7 +1901,7 @@
 								}
 							]
 						},
-						"_note": "DqSociaalDomein Wie: the people on this case and what they do on it (role.name and role.description), each behind their initials, so a need-to-know case shows who may look.",
+						"_note": "DqSociaalDomein and DqKlachten Wie: the people on this case and what they do on it (role.name and role.description), each behind their initials, so a need-to-know case shows who may look. Shown on a social-domain case, and on any case whose type lists it in its sideCards (the complaint type does, as DqKlachten draws Klager, Behandelaar and Klachtencoördinator).",
 						"content": {
 							"register": "dossiq",
 							"schema": "role",
