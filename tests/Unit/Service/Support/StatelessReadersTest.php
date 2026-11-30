@@ -29,6 +29,8 @@ use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
 use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
+use OCA\Dossiq\Service\Email\InboundMessageRow;
+use OCA\Dossiq\Service\Email\MailAddress;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
 use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
@@ -119,6 +121,8 @@ final class StatelessReadersTest extends TestCase {
 			AuthenticationResult::class,
 			FilterOutcome::class,
 			FilterVerdict::class,
+			MailAddress::class,
+			InboundMessageRow::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {

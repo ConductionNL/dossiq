@@ -61,6 +61,21 @@ class AuthenticationVerdict {
 	public const HEADER = 'authentication-results';
 
 	/**
+	 * The results with nothing known about them, for a message we cannot read.
+	 *
+	 * Published rather than assembled at each call site, because the one thing
+	 * every caller must not do is invent a `pass`.
+	 *
+	 * @var array{spf: string, dkim: string, dmarc: string, threading: string}
+	 */
+	public const UNKNOWN = [
+		'spf' => AuthenticationResult::UNAVAILABLE,
+		'dkim' => AuthenticationResult::UNAVAILABLE,
+		'dmarc' => AuthenticationResult::UNAVAILABLE,
+		'threading' => AuthenticationResult::UNAVAILABLE,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MailGatewayInterface $gateway   The mail gateway, for the DKIM verdict.
@@ -112,25 +127,6 @@ class AuthenticationVerdict {
 
 		return false;
 	}//end hasFailure()
-
-	/**
-	 * The results with nothing known about them, for a message we cannot read.
-	 *
-	 * Published rather than assembled at each call site, because the one thing
-	 * every caller must not do is invent a `pass`.
-	 *
-	 * @return array{spf: string, dkim: string, dmarc: string, threading: string} The results.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function unknown(): array {
-		return [
-			'spf' => AuthenticationResult::UNAVAILABLE,
-			'dkim' => AuthenticationResult::UNAVAILABLE,
-			'dmarc' => AuthenticationResult::UNAVAILABLE,
-			'threading' => AuthenticationResult::UNAVAILABLE,
-		];
-	}//end unknown()
 
 	/**
 	 * The topmost `Authentication-Results` value, which is the receiving one.

@@ -217,7 +217,7 @@ class AuthenticationVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUnknownVerdictInventsNoPass(): void {
-		foreach (AuthenticationVerdict::unknown() as $result) {
+		foreach (AuthenticationVerdict::UNKNOWN as $result) {
 			self::assertSame(AuthenticationResult::UNAVAILABLE, $result);
 			self::assertNotSame(AuthenticationResult::PASS, $result);
 		}
