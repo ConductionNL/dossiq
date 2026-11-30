@@ -20,6 +20,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -78,13 +79,16 @@ test.describe('A dependent term follows its predecessor', () => {
 		}
 
 		// The vergunning declares the wait. One write, on the declaring side.
-		await api.post(
+		const linked = await api.post(
 			`/index.php/apps/${REGISTER}/api/cases/${cases.Vergunning}/relations`,
 			{
 				headers: { requesttoken: token },
 				data: { targetId: cases.Bezwaar, aardRelatie: 'waitsOn' },
 			},
 		)
+		// Without the link nothing waits, and every offer assertion below would
+		// fail as "never offered" rather than naming the refused link.
+		expect(linked.ok(), `waitsOn link -> ${linked.status()} ${await linked.text()}`).toBeTruthy()
 
 		await api.dispose()
 	})
@@ -104,7 +108,8 @@ test.describe('A dependent term follows its predecessor', () => {
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
-		await page.getByText('Related', { exact: true }).first().click()
+		// Related sits in the case strip's overflow in the full baseline.
+		await openCaseTab(page, /^Related$/)
 		await expect(page.getByText('wacht op').first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -113,7 +118,8 @@ test.describe('A dependent term follows its predecessor', () => {
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
-		await page.getByText('Related', { exact: true }).first().click()
+		// Related sits in the case strip's overflow in the full baseline.
+		await openCaseTab(page, /^Related$/)
 		await expect(page.getByText('blokkeert').first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -144,7 +150,7 @@ test.describe('A dependent term follows its predecessor', () => {
 			.poll(
 				async () =>
 					(
-						await listFlowTasks(api, { objectUuid: cases.Vergunning })
+						await listFlowTasks(api, { objectUuid: cases.Vergunning, scope: 'all' })
 					).filter(
 						(row: any) => row?.metadata?.dossiq?.kind === 'term-follow',
 					).length,
@@ -173,17 +179,19 @@ test.describe('A dependent term follows its predecessor', () => {
 		const token = await getRequestToken(api)
 
 		const offer = (
-			await listFlowTasks(api, { objectUuid: cases.Vergunning })
+			await listFlowTasks(api, { objectUuid: cases.Vergunning, scope: 'all' })
 		).find((row: any) => row?.metadata?.dossiq?.kind === 'term-follow')
 		expect(offer, 'no term-follow offer was written').toBeTruthy()
 		expect(String(offer.metadata.dossiq.sourceCase)).toBe(cases.Bezwaar)
 		expect(Number(offer.metadata.dossiq.daysImpact)).toBe(14)
 
 		const accepted = await api.post(
-			`/index.php/apps/${REGISTER}/api/case/${cases.Vergunning}/term-follow/${offer.id}/accept`,
+			`/index.php/apps/${REGISTER}/api/case/${cases.Vergunning}/term-follow/${offer.uuid ?? offer.id}/accept`,
 			{ headers: { requesttoken: token } },
 		)
-		expect(accepted.ok()).toBeTruthy()
+		// The engine task is addressed by its uuid; its numeric `id` is the
+		// row id and answers 404 'That offer no longer exists.'
+		expect(accepted.ok(), `accept -> ${accepted.status()} ${await accepted.text()}`).toBeTruthy()
 
 		await expect
 			.poll(

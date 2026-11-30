@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermStatusClock;
@@ -156,6 +157,29 @@ class TermStatusClockListenerGoldenTest extends TestCase {
 
 		$this->assertMatchesGolden(name: 'term-status-clock', value: $record);
 	}//end testReconcileAcrossWorlds()
+
+	/**
+	 * The clock is asked with the case type SLUG, the key a term definition
+	 * carries; handed the uuid, it found no definition and no clock stopped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
+	 */
+	public function testTheClockIsAskedWithTheCaseTypeSlug(): void {
+		$uuid = '4db8e865-4069-451b-8167-b1d95f5d174d';
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ($key === 'case_schema') ? 'case' : $default
+		);
+		$termClock = $this->createMock(TermStatusClock::class);
+		$termClock->expects($this->once())->method('reconcile')->with('case-1', 'st-2', 'omgevingsvergunning')->willReturn('suspended');
+		$slugs = $this->createMock(CaseTypeSlugResolverInterface::class);
+		$slugs->method('toSlug')->with($uuid)->willReturn('omgevingsvergunning');
+
+		$listener = new TermStatusClockListener($settings, $termClock, $this->createMock(LoggerInterface::class), $slugs);
+		$listener->handle(new TermClockCreatedEvent(['id' => 'case-1', 'schema' => 'case', 'status' => 'st-2', 'caseType' => $uuid]));
+	}//end testTheClockIsAskedWithTheCaseTypeSlug()
 
 	/**
 	 * The listener of one world.

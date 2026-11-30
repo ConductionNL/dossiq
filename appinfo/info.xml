@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.4.76-unstable.20261130020320</version>
+    <version>0.4.76-unstable.20261130033440</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -957,6 +957,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 that has none. Runs once; a fresh install has no rows.
             -->
             <step>OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation</step>
+            <step>OCA\Dossiq\Repair\ReportTemplatesConnection</step>
         </post-migration>
         <!--
             FRESH INSTALL. Nextcloud does NOT run post-migration on a first install:

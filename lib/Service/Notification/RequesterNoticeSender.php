@@ -57,10 +57,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Notification;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
-use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Termijn\TermNoticeSender;
 use OCP\App\IAppManager;
@@ -73,11 +71,11 @@ use Throwable;
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over the threshold, and
- * by design: this is the one place every requester channel meets (paper,
- * portal inbox, digital post, e-mail), so each transport is one dependency.
- * Splitting the order from the transports would put REQ-WRN-002's order in
- * two files.
+ * The order of REQ-WRN-002 stays here, in `tryChannels()` and `through()`; the
+ * e-mail channel, like the portal inbox, is its own class
+ * ({@see EmailNoticeChannel}, method-decomposition 8gh).
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 class RequesterNoticeSender {
 
@@ -123,11 +121,11 @@ class RequesterNoticeSender {
 	private readonly CaseNoticeLog $noticeLog;
 
 	/**
-	 * The addresses registered on a case.
+	 * E-mail through TermNoticeSender, to the address the caller or the case holds.
 	 *
-	 * @var CaseContactDirectory
+	 * @var EmailNoticeChannel
 	 */
-	private readonly CaseContactDirectory $contacts;
+	private readonly EmailNoticeChannel $emailChannel;
 
 	/**
 	 * Constructor.
@@ -155,7 +153,7 @@ class RequesterNoticeSender {
 	) {
 		$this->portalInbox = new PortalInboxChannel(appManager: $appManager, logger: $logger);
 		$this->noticeLog = new CaseNoticeLog(writer: $writer, logger: $logger);
-		$this->contacts = new CaseContactDirectory();
+		$this->emailChannel = new EmailNoticeChannel(email: $email);
 	}//end __construct()
 
 	/**
@@ -320,7 +318,7 @@ class RequesterNoticeSender {
 			),
 			self::CHANNEL_POST => $this->paperTo(delivery: $delivery),
 			self::CHANNEL_DIGITAL_POST => $this->digitalPostTo(case: $delivery->case, notice: $delivery->notice),
-			default => $this->emailTo(case: $delivery->case, notice: $delivery->notice),
+			default => $this->emailChannel->deliver(case: $delivery->case, notice: $delivery->notice),
 		};
 	}//end through()
 
@@ -426,81 +424,6 @@ class RequesterNoticeSender {
 
 		return ['sent' => true, 'messageId' => $messageId, 'sentAt' => (string)($answer['sentAt'] ?? (new DateTimeImmutable())->format('c'))];
 	}//end digitalPostAnswer()
-
-	/**
-	 * E-mail through TermNoticeSender, to the address the caller holds or the case carries.
-	 *
-	 * @param array<string, mixed> $case   The case row.
-	 * @param array<string, mixed> $notice The notice.
-	 *
-	 * @return array<string, mixed>|null Null when no address is known.
-	 */
-	private function emailTo(array $case, array $notice): ?array {
-		$address = $this->addressFor(case: $case, given: $notice['recipient']);
-		if ($address === '') {
-			return null;
-		}
-
-		try {
-			$dispatch = $this->email->send(
-				template: $notice['template'],
-				instanceId: $notice['instanceId'],
-				recipient: $address,
-				caseRef: (string)($case['id'] ?? ''),
-				subject: $notice['subject'],
-				body: $notice['body'],
-				dedupeKey: $notice['dedupeKey'],
-				case: $case,
-			);
-		} catch (NoticeNotSentException $e) {
-			return $this->refused(code: $e->getReasonCode(), reason: $e->getMessage());
-		}
-
-		return $this->emailAnswer(dispatch: $dispatch);
-	}//end emailTo()
-
-	/**
-	 * The sent answer for an e-mail dispatch.
-	 *
-	 * @param array<string, mixed> $dispatch The dispatch answer.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function emailAnswer(array $dispatch): array {
-		return [
-			'sent' => true,
-			'messageId' => (string)($dispatch['messageId'] ?? ''),
-			'sentAt' => (string)($dispatch['sentOn'] ?? (new DateTimeImmutable())->format('c')),
-			'duplicate' => (($dispatch['duplicate'] ?? false) === true),
-		];
-	}//end emailAnswer()
-
-	/**
-	 * The e-mail address: the caller's, the Woo requester's, a contact's, the mail intake sender's.
-	 *
-	 * @param array<string, mixed> $case  The case row.
-	 * @param string               $given The address the caller holds, or ''.
-	 *
-	 * @return string The address, or ''.
-	 */
-	private function addressFor(array $case, string $given): string {
-		$candidates = [
-			$given,
-			(string)($case['verzoekerEmail'] ?? ''),
-			(string)(((array)($case['wooRequest'] ?? []))['verzoekerEmail'] ?? ''),
-		];
-		$candidates = array_merge($candidates, $this->contacts->collectAddresses(caseData: $case));
-		$candidates[] = (string)($case['initiatorSourceId'] ?? '');
-
-		foreach ($candidates as $candidate) {
-			$candidate = strtolower(trim((string)$candidate));
-			if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_EMAIL) !== false) {
-				return $candidate;
-			}
-		}
-
-		return '';
-	}//end addressFor()
 
 	/**
 	 * The category digital post travels under.

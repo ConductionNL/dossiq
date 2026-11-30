@@ -54,7 +54,7 @@ class EndOfDayServiceTest extends TestCase {
 	 *
 	 * @return EndOfDayService The service.
 	 */
-	private function service(array $items, array $lastSeen, array $notes, array $unavailable=[]): EndOfDayService {
+	private function service(array $items, array $lastSeen, array $notes, array $unavailable=[], array $entryKinds=[]): EndOfDayService {
 		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => $items, 'unavailable' => $unavailable]);
 
@@ -177,6 +177,41 @@ class EndOfDayServiceTest extends TestCase {
 				};
 			}
 		};
+		// The timeline's record per note id, as OpenRegister's TimelineWriteService answers it:
+		// a typed note's record has no kind, a written entry's names its kind.
+		$timeline = new class($entryKinds) {
+			/**
+			 * @param array<int, string|null> $kinds The record's kind per note id; absent means no record.
+			 */
+			public function __construct(private array $kinds) {
+			}
+
+			/**
+			 * @param int $commentId The note id.
+			 *
+			 * @return object|null The record.
+			 */
+			public function entryForNote(int $commentId): ?object {
+				if (array_key_exists($commentId, $this->kinds) === false) {
+					return null;
+				}
+
+				return new class($this->kinds[$commentId]) {
+					/**
+					 * @param string|null $kind The kind.
+					 */
+					public function __construct(private ?string $kind) {
+					}
+
+					/**
+					 * @return string|null
+					 */
+					public function getKind(): ?string {
+						return $this->kind;
+					}
+				};
+			}
+		};
 		// The task engine knows a task by its id and answers its uuid.
 		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('find')->willReturnCallback(
@@ -189,6 +224,7 @@ class EndOfDayServiceTest extends TestCase {
 			static fn (string $class): object => match (true) {
 				str_ends_with($class, 'ReadStateService') => $readState,
 				str_ends_with($class, 'ObjectReadStateMapper') => $readStates,
+				str_ends_with($class, 'TimelineWriteService') => $timeline,
 				default => $noteService,
 			}
 		);
@@ -303,6 +339,35 @@ class EndOfDayServiceTest extends TestCase {
 		$this->assertSame('/apps/openregister/api/flow-tasks/t1/notes', $day['open'][0]['notesUrl']);
 		$this->assertSame('0 cases, 1 tasks', $day['figures'][0]['note']);
 	}//end testATaskOpenedTodayIsReadThroughTheTaskEngine()
+
+	/**
+	 * A timeline entry the app wrote under the reader's name (the term that
+	 * started when they created the case) is not a note they recorded: the
+	 * case stays open. The reader's typed note of today, whose record has no
+	 * kind, still records the case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	public function testAWrittenTimelineEntryIsNotARecordedNote(): void {
+		$day = $this->service(
+			items: [$this->item('case', 'c1'), $this->item('case', 'c2')],
+			lastSeen: ['c1' => '2026-10-20T08:15:00+00:00', 'c2' => '2026-10-20T09:00:00+00:00'],
+			notes: [
+				'c1' => [['id' => 11, 'actorId' => 'pieter', 'message' => 'Termijn gestart bij zaak-aanmaak', 'createdAt' => '2026-10-20T08:14:00+00:00']],
+				'c2' => [
+					['id' => 21, 'actorId' => 'pieter', 'message' => 'Fasetermijn gestart', 'createdAt' => '2026-10-20T14:00:00+00:00'],
+					['id' => 22, 'actorId' => 'pieter', 'message' => 'Gebeld met de indiener', 'createdAt' => '2026-10-20T13:40:00+00:00'],
+				],
+			],
+			entryKinds: [11 => 'termijngebeurtenis', 21 => 'termijngebeurtenis', 22 => null]
+		)->dayFor(userId: 'pieter', now: $this->now());
+
+		$this->assertSame(['cases:case:c1'], array_column($day['open'], 'id'));
+		$this->assertSame(['cases:case:c2'], array_column($day['recorded'], 'id'));
+		$this->assertSame('Gebeld met de indiener', $day['recorded'][0]['note']);
+	}//end testAWrittenTimelineEntryIsNotARecordedNote()
 
 	/**
 	 * A note recorded today is listed again on the next read, so the list

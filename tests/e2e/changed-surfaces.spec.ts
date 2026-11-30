@@ -125,7 +125,7 @@ test.describe('workflow definitions projected onto flows', () => {
 
 		await expect(
 			page
-				.getByRole('button', { name: 'Add Workflow Template', exact: true })
+				.getByRole('button', { name: /^Add Workflow template$/i })
 				.first(),
 			'the definitions page must still render for a deep link',
 		).toBeVisible({ timeout: 60000 })
