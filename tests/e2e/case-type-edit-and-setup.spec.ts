@@ -214,7 +214,7 @@ test.describe('Case types — the row action menu', () => {
 // case-type core plus processingDeadline and validFrom, every one of them
 // also on CaseTypeDetail). The relation lists, statuses and tabs stay on the
 // detail page, which View reaches (tests in the next describe).
-test.describe('Case types — Edit opens the record form, View opens the page', () => {
+test.describe('Case types: Edit opens the record form, View opens the page', () => {
 	test.setTimeout(120_000)
 
 	// Uncited on purpose: see the note above the row-menu describe.
