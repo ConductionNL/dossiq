@@ -34,7 +34,6 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
-use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
@@ -44,6 +43,7 @@ use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
+use OCA\Dossiq\Controller\Support\ZrcUpdate;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -65,7 +65,6 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -112,11 +111,11 @@ class ZrcController extends ZgwController {
 	private ?ZrcDestroy $destroyPath = null;
 
 	/**
-	 * The zaak-closed state of an existing resource, built on first use.
+	 * The update and patch path after its refusals, built on first use.
 	 *
-	 * @var ZrcClosedCaseState|null
+	 * @var ZrcUpdate|null
 	 */
-	private ?ZrcClosedCaseState $closedState = null;
+	private ?ZrcUpdate $updatePath = null;
 
 	/**
 	 * Who may read which zaak, built on first use.
@@ -527,7 +526,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		return $this->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
+		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
 	}//end update()
 
 	/**
@@ -561,23 +560,6 @@ class ZrcController extends ZgwController {
 	}//end updateRefusal()
 
 	/**
-	 * Run a full or partial update through the shared handler with the zaak-closed state resolved.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $isPatch Whether this is a partial update
-	 *
-	 * @return JSONResponse
-	 */
-	private function applyUpdate(string $resource, string $uuid, bool $isPatch): JSONResponse {
-		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
-
-		$response = $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, $isPatch, null, $caseClosed, $hasGeforceerd);
-
-		return $this->enrichUpdated(resource: $resource, uuid: $uuid, response: $response);
-	}//end applyUpdate()
-
-	/**
 	 * Partial update a resource.
 	 *
 	 * ZRC-specific: resolves zaak-closed from existing data before delegating.
@@ -603,47 +585,8 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		return $this->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
+		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
 	}//end patch()
-
-	/**
-	 * The ZRC work after a successful update or patch (zrc-004b/c, related zaken).
-	 *
-	 * A join answers with its immutable aardRelatieWeergave; a zaak routes its
-	 * inbound relevanteAndereZaken through the guarded relation service and
-	 * re-emits them.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The resource.
-	 * @param JSONResponse $response The shared handler's answer.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function enrichUpdated(string $resource, string $uuid, JSONResponse $response): JSONResponse {
-		if ($response->getStatus() !== Http::STATUS_OK) {
-			return $response;
-		}
-
-		if ($resource === 'zaakinformatieobjecten') {
-			return $this->joinAnswer()->enrichZioJsonResponse(response: $response);
-		}
-
-		if ($resource === 'zaken') {
-			$relError = $this->relatedCases()->applyInboundRelevanteAndereCases(
-				caseUuid: $uuid,
-				body: $this->zgwService->getRequestBody($this->request)
-			);
-			if ($relError !== null) {
-				return $relError;
-			}
-
-			return $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
-		}
-
-		return $response;
-	}//end enrichUpdated()
 
 	/**
 	 * Delete a resource.
@@ -962,6 +905,21 @@ class ZrcController extends ZgwController {
 	}//end documentLinks()
 
 	/**
+	 * The update and patch path after its refusals, built on first use.
+	 *
+	 * @return ZrcUpdate
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function updatePath(): ZrcUpdate {
+		if ($this->updatePath === null) {
+			$this->updatePath = new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
+		}
+
+		return $this->updatePath;
+	}//end updatePath()
+
+	/**
 	 * The delete path of a zaak or a zaak sub-resource, built on first use.
 	 *
 	 * @return ZrcDestroy
@@ -985,21 +943,6 @@ class ZrcController extends ZgwController {
 
 		return $this->destroyPath;
 	}//end destroyPath()
-
-	/**
-	 * The zaak-closed state of an existing resource, built on first use.
-	 *
-	 * @return ZrcClosedCaseState
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function closedState(): ZrcClosedCaseState {
-		if ($this->closedState === null) {
-			$this->closedState = new ZrcClosedCaseState(zgwService: $this->zgwService, request: $this->request);
-		}
-
-		return $this->closedState;
-	}//end closedState()
 
 	/**
 	 * Who may read which zaak (zrc-006a, zrc-006b), built on first use.

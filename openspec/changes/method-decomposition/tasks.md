@@ -3146,3 +3146,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         answers the service's response, the zaak delete's five steps in order with no scope asked, a refused OIO
         cleanup or failed object delete stops it), seen red with the 204 check on the OIO sync dropped.
         `tests/Unit/Controller` (2,785) green after; the full suite fails the same 22 tests as development.
+  - [x] 8zr2 `ZrcController` (five class-level suppressions; 1,089 lines, class 1,015 against phpmd's 1,000). The update
+        and patch path after its refusals leaves it: the stored resource's zaak-closed state resolved (zrc-007), the
+        shared handler's update, a successful join answering its immutable aardRelatieWeergave (zrc-004b/c) and a zaak
+        routing its inbound relevanteAndereZaken through the guarded relation service and re-emitting them.
+        `applyUpdate()` and `enrichUpdated()` move unchanged to `Controller/Support/ZrcUpdate` (`applyUpdate()`; three
+        constructor parameters: the ZGW service, the request and the controller's `ZrcRelatedCases`; it builds its own
+        `ZrcClosedCaseState` and `ZrcJoinAnswer`), built on first use. The controller keeps `update()`, `patch()` and
+        `updateRefusal()` (token, zaken.bijwerken, the zaak body checks); its `closedState()` accessor goes, as nothing
+        else in it reads the closed state since 8zr1. 1,089 lines to 1,033: the class is under phpmd's 1,000, so its
+        ExcessiveClassLength suppression goes (four left: CouplingBetweenObjects 23, ExcessiveClassComplexity 80,
+        TooManyMethods 39, TooManyPublicMethods 17). phpmd: no new finding. Characterisation, green on the old
+        controller first and unchanged after: `ZrcWritePathTest`, `ZrcControllerContractTest` (10),
+        `ZrcControllerCoverageTest` (21; `testEnrichUpdatedPassesOtherResourcesThrough` now reaches the same method on
+        the helper the controller builds, as 8gm did for the closed state). Own test:
+        `tests/Unit/Controller/Support/ZrcUpdateTest` (4: a patch reaches the handler as partial with the closed state,
+        a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
+        in and out and a refused relation is the answer), seen red with the status check dropped.
+        `tests/Unit/Controller` (2,789) green after.
