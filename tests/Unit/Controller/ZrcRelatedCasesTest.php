@@ -40,6 +40,11 @@ class ZrcRelatedCasesTest extends TestCase {
 	private const UUID_B = 'bbbbbbbb-1111-2222-3333-444444444444';
 
 	/**
+	 * A zaak the relation service refuses for its relation type.
+	 */
+	private const UUID_C = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+	/**
 	 * The case ids the relation service was asked to list.
 	 *
 	 * @var array<int, string>
@@ -88,6 +93,10 @@ class ZrcRelatedCasesTest extends TestCase {
 				$this->added[] = [$caseId, $targetId, $natureRelationship];
 				if ($targetId === self::UUID_B) {
 					return ['ok' => false, 'reason' => 'access_denied'];
+				}
+
+				if ($targetId === self::UUID_C) {
+					return ['ok' => false, 'reason' => 'invalid_aard_relatie'];
 				}
 
 				return ['ok' => false, 'reason' => 'duplicate'];
@@ -217,4 +226,49 @@ class ZrcRelatedCasesTest extends TestCase {
 			$this->added
 		);
 	}//end testInboundRelationsStopAtTheFirstUnknownZaak()
+
+	/**
+	 * ZGW's onderwerp is the case layer's subject, inbound and outbound.
+	 *
+	 * The vocabulary translation renamed the relation type, so a ZGW client's
+	 * `onderwerp` relation was refused by the relation service and dropped
+	 * while the PATCH answered 200.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	public function testZgwOnderwerpIsTheCaseLayersSubjectBothWays(): void {
+		$controller = $this->controller(relations: ['c' => [['caseId' => self::UUID_A, 'aardRelatie' => 'subject']]]);
+
+		$body = ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_A, 'aardRelatie' => 'onderwerp']]];
+		$this->call(controller: $controller, method: 'applyInboundRelevanteAndereCases', args: ['caseUuid' => 'c', 'body' => $body]);
+		$this->assertSame(expected: [['c', self::UUID_A, 'subject']], actual: $this->added);
+
+		$this->assertSame(
+			expected: [['url' => 'https://nc/zaken/api/v1/zaken/' . self::UUID_A, 'aardRelatie' => 'onderwerp']],
+			actual: $this->call(controller: $controller, method: 'buildRelevanteAndereCases', args: ['caseData' => ['uuid' => 'c']])
+		);
+	}//end testZgwOnderwerpIsTheCaseLayersSubjectBothWays()
+
+	/**
+	 * A relation type the case layer does not know is refused on its aardRelatie, not dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	public function testAnUnknownRelationNatureIsRefusedNotDropped(): void {
+		$controller = $this->controller(relations: []);
+
+		$refusal = $this->call(
+			controller: $controller,
+			method: 'applyInboundRelevanteAndereCases',
+			args: ['caseUuid' => 'c', 'body' => ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_C, 'aardRelatie' => 'kennis']]]]
+		);
+
+		$this->assertSame(expected: 400, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'relevanteAndereZaken.0.aardRelatie', actual: $refusal->getData()['invalidParams'][0]['name']);
+		$this->assertSame(expected: 'invalid_choice', actual: $refusal->getData()['invalidParams'][0]['code']);
+	}//end testAnUnknownRelationNatureIsRefusedNotDropped()
 }//end class

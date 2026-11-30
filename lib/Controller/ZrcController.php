@@ -260,6 +260,12 @@ class ZrcController extends ZgwController {
 			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);
 		}
 
+		// A created zaak answers its relevanteAndereZaken like show, update and
+		// patch do: always an array, empty when it names no related zaak.
+		if ($create->resource === 'zaken') {
+			$mapped['relevanteAndereZaken'] = $this->relatedCases()->buildRelevanteAndereCases(caseData: $mapped);
+		}
+
 		$this->zgwService->publishNotification(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
@@ -1711,13 +1717,13 @@ class ZrcController extends ZgwController {
 	 */
 	private function enrichZioResponse(array $mapped, array $body): array {
 		// Zrc-004a: aardRelatieWeergave is always "Hoort bij, omgekeerd: kent".
-		$mapped['natureRelationshipDisplay'] = 'Hoort bij, omgekeerd: kent';
+		$mapped['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
 
 		// Zrc-004a: registratiedatum from the enriched body (set by business rules).
 		if (isset($body['registrationDate']) === true
-			&& isset($mapped['registrationDate']) === false
+			&& isset($mapped['registratiedatum']) === false
 		) {
-			$mapped['registrationDate'] = $body['registrationDate'];
+			$mapped['registratiedatum'] = $body['registrationDate'];
 		}
 
 		return $mapped;
@@ -1735,7 +1741,7 @@ class ZrcController extends ZgwController {
 	private function enrichZioJsonResponse(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
 		if (is_array($data) === true) {
-			$data['natureRelationshipDisplay'] = 'Hoort bij, omgekeerd: kent';
+			$data['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
 			$response->setData($data);
 		}
 

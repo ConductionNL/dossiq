@@ -41,6 +41,22 @@ use OCP\IRequest;
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class ZrcRelatedCases {
+	/**
+	 * ZGW aardRelatie value => the case layer's relation type, where the two differ.
+	 *
+	 * The vocabulary translation (#832) renamed the case layer's `onderwerp` to
+	 * `subject`; a ZGW client still sends and reads `onderwerp`.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private const ZGW_AARD_RELATIE = ['onderwerp' => 'subject'];
+
+	/**
+	 * Outcomes of one inbound relevanteAndereZaken entry.
+	 */
+	private const RELATION_ADDED = 'added';
+	private const RELATION_UNKNOWN_CASE = 'unknown-case';
+	private const RELATION_INVALID_NATURE = 'invalid-nature';
 
 	/**
 	 * Constructor.
@@ -127,7 +143,7 @@ class ZrcRelatedCases {
 			if ($targetId !== '' && $nature !== '') {
 				$out[] = [
 					'url' => $baseUrl . '/' . $targetId,
-					'aardRelatie' => $nature,
+					'aardRelatie' => (array_flip(self::ZGW_AARD_RELATIE)[$nature] ?? $nature),
 				];
 			}
 		}
@@ -237,8 +253,13 @@ class ZrcRelatedCases {
 	 */
 	private function addInboundRelations(string $caseUuid, array $relevanteCases): ?JSONResponse {
 		foreach ($relevanteCases as $idx => $relCase) {
-			if ($this->addInboundRelation(caseUuid: $caseUuid, relCase: $relCase) === false) {
+			$outcome = $this->addInboundRelation(caseUuid: $caseUuid, relCase: $relCase);
+			if ($outcome === self::RELATION_UNKNOWN_CASE) {
 				return $this->unknownRelatedCaseRefusal(idx: $idx);
+			}
+
+			if ($outcome === self::RELATION_INVALID_NATURE) {
+				return $this->invalidRelationNatureRefusal(idx: $idx);
 			}
 		}
 
@@ -246,36 +267,77 @@ class ZrcRelatedCases {
 	}//end addInboundRelations()
 
 	/**
-	 * Add one inbound relation; false when its URL names no usable local zaak.
+	 * Add one inbound relation, and say whether it named a usable local zaak and relation.
 	 *
-	 * An entry that is not an object, or has no URL, is skipped (true). A URL
+	 * An entry that is not an object, or has no URL, is skipped (added). A URL
 	 * without a UUID, or one the relation service refuses with access_denied,
-	 * is not a usable local zaak (false).
+	 * is not a usable local zaak. ZGW's `onderwerp` is the relation the case
+	 * layer calls `subject` (ZGW_AARD_RELATIE); a nature that is neither is
+	 * refused rather than dropped without a word.
 	 *
 	 * @param string $caseUuid The zaak being written.
-	 * @param mixed $relCase One relevanteAndereZaken entry.
+	 * @param mixed  $relCase  One relevanteAndereZaken entry.
 	 *
-	 * @return bool
+	 * @return string self::RELATION_ADDED, self::RELATION_UNKNOWN_CASE or self::RELATION_INVALID_NATURE.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
-	private function addInboundRelation(string $caseUuid, mixed $relCase): bool {
+	private function addInboundRelation(string $caseUuid, mixed $relCase): string {
 		if (is_array($relCase) === false || (string)($relCase['url'] ?? '') === '') {
-			return true;
+			return self::RELATION_ADDED;
 		}
 
 		if (preg_match('/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i', (string)$relCase['url'], $matches) !== 1) {
-			return false;
+			return self::RELATION_UNKNOWN_CASE;
 		}
 
+		$nature = (string)($relCase['aardRelatie'] ?? '');
 		$result = $this->caseRelationService->addRelation(
 			caseId: $caseUuid,
 			targetId: $matches[1],
-			natureRelationship: (string)($relCase['aardRelatie'] ?? ''),
+			natureRelationship: (self::ZGW_AARD_RELATIE[$nature] ?? $nature),
 		);
 
-		return ($result['ok'] === false && ($result['reason'] ?? '') === 'access_denied') === false;
+		$reason = '';
+		if ($result['ok'] === false) {
+			$reason = (string)($result['reason'] ?? '');
+		}
+
+		return match ($reason) {
+			'access_denied' => self::RELATION_UNKNOWN_CASE,
+			'invalid_aard_relatie' => self::RELATION_INVALID_NATURE,
+			default => self::RELATION_ADDED,
+		};
 	}//end addInboundRelation()
+
+	/**
+	 * The validation error for a relevanteAndereZaken entry whose aardRelatie is no relation the case layer knows.
+	 *
+	 * @param int|string $idx The entry's index.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private function invalidRelationNatureRefusal(int|string $idx): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'type' => 'ValidationError',
+				'code' => 'invalid',
+				'title' => 'Ongeldige invoer.',
+				'status' => 400,
+				'detail' => 'relevanteAndereZaken heeft een onbekende aardRelatie.',
+				'invalidParams' => [
+					[
+						'name' => "relevanteAndereZaken.{$idx}.aardRelatie",
+						'code' => 'invalid_choice',
+						'reason' => 'De aardRelatie is geen vervolg, onderwerp of bijdrage.',
+					],
+				],
+			],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end invalidRelationNatureRefusal()
 
 	/**
 	 * The validation error for a relevanteAndereZaken URL that names no local zaak.

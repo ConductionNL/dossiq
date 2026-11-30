@@ -7,10 +7,10 @@
     "propertyMapping": {
         "url": "{{ _baseUrl }}/{{ _uuid }}",
         "uuid": "{{ _uuid }}",
-        "name": "{{ name }}",
+        "naam": "{{ name }}",
         "definitie": "{{ definition }}",
-        "notes": "{{ description }}",
-        "caseType": "{{ _baseUrl | replace({\"catalogi/v1/eigenschappen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "toelichting": "{{ description }}",
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/eigenschappen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
         "specificatie": "{{ {formaat: propertyType ?: \"tekst\"} | json_encode }}"
     },
     "reverseMapping": {
@@ -21,7 +21,7 @@
     },
     "valueMapping": [],
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         }
