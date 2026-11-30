@@ -277,7 +277,7 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 *                          declares no role that contests a decision.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
-	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function recordObjection(array $store, array $filing): array {
 		try {
