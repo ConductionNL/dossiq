@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqContracten: values in whole euros ("€ 2.400.000") and an expiring
+ * DqContracts: values in whole euros ("€ 2.400.000") and an expiring
  * contract as a grey pill. "neutral" is no badge variant, so the pill drew no
  * background at all.
  *
@@ -19,7 +19,7 @@ const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/70-p
 const contracts = fragment.pages.find((page) => page.id === 'Contracts')
 const column = (key) => contracts.config.columns.find((col) => col.key === key)
 
-describe('the contracts table (DqContracten)', () => {
+describe('the contracts table (DqContracts)', () => {
 	it('shows values in whole euros', () => {
 		expect(column('value').formatter).toBe('currency')
 		expect(column('value').formatterOptions).toEqual({ decimals: 0 })

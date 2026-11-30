@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin page's Geavanceerd tab (coordinator decision 24 Oct, board
- * DqBeheerGeavanceerd): the settings set once or by a specialist leave System
+ * DqAdminAdvanced): the settings set once or by a specialist leave System
  * and Integrations, which then end as their boards draw them, and keep every
  * feature one tab further.
  *
@@ -26,7 +26,8 @@ const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).
 function sectionsOf(tab) {
 	const at = admin.indexOf(`<template #tab-${tab}>`)
 	const end = admin.indexOf('\n\t\t</template>', at)
-	return [...admin.slice(at, end).matchAll(/\n\t\t\t\tid="(section-[\w-]+)"/g)].map((m) => m[1])
+	// A section low on the tab may sit one level deeper, inside WhenNearView.
+	return [...admin.slice(at, end).matchAll(/\n\t\t\t\tid="(section-[\w-]+)"|<WhenNearView[^>]*>\n\t\t\t\t<\w+\n\t\t\t\t\tid="(section-[\w-]+)"/g)].map((m) => m[1] ?? m[2])
 }
 
 const ADVANCED = [

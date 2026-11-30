@@ -188,15 +188,14 @@ interface SettingsServiceInterface {
 	/**
 	 * Load the register configuration from dossiq_register.json via ConfigurationService.
 	 *
-	 * @param bool $force Whether to force re-import regardless of version
+	 * @param bool $force Whether to force re-import regardless of version; every caller says
+	 *                    which it wants, so a plain call never hides a forced one
 	 *
 	 * @return array Import result
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — $force is a simple re-import toggle
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function loadConfiguration(bool $force = false): array;
+	public function loadConfiguration(bool $force): array;
 
 	/**
 	 * Reconcile every `*_schema` appconfig key directly from OpenRegister.

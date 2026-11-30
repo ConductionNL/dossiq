@@ -372,7 +372,7 @@ describe('BulkDocumentActionDialog opened from a file row', () => {
 	})
 })
 
-describe('BulkDocumentActionDialog — copy-to-case (DqDocumentenBeheer "Kopiëren naar andere zaak")', () => {
+describe('BulkDocumentActionDialog — copy-to-case (DqManageDocuments "Kopiëren naar andere zaak")', () => {
 	it('finds cases to copy to, leaving out this case', async () => {
 		mockGet.mockImplementation((url) => {
 			if (String(url).includes('/objects/dossiq/case'))
@@ -463,7 +463,7 @@ describe('BulkDocumentActionDialog — the gesture each mode runs', () => {
 	})
 })
 
-describe('BulkDocumentActionDialog — merge-pdf (DqDocumentenBeheer "Samenvoegen tot pdf")', () => {
+describe('BulkDocumentActionDialog — merge-pdf (DqManageDocuments "Samenvoegen tot pdf")', () => {
 	it('asks the case to merge the ticked files, in order, into one PDF', async () => {
 		mockPost.mockResolvedValue({ data: { status: 'done', resultFileId: 99 } })
 		const wrapper = mount(BulkDocumentActionDialog, {

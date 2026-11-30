@@ -50,7 +50,7 @@ import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
 import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
-import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
+import { followManifestPages, manifestRouteOptions, permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -291,7 +291,7 @@ const { manifest: resolvedManifest } = useAppManifest('dossiq', builtManifest, {
 // one in place), so earlier edits are kept.
 const savedEdits = shallowRef(null)
 const pristineManifest = editBase(builtManifest)
-loadPersistedOverrides().then((delta) => {
+const savedEditsLanded = loadPersistedOverrides().then((delta) => {
 	savedEdits.value = delta
 })
 const editedManifest = computed(() => applyOverrides(resolvedManifest.value, savedEdits.value))
@@ -314,9 +314,9 @@ async function persistManifestDelta(edit) {
 // component-options object without altering the lib's internals.
 const RoutePageRenderer = { ...CnPageRenderer }
 
-// Routes are built from the built manifest only. The backend delta merely adds
-// menu CHILDREN that point at the existing `Cases` route (via `query.caseType`);
-// it introduces no new pages, so the route table needs no reactive rebuild.
+// Routes are built from the built manifest. The pages an administrator adds in
+// buildiq edit mode arrive with the saved edits, after this; they get their
+// routes from `followManifestPages` below.
 //
 // The base comes from the DOCUMENT'S OWN PATH, not from generateUrl().
 // Nextcloud serves this app under both `/index.php/apps/dossiq/...` and
@@ -334,6 +334,19 @@ const router = createRouter({
 	),
 	routes: routesFromManifest(builtManifest, RoutePageRenderer),
 })
+
+// Pages added in buildiq get their routes once the saved edits land, and a
+// hard load of one waits for that instead of falling to the catch-all.
+const addPageRoutes = followManifestPages(
+	router,
+	() => editedManifest.value,
+	savedEditsLanded,
+	manifestRouteOptions(RoutePageRenderer),
+	ncVue,
+)
+if (addPageRoutes) {
+	watch(() => editedManifest.value?.pages, addPageRoutes)
+}
 
 // The route half of the manifest's `permission` field. See
 // `utils/manifestRoutes.js#permissionGuard` for what it enforces, why it

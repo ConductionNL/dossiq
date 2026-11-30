@@ -180,13 +180,13 @@ describe.each([
 
 	it('carries the card, the cases, the moments and the documents', () => {
 		const p = get()
-		expect(p.config.widgets.map((w) => w.id)).toEqual([
+		expect(p.config.widgets.map((w) => w.id).filter((id) => !['org-key-facts', 'org-establishments', 'org-officers', 'org-beneficial-owners', 'org-related'].includes(id))).toEqual([
 			'contact-card',
 			// The Overview stack of the relation-page shape (DqContact): the
 			// open cases and the latest contact moments under the card.
 			'contact-open-cases',
 			'contact-latest-moments',
-			// The party's open pipelinq tickets (DqContact/DqOrganisatie Tickets card).
+			// The party's open pipelinq tickets (DqContact/DqOrganisation Tickets card).
 			'contact-open-tickets',
 			'contact-cases',
 			'contact-moments',
@@ -201,7 +201,7 @@ describe.each([
 			// History, last as on pipelinq's relation pages: the last tab,
 			// with a last-changed card closing the side column.
 			'contact-history',
-			// An organisation's contact persons (DqOrganisatie Hoofdcontact, "Alle 2 contactpersonen").
+			// An organisation's contact persons (DqOrganisation Hoofdcontact, "Alle 2 contactpersonen").
 			...(id === 'OrganisationDetail' ? ['org-contact-persons'] : []),
 		])
 		// A facts card in two columns, as the board draws it; facts are read only.
@@ -243,7 +243,7 @@ describe.each([
 		}
 		const strip = widget(p, 'contact-panels')
 		expect(strip.type).toBe('tabs')
-		expect(strip.content.tabs[0].widgetIds.filter((id) => id !== 'org-contact-persons')).toEqual([
+		expect(strip.content.tabs[0].widgetIds.filter((id) => !id.startsWith('org-'))).toEqual([
 			'contact-card',
 			'contact-open-cases',
 			'contact-open-tickets',
@@ -251,6 +251,7 @@ describe.each([
 		])
 		expect(strip.content.tabs.map((tab) => tab.widgetId)).toEqual([
 			undefined,
+			...(id === 'OrganisationDetail' ? ['org-establishments', 'org-officers', 'org-beneficial-owners'] : []),
 			'contact-cases',
 			'contact-moments',
 			...(id === 'OrganisationDetail' ? ['org-contact-persons'] : []),

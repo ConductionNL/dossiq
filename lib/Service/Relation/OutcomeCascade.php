@@ -33,7 +33,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use RuntimeException;
 /**
  * Runs a configured cascade on a target object.
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
  */
 class OutcomeCascade implements OutcomeCascadeInterface {
 
@@ -96,7 +96,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 * @throws InvalidArgumentException When the cascade is unknown or the target is not found.
 	 * @throws RuntimeException When the register cannot be reached.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
 	public function caseOf(string $name, string $targetId): string {
 		$cascade = $this->cascade(name: $name);
@@ -117,7 +117,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 * @throws InvalidArgumentException When the cascade is unknown, malformed, or an input is missing.
 	 * @throws RuntimeException When the register cannot be reached or a step fails.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
 	public function run(string $name, string $targetId, array $inputs = []): array {
 		$cascade = $this->cascade(name: $name);

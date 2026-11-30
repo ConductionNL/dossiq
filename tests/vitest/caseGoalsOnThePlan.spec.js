@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak Zaakplan ends with the case's goals: "Doelen nog geen doelen: wat
+ * DqCase Zaakplan ends with the case's goals: "Doelen nog geen doelen: wat
  * wil de verzoeker dat er verandert?" and "Doel toevoegen", the prompt from the
  * case type, the row only for a case type that sets one.
  *

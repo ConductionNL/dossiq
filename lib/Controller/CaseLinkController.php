@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use RuntimeException;
 /**
  * Lists, makes and cascades role links on a case.
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 class CaseLinkController extends Controller {
 
@@ -81,7 +81,7 @@ class CaseLinkController extends Controller {
 	 *
 	 * @return JSONResponse The roles, or the refusal.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
 	 */
 	#[NoAdminRequired]
 	public function roles(string $caseId): JSONResponse {
@@ -101,7 +101,7 @@ class CaseLinkController extends Controller {
 	 *
 	 * @return JSONResponse What was written, or the refusal.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
 	 */
 	#[NoAdminRequired]
 	public function link(string $caseId, string $role): JSONResponse {
@@ -133,7 +133,7 @@ class CaseLinkController extends Controller {
 	 *
 	 * @return JSONResponse The target after the cascade, or the refusal.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
 	#[NoAdminRequired]
 	public function cascade(string $name, string $targetId): JSONResponse {

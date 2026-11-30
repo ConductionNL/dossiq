@@ -48,8 +48,8 @@
         "digest": "f22029bb8d4130c983f4310f41a86ceb23cd49c7affbfbe218654f517248fbb9"
     },
     "lib/Settings/dossiq_mock_register.json::beroep": {
-        "version": "1.0.1",
-        "digest": "a4edeeb645641701be4eb1982068607d9e7b20b6dd77c868fc3b67c74c025e0d"
+        "version": "1.0.2",
+        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_mock_register.json::beschikking": {
         "version": "1.2.0",
@@ -600,8 +600,8 @@
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
     },
     "lib/Settings/dossiq_register.json::beroep": {
-        "version": "1.0.1",
-        "digest": "a4edeeb645641701be4eb1982068607d9e7b20b6dd77c868fc3b67c74c025e0d"
+        "version": "1.0.2",
+        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::bezwaarDecision": {
         "version": "1.0.0",
@@ -612,8 +612,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.2",
-        "digest": "6fbb59f1c7b33389d638c0d2a0b2df477dd91eaff37beaf9d92d46b49128ae3f"
+        "version": "1.54.3",
+        "digest": "bc822e511228a21e096e0dc30381aaf0e9cf596bad67dfbf6fba47db69d0e342"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",
@@ -1408,8 +1408,8 @@
         "digest": "92137892866119d65e67f98185481d0e5e2ee93ebaafa5048c6c391c4bc2170f"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
-        "version": "",
-        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        "version": "1.0.1",
+        "digest": "044865727413e7b92dc447f80864e0b5ad05e66308a99ef600f5688136acd907"
     },
     "lib/Settings/register.d/73-decision-outcomes.json::case": {
         "version": "",
@@ -1695,6 +1695,10 @@
         "version": "1.52.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/91-case-type-tabs.json::caseType": {
+        "version": "1.54.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/92-admin-data-access.json::avgIncident": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1725,6 +1729,10 @@
     },
     "lib/Settings/register.d/92-admin-data-access.json::tenantUser": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/92-case-type-transition-actions.json::caseType": {
+        "version": "1.55.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/93-tenant-subscription.json::tenantSubscription": {
@@ -1775,8 +1783,20 @@
         "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-co-applicant.json::case": {
+        "version": "1.66.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-create-by-portaliq.json::case": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-deadline-anchored.json::case": {
+        "version": "1.66.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-deadline-anchored.json::caseType": {
+        "version": "1.56.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-deadline-is-a-fallback.json::case": {
@@ -1973,6 +1993,14 @@
     },
     "lib/Settings/register.d/99-enforcement-estimated-cost.json::handhavingsactie": {
         "version": "1.2.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-objection-registered-by.json::objection": {
+        "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-role-portal-subject.json::role": {
+        "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-status-type-off-path.json::statusType": {

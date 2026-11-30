@@ -155,7 +155,7 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 ### Requirement: The Case-Detail Sharing Surface Is Wired, Not Orphaned
 
-The case detail page SHALL offer sharing with another organisation as the dialog "Zaak delen met een andere organisatie", as board DqZaakSamenwerken draws it, not as a sidebar tab. The dialog SHALL offer the choice Delen ("U blijft eigenaar; zij werken mee") or Overdragen ("Zij worden eigenaar; u kunt nog meelezen"), the organisation, what they may do, an optional message and "Alleen een deel van de zaakvelden delen", and SHALL be reachable from the real case detail page, not merely present as unreferenced component files. After sharing, the case SHALL show what the other organisation does (opened, document added, handed back).
+The case detail page SHALL offer sharing with another organisation as the dialog "Zaak delen met een andere organisatie", as board DqCaseCollaborate draws it, not as a sidebar tab. The dialog SHALL offer the choice Delen ("U blijft eigenaar; zij werken mee") or Overdragen ("Zij worden eigenaar; u kunt nog meelezen"), the organisation, what they may do, an optional message and "Alleen een deel van de zaakvelden delen", and SHALL be reachable from the real case detail page, not merely present as unreferenced component files. After sharing, the case SHALL show what the other organisation does (opened, document added, handed back).
 
 #### Scenario: The sharing dialog is reachable from a case detail page
 

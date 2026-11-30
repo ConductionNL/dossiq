@@ -82,7 +82,7 @@ MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
-- THEN no `LeverancierDashboard`, `MijnZaken`, `MijnNotificaties` or `Inspecties` menu entry and no `PortaalGroup` group appears
+- THEN no `LeverancierDashboard`, `MyCases`, `MijnNotificaties` or `Inspecties` menu entry and no `PortaalGroup` group appears
 
 #### Scenario: Backend supplier/portal/inspection endpoints still resolve
 
@@ -224,7 +224,7 @@ and from a notice link.
 #### Scenario: The resident menu
 - **GIVEN** a resident signed in on the site
 - **WHEN** the site builds the menu from dossiq's contribution
-- **THEN** dossiq's pages MUST sit under "Mijn zaken en verzoeken" as "Mijn verzoeken" and "Mijn afspraken", beside the site's "Mijn taken", as the menu board `MijnMenu` draws it
+- **THEN** dossiq's pages MUST sit under "Mijn zaken en verzoeken" as "Mijn verzoeken" and "Mijn afspraken", beside the site's "Mijn taken", as the menu board `MyMenu` draws it
 - **AND** "Mijn zaken" and "Berichten" MUST appear once, as the site's own sections
 
 #### Scenario: A case opens from the site's case list
@@ -387,7 +387,7 @@ The actions `startWooVerzoek` and `startWooVerzoekAlgemeen` MUST declare `steps`
 versturen" as a review of every answer. Every whitelisted field MUST belong to exactly one
 step. Each step MUST use the keys `id`, `title`, `description` and `fields`; the review step
 MUST carry `review: true` and no fields. The step titles MUST be the ones of the portal boards
-`WooVerzoek`, `WooVerzoekGegevens` and `WooVerzoekControleren`. The period and the kinds of
+`WooRequest`, `WooRequestDetails` and `WooRequestReview`. The period and the kinds of
 document MUST keep their input, their options and the checks the route makes on them. No field MUST be declared `required`: portaliq
 drops `required` on an action without a schema (portaliq REQ-SMF-023). The steps, draft and
 confirmation follow portaliq REQ-SMF-020 to REQ-SMF-022, which cover endpoint actions with
@@ -655,7 +655,7 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **WHEN** a "Parkeervergunning bewoners" case of resident S gets a granted decision effective 1 January 2026 until 31 December 2026
 - **THEN** a permit for S exists with theme `parkeren`, title "Bewonersvergunning binnenstad", the licence plate from the case and those dates
 - **AND** dossiq's citizen contribution for S lists it in `mijnVergunningen` with `kind: products`
-- @e2e exclude cross-app render belongs to portaliq's ThemaOverzicht e2e; the contribution and the issuing are covered by PHPUnit
+- @e2e exclude cross-app render belongs to portaliq's ThemeOverview e2e; the contribution and the issuing are covered by PHPUnit
 
 #### Scenario: a revoked permit leaves the list
 - **WHEN** a later decision on that case revokes the permit
@@ -708,7 +708,7 @@ overwrite it. A decision without a case SHALL write nothing.
 
 ### Requirement: The requester answers a question from Mijn zaken, and the answer lands on the open request (REQ-WDS-001)
 
-The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the collection `vragenAanU`, for the audiences `citizen` and `client`, scoped to the row's `portalSubject`. It SHALL take `antwoord` (text, required, at most 4000 characters). It SHALL declare `files: {field: bijlagen, max: 5, maxBytes: 10485760}`, so the requester can add up to five files of at most 10 MB under "Bestanden toevoegen" (board ZaakWooVerzoek); portaliq forwards them multipart (portaliq row-action-carries-files REQ-RAF-001). dossiq SHALL check the number and size again and refuse with 422 before anything is written, and SHALL store each file in the case's folder, where the document projection files it as an incoming document; a file that cannot be stored SHALL be logged and SHALL NOT undo the answer. dossiq SHALL accept it only for a request in the state `open` on a case of the same portal subject; any other request SHALL be refused with 404 and nothing written. On acceptance dossiq SHALL call `AanvullingsverzoekResolutionService::recordAnswer(caseId, received: [], complete: false, userId: 'portal', when: now)`, store the text on the request as the requester's answer, and call `ApplicantPortalActs::recordWrite()` with act `answer`, naming `documents` among the fields when files were stored, so the handler is told. The request SHALL stay `open` and the term SHALL stay paused until the handler records the request complete, as `termijn-pause-extension` already requires.
+The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the collection `vragenAanU`, for the audiences `citizen` and `client`, scoped to the row's `portalSubject`. It SHALL take `antwoord` (text, required, at most 4000 characters). It SHALL declare `files: {field: bijlagen, max: 5, maxBytes: 10485760}`, so the requester can add up to five files of at most 10 MB under "Bestanden toevoegen" (board CaseWooRequest); portaliq forwards them multipart (portaliq row-action-carries-files REQ-RAF-001). dossiq SHALL check the number and size again and refuse with 422 before anything is written, and SHALL store each file in the case's folder, where the document projection files it as an incoming document; a file that cannot be stored SHALL be logged and SHALL NOT undo the answer. dossiq SHALL accept it only for a request in the state `open` on a case of the same portal subject; any other request SHALL be refused with 404 and nothing written. On acceptance dossiq SHALL call `AanvullingsverzoekResolutionService::recordAnswer(caseId, received: [], complete: false, userId: 'portal', when: now)`, store the text on the request as the requester's answer, and call `ApplicantPortalActs::recordWrite()` with act `answer`, naming `documents` among the fields when files were stored, so the handler is told. The request SHALL stay `open` and the term SHALL stay paused until the handler records the request complete, as `termijn-pause-extension` already requires.
 
 #### Scenario: The requester answers the clarification question
 - **GIVEN** a Woo case 2026-0087 with an open `aanvullingsverzoek` of kind `verduidelijking`, asked on 6 October 2026
@@ -823,7 +823,7 @@ The contribution MUST declare a `propose-change` action on `case`, scoped by
 `portalSubject`, whose `proposable` list holds only `title` and
 `description`, and `mijnZaken` MUST name it in its row actions. The case page
 MUST place portaliq's proposal queue for the case in a Voorstellen tab with the
-count of open proposals, as board PtVoorstelBeoordelen draws it.
+count of open proposals, as board PtReviewProposal draws it.
 
 #### Scenario: A resident proposes a better subject line
 - **GIVEN** a resident viewing their case "Lantaarnpaal kapot" in the portal
@@ -937,7 +937,7 @@ The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPubl
 
 ### Requirement: The case page MUST place the outcome above its steps
 
-The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board ZaakAfgerond).
+The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board CaseCompleted).
 
 #### Scenario: The closed Woo request of the Zuiddrecht set
 
@@ -976,7 +976,7 @@ label>}` per such page. The rule SHALL read the declaration only; no code names 
 - **GIVEN** the citizen or client contribution
 - **WHEN** portaliq gathers its start tiles (the first page with an `action` block on the action)
 - **THEN** `startWooVerzoekAlgemeen` SHALL have the page `startWooVerzoekAlgemeen`, holding only that action
-- **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MijnOverzicht draws it
+- **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
 
 #### Scenario: What is about one case stays on the case page
 @e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
@@ -1118,3 +1118,102 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - GIVEN a portal session at trust `low`
 - WHEN it asks `feeStatus`
 - THEN the answer is 403 and nothing is read
+
+### Requirement: The case page lists the open requests of that case (REQ-PCN-001)
+
+The questions collection `vragenAanU` MUST declare `caseField: case`, the field
+that holds the case a request for completion belongs to, so the portal's case
+page can list that case's open requests above its status steps.
+
+#### Scenario: A request for completion shows on its case
+- GIVEN a case with an open request for completion for the resident
+- WHEN the resident opens that case in the portal
+- THEN the portal reads `vragenAanU` and lists the request, because its `case` holds the case's id
+
+### Requirement: The case carries the planned decision date (REQ-PCN-002)
+
+The case MUST carry `plannedDecisionDate`, the date part of the handler's
+`plannedEndDate`, written on every save of the case, and empty when the
+handler planned no end date. `mijnZaken` MUST project it.
+
+#### Scenario: The handler plans an end date
+- GIVEN a case whose `plannedEndDate` is `2026-12-15T00:00:00+01:00`
+- WHEN the case is saved
+- THEN `plannedDecisionDate` is `2026-12-15`
+
+#### Scenario: No end date is planned
+- GIVEN a case without a `plannedEndDate` that carries a `plannedDecisionDate`
+- WHEN the case is saved
+- THEN `plannedDecisionDate` is cleared
+
+### Requirement: A case type may name the action at each status (REQ-PCN-003)
+
+The case type MAY declare `portalStatusActions`, an object keyed by status
+whose entries are `{label, kind, target}` with `kind` one of `task`, `page`
+or `action`. A case type that declares none offers no button at any step.
+
+#### Scenario: A case type names the action at "In behandeling"
+- GIVEN a case type with `portalStatusActions` naming a `task` at its current status
+- WHEN the resident opens a case of that type in the portal
+- THEN the portal shows a button with that label at the current step
+
+### Requirement: A co-applicant reads the cases shared with them (REQ-PORTAL-031)
+
+Dossiq MUST declare, for the `citizen` and `client` audiences, a collection `sharedCases` (label "Gedeelde zaken") on the `case` schema that is scoped by a one-hop `via` over the `role` schema: role rows whose `portalSubject` is the signed-in resident's subject and whose `genericRole` is `co_initiator`, joined to the case their `case` field names. The collection MUST NOT carry a `scopeField`, MUST NOT be of kind `cases`, and MUST project exactly the fields "Mijn zaken" projects to a resident. "Mijn zaken" MUST keep its `portalSubject` scope and MUST NOT read role rows (decision 2026-11-30T10:50Z, option c). The resident pages MUST include a page `sharedCases` with the collection and its detail and no action.
+
+A role row's `genericRole` MUST be copied from its role type's `genericRole` in the same save, on every create and update of the row; a value the save carries MUST be replaced, and a row whose role type names no generic role, or cannot be read, MUST be saved without one. A role row's `portalSubject` is the pseudonymous portal subject reference of the resident the row seats, never a BSN.
+
+#### Scenario: the co-applicant sees the shared case
+
+- GIVEN case 2026-0042 of `subject-ref-anna`
+- AND a role row on that case with role type "Mede-aanvrager" (generic role `co_initiator`) and `portalSubject` `subject-ref-bram`
+- WHEN `subject-ref-bram` opens "Gedeelde zaken"
+- THEN case 2026-0042 is listed with the fields "Mijn zaken" shows
+- AND "Mijn zaken" of `subject-ref-bram` does not list it
+- @e2e exclude needs two DigiD dev sessions; declaration pinned by PHPUnit `SharedCaseCollectionTest`, the join by portaliq's via reader tests
+
+#### Scenario: another role on the case grants nothing
+
+- GIVEN a role row on case 2026-0042 with role type "Belanghebbende" (generic role `stakeholder`) and `portalSubject` `subject-ref-carla`
+- WHEN `subject-ref-carla` opens "Gedeelde zaken"
+- THEN case 2026-0042 is not listed
+- @e2e exclude covered by PHPUnit `SharedCaseCollectionTest` (the `when` condition) and `RoleGenericRoleStampListenerTest`
+
+#### Scenario: a typed generic role is replaced
+
+- GIVEN a role row saved with role type "Belanghebbende" and `genericRole` `co_initiator` in its payload
+- WHEN the row is stored
+- THEN it carries `genericRole` `stakeholder`
+- @e2e exclude pre-persist hook, covered by PHPUnit `RoleGenericRoleStampListenerTest`
+
+#### Scenario: an unreadable role type fails closed
+
+- GIVEN the role type of a role row cannot be read
+- WHEN the row is stored
+- THEN it carries no `genericRole` and a warning is logged
+- @e2e exclude pre-persist hook, covered by PHPUnit `RoleGenericRoleStampListenerTest`
+
+### Requirement: A co-applicant named on the portal is seated on the case (REQ-PORTAL-032)
+
+When a case is received (created outside draft, or a draft sent) carrying `coApplicantSubject`, Dossiq MUST seat that subject on the case as a role row of the case type's role type whose `genericRole` is `co_initiator` (an instance-wide `co_initiator` role type without a case type when the case type has none of its own), with `portalSubject` the subject, `participant` `subject:<subject>`, and `name` the case's `coApplicantName` or "Mede-aanvrager". The value is written by portaliq's `namedResident` step (portaliq REQ-RSP-017), which provisions the co-applicant's own DigiD account from the number the applicant typed and never hands that number on, so Dossiq MUST NOT receive or store the co-applicant's BSN (decision 2026-11-30T13:05Z, option a). The row MUST be written as the system, MUST be written once however often the receipt is heard, and MUST NOT be written when the case type has no `co_initiator` role type. A failure MUST NOT stop the receipt. The co-applicant reaches the case through "Gedeelde zaken" (REQ-PORTAL-031) only after signing in with their own DigiD, because the provisioned account stays pending until then.
+
+#### Scenario: the named partner is seated
+
+- GIVEN a joint case received with `coApplicantSubject` `subject-ref-bram` and `coApplicantName` "Bram de Vries", whose case type declares role type "Mede-aanvrager" (generic role `co_initiator`)
+- WHEN the receipt is heard
+- THEN the case has one role row of "Mede-aanvrager" with `portalSubject` `subject-ref-bram`, `participant` `subject:subject-ref-bram` and name "Bram de Vries"
+- @e2e exclude needs two DigiD dev sessions; covered by PHPUnit `CoApplicantSeatTest::testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType`
+
+#### Scenario: hearing the receipt twice seats once
+
+- GIVEN the case already carries that role row
+- WHEN the receipt is heard again
+- THEN no second row is written
+- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testASeatThatExistsIsNotWrittenAgain`
+
+#### Scenario: a case type without a co-applicant role seats nobody
+
+- GIVEN no role type of generic role `co_initiator` for the case type or the instance
+- WHEN a case naming a co-applicant is received
+- THEN no role row is written and the case is stored as received
+- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testWithoutACoApplicantRoleTypeNobodyIsSeated`

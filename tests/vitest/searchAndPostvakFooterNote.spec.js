@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZoekresultaten and DqPostvak end their list in "12 van 12 · 20 per
+ * DqSearchResults and DqInbox end their list in "12 van 12 · 20 per
  * pagina". The board pager already leads with the shown/total count, so the
  * page's footer note carries only the page size; a note with its own
  * {shown}/{total} printed the tokens unfilled after the count (r44).

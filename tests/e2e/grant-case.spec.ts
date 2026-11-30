@@ -16,7 +16,7 @@
  *    subsidieUitvoering), and the settlement is read back through
  *    `GET /api/cases/{caseId}/settlements`, the endpoint the case page's
  *    Settlement card reads.
- *  - THE CASE PAGE (board DqSubsidie). The page halves run on the subsidie
+ *  - THE CASE PAGE (board DqGrant). The page halves run on the subsidie
  *    package's case type, the one that sets `grantChain` and lists the grant
  *    cards in its overviewCards: the header actions `interim-report-record`,
  *    `interim-report-assess`, `grant-settle` and `grant-recover` open their
@@ -176,7 +176,7 @@ test.describe('A handler runs a grant from its case page', () => {
 
 		grantCaseTypeId = await subsidieCaseType()
 		if (grantCaseTypeId !== '') {
-			// The grant cards are drawn on the simple layout's Overview (DqSubsidie).
+			// The grant cards are drawn on the simple layout's Overview (DqGrant).
 			const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
 			const body = await current.json()
 			menuBefore = String((body.config ?? body).menu_structure ?? '')
@@ -263,7 +263,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await assess.getByTestId('interim-report-assess-submit').click()
 		await expect(assess).toBeHidden({ timeout: 20_000 })
 
-		// The Interim reports card (DqSubsidie, Verantwoording en vaststelling) reads
+		// The Interim reports card (DqGrant, Verantwoording en vaststelling) reads
 		// the report back with its assessment. The case page mounts a card when its
 		// slot scrolls into view, so scroll to it first.
 		await page.reload(PAGE_LOAD)
@@ -341,7 +341,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		// Settling is the subsidie case type's primary button (board DqSubsidie: the
+		// Settling is the subsidie case type's primary button (board DqGrant: the
 		// primaryAction of the package's case type), not an entry of the More menu.
 		await page.getByRole('button', { name: 'Settle grant' }).click()
 		const settle = page.getByTestId('grant-settle')
@@ -352,7 +352,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await settle.getByTestId('grant-settle-submit').click()
 		await expect(settle).toBeHidden({ timeout: 20_000 })
 
-		// The Settlement and Recovery cards (DqSubsidie, Verantwoording en
+		// The Settlement and Recovery cards (DqGrant, Verantwoording en
 		// vaststelling) read the settled amount and the proposed recovery back.
 		await page.reload(PAGE_LOAD)
 		await page.getByText('Settlement', { exact: true }).first().scrollIntoViewIfNeeded()

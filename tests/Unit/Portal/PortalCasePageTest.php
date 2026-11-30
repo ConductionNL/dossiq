@@ -199,7 +199,10 @@ class PortalCasePageTest extends TestCase {
 	public function testEveryCollectionKeepsThePagePortaliqGaveIt(string $audience): void {
 		$pages = $this->pagesById(audience: $audience);
 
-		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'startWooVerzoekAlgemeen'], array_keys($pages));
+		$this->assertSame(
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'],
+			actual: array_keys($pages)
+		);
 		$this->assertSame('Berichten', $pages['berichten']['label']);
 		$this->assertSame(
 			[
@@ -324,7 +327,7 @@ class PortalCasePageTest extends TestCase {
 	}
 
 	/**
-	 * The outcome sits above the steps, as board ZaakAfgerond draws it: the
+	 * The outcome sits above the steps, as board CaseCompleted draws it: the
 	 * case screen as the outcome only, while the screen at the bottom keeps
 	 * the actions, which show no outcome.
 	 *

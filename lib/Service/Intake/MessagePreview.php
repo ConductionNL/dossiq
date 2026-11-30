@@ -4,7 +4,7 @@
  * What a handler reads of a queued message before opening it.
  *
  * The triage queue carries the stored original of each message. The Link to
- * case dialog (board DqKoppelAanZaak) shows the sender's name, the first lines
+ * case dialog (board DqLinkToCase) shows the sender's name, the first lines
  * of the text and the attachments that go along; this reads those three out of
  * the original, so the dialog needs no second request per message.
  *

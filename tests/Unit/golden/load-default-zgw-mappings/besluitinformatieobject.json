@@ -7,7 +7,7 @@
     "propertyMapping": {
         "url": "{{ _baseUrl }}/{{ _uuid }}",
         "uuid": "{{ _uuid }}",
-        "decision": "{{ _baseUrl | replace({\"besluiten/v1/besluitinformatieobjecten\": \"besluiten/v1/besluiten\"}) }}/{{ decision }}",
+        "besluit": "{{ _baseUrl | replace({\"besluiten/v1/besluitinformatieobjecten\": \"besluiten/v1/besluiten\"}) }}/{{ decision }}",
         "informatieobject": "{{ document }}"
     },
     "reverseMapping": {

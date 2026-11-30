@@ -180,7 +180,7 @@ const CASE_LENSES = [
 	// what this case is waiting on before it can move.
 	'Awaiting payment',
 	'Stuck',
-	// The cases whose term stands still (DqZaken "Opgeschort"): a term clock of
+	// The cases whose term stands still (DqCases "Opgeschort"): a term clock of
 	// the case is paused under Awb 4:5. Last, because it is the newest lens and
 	// the full structure shows only the first four.
 	'Suspended',
@@ -732,7 +732,7 @@ describe('bulk actions on the Cases index', () => {
 		])
 	})
 
-	it('keeps the band to the five buttons DqZaken draws and puts the anonymised export under More', () => {
+	it('keeps the band to the five buttons DqCases draws and puts the anonymised export under More', () => {
 		const inline = actions().filter((action) => action.menu !== true).map((action) => action.id)
 		expect(inline).toEqual(['reassign', 'transition', 'suspend', 'resume', 'extend-term'])
 		expect(actions().find((action) => action.id === 'export-anonymised').menu).toBe(true)
@@ -797,6 +797,8 @@ describe('what this change does NOT move', () => {
 		// one, `TenantsMenu` (the multitenancy tenant), retired with dossiq's
 		// tenant store (tenancy-onto-openregister-organisation step 5); a
 		// tenant is an OpenRegister organisation and is administered there.
+		// `Objection advisory committees` retired with its pages
+		// (page-topology-cleanup D2.2): committees are decidiq governance bodies.
 		expect(manifest.menu.map((entry) => entry.label)).toEqual([
 			'Dashboard',
 			// `Your queue` and `Close out your day` are the sixth and seventh
@@ -831,7 +833,6 @@ describe('what this change does NOT move', () => {
 			// `section: "settings"` like `Case types` and `Flows` do.
 			'Attributes (catalogue)',
 			'Flows',
-			'Objection advisory committees',
 			'Deadline monitoring',
 			// Eight schemas that shipped with a register entry and no way in
 			// (#2959, #2961, #2958): the offline inspection trio, the three

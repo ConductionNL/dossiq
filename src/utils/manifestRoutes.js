@@ -146,6 +146,65 @@ export function substitutionAdminUrl() {
 }
 
 /**
+ * The options every manifest route is built with: the component, and the
+ * `decorate` hook that adds `props` and `meta.permission` (see
+ * `routesFromManifest`). Shared with the routes of pages that arrive later, so
+ * a page an administrator adds carries the same permission check.
+ *
+ * @param {object} component The component every manifest route renders.
+ * @return {{component: object, decorate: function(object, object): object}} The options.
+ * @spec openspec/changes/buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
+ */
+export function manifestRouteOptions(component) {
+	return {
+		component,
+		decorate: (page, record) => ({
+			...record,
+			props: String(record.path || '').includes(':'),
+			meta: {
+				...record.meta,
+				permission: page.permission || '',
+			},
+		}),
+	}
+}
+
+/**
+ * Give the pages that arrive after boot a route: the pages an administrator
+ * adds in buildiq edit mode come with the saved edits, which land after the
+ * router was built from the bundled manifest.
+ *
+ * Once the edits have landed the router gets the routes of every page it
+ * lacks, and a navigation that matched only the catch-all in the meantime (a
+ * hard load of such a page) waits for that and then opens the page. Each later
+ * change of the pages (a Save in edit mode) adds its new pages too.
+ *
+ * The two helpers come from nextcloud-vue and are passed in; with a library
+ * that predates them nothing is added, and the app keeps the routes of its
+ * bundled pages.
+ *
+ * @param {object} router The app's router.
+ * @param {function(): object} manifest Reads the manifest as it is now.
+ * @param {Promise<unknown>} landed Settles once the saved edits are applied.
+ * @param {object} options The route options (`manifestRouteOptions`).
+ * @param {{syncManifestRoutes?: function(object, object, object): Array<string>, holdUnmatchedNavigation?: function(object, Promise<unknown>): function(): void}} lib The library helpers.
+ * @return {function(): Array<string>|null} Adds the routes of the pages there are now, or null without the helpers.
+ * @spec openspec/changes/buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
+ */
+export function followManifestPages(router, manifest, landed, options, lib) {
+	const sync = lib?.syncManifestRoutes
+	if (typeof sync !== 'function') {
+		return null
+	}
+	const syncNow = () => sync(router, manifest(), options)
+	const ready = Promise.resolve(landed).catch(() => null).then(syncNow)
+	if (typeof lib.holdUnmatchedNavigation === 'function') {
+		lib.holdUnmatchedNavigation(router, ready)
+	}
+	return syncNow
+}
+
+/**
  * Build the vue-router config from the manifest.
  *
  * The records come from the library's `buildManifestRoutes()`, not from a
@@ -177,17 +236,7 @@ export function substitutionAdminUrl() {
  * @spec openspec/changes/archive/2026-11-28-case-page-and-list-as-a-place/specs/case-management/spec.md
  */
 export function routesFromManifest(manifest, component) {
-	const routes = buildManifestRoutes(manifest, {
-		component,
-		decorate: (page, record) => ({
-			...record,
-			props: String(record.path || '').includes(':'),
-			meta: {
-				...record.meta,
-				permission: page.permission || '',
-			},
-		}),
-	})
+	const routes = buildManifestRoutes(manifest, manifestRouteOptions(component))
 	routes.push(...RETIRED_ROUTES)
 	// Catch-all redirect to dashboard, preserving prior router behaviour.
 	// vue-router 4 syntax: the bare '*' catch-all became a named param matcher.

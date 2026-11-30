@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqHandhaving draws the LHS matrix with four consequence columns, A gering to D zeer ernstig. The lhsRecommendation
+Board DqEnforcement draws the LHS matrix with four consequence columns, A gering to D zeer ernstig. The lhsRecommendation
 schema allowed three severities (gering, aanzienlijk, ernstig), so no advice could sit in a fourth column. Decided 24 Oct
 (coordinator): add `zeer_ernstig`; the board's "matig" for B becomes the schema's "aanzienlijk" (board amendment).
 

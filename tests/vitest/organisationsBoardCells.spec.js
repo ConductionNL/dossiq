@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqOrganisaties: a long trade name wraps under itself ("Aannemersbedrijf
+ * Board DqOrganisations: a long trade name wraps under itself ("Aannemersbedrijf
  * / Van Wijk B.V."), and an organisation without open cases reads "Geen", as
  * its open tickets do.
  *
@@ -18,7 +18,7 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 
 	.pages.find((page) => page.id === 'Organisations').config
 const column = (key) => config.columns.find((entry) => entry.key === key)
 
-describe('organisations list cells (DqOrganisaties)', () => {
+describe('organisations list cells (DqOrganisations)', () => {
 	it('wraps a long trade name', () => {
 		expect(String(column('tradeName').cellClass).split(' ')).toContain('cn-cell--wrap')
 	})

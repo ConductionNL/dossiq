@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The contact and organisation pages on the shared relation-page shape
- * (nextcloud-vue screens-relation-pages; boards DqContact, DqOrganisatie).
+ * (nextcloud-vue screens-relation-pages; boards DqContact, DqOrganisation).
  *
  * What would fail silently: an open-case count filtered on a value no case
  * carries (status is a uuid, so "open" is `isFinalStatus: false`), a feed icon
@@ -35,7 +35,7 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 
 		it('stacks the card, the cases, the tickets and the latest contact moments on Overview (board order)', () => {
 			const tabs = widget(p, 'contact-panels').content.tabs
-			expect({ ...tabs[0], widgetIds: tabs[0].widgetIds.filter((wid) => wid !== 'org-contact-persons') }).toEqual({
+			expect({ ...tabs[0], widgetIds: tabs[0].widgetIds.filter((wid) => !wid.startsWith('org-')) }).toEqual({
 				widgetIds: [
 					'contact-card',
 					'contact-open-cases',
@@ -51,7 +51,7 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 
 		it('counts open cases on a field the case carries', () => {
 			// The contact page draws the count as a pill; the organisation page
-			// names it in the header line (DqOrganisatie "· 1 lopende zaak").
+			// names it in the header line (DqOrganisation "· 1 lopende zaak").
 			const filter = p.config.statusPill
 				? p.config.statusPill.countFrom.filter
 				: p.config.headerMetaCounts.open.filter

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqPostvak: the mailbox has a Filter button that opens the index side
+ * Board DqInbox: the mailbox has a Filter button that opens the index side
  * panel, and its one filter is the channel. The channel is a parameter of the
  * triage endpoint (`sourceConfig.searchFields.channel`), so choosing one must
  * narrow the SERVER's answer: the page asks `/api/intake/triage?channel=…`
@@ -15,7 +15,7 @@
  * Read-only: it seeds nothing and writes nothing, so it needs no fixtures and
  * holds on any instance with the intake role for the signed-in user.
  *
- * Board: openspec/specs/intake-from-a-channel/screens.md (DqPostvak). No
+ * Board: openspec/specs/intake-from-a-channel/screens.md (DqInbox). No
  * scenario names the panel yet, so the test carries no @e2e anchor.
  */
 

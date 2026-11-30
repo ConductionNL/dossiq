@@ -43,7 +43,7 @@ final class JsonPreference {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-personal-work-queue-endpoint-mvp
 	 */
-	public static function decode(string $raw): array {
+	public function decode(string $raw): array {
 		if (trim($raw) === '') {
 			return [];
 		}

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The simple menu draws the icons of the DqZijbalk board.
+ * The simple menu draws the icons of the DqSidebar board.
  *
  * The board's navigation uses Material Design Icons: an inbox for My work, a
  * bulleted list for the team queue, a briefcase for All cases, a ticked box

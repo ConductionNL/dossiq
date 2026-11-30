@@ -31,6 +31,8 @@ import { openAdminTab } from '../helpers/nav.ts'
  */
 async function openMailboxSection(page: Page): Promise<Locator> {
 	await openAdminTab(page, /^(System|Systeem)/)
+	// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+	await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 }).catch(() => {})
 	const section = page.locator('#section-mailbox')
 	await section.scrollIntoViewIfNeeded({ timeout: 30_000 }).catch(() => {})
 	await expect(

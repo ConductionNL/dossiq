@@ -3,7 +3,7 @@
 /**
  * What the "Plan an item" dialog opens with.
  *
- * A planned item starts at the next working day at 10:00 (DqUwWachtrij), the
+ * A planned item starts at the next working day at 10:00 (DqYourQueue), the
  * working day read from the calendar the organisation administers through
  * {@see WorkingDayCalculator}. The reader can change it before planning.
  *

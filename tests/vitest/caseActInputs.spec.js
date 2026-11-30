@@ -40,7 +40,7 @@ describe('the lifecycle act forms', () => {
 		expect(fieldsOf({ id: 'archive' })).toEqual(['reason', 'notifyRequester'])
 	})
 
-	it('tells under the archive reason how the case comes back, as board DqArchiveren draws it', () => {
+	it('tells under the archive reason how the case comes back, as board DqArchive draws it', () => {
 		const reason = actForm({ kind: 'gesture', id: 'archive' }).inputs.find((input) => input.field === 'reason')
 		expect(reason.note).toBe('Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.')
 

@@ -136,6 +136,8 @@ test.describe('Inbound mail filters', () => {
 		// fields carry `cn-settings-field-<key>`.
 		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
+		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
 		const mailbox = page.locator('#section-mailbox')
 
 		const picker = mailbox.getByTestId('cn-settings-field-email_mail_account_id')

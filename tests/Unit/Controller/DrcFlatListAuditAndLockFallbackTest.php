@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,6 +57,7 @@ interface DrcFallbackObjectServiceStub {
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -132,13 +134,33 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return DrcController
 	 */
 	private function controller(array $params=[]): DrcController {
+		return new DrcController(...$this->controllerArgs(params: $params));
+	}//end controller()
+
+	/**
+	 * The file routes over the service (method-decomposition 8dr1).
+	 *
+	 * @return DrcFileController
+	 */
+	private function files(): DrcFileController {
+		return new DrcFileController(...$this->controllerArgs(params: []));
+	}//end files()
+
+	/**
+	 * The request, ZGW service and l10n a Documenten controller is built over.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N}
+	 */
+	private function controllerArgs(array $params): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgw, l10n: $l10n);
-	}//end controller()
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n];
+	}//end controllerArgs()
 
 	/**
 	 * Gebruiksrechten list as a plain array: translated filters, at most 100, each row mapped outbound.
@@ -231,7 +253,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->assertSame($refused, $this->controller()->show(resource: 'gebruiksrechten', uuid: self::UUID));
 		$this->assertSame($refused, $this->controller()->audittrailIndex(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID));
 		$this->assertSame($refused, $this->controller()->audittrailShow(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID, auditUuid: 'a-1'));
-		$this->assertSame($refused, $this->controller()->lock(uuid: self::UUID));
+		$this->assertSame(expected: $refused, actual: $this->files()->lock(uuid: self::UUID));
 	}//end testARefusedCallerReadsNothing()
 
 	/**
@@ -283,7 +305,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->objects->method('find')->willReturn(['@self' => ['id' => self::UUID], 'id' => self::UUID, 'organisation' => 'org', 'titel' => 'Brief', 'locked' => false]);
 		$this->objects->method('lockObject')->willThrowException(new RuntimeException('no user session'));
 
-		$response = $this->controller()->lock(uuid: self::UUID);
+		$response = $this->files()->lock(uuid: self::UUID);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$lockId = $response->getData()['lock'];
@@ -311,7 +333,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->objects->method('lockObject')->willThrowException(new RuntimeException('no user session'));
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('DRC lock fallback error: document vanished'));
 
-		$response = $this->controller()->lock(uuid: self::UUID);
+		$response = $this->files()->lock(uuid: self::UUID);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'document vanished'], $response->getData());
@@ -328,7 +350,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->objects->method('unlockObject')->willThrowException(new RuntimeException('no user session'));
 		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'abc']);
 
-		$response = $this->controller()->unlock(uuid: self::UUID);
+		$response = $this->files()->unlock(uuid: self::UUID);
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 		$this->assertSame([[['titel' => 'Brief', 'locked' => false, 'lockId' => ''], self::UUID]], $this->saved);
@@ -345,12 +367,12 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'xyz']);
 		$this->zgw->method('consumerHasScope')->willReturn(false);
 
-		$wrong = $this->controller()->unlock(uuid: self::UUID);
+		$wrong = $this->files()->unlock(uuid: self::UUID);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $wrong->getStatus());
 		$this->assertSame('incorrect-lock-id', $wrong->getData()['invalidParams'][0]['code']);
 		$this->assertSame('Lock ID does not match and forced unlocking is not allowed.', $wrong->getData()['detail']);
 
-		$notLocked = $this->controller()->unlock(uuid: self::UUID);
+		$notLocked = $this->files()->unlock(uuid: self::UUID);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $notLocked->getStatus());
 		$this->assertSame(['detail' => 'Document is not locked.'], $notLocked->getData());
 	}//end testAnUnforcedUnlockWithTheWrongLockIsRefused()

@@ -4,7 +4,7 @@
  *
  * With nothing to list, the StUF endpoints and audit log draw the board's
  * empty state (an icon and a sentence), not a table with an empty row
- * (r33 DqBeheerGeavanceerd). Read as text: the panels fetch on mount.
+ * (r33 DqAdminAdvanced). Read as text: the panels fetch on mount.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

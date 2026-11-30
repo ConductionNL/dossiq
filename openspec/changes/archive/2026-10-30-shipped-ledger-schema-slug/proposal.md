@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-r31 DqBeheerGeavanceerd "Wat dossiq meelevert" read "Het register bevat er 44. Geen daarvan kwam uit een startset" although :8080 has 12 packages installed and the provenance ledger holds their rows (13 case types, 88 status types, ...). The package installer stamps a row with the schema's id (`165`); the screen and the role seed use the slug (`caseType`), and the overview filtered on the slug only.
+r31 DqAdminAdvanced "Wat dossiq meelevert" read "Het register bevat er 44. Geen daarvan kwam uit een startset" although :8080 has 12 packages installed and the provenance ledger holds their rows (13 case types, 88 status types, ...). The package installer stamps a row with the schema's id (`165`); the screen and the role seed use the slug (`caseType`), and the overview filtered on the slug only.
 
 ## What changes
 

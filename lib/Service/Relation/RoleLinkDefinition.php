@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\Support\ReadsLooseValues;
 /**
  * A validated relation role of a case type.
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
  */
 final class RoleLinkDefinition {
 
@@ -143,7 +143,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @throws InvalidArgumentException When the entry is not a well-formed role.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
 	 */
 	public function __construct(mixed $config) {
 		if (is_array($config) === false) {
@@ -177,7 +177,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @throws InvalidArgumentException When the entry is not well-formed.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
 	 */
 	private static function validRole(array $config): string {
 		$role = self::text(config: $config, key: 'role');
@@ -198,7 +198,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @throws InvalidArgumentException When the entry is not well-formed.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
 	 */
 	private static function validTarget(array $config, string $role): array {
 		$target = self::textOr(config: $config, lookup: ['key' => 'target', 'default' => self::TARGET_CASE]);
@@ -224,7 +224,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @throws InvalidArgumentException When the entry is not well-formed.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
 	 */
 	private static function validNature(array $config, string $role): string {
 		$nature = self::textOr(config: $config, lookup: ['key' => 'natureRelationship', 'default' => 'vervolg']);
@@ -245,7 +245,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @throws InvalidArgumentException When the entry is not well-formed.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-case-type-declares-the-roles-a-case-can-be-linked-with-req-lcr-1
 	 */
 	private static function validRecord(array $config, string $role): array {
 		$record = ($config['record'] ?? []);
@@ -261,7 +261,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @return bool True when a record schema is declared.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
 	 */
 	public function opensRecord(): bool {
 		return $this->recordSchema !== '';
@@ -272,7 +272,7 @@ final class RoleLinkDefinition {
 	 *
 	 * @return array<string, mixed> The public shape.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
 	 */
 	public function toArray(): array {
 		return [

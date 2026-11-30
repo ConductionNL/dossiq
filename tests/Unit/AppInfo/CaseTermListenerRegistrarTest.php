@@ -10,9 +10,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
+use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\TestCase;
 
@@ -31,15 +33,20 @@ class CaseTermListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 
 	/**
-	 * Both listeners run on updates, the note after the deadline.
+	 * The anchored deadline runs on creates and updates (deadlines-anchored-on-case-dates, REQ-TERM-ANCHOR-01);
+	 * the term deadline and the note run on updates, the note after the deadline.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function testTheTermListenersRunOnUpdatesAtTheirPriorities(): void {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(
 			expected: [
+				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
+				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 			],
@@ -56,6 +63,6 @@ class CaseTermListenerRegistrarTest extends TestCase {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(expected: [], actual: $this->services);
-		self::assertCount(expectedCount: 2, haystack: $this->listeners);
+		self::assertCount(expectedCount: 4, haystack: $this->listeners);
 	}//end testNothingElseIsRegistered()
 }//end class

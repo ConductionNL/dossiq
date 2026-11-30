@@ -73,7 +73,7 @@ const TYPED_PARTICIPANT = `${RUN_PREFIX} Typed Advisor B.V.`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
 
 /**
- * The parties the Roles card lists. Board DqZaakBetrokkenen "Rollen" draws the
+ * The parties the Roles card lists. Board DqCaseParties "Rollen" draws the
  * case's OpenRegister party links (`/parties` of the case), grouped by role:
  * an applicant, and a representative who acts for the applicant until a date.
  * The third is linked to ANOTHER case and must stay off this one.
@@ -129,6 +129,12 @@ let formCaseId = ''
 let typedParticipantId = ''
 /** A case that gets a team. */
 let teamCaseId = ''
+
+/** The dossiq settings endpoint, where the structure profile is set. */
+const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
+
+/** The structure profile the instance had before this file set `full`. */
+let structureBefore = ''
 
 /**
  * Seed one role through the object API.
@@ -287,6 +293,22 @@ test.describe('Case detail — the Parties tab', () => {
 		await context.close()
 		token = await getRequestToken(api)
 
+		// The Parties tab and its Roles card are the `full` structure profile's
+		// case strip (board DqCaseParties). A fresh instance reads an unset
+		// profile as `simple`, which draws the Overview's Case details card and
+		// folds no Parties tab, so this file was red on every new instance.
+		// Set the profile the board draws for the run, and put back what was
+		// there (the same pattern as reply-logs-a-contact-moment.spec.ts).
+		const settings = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		expect(settings.status(), 'GET /api/settings').toBe(200)
+		const current = await settings.json()
+		structureBefore = String((current.config ?? current).menu_structure ?? '')
+		const saved = await api.post(SETTINGS_API, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { menu_structure: 'full' },
+		})
+		expect(saved.status(), 'POST /api/settings menu_structure=full').toBe(200)
+
 		// `OCS-APIRequest` is not optional: without it Nextcloud's CSRF guard
 		// answers a plain OCS GET with 412, which reads as "no session" rather
 		// than as a missing header.
@@ -430,6 +452,12 @@ test.describe('Case detail — the Parties tab', () => {
 		// to win.
 		await cleanupRunObjects(api, token, ['role', 'roleType', 'kvkCompany'])
 		await removeTeams(api)
+		// An instance that never set the key gets `simple` back, which is
+		// what an unset key reads as.
+		await api.post(SETTINGS_API, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { menu_structure: structureBefore === 'full' ? 'full' : 'simple' },
+		})
 		await api.dispose()
 	})
 
@@ -440,7 +468,14 @@ test.describe('Case detail — the Parties tab', () => {
 	}) => {
 		const widget = await openPartiesTab(page, partiesCaseId)
 
-		// One ruled row per party, grouped by role (board DqZaakBetrokkenen
+		// Reached as its own tab by its id, not by scrolling past Data: the
+		// open panel holds the `case-party-roles` section (the id the strip
+		// draws since the tab was renamed from `case-roles`), and the Data
+		// section is not drawn beside it.
+		await expect(widget).toHaveAttribute('data-testid', 'cn-section-case-party-roles')
+		await expect(page.locator('[data-testid="cn-section-case-core"]')).toBeHidden()
+
+		// One ruled row per party, grouped by role (board DqCaseParties
 		// "Rollen"). The parties are named by the trade names this spec wrote.
 		const parties = widget.locator('[data-testid="cn-object-parties-party"]')
 		await expect(parties).toHaveCount(2, { timeout: 20_000 })
@@ -453,9 +488,13 @@ test.describe('Case detail — the Parties tab', () => {
 			.locator('[data-testid="cn-object-parties-party"]')
 		await expect(representative).toHaveCount(1)
 		await expect(representative).toContainText(REPRESENTATIVE_NAME)
-		await expect(
-			representative.locator('[data-testid="cn-object-parties-until"]'),
-		).toContainText(/Authorisation until|Machtiging tot/)
+		const until = representative.locator('[data-testid="cn-object-parties-until"]')
+		await expect(until).toContainText(/Authorisation until|Machtiging tot/)
+		// And the date is the link's own end date (REPRESENTATION_UNTIL,
+		// 31 December), in the board's short form, in the reader's locale
+		// order ("31 dec." in nl, "Dec 31" in en-US), with the year added once
+		// that date is not in the current year.
+		await expect(until).toContainText(/\b31\s+dec|\bdec\.?\s+31\b/i)
 
 		// The applicant acts for nobody, so it carries no such pill.
 		const applicant = widget
@@ -738,7 +777,7 @@ test.describe('Case detail — the Parties tab', () => {
 		)
 
 		// The first party is the applicant this spec marked primary. The board
-		// look (DqZaakBetrokkenen "Rollen") says so in the row's meta line,
+		// look (DqCaseParties "Rollen") says so in the row's meta line,
 		// "Primary party · requester", not in a separate badge.
 		await expect(parties.first()).toContainText(APPLICANT_NAME)
 		await expect(

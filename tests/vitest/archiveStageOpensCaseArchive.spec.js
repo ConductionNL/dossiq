@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqArchiveren: the closed stage's Archive button opens the same dialog as
+ * DqArchive: the closed stage's Archive button opens the same dialog as
  * the case-archive action of the Lifecycle menu.
  */
 

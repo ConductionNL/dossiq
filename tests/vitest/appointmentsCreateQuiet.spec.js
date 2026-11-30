@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTaak and DqZaakTaken: "Afspraak maken" is an outlined button with a
- * calendar icon in the Afspraken card, not the filled primary. DqTaak draws
+ * DqTask and DqCaseTasks: "Afspraak maken" is an outlined button with a
+ * calendar icon in the Afspraken card, not the filled primary. DqTask draws
  * only that button and keeps "Bestaande koppelen" in the card's Actions
- * menu; DqZaakTaken also shows "Bestaande koppelen" in the title row.
+ * menu; DqCaseTasks also shows "Bestaande koppelen" in the title row.
  */
 
 import fs from 'fs'
@@ -42,12 +42,12 @@ function findWidget(node, id) {
 }
 
 describe('Afspraken: the create button is the quiet one', () => {
-	it('DqTaak: "Afspraak maken" outlined with a calendar icon, "Bestaande koppelen" kept in the Actions menu', () => {
+	it('DqTask: "Afspraak maken" outlined with a calendar icon, "Bestaande koppelen" kept in the Actions menu', () => {
 		const card = findWidget(manifest, 'task-appointments')
 		expect(card.content).toMatchObject({ headerActions: ['create'], menuActions: ['link'], createVariant: 'secondary', createIcon: 'CalendarPlusOutline' })
 	})
 
-	it('DqZaakTaken: link and create, the create one outlined with a calendar icon', () => {
+	it('DqCaseTasks: link and create, the create one outlined with a calendar icon', () => {
 		const card = findWidget(layout, 'case-calendar-card')
 		expect(card.props).toMatchObject({ headerActions: ['link', 'create'], createVariant: 'secondary', createIcon: 'CalendarPlusOutline' })
 	})

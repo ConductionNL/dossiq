@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakArchivering: the Archiving tab holds the archiving card and, under
+ * DqCaseArchiving: the Archiving tab holds the archiving card and, under
  * it, Bewaring (who has held the case); there is no Custody tab of its own.
  */
 
@@ -18,7 +18,7 @@ const ids = (tab) => tab.widgetIds || [tab.widgetId]
 describe('the Archiving tab', () => {
 	it('stacks the archiving card, Bewaring and the archive marking', () => {
 		const archiving = tabs.find((tab) => tab.label === 'Archiving')
-		// DqZaakArchivering: Archiefmarkering and its disagreement banner close the tab.
+		// DqCaseArchiving: Archiefmarkering and its disagreement banner close the tab.
 		expect(ids(archiving)).toEqual(['case-archival-panel', 'case-custody-panel', 'case-archive-marking-card', 'case-archive-mismatch'])
 	})
 

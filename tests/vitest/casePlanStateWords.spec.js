@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak Zaakplan words a running item "Actief" (the plan widget's default
+ * DqCase Zaakplan words a running item "Actief" (the plan widget's default
  * reads "In behandeling"); a reached milestone and an optional item take the
  * widget's own words, Bereikt and Optioneel.
  *

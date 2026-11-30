@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZakenSorteren draws the case cards 242px wide, three beside the open side panel. On :8080 (24 Oct) the cards
+Board DqCasesSort draws the case cards 242px wide, three beside the open side panel. On :8080 (24 Oct) the cards
 were 367px, two beside the panel: the library's board-look card track has a 260px minimum (`--cn-card-grid-min`).
 
 ## What changes

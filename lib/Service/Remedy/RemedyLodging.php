@@ -6,9 +6,10 @@
  * Registers a remedy (a bezwaar, a beroep, whatever the case type declares)
  * against the decision of a decided case, in one request: it opens a case of
  * the case type the remedy declaration names, linked to the decided case,
- * and records the objection on it through the one objection path
- * (`BezwaarCreationHook::onBezwaarCreated()`). When the record fails the new case is
- * deleted again, so no remedy case exists without its objection.
+ * and records the objection on it through the role its case type declares
+ * to contest a decision (`relations[]`, linked-case-with-a-role): the link
+ * relates the two cases and writes the role's record. When the record fails
+ * the new case is deleted again, so no remedy case exists without its objection.
  *
  * Generic (decision 182): what may be lodged, within how many days and which
  * case type it opens is the case type's `remedy` declaration. The Woo request
@@ -38,8 +39,8 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\RemedyLodgingInterface;
+use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
@@ -68,17 +69,17 @@ class RemedyLodging implements RemedyLodgingInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService     $settingsService Register, schemas and OpenRegister.
-	 * @param CaseRemedy          $caseRemedy      What the decided case's case type declares.
-	 * @param BezwaarCreationHook $objections      The one path an objection is recorded through.
-	 * @param LoggerInterface     $logger          Logger.
-	 * @param CaseDateNormaliser  $dates           The one place a stored date is read.
+	 * @param SettingsService          $settingsService Register, schemas and OpenRegister.
+	 * @param CaseRemedy               $caseRemedy      What the decided case's case type declares.
+	 * @param RoleLinkServiceInterface $links           Links the remedy case to the decision by its declared role.
+	 * @param LoggerInterface          $logger          Logger.
+	 * @param CaseDateNormaliser       $dates           The one place a stored date is read.
 	 * @param TermijnTimerService|null $timerService The engine calendar bridge; without it the term ends on the counted day.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly CaseRemedy $caseRemedy,
-		private readonly BezwaarCreationHook $objections,
+		private readonly RoleLinkServiceInterface $links,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ?TermijnTimerService $timerService = null,
@@ -272,17 +273,28 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 *
 	 * @return array<string, mixed> The recorded objection.
 	 *
-	 * @throws RuntimeException When the objection cannot be recorded.
+	 * @throws RuntimeException When the objection cannot be recorded, or the remedy case type
+	 *                          declares no role that contests a decision.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function recordObjection(array $store, array $filing): array {
 		try {
-			$record = $this->objections->onBezwaarCreated(
-				objectionCaseId: $filing['openedId'],
-				contestedDecisionId: (string)($filing['decision']['id'] ?? ''),
-				objectionPayload: $filing['objection'],
-			);
+			$role = $this->links->roleTo(caseId: $filing['openedId'], targetSchema: 'decision_schema');
+			if ($role === null) {
+				throw new RuntimeException('The remedy case type declares no role that contests a decision.');
+			}
+
+			$record = $this->links->link(
+				caseId: $filing['openedId'],
+				role: $role,
+				targetId: (string)($filing['decision']['id'] ?? ''),
+				payload: $filing['objection'],
+			)['record'];
+			if ($record === null) {
+				throw new RuntimeException('The role that contests a decision opens no objection record.');
+			}
 		} catch (Throwable $e) {
 			$this->withdrawOpened(store: $store, caseId: $filing['openedId']);
 			throw new RuntimeException($e->getMessage(), 0, $e);

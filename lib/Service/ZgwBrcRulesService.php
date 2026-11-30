@@ -63,6 +63,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
 use OCA\Dossiq\Service\Zgw\BrcImmutabilityRules;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ReadsLinkedObjects;
 use Psr\Log\LoggerInterface;
 
@@ -103,11 +104,18 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 * @param LoggerInterface $logger The logger.
 	 * @param SettingsService $settingsService The settings service.
 	 * @param FieldValidator $fieldValidator The field validator.
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, counted for brc-002 (REQ-BRC-023).
 	 */
-	public function __construct(LoggerInterface $logger, SettingsService $settingsService, FieldValidator $fieldValidator) {
+	public function __construct(
+		LoggerInterface $logger,
+		SettingsService $settingsService,
+		FieldValidator $fieldValidator,
+		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
+	) {
 		parent::__construct(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->immutability = new BrcImmutabilityRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->documentLinks = new BrcDocumentLinkRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
+		$this->documentLinks->readDecidiqBesluiten(records: $besluitRecords);
 	}//end __construct()
 
 	/**
@@ -144,7 +152,7 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 
 		$error = $this->checkBesluittype(decisionTypeUrl: $decisionTypeUrl)
 			?? $this->checkDecisionIdentificationUnique(body: $body)
-			?? $this->validateCaseBesluittypeRelation(caseUrl: $body['case'] ?? null, decisionTypeUrl: $decisionTypeUrl);
+			?? $this->validateCaseBesluittypeRelation(caseUrl: $body['zaak'] ?? null, decisionTypeUrl: $decisionTypeUrl);
 		if ($error !== null) {
 			return $error;
 		}
@@ -298,7 +306,14 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 		);
 		$result = $this->objectService->searchObjectsPaginated(query: $query);
 
-		return $result['total'] ?? count($result['results'] ?? []);
+		$total = (int) ($result['total'] ?? count($result['results'] ?? []));
+
+		// REQ-BRC-023: a besluit the BRC wrote to decidiq holds its identificatie too.
+		if ($this->besluitRecords !== null && $this->besluitRecords->readsBeside(mappingConfig: $this->mappingConfig ?? []) === true) {
+			$total += $this->besluitRecords->page(filters: $searchParams, offset: 0, limit: 0)['total'];
+		}
+
+		return $total;
 	}//end countDecisionsMatching()
 
 	/**

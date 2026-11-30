@@ -6,7 +6,6 @@
  *  - GET  /api/case/{caseId}/acts             what this handler may do, and why not
  *  - POST /api/case/{caseId}/finish           {reason, resultTypeId?, status?}
  *  - POST /api/case/{caseId}/abort            {reason, resultTypeId?, status?}
- *  - POST /api/case/{caseId}/archive          {reason}
  *  - POST /api/case/{caseId}/hold             {reason, until}
  *  - POST /api/case/{caseId}/release-hold     {reason}
  *  - POST /api/case/{caseId}/draft            (no body)
@@ -20,6 +19,9 @@
  * own state, and three of them are gated by a role the case type declares
  * rather than by the admin group. Two different gates and two different
  * subjects in one class is how the wrong guard ends up on the wrong method.
+ *
+ * Archiving and taking a case back out of the archive are routed by
+ * {@see CaseArchiveController}, over the same {@see CaseActCalls}.
  *
  * Every method is `#[NoAdminRequired]` and every method runs the per-case
  * guard first: without it these would be nine ways for any signed-in user to
@@ -50,68 +52,35 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\AnswersNotOnTheCase;
-use OCA\Dossiq\Controller\Support\TranslatesRefusals;
-use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\ArchiveRequesterNoticeInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
+use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Kernel\Contracts\CaseActsOverviewInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Finish, abort, archive, hold, draft, promote and record incompleteness.
- *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Ten routed endpoints over one
- *  resource, each a three-line call into {@see CaseActs} or
- *  {@see CaseActsOverview} and back through TranslatesRefusals. The eleventh
- *  public method phpmd counts is the constructor, which a Nextcloud controller
- *  cannot do without. The rest is the number of acts a case has, not a
- *  responsibility this class took on: there is no behaviour here to move. A
- *  second controller would split one resource's route table in two and give a
- *  reader of appinfo/routes.php two places to look for "what can happen to a
- *  case".
- *
- *  Checked again on 2026-09-20 rather than carried over: every one of the ten
- *  is registered in appinfo/routes.php, so dropping one would drop an endpoint
- *  rather than move code.
+ * Finish, abort, hold, draft, promote and record incompleteness, and the menu read.
  *
  * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 class CaseActsController extends Controller {
-	use AnswersNotOnTheCase;
-
-	use TranslatesRefusals;
-
 	/**
 	 * Constructor.
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The HTTP request.
-	 * @param CaseActsInterface $acts Every act on a case, behind one collaborator.
+	 * @param CaseActCalls $calls Every act on a case, behind the session check and the per-case guard.
 	 * @param CaseActsOverviewInterface $overview The read the menu is drawn from.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, failing closed.
-	 * @param IUserSession $userSession The current session.
-	 * @param LoggerInterface $logger The logger.
-	 * @param ArchiveRequesterNoticeInterface|null $archiveNotice Tells the requester an archived case is completed.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly CaseActsInterface $acts,
+		private readonly CaseActCalls $calls,
 		private readonly CaseActsOverviewInterface $overview,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
-		private readonly ?ArchiveRequesterNoticeInterface $archiveNotice = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -136,14 +105,14 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function acts(string $caseId): JSONResponse {
-		$user = $this->reader(caseId: $caseId);
+		$user = $this->calls->reader(caseId: $caseId);
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
 
-		$mayAct = $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		$mayAct = $this->calls->mayAct(caseId: $caseId, user: $user);
 
-		return $this->answered(
+		return $this->calls->answered(
 			caseId: $caseId,
 			run: fn (): array => $this->refusedUnlessHandler(overview: $this->overview->overview(caseId: $caseId), mayAct: $mayAct),
 		);
@@ -163,36 +132,16 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function archiveReadiness(string $caseId): JSONResponse {
-		$user = $this->reader(caseId: $caseId);
+		$user = $this->calls->reader(caseId: $caseId);
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
 
-		return $this->answered(
+		return $this->calls->answered(
 			caseId: $caseId,
 			run: fn (): array => $this->overview->archiveReadiness(caseId: $caseId),
 		);
 	}//end archiveReadiness()
-
-	/**
-	 * The signed-in caller who may read the case, or the refusal.
-	 *
-	 * @param string $caseId The case.
-	 *
-	 * @return IUser|JSONResponse The caller, or 401 for nobody signed in and 403 for a caller who may not read the case.
-	 */
-	private function reader(string $caseId): IUser|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Sign in first.', 'error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
-			return $this->notOnTheCase();
-		}
-
-		return $user;
-	}//end reader()
 
 	/**
 	 * The overview as a reader who may not act sees it: every act listed, none allowed.
@@ -212,8 +161,7 @@ class CaseActsController extends Controller {
 			return $overview;
 		}
 
-		$sentence = 'Claim this case first: only its handler acts on it.';
-		$sentence = ($this->refusalTranslator()?->t($sentence) ?? $sentence);
+		$sentence = $this->calls->translated(sentence: 'Claim this case first: only its handler acts on it.');
 		foreach (['acts', 'alwaysAvailable'] as $list) {
 			if (is_array($overview[$list] ?? null) === false) {
 				continue;
@@ -241,9 +189,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function finish(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->finish(
+			run: fn (): array => $this->calls->acts()->finish(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
@@ -263,9 +211,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function abort(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->abort(
+			run: fn (): array => $this->calls->acts()->abort(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
@@ -273,82 +221,6 @@ class CaseActsController extends Controller {
 			),
 		);
 	}//end abort()
-
-	/**
-	 * Archive a finished case: commit the retention its result type carries.
-	 *
-	 * With `notifyRequester` the requester is told afterwards that the case is
-	 * completed, and the answer carries whether they were, under `notice`.
-	 * A refused archive tells nobody.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
-	 */
-	#[NoAdminRequired]
-	public function archive(string $caseId): JSONResponse {
-		$notify = in_array($this->request->getParam('notifyRequester', false), [true, 'true', '1', 1], true);
-
-		return $this->guarded(
-			caseId: $caseId,
-			run: function () use ($caseId, $notify): array {
-				$archived = $this->acts->archive(
-					caseId: $caseId,
-					reason: (string)$this->request->getParam('reason', ''),
-				);
-				if ($notify === true) {
-					$archived['notice'] = $this->tellRequester(caseId: $caseId);
-				}
-
-				return $archived;
-			},
-		);
-	}//end archive()
-
-	/**
-	 * Tell the requester that their archived case is completed.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<string, string> Whether the requester was told, and why not.
-	 *
-	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
-	 */
-	private function tellRequester(string $caseId): array {
-		if ($this->archiveNotice === null) {
-			return [
-				'noticeStatus' => 'not-sent',
-				'noticeChannel' => '',
-				'noticeReasonCode' => 'notice-not-wired',
-				'noticeReason' => 'No sender is wired, so the requester was not told.',
-			];
-		}
-
-		return $this->archiveNotice->tell(caseId: $caseId);
-	}//end tellRequester()
-
-	/**
-	 * Take a case back out of the archive: one act, no wizard.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 */
-	#[NoAdminRequired]
-	public function unarchive(string $caseId): JSONResponse {
-		return $this->guarded(
-			caseId: $caseId,
-			run: fn (): array => $this->acts->unarchive(
-				caseId: $caseId,
-				reason: (string)$this->request->getParam('reason', ''),
-			),
-		);
-	}//end unarchive()
 
 	/**
 	 * Hold the case until a date.
@@ -361,9 +233,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function hold(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->hold(
+			run: fn (): array => $this->calls->acts()->hold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 				until: (string)$this->request->getParam('until', ''),
@@ -382,9 +254,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function releaseHold(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->releaseHold(
+			run: fn (): array => $this->calls->acts()->releaseHold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 			),
@@ -402,9 +274,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function draft(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->draft(caseId: $caseId),
+			run: fn (): array => $this->calls->acts()->draft(caseId: $caseId),
 		);
 	}//end draft()
 
@@ -419,9 +291,9 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function promote(string $caseId): JSONResponse {
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->promote(caseId: $caseId),
+			run: fn (): array => $this->calls->acts()->promote(caseId: $caseId),
 		);
 	}//end promote()
 
@@ -441,67 +313,9 @@ class CaseActsController extends Controller {
 			$fields = [];
 		}
 
-		return $this->guarded(
+		return $this->calls->guarded(
 			caseId: $caseId,
-			run: fn (): array => $this->acts->recordIncompleteness(caseId: $caseId, fields: $fields),
+			run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
 		);
 	}//end incompleteness()
-
-	/**
-	 * Run one act behind the session and per-case guards.
-	 *
-	 * The guard runs BEFORE the act, so a refused caller never reaches a
-	 * service and never learns whether the case exists.
-	 *
-	 * @param string $caseId The case UUID.
-	 * @param callable(): array<string, mixed> $run The act.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 */
-	private function guarded(string $caseId, callable $run): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Sign in first.', 'error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
-			return $this->notOnTheCase();
-		}
-
-		return $this->answered(caseId: $caseId, run: $run);
-	}//end guarded()
-
-	/**
-	 * Answer what a call computes, turning a refusal or a failure into its response.
-	 *
-	 * Callers run their own guard first.
-	 *
-	 * @param string $caseId The case UUID.
-	 * @param callable(): array<string, mixed> $run The call.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 */
-	private function answered(string $caseId, callable $run): JSONResponse {
-		try {
-			return new JSONResponse($run());
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'case act', e: $e);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'CaseActsController: the act failed',
-				['caseId' => $caseId, 'exception' => $e->getMessage()],
-			);
-
-			$sentence = 'The case could not be changed.';
-
-			return new JSONResponse(
-				['message' => ($this->refusalTranslator()?->t($sentence) ?? $sentence), 'error' => 'act-failed'],
-				Http::STATUS_INTERNAL_SERVER_ERROR,
-			);
-		}//end try
-	}//end answered()
 }//end class

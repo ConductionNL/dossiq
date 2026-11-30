@@ -4,8 +4,8 @@
  *
  * The case cards as the boards draw them (r33 zero audit): the Locaties map
  * names its places under the map ("Fietspad Lindelaan, tussen nummer 2 en
- * 40", DqZaak), the Incidenten and Wat hierna komt rows set their titles
- * in bold (DqZaakTaken), and Behandeling names the team ("Woo en
+ * 40", DqCase), the Incidenten and Wat hierna komt rows set their titles
+ * in bold (DqCaseTasks), and Behandeling names the team ("Woo en
  * informatie") from the case's group, as Zaakgegevens does.
  */
 

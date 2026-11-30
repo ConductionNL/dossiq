@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein names the handler of a Jeugdwet case "Regisseur". The same report card serves objection
+Board DqSocialDomain names the handler of a Jeugdwet case "Regisseur". The same report card serves objection
 cases, where the word is "Behandelaar". The coordinator decided on 24 Oct: no board amend, and the handler label is
 configuration of the case type.
 

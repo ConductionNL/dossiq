@@ -415,6 +415,30 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleGenericRoleStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleGenericRoleStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+        "OCA\\Dossiq\\Listener\\CoApplicantSeatListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectActivatedEvent",
+        "OCA\\Dossiq\\Listener\\CoApplicantSeatListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\SchemaUpdatedEvent",
         "OCA\\Dossiq\\Listener\\CaseSchemaVocabularyListener",
         0

@@ -55,7 +55,7 @@ describe('the special categories on the case page', () => {
 	})
 })
 
-describe('the special categories on the board look (DqSociaalDomein)', () => {
+describe('the special categories on the board look (DqSocialDomain)', () => {
 	const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 	const fragments = fs
 		.readdirSync(path.join(ROOT, 'src', 'manifest.d'))

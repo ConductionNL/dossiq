@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie write a case row's meta line as "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen", and the organisation's open-case side card as "2026-4833 · behandelaar Mehmet Yıldız". The live rows stop after the case type.
+Boards DqContact and DqOrganisation write a case row's meta line as "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen", and the organisation's open-case side card as "2026-4833 · behandelaar Mehmet Yıldız". The live rows stop after the case type.
 
 ## What changes
 

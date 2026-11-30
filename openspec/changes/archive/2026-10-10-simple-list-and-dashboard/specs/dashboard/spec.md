@@ -75,7 +75,7 @@ only. The full structure MUST keep every one of these pages as it was.
 - **AND** First today MUST be drawn without a card around its own card
 
 #### Scenario: The case page header
-@e2e exclude Asserted on the built manifest in simpleCasePage.spec.js; compared with DqZaak live.
+@e2e exclude Asserted on the built manifest in simpleCasePage.spec.js; compared with DqCase live.
 - **GIVEN** the simple structure
 - **WHEN** a handler opens a case
 - **THEN** the stages MUST sit inside the header card

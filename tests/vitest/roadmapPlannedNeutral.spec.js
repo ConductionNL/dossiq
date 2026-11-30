@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The features and roadmap page draws a planned feature as a neutral pill
- * ("Gepland, 2027"), as DqFunctionaliteiten does (nextcloud-vue
+ * ("Gepland, 2027"), as DqFeatures does (nextcloud-vue
  * `board.statusVariants`); stable and beta keep their tones.
  *
- * @spec exclude board tone of the roadmap status pills (DqFunctionaliteiten), configuration only
+ * @spec exclude board tone of the roadmap status pills (DqFeatures), configuration only
  */
 
 import fs from 'fs'

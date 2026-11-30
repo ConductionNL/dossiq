@@ -4,8 +4,8 @@
  *
  * The dashboards whose boards space their cards 20px apart draw them with a
  * 10px grid margin (GridStack's default 12 drew 24px gaps and 357px cards in a
- * row of three; DqDashboard, DqMijnWerk, DqMijnTeam, DqDagAfsluiten,
- * DqDoorlooptijd, DqProcesanalyse, DqTermijnen draw 20px gaps and 360px cards).
+ * row of three; DqDashboard, DqMyWork, DqMyTeam, DqCloseDay,
+ * DqLeadTime, DqProcessAnalysis, DqDeadlines draw 20px gaps and 360px cards).
  *
  * @spec openspec/specs/dashboard/spec.md
  */

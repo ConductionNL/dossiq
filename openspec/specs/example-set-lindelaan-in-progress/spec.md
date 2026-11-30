@@ -21,9 +21,9 @@ direction and nature SHALL be a value the contact moment schema allows.
 ### Requirement: The example Woo case holds seven documents, four assessed, and no decision yet
 
 The case SHALL hold seven documents as `informatieobject` rows linked by `zaakinformatieobject` (the way a case's
-documents are found), four of them assessed (two public, one in part, one not), as DqZaakDocumenten draws "4 van 7
-beoordeeld". The set SHALL seed no recorded decision and no notice of default on it: DqZaakBesluiten draws the decision
-as a concept still to sign, and DqTermijnen draws its notices on other cases.
+documents are found), four of them assessed (two public, one in part, one not), as DqCaseDocuments draws "4 van 7
+beoordeeld". The set SHALL seed no recorded decision and no notice of default on it: DqCaseDecisions draws the decision
+as a concept still to sign, and DqDeadlines draws its notices on other cases.
 
 #### Scenario: the installed set
 
@@ -34,7 +34,7 @@ as a concept still to sign, and DqTermijnen draws its notices on other cases.
 
 The set SHALL seed the case "Kapvergunning Molenweg 4" (omgevingsvergunning, in behandeling) with a running statutory
 term, and on that term the set's only premature notice of default (`validityStatus: premaat`), received while the term
-runs, as DqTermijnen draws "Te vroeg: termijn loopt nog".
+runs, as DqDeadlines draws "Te vroeg: termijn loopt nog".
 
 #### Scenario: the installed set
 
@@ -44,7 +44,7 @@ runs, as DqTermijnen draws "Te vroeg: termijn loopt nog".
 ### Requirement: A closed Woo case is ready to archive
 
 The set SHALL seed a closed Woo case ("Aanbesteding van het zaaksysteem", Afgehandeld) that meets the archive
-readiness items DqArchiveren draws: ended by finishing (`endingAct: finish`), its result and its decision recorded on
+readiness items DqArchive draws: ended by finishing (`endingAct: finish`), its result and its decision recorded on
 the case (`result`, `decisions`), and the case type's retention facts (`archiveNomination: vernietigen`, an
 `archiveActionDate` five years after the decision, `archiveStatus: nog_te_archiveren`). It SHALL hold seven final documents linked by `zaakinformatieobject`, the five the decision rules on assessed
 with the decision's tally, and it SHALL carry every case field the archive dialog's facts name. It SHALL NOT be archived.
@@ -71,7 +71,7 @@ archive nomination, action date or ending act, as an open case has none yet.
 
 ### Requirement: The in-progress case carries its tasks
 
-The Lindelaan case SHALL carry the four tasks DqZaakTaken draws, as example-set `tasks` (OpenRegister
+The Lindelaan case SHALL carry the four tasks DqCaseTasks draws, as example-set `tasks` (OpenRegister
 `example-set-tasks`): "Documenten beoordelen" open with its handler, high priority and a deadline ahead, and three done
 with when they were done. A task SHALL use only the fields an example-set task takes.
 

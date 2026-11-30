@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqPostvak has a Filter button with the active filter count: the mailbox has
+ * DqInbox has a Filter button with the active filter count: the mailbox has
  * the index side panel, whose filter narrows the endpoint by the channel it
  * already takes (`sourceConfig.searchFields.channel`).
  *
- * @spec exclude board layout: DqPostvak is the specification
+ * @spec exclude board layout: DqInbox is the specification
  */
 
 import fs from 'fs'
@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '88-postvak.json'), 'utf8'))
 const config = file.pages.find((page) => page.id === 'Postvak').config
 
-describe('DqPostvak filter panel', () => {
+describe('DqInbox filter panel', () => {
 	it('has the side panel', () => {
 		expect(config.sidebar && config.sidebar.enabled).toBe(true)
 	})

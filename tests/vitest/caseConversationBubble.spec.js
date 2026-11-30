@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact "Gesprek met de inwoner": the requester's name on an incoming
+ * DqCaseContact "Gesprek met de inwoner": the requester's name on an incoming
  * message, the handler who logged an outgoing one by name, "Inkomend" before
  * the time, channel chips, "Contact vastleggen" beside the title and a line
  * under it.

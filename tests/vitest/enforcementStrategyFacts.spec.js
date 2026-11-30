@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqVthInstellingen Handhavingsstrategie: the active matrix as facts (Matrix,
+ * DqVthSettings Handhavingsstrategie: the active matrix as facts (Matrix,
  * Versie, Laatst gewijzigd). The table of every version stays, behind
  * "Eerdere versies", so no version is out of reach.
  */
@@ -16,7 +16,7 @@ const admin = fs.readFileSync(path.join(root, 'src/views/settings/AdminRoot.vue'
 const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/nl.json'), 'utf8')).translations
 const section = admin.slice(admin.indexOf('id="section-enforcement-strategy"'), admin.indexOf('</CnSettingsSection>', admin.indexOf('id="section-enforcement-strategy"')))
 
-describe('the enforcement strategy card (DqVthInstellingen)', () => {
+describe('the enforcement strategy card (DqVthSettings)', () => {
 	it('shows the active matrix as facts', () => {
 		expect(section).toContain('<CnFactsWidget')
 		expect(section).toContain(':content="enforcementMatrixFacts"')

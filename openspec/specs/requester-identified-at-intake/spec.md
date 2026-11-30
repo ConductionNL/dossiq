@@ -30,7 +30,7 @@ the case has an `intakeIdentification`, else the requester's kind, and SHALL lin
 contact page for a person and the organisation page for a company. It SHALL NOT list the intake channel. The case header
 SHALL read "via {intakeSourceName}" and leave the line out when the case has none.
 
-#### Scenario: DqZaak Aanvrager
+#### Scenario: DqCase Aanvrager
 
 - **GIVEN** a case with requester Sanne de Vries (a person), `intakeIdentification` `digid`, `intakeSourceName` "Mijn Zuiddrecht"
 - **THEN** the card reads "Sanne de Vries", "Ingelogd met DigiD" and "Contactgegevens bekijken", which opens her contact page

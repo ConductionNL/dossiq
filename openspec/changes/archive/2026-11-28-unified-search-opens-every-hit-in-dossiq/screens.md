@@ -1,5 +1,5 @@
 # Screens
 
-- werkplek/DqKop bovenbalk over de volle breedte https://identity.conduction.nl/screens/board?id=werkplek/DqKop
+- werkplek/DqHeader bovenbalk over de volle breedte https://identity.conduction.nl/screens/board?id=werkplek/DqHeader
 
-Components: none; werkplek/DqKop is the Nextcloud header, which no library component draws
+Components: none; werkplek/DqHeader is the Nextcloud header, which no library component draws

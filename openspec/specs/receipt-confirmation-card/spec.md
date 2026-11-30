@@ -27,7 +27,7 @@ The case page's receipt confirmation card SHALL list received at, received outsi
 outbound communications in that order, received at through the `datetime` formatter, term starts at through `date`,
 and outbound communications through `outboundMessages`.
 
-#### Scenario: DqZaakContact
+#### Scenario: DqCaseContact
 
 - **GIVEN** a case with a receipt date and one acknowledgement sent
 - **THEN** the card shows the date in words and "Receipt confirmation via the portal, ..." instead of a table of codes

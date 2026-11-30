@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein draws the "Melding Jeugdwet" type pill teal; the jeugdwet case type named no colour, so its pill drew neutral (r33 strict).
+Board DqSocialDomain draws the "Melding Jeugdwet" type pill teal; the jeugdwet case type named no colour, so its pill drew neutral (r33 strict).
 
 ## What changes
 

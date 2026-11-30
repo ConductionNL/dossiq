@@ -2,7 +2,7 @@
 
 ## Why
 
-On :8080 (24 Oct, b35b) the Rules tab of a case type (DqZaaktypeRegels) showed only a spinner when measured. The tab
+On :8080 (24 Oct, b35b) the Rules tab of a case type (DqCaseTypeRules) showed only a spinner when measured. The tab
 reads eight things one after the other: the rule vocabulary, the case schema, the case type, its blueprint, three
 catalogue lists and the rule inventory. Timed as the board user they take 1.7 to 3.3 seconds each, about 17 seconds in
 all, and nothing shows until the last one answers.

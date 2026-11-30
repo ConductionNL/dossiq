@@ -197,6 +197,32 @@ class TermDeclarationReaderTest extends TestCase {
 	}//end testUnconfiguredSourcesDeclareNothing()
 
 	/**
+	 * The deadline rule is read off the case as it was materialised.
+	 *
+	 * @return void
+	 */
+	public function testDeadlineRuleOfReadsTheMaterialisedRule(): void {
+		$basis = [['edge' => 'term', 'label' => 'Een week na de start', 'date' => '2026-12-08', 'decides' => true]];
+		$this->register->seed(
+			schema: 'case',
+			uuid: 'c1',
+			row: ['deadline' => '2026-12-08', 'deadlineOpensAt' => '2026-11-24', 'deadlineBasis' => [$basis[0], 'not a row']]
+		);
+		$this->register->seed(schema: 'case', uuid: 'c2', row: ['deadline' => '2026-10-01', 'deadlineBasis' => 'garbled']);
+
+		$reader = $this->reader();
+
+		$this->assertSame(
+			expected: ['opensAt' => '2026-11-24', 'deadline' => '2026-12-08', 'basis' => $basis],
+			actual: $reader->deadlineRuleOf(caseId: 'c1')
+		);
+		$this->assertSame(
+			expected: ['opensAt' => '', 'deadline' => '2026-10-01', 'basis' => []],
+			actual: $reader->deadlineRuleOf(caseId: 'c2')
+		);
+	}//end testDeadlineRuleOfReadsTheMaterialisedRule()
+
+	/**
 	 * A case's context reads its type and status, whether stored as ids or as objects.
 	 *
 	 * @return void

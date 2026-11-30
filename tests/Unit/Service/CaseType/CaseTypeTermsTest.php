@@ -1,7 +1,7 @@
 <?php
 
 /**
- * A case type's terms read as words, as board DqZaaktype writes them.
+ * A case type's terms read as words, as board DqCaseType writes them.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\CaseType

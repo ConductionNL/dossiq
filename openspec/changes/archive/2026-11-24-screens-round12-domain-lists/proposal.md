@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqPrivacy and DqContracten draw two lists no page showed: the open
+Boards DqPrivacy and DqContracts draw two lists no page showed: the open
 data subject requests, and the municipality's contracts with their suppliers.
 The records already exist. A data subject request is a case that carries
 `dataSubjectRequestType`; a contract is a `supplierContract` row and a

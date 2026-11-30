@@ -211,7 +211,7 @@ const relatedFetchStarted = {}
  * @param {string} type Registered object type ('caseType' / 'statusType').
  * @param {string} uuid The related object's UUID.
  * @return {string} The label; '' while the lookup is under way, so a list
- *   never shows ids before the names (DqZaken); the raw UUID when no lookup
+ *   never shows ids before the names (DqCases); the raw UUID when no lookup
  *   can find it.
  */
 function lookupRelatedName(type, uuid) {
@@ -553,7 +553,7 @@ function exceptionSentence(value) {
 export default {
 	/**
 	 * A stored code by its label (`formatterOptions.labels`), translated; the
-	 * code itself when it has no label (DqZaakDocumenten verdict pill).
+	 * code itself when it has no label (DqCaseDocuments verdict pill).
 	 *
 	 * @param {unknown} value The stored code.
 	 * @param {object} row The row.
@@ -570,7 +570,7 @@ export default {
 
 	/**
 	 * "Received 7 Aug": the day a notice came in, as the deadline dashboard
-	 * names it (DqTermijnen "Ontvangen 7 aug"); empty without a day.
+	 * names it (DqDeadlines "Ontvangen 7 aug"); empty without a day.
 	 *
 	 * @param {unknown} value The day (YYYY-MM-DD).
 	 * @return {string}
@@ -583,7 +583,7 @@ export default {
 
 	/**
 	 * A notice's penalty in words: "€ 1.442, fixed", "€ 207, running since
-	 * 16 Oct" or "None" (DqTermijnen "Dwangsom").
+	 * 16 Oct" or "None" (DqDeadlines "Dwangsom").
 	 *
 	 * @param {unknown} value The penalty state: `definitive`, `running` or `none`.
 	 * @param {object} row The row, with `penaltyEuros` and `penaltySince`.
@@ -842,7 +842,7 @@ export default {
 
 	/**
 	 * A case type's processing time with the extension it allows, as
-	 * DqZaaktypen draws it ("8 weeks, +6"). A whole number of weeks in days
+	 * DqCaseTypes draws it ("8 weeks, +6"). A whole number of weeks in days
 	 * reads as weeks, and an extension in the same unit as the term is a bare
 	 * number. The extension shows only when the case type allows one and
 	 * names its length.
@@ -895,7 +895,7 @@ export default {
 
 	/**
 	 * A case's priority as a phrase for a list line ("prioriteit hoog",
-	 * DqTeamwachtrij); '' for an empty or unknown value.
+	 * DqTeamQueue); '' for an empty or unknown value.
 	 *
 	 * @param {string} value The stored priority (low, normal, high, urgent).
 	 * @return {string}
@@ -976,7 +976,7 @@ export default {
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	/**
-	 * Who may see a document, as the Files list's Visible to column reads it (board DqDocumentenBeheer):
+	 * Who may see a document, as the Files list's Visible to column reads it (board DqManageDocuments):
 	 * everyone on the case, unless the document carries an access exception.
 	 *
 	 * @param {Array<string>} value The exception's display names, when the document carries one.

@@ -29,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Kcc;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SerialisedResult;
@@ -113,7 +112,7 @@ class CallbackService implements CallbackServiceInterface {
 		$scheduledFor = trim((string)($data['scheduledFor'] ?? ''));
 		if ($scheduledFor !== '') {
 			try {
-				$scheduledFor = (new DateTimeImmutable($scheduledFor))->format(DateTimeInterface::ATOM);
+				$scheduledFor = (new DateTimeImmutable($scheduledFor))->format(DATE_ATOM);
 			} catch (\Throwable $e) {
 				throw new OCSBadRequestException('Invalid scheduledFor');
 			}
@@ -210,7 +209,7 @@ class CallbackService implements CallbackServiceInterface {
 		$callback['status'] = 'attempted';
 		$callback['nextAttemptAt'] = $this->retrySchedule
 			->nextRetryAt(from: $now, attemptCount: $attempts)
-			->format(DateTimeInterface::ATOM);
+			->format(DATE_ATOM);
 
 		return $callback;
 	}//end applyAttempt()
@@ -218,9 +217,8 @@ class CallbackService implements CallbackServiceInterface {
 	/**
 	 * Cancel a callback request owned by the agent.
 	 *
-	 * @param string $id The callback id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether ownership is bypassed.
+	 * @param string    $id     The callback id.
+	 * @param KccCaller $caller The agent, and whether they see every agent's callbacks.
 	 *
 	 * @return array<string, mixed> The cancelled callback record.
 	 *
@@ -228,10 +226,10 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function cancel(string $id, string $agentId, bool $isPrivileged): array {
+	public function cancel(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$existing = $this->found(store: new CallbackStore(objectService: $objectService, register: $register, schema: $schema), id: $id);
-		if ($isPrivileged === false && ((string)($existing['preferredAgent'] ?? '')) !== $agentId) {
+		if ($caller->holds(ownerRef: (string)($existing['preferredAgent'] ?? '')) === false) {
 			throw new OCSBadRequestException('Callback request not found');
 		}
 
@@ -249,14 +247,13 @@ class CallbackService implements CallbackServiceInterface {
 	 * List callback requests, scoped to the agent unless privileged.
 	 *
 	 * @param array<string, mixed> $filters Optional status filter.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see all callbacks.
+	 * @param KccCaller            $caller  The agent, and whether they see every agent's callbacks.
 	 *
 	 * @return array<int, array<string, mixed>> The callback requests.
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged): array {
+	public function list(array $filters, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		$query = ['register' => (int)$register, 'schema' => (int)$schema];
@@ -264,11 +261,7 @@ class CallbackService implements CallbackServiceInterface {
 			$query['status'] = (string)$filters['status'];
 		}
 
-		if ($isPrivileged === false) {
-			$query['preferredAgent'] = $agentId;
-		}
-
-		$results = $objectService->findAll(['filters' => $query]);
+		$results = $objectService->findAll(['filters' => $caller->scoped(query: $query, ownerField: 'preferredAgent')]);
 		return array_map([$this, 'toArray'], $results);
 	}//end list()
 

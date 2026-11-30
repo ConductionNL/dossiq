@@ -1,5 +1,5 @@
 {
-	"$comment": "The team queue of Woo en informatie and the deadline tiers on Pieter's own cases, as DqTeamwachtrij and DqAanMijToegewezen draw them: five cases without a handler waiting 6, 5, 4, 2 and 1 days (the first three live in the main file), and a statutory term on each of Pieter's open cases so the queue reads one late, one critical, two almost due and the rest normal.",
+	"$comment": "The team queue of Woo en informatie and the deadline tiers on Pieter's own cases, as DqTeamQueue and DqAssignedToMe draw them: five cases without a handler waiting 6, 5, 4, 2 and 1 days (the first three live in the main file), and a statutory term on each of Pieter's open cases so the queue reads one late, one critical, two almost due and the rest normal.",
 	"objects": [
 		{
 			"key": "termijn-bezwaar-parkeerboete-havenstraat",

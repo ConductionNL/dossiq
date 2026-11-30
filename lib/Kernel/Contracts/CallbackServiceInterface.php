@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -41,8 +42,7 @@ interface CallbackServiceInterface {
 	 * Cancel a callback request owned by the agent.
 	 *
 	 * @param string $id The callback id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether ownership is bypassed.
+	 * @param KccCaller $caller The agent, and whether they see every agent's callbacks.
 	 *
 	 * @return array<string, mixed> The cancelled callback record.
 	 *
@@ -50,20 +50,19 @@ interface CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function cancel(string $id, string $agentId, bool $isPrivileged): array;
+	public function cancel(string $id, KccCaller $caller): array;
 
 	/**
 	 * List callback requests, scoped to the agent unless privileged.
 	 *
 	 * @param array<string, mixed> $filters Optional status filter.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see all callbacks.
+	 * @param KccCaller $caller The agent, and whether they see every agent's callbacks.
 	 *
 	 * @return array<int, array<string, mixed>> The callback requests.
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged): array;
+	public function list(array $filters, KccCaller $caller): array;
 
 	/**
 	 * Schedule a new callback request.

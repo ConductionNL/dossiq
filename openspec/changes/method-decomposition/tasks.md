@@ -3280,6 +3280,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         before-save refusal with nothing saved and an after-save refusal after the save; a saved zaak announced and
         answered 201 with its related zaken; a saved join answers its relation and is linked to the zaak and
         informatieobject it was sent, seen red with the link dropped) and `ZrcCreateEffectsTest` (3).
+  - [x] 8dr1 `DrcController` (1: TooManyPublicMethods, 13 public methods with the constructor against phpmd's 10;
+        its reason said one per route of the Documenten API). The four routes that act on the file of an
+        enkelvoudiginformatieobject leave it for their own controller, `DrcFileController` (`drcFile#*` in
+        `appinfo/routes.php`, same URLs, verbs, rate limits and auth attributes): `download`, `lock`, `unlock` and
+        `uploadChunk` (the upload in parts), with `authorisedObjectService()`, which nothing else in DrcController used.
+        It builds its own `DrcDocumentActs`, as DrcController does. DrcController keeps `index`, `create`, `show`,
+        `update`, `patch`, `destroy` and the two audit trail routes: 9 public methods with the constructor, so the
+        suppression goes (phpmd.suppressWarnings 157 to 156). 560 lines to 423. Bodies moved unchanged.
+        Characterisation, green on the old controller first and with the same counts after:
+        `DrcDownloadLockContractTest` (7), `DrcControllerContractTest` (11), `DrcControllerCoverageTest` (43) and
+        `DrcFlatListAuditAndLockFallbackTest` (10); they now reach the four routes through the file controller built
+        over the same collaborators (the two helper-built suites share one argument builder), no assertion changed.
+        The rate-limit and middleware tests list the new controller. Own test:
+        `tests/Unit/Controller/DrcFileControllerTest` (2: every `drc#` and `drcFile#` route names a public method of its
+        controller and every public method is routed, seen red with a route left on `drc#`; every file route answers
+        the token refusal before it reads the store).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,
@@ -3342,3 +3358,68 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         the 16 aanvullingsverzoek, Woo clarification, portal answer, pause and term suites (164 tests) unchanged and
         green after but for one `@uses` line in four files. Own test: `tests/Unit/Service/Support/PortalTaskOfRequestTest`
         (3), seen red with the id guard dropped.
+  - [x] 8cb1 `ContractBindings` (2 class-level suppressions: CouplingBetweenObjects and ExcessiveMethodLength; one
+        `register()` of 464 `registerServiceAlias()` calls). The bindings are data, not logic, so they became one
+        `private const ALIASES` map (contract => implementation, same pairs in the same order) and `register()`
+        loops it. Nothing else changed: same constructor (none), same caller (`ServiceRegistrar`), same aliases.
+        phpmd: no finding under either ruleset with both suppressions gone. Own test:
+        `tests/Unit/Service/ContractBindingsTest` (every contract bound once, to a class that implements it), seen red with one binding pointed at the wrong class.
+  - [x] 8ct1 `CaseActsController` (1 class-level suppression: TooManyPublicMethods, ten routed endpoints and the
+        constructor against 10). Archiving and taking a case back out of the archive move to the new
+        `Controller/CaseArchiveController` (`archive`, `unarchive`, and `tellRequester()`, the one act that tells the
+        requester afterwards, so the requester notice is that controller's collaborator only); the URLs stay, the
+        route names become `caseArchive#archive` and `caseArchive#unarchive`. The session check, the two per-case
+        guards and the answer of an act (refusal by its status and rule, failure a 500 with a fixed sentence) move
+        unchanged to `Controller/Support/CaseActCalls` (`reader()`, `mayAct()`, `guarded()`, `answered()`,
+        `translated()`), which both controllers take, so each constructor drops to four parameters (was eight). The
+        acts controller keeps the menu read, the archive checklist and the seven other acts: nine public methods
+        with the constructor, so the suppression goes (`@SuppressWarnings(PHPMD.*)` lines in `lib/` 154 to 153).
+        One visible difference: a refusal is logged as `CaseActCalls: case act refused` (the trait names the class
+        it runs in). phpmd: no finding on the three files under both rulesets. Characterisation, green on the old
+        controller first and unchanged after but for how the controller is built: `CaseActsControllerContractTest`
+        (13; its archive refusal now through the archive controller over the same calls),
+        `CaseActsArchiveNoticeTest` (5) and `CaseActsReaderGoldenTest` (5). Own tests:
+        `tests/Unit/Controller/CaseArchiveControllerTest` (the two archive routes keep their URLs on their own
+        controller and every `caseActs#`/`caseArchive#` route is a public method of its controller and the other
+        way round; seen red with `unarchive` left on `caseActs#`) and
+        `tests/Unit/Controller/Support/CaseActCallsTest` (3: the guard runs before the act, the reader, a refusal
+        and a failure answered).
+  - [x] 8kc1 The KCC services' boolean flag (3 class-level BooleanArgumentFlag suppressions: `Kcc/CallbackService`,
+        `Kcc/ContactMomentService` and `KccContactMomentServiceInterface`; each read `string $agentId, bool $isPrivileged
+        = false`). The pair is now one value, `Service/Kcc/KccCaller` (`agentId`, `seesEveryAgent()`, `holds()` an owner
+        field, `scoped()` a list query to the agent's own records), so the scoping rule is said once instead of six
+        times. `CallbackServiceInterface::cancel()`/`list()` and `KccContactMomentServiceInterface::list()`/`get()`/
+        `update()`/`related()` take `KccCaller $caller`; `KccContactController::callerOf()` builds it from the same
+        `IGroupManager::isAdmin()` answer as before. `findOwned()` takes the id and the caller instead of an array.
+        CallbackService reads `DATE_ATOM` (identical to `DateTimeInterface::ATOM`) so the new type keeps its coupling at
+        13. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 146 to 143, `.debt-baseline.json` with it.
+        phpmd: no finding on the six files under both rulesets. Characterisation, green on the old code first and
+        unchanged after but for how a caller is passed: the KCC service and controller suites (284 tests:
+        `CallbackServicePersistenceTest`, `ContactMomentWritePathTest`, `KccContactMomentCrudTest`,
+        `KccContactControllerContractTest`, `KccContactRelatedContractTest`, ...). Own test:
+        `tests/Unit/Service/Kcc/KccCallerTest` (3); the suites fail (3) with `holds()` answering true for everyone.
+  - [x] 8gv Four more stateless readers are instances, as in 8fg and 8fj: `Support/FilledValue::isFilled()`,
+        `Queue/JsonPreference::decode()`, `FrozenRecord/CanonicalValue::formOf()` and every reading of
+        `Transitions/StatusPublicLabels` (`publicLabelOf()`, `publicDescriptionOf()`, `textOf()`, `labelOnCase()`,
+        `descriptionOnCase()`; its two constants stay). Their callers (`DerivedStatusEvaluator::isPresent()`,
+        `CaseCompleteness::isAnswered()`, `QueueViewPreferences::storedHidden()`, `PersonalStageService::all()`,
+        `RecordSeal::hash()`, `FrozenRecordGuard::same()` and `Portal/CaseSteps::fold()`) call them as
+        `(new X())->...`, so the seven method-level StaticAccess suppressions that only covered these four classes are
+        removed (`@SuppressWarnings(PHPMD.*)` in `lib/` 153 to 146; `.debt-baseline.json` 156 to 146). No behaviour
+        changes. phpmd: no finding on the eleven files under `phpmd.xml`. Characterisation, green before and after:
+        `FilledValueTest`, `JsonPreferenceTest`, `CanonicalValueTest`, `StatusPublicLabelsTest` (now through an
+        instance) and the suites of the callers (48 files, 317 tests). `StatelessReadersTest` now also holds these four
+        to no static method.
+  - [x] 8bf1 Two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8zu1 does for
+        `$isPrivileged` and `$wooCase`): `loadConfiguration(bool $force)` on `SettingsServiceInterface`,
+        `SettingsService` and `Settings/ConfigurationImport`, and `Subsidie/StaatssteunClassifier::classify()`, whose
+        `$isDaeb` (and the `$agvvArtikel` before it, which may not stay optional ahead of a required parameter) every
+        caller now passes. The production callers already named both forced reloads (`SettingsController`,
+        `Support/RegisterInstall`) and the state-aid call (`BeschikkingService::stateAidCategoryFor()`); the two repair
+        steps (`InitializeSettings`, `InstallShippedPackages`) now say `force: false`, so a plain call can no longer hide
+        a forced import. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 140 (development measured
+        144 against a baseline of 143), `.debt-baseline.json` `phpmd.suppressWarnings` to 140; its other metrics are
+        left as they stand. phpmd: no finding on the six files under both rulesets. Characterisation, green on the old
+        code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
+        settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
+        to `force: false`; `InstallShippedPackagesTest` already did.

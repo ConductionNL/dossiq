@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   Picking fields for a case type from the attribute catalogue (board
-  DqZaaktypeVelden, "Attribuut kiezen uit de catalogus"), over the library's
+  DqCaseTypeFields, "Attribuut kiezen uit de catalogus"), over the library's
   CnFieldCatalogueDialog. The catalogue is every attribute in the register in
   its folder, with how many case types carry it; what this case type already
   carries is not offered again. Adding gives the case type its own copy of

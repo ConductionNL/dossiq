@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqInstellingen: every Koppelingen row ends with a "…" menu holding what the
+ * DqSettings: every Koppelingen row ends with a "…" menu holding what the
  * row offers, opening its settings card.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-a-connection-row-has-a-menu-with-what-the-row-offers

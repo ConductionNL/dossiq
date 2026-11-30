@@ -101,7 +101,7 @@ The admin settings MUST display a list of all case types with key metadata, foll
   | Bezwaarschrift       | true    | P84D              | 2           | 0               | (not set)  | (none)     | false     |
 - WHEN the admin views the case type list
 - THEN all 4 case types MUST be displayed
-- AND the list MUST show the columns of the board `DqZaaktypen`: Zaaktype, Domein, Doorlooptijd, Versie, Status and Acties
+- AND the list MUST show the columns of the board `DqCaseTypes`: Zaaktype, Domein, Doorlooptijd, Versie, Status and Acties
 - AND the Zaaktype cell MUST name the origin ("Meegeleverd" or "Eigen") and the number of running cases (e.g., "19 lopende zaken")
 - AND the Doorlooptijd cell MUST read the processing deadline with its extension (e.g., "8 weken, +6")
 - AND the Status cell MUST read "Gepubliceerd" or "Concept"
@@ -113,7 +113,7 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 - GIVEN case type "Bezwaarschrift" has `isDraft = true`
 - WHEN the admin views the case type list
-- THEN the draft type MUST show the status "Concept" where a published type shows "Gepubliceerd", as the board `DqZaaktypen` draws it
+- THEN the draft type MUST show the status "Concept" where a published type shows "Gepubliceerd", as the board `DqCaseTypes` draws it
 - AND the validity period MUST show "(not set)" when `validFrom` is not configured
 
 #### Scenario: Click to edit case type
@@ -127,7 +127,7 @@ The admin settings MUST display a list of all case types with key metadata, foll
 #### Scenario: Empty case type list
 - GIVEN no case types have been created
 - WHEN the admin views the case type list
-- THEN the system MUST display the empty state of the board `DqZaaktypen`: "Maak het eerste zaaktype aan, of importeer er een uit een JSON-bestand. Een nieuw zaaktype begint als concept."
+- THEN the system MUST display the empty state of the board `DqCaseTypes`: "Maak het eerste zaaktype aan, of importeer er een uit een JSON-bestand. Een nieuw zaaktype begint als concept."
 - AND the actions "Nieuw zaaktype" and "Importeren" MUST be offered
 
 ### Requirement: Create Case Type [MVP]
@@ -177,7 +177,7 @@ The case type detail view MUST use a tabbed interface for organizing the various
 
 #### Scenario: Tab layout
 - GIVEN the admin opens the detail view for case type "Omgevingsvergunning"
-- THEN the view MUST display the tabs of the board `DqZaaktypeOverzicht`: Overzicht, Velden, Statussen, Fasen en taken, Regels, Rechten, Privacy, Vertalingen, Versies and Historie
+- THEN the view MUST display the tabs of the board `DqCaseTypeOverview`: Overzicht, Velden, Statussen, Fasen en taken, Regels, Rechten, Privacy, Vertalingen, Versies and Historie
 - AND the "Overzicht" tab MUST be selected by default
 
 #### Scenario: Save button placement
@@ -188,7 +188,7 @@ The case type detail view MUST use a tabbed interface for organizing the various
 #### Scenario: Tab switching preserves unsaved changes
 - GIVEN the admin has made unsaved changes on the General tab
 - WHEN they switch to the Statuses tab
-- THEN the system MUST ask "U heeft niet-opgeslagen wijzigingen. Weggooien?" with the choices "Weggooien" and "Terug naar bewerken", as the board `DqZaaktypeOverzicht` draws it
+- THEN the system MUST ask "U heeft niet-opgeslagen wijzigingen. Weggooien?" with the choices "Weggooien" and "Terug naar bewerken", as the board `DqCaseTypeOverview` draws it
 - AND "Terug naar bewerken" MUST keep the admin on the General tab with the changes in the form
 
 #### Scenario: Back navigation with unsaved changes
@@ -206,7 +206,7 @@ The General tab MUST allow editing all core case type fields, as implemented in 
 
 #### Scenario: Display and edit general fields
 - GIVEN the admin is on the General tab for "Omgevingsvergunning"
-- THEN the Overzicht tab MUST show the cards of the board `DqZaaktypeOverzicht`: Statussen, Regels, Rechten, Privacy, Vertalingen, Versies and Gegevens
+- THEN the Overzicht tab MUST show the cards of the board `DqCaseTypeOverview`: Statussen, Regels, Rechten, Privacy, Vertalingen, Versies and Gegevens
 - AND the Gegevens card MUST show Domein, Herkomst, Behandelende teams, Lopende zaken, Iv3-taakveld, Kleur en pictogram and Wachtrij
 - AND "Bewerken" MUST open the core fields for editing, among them Behandeltermijn, Geldig vanaf, Geldig tot, Verlenging toegestaan and Verlengingstermijn
 
@@ -280,7 +280,7 @@ The Statuses tab MUST allow managing the ordered list of status types for a case
 
 ### Requirement: A new case starts with no case type chosen [MVP]
 
-The admin pages MUST NOT offer a default case type, as boards DqZaaktypen and DqNieuweZaak draw it. A person creating a case MUST choose its case type.
+The admin pages MUST NOT offer a default case type, as boards DqCaseTypes and DqNewCase draw it. A person creating a case MUST choose its case type.
 
 @e2e exclude The list needs published case types to exist; data-dependent interaction not testable without pre-seeded case types.
 
@@ -314,7 +314,7 @@ The admin MUST be able to publish a draft case type after validating its complet
 #### Scenario: Publish incomplete case type -- no statuses
 - GIVEN draft case type "Bezwaarschrift" with no status types defined
 - WHEN the admin tries to publish it
-- THEN the system MUST refuse with the message of the board `DqZaaktypeStatussen`: "Publiceren geweigerd, versie 5 blijft concept. Minstens één status is nodig voor het publiceren."
+- THEN the system MUST refuse with the message of the board `DqCaseTypeStatuses`: "Publiceren geweigerd, versie 5 blijft concept. Minstens één status is nodig voor het publiceren."
 - AND the case type MUST remain as draft
 
 #### Scenario: Publish incomplete case type -- no validFrom
@@ -586,7 +586,7 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 #### Scenario: Delete published case type with only completed cases
 - GIVEN published case type "Klacht behandeling" has 5 cases, all with final status
 - WHEN the admin tries to delete the case type
-- THEN the system MUST offer Intrekken in place of a delete, as board DqZaaktypen draws it: "Een ingetrokken zaaktype staat niet meer bij Nieuwe zaak"
+- THEN the system MUST offer Intrekken in place of a delete, as board DqCaseTypes draws it: "Een ingetrokken zaaktype staat niet meer bij Nieuwe zaak"
 - AND the 5 cases MUST stay readable, and Herstellen MUST put the case type back under Nieuwe zaak
 
 #### Scenario: Save fails due to network error
@@ -1319,7 +1319,7 @@ rejects the whole schema and keeps the one the instance already had.
 
 ### Requirement: The Systeem cards read as the board
 
-The Systeem tab SHALL describe each card in one plain line and label its fields as board DqBeheerinstellingen does. A
+The Systeem tab SHALL describe each card in one plain line and label its fields as board DqAdminSettings does. A
 field the board does not draw SHALL stay available behind the card's Geavanceerd disclosure, never be removed.
 
 #### Scenario: Zaak-e-mail
@@ -1334,7 +1334,7 @@ The integrations tab SHALL list Kadaster (BRK) en WOZ as a connection, switched 
 connection row SHALL link to its settings card on the same page. The Kadaster card SHALL show only once its row was
 followed, saying it was opened from that row.
 
-#### Scenario: DqInstellingen
+#### Scenario: DqSettings
 
 - **GIVEN** the integrations tab with the Kadaster source on None
 - **THEN** the Kadaster row reads Uit
@@ -1393,7 +1393,7 @@ The admin page SHALL end its tab strip with "Geavanceerd" (`advanced`), holding 
 The "Decision tables (DMN)" card on the Geavanceerd tab SHALL carry its text as the card's body (15px at 1.5, main
 ink, under the title), not as the card description.
 
-#### Scenario: DqBeheerGeavanceerd
+#### Scenario: DqAdminAdvanced
 
 - **GIVEN** the Geavanceerd tab in the board look
 - **THEN** "Beslistabellen staan in het register decision-tables" reads 15px in the main ink under "Beslistabellen (DMN)"

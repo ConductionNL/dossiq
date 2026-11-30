@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case list places its quick filter chips per view, as each board draws
- * them: beside the Filter button in the board and map views (DqWerkbord,
- * DqZakenKaart), on their own row in the table and cards views (DqZaken,
- * DqZakenSorteren). Needs nextcloud-vue `quickFilterPlacementByView`.
+ * them: beside the Filter button in the board and map views (DqWorkBoard,
+ * DqCasesMap), on their own row in the table and cards views (DqCases,
+ * DqCasesSort). Needs nextcloud-vue `quickFilterPlacementByView`.
  *
- * @spec exclude board layout: DqWerkbord, DqZakenKaart and DqZaken are the specification
+ * @spec exclude board layout: DqWorkBoard, DqCasesMap and DqCases are the specification
  */
 
 import fs from 'fs'

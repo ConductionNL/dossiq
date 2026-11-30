@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqOverdragen: the two legal teams a case can be handed to.
+ * Example data for DqHandOver: the two legal teams a case can be handed to.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

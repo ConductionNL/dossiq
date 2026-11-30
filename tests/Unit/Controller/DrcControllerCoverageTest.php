@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -222,6 +223,7 @@ final class DrcCoverageInputStream {
  * Coverage tests for DrcController.
  *
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
  * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
@@ -311,6 +313,30 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @return DrcController
 	 */
 	private function controller(ZgwService $zgw, array $params = []): DrcController {
+		return new DrcController(...$this->controllerArgs(zgw: $zgw, params: $params));
+	}//end controller()
+
+	/**
+	 * The file routes over a ZGW service (method-decomposition 8dr1).
+	 *
+	 * @param ZgwService           $zgw    The ZGW service.
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return DrcFileController
+	 */
+	private function files(ZgwService $zgw, array $params = []): DrcFileController {
+		return new DrcFileController(...$this->controllerArgs(zgw: $zgw, params: $params));
+	}//end files()
+
+	/**
+	 * The request, ZGW service and l10n a Documenten controller is built over.
+	 *
+	 * @param ZgwService           $zgw    The ZGW service.
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N}
+	 */
+	private function controllerArgs(ZgwService $zgw, array $params): array {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
@@ -321,8 +347,8 @@ class DrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return new DrcController(appName: 'dossiq', request: $request, zgwService: $zgw, l10n: $l10n);
-	}//end controller()
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n];
+	}//end controllerArgs()
 
 	/**
 	 * An object service stub.
@@ -935,7 +961,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->docs->method('fileExists')->with(self::UUID, 'brief.pdf')->willReturn(true);
 		$this->docs->expects($this->once())->method('getContent')->with(self::UUID, 'brief.pdf')->willReturn('%PDF-1.7');
 
-		$response = $this->controller(zgw: $zgw)->download(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->download(uuid: self::UUID);
 
 		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
 		$this->assertSame(expected: '%PDF-1.7', actual: $response->render());
@@ -959,7 +985,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC download error: db secret', ['exception' => $failure]);
 
-		$response = $this->controller(zgw: $zgw)->download(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->download(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'Not found'], actual: $response->getData());
@@ -983,7 +1009,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->expects($this->never())->method('saveObject');
 		$zgw = $this->zgw(objects: $objects, mapping: null);
 
-		$response = $this->controller(zgw: $zgw)->lock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->lock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'no user session'], actual: $response->getData());
@@ -1003,7 +1029,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('DRC: Failed to store lockId in data blob: unreadable');
 
-		$response = $this->controller(zgw: $zgw)->lock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->lock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{32}$/', string: $response->getData()['lock']);
@@ -1020,7 +1046,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('find')->willReturn(['id' => self::UUID, 'lockId' => 'blob-lock']);
 		$objects->expects($this->never())->method('lockObject');
 
-		$response = $this->controller(zgw: $this->zgw(objects: $objects))->lock(uuid: self::UUID);
+		$response = $this->files(zgw: $this->zgw(objects: $objects))->lock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'Document is already locked.'], actual: $response->getData());
@@ -1042,7 +1068,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->zgw(objects: $objects, scoped: false);
 		$zgw->method('getRequestBody')->willReturn([]);
 
-		$response = $this->controller(zgw: $zgw)->unlock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$detail = 'Forced unlocking is not allowed without the correct scope.';
@@ -1077,7 +1103,7 @@ class DrcControllerCoverageTest extends TestCase {
 		);
 		$zgw->method('getRequestBody')->willReturn(['lock' => 'L1']);
 
-		$response = $this->controller(zgw: $zgw)->unlock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'no user session'], actual: $response->getData());
@@ -1100,7 +1126,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC unlock fallback error: document unreadable', ['exception' => $failure]);
 
-		$response = $this->controller(zgw: $zgw)->unlock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'document unreadable'], actual: $response->getData());
@@ -1122,7 +1148,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('DRC: Failed to clear lockId in data blob: document unreadable');
 
-		$response = $this->controller(zgw: $zgw)->unlock(uuid: self::UUID);
+		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $response->getStatus());
 	}//end testALockIdThatCannotBeClearedIsAWarning()
@@ -1143,7 +1169,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC chunk upload error: document gone', ['exception' => $failure]);
 
-		$response = $this->controller(zgw: $this->zgw(objects: $objects))->uploadChunk(uuid: self::UUID);
+		$response = $this->files(zgw: $this->zgw(objects: $objects))->uploadChunk(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'document gone'], actual: $response->getData());
@@ -1159,7 +1185,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('find')->willReturn(['fileParts' => json_encode(['pending' => true, 'totalParts' => 0])]);
 		$this->docs->expects($this->never())->method('storeChunk');
 
-		$response = $this->controller(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '1'])->uploadChunk(uuid: self::UUID);
+		$response = $this->files(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '1'])->uploadChunk(uuid: self::UUID);
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'Invalid chunk configuration.'], actual: $response->getData());
@@ -1177,7 +1203,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->docs->expects($this->once())->method('storeChunk')->with(self::UUID, 2, 'chunk-two')->willReturn(9);
 		$this->docs->expects($this->once())->method('getUploadedChunks')->with(self::UUID, 3)->willReturn([1, 2]);
 		$this->docs->expects($this->never())->method('mergeChunks');
-		$controller = $this->controller(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '2']);
+		$controller = $this->files(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '2']);
 
 		$response = $this->withInput(body: 'chunk-two', call: static fn () => $controller->uploadChunk(uuid: self::UUID));
 
@@ -1215,7 +1241,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->docs->method('getUploadedChunks')->willReturn([1, 2]);
 		$this->docs->expects($this->once())->method('mergeChunks')->with(self::UUID, 'groot.bin', 2)->willReturn(123);
 		$this->docs->expects($this->once())->method('getFileId')->with(self::UUID, 'groot.bin')->willReturn(55);
-		$controller = $this->controller(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '2']);
+		$controller = $this->files(zgw: $this->zgw(objects: $objects), params: ['sequenceNumber' => '2']);
 
 		$response = $this->withInput(body: 'last', call: static fn () => $controller->uploadChunk(uuid: self::UUID));
 

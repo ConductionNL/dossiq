@@ -406,7 +406,7 @@ class ProcessMiningServiceTest extends TestCase {
 	/**
 	 * Time read from a case's status history is held by the person the entry
 	 * names, else by the case's handler, so the per-handler table has a name
-	 * for it instead of "not recorded" (DqProcesanalyse "Doorlooptijd per
+	 * for it instead of "not recorded" (DqProcessAnalysis "Doorlooptijd per
 	 * behandelaar").
 	 *
 	 * @return void
@@ -437,7 +437,7 @@ class ProcessMiningServiceTest extends TestCase {
 	/**
 	 * Days per phase counts only visits that ended: a case still sitting in a
 	 * status would otherwise add a visit that grows every day, and the matrix
-	 * would move under the same data (DqProcesanalyse, r33).
+	 * would move under the same data (DqProcessAnalysis, r33).
 	 *
 	 * @return void
 	 *

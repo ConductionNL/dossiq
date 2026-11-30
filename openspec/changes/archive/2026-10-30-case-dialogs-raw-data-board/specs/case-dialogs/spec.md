@@ -18,7 +18,7 @@ The Raw data dialog SHALL state once that it shows the case as OpenRegister stor
 administrators and that opening it is recorded in the processing log, and SHALL offer Cancel and Copy, where Copy puts
 the shown JSON on the clipboard and confirms it.
 
-#### Scenario: DqZaakDialogen
+#### Scenario: DqCaseDialogs
 
 - **WHEN** an administrator opens Ruwe gegevens on a case
 - **THEN** the subtitle appears once, the line "Alleen voor beheerders. Lezen kost niets, maar het openen komt in het

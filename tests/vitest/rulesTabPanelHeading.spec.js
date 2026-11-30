@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Rules tab as DqZaaktypeRegels draws it: headed "Regels op de zaak" with
+ * The Rules tab as DqCaseTypeRules draws it: headed "Regels op de zaak" with
  * its line, the add button under it at the start with a plus. A tab's single
  * widget heads its panel only when it carries a description.
  *
@@ -17,7 +17,7 @@ const page = manifest.pages.find((p) => p.id === 'CaseTypeDetail').config
 const rules = page.widgets.find((w) => w.id === 'case-type-rules')
 const sfc = readFileSync(new URL('../../src/views/settings/tabs/RulesTab.vue', import.meta.url), 'utf8')
 
-describe('the Rules tab against DqZaaktypeRegels', () => {
+describe('the Rules tab against DqCaseTypeRules', () => {
 	it('carries the description that heads its panel, in the board words', () => {
 		expect(nl.translations[rules.title]).toBe('Regels op de zaak')
 		expect(nl.translations[rules.description]).toBe('Alles wat het platform controleert bij het opslaan van een zaak, in de volgorde waarin het dat doet.')
@@ -29,7 +29,7 @@ describe('the Rules tab against DqZaaktypeRegels', () => {
 	})
 })
 
-describe('the Rules tab rows against DqZaaktypeRegels', () => {
+describe('the Rules tab rows against DqCaseTypeRules', () => {
 	it('sets the add button 8px under the subtitle and 12px above the rows', () => {
 		expect(sfc).toMatch(/\.rules-tab__head \{[^}]*margin: -4px 0 12px;/)
 	})

@@ -1,0 +1,22 @@
+{
+  "_note": "linked-case-with-a-role: the Bezwaar case type's `contests` role writes who registered the objection into `registeredBy` (its `record.actorField`), and so did BezwaarCreationHook before it. The objection schema never declared it, so OpenRegister stored nothing there (found live 30 Nov 2026). objection 1.1.0.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "objection": {
+        "version": "1.1.0",
+        "properties": {
+          "registeredBy": {
+            "type": "string",
+            "title": "Registered by",
+            "description": "The user who registered the objection, set by dossiq from the signed-in user when the objection is lodged or linked, never by the caller.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

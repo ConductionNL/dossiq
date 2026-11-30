@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.116"
+        "version": "0.20.120"
     },
     "x-openregister": {
         "type": "application",
@@ -1939,7 +1939,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.2",
+                "version": "1.54.3",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2858,7 +2858,7 @@
                         {
                             "name": "Finish the Woo request",
                             "app": "dossiq",
-                            "description": "Macro (DqZaakAssistent \"Woo-verzoek afronden\"): moves the case to the status Besluit and creates the Publiceren task, in one click on the case page. Run by the declared action finish-woo-request, as the handler.",
+                            "description": "Macro (DqCaseAssistant \"Woo-verzoek afronden\"): moves the case to the status Besluit and creates the Publiceren task, in one click on the case page. Run by the declared action finish-woo-request, as the handler.",
                             "trigger": "manual",
                             "triggerRegister": "dossiq",
                             "executionMode": "sync",
@@ -2916,7 +2916,7 @@
                         {
                             "name": "Suspend for supplementary information",
                             "app": "dossiq",
-                            "description": "Macro (DqZaakAssistent \"Opschorten voor aanvulling\"): suspends the term (Awb 4:15) under the case type's rules and asks the handler to send the applicant the message Aanvullende gegevens. The applicant has no Nextcloud identity, so the message itself is the handler's: the flow cannot address the indiener (see ask-aanvulling in Case behandeling).",
+                            "description": "Macro (DqCaseAssistant \"Opschorten voor aanvulling\"): suspends the term (Awb 4:15) under the case type's rules and asks the handler to send the applicant the message Aanvullende gegevens. The applicant has no Nextcloud identity, so the message itself is the handler's: the flow cannot address the indiener (see ask-aanvulling in Case behandeling).",
                             "trigger": "manual",
                             "triggerRegister": "dossiq",
                             "executionMode": "sync",
@@ -7295,10 +7295,10 @@
             "beroep": {
                 "slug": "beroep",
                 "icon": "ScaleBalance",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "x-schema-org": "schema:LegalAction",
                 "title": "Appeal",
-                "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is derived by BeroepEscalationListener.",
+                "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
                 "type": "object",
                 "required": [
                     "case",

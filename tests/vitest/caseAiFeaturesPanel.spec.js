@@ -4,7 +4,7 @@ import axios from '@nextcloud/axios'
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The AI features panel on the case (board DqZaakAssistent): a refusal is
+ * The AI features panel on the case (board DqCaseAssistant): a refusal is
  * rendered naming the feature, the reason and hermiq's gate, never as a
  * generic failure; the report group shows its count with the near-duplicates
  * beside it; an unreadable panel says it is incomplete.

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqTeamwachtrij: the team queue of Woo en informatie.
+ * Example data for DqTeamQueue: the team queue of Woo en informatie.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

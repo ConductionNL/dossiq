@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqProcesanalyse: finished cases whose status history
+ * Example data for DqProcessAnalysis: finished cases whose status history
  * fills the phases and case types the days-per-phase matrix draws.
  *
  * @category Test

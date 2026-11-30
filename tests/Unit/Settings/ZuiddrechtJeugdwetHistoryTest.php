@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The history of the Jeugdwet example case as DqSociaalDomein's Historie card
+ * The history of the Jeugdwet example case as DqSocialDomain's Historie card
  * draws it: two acts by Fatma Kaya, the consent she recorded and the medical
  * report she looked at, not rows by System.
  *

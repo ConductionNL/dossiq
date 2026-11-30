@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for HouseholdCases (board DqSociaalDomein, "Andere zaken van dit huishouden").
+ * Unit tests for HouseholdCases (board DqSocialDomain, "Andere zaken van dit huishouden").
  *
  * 🔴 THE ASSERTION THAT MATTERS IS WHAT AN OTHER-DOMAIN ROW DOES NOT CARRY.
  * The rows of another domain are keyed EXACTLY to exists, domain and contact,

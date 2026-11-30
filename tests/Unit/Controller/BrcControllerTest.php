@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
@@ -158,6 +159,13 @@ final class BrcStore {
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 final class BrcControllerTest extends TestCase {
+
+	/**
+	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $decidiq = null;
 	private const BESLUIT = '11111111-1111-4111-8111-111111111111';
 
 	private const ZAAK = '22222222-2222-4222-8222-222222222222';
@@ -324,6 +332,7 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
+		$zgw->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
 		$zgw->method('getBusinessRulesService')->willReturn($this->rules);
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
@@ -397,6 +406,50 @@ final class BrcControllerTest extends TestCase {
 
 		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings);
 	}//end controller()
+
+	/**
+	 * decidiq's besluiten, holding the one besluit of these tests.
+	 *
+	 * @return DecidiqBesluitRecords
+	 */
+	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('mappingFor')->willReturnCallback(
+			static function (string $uuid, array $mappingConfig): array {
+				if ($uuid !== self::BESLUIT) {
+					return $mappingConfig;
+				}
+
+				return array_merge($mappingConfig, ['sourceRegister' => 'decidiq', 'sourceSchema' => '77']);
+			}
+		);
+
+		return $records;
+	}//end decidiqHoldingTheBesluit()
+
+	/**
+	 * REQ-BRC-023: a besluit decidiq holds has an audit trail and is deleted from decidiq's schema.
+	 *
+	 * @return void
+	 */
+	public function testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere(): void {
+		$this->decidiq = $this->decidiqHoldingTheBesluit();
+		$trail = $this->controller()->audittrailIndex(resource: 'besluiten', uuid: self::BESLUIT);
+		$this->assertSame(expected: ['by' => 'handleAudittrailIndex'], actual: $trail->getData());
+		$this->assertSame(expected: [], actual: $this->store->callsOf(method: 'find'));
+
+		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
+		$response = $this->controller()->destroy(resource: 'besluiten', uuid: self::BESLUIT);
+
+		$this->assertSame(expected: 204, actual: $response->getStatus());
+		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
+		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
+
+		$failing = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
+		$this->decidiq = $failing;
+		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());
+	}//end testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere()
 
 	/**
 	 * Every route, called with a besluit.
@@ -686,7 +739,7 @@ final class BrcControllerTest extends TestCase {
 	 */
 	public function testACreatedDocumentLinkIsMirroredInTheDocumentsRegister(): void {
 		$decisionUrl = self::BASE . 'besluiten/' . self::BESLUIT;
-		$this->body  = ['decision' => $decisionUrl, 'informatieobject' => self::DOCUMENT_URL];
+		$this->body  = ['besluit' => $decisionUrl, 'informatieobject' => self::DOCUMENT_URL];
 		$this->store->saved = ['@self' => ['id' => self::BIO]];
 
 		$response = $this->controller()->create('besluitinformatieobjecten');
@@ -714,14 +767,19 @@ final class BrcControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEnrichedBodyIsWhatIsStored(): void {
-		$this->body       = ['decision' => 'sent'];
-		$this->ruleResult = ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => ['decision' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1]];
+		$this->body       = ['besluit' => 'sent'];
+		$this->ruleResult = [
+			'valid' => true,
+			'status' => 200,
+			'detail' => '',
+			'enrichedBody' => ['besluit' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1],
+		];
 
 		$this->controller()->create('besluitinformatieobjecten');
 
 		$this->assertSame(
 			[
-				['7', '71', ['in' => ['decision' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1]]],
+				['7', '71', ['in' => ['besluit' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1]]],
 				['7', '72', ['document' => 'io-url', 'object' => 'd-url', 'objectType' => 'decision']],
 			],
 			$this->store->callsOf('saveObject')
@@ -752,11 +810,11 @@ final class BrcControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMirrorIsBestEffort(): void {
-		$this->body = ['decision' => 'd-url'];
+		$this->body = ['besluit' => 'd-url'];
 		$this->assertSame(201, $this->controller()->create('besluitinformatieobjecten')->getStatus());
 		$this->body = ['informatieobject' => 'io-url'];
 		$this->assertSame(201, $this->controller()->create('besluitinformatieobjecten')->getStatus());
-		$this->body = ['decision' => 'd-url', 'informatieobject' => 'io-url'];
+		$this->body = ['besluit' => 'd-url', 'informatieobject' => 'io-url'];
 		unset($this->mappings['documenten/objectinformatieobjecten']);
 		$this->assertSame(201, $this->controller()->create('besluitinformatieobjecten')->getStatus());
 
@@ -886,10 +944,17 @@ final class BrcControllerTest extends TestCase {
 			$this->validated[0]
 		);
 		$this->assertSame(
-			[[['params' => ['object' => self::BASE . 'besluiten/' . self::BESLUIT], 'register' => 7, 'schema' => 72]]],
+			[
+				[['params' => ['decision' => self::BESLUIT], 'register' => 7, 'schema' => 71]],
+				[['params' => ['object' => self::BASE . 'besluiten/' . self::BESLUIT], 'register' => 7, 'schema' => 72]],
+			],
 			$this->store->callsOf('search')
 		);
-		$this->assertSame([['oio-1', false, false], [self::BESLUIT, true, true]], $this->store->callsOf('deleteObject'));
+		// The fake store answers every search with the same rows: one besluitinformatieobject, then one objectinformatieobject.
+		$this->assertSame(
+			expected: [['oio-1', false, false], ['oio-1', false, false], [self::BESLUIT, true, true]],
+			actual: $this->store->callsOf(method: 'deleteObject')
+		);
 		$this->assertSame([['besluiten', 'besluiten', self::BASE . 'besluiten/' . self::BESLUIT, 'destroy']], $this->notifications);
 	}//end testADeletedBesluitTakesItsDocumentMirrorsAlong()
 
@@ -931,6 +996,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(
 			[
 				'error: brc-005b: objectinformatieobject mapping has no searchable register/schema, so the OIOs of ' . $url . ' are being left behind as orphans',
+				'error: brc-009: the besluitinformatieobjecten of a besluit were not all deleted: search is down',
 				'error: brc-009: the objectinformatieobjecten of a besluit were not all deleted from the DRC: search is down',
 			],
 			$this->log

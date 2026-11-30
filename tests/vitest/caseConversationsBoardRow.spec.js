@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The live conversation list in the board look (DqZaakContact "Live gesprek"):
+ * The live conversation list in the board look (DqCaseContact "Live gesprek"):
  * one 56px row per conversation, the subject and meta line on the normal line
  * beside the badge, the footnote 12px under the list. Read from the panel's
  * style block, so Nextcloud's own look keeps the stacked rows.

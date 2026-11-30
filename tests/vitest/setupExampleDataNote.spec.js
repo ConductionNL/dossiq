@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqInstellen draws the example data step's note ("Voorbeeldgegevens gebruiken
+ * DqSetup draws the example data step's note ("Voorbeeldgegevens gebruiken
  * alleen fictieve personen en organisaties.") as an info notice under the two
  * choices, not as a line of grey text.
  *

@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Process analysis "Dwell time by handler" names each handler by display name,
- * as DqProcesanalyse draws it ("Pieter Jansen"), not by user id. The API's
+ * as DqProcessAnalysis draws it ("Pieter Jansen"), not by user id. The API's
  * actorLabel is the user id, or the "not recorded" label; the userName
  * formatter returns a value it cannot resolve as written.
  *
- * @spec exclude board DqProcesanalyse handler column, configuration only
+ * @spec exclude board DqProcessAnalysis handler column, configuration only
  */
 
 import fs from 'fs'

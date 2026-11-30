@@ -1,7 +1,7 @@
 /**
  * The current user's primary team, for the library's `@myTeam` filter token.
  *
- * The team queue (board DqTeamwachtrij) opens on `assignedGroup: '@myTeam'`.
+ * The team queue (board DqTeamQueue) opens on `assignedGroup: '@myTeam'`.
  * Which of the user's groups is their team is dossiq's knowledge (the
  * organisation roles' `ncGroupId`), so dossiq answers it from GET
  * /api/me/team and hands the library that loader.
@@ -40,7 +40,7 @@ export async function fetchMyTeam() {
 
 /**
  * Read the current user's team name, for `{myTeam}` in the team queue's line
- * ("· team Woo en informatie", DqTeamwachtrij); several teams are listed.
+ * ("· team Woo en informatie", DqTeamQueue); several teams are listed.
  *
  * @return {Promise<string|null>} The team's name (or names), or null for no team or an unreadable team.
  *

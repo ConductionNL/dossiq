@@ -9,7 +9,7 @@ What dossiq does for task page. The requirements were first written by the chang
 
 The task page's side history SHALL show each entry's moment and actor under its action.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **THEN** the row reads "Taak opgepakt door Pieter Jansen" with "6 okt 09:05" under it
 
@@ -17,7 +17,7 @@ The task page's side history SHALL show each entry's moment and actor under its 
 
 The Case card on a task page SHALL name the case's handler by display name.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** a task on a case handled by Pieter Jansen
 - **THEN** the Case card reads "Behandelaar Pieter Jansen · termijn van de zaak ..."
@@ -27,7 +27,7 @@ The Case card on a task page SHALL name the case's handler by display name.
 The task page SHALL show the task's description as the first line of the side Task card, and SHALL NOT draw a
 separate description card in the Overview.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** "Hoorzitting inplannen" with the description "Plan de hoorzitting met de indiener en de commissie."
 - **THEN** the Overview starts with Checklist
@@ -38,7 +38,7 @@ separate description card in the Overview.
 The side "Historie" card on the task page SHALL name each engine action in the same words as the task's history
 tab, with the actor where the action has one.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** a task that Pieter Jansen picked up
 - **THEN** the side Historie card reads "Taak opgepakt door Pieter Jansen", not `claim (active)`
@@ -48,7 +48,7 @@ tab, with the actor where the action has one.
 The task page's header line SHALL name the number of the case the task belongs to and the task's deadline, the
 deadline as today, tomorrow or yesterday when it is one of those and as a short date otherwise.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** the task "Hoorzitting inplannen" on case 2026-0074, due today
 - **THEN** the header line reads "bij zaak 2026-0074, deadline vandaag"
@@ -58,7 +58,7 @@ deadline as today, tomorrow or yesterday when it is one of those and as a short 
 A task that a flow run waits on SHALL say which status its case moves to once the task is done (the case type's next
 status) and since when the flow has waited on it.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** "Hoorzitting inplannen" on an objection case in the status before "Beslissing op bezwaar"
 - **THEN** the card reads "De zaak gaat pas naar Beslissing op bezwaar als deze taak klaar is."

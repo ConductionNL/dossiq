@@ -25,7 +25,7 @@
 //   this app's Vue 2.7 build) was removed by workflow-editor-integration.
 
 // The AI features a case type switched on, and the report group the case is in
-// (ai-features-on-the-case-consume-hermiq, board DqZaakAssistent).
+// (ai-features-on-the-case-consume-hermiq, board DqCaseAssistant).
 // The star on the case page (case-number-and-favourites, row 2.19).
 // @spec openspec/specs/case-management/spec.md
 // Who has held this case, and who is asking for it
@@ -36,7 +36,7 @@
 // The case type's effective blueprint: what it offers, and what it inherited.
 // @spec openspec/specs/case-types/spec.md
 // The party kinds a case type accepts, declared into pipelinq
-// (parties-and-contact-moments-consume-pipelinq 3.2, board DqZaaktype).
+// (parties-and-contact-moments-consume-pipelinq 3.2, board DqCaseType).
 // A case type's labels in every language the register serves
 // (case-type-labels-are-translatable, row 11.13).
 // @spec openspec/specs/case-configuration-i18n/spec.md
@@ -299,7 +299,7 @@ const registry = {
 	WorkloadTeamChips: {
 		kind: 'page',
 		component: WorkloadTeamChips,
-		_note: "Toolbar-start slot: the coordinator's open cases per colleague as name chips, at the start of the toolbar row (board DqAanMijToegewezen). A colleague's chip opens their open cases on the Cases page.",
+		_note: "Toolbar-start slot: the coordinator's open cases per colleague as name chips, at the start of the toolbar row (board DqAssignedToMe). A colleague's chip opens their open cases on the Cases page.",
 	},
 
 	// --- The case's lifecycle on the case page (case-lifecycle-on-the-page). ---
@@ -330,7 +330,7 @@ const registry = {
 	CaseTypeTranslationsWidget: {
 		// @custom-widget-ratchet exclude the library has no translatable-property surface at all: @conduction/nextcloud-vue 3.4.0 contains no reference to translatable, languageMeta or sourceLanguage, so no declared widget can render a language tab or a completeness chip
 		kind: 'widget',
-		// A titled card on the Overview tab (DqZaaktypeOverzicht Vertalingen); the Translations tab draws it bare.
+		// A titled card on the Overview tab (DqCaseTypeOverview Vertalingen); the Translations tab draws it bare.
 		chrome: 'card',
 		component: CaseTypeTranslationsWidget,
 		...PANEL_WIDGET_META,
@@ -370,13 +370,13 @@ const registry = {
 		chrome: 'card',
 		component: CaseTypeFieldRightsWidget,
 		...PANEL_WIDGET_META,
-		_note: 'CaseTypeDetail Fields: the field rights as a matrix of fields by status (DqZaaktypeVelden), read from fieldRoleRules, the statuses\' required field rules and requiredAtStatus.',
+		_note: 'CaseTypeDetail Fields: the field rights as a matrix of fields by status (DqCaseTypeFields), read from fieldRoleRules, the statuses\' required field rules and requiredAtStatus.',
 	},
 	// @spec openspec/specs/case-types/spec.md
 	CaseTypeRulesWidget: {
 		// @custom-widget-ratchet exclude the rules are read from OpenRegister's rules vocabulary and evaluated against a pasted case; no declared widget evaluates a rule
 		kind: 'widget',
-		// A titled card in the Rules tab, as board DqZaaktypeRegels draws it.
+		// A titled card in the Rules tab, as board DqCaseTypeRules draws it.
 		chrome: 'card',
 		component: CaseTypeRulesWidget,
 		...PANEL_WIDGET_META,
@@ -446,7 +446,7 @@ const registry = {
 		kind: 'modal',
 		component: DecisionTableAdviceDialog,
 		propsSchema: {},
-		_note: "CaseDetail `advice-from-decision-table` header action, board DqHandhaving (REQ-LHS-CASE-01). Reads the inputs and outcomes of the decision table the case type names from /api/decision-advice/case/{caseId}/form, asks /api/decision-advice/recommend (the server stores the advice on the case) and records acceptance or a deviation with a reason through /api/decision-advice/override, which refuses a deviation without one. Named for what it does, not for a procedure: the case type's configuration decides which table it asks.",
+		_note: "CaseDetail `advice-from-decision-table` header action, board DqEnforcement (REQ-LHS-CASE-01). Reads the inputs and outcomes of the decision table the case type names from /api/decision-advice/case/{caseId}/form, asks /api/decision-advice/recommend (the server stores the advice on the case) and records acceptance or a deviation with a reason through /api/decision-advice/override, which refuses a deviation without one. Named for what it does, not for a procedure: the case type's configuration decides which table it asks.",
 	},
 
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
@@ -454,7 +454,7 @@ const registry = {
 		kind: 'modal',
 		component: AnswerPublishDialog,
 		propsSchema: {},
-		_note: "CaseDetail `tender-answer-publish` header action, board DqAanbesteding (REQ-TND-CASE-01). Lists the open questions that point at the case, stores the answer on the chosen one and walks the question's own lifecycle through OpenRegister's transition endpoint (`answer`, then `publish`), then stamps `publishedAt`. The schema and the case field are props, so the dialog serves any question schema with that lifecycle.",
+		_note: "CaseDetail `tender-answer-publish` header action, board DqTender (REQ-TND-CASE-01). Lists the open questions that point at the case, stores the answer on the chosen one and walks the question's own lifecycle through OpenRegister's transition endpoint (`answer`, then `publish`), then stamps `publishedAt`. The schema and the case field are props, so the dialog serves any question schema with that lifecycle.",
 	},
 
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
@@ -462,7 +462,7 @@ const registry = {
 		kind: 'modal',
 		component: BidScoreDialog,
 		propsSchema: {},
-		_note: "CaseDetail `bid-score` header action, board DqAanbesteding (REQ-TND-CASE-01). Reads the case's scoring sheet (GET /api/cases/{caseId}/scoring: the formula the case names in `scoringFormula`, the values the case holds under the formula's variable names, the values the evaluator enters per bid, and the admissible bids), and posts the entered values for one bid; the server applies the formula (FormulaScorer), with price and lowestPrice read from the bids, and stores the caller's evaluation with its weightedTotal, which the Evaluation card ranks by. Computes nothing itself.",
+		_note: "CaseDetail `bid-score` header action, board DqTender (REQ-TND-CASE-01). Reads the case's scoring sheet (GET /api/cases/{caseId}/scoring: the formula the case names in `scoringFormula`, the values the case holds under the formula's variable names, the values the evaluator enters per bid, and the admissible bids), and posts the entered values for one bid; the server applies the formula (FormulaScorer), with price and lowestPrice read from the bids, and stores the caller's evaluation with its weightedTotal, which the Evaluation card ranks by. Computes nothing itself.",
 	},
 
 	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
@@ -531,7 +531,7 @@ const registry = {
 		kind: 'modal',
 		component: NoticeOfDefaultDialog,
 		propsSchema: {},
-		_note: "CaseDetail `notice-of-default-register` header action, boards DqZaak and DqTermijnen. Posts to /api/notices-of-default with the case id, so the server picks the case's statutory decision term, checks the caller may change the case, and refuses a notice while the term runs (409, nothing stored). A form over the noticeOfDefault schema would store a premature notice and start no accrual.",
+		_note: "CaseDetail `notice-of-default-register` header action, boards DqCase and DqDeadlines. Posts to /api/notices-of-default with the case id, so the server picks the case's statutory decision term, checks the caller may change the case, and refuses a notice while the term runs (409, nothing stored). A form over the noticeOfDefault schema would store a premature notice and start no accrual.",
 	},
 
 	// @spec openspec/changes/vth-cases-run-end-to-end
@@ -639,7 +639,7 @@ const registry = {
 		_note: "CaseDetail Actions menu: what the copy is called, and whether the source's documents come along. NOT CnCopyDialog, which the design named: the library's 2.41.0 copy dialog offers three naming PATTERNS over a fixed name and carries no slots at all, so there is nowhere to put the Include documents checkbox and no way to type a title that is not one of the three. It reads the case from the ROUTE, because an open-modal action forwards its props verbatim and `@objectId` would arrive as that literal string. Deleted the day nextcloud-vue ships a `copy` header-action type taking a field list and an endpoint (tasks 1.4).",
 	},
 
-	// --- Asking for advice on the case (board DqZaakBesluiten, "Advies vragen"). ---
+	// --- Asking for advice on the case (board DqCaseDecisions, "Advies vragen"). ---
 	// @spec openspec/specs/advice-management/spec.md
 	AdviceRequestDialog: {
 		kind: 'modal',
@@ -647,7 +647,7 @@ const registry = {
 		propsSchema: {},
 	},
 
-	// --- The attribute catalogue a case type picks its fields from (board DqZaaktypeVelden). ---
+	// --- The attribute catalogue a case type picks its fields from (board DqCaseTypeFields). ---
 	// @spec openspec/specs/property-definition-management/spec.md
 	FieldCatalogueDialog: {
 		kind: 'modal',
@@ -655,7 +655,7 @@ const registry = {
 		propsSchema: {},
 	},
 
-	// --- The consulted department gives its advice (board DqZaak, "Advies uitbrengen"). ---
+	// --- The consulted department gives its advice (board DqCase, "Advies uitbrengen"). ---
 	// @spec openspec/specs/advice-management/spec.md
 	AdviceResponseDialog: {
 		kind: 'modal',
@@ -663,7 +663,7 @@ const registry = {
 		propsSchema: {},
 	},
 
-	// --- Adding a location to a case from the BAG (board DqZaakLocatie). ---
+	// --- Adding a location to a case from the BAG (board DqCaseLocation). ---
 	// @spec openspec/specs/case-dashboard-view/spec.md
 	CaseLocationDialog: {
 		kind: 'modal',
@@ -826,7 +826,7 @@ const registry = {
 		kind: 'modal',
 		component: RecordStepsDialog,
 		propsSchema: {},
-		_note: 'The steps, fields, prefill and follow-up task come from the action, so a procedure is manifest config. Handhaving starten (DqHandhaving) is the first.',
+		_note: 'The steps, fields, prefill and follow-up task come from the action, so a procedure is manifest config. Handhaving starten (DqEnforcement) is the first.',
 	},
 
 	// --- Generate document, the CaseDetail header action (documents-on-the-case). ---
@@ -856,7 +856,7 @@ const registry = {
 		kind: 'modal',
 		component: AanvullingVragenModal,
 		propsSchema: {},
-		_note: "Ask the applicant for missing information (board DqAanvullingVragen, REQ-AVR-05). Opened by the CaseDetail header action `request-information` as `type: open-modal`, offered while the case is open, not suspended and has no open aanvullingsverzoek. It posts to `POST /api/cases/{caseId}/information-request`, which sends the letter, suspends the statutory term and writes the record as one act; a refusal is shown as the server's own sentence and the form reports no success of its own. It reads the case type's pause reasons from the lifecycle answer and its `maxSuspensionDays` to bound the term; the server enforces both again.",
+		_note: "Ask the applicant for missing information (board DqRequestAdditionalInfo, REQ-AVR-05). Opened by the CaseDetail header action `request-information` as `type: open-modal`, offered while the case is open, not suspended and has no open aanvullingsverzoek. It posts to `POST /api/cases/{caseId}/information-request`, which sends the letter, suspends the statutory term and writes the record as one act; a refusal is shown as the server's own sentence and the form reports no success of its own. It reads the case type's pause reasons from the lifecycle answer and its `maxSuspensionDays` to bound the term; the server enforces both again.",
 	},
 	// @spec openspec/changes/case-goals/specs/case-goals/spec.md
 	RowRecordActionDialog: {
@@ -871,7 +871,7 @@ const registry = {
 		kind: 'modal',
 		component: LinkToCaseDialog,
 		propsSchema: {},
-		_note: 'Board DqKoppelAanZaak. Opened by the inbox row action `file-on-case` (`type: open-modal`), so the index page mounts it with the row as `object` and the intake log entry as `objectId`.',
+		_note: 'Board DqLinkToCase. Opened by the inbox row action `file-on-case` (`type: open-modal`), so the index page mounts it with the row as `object` and the intake log entry as `objectId`.',
 	},
 	// @spec openspec/specs/case-email-integration/spec.md
 	NewCaseFromMessageDialog: {
@@ -891,7 +891,7 @@ const registry = {
 		kind: 'modal',
 		component: DocumentAccessExceptionDialog,
 		propsSchema: {},
-		_note: "Who may see one document (board DqDocumentenBeheer, the Who can see this card's Change exception). Opened by the case-files side card action as open-modal; CnFilesBrowser merges the selected file's fileId and fileName onto the props and the case's dossier listing names the document. Offered only on a row whose `canChangeAccess` is true (visibleIf.row), the same right the server checks: whoever may change every case of the document. Saving restricts the file in OpenRegister too.",
+		_note: "Who may see one document (board DqManageDocuments, the Who can see this card's Change exception). Opened by the case-files side card action as open-modal; CnFilesBrowser merges the selected file's fileId and fileName onto the props and the case's dossier listing names the document. Offered only on a row whose `canChangeAccess` is true (visibleIf.row), the same right the server checks: whoever may change every case of the document. Saving restricts the file in OpenRegister too.",
 	},
 	BulkDocumentActionDialog: {
 		kind: 'modal',
@@ -1094,7 +1094,7 @@ const registry = {
 	CaseAiFeaturesPanel: {
 		kind: 'page',
 		component: CaseAiFeaturesPanel,
-		_note: "Board DqZaakAssistent, the assistant panel. The AI features the case type places on the case surface, each with the provider and residency hermiq answers (unavailable, never local, when hermiq does not offer it); a run on a chosen case document in the handler's own session through caseAiFeatureGateway, a refusal shown naming the feature, the reason and hermiq's gate; and the report group the case was placed in on creation, read and never placed again, with the count and the near-duplicates hermiq was unsure about.",
+		_note: "Board DqCaseAssistant, the assistant panel. The AI features the case type places on the case surface, each with the provider and residency hermiq answers (unavailable, never local, when hermiq does not offer it); a run on a chosen case document in the handler's own session through caseAiFeatureGateway, a refusal shown naming the feature, the reason and hermiq's gate; and the report group the case was placed in on creation, read and never placed again, with the count and the near-duplicates hermiq was unsure about.",
 	},
 	CaseSharingTab: {
 		kind: 'page',
@@ -1288,7 +1288,7 @@ const registry = {
 	prepareNoticePayout: {
 		kind: 'handler',
 		handler: prepareNoticePayout,
-		_note: "DqTermijnen notices card `payout-prepare` row action. A function because the object-table widget opens a declared modal without the row, and the payout dialog needs the row's accruing amount; it opens only on a definitive amount.",
+		_note: "DqDeadlines notices card `payout-prepare` row action. A function because the object-table widget opens a declared modal without the row, and the payout dialog needs the row's accruing amount; it opens only on a definitive amount.",
 	},
 	// @spec openspec/specs/kcc-klantcontact-integratie/spec.md
 	openCaseOfDocument: {

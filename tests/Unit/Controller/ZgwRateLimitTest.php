@@ -48,7 +48,7 @@ use ReflectionMethod;
 class ZgwRateLimitTest extends TestCase {
 
 	/**
-	 * The ZGW component controllers (ZTC publish has its own since slice 8i, the nested Zaken routes since 8zr4).
+	 * The ZGW component controllers (ZTC publish has its own since slice 8i, the nested Zaken routes since 8zr4, the Documenten file routes since 8dr1).
 	 *
 	 * @var string[]
 	 */
@@ -59,6 +59,7 @@ class ZgwRateLimitTest extends TestCase {
 		\OCA\Dossiq\Controller\ZtcPublishController::class,
 		\OCA\Dossiq\Controller\BrcController::class,
 		\OCA\Dossiq\Controller\DrcController::class,
+		\OCA\Dossiq\Controller\DrcFileController::class,
 		\OCA\Dossiq\Controller\NrcController::class,
 		\OCA\Dossiq\Controller\AcController::class,
 	];

@@ -17,7 +17,7 @@ The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPubl
 
 ### Requirement: The case page MUST place the outcome above its steps
 
-The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board ZaakAfgerond).
+The resident's case page SHALL mount portaliq's case screen with `display: outcome` directly above its `steps` block, because the steps, facts and documents are the page's own blocks and the case screen at the bottom keeps `display: actions`, which shows no outcome (portaliq `case-outcome-block`, REQ-COC-003; board CaseCompleted).
 
 #### Scenario: The closed Woo request of the Zuiddrecht set
 

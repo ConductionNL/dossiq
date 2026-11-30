@@ -5,7 +5,7 @@
  * CnSettingsFieldsSection translates a field label through cnTranslate, so a
  * label the fields already translated is translated twice. A Dutch label that
  * is itself an English key then changes: "Folder" -> "Map" -> "Kaart"
- * (DqBeheerinstellingen, Zaak-e-mail). Every label the fields translate must
+ * (DqAdminSettings, Zaak-e-mail). Every label the fields translate must
  * survive that; the folder label is handed over as its key.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-an-admin-field-label-reads-the-same-after-the-library-translates-it

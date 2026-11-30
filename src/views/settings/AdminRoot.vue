@@ -132,22 +132,25 @@
 				:savedMessage="t('dossiq', 'Saved. The widgets follow the new groups the next time the dashboard is opened.')"
 				:fields="widgetAudienceFields" />
 
-			<CnSettingsFieldsSection
-				id="section-mailbox"
-				:name="t('dossiq', 'Case email: shared mailbox')"
-				:description="
-					t(
-						'dossiq',
-						'Mail to the shared mailbox comes in as a case or on an existing case.',
-					)
-				"
-				url="/apps/dossiq/api/settings/email"
-				:columns="2"
-				:saveAll="true"
-				:hintsToggle="true"
-				:saveLabel="t('dossiq', 'Save')"
-				:savedMessage="t('dossiq', 'Mailbox settings saved.')"
-				:fields="sharedMailboxFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-mailbox" placeholderHeight="560px">
+				<CnSettingsFieldsSection
+					id="section-mailbox"
+					:name="t('dossiq', 'Case email: shared mailbox')"
+					:description="
+						t(
+							'dossiq',
+							'Mail to the shared mailbox comes in as a case or on an existing case.',
+						)
+					"
+					url="/apps/dossiq/api/settings/email"
+					:columns="2"
+					:saveAll="true"
+					:hintsToggle="true"
+					:saveLabel="t('dossiq', 'Save')"
+					:savedMessage="t('dossiq', 'Mailbox settings saved.')"
+					:fields="sharedMailboxFields" />
+			</WhenNearView>
 
 			<CnSettingsFieldsSection
 				id="section-ai"
@@ -165,21 +168,24 @@
 				:autoSave="true"
 				:fields="aiFields" />
 
-			<CnSettingsFieldsSection
-				id="section-consultation"
-				appId="dossiq"
-				:name="t('dossiq', 'Consultation management')"
-				:description="
-					t(
-						'dossiq',
-						'Standards for advice requests to other departments and organisations.',
-					)
-				"
-				docUrl="https://dossiq.conduction.nl/docs/n8n-consultation-workflows"
-				:columns="2"
-				valuesPath="config"
-				:saveLabel="t('dossiq', 'Save')"
-				:fields="consultationFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-consultation" placeholderHeight="320px">
+				<CnSettingsFieldsSection
+					id="section-consultation"
+					appId="dossiq"
+					:name="t('dossiq', 'Consultation management')"
+					:description="
+						t(
+							'dossiq',
+							'Standards for advice requests to other departments and organisations.',
+						)
+					"
+					docUrl="https://dossiq.conduction.nl/docs/n8n-consultation-workflows"
+					:columns="2"
+					valuesPath="config"
+					:saveLabel="t('dossiq', 'Save')"
+					:fields="consultationFields" />
+			</WhenNearView>
 
 			<CnSettingsSection
 				id="section-search-index"
@@ -191,7 +197,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<SearchIndexTab v-if="storesReady" />
+				<WhenNearView>
+					<SearchIndexTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 		</template>
 
@@ -564,7 +572,9 @@
 						'The state of OpenRegister\'s search index, read on opening. Dossiq keeps none of it itself.',
 					)
 				">
-				<SearchIndexFacts variant="rows" />
+				<WhenNearView>
+					<SearchIndexFacts variant="rows" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -790,18 +800,21 @@
 				</WhenNearView>
 			</CnSettingsSection>
 
-			<CnSettingsFieldsSection
-				id="section-archival"
-				:name="t('dossiq', 'Archiving')"
-				:description="
-					t(
-						'dossiq',
-						'How often a reviewer is reminded of the archival decisions they hold. The setting lives in OpenRegister, which runs the archiving process; dossiq keeps no copy of it.',
-					)
-				"
-				url="/apps/openregister/api/settings/archival"
-				saveMethod="POST"
-				:fields="archivalFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-archival" placeholderHeight="200px">
+				<CnSettingsFieldsSection
+					id="section-archival"
+					:name="t('dossiq', 'Archiving')"
+					:description="
+						t(
+							'dossiq',
+							'How often a reviewer is reminded of the archival decisions they hold. The setting lives in OpenRegister, which runs the archiving process; dossiq keeps no copy of it.',
+						)
+					"
+					url="/apps/openregister/api/settings/archival"
+					saveMethod="POST"
+					:fields="archivalFields" />
+			</WhenNearView>
 
 			<CnSettingsFieldsSection
 				id="section-woo-reports"
@@ -1468,10 +1481,13 @@ export default {
 
 		/**
 		 * The organisation's working calendar in OpenRegister: the default
-		 * calendar dossiq's terms count on (`nl-national`).
+		 * calendar dossiq's terms count on (`nl-national`, OpenRegister's
+		 * `WorkingCalendar::DEFAULT_SLUG`), so a closure day added here is
+		 * skipped by the next term (REQ-CRS-20).
 		 *
 		 * @return {object} The widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
 		 */
 		workingCalendarContent() {
 			return {
@@ -1484,7 +1500,7 @@ export default {
 				// The section's title row draws Add day.
 				addButton: false,
 
-				// DqInstellingenAlgemeen says what the red days mean under
+				// DqSettingsGeneral says what the red days mean under
 				// the calendar, not under the card title.
 				footnote: this.t(
 					'dossiq',
@@ -1494,7 +1510,7 @@ export default {
 		},
 
 		/**
-		 * The active enforcement matrix as facts (DqVthInstellingen
+		 * The active enforcement matrix as facts (DqVthSettings
 		 * Handhavingsstrategie): its name, version and last change.
 		 *
 		 * @return {object} The facts widget content.
@@ -1793,7 +1809,7 @@ export default {
 }
 
 /* A card whose text is its body, drawn as body text 16px under the title
-   (DqBeheerGeavanceerd "Beslistabellen (DMN)"); the card's gap is 14px. */
+   (DqAdminAdvanced "Beslistabellen (DMN)"); the card's gap is 14px. */
 .dq-settings-body-text {
 	margin: 2px 0 0;
 	font-size: 15px;

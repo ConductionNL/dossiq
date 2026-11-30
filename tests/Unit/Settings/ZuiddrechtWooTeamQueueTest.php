@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqMijnTeam "Wachtrij van uw team": three open Woo requests
+ * Example data for DqMyTeam "Wachtrij van uw team": three open Woo requests
  * in Woo en informatie with no handler, so Pieter's team queue is not empty.
  *
  * @category Test

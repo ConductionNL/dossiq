@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqOrganisaties draws when each organisation was last in contact, and
- * DqContacten a masked BSN. Both come from nextcloud-vue (2.98.0): the
+ * Board DqOrganisations draws when each organisation was last in contact, and
+ * DqContacts a masked BSN. Both come from nextcloud-vue (2.98.0): the
  * aggregate `op: max` and the built-in `masked` formatter, so dossiq keeps no
  * formatter of its own for either.
  *

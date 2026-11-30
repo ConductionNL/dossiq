@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Two case dialogs against board DqZaakDialogen: "Partij toevoegen" and
+ * Two case dialogs against board DqCaseDialogs: "Partij toevoegen" and
  * "Object koppelen" are titled by what they do (they opened as "Rol aanmaken"
  * and "Zaakobject aanmaken"), confirm with the board's verb, ask their fields
  * in the board's order and carry no data-model hints.
@@ -51,7 +51,7 @@ function asked(form) {
 	return [...form.includeFields].sort((a, b) => (form.fieldOverrides[a]?.order ?? 99) - (form.fieldOverrides[b]?.order ?? 99))
 }
 
-describe('case dialogs against DqZaakDialogen', () => {
+describe('case dialogs against DqCaseDialogs', () => {
 	it('titles and confirms Partij toevoegen as the board does, fields in its order, no model hints', () => {
 		const form = action('add-party')
 		expect(dutch(form.formTitle)).toBe('Partij toevoegen')

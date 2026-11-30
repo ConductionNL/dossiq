@@ -34,7 +34,6 @@ use JsonSerializable;
 use OCA\Dossiq\Controller\PublicCaseSurvivorController;
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
 use OCA\Dossiq\Service\DossierCompiler;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
@@ -51,7 +50,6 @@ use stdClass;
  * Every copy answers the same row for the same result.
  *
  * @covers \OCA\Dossiq\Controller\PublicCaseSurvivorController
- * @covers \OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook
  * @covers \OCA\Dossiq\Service\DossierCompiler
  * @covers \OCA\Dossiq\Service\Starter\StarterStore
  * @covers \OCA\Dossiq\Listener\LinkMarkerListener
@@ -74,7 +72,6 @@ class ResultRowCopiesTest extends TestCase {
 	public static function cases(): array {
 		$classes = [
 			PublicCaseSurvivorController::class => 'asArrayOrNull',
-			BezwaarCreationHook::class => 'toArray',
 			DossierCompiler::class => 'toArray',
 			StarterStore::class => 'asArray',
 			CaseRelationStore::class => 'normalizeCaseObject',

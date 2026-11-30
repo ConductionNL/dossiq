@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak's Zaak card reads "Behandelaar Pieter Jansen · termijn van de zaak 9 okt". Live (r25b, 24 Oct) reads
+Board DqTask's Zaak card reads "Behandelaar Pieter Jansen · termijn van de zaak 9 okt". Live (r25b, 24 Oct) reads
 "Behandelaar esra.demir": the case's assignee as a user id.
 
 ## What changes

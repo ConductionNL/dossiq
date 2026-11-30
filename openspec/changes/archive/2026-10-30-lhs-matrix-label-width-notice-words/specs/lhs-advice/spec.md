@@ -17,7 +17,7 @@ The LHS matrix is laid out and worded as the board.
 The LHS advice matrix SHALL give its row labels a 170px column, and its notice SHALL name the intervention in lower case
 mid-sentence.
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a handler opens an advice of last onder dwangsom
 - **THEN** the notice reads "Advies: last onder dwangsom" and the cells start after a 170px label column
