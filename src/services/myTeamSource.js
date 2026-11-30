@@ -13,7 +13,43 @@
  */
 
 import axios from '@nextcloud/axios'
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
+
+/** The GET /api/me/team in flight, shared by both loaders (the library keeps each answer per page). */
+let teamRead = null
+
+/**
+ * The reader's teams as GET /api/me/team answers them. The page carries them
+ * as the `me_team` initial state (MyTeamInitialStateListener), so a list that
+ * opens on `@myTeam` starts its first read with the page; without it (the
+ * roles could not be read) the endpoint is asked, once for both loaders
+ * when they ask together.
+ *
+ * @return {Promise<object|null>} `{groupId, name, groupIds, names}`, or null when unreadable.
+ *
+ * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
+ */
+export function readMyTeam() {
+	let carried
+	try {
+		carried = loadState('dossiq', 'me_team', null)
+	} catch {
+		carried = null
+	}
+	if (carried && typeof carried === 'object') {
+		return Promise.resolve(carried)
+	}
+	if (!teamRead) {
+		teamRead = axios.get(generateUrl('/apps/dossiq/api/me/team'))
+			.then(({ data }) => (data && typeof data === 'object' ? data : null))
+			.catch(() => null)
+			.finally(() => {
+				teamRead = null
+			})
+	}
+	return teamRead
+}
 
 /**
  * Read the current user's teams: every team when they are in several (the team
@@ -25,12 +61,7 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
  */
 export async function fetchMyTeam() {
-	let data
-	try {
-		({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
-	} catch {
-		return null
-	}
+	const data = await readMyTeam()
 	const ids = data && Array.isArray(data.groupIds) ? data.groupIds.filter((id) => typeof id === 'string' && id !== '') : []
 	if (ids.length > 1) {
 		return ids
@@ -47,12 +78,7 @@ export async function fetchMyTeam() {
  * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
  */
 export async function fetchMyTeamName() {
-	let data
-	try {
-		({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
-	} catch {
-		return null
-	}
+	const data = await readMyTeam()
 	const names = data && Array.isArray(data.names) ? data.names.filter((name) => typeof name === 'string' && name !== '') : []
 	if (names.length > 1) {
 		return names.join(', ')
