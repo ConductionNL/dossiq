@@ -36,7 +36,6 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateStore;
-use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
@@ -65,10 +64,8 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -627,154 +624,6 @@ class ZrcController extends ZgwController {
 
 
 	/**
-	 * List zaakeigenschappen for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakeigenschappenIndex(string $zaakUuid): JSONResponse {
-		return $this->index(resource: 'zaakeigenschappen');
-	}//end zaakeigenschappenIndex()
-
-	/**
-	 * Create a zaakeigenschap for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenCreate(string $zaakUuid): JSONResponse {
-		return $this->create(resource: 'zaakeigenschappen');
-	}//end zaakeigenschappenCreate()
-
-	/**
-	 * Show a specific zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakeigenschappenShow(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->show(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenShow()
-
-	/**
-	 * Update a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenUpdate(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->update(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenUpdate()
-
-	/**
-	 * Partial update a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenPatch(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->patch(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenPatch()
-
-	/**
-	 * Delete a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenDestroy(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->destroy(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenDestroy()
-
-	/**
-	 * List zaakbesluiten for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
-		$authError = $this->requireValidJwt();
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
-	}//end zaakbesluitenIndex()
-
-	/**
 	 * Search zaken (POST /zaken/v1/zaken/_zoek).
 	 *
 	 * Delegates to index and returns HTTP 201 per the ZGW specification.
@@ -863,13 +712,8 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function bodyChecks(): ZrcCaseBodyChecks {
-		if ($this->bodyChecks === null) {
-			$this->bodyChecks = new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-		}
-
-		return $this->bodyChecks;
+		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end bodyChecks()
-
 
 	/**
 	 * The zaak's relevanteAndereZaken, both ways, built on first use.
@@ -879,15 +723,11 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function relatedCases(): ZrcRelatedCases {
-		if ($this->relatedCases === null) {
-			$this->relatedCases = new ZrcRelatedCases(
-				caseRelationService: $this->caseRelationService,
-				zgwService: $this->zgwService,
-				request: $this->request
-			);
-		}
-
-		return $this->relatedCases;
+		return $this->relatedCases ??= new ZrcRelatedCases(
+			caseRelationService: $this->caseRelationService,
+			zgwService: $this->zgwService,
+			request: $this->request
+		);
 	}//end relatedCases()
 
 	/**
@@ -898,11 +738,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function documentLinks(): ZrcDocumentLinkSync {
-		if ($this->documentLinks === null) {
-			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-		}
-
-		return $this->documentLinks;
+		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end documentLinks()
 
 	/**
@@ -913,11 +749,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function updatePath(): ZrcUpdate {
-		if ($this->updatePath === null) {
-			$this->updatePath = new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
-		}
-
-		return $this->updatePath;
+		return $this->updatePath ??= new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
 	}//end updatePath()
 
 	/**
@@ -928,21 +760,17 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function destroyPath(): ZrcDestroy {
-		if ($this->destroyPath === null) {
-			$this->destroyPath = new ZrcDestroy(
+		return $this->destroyPath ??= new ZrcDestroy(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			documentLinks: $this->documentLinks(),
+			caseRemoval: new ZrcCaseRemoval(
 				zgwService: $this->zgwService,
 				request: $this->request,
-				documentLinks: $this->documentLinks(),
-				caseRemoval: new ZrcCaseRemoval(
-					zgwService: $this->zgwService,
-					request: $this->request,
-					l10n: $this->l10n,
-					caseRelationService: $this->caseRelationService
-				)
-			);
-		}
-
-		return $this->destroyPath;
+				l10n: $this->l10n,
+				caseRelationService: $this->caseRelationService
+			)
+		);
 	}//end destroyPath()
 
 	/**
@@ -953,15 +781,11 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function caseReadAccess(): ZrcCaseReadAccess {
-		if ($this->caseReadAccess === null) {
-			$this->caseReadAccess = new ZrcCaseReadAccess(
-				zgwService: $this->zgwService,
-				request: $this->request,
-				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
-			);
-		}
-
-		return $this->caseReadAccess;
+		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+		);
 	}//end caseReadAccess()
 
 	/**
@@ -972,16 +796,12 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createChecks(): ZrcCreateChecks {
-		if ($this->createChecks === null) {
-			$this->createChecks = new ZrcCreateChecks(
-				zgwService: $this->zgwService,
-				statusEffects: $this->statusEffects,
-				joinHoming: $this->joinHoming,
-				scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
-			);
-		}
-
-		return $this->createChecks;
+		return $this->createChecks ??= new ZrcCreateChecks(
+			zgwService: $this->zgwService,
+			statusEffects: $this->statusEffects,
+			joinHoming: $this->joinHoming,
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+		);
 	}//end createChecks()
 
 	/**
@@ -992,11 +812,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createStore(): ZrcCreateStore {
-		if ($this->createStore === null) {
-			$this->createStore = new ZrcCreateStore(zgwService: $this->zgwService);
-		}
-
-		return $this->createStore;
+		return $this->createStore ??= new ZrcCreateStore(zgwService: $this->zgwService);
 	}//end createStore()
 
 	/**
@@ -1007,11 +823,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function joinAnswer(): ZrcJoinAnswer {
-		if ($this->joinAnswer === null) {
-			$this->joinAnswer = new ZrcJoinAnswer();
-		}
-
-		return $this->joinAnswer;
+		return $this->joinAnswer ??= new ZrcJoinAnswer();
 	}//end joinAnswer()
 
 	/**

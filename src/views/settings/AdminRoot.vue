@@ -606,7 +606,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufEndpoints v-if="storesReady" />
+				<WhenNearView>
+					<StufEndpoints v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -618,7 +620,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufAuditLog v-if="storesReady" />
+				<WhenNearView>
+					<StufAuditLog v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -644,7 +648,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<FirstRunTab v-if="storesReady" />
+				<WhenNearView>
+					<FirstRunTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -669,7 +675,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<ShippedConfiguration v-if="storesReady" />
+				<WhenNearView>
+					<ShippedConfiguration v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -681,7 +689,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<TenantOnboardingTab v-if="storesReady" />
+				<WhenNearView>
+					<TenantOnboardingTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -704,7 +714,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<DeadlineDefinitionsTab v-if="storesReady" />
+				<WhenNearView>
+					<DeadlineDefinitionsTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -773,7 +785,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<DelegationMatrixTab v-if="storesReady" />
+				<WhenNearView>
+					<DelegationMatrixTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -836,6 +850,7 @@ import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
+import WhenNearView from './components/WhenNearView.vue'
 import ShippedConfiguration from './ShippedConfiguration.vue'
 import StufAuditLog from './StufAuditLog.vue'
 import StufEndpoints from './StufEndpoints.vue'
@@ -916,6 +931,7 @@ export default {
 		PackageAdminTab,
 		SearchIndexFacts,
 		SettingsFactsList,
+		WhenNearView,
 	},
 
 	/**

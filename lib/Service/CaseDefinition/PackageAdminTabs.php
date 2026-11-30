@@ -45,6 +45,13 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 class PackageAdminTabs implements PackageAdminTabsInterface {
 
 	/**
+	 * How many ledger rows one package may hold in the read, as the per-package read allowed.
+	 *
+	 * @var int
+	 */
+	private const LEDGER_ROWS_PER_PACKAGE = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PackageDirectory $packages Reads the packages from disk.
@@ -74,31 +81,78 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 *         The tabs; none when the ledger cannot be read.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	public function installed(): array {
-		$tabs = [];
+		$declared = [];
 		foreach ($this->packages->ids() as $id) {
 			$tab = $this->declaredTab(id: $id);
-			if ($tab === null) {
-				continue;
+			if ($tab !== null) {
+				$declared[$id] = $tab;
 			}
+		}
 
-			$ledger = $this->store->rows(configKey: ShippedConfigurationService::LEDGER, filters: ['set' => $id]);
-			$ledger = array_values(array_filter((array)$ledger, static fn ($row): bool => is_array($row) === true && ($row['set'] ?? '') === $id));
+		if ($declared === []) {
+			return [];
+		}
+
+		$ledgers = $this->ledgersBySet(sets: array_keys($declared));
+		$slugs = null;
+		$tabs = [];
+		foreach ($declared as $id => $tab) {
+			$ledger = ($ledgers[$id] ?? []);
 			if ($ledger === []) {
 				continue;
 			}
 
+			$slugs ??= $this->slugsBySchema();
 			$tabs[] = [
-				'id' => $id,
+				'id' => (string)$id,
 				'version' => $this->installedVersion(ledger: $ledger),
 				'title' => $tab['title'],
-				'lists' => $this->lists(names: $tab['lists'], ledger: $ledger),
+				'lists' => $this->lists(names: $tab['lists'], ledger: $ledger, slugs: $slugs),
 			];
 		}
 
 		return $tabs;
 	}//end installed()
+
+	/**
+	 * The ledger rows of these packages, read in one request and grouped by package.
+	 *
+	 * The admin page renders this on every load, so one read per package (one
+	 * OpenRegister search each, 13 on a full install) was most of the page's
+	 * server time. The limit keeps the 500 rows a single package read allowed,
+	 * per package asked for.
+	 *
+	 * @param array<int, int|string> $sets The package ids.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> Ledger rows by package id;
+	 *         empty when the ledger cannot be read.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function ledgersBySet(array $sets): array {
+		$sets = array_map('strval', $sets);
+		$rows = $this->store->rows(
+			configKey: ShippedConfigurationService::LEDGER,
+			filters: ['set' => $sets, '_limit' => (self::LEDGER_ROWS_PER_PACKAGE * count($sets))],
+		);
+
+		$bySet = [];
+		foreach ((array)$rows as $row) {
+			$set = '';
+			if (is_array($row) === true) {
+				$set = (string)($row['set'] ?? '');
+			}
+
+			if (in_array($set, $sets, true) === true) {
+				$bySet[$set][] = $row;
+			}
+		}
+
+		return $bySet;
+	}//end ledgersBySet()
 
 	/**
 	 * The tab a package's manifest declares, or null.
@@ -145,13 +199,14 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 *
 	 * @param array<int, string>               $names  The declared lists.
 	 * @param array<int, array<string, mixed>> $ledger The package's ledger rows.
+	 * @param array<string, string>            $slugs  List schema slugs by schema id ({@see slugsBySchema()}).
 	 *
 	 * @return array<string, array<int, array{id: string, title: string, status: string}>> The items by list.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
-	private function lists(array $names, array $ledger): array {
-		$slugs = $this->slugsBySchema();
+	private function lists(array $names, array $ledger, array $slugs): array {
 		$lists = [];
 		foreach ($names as $name) {
 			$lists[$name] = [];

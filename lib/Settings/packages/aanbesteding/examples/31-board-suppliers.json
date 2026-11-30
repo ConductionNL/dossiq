@@ -1,0 +1,39 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "supplier"
+  },
+  "rows": [
+    {
+      "id": "ada297c7-79d4-5af6-90b5-9f58dac1d026",
+      "kvkNumber": "90000021",
+      "legalName": "Groenwerk Zuid B.V.",
+      "status": "active"
+    },
+    {
+      "id": "0baa1f22-8c9e-5803-8eb1-60690b1b91ef",
+      "kvkNumber": "90000022",
+      "legalName": "Hoveniersbedrijf De Linde",
+      "status": "active"
+    },
+    {
+      "id": "4f2ff189-b701-542e-8f2b-20eb3d403178",
+      "kvkNumber": "90000023",
+      "legalName": "Stadsgroen Coöperatie",
+      "status": "active"
+    },
+    {
+      "id": "464ac019-6233-50b3-8e5f-b711fd3c4098",
+      "kvkNumber": "90000024",
+      "legalName": "Van Dijk Groenvoorziening",
+      "status": "active"
+    },
+    {
+      "id": "36159d7a-7646-5069-94b8-a7f3165f555c",
+      "kvkNumber": "90000025",
+      "legalName": "Terra Buitenruimte",
+      "status": "active"
+    }
+  ]
+}

@@ -43,15 +43,16 @@ use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
+use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -184,11 +185,11 @@ class ZgwService implements ZgwServiceInterface {
 	private array $writeParts = [];
 
 	/**
-	 * Cached request body to avoid re-reading php://input.
+	 * The body, path uuid and base url of the request, read once (built on first use).
 	 *
-	 * @var array|null
+	 * @var ZgwRequestParts|null
 	 */
-	private ?array $cachedRequestBody = null;
+	private ?ZgwRequestParts $requestParts = null;
 
 	/**
 	 * Sorts a failed store call into its answer (built on first use).
@@ -554,41 +555,10 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The parsed request body
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getRequestBody(IRequest $request): array {
-		// Return cached result if already parsed for this request.
-		if ($this->cachedRequestBody !== null) {
-			return $this->cachedRequestBody;
-		}
-
-		$routeKeys = ['_route', 'zgwApi', 'resource', 'uuid'];
-
-		// Read php://input directly — Nextcloud's getParams() parser may
-		// flatten/drop JSON array values (e.g. `["uuid"]` → `[]`).
-		$rawBody = file_get_contents('php://input');
-		if ($rawBody !== false && $rawBody !== '') {
-			$decoded = json_decode($rawBody, true);
-			// Do not attempt to repair malformed JSON — it risks data corruption
-			// and may be used to smuggle crafted values through the regex transform.
-			if ($decoded !== null) {
-				// Merge route params so they remain available downstream.
-				$routeParams = $request->getParams();
-				foreach ($routeKeys as $key) {
-					if (isset($routeParams[$key]) === true) {
-						$decoded[$key] = $routeParams[$key];
-					}
-				}
-
-				$this->cachedRequestBody = $decoded;
-
-				return $decoded;
-			}
-		}//end if
-
-		// Fallback: use getParams() for non-JSON requests (multipart, form-encoded).
-		$this->cachedRequestBody = $request->getParams();
-
-		return $this->cachedRequestBody;
+		return $this->requestParts()->body(request: $request);
 	}//end getRequestBody()
 
 	/**
@@ -604,14 +574,10 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return string The correct UUID from the URL path, or the fallback
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function resolvePathUuid(IRequest $request, string $uuid): string {
-		$uri = $request->getRequestUri();
-		if (preg_match('/\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i', $uri, $matches) === 1) {
-			return $matches[1];
-		}
-
-		return $uuid;
+		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
 	}//end resolvePathUuid()
 
 	/**
@@ -625,11 +591,10 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function updateCachedBodyField(string $key, mixed $value): void {
-		if ($this->cachedRequestBody !== null) {
-			$this->cachedRequestBody[$key] = $value;
-		}
+		$this->requestParts()->replaceField(key: $key, value: $value);
 	}//end updateCachedBodyField()
 
 	/**
@@ -642,13 +607,24 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return string The base URL
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string {
-		$serverHost = $request->getServerHost();
-		$scheme = $request->getServerProtocol();
-
-		return $scheme . '://' . $serverHost . '/index.php/apps/dossiq/api/zgw/' . $zgwApi . '/v1/' . $resource;
+		return $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
 	}//end buildBaseUrl()
+
+	/**
+	 * The body, path uuid and base url of the request, built on first use.
+	 *
+	 * @return ZgwRequestParts
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function requestParts(): ZgwRequestParts {
+		$this->requestParts ??= new ZgwRequestParts();
+
+		return $this->requestParts;
+	}//end requestParts()
 
 	/**
 	 * Authenticate a ZGW request: a bearer JWT, an API key or a certificate
@@ -1184,7 +1160,8 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		$existingData = $this->readExisting(route: $route, mappingConfig: $mappingConfig, operation: $operation);
+		$records      = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
+		$existingData = $this->storedObject()->read(route: $route, mappingConfig: $mappingConfig, operation: $operation, records: $records);
 		if ($existingData instanceof JSONResponse) {
 			return $existingData;
 		}
@@ -1204,52 +1181,15 @@ class ZgwService implements ZgwServiceInterface {
 	}//end writeMapping()
 
 	/**
-	 * The stored object an update or delete acts on, or the answer when it cannot be read.
+	 * The reader of the stored object an update or delete acts on, built on first use.
 	 *
-	 * @param ResourceRoute $route The route: the object uuid, and the resource for the log
-	 * @param array $mappingConfig The ZGW mapping (`sourceRegister`, `sourceSchema`)
-	 * @param string $operation What the request asks (`ZGW delete`), for the log
+	 * @return ZgwStoredObject
 	 *
-	 * @return array|JSONResponse The object as an array, or the 404, 403 or 503 answer
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function readExisting(ResourceRoute $route, array $mappingConfig, string $operation): array|JSONResponse {
-		try {
-			$existing = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
-			$existing ??= $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			return $this->storeFailureResponse(error: $e, operation: $operation, object: $route->objectLabel());
-		}
-
-		return $existing ?? $this->notFoundResponse();
-	}//end readExisting()
-
-	/**
-	 * Find a stored object and serialise it.
-	 *
-	 * @param string $uuid The object uuid
-	 * @param array $mappingConfig The ZGW mapping (`sourceRegister`, `sourceSchema`)
-	 *
-	 * @return array|null The object as an array, or null when the store answered none
-	 */
-	private function findSerialized(string $uuid, array $mappingConfig): ?array {
-		$existingObj = $this->objectService->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
-		if ($existingObj === null) {
-			return null;
-		}
-
-		if (is_array($existingObj) === false) {
-			return $existingObj->jsonSerialize();
-		}
-
-		return $existingObj;
-	}//end findSerialized()
+	private function storedObject(): ZgwStoredObject {
+		return ($this->writeParts['stored'] ??= new ZgwStoredObject(zgw: $this, objectService: $this->objectService));
+	}//end storedObject()
 
 	/**
 	 * Generic destroy (delete) operation for a ZGW resource.
