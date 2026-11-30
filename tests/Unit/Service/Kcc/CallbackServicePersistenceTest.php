@@ -332,8 +332,14 @@ class CallbackServicePersistenceTest extends TestCase {
 		foreach ([['register' => '4'], ['callback_request_schema' => '9']] as $config) {
 			$service = $this->service(objectService: $register, config: $config);
 			$alice = new KccCaller(agentId: 'alice', seesEveryAgent: false);
-			$this->assertSame(expected: 'KCC callback schema is not configured', actual: $this->refusal(call: static fn () => $service->list(filters: [], caller: $alice)));
-			$this->assertSame(expected: 'KCC callback schema is not configured', actual: $this->refusal(call: static fn () => $service->cancel(id: 'cb-1', caller: $alice)));
+			$this->assertSame(
+				expected: 'KCC callback schema is not configured',
+				actual: $this->refusal(call: static fn () => $service->list(filters: [], caller: $alice))
+			);
+			$this->assertSame(
+				expected: 'KCC callback schema is not configured',
+				actual: $this->refusal(call: static fn () => $service->cancel(id: 'cb-1', caller: $alice))
+			);
 		}
 
 		$this->assertSame([], $register->calls);
