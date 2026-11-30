@@ -3271,3 +3271,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unreadable object). Own test: `tests/Unit/Service/Zgw/ZgwStoredObjectTest` (3: the mapped schema read and an
         entity serialised; nothing stored the 404 and a failing read the store failure; decidiq read first without
         asking the local store, a failing lookup the store failure), seen red with the decidiq read dropped.
+  - [x] 8zg7 `ZgwService` (the same four class-level suppressions; 1,498 lines). Reading the request leaves it: the
+        body (JSON from php://input first, with the four route keys `_route`, `zgwApi`, `resource` and `uuid` merged
+        back from the parameters; the request parameters when the input is empty or does not decode; read once per
+        request), replacing a field of a body already read (nothing before it is read), the first uuid in the path
+        over the injected one, and the base url of a resource move unchanged to `Service/Zgw/ZgwRequestParts`
+        (`body()`, `replaceField()`, `pathUuid()`, `baseUrl()`), built on first use. `getRequestBody()`,
+        `updateCachedBodyField()`, `resolvePathUuid()` and `buildBaseUrl()` stay on the service as one-line delegates,
+        so no controller changes. The decode check stays `!== null`: scalar JSON is not read as "no JSON", as before.
+        1,498 lines to 1,474. phpmd: no new finding. Characterisation, green on the old service and unchanged after:
+        `tests/Unit/Service/ZgwServiceRequestTest` (6, through the service's public methods, php://input served by
+        a stream stub only around the read so a failed assertion still prints its diff). Own test:
+        `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
+        `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
+        the body through the request parameters, as a non-JSON request does.

@@ -112,10 +112,6 @@
             "description": "Controller for bezwaar hearing (hoorzitting) attendance capture."
         },
         {
-            "name": "bezwaar-objection",
-            "description": "Say which besluit a bezwaar case is against, and open the objection."
-        },
-        {
             "name": "brk",
             "description": "Controller for BRK parcel lookups."
         },
@@ -3198,70 +3194,6 @@
                                 "properties": {
                                     "entries": {
                                         "description": "The entries."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/bezwaar/{caseId}/objection": {
-            "post": {
-                "operationId": "bezwaar-objection-open",
-                "summary": "Open the objection on a bezwaar case, against a named besluit",
-                "description": "Open the objection on a bezwaar case, against a named besluit. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "bezwaar-objection"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the bezwaar case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "contestedDecision": {
-                                        "description": "The contested decision."
-                                    },
-                                    "objection": {
-                                        "description": "The objection."
                                     }
                                 },
                                 "additionalProperties": false
