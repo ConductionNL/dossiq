@@ -31,9 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Service\Support\FindsFilesThroughTheirOwner;
-use OCP\Files\Config\IUserMountCache;
-use OCP\Files\IRootFolder;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,8 +43,6 @@ use ZipArchive;
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
  */
 class ZipManifestBuilder {
-	use FindsFilesThroughTheirOwner;
-
 	/**
 	 * Manifest.csv column order.
 	 */
@@ -76,15 +72,13 @@ class ZipManifestBuilder {
 	 * @param ZgwDocumentService $documentService Binary file storage service.
 	 * @param InformatieobjectAccessGuard $accessGuard Confidentiality guard.
 	 * @param LoggerInterface $logger Logger.
-	 * @param IRootFolder|null               $rootFolder Reads a case document's file by id.
-	 * @param IUserMountCache|null           $mountCache Names the owner of a file the root cannot see yet.
+	 * @param OwnedFileFinder|null           $files      Reads a case document's file by id, through its owner's folder.
 	 */
 	public function __construct(
 		private readonly ZgwDocumentService $documentService,
 		private readonly InformatieobjectAccessGuard $accessGuard,
 		private readonly LoggerInterface $logger,
-		private readonly ?IRootFolder $rootFolder = null,
-		private readonly ?IUserMountCache $mountCache = null,
+		private readonly ?OwnedFileFinder $files = null,
 	) {
 	}//end __construct()
 
@@ -255,7 +249,7 @@ class ZipManifestBuilder {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function contentOf(array $doc, string $infoId, string $fileName): string {
-		$node = $this->ownedFileById(rootFolder: $this->rootFolder, mountCache: $this->mountCache, fileId: (int)($doc['fileId'] ?? 0));
+		$node = $this->files?->byId(fileId: (int)($doc['fileId'] ?? 0));
 		if ($node !== null) {
 			return $node->getContent();
 		}

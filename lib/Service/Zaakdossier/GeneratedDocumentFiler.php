@@ -40,11 +40,9 @@ namespace OCA\Dossiq\Service\Zaakdossier;
 
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Service\Actions\AddressesTheCase;
-use OCA\Dossiq\Service\Support\FindsFilesThroughTheirOwner;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\ZaakdossierService;
-use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -56,7 +54,6 @@ use RuntimeException;
  */
 class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	use AddressesTheCase;
-	use FindsFilesThroughTheirOwner;
 
 	/**
 	 * The metadata key naming the document type.
@@ -69,17 +66,15 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 * Constructor.
 	 *
 	 * @param ZaakdossierService $dossier     The case dossier.
-	 * @param IRootFolder        $rootFolder  Reads the file Filinq stored.
+	 * @param OwnedFileFinder    $files       Reads the file Filinq stored, through its owner's folder.
 	 * @param IUserSession       $userSession Supplies the author.
 	 * @param ContainerInterface $container   Resolves the party writer, for {@see AddressesTheCase}.
-	 * @param IUserMountCache|null $mountCache Names the owner of a file the root cannot see yet.
 	 */
 	public function __construct(
 		private readonly ZaakdossierService $dossier,
-		private readonly IRootFolder $rootFolder,
+		private readonly OwnedFileFinder $files,
 		private readonly IUserSession $userSession,
 		private readonly ContainerInterface $container,
-		private readonly ?IUserMountCache $mountCache = null,
 	) {
 	}//end __construct()
 
@@ -204,7 +199,7 @@ class GeneratedDocumentFiler implements GeneratedDocumentFilerInterface {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function readFile(int $fileId): File {
-		$node = $this->ownedFileById(rootFolder: $this->rootFolder, mountCache: $this->mountCache, fileId: $fileId);
+		$node = $this->files->byId(fileId: $fileId);
 		if ($node !== null) {
 			return $node;
 		}

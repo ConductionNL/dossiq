@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq FindsFilesThroughTheirOwner trait
+ * Dossiq OwnedFileFinder
  *
  * `IRootFolder::getFirstNodeById()` only sees the mounts already set up in
  * the request, and falls back to the CURRENT user's mounts. A case's files
@@ -37,44 +37,54 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 
 /**
- * One file by its Nextcloud id: from the root, else through its owner's folder.
+ * Finds a file by id, through its owner's folder when the root cannot see it yet.
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
-trait FindsFilesThroughTheirOwner {
+class OwnedFileFinder {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IRootFolder          $rootFolder The root folder.
+	 * @param IUserMountCache|null $mountCache Names the owner of a file the root cannot see yet.
+	 */
+	public function __construct(
+		private readonly IRootFolder $rootFolder,
+		private readonly ?IUserMountCache $mountCache = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * The file with this id, or null when neither the root nor its owner's folder knows it.
 	 *
-	 * @param IRootFolder|null     $rootFolder The root folder, or null when it is unavailable.
-	 * @param IUserMountCache|null $mountCache Names the owner of a file the root cannot see yet.
-	 * @param int                  $fileId     The Nextcloud file id, 0 when there is none.
+	 * @param int $fileId The Nextcloud file id, 0 when there is none.
 	 *
 	 * @return File|null The file.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
-	protected function ownedFileById(?IRootFolder $rootFolder, ?IUserMountCache $mountCache, int $fileId): ?File {
-		if ($fileId <= 0 || $rootFolder === null) {
+	public function byId(int $fileId): ?File {
+		if ($fileId <= 0) {
 			return null;
 		}
 
-		$node = $rootFolder->getFirstNodeById($fileId);
+		$node = $this->rootFolder->getFirstNodeById($fileId);
 		if ($node instanceof File === true) {
 			return $node;
 		}
 
-		if ($mountCache === null) {
+		if ($this->mountCache === null) {
 			return null;
 		}
 
-		foreach ($mountCache->getMountsForFileId($fileId) as $mount) {
-			$owned = $rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
+		foreach ($this->mountCache->getMountsForFileId($fileId) as $mount) {
+			$owned = $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
 			if ($owned instanceof File === true) {
 				return $owned;
 			}
 		}
 
 		return null;
-	}//end ownedFileById()
-}//end trait
+	}//end byId()
+}//end class

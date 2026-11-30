@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zaakdossier;
 
 use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
 use OCA\Dossiq\Service\Zaakdossier\DocumentTypeResolver;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
 use OCA\Dossiq\Service\ZaakdossierService;
 use OCP\Files\File;
@@ -82,7 +83,12 @@ class GeneratedDocumentFilerTest extends TestCase {
 			fn (string $id): object => ($id === DocumentTypeResolver::class && $this->types !== null) ? $this->types : $writer
 		);
 
-		return new GeneratedDocumentFiler($dossier, $root, $session, $container);
+		return new GeneratedDocumentFiler(
+			dossier: $dossier,
+			files: new OwnedFileFinder(rootFolder: $root),
+			userSession: $session,
+			container: $container
+		);
 	}//end filer()
 
 	/**

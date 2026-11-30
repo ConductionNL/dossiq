@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zaakdossier;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\Zaakdossier\DocumentDefaults;
 use OCA\Dossiq\Service\Zaakdossier\DocumentIntegrityVerifier;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -95,7 +96,12 @@ class DocumentIntegrityVerifierTest extends TestCase {
 			}
 		);
 
-		return new DocumentIntegrityVerifier(settingsService: $settings, rootFolder: $root, defaults: $defaults, appConfig: $config);
+		return new DocumentIntegrityVerifier(
+			settingsService: $settings,
+			files: new OwnedFileFinder(rootFolder: $root),
+			defaults: $defaults,
+			appConfig: $config
+		);
 	}//end verifier()
 
 	/**
@@ -220,7 +226,12 @@ class DocumentIntegrityVerifierTest extends TestCase {
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueInt')->willReturn(value: 0);
 
-		return new DocumentIntegrityVerifier(settingsService: $settings, rootFolder: $root, defaults: $defaults, appConfig: $config);
+		return new DocumentIntegrityVerifier(
+			settingsService: $settings,
+			files: new OwnedFileFinder(rootFolder: $root),
+			defaults: $defaults,
+			appConfig: $config
+		);
 	}//end verifierOver()
 
 	/**
@@ -343,11 +354,16 @@ class DocumentIntegrityVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileTheRootCannotSeeYetIsHashedThroughItsOwnersFolder(): void {
-		$objects = $this->objects(rows: [['id' => 'd1', 'fileId' => 11, 'integrity' => ['algorithm' => 'sha256', 'value' => 'aaa']]]);
+		$objects = $this->objects(rows: [
+			['id' => 'd1', 'fileId' => 11, 'integrity' => ['algorithm' => 'sha256', 'value' => 'aaa']],
+		]);
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $objects);
 		$settings->method('getConfigValue')->willReturnCallback(
-			callback: static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'dossier_informatieobject_schema' => 'informatieobject'][$key] ?? $default
+			callback: static fn (string $key, string $default = ''): string => [
+				'register' => 'dossiq',
+				'dossier_informatieobject_schema' => 'informatieobject',
+			][$key] ?? $default
 		);
 
 		$file = $this->createMock(originalClassName: File::class);
@@ -368,7 +384,12 @@ class DocumentIntegrityVerifierTest extends TestCase {
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueInt')->willReturn(value: 0);
 
-		$verifier = new DocumentIntegrityVerifier(settingsService: $settings, rootFolder: $root, defaults: $defaults, appConfig: $config, mountCache: $mountCache);
+		$verifier = new DocumentIntegrityVerifier(
+			settingsService: $settings,
+			files: new OwnedFileFinder(rootFolder: $root, mountCache: $mountCache),
+			defaults: $defaults,
+			appConfig: $config
+		);
 
 		self::assertSame(expected: 1, actual: $verifier->verifyNext());
 		self::assertSame(expected: 'unchanged', actual: $objects->patched['d1']['integrity']['status']);
