@@ -206,7 +206,7 @@ title the page carries, so the requirement was the stale half, not the tests.
 #### Scenario: Doorlooptijd page renders heading
 - **GIVEN** an authenticated user on the Dossiq app
 - **WHEN** they navigate to the doorlooptijd page
-- **THEN** the main content MUST render a "Processing time" page heading, as `src/manifest.json` declares the page's title
+- **THEN** the main content MUST render a "Lead time" page heading, as `src/manifest.json` declares the page's title (board DqDoorlooptijd)
 - **AND** the page MUST NOT show an Internal Server Error
 - **AND** the dashboard body MUST render its widgets, not page chrome alone
 

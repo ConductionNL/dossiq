@@ -190,6 +190,11 @@ test.describe('Every statutory term lands on a working day', () => {
 			String(resumed.body?.endDateCurrent ?? ''),
 			'the recomputed end must be a day the calendar works, never Tweede Paasdag',
 		).not.toBe('2027-03-29')
+		const end = new Date(`${String(resumed.body?.endDateCurrent)}T12:00:00Z`)
+		expect(
+			[0, 6],
+			`the recomputed end ${String(resumed.body?.endDateCurrent)} must not fall in a weekend`,
+		).not.toContain(end.getUTCDay())
 		expect(
 			resumed.body?.status,
 			'the term must be running again, so the date above is a real resume',

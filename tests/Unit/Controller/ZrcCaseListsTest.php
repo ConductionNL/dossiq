@@ -170,14 +170,14 @@ class ZrcCaseListsTest extends TestCase {
 	public function testAListTheConsumerMayNotReadIsEmptiedWhenItIsAList(): void {
 		$this->autorisaties = [];
 		$controller = $this->controller(store: new ZrcCaseListsStore());
-		$method = new \ReflectionMethod($controller, 'filterCasesByAuthorisation');
+		$readAccess = (new \ReflectionMethod($controller, 'caseReadAccess'))->invoke($controller);
 
 		$text = new JSONResponse('not a list');
-		$this->assertSame($text, $method->invoke($controller, $text));
-		$this->assertSame('not a list', $text->getData());
+		$this->assertSame(expected: $text, actual: $readAccess->filtered(response: $text));
+		$this->assertSame(expected: 'not a list', actual: $text->getData());
 
 		$shapeless = new JSONResponse(['next' => 'x']);
-		$method->invoke($controller, $shapeless);
-		$this->assertSame(['next' => 'x', 'count' => 0, 'results' => []], $shapeless->getData());
+		$readAccess->filtered(response: $shapeless);
+		$this->assertSame(expected: ['next' => 'x', 'count' => 0, 'results' => []], actual: $shapeless->getData());
 	}//end testAListTheConsumerMayNotReadIsEmptiedWhenItIsAList()
 }//end class

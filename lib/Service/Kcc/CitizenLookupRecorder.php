@@ -122,16 +122,26 @@ class CitizenLookupRecorder {
 	/**
 	 * Write the lookup's row, answering false and logging when it could not be written.
 	 *
+	 * The row is written as a system operation. It is evidence the platform
+	 * keeps about the caller, not a write the caller makes: a refused caller
+	 * may create nothing in the register, and that refusal is exactly the
+	 * lookup that has to be recorded.
+	 *
 	 * @param CitizenLookup $lookup Who looked, at whom, whether it was permitted, the fields answered and the ground.
 	 *
 	 * @return bool Whether the row was written.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
 	private function recorded(CitizenLookup $lookup): bool {
 		try {
 			[$objectService, $register] = $this->target();
 
 			$row = $this->row(lookup: $lookup);
-			$this->saveObjectAsArray(objectService: $objectService, register: $register, schema: self::SCHEMA, object: $row);
+			$this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): ?array => $this->saveObjectAsArray(objectService: $objectService, register: $register, schema: self::SCHEMA, object: $row)
+			);
 
 			return true;
 		} catch (Throwable $e) {

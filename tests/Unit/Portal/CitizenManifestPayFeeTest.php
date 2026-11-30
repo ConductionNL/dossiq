@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ class CitizenManifestPayFeeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
 	 */
 	public function testAResidentsPortalCanReadTheFeeStateLive(): void {
 		foreach (['client', 'citizen'] as $audience) {

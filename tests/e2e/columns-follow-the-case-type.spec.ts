@@ -37,7 +37,13 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { getRequestToken, REGISTER } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	REGISTER,
+	RUN_PREFIX,
+	seedCase,
+} from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 // The app routes by path (vue-router history mode); a `#/cases` address lands
@@ -57,6 +63,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
+	await cleanupRunObjects(api, token, ['case'])
 	await api.dispose()
 })
 
@@ -149,6 +156,22 @@ test.describe('a case type carries its own columns', () => {
 	test('a case type that orders by its own date leads with the latest one', async ({
 		page,
 	}) => {
+		// Two handhaving cases of this run, decided a month apart and filed
+		// in the other order, so a list that merely kept filing order fails.
+		// A CI instance carries no demo data, so without them the folder is
+		// empty, draws no table, and there is no order to read.
+		const res = await api.get(`${CASE_TYPES}?identifier=handhavingszaak&_limit=5`)
+		expect(res.ok(), `read the handhaving case type -> ${res.status()}`).toBeTruthy()
+		const handhaving = ((await res.json()).results ?? []).find(
+			(row: any) => row.identifier === 'handhavingszaak',
+		)
+		expect(handhaving, 'the register ships the handhavingszaak case type').toBeTruthy()
+		const caseType = String(handhaving.id ?? handhaving['@self']?.id)
+		const earlier = `${RUN_PREFIX} handhaving decided in October`
+		const later = `${RUN_PREFIX} handhaving decided in November`
+		await seedCase(api, token, { title: later, caseType, besluitdatum: '2026-11-02' })
+		await seedCase(api, token, { title: earlier, caseType, besluitdatum: '2026-10-01' })
+
 		await page.goto(APP_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
@@ -162,10 +185,15 @@ test.describe('a case type carries its own columns', () => {
 			})
 			.toContain('Decision date')
 
-		const dates = await page.locator('table tbody tr td').allInnerTexts()
+		const rows = page.locator('table tbody tr')
+		await expect(rows.filter({ hasText: earlier })).toHaveCount(1)
+		await expect(rows.filter({ hasText: later })).toHaveCount(1)
+		const order = (await rows.allInnerTexts()).filter(
+			(text) => text.includes(earlier) || text.includes(later),
+		)
 		expect(
-			dates.length,
-			'the handhaving folder listed no rows, so the order cannot be read',
-		).toBeGreaterThan(0)
+			order[0],
+			'the case decided last does not lead, so the folder is not ordered by its decision date',
+		).toContain(later)
 	})
 })
