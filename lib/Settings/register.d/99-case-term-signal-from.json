@@ -1,5 +1,5 @@
 {
-  "_note": "deadline-signals-on-the-dashboard (REQ-SIG-004, board DqDashboard Termijnsignalen): termSignalFrom is the day a case enters the last quarter of its term, so the dashboard filters late cases and cases with under a quarter of their term left with one server-side filter. Declared after `deadline`, which it reads: save-time calculations run in declaration order and see the ones before them. case 1.62.0.",
+  "_note": "deadline-signals-on-the-dashboard (REQ-SIG-004, board DqDashboard Termijnsignalen): termSignalFrom is the day a case enters the last quarter of its term, so the dashboard filters late cases and cases with under a quarter of their term left with one server-side filter. Declared after `deadline`, which it reads: save-time calculations run in declaration order and see the ones before them. case 1.62.0; 1.65.0 declares the property the materialised value needs for its column.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,7 @@
   "components": {
     "schemas": {
       "case": {
-        "version": "1.62.0",
+        "version": "1.65.0",
         "configuration": {
           "x-openregister-calculations": {
             "termSignalFrom": {
@@ -68,6 +68,16 @@
                 }
               }
             }
+          }
+        },
+        "properties": {
+          "termSignalFrom": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "visible": false,
+            "title": "Term signal from",
+            "description": "The day the case enters the last quarter of its term, written by the termSignalFrom calculation. Declared as a property so OpenRegister gives the materialised value a column: a materialised calculation without a property has no column to land in, so the Deadline signals filter (termSignalFrom lte today) matched nothing on every case."
           }
         }
       }
