@@ -3485,3 +3485,14 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
         the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
         main). `StatelessReadersTest` now also holds the three readers to no static method.
+  - [x] 8sr2 Two more stateless readers are instances (3 method-level StaticAccess suppressions).
+        `Middleware/Support/ApiPathAliases` (`isDeprecated()`, `successorOf()`, `withVersionedAliases()`,
+        `isApiFallback()` and its private helpers) and `Registrar/ConfiguredAdapter::resolve()` (and its helpers) have no
+        static method left; `ApiContractMiddleware`, `SubstitutableAdapterRegistrar` (twice) and `appinfo/routes.php`
+        call them as `(new X())->...`, as in 8gv. Their constants stay (`DEPRECATED_SINCE`, `WITHOUT_SUCCESSOR`).
+        `StepConfigValidator` is left static on purpose: `process-step-configuration` REQ-001 names a static
+        `validate()` as its contract, so its suppression on `StepConfigCheck::errorsFor()` stays until that spec is
+        amended. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 111 to 108, `.debt-baseline.json` with it.
+        phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
+        `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
+        `StatelessReadersTest` now also holds both to no static method.

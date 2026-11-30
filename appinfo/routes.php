@@ -1385,7 +1385,7 @@ $extra = [
 // `class_exists()` autoloads without fatalling when the class is unavailable.
 if (class_exists('OCA\OpenRegister\AppHost\Routes') === true) {
     // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-    return \OCA\Dossiq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
+    return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
 }
 
 // Fallback: openregister is not installed. Reproduce `Routes::standard()`
@@ -1430,4 +1430,4 @@ foreach ($canonicalRoutes as $canonicalRoute) {
 $mergedRoutes   = array_merge($mergedRoutes, $extra);
 $mergedRoutes[] = $catchAllRoute;
 
-return \OCA\Dossiq\Middleware\Support\ApiPathAliases::withVersionedAliases(['routes' => $mergedRoutes]);
+return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(['routes' => $mergedRoutes]);

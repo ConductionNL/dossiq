@@ -69,7 +69,7 @@ class ConfiguredAdapterTest extends TestCase {
 			}
 		);
 
-		return ConfiguredAdapter::resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $container,
 			configKey: 'some_adapter_key',
 			interface: BerichtenboxAdapterInterface::class,
