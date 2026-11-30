@@ -57,8 +57,10 @@ import {
  */
 async function expectPageShell(page, route: string, heading: string) {
 	await navToRoute(page, route)
+	// The page's own title: a dashboard page draws it as its h1 in the board
+	// look, a public page as an h2, so the level is not part of the claim.
 	await expect(
-		page.getByRole('heading', { name: heading, level: 2 }).first(),
+		page.getByRole('heading', { name: heading }).first(),
 	).toBeVisible({ timeout: 15000 })
 	// A rendered heading rules out the Dashboard fallback and the empty-page
 	// placeholder; this rules out a shell that rendered around a 500.
@@ -69,7 +71,8 @@ test.describe('Dashboard page shells', () => {
 	test('process mining dashboard renders its bottleneck-analysis heading', async ({
 		page,
 	}) => {
-		await expectPageShell(page, ProcessMiningDashboard, 'Process mining')
+		// The manifest page title (src/manifest.json `/process-mining`).
+		await expectPageShell(page, ProcessMiningDashboard, 'Process analysis')
 	})
 
 	// Tenant onboarding was retired as an app page by page-topology-cleanup (B3)
@@ -79,6 +82,9 @@ test.describe('Dashboard page shells', () => {
 		page,
 	}) => {
 		await page.goto(`/index.php${TenantOnboardingAdminSettings}`)
+		// The admin page is tabbed now, and the section sits on Advanced
+		// (AdminRoot.vue `#tab-advanced`).
+		await page.getByRole('tab', { name: /^Advanced/ }).click()
 		// AdminRoot mounts its sections lazily as the viewport reaches them, and
 		// this one is 14th of 16 — well below the fold on first paint. Without
 		// scrolling them in, the assertion fails for position rather than for
