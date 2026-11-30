@@ -12,6 +12,8 @@ import logger from '../logger.js'
  * read back by every user's boot.
  *
  * @return {string} The endpoint URL.
+ *
+ * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
  */
 function overrideUrl() {
 	return generateUrl('/apps/buildiq/api/app-overrides/dossiq')
@@ -24,6 +26,8 @@ function overrideUrl() {
  * reads).
  *
  * @return {boolean}
+ *
+ * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
  */
 function isBuildiqAvailable() {
 	return Boolean(useAppStatus('buildiq').enabled.value || useAppStatus('openbuild').enabled.value)
@@ -54,6 +58,8 @@ export function editBase(built) {
  *
  * @param {unknown} data The answer.
  * @return {boolean}
+ *
+ * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
  */
 export function isNonEmptyDelta(data) {
 	return data !== null
