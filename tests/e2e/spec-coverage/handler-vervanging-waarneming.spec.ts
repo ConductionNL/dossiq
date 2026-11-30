@@ -246,6 +246,28 @@ async function listSubstitutions(
 }
 
 /**
+ * The notice dossiq sent one user about one substitution, read from that
+ * user's own Nextcloud notifications (the bell), or null while it has not
+ * arrived. Read over OCS as the recipient, so it is what they would see.
+ *
+ * @param ctx The recipient's request context.
+ * @param substitutionId The substitution the notice is about.
+ * @return The notification, or null.
+ */
+async function noticeFor(ctx: APIRequestContext, substitutionId: string): Promise<any | null> {
+	const res = await ctx.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json', {
+		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+	})
+	if (res.ok() === false) {
+		return null
+	}
+	const rows: any[] = (await res.json())?.ocs?.data ?? []
+	return rows.find((row) => row.app === 'dossiq'
+		&& row.object_type === 'substitution'
+		&& String(row.object_id) === substitutionId) ?? null
+}
+
+/**
  * The caseType a case row points at, however the API spelled it.
  *
  * A reference comes back as the uuid string on a plain read and as an expanded
@@ -630,6 +652,20 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			String(stored?.createdBy ?? ''),
 			'createdBy = the handler who registered it, not the coordinator path',
 		).toBe(PLAIN_USER)
+
+		// AND the waarnemer is told: a notice in their own bell naming whom
+		// they cover and the period. The handler registered it themselves, so
+		// they get none.
+		await expect
+			.poll(async () => (await noticeFor(api, id))?.subject ?? null, {
+				message: 'the waarnemer must receive a notification of the registration',
+				timeout: 30_000,
+			})
+			.toBe('You were registered as substitute')
+		const notice = await noticeFor(api, id)
+		expect(String(notice?.message ?? ''), 'the notice names the handler and the period').toContain(PLAIN_USER)
+		expect(String(notice?.message ?? '')).toContain(isoDay(37))
+		expect(await noticeFor(plainApi, id), 'the handler who registered it is not notified').toBeNull()
 	})
 
 	/**
@@ -744,6 +780,20 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 				+ 'parties named on the row',
 		).toBe(ADMIN_USER)
 		expect(String(stored?.status ?? '')).toBe('active')
+
+		// AND the absent handler is told who covers them, because somebody
+		// else registered it. (The waarnemer's own notice is the handler test
+		// above; this deputy id is not an account that can read a bell.)
+		await expect
+			.poll(async () => (await noticeFor(plainApi, id))?.subject ?? null, {
+				message: 'the absent handler must be notified of a registration made for them',
+				timeout: 30_000,
+			})
+			.toBe('A substitute was registered for you')
+		expect(
+			String((await noticeFor(plainApi, id))?.message ?? ''),
+			'the notice names the waarnemer',
+		).toContain(deputy)
 	})
 
 	/**
