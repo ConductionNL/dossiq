@@ -1,0 +1,12 @@
+{
+  "id": "a974dfb1-4a3d-5b61-882a-75bc214200ad",
+  "title": "Uittreksel Handelsregister",
+  "description": "Bestellen, betalen, leveren.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\": \"5c3f33fa-8ca2-5f46-8aea-6213a5db4eb2\", \"title\": \"Bestelling registreren\", \"order\": 1, \"isRequired\": true, \"description\": \"Leg vast wat er is besteld en voor welke onderneming.\", \"status\": \"b5cff012-d5f1-5c99-b9e1-9df6b4b3d61c\"}, {\"id\": \"a983e701-1d7a-5a57-aade-0355b488dec7\", \"title\": \"Betaling controleren\", \"order\": 2, \"isRequired\": true, \"description\": \"Controleer de betaling en lever het product.\", \"status\": \"d4003b8b-756a-57d9-bbc7-b05f61f76b8c\"}]",
+  "transitions": "[{\"id\": \"ecb57f31-0068-5788-ba43-21dd1e792d0b\", \"label\": {\"nl\": \"Betaling ontvangen\", \"en\": \"Payment received\"}, \"guards\": [{\"type\": \"requiredField\", \"field\": \"datumBetaling\"}], \"fromStatus\": \"b5cff012-d5f1-5c99-b9e1-9df6b4b3d61c\", \"toStatus\": \"d4003b8b-756a-57d9-bbc7-b05f61f76b8c\", \"automaticActions\": []}, {\"id\": \"d43458a2-ef51-5393-a102-bd7ac57a9827\", \"label\": {\"nl\": \"Leveren\", \"en\": \"Deliver\"}, \"guards\": [{\"type\": \"requiredDocument\", \"documentType\": \"Uittreksel\"}], \"fromStatus\": \"d4003b8b-756a-57d9-bbc7-b05f61f76b8c\", \"toStatus\": \"e67596ae-422c-5694-9c56-23094d3c63dc\", \"automaticActions\": [{\"type\": \"notify\", \"roleName\": \"Besteller\", \"message\": \"Uw uittreksel staat klaar.\"}]}, {\"id\": \"b453b99a-901f-56b9-8525-ec5d83652bdd\", \"label\": {\"nl\": \"Bestelling annuleren\", \"en\": \"Cancel the order\"}, \"guards\": [], \"fromStatus\": \"b5cff012-d5f1-5c99-b9e1-9df6b4b3d61c\", \"toStatus\": \"808cee72-792f-5fec-9066-bd538f9fb574\", \"automaticActions\": []}]",
+  "caseType": "fd42a55f-3774-5fce-967b-e51efba9c692",
+  "lifecycleStatus": "published"
+}
