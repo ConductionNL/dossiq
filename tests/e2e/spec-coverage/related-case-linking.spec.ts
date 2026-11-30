@@ -5,11 +5,14 @@
  * Gate-19 spec-coverage tests for the related-case-linking UI surface
  * (the "Related cases" panel on the case detail).
  *
- * These tests drive a real browser against the case detail. They are
- * defensively guarded: the panel is data-dependent, needing at least one case
- * to exist. On a fresh or unseeded register the test SKIPS with a clear reason
- * rather than failing, which distinguishes a data gap from a genuine UI defect
- * (see the gate-19 live-verify deploy-reality note).
+ * These tests drive a real browser against the case detail of a case this
+ * file seeds itself. They used to open the FIRST row of All cases and skip
+ * when the tab did not attach; on an instance where that row is a case the
+ * administrator does not handle, the case page opens behind the "Why are you
+ * opening this case?" purpose gate, no tab strip renders, and the file
+ * reported a skip while running nothing (live 30 Nov 2026). A seeded case
+ * created by the administrator opens straight to its tabs, so a missing tab
+ * is now a red, not a skip.
  *
  * Backend behaviour (typed storage, bidirectional consistency, guards, ZGW
  * mapping) is proven by PHPUnit (CaseRelationService/Controller) and Newman
@@ -17,94 +20,59 @@
  * in the spec.
  */
 
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, navTo } from '../helpers/nav.ts'
+import { openCasePanel } from '../helpers/case-panels.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	objectId,
+	REGISTER,
+	RUN_PREFIX,
+	seedCase,
+	seedStateMachine,
+} from '../helpers/fixtures.ts'
+import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+
+let api: APIRequestContext
+let token = ''
+let caseId = ''
+
+test.beforeAll(async ({ playwright, baseURL }) => {
+	api = await playwright.request.newContext({ baseURL })
+	token = await getRequestToken(api)
+	const machine = await seedStateMachine(api, token)
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Gerelateerde zaken`,
+			caseType: machine.caseTypeId,
+			description: 'Seeded by the related-case-linking layer.',
+		}),
+	)
+	expect(caseId, 'the seeded case has an id').not.toBe('')
+})
+
+test.afterAll(async () => {
+	await cleanupRunObjects(api, token)
+	await api.dispose()
+})
 
 /**
- * Open the first case in the case list, or skip when none exists / the list
- * does not render (unseeded register or deploy mismatch).
- */
-async function openFirstCaseOrSkip(page) {
-	// NOT wrapped in `.catch(() => {})`. A missing sidebar label is a rename
-	// this suite has to notice, and swallowing it here would run every test
-	// below against whatever the Dashboard happens to render — green, and
-	// asserting nothing. The skip below is for absent DATA, not a broken menu.
-	await navTo(page, /^(All cases|Alle zaken)$/)
-	await dismissSupportDialog(page).catch(() => {})
-	// Scoped to the list table on purpose. Unscoped, `.list-item` ALSO matches
-	// Nextcloud's user-menu entries in the global header ("admin View profile",
-	// "Set status", "Appearance and accessibility"), which are attached to the
-	// DOM but never visible. `.first()` therefore resolved to a hidden menu
-	// entry rather than a case: the `waitFor({ state: 'attached' })` below
-	// passed in ~50ms against the wrong element, and the click after it could
-	// never become actionable, so each test here burned its entire budget and
-	// died reporting "Target page, context or browser has been closed" from the
-	// teardown. Measured 2026-09-02 on /cases: the old selector matched 9
-	// elements, every one of them a user-menu item and none of them a row.
-	const row = page.locator('tbody tr, .viewTableRow').first()
-	// This gate gives the WHOLE FILE its verdict, and it used `count()` — one
-	// snapshot, no retry — immediately after navigating. Firing early skipped
-	// every test here (3 skipped, 0 executed), which the skip-discipline gate
-	// reports as a spec file that ran nothing. Wait for a row before deciding
-	// the list is empty.
-	const hasRow = await row
-		.waitFor({ state: 'attached', timeout: 25_000 })
-		.then(() => true)
-		.catch(() => false)
-	if (!hasRow) {
-		test.skip(
-			true,
-			'no case rows rendered within 25s, so there is nothing to open a related-cases tab on. This is data-dependence on a seeded register, not a missing feature: the Related cases panel is declared on CaseDetail as widgetId case-related.',
-		)
-		return false
-	}
-	await row.click().catch(() => {})
-	await page.waitForTimeout(1000)
-	return true
-}
-
-/**
- * The "Related cases" tab on CaseDetail.
- *
- * This used to be scoped to `aside.app-sidebar` because the case-detail BODY
- * carried a second tab strip with a panel ALSO labelled "Related cases", and an
- * unscoped `getByRole('tab', …).first()` would silently drive the body strip
- * under the sidebar's name.
- *
- * That collision is gone, and so is the sidebar strip. Measured on 2026-09-02
- * against the deployed build: CaseDetail rendered NINE tabs (Notes, Files,
- * Related cases, Sub-cases, Mail, Appointments, Decisions, Contacts,
- * Locations), `aside.app-sidebar` contained ZERO of them, and exactly ONE was
- * named "Related cases". The case-detail rewrite moved every tab into the body.
- *
- * The strip is SIX tabs now, and the one this file wants is `Related`, which
- * holds the related-cases list and the sub-cases list as sections. So the tab
- * name here is not the panel name any more, and the assertions below scope to
- * the section rather than to the panel.
- *
- * So the sidebar scoping now matches nothing. It did not fail loudly: it fed a
- * `test.skip` that blamed a stale deployment, and all three tests in this file
- * reported green while running nothing.
+ * Open the seeded case on its detail page.
  *
  * @param page The Playwright page.
- * @return A locator for the Related cases tab.
  */
-function relatedCasesTab(page: Page) {
-	return page.getByRole('tab', { name: 'Related', exact: true }).first()
+async function openSeededCase(page: Page) {
+	await page.goto(`/index.php/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
+	await dismissSupportDialog(page).catch(() => {})
+	await expect(page.locator('.cn-tabs-widget')).toBeVisible({ timeout: 30_000 })
 }
 
 test.describe('Related cases section (related-case-linking)', () => {
-	// 120s, not the 30s default, and the row wait in the helper is 25s rather
-	// than 8s. Both are sized from measurement: on 2026-09-02 `navTo` alone
-	// took 21s against the target instance, before any row had to render, so
-	// the default budget could not fit the work this file does.
-	//
-	// Sizing the row wait too small does not fail loudly here, it SKIPS: that
-	// wait feeds a `test.skip`, so a short window reports "no case rows" for a
-	// list that was still loading and the whole file then runs nothing while
-	// reporting green.
+	// 120s, not the 30s default: seeding, the page load and the related
+	// section's asynchronous read (about 6 s measured on 2026-09-03) together
+	// do not fit the default budget on a php -S instance.
 	test.describe.configure({ timeout: 120_000 })
 	// @e2e exclude The scenario this used to cite, "Section lists relations
 	// with navigation", is not met by the running app: a relation stored on
@@ -115,40 +83,16 @@ test.describe('Related cases section (related-case-linking)', () => {
 	// scenario carries the same reason on the spec side. What is left here is
 	// a mount-and-resolve guard for the section, and it claims nothing more.
 	test('the Related cases panel mounts and resolves', async ({ page }) => {
-		const opened = await openFirstCaseOrSkip(page)
-		if (!opened) return
+		await openSeededCase(page)
 
-		// The "Related cases" tab on CaseDetail. It renders the generic
-		// `case-related` widget: the bespoke RelatedCasesSection was retired on
-		// 2026-09-03 because the case-detail rewrite had already replaced it and
-		// left it reachable from nothing.
-		const tab = relatedCasesTab(page)
-		// `count()` takes ONE snapshot and cannot retry, so this fired the
-		// instant the panel had not painted yet, and then blamed a deployment
-		// for it. Wait for the tab to attach before concluding it is absent.
-		const present = await tab
-			.waitFor({ state: 'attached', timeout: 20_000 })
-			.then(() => true)
-			.catch(() => false)
-		if (!present) {
-			test.skip(
-				true,
-				'the Related cases tab did not attach within 20s. It is declared on CaseDetail as widgetId case-related, so treat this as a rendering or seeding problem on the target instance rather than a missing build.',
-			)
-			return
-		}
-		await tab.click()
-		// The panel must RESOLVE, not merely mount. It fetches its relations
-		// asynchronously and showed "Loading …" for about 6s when measured on
-		// 2026-09-03, so asserting visibility alone would pass against the
-		// spinner and prove nothing about the listing.
-		// The related-cases SECTION, not the panel. The Related tab carries the
-		// sub-cases list under this one since the strip was folded,
-		// and `not.toContainText(/Loading/i)` over the whole panel would be
-		// satisfied by whichever half resolved first.
-		const panel = page.locator(
-			'.cn-tabs-widget .cn-tabs__content > [role="tabpanel"]:not([hidden]) [data-testid="cn-section-case-related"]',
-		)
+		// Related is one of the tabs the strip folds into its overflow menu
+		// (manifest case-related-panel); openCasePanel reaches it either way and
+		// returns the related-cases SECTION, not the whole panel: the tab also
+		// holds the sub-cases and objects lists, and `not.toContainText(/Loading/)`
+		// over the whole panel would be met by whichever half resolved first.
+		// On a case the administrator created there is no purpose gate in front
+		// of the strip, so a tab or section that does not render is a red.
+		const panel = await openCasePanel(page, 'relatedCases')
 		await expect(panel).toBeVisible({ timeout: 20000 })
 		await expect(panel).not.toContainText(/Loading/i, { timeout: 30000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')

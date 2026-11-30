@@ -70,7 +70,27 @@ class CrossAppListenerRegistrar {
 		$this->registerDeliveryListeners(context: $context);
 		$this->registerIntakeListeners(context: $context);
 		$this->registerPortalListeners(context: $context);
+		$this->registerConnectionListeners(context: $context);
 	}//end register()
+
+	/**
+	 * Report the Document templates connection when an app it depends on changes.
+	 *
+	 * Below integriq's own AppEnableEvent listener, which creates the row the
+	 * report lands on (see {@see \OCA\Dossiq\Listener\TemplatesConnectionListener}).
+	 * By name, like the rest of this registrar.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function registerConnectionListeners(IRegistrationContext $context): void {
+		foreach (['OCP\App\Events\AppEnableEvent', 'OCP\App\Events\AppDisableEvent'] as $appEvent) {
+			$context->registerEventListener($appEvent, 'OCA\Dossiq\Listener\TemplatesConnectionListener', -100);
+		}
+	}//end registerConnectionListeners()
 
 	/**
 	 * Take back what the apps that own mail and documents did for a case.
@@ -109,6 +129,13 @@ class CrossAppListenerRegistrar {
 		$context->registerEventListener(
 			'OCA\Filinq\Event\SigningConcludedEvent',
 			'OCA\Dossiq\Listener\SigningConcludedListener'
+		);
+		// A decision template on a vendor engine renders asynchronously:
+		// filinq announces the filed document (or the vendor's failure) and
+		// the waiting beschikking records it. By name, as the two above.
+		$context->registerEventListener(
+			'OCA\Filinq\Event\VendorRenderSettledEvent',
+			'OCA\Dossiq\Listener\VendorRenderSettledListener'
 		);
 	}//end registerOwnedStepListeners()
 

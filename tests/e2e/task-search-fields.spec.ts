@@ -235,10 +235,44 @@ test.describe('the Tasks index offers its search fields', () => {
 		// `TaskInboxCriteria` has no assignee predicate, so a picker here
 		// would answer about everybody while looking like it answered about
 		// one person. See tasks.md 1.1.
+		// Scoped to the filter tab: the Columns tab lists the table's own
+		// Assignee COLUMN as a show/hide switch (nextcloud-vue#2543), which is
+		// a column, not a filter, and must not count here.
 		await expect(
-			sidebar.getByText(/^(Assignee|Toegewezen aan)$/),
+			sidebar.locator('#tab-search-tab').getByText(/^(Assignee|Toegewezen aan)$/),
 			'the sidebar must not offer a filter the engine cannot answer',
 		).toHaveCount(0)
+	})
+})
+
+test.describe('Search the tasks by their words', () => {
+	// The page's search box sends its term to the inbox as `_search`
+	// (nextcloud-vue 2.269.3: the tasks source declares the parameter and the
+	// inbox store forwards it), and OpenRegister's TaskInboxCriteria keeps the
+	// tasks whose title or description holds it. Before that the box left
+	// every row in place: a search that narrows nothing.
+	test('the search box keeps the task whose title holds the words', async ({ page }) => {
+		await openTasksWithFilters(page)
+		await page.getByRole('button', { name: CHIPS.all }).click()
+
+		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
+		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
+
+		const label = /^(Search in this list|Zoeken in deze lijst)$/
+		await page
+			.getByRole('searchbox', { name: label })
+			.or(page.getByRole('textbox', { name: label }))
+			.first()
+			.fill(`${RUN_PREFIX} beta-task`)
+
+		await expect(
+			row(page, 'beta-task'),
+			'the task whose title holds the words stays',
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			row(page, 'alpha-task'),
+			'a task whose title does not hold them is gone',
+		).toHaveCount(0, { timeout: 20_000 })
 	})
 })
 

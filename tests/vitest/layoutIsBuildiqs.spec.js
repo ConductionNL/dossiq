@@ -93,6 +93,12 @@ describe('the layout is buildiq\'s', () => {
 			$emit: vi.fn(),
 			saveUserLayout: vi.fn(),
 			geometryFrom: (u) => ({ gridX: u.gridX, gridY: u.gridY, gridWidth: u.gridWidth, gridHeight: u.gridHeight }),
+			layoutPanel: false,
+		}
+		// nc-vue 2.270 decides through keepsUserLayout (userLayout or the
+		// layout panel); older releases read userLayout directly.
+		if (CnDashboardPage.computed.keepsUserLayout) {
+			context.keepsUserLayout = CnDashboardPage.computed.keepsUserLayout.call(context)
 		}
 		context.showsUserLayout = CnDashboardPage.computed.showsUserLayout.call(context)
 		return context

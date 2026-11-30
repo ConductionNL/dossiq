@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
  */
 
 declare(strict_types=1);
@@ -15,8 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Remedy;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -36,18 +36,19 @@ class RemedyLodgingTest extends TestCase {
 	private RemedyObjectServiceDouble $objects;
 
 	/**
-	 * @var BezwaarCreationHook&\PHPUnit\Framework\MockObject\MockObject
+	 * @var RoleLinkServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private BezwaarCreationHook $hook;
+	private RoleLinkServiceInterface $links;
 
 	/**
 	 * Build the service around a decided Woo case whose case type declares bezwaar, 42 days.
 	 *
-	 * @param string $remedyCaseType The case type the remedy opens.
+	 * @param string      $remedyCaseType The case type the remedy opens.
+	 * @param string|null $role           The role that case type contests a decision by.
 	 *
 	 * @return RemedyLodging
 	 */
-	private function lodging(string $remedyCaseType = 'bezwaar-type'): RemedyLodging {
+	private function lodging(string $remedyCaseType = 'bezwaar-type', ?string $role = 'contests'): RemedyLodging {
 		$this->objects = new RemedyObjectServiceDouble();
 		$this->objects->decisions = [
 			['id' => 'decision-old', 'case' => 'woo-1', 'decisionDate' => '2026-09-01'],
@@ -65,12 +66,13 @@ class RemedyLodgingTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => $remedyCaseType]);
 
-		$this->hook = $this->createMock(BezwaarCreationHook::class);
+		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
+		$this->links->method('roleTo')->willReturn($role);
 
 		return new RemedyLodging(
 			settingsService: $settings,
 			caseRemedy: $remedy,
-			objections: $this->hook,
+			links: $this->links,
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 		);
@@ -83,9 +85,14 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testAnObjectionOpensItsOwnCase(): void {
 		$lodging = $this->lodging();
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-1', 'decision-1', $this->callback(static fn (array $p): bool => $p['grounds'] === 'Onevenredig' && $p['isTimely'] === true))
-			->willReturn(['id' => 'objection-1']);
+		$this->links->expects($this->once())->method('link')
+			->with(
+				'bezwaar-1',
+				'contests',
+				'decision-1',
+				$this->callback(callback: static fn (array $p): bool => $p['grounds'] === 'Onevenredig' && $p['isTimely'] === true)
+			)
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'Onevenredig']);
 
@@ -105,7 +112,7 @@ class RemedyLodgingTest extends TestCase {
 	public function testNoDecisionAnswers409AndCreatesNothing(): void {
 		$lodging = $this->lodging();
 		$this->objects->decisions = [];
-		$this->hook->expects($this->never())->method('onBezwaarCreated');
+		$this->links->expects($this->never())->method('link');
 
 		try {
 			$lodging->lodge('woo-1', ['receivedChannel' => 'brief', 'grounds' => 'x']);
@@ -141,7 +148,7 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testAFailedObjectionRecordLeavesNoCase(): void {
 		$lodging = $this->lodging();
-		$this->hook->method('onBezwaarCreated')->willThrowException(new RuntimeException('objection schema refused the payload'));
+		$this->links->method('link')->willThrowException(new RuntimeException('objection schema refused the payload'));
 
 		try {
 			$lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'email', 'grounds' => 'x']);
@@ -152,6 +159,26 @@ class RemedyLodgingTest extends TestCase {
 
 		$this->assertSame(['bezwaar-1'], $this->objects->deleted);
 	}//end testAFailedObjectionRecordLeavesNoCase()
+
+	/**
+	 * A remedy case type that declares no role contesting a decision records no
+	 * objection and keeps no case.
+	 *
+	 * @return void
+	 */
+	public function testARemedyCaseTypeWithoutAContestingRoleLeavesNoCase(): void {
+		$lodging = $this->lodging(role: null);
+		$this->links->expects($this->never())->method('link');
+
+		try {
+			$lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'x']);
+			$this->fail(message: 'a remedy case without its objection was answered as lodged');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'The remedy case type declares no role that contests a decision.', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: ['bezwaar-1'], actual: $this->objects->deleted);
+	}//end testARemedyCaseTypeWithoutAContestingRoleLeavesNoCase()
 
 	/**
 	 * Received within six weeks of the day after the decision was made known: timely.
@@ -182,7 +209,7 @@ class RemedyLodgingTest extends TestCase {
 		$lodging = new RemedyLodging(
 			settingsService: $this->createMock(\OCA\Dossiq\Service\SettingsService::class),
 			caseRemedy: $this->createMock(\OCA\Dossiq\Service\Beschikking\CaseRemedy::class),
-			objections: $this->createMock(BezwaarCreationHook::class),
+			links: $this->createMock(originalClassName: RoleLinkServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			timerService: $timer,
@@ -200,9 +227,9 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testALateObjectionIsRegisteredAndMarked(): void {
 		$lodging = $this->lodging();
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-1', 'decision-1', $this->callback(static fn (array $p): bool => $p['isTimely'] === false))
-			->willReturn(['id' => 'objection-2']);
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(callback: static fn (array $p): bool => $p['isTimely'] === false))
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-2']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2026-12-21', 'receivedChannel' => 'balie', 'grounds' => 'x']);
 

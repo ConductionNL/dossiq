@@ -429,9 +429,11 @@ test.describe('Case objects', () => {
 		expect(String(stored.description)).toBe('The shed at the back')
 
 		const widget = await openObjectsTab(page, formCaseId)
-		await expect(
-			widget.locator('tbody tr').filter({ hasText: TYPED_ID }),
-		).toHaveCount(1, { timeout: 20_000 })
+		const row = widget.locator('tbody tr').filter({ hasText: TYPED_ID })
+		await expect(row).toHaveCount(1, { timeout: 20_000 })
+		// The THEN names all three on the row, not only in the stored object.
+		await expect(row, 'the row shows the object type').toContainText(BUILDING_TYPE)
+		await expect(row, 'the row shows the description').toContainText('The shed at the back')
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#a-link-without-an-object-type-is-refused

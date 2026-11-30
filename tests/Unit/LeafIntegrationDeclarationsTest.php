@@ -180,11 +180,14 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	}//end mergedSchemas()
 
 	/**
-	 * Only `case` and the work queue (`mailIntakeEntry`) offer a create-from-email button, the two blocks board MlConnections draws.
+	 * Only `case` offers a create-from-email button. The work queue is a block
+	 * on the case (`mailBlocks` key `queue`), not a schema of its own: the
+	 * intake log (`mailIntakeEntry`) is no longer offered in the Mail panel
+	 * (Ruben, 24 Nov; register.d/36-case-mail-blocks.json).
 	 *
 	 * @return void
 	 */
-	public function testExactlyTwoSchemasCarryAMailTemplate(): void {
+	public function testOnlyTheCaseCarriesAMailTemplate(): void {
 		$schemas = $this->mergedSchemas();
 
 		$carrying = [];
@@ -196,11 +199,41 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 
 		sort($carrying);
 		$this->assertSame(
-			['case', 'mailIntakeEntry'],
+			['case'],
 			$carrying,
 			'a schema declaring a template gets a create button in the Mail sidebar, so the set is exact'
 		);
-	}//end testExactlyTwoSchemasCarryAMailTemplate()
+	}//end testOnlyTheCaseCarriesAMailTemplate()
+
+	/**
+	 * Every template the Mail panel prefills from: the case's own and each of
+	 * its mail blocks' templates, keyed by a label for the failure message.
+	 *
+	 * @param array<string, mixed> $case The merged case schema.
+	 *
+	 * @return array<string, array<string, mixed>> The templates.
+	 */
+	private function caseMailTemplates(array $case): array {
+		$templates = ['case' => $case['configuration']['mailObjectTemplate']];
+		foreach (($case['configuration']['mailBlocks'] ?? []) as $block) {
+			if (isset($block['template']) === true) {
+				$templates['case block ' . $block['key']] = $block['template'];
+			}
+		}
+
+		return $templates;
+	}//end caseMailTemplates()
+
+	/**
+	 * The case offers the two blocks the decision names: Case and Work queue.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseOffersTheCaseAndWorkQueueBlocks(): void {
+		$blocks = ($this->mergedSchemas()['case']['configuration']['mailBlocks'] ?? []);
+
+		$this->assertSame(expected: ['case', 'queue'], actual: array_column($blocks, 'key'));
+	}//end testTheCaseOffersTheCaseAndWorkQueueBlocks()
 
 	/**
 	 * Every template key is a real property, and every value a scalar.
@@ -210,9 +243,8 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	public function testEveryTemplateKeyIsARealProperty(): void {
 		$schemas = $this->mergedSchemas();
 
-		foreach (['case', 'mailIntakeEntry'] as $name) {
-			$template = $schemas[$name]['configuration']['mailObjectTemplate'];
-			$properties = $schemas[$name]['properties'];
+		$properties = $schemas['case']['properties'];
+		foreach ($this->caseMailTemplates(case: $schemas['case']) as $name => $template) {
 
 			$this->assertNotSame([], $template, sprintf('%s must declare a template', $name));
 
@@ -240,14 +272,10 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	public function testNoTemplatePrefillsAnIdentity(): void {
 		$schemas = $this->mergedSchemas();
 
-		$forbidden = [
-			'case' => ['initiatorSourceId', 'initiatorType', 'requester'],
-			'mailIntakeEntry' => ['case'],
-		];
+		$forbidden = ['initiatorSourceId', 'initiatorType', 'requester'];
 
-		foreach ($forbidden as $name => $fields) {
-			$template = $schemas[$name]['configuration']['mailObjectTemplate'];
-			foreach ($fields as $field) {
+		foreach ($this->caseMailTemplates(case: $schemas['case']) as $template) {
+			foreach ($forbidden as $field) {
 				$this->assertArrayNotHasKey(
 					$field,
 					$template,
@@ -399,7 +427,7 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	}//end testNoCodePathLinksTasksToDeck()
 
 	/**
-	 * Both create-from-email schemas carry the Mail sidebar's own sentinel.
+	 * The create-from-email schema carries the Mail sidebar's own sentinel.
 	 *
 	 * 🔴 A TEMPLATE WITHOUT `mail` IN `linkedTypes` IS DARK. The sidebar builds
 	 * its schema list by filtering on `linkedTypes.includes('mail')` and draws
@@ -412,7 +440,7 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	public function testTheMailTemplatesAreActuallyReachable(): void {
 		$declared = $this->allLinkedTypes();
 
-		foreach (['case', 'mailIntakeEntry'] as $name) {
+		foreach (['case'] as $name) {
 			$this->assertContains(
 				'mail',
 				($declared[$name] ?? []),

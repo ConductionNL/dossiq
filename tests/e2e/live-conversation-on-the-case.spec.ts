@@ -165,15 +165,28 @@ test.describe('a live conversation on the case', () => {
 			description: `${RUN_PREFIX} the complainant asked to be heard`,
 			receiptDate: new Date().toISOString().slice(0, 10),
 		})
+		// A hearing is planned while the complaint is being handled:
+		// ComplaintService allows in_handling -> hoorgesprek_planned only, and
+		// a complaint is born `received`, so it is walked there first.
+		for (const status of ['receipt_confirmed', 'in_handling']) {
+			const moved = await request.post(
+				`${APP_BASE}/api/complaints/${objectId(complaint)}/transition`,
+				{
+					headers: { requesttoken: token, 'Content-Type': 'application/json' },
+					data: { status },
+				},
+			)
+			expect(moved.ok(), `complaint -> ${status}: ${await moved.text()}`).toBeTruthy()
+		}
 
 		const res = await request.post(
 			`${APP_BASE}/api/complaints/${objectId(complaint)}/hearings`,
 			{
 				headers: { requesttoken: token, 'Content-Type': 'application/json' },
 				data: {
-					date: new Date(Date.now() + 86_400_000)
-						.toISOString()
-						.slice(0, 10),
+					// The hearing schema declares `date` as a date-time: a hearing
+					// is at a moment, and a bare date is refused by OpenRegister.
+					date: new Date(Date.now() + 86_400_000).toISOString(),
 					type: 'videogesprek',
 				},
 			},

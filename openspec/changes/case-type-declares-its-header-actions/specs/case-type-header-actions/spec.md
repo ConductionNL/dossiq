@@ -41,4 +41,22 @@ The complaint case type and the grant case type in the shipped register SHALL de
 
 - **GIVEN** the shipped grant case type
 - **WHEN** a handler opens a grant case
-- **THEN** the header SHALL show Pay advance, Amend decision and Edit, with Adopt as the primary button
+- **THEN** the header SHALL show Pay advance and Edit, with Adopt as the primary button
+- **AND** Amend decision SHALL NOT be in the row until decidiq owns besluit amendments (decision 2026-11-30; board DqSubsidie amended to match)
+
+#### Scenario: Paying an advance raises the next instalment once
+
+- **GIVEN** a grant case whose decision has an unpaid instalment planned for a later date, with an amount and no unmet condition
+- **WHEN** the handler chooses Pay advance
+- **THEN** that instalment SHALL be raised with finance today through the same path as the daily payment run
+- **AND** the daily run SHALL NOT raise it a second time
+- **AND** a case with no such instalment SHALL be told there is nothing left to pay in advance
+
+#### Scenario: Recording a finding keeps it on the case
+
+- **GIVEN** a complaint whose case type declares the verdicts upheld, partly upheld and dismissed
+- **WHEN** the handler records a finding with a verdict and a motivation
+- **THEN** the finding SHALL be stored as its own record on the case, with who recorded it and when
+- **AND** the Verdict card SHALL show the newest finding
+- **AND** the case SHALL stay open, its result picked when it is closed
+- **AND** a verdict the case type does not declare, or an empty motivation, SHALL be refused

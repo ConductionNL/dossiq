@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction / Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The dashboard widget entry: which widgets it registers with the library,
+ * The dashboard widgets module: which widgets it builds with the library,
  * what each one reads, and how the widget app is set up.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -16,15 +16,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
+vi.mock('@nextcloud/router', () => ({ generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}` }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one, other, count) => (count === 1 ? one : other) }))
 vi.mock('../../src/views/widgets/StartCaseWidget.vue', () => ({ default: { name: 'StartCaseWidget' } }))
 vi.mock('../../src/pinia.js', () => ({ default: { name: 'pinia' } }))
 
 const byId = (id) => registered.widgets.find((widget) => widget.id === id)
 
-describe('dashboardWidgets entry', () => {
+describe('dashboardWidgets module', () => {
 	beforeAll(async () => {
-		await import('../../src/dashboardWidgets.js')
+		await import('../../src/dashboardWidgetsApp.js')
 	})
 
 	it('registers every dossiq widget once, for the dossiq app', () => {

@@ -154,7 +154,8 @@ describe('no case-type-specific pages or menu entries', () => {
 		expect(view('subsidies').filters.caseType).toBe('b3c1a000-0000-4000-a000-0000000005ab')
 		expect(subsidie.pages.map((page) => page.id)).toEqual(['SubsidieDetail', 'Terugvorderingen'])
 		expect(subsidie.menu).toBeUndefined()
-		expect(routes).toMatch(/path: '\/subsidies',\n\t\tredirect: \{ name: 'Cases', query: \{ savedView: 'default:subsidies' \} \}/)
+		// viewOfCases keeps a deep link's query; retiredListAddressesKeepTheirQuery.spec.js drives it.
+		expect(routes).toMatch(/path: '\/subsidies',\n\t\tredirect: viewOfCases\('default:subsidies'\)/)
 	})
 
 	it('names no removed entry in either profile', () => {
@@ -164,8 +165,18 @@ describe('no case-type-specific pages or menu entries', () => {
 		}
 	})
 
-	it('keeps committees out of the main menu and Objects in the Cases part of it', () => {
-		expect(manifest.menu.find((item) => item.id === 'BezwaarCommitteesMenu').section).toBe('settings')
+	// @spec openspec/changes/page-topology-cleanup/specs/decision-making-surface/spec.md
+	it('keeps no committee entry or page (decidiq administers them) and Objects in the Cases part of it', () => {
+		expect(manifest.menu.map((item) => item.id)).not.toContain('BezwaarCommitteesMenu')
+		expect(manifest.pages.map((page) => page.id)).not.toContain('BezwaarCommittees')
+		expect(manifest.pages.map((page) => page.id)).not.toContain('BezwaarCommitteeDetail')
+		expect(manifest.pages.map((page) => page.route)).not.toContain('/settings/bezwaar-committees')
+		expect(manifest.deepLinks.map((link) => link.schemaSlug)).not.toContain('bezwaaradviescommissie')
+		for (const file of [full, simple]) {
+			expect(file.removals).not.toContain('BezwaarCommitteesMenu')
+			expect(Object.keys(file.removalsReplacedBy)).not.toContain('BezwaarCommitteesMenu')
+			expect(file.settingsSection).not.toContain('BezwaarCommitteesMenu')
+		}
 		expect(full.settingsSection).not.toContain('CaseObjectsMenu')
 		expect(simple.settingsSection).not.toContain('CaseObjectsMenu')
 	})

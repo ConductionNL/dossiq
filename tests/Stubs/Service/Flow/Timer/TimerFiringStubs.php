@@ -23,6 +23,7 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\Timer\\TimerFiring', false
             public readonly string $kind,
             public readonly string $transition,
             public readonly ?string $rungKey = null,
+            public readonly ?string $rungTrigger = null,
         ) {
         }//end __construct()
     }//end class

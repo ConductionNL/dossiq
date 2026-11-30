@@ -17,6 +17,22 @@
       "publicationRequired": false,
       "isDraft": false,
       "confidentiality": "zaakvertrouwelijk",
+      "sessions": [
+        {
+          "key": "hoorzitting",
+          "label": "Hoorzitting",
+          "inviteeRoles": [
+            "Bezwaarmaker",
+            "Vertegenwoordiger",
+            "Primair beslisser"
+          ],
+          "minInvitees": 1,
+          "inspectionFloorDays": 7,
+          "waivable": true,
+          "minutesRequired": true,
+          "recordingConsentRequired": true
+        }
+      ],
       "sideCards": [
         "case-tile-deadline",
         "side-objection-appeal",

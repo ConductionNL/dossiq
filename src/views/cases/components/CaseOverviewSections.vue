@@ -12,7 +12,8 @@
 -->
 <template>
 	<div v-if="sections.length > 0" class="case-overview-sections" data-testid="case-overview-sections">
-		<section v-for="section in sections"
+		<section
+v-for="section in sections"
 			:key="section.id"
 			class="case-overview-sections__card"
 			:aria-labelledby="`case-section-${section.id}`"
@@ -26,7 +27,8 @@
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
-			<dl v-if="section.rows.length > 0"
+			<dl
+v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
 				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
 				<div v-for="row in section.rows" :key="row.label">
@@ -44,10 +46,17 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
+import { recordSchemasOf, resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
+
+	inject: {
+		// The records the detail page's `visibilityContext` read beside the case
+		// (`@context.caseType`), the same row this widget's `visibleWhen` asks.
+		// Null outside a detail page.
+		cnDetailVisibilityRows: { default: null },
+	},
 
 	props: {
 		/** The case, as the detail page loaded it. */
@@ -58,7 +67,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [] }
+		return { declared: [], records: {} }
 	},
 
 	computed: {
@@ -68,11 +77,67 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.declared, this.objectData)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records)
+		},
+
+		/**
+		 * The sections of the case type the page already read for its
+		 * `@context` rows, so the widget sends no read of its own; null when the
+		 * page has no such row (outside a detail page), and the widget reads it.
+		 *
+		 * @return {Array<object>|null} The declared sections, or null.
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+		 */
+		contextSections() {
+			if (!this.cnDetailVisibilityRows) {
+				return null
+			}
+			const rows = this.cnDetailVisibilityRows.value
+			if (!rows || !Object.hasOwn(rows, 'caseType')) {
+				// On their way, or the page names no caseType row: draw nothing yet
+				// when the rows are pending, read it ourselves when none is named.
+				return rows ? null : []
+			}
+			const declared = rows.caseType?.overviewSections
+			return Array.isArray(declared) ? declared : []
+		},
+
+		/**
+		 * The case and the record schemas its sections name, as one key to watch.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		recordKey() {
+			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			return `${id}|${recordSchemasOf(this.contextSections ?? this.declared).join(',')}`
 		},
 	},
 
 	watch: {
+		/**
+		 * Read the newest record of each schema a section names once the
+		 * sections or the case are known.
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @return {void}
+		 */
+		recordKey: {
+			immediate: true,
+			/**
+			 * Read the records again for the new case or sections.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+			 */
+			handler() {
+				this.loadRecords()
+			},
+		},
+
 		'objectData.caseType': {
 			immediate: true,
 			/**
@@ -85,9 +150,54 @@ export default {
 				this.load()
 			},
 		},
+
+		/**
+		 * Read the case type ourselves once the page's rows turn out to name
+		 * no caseType row.
+		 *
+		 * @param {Array<object>|null} value The sections from the page's rows.
+		 * @return {void}
+		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+		 */
+		contextSections(value) {
+			if (value === null) {
+				this.load()
+			}
+		},
 	},
 
 	methods: {
+		/**
+		 * Read the case's newest record of each schema a section names. A
+		 * schema that cannot be read leaves its section's rows as dashes.
+		 *
+		 * @return {Promise<void>} Resolves when the records are read.
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		async loadRecords() {
+			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			const schemas = recordSchemasOf(this.contextSections ?? this.declared)
+			if (!caseId || schemas.length === 0) {
+				this.records = {}
+				return
+			}
+
+			const read = await Promise.all(schemas.map(async (schema) => {
+				try {
+					const { data } = await axios.get(
+						generateUrl('/apps/openregister/api/objects/dossiq/' + encodeURIComponent(schema)),
+						{ params: { case: caseId, _limit: 1, '_order[@self.created]': 'DESC' } },
+					)
+					const rows = Array.isArray(data?.results) ? data.results : []
+					return [schema, rows[0] ?? {}]
+				} catch {
+					return [schema, {}]
+				}
+			}))
+			this.records = Object.fromEntries(read)
+		},
+
 		/**
 		 * Read the sections of the case's type. A case type that cannot be read
 		 * draws no sections; the page gates this widget on the same list.
@@ -97,6 +207,10 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		async load() {
+			if (this.contextSections !== null) {
+				// The page reads the case type for its `@context` rows: share that read.
+				return
+			}
 			const caseType = this.objectData?.caseType
 			const id = typeof caseType === 'object' ? caseType?.id : caseType
 			if (!id) {

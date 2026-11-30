@@ -53,6 +53,7 @@ namespace OCA\Dossiq\Service\Beschikking;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\IUser;
@@ -143,8 +144,56 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 			throw $this->renderFailure(job: ['engine' => $engine, 'templateId' => $templateId], e: $e);
 		}
 
+		if ($this->engines->vendorSlugOf(engine: $engine) !== null) {
+			return $this->toVendorComposition(result: (array)$result, job: ['engine' => $engine, 'templateId' => $templateId]);
+		}
+
 		return $this->toComposition(result: (array)$result, templateId: $templateId);
 	}//end render()
+
+	/**
+	 * The composition of a vendor render.
+	 *
+	 * A vendor renders asynchronously: filinq answers `pending` with the
+	 * vendor's job id, and the document arrives later, when filinq announces
+	 * the settled render (VendorRenderSettledListener writes it on the
+	 * beschikking). So the composition names the job and holds no document
+	 * yet; it is never given one it does not have. A vendor that settled
+	 * inside the request answers with the filed document at once.
+	 *
+	 * @param array<string, mixed>                     $result Filinq's `generateDocument()` return value.
+	 * @param array{engine: string, templateId: string} $job    The engine the render went to and the filinq template UUID.
+	 *
+	 * @return array<string, mixed> The composition: format, engine, vendorJobId, status and, once filed, fileId.
+	 *
+	 * @throws RuntimeException When filinq answered without a job id or a document.
+	 *
+	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 */
+	private function toVendorComposition(array $result, array $job): array {
+		$jobId = trim((string)($result['vendorJobId'] ?? ''));
+		$fileId = ($result['output']['fileId'] ?? null);
+		if ($jobId === '' && $fileId === null) {
+			throw new RuntimeException(
+				'filinq_render_empty: filinq returned no vendor job and no stored document for template ' . $job['templateId']
+			);
+		}
+
+		$composition = [
+			'format' => (string)($result['format'] ?? 'pdf'),
+			'engine' => $job['engine'],
+			'vendorJobId' => $jobId,
+			'status' => VendorRenderRecorder::PENDING,
+			'paginas' => 0,
+		];
+		if ($fileId !== null) {
+			$composition['status'] = VendorRenderRecorder::GENERATED;
+			$composition['fileId'] = (string)$fileId;
+			$composition['checksumSha256'] = (string)($result['sha256'] ?? '');
+		}
+
+		return $composition;
+	}//end toVendorComposition()
 
 	/**
 	 * Resolve filinq's DocumentService, refusing when filinq is absent.

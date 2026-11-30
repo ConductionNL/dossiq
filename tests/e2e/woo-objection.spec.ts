@@ -28,7 +28,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/tasks.md#task-6.1
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -218,12 +218,26 @@ test.describe('An objection against a Woo decision', () => {
 		for (const [schema, id] of serverMade.reverse()) {
 			await tryDeleteObject(api, token, schema, id)
 		}
+		// The lodged objection puts a legal hold on the Bezwaar case
+		// (BezwaarLegalHoldListener); only a beslissing op bezwaar releases it,
+		// and this spec decides none, so the sweep could never purge the case
+		// ('e2e teardown left objects behind ... case/<id>', 30 Nov 2026 live).
+		// Lift the hold the listener placed through OpenRegister's archival
+		// route, as an archivist would, before the sweep.
+		if (bezwaarCase !== '') {
+			await api
+				.delete(`/index.php/apps/openregister/api/archival/legal-holds/${bezwaarCase}`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					data: { reason: 'e2e teardown', ownerKey: 'openregister:manual' },
+				})
+				.catch(() => {})
+		}
 		await cleanupRunObjects(api, token, ['documentReview', ...FIXTURE_SCHEMAS])
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-no-decision-no-objection
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-no-decision-nothing-to-lodge-against
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-no-decision-no-objection
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-no-decision-nothing-to-lodge-against
 	test('a Woo case without a decision answers 409 and opens no case', async () => {
 		const before = await listObjects(api, 'case', { caseType: BEZWAAR_CASE_TYPE })
 		const res = await api.post(caseRoute(undecidedCase, '/remedy'), {
@@ -241,10 +255,10 @@ test.describe('An objection against a Woo decision', () => {
 		expect(after.length, 'no Bezwaar case was opened').toBe(before.length)
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-an-objection-opens-its-own-case
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-a-timely-objection
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-a-handler-registers-an-objection-and-opens-its-case
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-a-lodged-remedy-opens-its-own-case
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-an-objection-opens-its-own-case
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-a-timely-objection
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-a-handler-registers-an-objection-and-opens-its-case
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#scenario-a-lodged-remedy-opens-its-own-case
 	test('the handler registers an objection, lands on the Bezwaar case and follows the link back', async ({ page }) => {
 		test.setTimeout(journeyBudget(4))
 		await page.goto(`/index.php/apps/dossiq/cases/${decidedCase}`, PAGE_LOAD)
@@ -303,7 +317,7 @@ test.describe('An objection against a Woo decision', () => {
 		await expect(forth).toContainText(String(bezwaar.title), PAGE_LOAD)
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-a-fresh-install-can-handle-an-objection
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#scenario-a-fresh-install-can-handle-an-objection
 	test('the Cases page lists the new objection under Bezwaar', async ({ page }) => {
 		test.skip(bezwaarCase === '', 'the journey above opened no Bezwaar case, so there is nothing to list')
 		const caseType = await showObject(api, 'caseType', BEZWAAR_CASE_TYPE)

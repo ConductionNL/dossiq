@@ -795,7 +795,7 @@ making.
 ### Requirement: A probe or a save updates the card (REQ-ADMIN-020)
 
 What the admin did last is what the card shows. When the StUF health check
-or the mailbox Test connection runs, the matching `dossiqIntegration`
+or the read of the Nextcloud Mail accounts intake can use runs, the matching `dossiqIntegration`
 object SHALL be updated with the outcome as `status` (Configured on
 success, Error on failure), the outcome text as `statusMessage` and the
 time as `checkedAt`. When a section without a probe is saved, its object
@@ -805,13 +805,18 @@ its next load.
 
 **Feature tier**: MVP
 
-#### Scenario: A failed mailbox test shows Error
+#### Scenario: The mailbox card reads what the Mail accounts read found
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the mailbox section saved with an IMAP host that does not answer
-- **WHEN** the admin chooses Test connection and then opens the Integrations page
-- **THEN** the Mailbox card SHALL read Error
-- **AND** its message SHALL name the failure the test reported
+The IMAP Test connection is gone: it dialled whatever host was stored and
+reported reachability, a port prober on an instance-wide setting. Nextcloud
+Mail holds the account now, and the read of its accounts is what reports the
+mailbox (live-dossiq-2, 30 Nov 2026).
+
+- **GIVEN** the mailbox section of the admin settings
+- **WHEN** the admin's page reads the Nextcloud Mail accounts intake can use, and then opens the Integrations page
+- **THEN** the Mailbox card SHALL read Not configured when Mail is absent or holds no account, and Configured when it holds one
+- **AND** its message SHALL say which of those it found
 - **AND** its checked-at SHALL be within the last minute
 
 #### Scenario: Saving the KCC section marks it Configured
@@ -1033,7 +1038,7 @@ promise holds on the registry.
 
 This requirement replaces the write path of REQ-ADMIN-020. Dossiq SHALL NOT
 write `status`, `statusMessage` or `checkedAt` on any row. When the StUF
-endpoint list, the mailbox Test connection or the store save learns a
+endpoint list, the Mail accounts read or the store save learns a
 connection's state, dossiq SHALL send `ConnectionStatusReportedEvent` with
 app `dossiq`, the connection key, the status and the message. When a settings
 save carries a config key a connection declares, dossiq SHALL send
@@ -1044,13 +1049,13 @@ of the request that sent it, whether integriq is absent or its listener fails.
 
 **Feature tier**: MVP
 
-#### Scenario: A failed mailbox test reaches the row
+#### Scenario: The Mail accounts read reaches the row
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the mailbox section saved with an IMAP host that does not answer
-- **WHEN** the admin chooses Test connection
-- **THEN** dossiq SHALL send a report for `mailbox` with status `error` and the failure text
-- **AND** the Mailbox row SHALL read Error on the next page load
+- **GIVEN** the mailbox section of the admin settings
+- **WHEN** the admin's page reads the Nextcloud Mail accounts intake can use
+- **THEN** dossiq SHALL send a report for `mailbox` with the status that read amounts to and its message
+- **AND** the Mailbox row SHALL read that status on the next page load
 
 #### Scenario: Saving the KCC section asks for a refresh
 @e2e tests/e2e/integrations-page.spec.ts
@@ -1064,9 +1069,9 @@ of the request that sent it, whether integriq is absent or its listener fails.
 @e2e exclude The CI instance installs integriq; tests/Unit/Service/IntegrationStatusServiceTest.php asserts that nothing is dispatched or logged when the event class is absent.
 
 - **GIVEN** integriq is not installed
-- **WHEN** the admin runs the mailbox Test connection
+- **WHEN** the admin's page reads the Nextcloud Mail accounts
 - **THEN** no event SHALL be sent and no warning SHALL be logged
-- **AND** the test's own response SHALL be unchanged
+- **AND** the read's own response SHALL be unchanged
 
 #### Scenario: A failing listener never reaches the probe
 @e2e exclude A listener that throws cannot be installed from a browser; tests/Unit/Service/IntegrationStatusServiceTest.php asserts the exception is caught and logged.

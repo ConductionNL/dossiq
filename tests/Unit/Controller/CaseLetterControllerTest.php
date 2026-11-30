@@ -139,7 +139,7 @@ class CaseLetterControllerTest extends TestCase {
 	}//end testShowReturnsTheLetterForThePurpose()
 
 	/**
-	 * Drafting without mutation access is refused by the guard; nothing is drafted.
+	 * Drafting without mutation access is refused with a 403 (not a 500 page); nothing is drafted.
 	 *
 	 * @return void
 	 */
@@ -147,8 +147,10 @@ class CaseLetterControllerTest extends TestCase {
 		$this->guard->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('Not authorized to modify case case-1'));
 		$this->drafts->expects($this->never())->method('draft');
 
-		$this->expectException(OCSForbiddenException::class);
-		$this->controller(user: $this->createMock(IUser::class))->draft('case-1', 'besluit');
+		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->draft('case-1', 'besluit');
+
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());
 	}//end testDraftRequiresMutationAccess()
 
 	/**

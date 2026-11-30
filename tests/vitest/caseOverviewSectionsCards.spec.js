@@ -14,6 +14,7 @@
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { reactive } from 'vue'
 
 const { default: CaseOverviewSections } = await import('../../src/views/cases/components/CaseOverviewSections.vue')
 
@@ -121,5 +122,54 @@ describe('CaseOverviewSections', () => {
 		await flushPromises()
 		expect(wrapper.find('[data-testid="case-overview-sections"]').exists()).toBe(false)
 		expect(axios.get).toHaveBeenCalledTimes(2)
+	})
+
+	describe('on a detail page that reads the case type for its @context rows', () => {
+		/**
+		 * Mount the cards under a detail page's `cnDetailVisibilityRows`.
+		 *
+		 * @param {object|null} objectData The case.
+		 * @param {{rows: (object|null)}} page The page's rows, null while on their way.
+		 * @return {Promise<object>} The wrapper.
+		 */
+		async function mountOnPage(objectData, page) {
+			const provided = { get value() { return page.rows } }
+			const wrapper = mount(CaseOverviewSections, {
+				props: { objectData },
+				global: { provide: { cnDetailVisibilityRows: provided } },
+			})
+			await flushPromises()
+			return wrapper
+		}
+
+		it('draws the sections from the page\'s caseType row and sends no read of its own', async () => {
+			const page = reactive({ rows: null })
+			const wrapper = await mountOnPage({ caseType: 'ct-1', subject: 'Geluidsoverlast' }, page)
+			expect(wrapper.find('[data-testid="case-overview-sections"]').exists()).toBe(false)
+
+			page.rows = { caseType: { id: 'ct-1', overviewSections: declared }, parentCase: null }
+			await flushPromises()
+
+			expect(wrapper.findAll('[data-testid="case-overview-section"]')).toHaveLength(2)
+			expect(wrapper.find('h3').text()).toBe('Klacht')
+			expect(axios.get).not.toHaveBeenCalled()
+		})
+
+		it('draws nothing when the page could not read the case type', async () => {
+			const wrapper = await mountOnPage({ caseType: 'ct-1' }, reactive({ rows: { caseType: null } }))
+
+			expect(wrapper.find('[data-testid="case-overview-sections"]').exists()).toBe(false)
+			expect(axios.get).not.toHaveBeenCalled()
+		})
+
+		it('reads the case type itself when the page names no caseType row', async () => {
+			axios.get.mockResolvedValue({ data: { overviewSections: declared } })
+
+			const wrapper = await mountOnPage({ caseType: 'ct-1' }, reactive({ rows: {} }))
+
+			expect(axios.get).toHaveBeenCalledTimes(1)
+			expect(axios.get).toHaveBeenCalledWith(TYPE_URL + 'ct-1')
+			expect(wrapper.findAll('[data-testid="case-overview-section"]')).toHaveLength(2)
+		})
 	})
 })

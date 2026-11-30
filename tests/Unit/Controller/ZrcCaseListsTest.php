@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZrcController;
+use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\Zaakdossier\DocumentJoinHoming;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
@@ -82,6 +83,7 @@ class ZrcCaseListsStore {
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
+ * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  */
 class ZrcCaseListsTest extends TestCase {
@@ -108,6 +110,34 @@ class ZrcCaseListsTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controller(ZrcCaseListsStore $store): ZrcController {
+		return $this->controllerOver(zgw: $this->zgw(store: $store));
+	}//end controller()
+
+	/**
+	 * The nested routes controller over a store (slice 8zr4).
+	 *
+	 * @param ZrcCaseListsStore $store The store.
+	 *
+	 * @return ZrcNestedController
+	 */
+	private function nested(ZrcCaseListsStore $store): ZrcNestedController {
+		$zgw = $this->zgw(store: $store);
+
+		return new ZrcNestedController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			zgwService: $zgw,
+			zaken: $this->controllerOver(zgw: $zgw),
+		);
+	}//end nested()
+
+	/**
+	 * The ZGW service over a store.
+	 *
+	 * @param ZrcCaseListsStore $store The store.
+	 *
+	 * @return ZgwService
+	 */
+	private function zgw(ZrcCaseListsStore $store): ZgwService {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
@@ -127,6 +157,17 @@ class ZrcCaseListsTest extends TestCase {
 			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]
 		);
 
+		return $zgw;
+	}//end zgw()
+
+	/**
+	 * The controller over a ZGW service.
+	 *
+	 * @param ZgwService $zgw The ZGW service.
+	 *
+	 * @return ZrcController
+	 */
+	private function controllerOver(ZgwService $zgw): ZrcController {
 		return new ZrcController(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
@@ -135,7 +176,7 @@ class ZrcCaseListsTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 		);
-	}//end controller()
+	}//end controllerOver()
 
 	/**
 	 * The besluiten of a zaak are searched by case and mapped one by one; a failed search answers 500.
@@ -146,7 +187,7 @@ class ZrcCaseListsTest extends TestCase {
 		$store = new ZrcCaseListsStore();
 		$store->hits = [['id' => 'b1'], new \ArrayObject(['id' => 'b2'])];
 
-		$response = $this->controller(store: $store)->zaakbesluitenIndex(zaakUuid: 'zaak-1');
+		$response = $this->nested(store: $store)->zaakbesluitenIndex(zaakUuid: 'zaak-1');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame([['url' => 'https://nc/besluiten/b1'], ['url' => 'https://nc/besluiten/b2']], $response->getData());
@@ -156,7 +197,7 @@ class ZrcCaseListsTest extends TestCase {
 		);
 
 		$store->hits = new \RuntimeException('down');
-		$failed = $this->controller(store: $store)->zaakbesluitenIndex(zaakUuid: 'zaak-1');
+		$failed = $this->nested(store: $store)->zaakbesluitenIndex(zaakUuid: 'zaak-1');
 		$this->assertSame(500, $failed->getStatus());
 		$this->assertSame(['detail' => 'Internal server error'], $failed->getData());
 		$this->assertSame(['ZRC zaakbesluiten error: down'], $this->errors);
@@ -170,14 +211,14 @@ class ZrcCaseListsTest extends TestCase {
 	public function testAListTheConsumerMayNotReadIsEmptiedWhenItIsAList(): void {
 		$this->autorisaties = [];
 		$controller = $this->controller(store: new ZrcCaseListsStore());
-		$method = new \ReflectionMethod($controller, 'filterCasesByAuthorisation');
+		$readAccess = (new \ReflectionMethod($controller, 'caseReadAccess'))->invoke($controller);
 
 		$text = new JSONResponse('not a list');
-		$this->assertSame($text, $method->invoke($controller, $text));
-		$this->assertSame('not a list', $text->getData());
+		$this->assertSame(expected: $text, actual: $readAccess->filtered(response: $text));
+		$this->assertSame(expected: 'not a list', actual: $text->getData());
 
 		$shapeless = new JSONResponse(['next' => 'x']);
-		$method->invoke($controller, $shapeless);
-		$this->assertSame(['next' => 'x', 'count' => 0, 'results' => []], $shapeless->getData());
+		$readAccess->filtered(response: $shapeless);
+		$this->assertSame(expected: ['next' => 'x', 'count' => 0, 'results' => []], actual: $shapeless->getData());
 	}//end testAListTheConsumerMayNotReadIsEmptiedWhenItIsAList()
 }//end class

@@ -157,6 +157,13 @@ test.describe('Task Management spec coverage', () => {
 		page,
 	}) => {
 		await page.goto('/index.php/apps/dossiq/tasks')
+		// The list opens on this month's deadlines (board DqTaken, the page's
+		// defaultFilters dueAt @monthStart..@monthEnd) as a removable chip. The
+		// seeded task is due far out on purpose, so lift the window first, as
+		// a reader would, to see every task.
+		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		await expect(clearAll.first()).toBeVisible({ timeout: 30_000 })
+		await clearAll.first().click()
 
 		// The scenario is "view the global task list", so the list must
 		// RENDER, and the seeded row is the one that says it did. This used
@@ -185,44 +192,109 @@ test.describe('Task Management spec coverage', () => {
 		// no Team column at all, because the engine models candidate groups
 		// as a LIST and has no single `assigneeGroup` a column could bind to.
 		await expect(
-			page.getByRole('columnheader', { name: /^(Subject|Onderwerp)$/ }),
+			page.getByRole('columnheader', { name: /^(Subject|Onderwerp)\b/ }),
 		).toBeVisible({ timeout: 10_000 })
 		await expect(
-			page.getByRole('columnheader', { name: /^(Team|Groep)$/ }),
+			page.getByRole('columnheader', { name: /^(Team|Groep)\b/ }),
 		).toHaveCount(0)
 
 		// The six fields the scenario enumerates, read off the seeded row.
 		// Each one is a separate assertion, so a failure names the field that
 		// went missing rather than "the row text changed".
 		await expect(
-			await cellUnder(page, row, /^(Task|Taak)$/),
+			await cellUnder(page, row, /^(Task|Taak)\b/),
 			'the task row must show its own title',
 		).toContainText(TASK_TITLE)
 		await expect(
-			await cellUnder(page, row, /^(Subject|Onderwerp)$/),
+			await cellUnder(page, row, /^(Subject|Onderwerp)\b/),
 			'the task row must name the case it hangs off',
 		).toContainText(CASE_TITLE)
 		await expect(
-			await cellUnder(page, row, /^(State|Status)$/),
+			await cellUnder(page, row, /^(State|Status)\b/),
 			'the task row must show its state',
 		).toContainText(/available|beschikbaar/i)
 		await expect(
-			await cellUnder(page, row, /^(Assignee|Toegewezen aan)$/),
+			await cellUnder(page, row, /^(Assignee|Case handler|Behandelaar|Toegewezen aan)\b/),
 			'the task row must show its assignee',
 		).toContainText(ASSIGNEE)
-		// The engine's list renders the due date as a RELATIVE label, built by
-		// `taskDueLabel`: "Due in {days} days" for a future date. Asserting
-		// the seeded ISO date would fail against a correct list.
+		// The Deadline column draws the due date as a date ("Dec 31, 2099" on
+		// an English page; run live 30 Nov 2026). It used to be a relative
+		// label ("Due in {days} days"), which is still accepted, so either
+		// rendering of the seeded date passes and a dash or an empty cell
+		// does not.
 		await expect(
-			await cellUnder(page, row, /^(Due|Vervaldatum)$/),
+			await cellUnder(page, row, /^(Due|Deadline|Vervaldatum)\b/),
 			'the task row must show its due date',
-		).toHaveText(/Due in \d+ days|Vervalt over \d+ dagen/i)
+		).toHaveText(/2099|Due in \d+ days|Vervalt over \d+ dagen/i)
 		await expect(
-			await cellUnder(page, row, /^(Priority|Prioriteit)$/),
+			await cellUnder(page, row, /^(Priority|Prioriteit)\b/),
 			'the task row must show its priority',
 		).toContainText(/high|hoog/i)
 
 		// Should not show broken state
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+	})
+
+	// @e2e openspec/specs/task-management/spec.md#view-the-global-task-list
+	test('the task list is paginated: one page of rows, a pager, and Next asks the inbox for the next page', async ({
+		page,
+	}) => {
+		test.setTimeout(240_000)
+		// "MUST display a paginated list". The page asks the engine's inbox
+		// for `limit` rows at `offset` and draws the pager from the inbox's
+		// total, so the claim is only visible once the inbox holds more than
+		// one page. Twenty more far-dated tasks beside the one from beforeAll
+		// make sure of that on an empty instance; afterAll cancels them all.
+		for (let i = 1; i <= 20; i++) {
+			await seedFlowTask(api, token, {
+				title: `${TASK_TITLE} page ${String(i).padStart(2, '0')}`,
+				assignee: ASSIGNEE,
+				priority: 'normal',
+				state: 'available',
+				dueAt: FAR_FUTURE_DUE,
+			})
+		}
+
+		const asked: URL[] = []
+		page.on('request', (req) => {
+			const url = new URL(req.url())
+			if (req.method() === 'GET' && /\/api\/(v1\/)?flow-tasks$/.test(url.pathname) && url.searchParams.has('offset')) {
+				asked.push(url)
+			}
+		})
+
+		await page.goto('/index.php/apps/dossiq/tasks')
+		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		await expect(clearAll.first()).toBeVisible({ timeout: 30_000 })
+		await clearAll.first().click()
+
+		const rows = page.locator('tbody tr')
+		await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+		const pager = page.getByTestId('cn-pagination')
+		await expect(pager, 'more than one page of tasks draws a pager').toBeVisible({ timeout: 30_000 })
+
+		// The list asked for one page, and drew no more rows than it asked for.
+		await expect.poll(() => asked.length, { message: 'the inbox is read a page at a time' }).toBeGreaterThan(0)
+		const limit = Number(asked[asked.length - 1].searchParams.get('limit'))
+		expect(limit, 'the page size is a positive number below the seeded count').toBeGreaterThan(0)
+		expect(limit).toBeLessThan(21)
+		expect(await rows.count(), 'one page of rows, not the whole inbox').toBeLessThanOrEqual(limit)
+		const firstPage = await rows.allInnerTexts()
+
+		// Next asks the inbox for the following page and draws other rows.
+		asked.length = 0
+		await pager.getByTestId('cn-pagination-next').first().click()
+		await expect
+			.poll(() => asked.some((url) => Number(url.searchParams.get('offset')) === limit), {
+				message: `Next asks the inbox for offset ${limit}`,
+				timeout: 30_000,
+			})
+			.toBe(true)
+		await expect
+			.poll(async () => JSON.stringify(await rows.allInnerTexts()), {
+				message: 'the second page draws other rows than the first',
+				timeout: 30_000,
+			})
+			.not.toBe(JSON.stringify(firstPage))
 	})
 })

@@ -62,7 +62,6 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarAuditTrailInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarCreationHookInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
@@ -265,6 +264,7 @@ use OCA\Dossiq\Kernel\Contracts\FileSetItemFilesInterface;
 use OCA\Dossiq\Kernel\Contracts\FilinqMergeClientInterface;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
 use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
+use OCA\Dossiq\Kernel\Contracts\FindingRecorderInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstRunReadinessInterface;
 use OCA\Dossiq\Kernel\Contracts\FlowDecisionSubjectInterface;
@@ -510,7 +510,6 @@ use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTimer;
 use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTrigger;
 use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
 use OCA\Dossiq\Service\Bezwaar\DecisionService;
 use OCA\Dossiq\Service\Bezwaar\HearingService;
@@ -582,6 +581,7 @@ use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\Export\AnonymisedCaseExport;
 use OCA\Dossiq\Service\External\IntegrationMode;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
+use OCA\Dossiq\Service\Finding\FindingRecorder;
 use OCA\Dossiq\Service\Flow\CaseFlowActions;
 use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
@@ -740,7 +740,7 @@ use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Service\Subsidie\BewijsstukService;
 use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
 use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
+use OCA\Dossiq\Service\Subsidie\InterimReportSteps;
 use OCA\Dossiq\Service\Subsidie\VaststellingService;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
@@ -829,12 +829,483 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- *
  * @spec exclude Composition root wiring, no functional requirement.
  */
 final class ContractBindings {
+
+	/**
+	 * Every contract and the class that implements it.
+	 *
+	 * The list is data, not logic: one entry per contract, kept in one place so a
+	 * new contract is one line here and a removed one leaves no wiring behind.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	private const ALIASES = [
+		AanvullingsverzoekResolutionServiceInterface::class => AanvullingsverzoekResolutionService::class,
+		AanvullingsverzoekServiceInterface::class => AanvullingsverzoekService::class,
+		AccrualNoticeServiceInterface::class => AccrualNoticeService::class,
+		AccruingAmountSettlerInterface::class => AccruingAmountSettler::class,
+		AcknowledgementServiceInterface::class => AcknowledgementService::class,
+		ActiveOrganisationProfileInterface::class => ActiveOrganisationProfile::class,
+		AdmissibilityJudgementInterface::class => AdmissibilityJudgement::class,
+		AdviceDelegationServiceInterface::class => AdviceDelegationService::class,
+		AdviceServiceInterface::class => AdviceService::class,
+		AdviceTimerInterface::class => AdviceTimer::class,
+		AdvisoryBodyServiceInterface::class => AdvisoryBodyService::class,
+		AdvisoryCommitteeServiceInterface::class => AdvisoryCommitteeService::class,
+		AiAuditLogInterface::class => AiAuditLog::class,
+		AiAuditServiceInterface::class => AiAuditService::class,
+		AiOversightDelegationServiceInterface::class => AiOversightDelegationService::class,
+		AiServiceInterface::class => AiService::class,
+		AmountObjectionServiceInterface::class => AmountObjectionService::class,
+		AnonymisedCaseExportInterface::class => AnonymisedCaseExport::class,
+		ApplicantTermNoteInterface::class => ApplicantTermNote::class,
+		AppointmentServiceInterface::class => AppointmentService::class,
+		AppointmentToolsInterface::class => AppointmentTools::class,
+		ApprovalRequestInterface::class => ApprovalRequest::class,
+		ArchiveRequesterNoticeInterface::class => ArchiveRequesterNotice::class,
+		AssessedDocumentsInterface::class => AssessedDocuments::class,
+		AssigneeNarrowingInterface::class => AssigneeNarrowing::class,
+		AssigneeResolverInterface::class => AssigneeResolver::class,
+		AutomaticActionFlowMigratorInterface::class => AutomaticActionFlowMigrator::class,
+		BagObjectReaderInterface::class => BagObjectReader::class,
+		BelplanRoutingServiceInterface::class => BelplanRoutingService::class,
+		BerichtenboxServiceInterface::class => BerichtenboxService::class,
+		BeroepDossierExportInterface::class => BeroepDossierExport::class,
+		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
+		BeschikkingServiceInterface::class => BeschikkingService::class,
+		BeschikkingToolsInterface::class => BeschikkingTools::class,
+		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
+		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
+		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
+		BewijsstukServiceInterface::class => BewijsstukService::class,
+		BezwaarArchiveTimerInterface::class => BezwaarArchiveTimer::class,
+		BezwaarArchiveTriggerInterface::class => BezwaarArchiveTrigger::class,
+		BezwaarAuditTrailInterface::class => BezwaarAuditTrail::class,
+		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
+		BounceActionInterface::class => BounceAction::class,
+		BoundFormsCheckInterface::class => BoundFormsCheck::class,
+		BrcCrossRegisterSyncInterface::class => BrcCrossRegisterSync::class,
+		BrcDocumentLinkHandlerInterface::class => BrcDocumentLinkHandler::class,
+		BulkJobHandoffInterface::class => BulkJobHandoff::class,
+		BurgerIdentificationServiceInterface::class => BurgerIdentificationService::class,
+		CallbackServiceInterface::class => CallbackService::class,
+		CaseAccessGuardInterface::class => CaseAccessGuard::class,
+		CaseAccessLinkServiceInterface::class => CaseAccessLinkService::class,
+		CaseAccessPurposeServiceInterface::class => CaseAccessPurposeService::class,
+		CaseActNoticesInterface::class => CaseActNotices::class,
+		CaseActivityStampInterface::class => CaseActivityStamp::class,
+		CaseActsInterface::class => CaseActs::class,
+		CaseActsOverviewInterface::class => CaseActsOverview::class,
+		CaseAssigneeWriterInterface::class => CaseAssigneeWriter::class,
+		CaseAssignmentServiceInterface::class => CaseAssignmentService::class,
+		CaseAssistantServiceInterface::class => CaseAssistantService::class,
+		CaseAttentionFlagServiceInterface::class => CaseAttentionFlagService::class,
+		CaseAttentionMarkerServiceInterface::class => CaseAttentionMarkerService::class,
+		CaseCaptureServiceInterface::class => CaseCaptureService::class,
+		CaseChangesFeedInterface::class => CaseChangesFeed::class,
+		CaseClassificationInterface::class => CaseClassification::class,
+		CaseCollaborationServiceInterface::class => CaseCollaborationService::class,
+		CaseCompletenessInterface::class => CaseCompleteness::class,
+		CaseConversationServiceInterface::class => CaseConversationService::class,
+		CaseCopyServiceInterface::class => CaseCopyService::class,
+		CaseCustodyChainInterface::class => CaseCustodyChain::class,
+		CaseCustodyQueryInterface::class => CaseCustodyQuery::class,
+		CaseDateNormaliserInterface::class => CaseDateNormaliser::class,
+		CaseDeadlineMirrorInterface::class => CaseDeadlineMirror::class,
+		CaseDecisionAccessInterface::class => CaseDecisionAccess::class,
+		CaseDefinitionExportServiceInterface::class => CaseDefinitionExportService::class,
+		CaseDefinitionImportServiceInterface::class => CaseDefinitionImportService::class,
+		CaseDestructionServiceInterface::class => CaseDestructionService::class,
+		CaseDocumentDraftsInterface::class => CaseDocumentDrafts::class,
+		CaseDocumentGenerationServiceInterface::class => CaseDocumentGenerationService::class,
+		CaseDocumentProvenanceInterface::class => CaseDocumentProvenance::class,
+		CaseEmailMatchPreferencesInterface::class => CaseEmailMatchPreferences::class,
+		CaseEmailMatchServiceInterface::class => CaseEmailMatchService::class,
+		CaseEmailRepositoryInterface::class => CaseEmailRepository::class,
+		CaseEmailServiceInterface::class => CaseEmailService::class,
+		CaseFieldRoleProjectorInterface::class => CaseFieldRoleProjector::class,
+		CaseFileCollectorInterface::class => CaseFileCollector::class,
+		CaseFlowActionsInterface::class => CaseFlowActions::class,
+		CaseLifecycleServiceInterface::class => CaseLifecycleService::class,
+		CaseLinkSharesInterface::class => CaseLinkShares::class,
+		CaseMatchSuggestionInterface::class => CaseMatchSuggestion::class,
+		FilingFollowUpsInterface::class => FilingFollowUps::class,
+		CaseMergeServiceInterface::class => CaseMergeService::class,
+		CaseNextStatusInterface::class => CaseNextStatus::class,
+		CaseNumberRecognizerInterface::class => CaseNumberRecognizer::class,
+		CaseNumberServiceInterface::class => CaseNumberService::class,
+		CaseObjectReaderInterface::class => CaseObjectReader::class,
+		CaseObjectReferenceInterface::class => CaseObjectReference::class,
+		CaseOutcomeProductIssuerInterface::class => CaseOutcomeProductIssuer::class,
+		CasePaymentReaderInterface::class => CasePaymentReader::class,
+		CasePaymentStateInterface::class => CasePaymentState::class,
+		CasePlanGoalsInterface::class => CasePlanGoals::class,
+		CasePlanInterventionsInterface::class => CasePlanInterventions::class,
+		CasePlanMigrationServiceInterface::class => CasePlanMigrationService::class,
+		CasePlanProjectionServiceInterface::class => CasePlanProjectionService::class,
+		CasePlanReviewInterface::class => CasePlanReview::class,
+		CasePriorityServiceInterface::class => CasePriorityService::class,
+		CaseReassignmentServiceInterface::class => CaseReassignmentService::class,
+		CaseRebindServiceInterface::class => CaseRebindService::class,
+		CaseReceiptDatesInterface::class => CaseReceiptDates::class,
+		CaseRecordGrantsBackfillInterface::class => CaseRecordGrantsBackfill::class,
+		CaseRecordImportInterface::class => CaseRecordImport::class,
+		CaseRecycleServiceInterface::class => CaseRecycleService::class,
+		CaseRelationDetailsInterface::class => CaseRelationDetails::class,
+		CaseRelationServiceInterface::class => CaseRelationService::class,
+		CaseResultWriterInterface::class => CaseResultWriter::class,
+		CaseReviewerAccessInterface::class => CaseReviewerAccess::class,
+		CaseRiskAssessmentServiceInterface::class => CaseRiskAssessmentService::class,
+		CaseRoleProjectionInterface::class => CaseRoleProjection::class,
+		CaseRoleVocabularyInterface::class => CaseRoleVocabulary::class,
+		CaseRouterInterface::class => CaseRouter::class,
+		CaseSeatsInterface::class => CaseSeats::class,
+		CaseShareListInterface::class => CaseShareList::class,
+		CaseSharingServiceInterface::class => CaseSharingService::class,
+		CaseSplitExecutorInterface::class => CaseSplitExecutor::class,
+		CaseStageDatesServiceInterface::class => CaseStageDatesService::class,
+		CaseTakeoverRequestInterface::class => CaseTakeoverRequest::class,
+		CaseTaskActionsInterface::class => CaseTaskActions::class,
+		CaseTeamAccessProjectorInterface::class => CaseTeamAccessProjector::class,
+		CaseTeamMigrationInterface::class => CaseTeamMigration::class,
+		CaseTemplateServiceInterface::class => CaseTemplateService::class,
+		CaseTermsServiceInterface::class => CaseTermsService::class,
+		CaseTimelineInterface::class => CaseTimeline::class,
+		CaseToolsInterface::class => CaseTools::class,
+		CaseTransferServiceInterface::class => CaseTransferService::class,
+		CaseTypeAiFeaturesInterface::class => CaseTypeAiFeatures::class,
+		CaseTypeCopyServiceInterface::class => CaseTypeCopyService::class,
+		CaseTypeHandlingInterface::class => CaseTypeHandling::class,
+		CaseTypePackageChoiceInterface::class => CaseTypePackageChoice::class,
+		CaseTypePhasesInterface::class => CaseTypePhases::class,
+		CaseTypePublishServiceInterface::class => CaseTypePublishService::class,
+		CaseTypeReaderInterface::class => CaseTypeReader::class,
+		CaseTypeResolverInterface::class => CaseTypeResolver::class,
+		CaseTypeRetirementServiceInterface::class => CaseTypeRetirementService::class,
+		CaseTypeRightsByRoleInterface::class => CaseTypeRightsByRole::class,
+		CaseTypeRuleSentencesInterface::class => CaseTypeRuleSentences::class,
+		CaseTypeSlugResolverInterface::class => CaseTypeSlugResolver::class,
+		CaseTypeStoreInterface::class => CaseTypeStore::class,
+		CaseTypeTermsInterface::class => CaseTypeTerms::class,
+		CaseTypeVersionChainInterface::class => CaseTypeVersionChain::class,
+		CaseTypeVersionWindowInterface::class => CaseTypeVersionWindow::class,
+		CaseTypeViewsInterface::class => CaseTypeViews::class,
+		CaseVersionMoveInterface::class => CaseVersionMove::class,
+		CaseVoorbladServiceInterface::class => CaseVoorbladService::class,
+		ChannelIntakeInterface::class => ChannelIntake::class,
+		ChecklistTemplateStoreInterface::class => ChecklistTemplateStore::class,
+		CitizenLookupGuardInterface::class => CitizenLookupGuard::class,
+		ClassificationSchemesInterface::class => ClassificationSchemes::class,
+		CollectionLinkQueueInterface::class => CollectionLinkQueue::class,
+		CommitteeDelegationServiceInterface::class => CommitteeDelegationService::class,
+		CommunicationChannelInterface::class => CommunicationChannel::class,
+		ComplaintAccessGuardInterface::class => ComplaintAccessGuard::class,
+		ComplaintAnalyticsServiceInterface::class => ComplaintAnalyticsService::class,
+		ComplaintPatternsInterface::class => ComplaintPatterns::class,
+		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
+		ComplaintServiceInterface::class => ComplaintService::class,
+		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
+		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,
+		ConnectedSystemCaseWriterInterface::class => ConnectedSystemCaseWriter::class,
+		ConnectionTestServiceInterface::class => ConnectionTestService::class,
+		ConsultationAccessGuardInterface::class => ConsultationAccessGuard::class,
+		ConsultationReportsInterface::class => ConsultationReports::class,
+		ConsultationServiceInterface::class => ConsultationService::class,
+		ContactMomentBridgeInterface::class => ContactMomentBridge::class,
+		ContactMomentServiceInterface::class => ContactMomentService::class,
+		ContentTemplateServiceInterface::class => ContentTemplateService::class,
+		ContractDecisionDelegationServiceInterface::class => ContractDecisionDelegationService::class,
+		CoordinatorRequirementInterface::class => CoordinatorRequirement::class,
+		CorrespondenceLanguageConsumerInterface::class => CorrespondenceLanguageConsumer::class,
+		CoveredWorkInterface::class => CoveredWork::class,
+		CreateSubCaseHandlerInterface::class => CreateSubCaseHandler::class,
+		CreateTaskHandlerInterface::class => CreateTaskHandler::class,
+		CrossDomainExistenceInterface::class => CrossDomainExistence::class,
+		DailyDigestComposerInterface::class => DailyDigestComposer::class,
+		DashboardWidgetScopeInterface::class => DashboardWidgetScope::class,
+		DataSubjectRequestCaseInterface::class => DataSubjectRequestCase::class,
+		DeadlineComplianceCalculatorInterface::class => DeadlineComplianceCalculator::class,
+		DeadlineEscalationServiceInterface::class => DeadlineEscalationService::class,
+		DeadlineExtensionServiceInterface::class => DeadlineExtensionService::class,
+		DeadlineMonitoringSeedDataServiceInterface::class => DeadlineMonitoringSeedDataService::class,
+		DeadlinePauseServiceInterface::class => DeadlinePauseService::class,
+		DeadlineReportingServiceInterface::class => DeadlineReportingService::class,
+		DecisionAdviceServiceInterface::class => DecisionAdviceService::class,
+		DecisionLetterInterface::class => DecisionLetter::class,
+		DecisionServiceInterface::class => DecisionService::class,
+		DeclaredAccessExceptionsInterface::class => DeclaredAccessExceptions::class,
+		DeelzaakServiceInterface::class => DeelzaakService::class,
+		DemoCaseloadReportInterface::class => DemoCaseloadReport::class,
+		DemoCaseloadSeedDataServiceInterface::class => DemoCaseloadSeedDataService::class,
+		DemoDataServiceInterface::class => DemoDataService::class,
+		DependentTermOfferInterface::class => DependentTermOffer::class,
+		DerivedStatusServiceInterface::class => DerivedStatusService::class,
+		DigestDispatcherInterface::class => DigestDispatcher::class,
+		DigestPreferencesInterface::class => DigestPreferences::class,
+		DispositionServiceInterface::class => DispositionService::class,
+		DocumentAccessExceptionRuleInterface::class => DocumentAccessExceptionRule::class,
+		DocumentAccessExceptionWriterInterface::class => DocumentAccessExceptionWriter::class,
+		DocumentApprovalClearanceInterface::class => DocumentApprovalClearance::class,
+		DocumentCaseWriteGuardInterface::class => DocumentCaseWriteGuard::class,
+		DocumentCopierInterface::class => DocumentCopier::class,
+		DocumentIntegrityVerifierInterface::class => DocumentIntegrityVerifier::class,
+		DocumentJoinHomingInterface::class => DocumentJoinHoming::class,
+		DocumentProjectionServiceInterface::class => DocumentProjectionService::class,
+		DocumentRecordStoreInterface::class => DocumentRecordStore::class,
+		DocumentRedactionServiceInterface::class => DocumentRedactionService::class,
+		DocumentWriteGateInterface::class => DocumentWriteGate::class,
+		DomainCopyServiceInterface::class => DomainCopyService::class,
+		DoorlooptijdServiceInterface::class => DoorlooptijdService::class,
+		DoorverbindingServiceInterface::class => DoorverbindingService::class,
+		DossierUploadHandlerInterface::class => DossierUploadHandler::class,
+		DossierZipExporterInterface::class => DossierZipExporter::class,
+		DsoCaseServiceInterface::class => DsoCaseService::class,
+		DsoDeadlineActsInterface::class => DsoDeadlineActs::class,
+		DsoDeadlineTimerInterface::class => DsoDeadlineTimer::class,
+		DsoDoorsturenNotifierInterface::class => DsoDoorsturenNotifier::class,
+		DsoObjectRepositoryInterface::class => DsoObjectRepository::class,
+		DuplicatePolicyInterface::class => DuplicatePolicy::class,
+		EmailArchivalServiceInterface::class => EmailArchivalService::class,
+		EmailTemplateRepositoryInterface::class => EmailTemplateRepository::class,
+		EmailTemplateServiceInterface::class => EmailTemplateService::class,
+		EmployeeAlertAudienceInterface::class => EmployeeAlertAudience::class,
+		EndOfDayServiceInterface::class => EndOfDayService::class,
+		EngineInboxQueryInterface::class => EngineInboxQuery::class,
+		EngineTaskGatewayInterface::class => EngineTaskGateway::class,
+		EvidenceMetadataServiceInterface::class => EvidenceMetadataService::class,
+		ExtensionNoticeInterface::class => ExtensionNotice::class,
+		ExternalConsultationLinkServiceInterface::class => ExternalConsultationLinkService::class,
+		ExternalHomeInterface::class => ExternalHome::class,
+		ExternalInspectionRunInterface::class => ExternalInspectionRunService::class,
+		FamilyPlanAccessInterface::class => FamilyPlanAccess::class,
+		FileDocumentLookupInterface::class => FileDocumentLookup::class,
+		FileRequestServiceInterface::class => FileRequestService::class,
+		FileSetItemFilesInterface::class => FileSetItemFiles::class,
+		FilinqMergeClientInterface::class => FilinqMergeClient::class,
+		FilterPipelineInterface::class => FilterPipeline::class,
+		FindingRecorderInterface::class => FindingRecorder::class,
+		FirstResponseOutcomeInterface::class => FirstResponseOutcome::class,
+		FirstRunReadinessInterface::class => FirstRunReadiness::class,
+		FlowDecisionSubjectInterface::class => FlowDecisionSubject::class,
+		ForfeitInvoiceRaiserInterface::class => ForfeitInvoiceRaiser::class,
+		FormsIntakeServiceInterface::class => FormsIntakeService::class,
+		FreezeRegistryInterface::class => FreezeRegistry::class,
+		FrozenRecordGuardInterface::class => FrozenRecordGuard::class,
+		GemachtigdeRoleTypeSeederInterface::class => GemachtigdeRoleTypeSeeder::class,
+		GeneratedDocumentFilerInterface::class => GeneratedDocumentFiler::class,
+		GuardedCitizenLookupInterface::class => GuardedCitizenLookup::class,
+		HandlerActsAsSystemInterface::class => HandlerActsAsSystem::class,
+		HearingServiceInterface::class => HearingService::class,
+		HermiqAiFeatureClientInterface::class => HermiqAiFeatureClient::class,
+		HermiqAssistantClientInterface::class => HermiqAssistantClient::class,
+		HouseholdCasesInterface::class => HouseholdCases::class,
+		InboundMailIntakeInterface::class => InboundMailIntake::class,
+		IncidentStoreInterface::class => IncidentStore::class,
+		InformatieobjectReaderInterface::class => InformatieobjectReader::class,
+		InspectionRunServiceInterface::class => InspectionRunService::class,
+		IntakeAccountInterface::class => IntakeAccount::class,
+		IntakeCaseTypesInterface::class => IntakeCaseTypes::class,
+		IntakeFanOutInterface::class => IntakeFanOut::class,
+		IntakeFormBindingCheckInterface::class => IntakeFormBindingCheck::class,
+		IntakeFormBindingInterface::class => IntakeFormBinding::class,
+		IntakeFormBindingsInterface::class => IntakeFormBindings::class,
+		IntakeLogInterface::class => IntakeLog::class,
+		IntakeObjectDrainInterface::class => IntakeObjectDrain::class,
+		IntakePolicyInterface::class => IntakePolicy::class,
+		IntakeRequirementsInterface::class => IntakeRequirements::class,
+		IntakeSourceSeederInterface::class => IntakeSourceSeeder::class,
+		IntakeTermStartInterface::class => IntakeTermStart::class,
+		IntakeToolsInterface::class => IntakeTools::class,
+		IntegrationModeInterface::class => IntegrationMode::class,
+		IntegrationStatusServiceInterface::class => IntegrationStatusService::class,
+		JsonEncodedStringPropertiesInterface::class => JsonEncodedStringProperties::class,
+		JunkRulesInterface::class => JunkRules::class,
+		KccContactMomentServiceInterface::class => KccContactMomentService::class,
+		KccWerkplekSeedDataServiceInterface::class => KccWerkplekSeedDataService::class,
+		KpiAggregationServiceInterface::class => KpiAggregationService::class,
+		LeaverHandoverServiceInterface::class => LeaverHandoverService::class,
+		LhsLookupServiceInterface::class => LhsLookupService::class,
+		LhsMatrixDecisionTableMigratorInterface::class => LhsMatrixDecisionTableMigrator::class,
+		LhsRecommendationServiceInterface::class => LhsRecommendationService::class,
+		LinkedDocumentsReaderInterface::class => LinkedDocumentsReader::class,
+		MailMessageSourceInterface::class => MailMessageSource::class,
+		MailPartiesReportInterface::class => MailPartiesReport::class,
+		MajorCaseDeclarationInterface::class => MajorCaseDeclaration::class,
+		MandaatCheckServiceInterface::class => MandaatCheckService::class,
+		MandaatEscalatieServiceInterface::class => MandaatEscalatieService::class,
+		MandaatGebruikServiceInterface::class => MandaatGebruikService::class,
+		MandaatImportServiceInterface::class => MandaatImportService::class,
+		MandaatRegistryServiceInterface::class => MandaatRegistryService::class,
+		MentionNotificationServiceInterface::class => MentionNotificationService::class,
+		MenuCaseTypesServiceInterface::class => MenuCaseTypesService::class,
+		MilestoneRepositoryInterface::class => MilestoneRepository::class,
+		MilestoneScheduleInterface::class => MilestoneSchedule::class,
+		MilestoneServiceInterface::class => MilestoneService::class,
+		MilestoneStallActsInterface::class => MilestoneStallActs::class,
+		MilestoneStallTimerInterface::class => MilestoneStallTimer::class,
+		MoveActionInterface::class => MoveAction::class,
+		MunicipalRoleSetServiceInterface::class => MunicipalRoleSetService::class,
+		NeedsInputDispatcherInterface::class => NeedsInputDispatcher::class,
+		NoticeOfDefaultRowsInterface::class => NoticeOfDefaultRows::class,
+		ObjectSchemaSlugResolverInterface::class => ObjectSchemaSlugResolver::class,
+		ObjectTypeCatalogueInterface::class => ObjectTypeCatalogue::class,
+		OnboardingStepGuideInterface::class => OnboardingStepGuide::class,
+		OpenRegisterGrantsGatewayInterface::class => OpenRegisterGrantsGateway::class,
+		OpenWorkloadAgeServiceInterface::class => OpenWorkloadAgeService::class,
+		OptOutGateInterface::class => OptOutGate::class,
+		OrganisationQuotaLimitsInterface::class => OrganisationQuotaLimits::class,
+		OrganisationRolesInterface::class => OrganisationRoles::class,
+		OutboundStateInterface::class => OutboundState::class,
+		OutcomeCascadeInterface::class => OutcomeCascade::class,
+		OutstandingDocumentsInterface::class => OutstandingDocuments::class,
+		OwningCaseResolverInterface::class => OwningCaseResolver::class,
+		PackageAdminTabsInterface::class => PackageAdminTabs::class,
+		PackageInstallerInterface::class => PackageInstaller::class,
+		PartnerMigrationServiceInterface::class => PartnerMigrationService::class,
+		PartyIndicatorReaderInterface::class => PartyIndicatorReader::class,
+		PartyKindConsumerInterface::class => PartyKindConsumer::class,
+		PauseChaseServiceInterface::class => PauseChaseService::class,
+		PauseReasonReaderInterface::class => PauseReasonReader::class,
+		PaymentScheduleOverviewInterface::class => PaymentScheduleOverview::class,
+		PaymentScheduleRaiserInterface::class => PaymentScheduleRaiser::class,
+		PayoutReaderInterface::class => PayoutReader::class,
+		PayoutServiceInterface::class => PayoutService::class,
+		PenaltyPaymentRowsInterface::class => PenaltyPaymentRows::class,
+		PermitChangeRefusedInterface::class => PermitChangeRefused::class,
+		PermitPlateChangeInterface::class => PermitPlateChange::class,
+		PersonLinkReaderInterface::class => PersonLinkReader::class,
+		PersonNumberLookupInterface::class => PersonNumberLookup::class,
+		PersonReachabilityInterface::class => PersonReachability::class,
+		PersonalAgendaItemServiceInterface::class => PersonalAgendaItemService::class,
+		PersonalQueueServiceInterface::class => PersonalQueueService::class,
+		PersonalStageServiceInterface::class => PersonalStageService::class,
+		PhaseTermServiceInterface::class => PhaseTermService::class,
+		PipelinqGatewayInterface::class => PipelinqGateway::class,
+		PlannedActionServiceInterface::class => PlannedActionService::class,
+		PlannedItemDefaultsInterface::class => PlannedItemDefaults::class,
+		PlatformEventTemplatesInterface::class => PlatformEventTemplates::class,
+		PortalWithdrawalTargetInterface::class => PortalWithdrawalTarget::class,
+		PrimaryTeamServiceInterface::class => PrimaryTeamService::class,
+		ProcessMiningServiceInterface::class => ProcessMiningService::class,
+		ProcessingTimeReportServiceInterface::class => ProcessingTimeReportService::class,
+		ProgrammeConsumerInterface::class => ProgrammeConsumer::class,
+		PublicationServiceInterface::class => PublicationService::class,
+		QueueSourceStatusInterface::class => QueueSourceStatus::class,
+		QueueUrgencySettingsInterface::class => QueueUrgencySettings::class,
+		QueueViewPreferencesInterface::class => QueueViewPreferences::class,
+		QuickActionServiceInterface::class => QuickActionService::class,
+		QuotaGateInterface::class => QuotaGate::class,
+		ReadableObjectsInterface::class => ReadableObjects::class,
+		RecordSealInterface::class => RecordSeal::class,
+		RecordTemplateReaderInterface::class => RecordTemplateReader::class,
+		RefusalOutcomeInterface::class => RefusalOutcome::class,
+		RemedyLodgingInterface::class => RemedyLodging::class,
+		ReportAnswerInterface::class => ReportAnswer::class,
+		ReportGroupingConsumerInterface::class => ReportGroupingConsumer::class,
+		ReportPeriodInterface::class => ReportPeriod::class,
+		ReportRequestInterface::class => ReportRequest::class,
+		ReportingAudienceInterface::class => ReportingAudience::class,
+		ReportingToolsInterface::class => ReportingTools::class,
+		RequesterProjectionInterface::class => RequesterProjection::class,
+		RequesterRegistrySubscriptionInterface::class => RequesterRegistrySubscription::class,
+		RestrictedDocumentReadersInterface::class => RestrictedDocumentReaders::class,
+		RetentionClocksInterface::class => RetentionClocks::class,
+		RetiredNodeMapInterface::class => RetiredNodeMap::class,
+		RetiredNodeRewriterInterface::class => RetiredNodeRewriter::class,
+		ReusableProcessStepServiceInterface::class => ReusableProcessStepService::class,
+		RoleLinkServiceInterface::class => RoleLinkService::class,
+		RolePermissionsInterface::class => RolePermissions::class,
+		RoleResolverServiceInterface::class => RoleResolverService::class,
+		RoutingRuleServiceInterface::class => RoutingRuleService::class,
+		SamenwerkverzoekServiceInterface::class => SamenwerkverzoekService::class,
+		SatelliteOrphanScannerInterface::class => SatelliteOrphanScanner::class,
+		SavedMailImportInterface::class => SavedMailImport::class,
+		ScanVerdictReaderInterface::class => ScanVerdictReader::class,
+		SchemaScopeResolverInterface::class => SchemaScopeResolver::class,
+		ScoringSheetInterface::class => ScoringSheet::class,
+		SendTemplateMessageHandlerInterface::class => SendTemplateMessageHandler::class,
+		SenderBlocklistInterface::class => SenderBlocklist::class,
+		SentimentServiceInterface::class => SentimentService::class,
+		SessionServiceInterface::class => SessionService::class,
+		SetCaseAnswerHandlerInterface::class => SetCaseAnswerHandler::class,
+		SetStatusHandlerInterface::class => SetStatusHandler::class,
+		SettingValueRulesInterface::class => SettingValueRules::class,
+		SettingsServiceInterface::class => SettingsService::class,
+		SettlementOverviewInterface::class => SettlementOverview::class,
+		ShippedConfigurationServiceInterface::class => ShippedConfigurationService::class,
+		ShippedFlowAdoptionInterface::class => ShippedFlowAdoption::class,
+		SignedPayoutCallbackInterface::class => SignedPayoutCallback::class,
+		SilenceCloseServiceInterface::class => SilenceCloseService::class,
+		SociaalDomeinStoreInterface::class => SociaalDomeinStore::class,
+		StateMachineServiceInterface::class => StateMachineService::class,
+		StatusDeclarationsInterface::class => StatusDeclarations::class,
+		StatusTransitionServiceInterface::class => StatusTransitionService::class,
+		StatusTypeLookupInterface::class => StatusTypeLookup::class,
+		StatusTypePaletteInterface::class => StatusTypePalette::class,
+		StoredDecisionTablesInterface::class => StoredDecisionTables::class,
+		StufIntegriqBridgeInterface::class => StufIntegriqBridge::class,
+		StufRegisterAccessInterface::class => StufRegisterAccess::class,
+		SubsidieRegisterExporterInterface::class => SubsidieRegisterExporter::class,
+		SubsidieServiceInterface::class => SubsidieService::class,
+		SubstitutionAuditServiceInterface::class => SubstitutionAuditService::class,
+		SubstitutionServiceInterface::class => SubstitutionService::class,
+		RaiseDecisionHandlerInterface::class => RaiseDecisionHandler::class,
+		SuspendTermHandlerInterface::class => SuspendTermHandler::class,
+		TakeBackWindowInterface::class => TakeBackWindow::class,
+		TaskAttachmentServiceInterface::class => TaskAttachmentService::class,
+		TaskEffectsInterface::class => TaskEffects::class,
+		TaskToolsInterface::class => TaskTools::class,
+		TemplateLibraryServiceInterface::class => TemplateLibraryService::class,
+		TenantAuditTrailServiceInterface::class => TenantAuditTrailService::class,
+		TenantAuthenticationServiceInterface::class => TenantAuthenticationService::class,
+		TenantBillingServiceInterface::class => TenantBillingService::class,
+		TenantContextInterface::class => TenantContext::class,
+		TenantMigrationServiceInterface::class => TenantMigrationService::class,
+		TenantOnboardingServiceInterface::class => TenantOnboardingService::class,
+		TenantQuotaServiceInterface::class => TenantQuotaService::class,
+		TenantServiceInterface::class => TenantService::class,
+		TermEndRollInterface::class => TermEndRoll::class,
+		TermResolutionInterface::class => TermResolution::class,
+		TermStatusClockInterface::class => TermStatusClock::class,
+		TermToolsInterface::class => TermTools::class,
+		TermijnNotificationServiceInterface::class => TermijnNotificationService::class,
+		TermijnServiceInterface::class => TermijnService::class,
+		TermijnTimerServiceInterface::class => TermijnTimerService::class,
+		TermsEndingFirstInterface::class => TermsEndingFirst::class,
+		TimelineKindsInterface::class => TimelineKinds::class,
+		TranscriptionServiceInterface::class => TranscriptionService::class,
+		TransferredCaseFollowInterface::class => TransferredCaseFollow::class,
+		TriageChannelInterface::class => TriageChannel::class,
+		TriageSleepInterface::class => TriageSleep::class,
+		TussenrapportageServiceInterface::class => InterimReportSteps::class,
+		UnmatchedMailIntakeInterface::class => UnmatchedMailIntake::class,
+		UnpaidCaseGateInterface::class => UnpaidCaseGate::class,
+		VaststellingServiceInterface::class => VaststellingService::class,
+		WOOAnonymisationAssistServiceInterface::class => WOOAnonymisationAssistService::class,
+		WOODeadlineServiceInterface::class => WOODeadlineService::class,
+		WOODecisionServiceInterface::class => WOODecisionService::class,
+		WOODocumentAssessmentServiceInterface::class => WOODocumentAssessmentService::class,
+		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,
+		WithheldListRecorderInterface::class => WithheldListRecorder::class,
+		WooPublicationServiceInterface::class => OutcomePublisher::class,
+		WorkQueueServiceInterface::class => WorkQueueService::class,
+		WorkflowDefinitionServiceInterface::class => WorkflowDefinitionService::class,
+		WorkflowLifecycleGuardInterface::class => WorkflowLifecycleGuard::class,
+		WorkflowTemplateFlowMigratorInterface::class => WorkflowTemplateFlowMigrator::class,
+		ZaakdossierServiceInterface::class => ZaakdossierService::class,
+		ZgwBusinessRulesServiceInterface::class => ZgwBusinessRulesService::class,
+		ZgwDocumentServiceInterface::class => ZgwDocumentService::class,
+		ZgwJwtValidatorInterface::class => ZgwJwtValidator::class,
+		ZgwMappingServiceInterface::class => ZgwMappingService::class,
+		ZgwRuleResultsInterface::class => ZgwRuleResults::class,
+		ZgwServiceInterface::class => ZgwService::class,
+		ZrcStatusEffectsInterface::class => ZrcStatusEffects::class,
+		ZtcCrossReferenceEnricherInterface::class => ZtcCrossReferenceEnricher::class,
+		ZtcTypeNameResolverInterface::class => ZtcTypeNameResolver::class,
+		ZtcUrlValidityFilterInterface::class => ZtcUrlValidityFilter::class,
+	];
 
 	/**
 	 * Alias every contract to its implementation.
@@ -846,468 +1317,8 @@ final class ContractBindings {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AanvullingsverzoekResolutionServiceInterface::class, AanvullingsverzoekResolutionService::class);
-		$context->registerServiceAlias(AanvullingsverzoekServiceInterface::class, AanvullingsverzoekService::class);
-		$context->registerServiceAlias(AccrualNoticeServiceInterface::class, AccrualNoticeService::class);
-		$context->registerServiceAlias(AccruingAmountSettlerInterface::class, AccruingAmountSettler::class);
-		$context->registerServiceAlias(AcknowledgementServiceInterface::class, AcknowledgementService::class);
-		$context->registerServiceAlias(ActiveOrganisationProfileInterface::class, ActiveOrganisationProfile::class);
-		$context->registerServiceAlias(AdmissibilityJudgementInterface::class, AdmissibilityJudgement::class);
-		$context->registerServiceAlias(AdviceDelegationServiceInterface::class, AdviceDelegationService::class);
-		$context->registerServiceAlias(AdviceServiceInterface::class, AdviceService::class);
-		$context->registerServiceAlias(AdviceTimerInterface::class, AdviceTimer::class);
-		$context->registerServiceAlias(AdvisoryBodyServiceInterface::class, AdvisoryBodyService::class);
-		$context->registerServiceAlias(AdvisoryCommitteeServiceInterface::class, AdvisoryCommitteeService::class);
-		$context->registerServiceAlias(AiAuditLogInterface::class, AiAuditLog::class);
-		$context->registerServiceAlias(AiAuditServiceInterface::class, AiAuditService::class);
-		$context->registerServiceAlias(AiOversightDelegationServiceInterface::class, AiOversightDelegationService::class);
-		$context->registerServiceAlias(AiServiceInterface::class, AiService::class);
-		$context->registerServiceAlias(AmountObjectionServiceInterface::class, AmountObjectionService::class);
-		$context->registerServiceAlias(AnonymisedCaseExportInterface::class, AnonymisedCaseExport::class);
-		$context->registerServiceAlias(ApplicantTermNoteInterface::class, ApplicantTermNote::class);
-		$context->registerServiceAlias(AppointmentServiceInterface::class, AppointmentService::class);
-		$context->registerServiceAlias(AppointmentToolsInterface::class, AppointmentTools::class);
-		$context->registerServiceAlias(ApprovalRequestInterface::class, ApprovalRequest::class);
-		$context->registerServiceAlias(ArchiveRequesterNoticeInterface::class, ArchiveRequesterNotice::class);
-		$context->registerServiceAlias(AssessedDocumentsInterface::class, AssessedDocuments::class);
-		$context->registerServiceAlias(AssigneeNarrowingInterface::class, AssigneeNarrowing::class);
-		$context->registerServiceAlias(AssigneeResolverInterface::class, AssigneeResolver::class);
-		$context->registerServiceAlias(AutomaticActionFlowMigratorInterface::class, AutomaticActionFlowMigrator::class);
-		$context->registerServiceAlias(BagObjectReaderInterface::class, BagObjectReader::class);
-		$context->registerServiceAlias(BelplanRoutingServiceInterface::class, BelplanRoutingService::class);
-		$context->registerServiceAlias(BerichtenboxServiceInterface::class, BerichtenboxService::class);
-		$context->registerServiceAlias(BeroepDossierExportInterface::class, BeroepDossierExport::class);
-		$context->registerServiceAlias(BeschikkingGenerationServiceInterface::class, BeschikkingGenerationService::class);
-		$context->registerServiceAlias(BeschikkingServiceInterface::class, BeschikkingService::class);
-		$context->registerServiceAlias(BeschikkingToolsInterface::class, BeschikkingTools::class);
-		$context->registerServiceAlias(BesluitMaterialisationServiceInterface::class, BesluitMaterialisationService::class);
-		$context->registerServiceAlias(BesluitMigrationServiceInterface::class, BesluitMigrationService::class);
-		$context->registerServiceAlias(BesluitvormingPublishHandlerInterface::class, BesluitvormingPublishHandler::class);
-		$context->registerServiceAlias(BewijsstukServiceInterface::class, BewijsstukService::class);
-		$context->registerServiceAlias(BezwaarArchiveTimerInterface::class, BezwaarArchiveTimer::class);
-		$context->registerServiceAlias(BezwaarArchiveTriggerInterface::class, BezwaarArchiveTrigger::class);
-		$context->registerServiceAlias(BezwaarAuditTrailInterface::class, BezwaarAuditTrail::class);
-		$context->registerServiceAlias(BezwaarCreationHookInterface::class, BezwaarCreationHook::class);
-		$context->registerServiceAlias(BezwaarDecisionDelegationServiceInterface::class, BezwaarDecisionDelegationService::class);
-		$context->registerServiceAlias(BounceActionInterface::class, BounceAction::class);
-		$context->registerServiceAlias(BoundFormsCheckInterface::class, BoundFormsCheck::class);
-		$context->registerServiceAlias(BrcCrossRegisterSyncInterface::class, BrcCrossRegisterSync::class);
-		$context->registerServiceAlias(BrcDocumentLinkHandlerInterface::class, BrcDocumentLinkHandler::class);
-		$context->registerServiceAlias(BulkJobHandoffInterface::class, BulkJobHandoff::class);
-		$context->registerServiceAlias(BurgerIdentificationServiceInterface::class, BurgerIdentificationService::class);
-		$context->registerServiceAlias(CallbackServiceInterface::class, CallbackService::class);
-		$context->registerServiceAlias(CaseAccessGuardInterface::class, CaseAccessGuard::class);
-		$context->registerServiceAlias(CaseAccessLinkServiceInterface::class, CaseAccessLinkService::class);
-		$context->registerServiceAlias(CaseAccessPurposeServiceInterface::class, CaseAccessPurposeService::class);
-		$context->registerServiceAlias(CaseActNoticesInterface::class, CaseActNotices::class);
-		$context->registerServiceAlias(CaseActivityStampInterface::class, CaseActivityStamp::class);
-		$context->registerServiceAlias(CaseActsInterface::class, CaseActs::class);
-		$context->registerServiceAlias(CaseActsOverviewInterface::class, CaseActsOverview::class);
-		$context->registerServiceAlias(CaseAssigneeWriterInterface::class, CaseAssigneeWriter::class);
-		$context->registerServiceAlias(CaseAssignmentServiceInterface::class, CaseAssignmentService::class);
-		$context->registerServiceAlias(CaseAssistantServiceInterface::class, CaseAssistantService::class);
-		$context->registerServiceAlias(CaseAttentionFlagServiceInterface::class, CaseAttentionFlagService::class);
-		$context->registerServiceAlias(CaseAttentionMarkerServiceInterface::class, CaseAttentionMarkerService::class);
-		$context->registerServiceAlias(CaseCaptureServiceInterface::class, CaseCaptureService::class);
-		$context->registerServiceAlias(CaseChangesFeedInterface::class, CaseChangesFeed::class);
-		$context->registerServiceAlias(CaseClassificationInterface::class, CaseClassification::class);
-		$context->registerServiceAlias(CaseCollaborationServiceInterface::class, CaseCollaborationService::class);
-		$context->registerServiceAlias(CaseCompletenessInterface::class, CaseCompleteness::class);
-		$context->registerServiceAlias(CaseConversationServiceInterface::class, CaseConversationService::class);
-		$context->registerServiceAlias(CaseCopyServiceInterface::class, CaseCopyService::class);
-		$context->registerServiceAlias(CaseCustodyChainInterface::class, CaseCustodyChain::class);
-		$context->registerServiceAlias(CaseCustodyQueryInterface::class, CaseCustodyQuery::class);
-		$context->registerServiceAlias(CaseDateNormaliserInterface::class, CaseDateNormaliser::class);
-		$context->registerServiceAlias(CaseDeadlineMirrorInterface::class, CaseDeadlineMirror::class);
-		$context->registerServiceAlias(CaseDecisionAccessInterface::class, CaseDecisionAccess::class);
-		$context->registerServiceAlias(CaseDefinitionExportServiceInterface::class, CaseDefinitionExportService::class);
-		$context->registerServiceAlias(CaseDefinitionImportServiceInterface::class, CaseDefinitionImportService::class);
-		$context->registerServiceAlias(CaseDestructionServiceInterface::class, CaseDestructionService::class);
-		$context->registerServiceAlias(CaseDocumentDraftsInterface::class, CaseDocumentDrafts::class);
-		$context->registerServiceAlias(CaseDocumentGenerationServiceInterface::class, CaseDocumentGenerationService::class);
-		$context->registerServiceAlias(CaseDocumentProvenanceInterface::class, CaseDocumentProvenance::class);
-		$context->registerServiceAlias(CaseEmailMatchPreferencesInterface::class, CaseEmailMatchPreferences::class);
-		$context->registerServiceAlias(CaseEmailMatchServiceInterface::class, CaseEmailMatchService::class);
-		$context->registerServiceAlias(CaseEmailRepositoryInterface::class, CaseEmailRepository::class);
-		$context->registerServiceAlias(CaseEmailServiceInterface::class, CaseEmailService::class);
-		$context->registerServiceAlias(CaseFieldRoleProjectorInterface::class, CaseFieldRoleProjector::class);
-		$context->registerServiceAlias(CaseFileCollectorInterface::class, CaseFileCollector::class);
-		$context->registerServiceAlias(CaseFlowActionsInterface::class, CaseFlowActions::class);
-		$context->registerServiceAlias(CaseLifecycleServiceInterface::class, CaseLifecycleService::class);
-		$context->registerServiceAlias(CaseLinkSharesInterface::class, CaseLinkShares::class);
-		$context->registerServiceAlias(CaseMatchSuggestionInterface::class, CaseMatchSuggestion::class);
-		$context->registerServiceAlias(FilingFollowUpsInterface::class, FilingFollowUps::class);
-		$context->registerServiceAlias(CaseMergeServiceInterface::class, CaseMergeService::class);
-		$context->registerServiceAlias(CaseNextStatusInterface::class, CaseNextStatus::class);
-		$context->registerServiceAlias(CaseNumberRecognizerInterface::class, CaseNumberRecognizer::class);
-		$context->registerServiceAlias(CaseNumberServiceInterface::class, CaseNumberService::class);
-		$context->registerServiceAlias(CaseObjectReaderInterface::class, CaseObjectReader::class);
-		$context->registerServiceAlias(CaseObjectReferenceInterface::class, CaseObjectReference::class);
-		$context->registerServiceAlias(CaseOutcomeProductIssuerInterface::class, CaseOutcomeProductIssuer::class);
-		$context->registerServiceAlias(CasePaymentReaderInterface::class, CasePaymentReader::class);
-		$context->registerServiceAlias(CasePaymentStateInterface::class, CasePaymentState::class);
-		$context->registerServiceAlias(CasePlanGoalsInterface::class, CasePlanGoals::class);
-		$context->registerServiceAlias(CasePlanInterventionsInterface::class, CasePlanInterventions::class);
-		$context->registerServiceAlias(CasePlanMigrationServiceInterface::class, CasePlanMigrationService::class);
-		$context->registerServiceAlias(CasePlanProjectionServiceInterface::class, CasePlanProjectionService::class);
-		$context->registerServiceAlias(CasePlanReviewInterface::class, CasePlanReview::class);
-		$context->registerServiceAlias(CasePriorityServiceInterface::class, CasePriorityService::class);
-		$context->registerServiceAlias(CaseReassignmentServiceInterface::class, CaseReassignmentService::class);
-		$context->registerServiceAlias(CaseRebindServiceInterface::class, CaseRebindService::class);
-		$context->registerServiceAlias(CaseReceiptDatesInterface::class, CaseReceiptDates::class);
-		$context->registerServiceAlias(CaseRecordGrantsBackfillInterface::class, CaseRecordGrantsBackfill::class);
-		$context->registerServiceAlias(CaseRecordImportInterface::class, CaseRecordImport::class);
-		$context->registerServiceAlias(CaseRecycleServiceInterface::class, CaseRecycleService::class);
-		$context->registerServiceAlias(CaseRelationDetailsInterface::class, CaseRelationDetails::class);
-		$context->registerServiceAlias(CaseRelationServiceInterface::class, CaseRelationService::class);
-		$context->registerServiceAlias(CaseResultWriterInterface::class, CaseResultWriter::class);
-		$context->registerServiceAlias(CaseReviewerAccessInterface::class, CaseReviewerAccess::class);
-		$context->registerServiceAlias(CaseRiskAssessmentServiceInterface::class, CaseRiskAssessmentService::class);
-		$context->registerServiceAlias(CaseRoleProjectionInterface::class, CaseRoleProjection::class);
-		$context->registerServiceAlias(CaseRoleVocabularyInterface::class, CaseRoleVocabulary::class);
-		$context->registerServiceAlias(CaseRouterInterface::class, CaseRouter::class);
-		$context->registerServiceAlias(CaseSeatsInterface::class, CaseSeats::class);
-		$context->registerServiceAlias(CaseShareListInterface::class, CaseShareList::class);
-		$context->registerServiceAlias(CaseSharingServiceInterface::class, CaseSharingService::class);
-		$context->registerServiceAlias(CaseSplitExecutorInterface::class, CaseSplitExecutor::class);
-		$context->registerServiceAlias(CaseStageDatesServiceInterface::class, CaseStageDatesService::class);
-		$context->registerServiceAlias(CaseTakeoverRequestInterface::class, CaseTakeoverRequest::class);
-		$context->registerServiceAlias(CaseTaskActionsInterface::class, CaseTaskActions::class);
-		$context->registerServiceAlias(CaseTeamAccessProjectorInterface::class, CaseTeamAccessProjector::class);
-		$context->registerServiceAlias(CaseTeamMigrationInterface::class, CaseTeamMigration::class);
-		$context->registerServiceAlias(CaseTemplateServiceInterface::class, CaseTemplateService::class);
-		$context->registerServiceAlias(CaseTermsServiceInterface::class, CaseTermsService::class);
-		$context->registerServiceAlias(CaseTimelineInterface::class, CaseTimeline::class);
-		$context->registerServiceAlias(CaseToolsInterface::class, CaseTools::class);
-		$context->registerServiceAlias(CaseTransferServiceInterface::class, CaseTransferService::class);
-		$context->registerServiceAlias(CaseTypeAiFeaturesInterface::class, CaseTypeAiFeatures::class);
-		$context->registerServiceAlias(CaseTypeCopyServiceInterface::class, CaseTypeCopyService::class);
-		$context->registerServiceAlias(CaseTypeHandlingInterface::class, CaseTypeHandling::class);
-		$context->registerServiceAlias(CaseTypePackageChoiceInterface::class, CaseTypePackageChoice::class);
-		$context->registerServiceAlias(CaseTypePhasesInterface::class, CaseTypePhases::class);
-		$context->registerServiceAlias(CaseTypePublishServiceInterface::class, CaseTypePublishService::class);
-		$context->registerServiceAlias(CaseTypeReaderInterface::class, CaseTypeReader::class);
-		$context->registerServiceAlias(CaseTypeResolverInterface::class, CaseTypeResolver::class);
-		$context->registerServiceAlias(CaseTypeRetirementServiceInterface::class, CaseTypeRetirementService::class);
-		$context->registerServiceAlias(CaseTypeRightsByRoleInterface::class, CaseTypeRightsByRole::class);
-		$context->registerServiceAlias(CaseTypeRuleSentencesInterface::class, CaseTypeRuleSentences::class);
-		$context->registerServiceAlias(CaseTypeSlugResolverInterface::class, CaseTypeSlugResolver::class);
-		$context->registerServiceAlias(CaseTypeStoreInterface::class, CaseTypeStore::class);
-		$context->registerServiceAlias(CaseTypeTermsInterface::class, CaseTypeTerms::class);
-		$context->registerServiceAlias(CaseTypeVersionChainInterface::class, CaseTypeVersionChain::class);
-		$context->registerServiceAlias(CaseTypeVersionWindowInterface::class, CaseTypeVersionWindow::class);
-		$context->registerServiceAlias(CaseTypeViewsInterface::class, CaseTypeViews::class);
-		$context->registerServiceAlias(CaseVersionMoveInterface::class, CaseVersionMove::class);
-		$context->registerServiceAlias(CaseVoorbladServiceInterface::class, CaseVoorbladService::class);
-		$context->registerServiceAlias(ChannelIntakeInterface::class, ChannelIntake::class);
-		$context->registerServiceAlias(ChecklistTemplateStoreInterface::class, ChecklistTemplateStore::class);
-		$context->registerServiceAlias(CitizenLookupGuardInterface::class, CitizenLookupGuard::class);
-		$context->registerServiceAlias(ClassificationSchemesInterface::class, ClassificationSchemes::class);
-		$context->registerServiceAlias(CollectionLinkQueueInterface::class, CollectionLinkQueue::class);
-		$context->registerServiceAlias(CommitteeDelegationServiceInterface::class, CommitteeDelegationService::class);
-		$context->registerServiceAlias(CommunicationChannelInterface::class, CommunicationChannel::class);
-		$context->registerServiceAlias(ComplaintAccessGuardInterface::class, ComplaintAccessGuard::class);
-		$context->registerServiceAlias(ComplaintAnalyticsServiceInterface::class, ComplaintAnalyticsService::class);
-		$context->registerServiceAlias(ComplaintPatternsInterface::class, ComplaintPatterns::class);
-		$context->registerServiceAlias(ComplaintPatternsPdfInterface::class, ComplaintPatternsPdf::class);
-		$context->registerServiceAlias(ComplaintServiceInterface::class, ComplaintService::class);
-		$context->registerServiceAlias(ConfiguredRegistryServiceInterface::class, ConfiguredRegistryService::class);
-		$context->registerServiceAlias(ConflictResolutionServiceInterface::class, ConflictResolutionService::class);
-		$context->registerServiceAlias(ConnectedSystemCaseWriterInterface::class, ConnectedSystemCaseWriter::class);
-		$context->registerServiceAlias(ConnectionTestServiceInterface::class, ConnectionTestService::class);
-		$context->registerServiceAlias(ConsultationAccessGuardInterface::class, ConsultationAccessGuard::class);
-		$context->registerServiceAlias(ConsultationReportsInterface::class, ConsultationReports::class);
-		$context->registerServiceAlias(ConsultationServiceInterface::class, ConsultationService::class);
-		$context->registerServiceAlias(ContactMomentBridgeInterface::class, ContactMomentBridge::class);
-		$context->registerServiceAlias(ContactMomentServiceInterface::class, ContactMomentService::class);
-		$context->registerServiceAlias(ContentTemplateServiceInterface::class, ContentTemplateService::class);
-		$context->registerServiceAlias(ContractDecisionDelegationServiceInterface::class, ContractDecisionDelegationService::class);
-		$context->registerServiceAlias(CoordinatorRequirementInterface::class, CoordinatorRequirement::class);
-		$context->registerServiceAlias(CorrespondenceLanguageConsumerInterface::class, CorrespondenceLanguageConsumer::class);
-		$context->registerServiceAlias(CoveredWorkInterface::class, CoveredWork::class);
-		$context->registerServiceAlias(CreateSubCaseHandlerInterface::class, CreateSubCaseHandler::class);
-		$context->registerServiceAlias(CreateTaskHandlerInterface::class, CreateTaskHandler::class);
-		$context->registerServiceAlias(CrossDomainExistenceInterface::class, CrossDomainExistence::class);
-		$context->registerServiceAlias(DailyDigestComposerInterface::class, DailyDigestComposer::class);
-		$context->registerServiceAlias(DashboardWidgetScopeInterface::class, DashboardWidgetScope::class);
-		$context->registerServiceAlias(DataSubjectRequestCaseInterface::class, DataSubjectRequestCase::class);
-		$context->registerServiceAlias(DeadlineComplianceCalculatorInterface::class, DeadlineComplianceCalculator::class);
-		$context->registerServiceAlias(DeadlineEscalationServiceInterface::class, DeadlineEscalationService::class);
-		$context->registerServiceAlias(DeadlineExtensionServiceInterface::class, DeadlineExtensionService::class);
-		$context->registerServiceAlias(DeadlineMonitoringSeedDataServiceInterface::class, DeadlineMonitoringSeedDataService::class);
-		$context->registerServiceAlias(DeadlinePauseServiceInterface::class, DeadlinePauseService::class);
-		$context->registerServiceAlias(DeadlineReportingServiceInterface::class, DeadlineReportingService::class);
-		$context->registerServiceAlias(DecisionAdviceServiceInterface::class, DecisionAdviceService::class);
-		$context->registerServiceAlias(DecisionLetterInterface::class, DecisionLetter::class);
-		$context->registerServiceAlias(DecisionServiceInterface::class, DecisionService::class);
-		$context->registerServiceAlias(DeclaredAccessExceptionsInterface::class, DeclaredAccessExceptions::class);
-		$context->registerServiceAlias(DeelzaakServiceInterface::class, DeelzaakService::class);
-		$context->registerServiceAlias(DemoCaseloadReportInterface::class, DemoCaseloadReport::class);
-		$context->registerServiceAlias(DemoCaseloadSeedDataServiceInterface::class, DemoCaseloadSeedDataService::class);
-		$context->registerServiceAlias(DemoDataServiceInterface::class, DemoDataService::class);
-		$context->registerServiceAlias(DependentTermOfferInterface::class, DependentTermOffer::class);
-		$context->registerServiceAlias(DerivedStatusServiceInterface::class, DerivedStatusService::class);
-		$context->registerServiceAlias(DigestDispatcherInterface::class, DigestDispatcher::class);
-		$context->registerServiceAlias(DigestPreferencesInterface::class, DigestPreferences::class);
-		$context->registerServiceAlias(DispositionServiceInterface::class, DispositionService::class);
-		$context->registerServiceAlias(DocumentAccessExceptionRuleInterface::class, DocumentAccessExceptionRule::class);
-		$context->registerServiceAlias(DocumentAccessExceptionWriterInterface::class, DocumentAccessExceptionWriter::class);
-		$context->registerServiceAlias(DocumentApprovalClearanceInterface::class, DocumentApprovalClearance::class);
-		$context->registerServiceAlias(DocumentCaseWriteGuardInterface::class, DocumentCaseWriteGuard::class);
-		$context->registerServiceAlias(DocumentCopierInterface::class, DocumentCopier::class);
-		$context->registerServiceAlias(DocumentIntegrityVerifierInterface::class, DocumentIntegrityVerifier::class);
-		$context->registerServiceAlias(DocumentJoinHomingInterface::class, DocumentJoinHoming::class);
-		$context->registerServiceAlias(DocumentProjectionServiceInterface::class, DocumentProjectionService::class);
-		$context->registerServiceAlias(DocumentRecordStoreInterface::class, DocumentRecordStore::class);
-		$context->registerServiceAlias(DocumentRedactionServiceInterface::class, DocumentRedactionService::class);
-		$context->registerServiceAlias(DocumentWriteGateInterface::class, DocumentWriteGate::class);
-		$context->registerServiceAlias(DomainCopyServiceInterface::class, DomainCopyService::class);
-		$context->registerServiceAlias(DoorlooptijdServiceInterface::class, DoorlooptijdService::class);
-		$context->registerServiceAlias(DoorverbindingServiceInterface::class, DoorverbindingService::class);
-		$context->registerServiceAlias(DossierUploadHandlerInterface::class, DossierUploadHandler::class);
-		$context->registerServiceAlias(DossierZipExporterInterface::class, DossierZipExporter::class);
-		$context->registerServiceAlias(DsoCaseServiceInterface::class, DsoCaseService::class);
-		$context->registerServiceAlias(DsoDeadlineActsInterface::class, DsoDeadlineActs::class);
-		$context->registerServiceAlias(DsoDeadlineTimerInterface::class, DsoDeadlineTimer::class);
-		$context->registerServiceAlias(DsoDoorsturenNotifierInterface::class, DsoDoorsturenNotifier::class);
-		$context->registerServiceAlias(DsoObjectRepositoryInterface::class, DsoObjectRepository::class);
-		$context->registerServiceAlias(DuplicatePolicyInterface::class, DuplicatePolicy::class);
-		$context->registerServiceAlias(EmailArchivalServiceInterface::class, EmailArchivalService::class);
-		$context->registerServiceAlias(EmailTemplateRepositoryInterface::class, EmailTemplateRepository::class);
-		$context->registerServiceAlias(EmailTemplateServiceInterface::class, EmailTemplateService::class);
-		$context->registerServiceAlias(EmployeeAlertAudienceInterface::class, EmployeeAlertAudience::class);
-		$context->registerServiceAlias(EndOfDayServiceInterface::class, EndOfDayService::class);
-		$context->registerServiceAlias(EngineInboxQueryInterface::class, EngineInboxQuery::class);
-		$context->registerServiceAlias(EngineTaskGatewayInterface::class, EngineTaskGateway::class);
-		$context->registerServiceAlias(EvidenceMetadataServiceInterface::class, EvidenceMetadataService::class);
-		$context->registerServiceAlias(ExtensionNoticeInterface::class, ExtensionNotice::class);
-		$context->registerServiceAlias(ExternalConsultationLinkServiceInterface::class, ExternalConsultationLinkService::class);
-		$context->registerServiceAlias(ExternalHomeInterface::class, ExternalHome::class);
-		$context->registerServiceAlias(ExternalInspectionRunInterface::class, ExternalInspectionRunService::class);
-		$context->registerServiceAlias(FamilyPlanAccessInterface::class, FamilyPlanAccess::class);
-		$context->registerServiceAlias(FileDocumentLookupInterface::class, FileDocumentLookup::class);
-		$context->registerServiceAlias(FileRequestServiceInterface::class, FileRequestService::class);
-		$context->registerServiceAlias(FileSetItemFilesInterface::class, FileSetItemFiles::class);
-		$context->registerServiceAlias(FilinqMergeClientInterface::class, FilinqMergeClient::class);
-		$context->registerServiceAlias(FilterPipelineInterface::class, FilterPipeline::class);
-		$context->registerServiceAlias(FirstResponseOutcomeInterface::class, FirstResponseOutcome::class);
-		$context->registerServiceAlias(FirstRunReadinessInterface::class, FirstRunReadiness::class);
-		$context->registerServiceAlias(FlowDecisionSubjectInterface::class, FlowDecisionSubject::class);
-		$context->registerServiceAlias(ForfeitInvoiceRaiserInterface::class, ForfeitInvoiceRaiser::class);
-		$context->registerServiceAlias(FormsIntakeServiceInterface::class, FormsIntakeService::class);
-		$context->registerServiceAlias(FreezeRegistryInterface::class, FreezeRegistry::class);
-		$context->registerServiceAlias(FrozenRecordGuardInterface::class, FrozenRecordGuard::class);
-		$context->registerServiceAlias(GemachtigdeRoleTypeSeederInterface::class, GemachtigdeRoleTypeSeeder::class);
-		$context->registerServiceAlias(GeneratedDocumentFilerInterface::class, GeneratedDocumentFiler::class);
-		$context->registerServiceAlias(GuardedCitizenLookupInterface::class, GuardedCitizenLookup::class);
-		$context->registerServiceAlias(HandlerActsAsSystemInterface::class, HandlerActsAsSystem::class);
-		$context->registerServiceAlias(HearingServiceInterface::class, HearingService::class);
-		$context->registerServiceAlias(HermiqAiFeatureClientInterface::class, HermiqAiFeatureClient::class);
-		$context->registerServiceAlias(HermiqAssistantClientInterface::class, HermiqAssistantClient::class);
-		$context->registerServiceAlias(HouseholdCasesInterface::class, HouseholdCases::class);
-		$context->registerServiceAlias(InboundMailIntakeInterface::class, InboundMailIntake::class);
-		$context->registerServiceAlias(IncidentStoreInterface::class, IncidentStore::class);
-		$context->registerServiceAlias(InformatieobjectReaderInterface::class, InformatieobjectReader::class);
-		$context->registerServiceAlias(InspectionRunServiceInterface::class, InspectionRunService::class);
-		$context->registerServiceAlias(IntakeAccountInterface::class, IntakeAccount::class);
-		$context->registerServiceAlias(IntakeCaseTypesInterface::class, IntakeCaseTypes::class);
-		$context->registerServiceAlias(IntakeFanOutInterface::class, IntakeFanOut::class);
-		$context->registerServiceAlias(IntakeFormBindingCheckInterface::class, IntakeFormBindingCheck::class);
-		$context->registerServiceAlias(IntakeFormBindingInterface::class, IntakeFormBinding::class);
-		$context->registerServiceAlias(IntakeFormBindingsInterface::class, IntakeFormBindings::class);
-		$context->registerServiceAlias(IntakeLogInterface::class, IntakeLog::class);
-		$context->registerServiceAlias(IntakeObjectDrainInterface::class, IntakeObjectDrain::class);
-		$context->registerServiceAlias(IntakePolicyInterface::class, IntakePolicy::class);
-		$context->registerServiceAlias(IntakeRequirementsInterface::class, IntakeRequirements::class);
-		$context->registerServiceAlias(IntakeSourceSeederInterface::class, IntakeSourceSeeder::class);
-		$context->registerServiceAlias(IntakeTermStartInterface::class, IntakeTermStart::class);
-		$context->registerServiceAlias(IntakeToolsInterface::class, IntakeTools::class);
-		$context->registerServiceAlias(IntegrationModeInterface::class, IntegrationMode::class);
-		$context->registerServiceAlias(IntegrationStatusServiceInterface::class, IntegrationStatusService::class);
-		$context->registerServiceAlias(JsonEncodedStringPropertiesInterface::class, JsonEncodedStringProperties::class);
-		$context->registerServiceAlias(JunkRulesInterface::class, JunkRules::class);
-		$context->registerServiceAlias(KccContactMomentServiceInterface::class, KccContactMomentService::class);
-		$context->registerServiceAlias(KccWerkplekSeedDataServiceInterface::class, KccWerkplekSeedDataService::class);
-		$context->registerServiceAlias(KpiAggregationServiceInterface::class, KpiAggregationService::class);
-		$context->registerServiceAlias(LeaverHandoverServiceInterface::class, LeaverHandoverService::class);
-		$context->registerServiceAlias(LhsLookupServiceInterface::class, LhsLookupService::class);
-		$context->registerServiceAlias(LhsMatrixDecisionTableMigratorInterface::class, LhsMatrixDecisionTableMigrator::class);
-		$context->registerServiceAlias(LhsRecommendationServiceInterface::class, LhsRecommendationService::class);
-		$context->registerServiceAlias(LinkedDocumentsReaderInterface::class, LinkedDocumentsReader::class);
-		$context->registerServiceAlias(MailMessageSourceInterface::class, MailMessageSource::class);
-		$context->registerServiceAlias(MailPartiesReportInterface::class, MailPartiesReport::class);
-		$context->registerServiceAlias(MajorCaseDeclarationInterface::class, MajorCaseDeclaration::class);
-		$context->registerServiceAlias(MandaatCheckServiceInterface::class, MandaatCheckService::class);
-		$context->registerServiceAlias(MandaatEscalatieServiceInterface::class, MandaatEscalatieService::class);
-		$context->registerServiceAlias(MandaatGebruikServiceInterface::class, MandaatGebruikService::class);
-		$context->registerServiceAlias(MandaatImportServiceInterface::class, MandaatImportService::class);
-		$context->registerServiceAlias(MandaatRegistryServiceInterface::class, MandaatRegistryService::class);
-		$context->registerServiceAlias(MentionNotificationServiceInterface::class, MentionNotificationService::class);
-		$context->registerServiceAlias(MenuCaseTypesServiceInterface::class, MenuCaseTypesService::class);
-		$context->registerServiceAlias(MilestoneRepositoryInterface::class, MilestoneRepository::class);
-		$context->registerServiceAlias(MilestoneScheduleInterface::class, MilestoneSchedule::class);
-		$context->registerServiceAlias(MilestoneServiceInterface::class, MilestoneService::class);
-		$context->registerServiceAlias(MilestoneStallActsInterface::class, MilestoneStallActs::class);
-		$context->registerServiceAlias(MilestoneStallTimerInterface::class, MilestoneStallTimer::class);
-		$context->registerServiceAlias(MoveActionInterface::class, MoveAction::class);
-		$context->registerServiceAlias(MunicipalRoleSetServiceInterface::class, MunicipalRoleSetService::class);
-		$context->registerServiceAlias(NeedsInputDispatcherInterface::class, NeedsInputDispatcher::class);
-		$context->registerServiceAlias(NoticeOfDefaultRowsInterface::class, NoticeOfDefaultRows::class);
-		$context->registerServiceAlias(ObjectSchemaSlugResolverInterface::class, ObjectSchemaSlugResolver::class);
-		$context->registerServiceAlias(ObjectTypeCatalogueInterface::class, ObjectTypeCatalogue::class);
-		$context->registerServiceAlias(OnboardingStepGuideInterface::class, OnboardingStepGuide::class);
-		$context->registerServiceAlias(OpenRegisterGrantsGatewayInterface::class, OpenRegisterGrantsGateway::class);
-		$context->registerServiceAlias(OpenWorkloadAgeServiceInterface::class, OpenWorkloadAgeService::class);
-		$context->registerServiceAlias(OptOutGateInterface::class, OptOutGate::class);
-		$context->registerServiceAlias(OrganisationQuotaLimitsInterface::class, OrganisationQuotaLimits::class);
-		$context->registerServiceAlias(OrganisationRolesInterface::class, OrganisationRoles::class);
-		$context->registerServiceAlias(OutboundStateInterface::class, OutboundState::class);
-		$context->registerServiceAlias(OutcomeCascadeInterface::class, OutcomeCascade::class);
-		$context->registerServiceAlias(OutstandingDocumentsInterface::class, OutstandingDocuments::class);
-		$context->registerServiceAlias(OwningCaseResolverInterface::class, OwningCaseResolver::class);
-		$context->registerServiceAlias(PackageAdminTabsInterface::class, PackageAdminTabs::class);
-		$context->registerServiceAlias(PackageInstallerInterface::class, PackageInstaller::class);
-		$context->registerServiceAlias(PartnerMigrationServiceInterface::class, PartnerMigrationService::class);
-		$context->registerServiceAlias(PartyIndicatorReaderInterface::class, PartyIndicatorReader::class);
-		$context->registerServiceAlias(PartyKindConsumerInterface::class, PartyKindConsumer::class);
-		$context->registerServiceAlias(PauseChaseServiceInterface::class, PauseChaseService::class);
-		$context->registerServiceAlias(PauseReasonReaderInterface::class, PauseReasonReader::class);
-		$context->registerServiceAlias(PaymentScheduleOverviewInterface::class, PaymentScheduleOverview::class);
-		$context->registerServiceAlias(PaymentScheduleRaiserInterface::class, PaymentScheduleRaiser::class);
-		$context->registerServiceAlias(PayoutReaderInterface::class, PayoutReader::class);
-		$context->registerServiceAlias(PayoutServiceInterface::class, PayoutService::class);
-		$context->registerServiceAlias(PenaltyPaymentRowsInterface::class, PenaltyPaymentRows::class);
-		$context->registerServiceAlias(PermitChangeRefusedInterface::class, PermitChangeRefused::class);
-		$context->registerServiceAlias(PermitPlateChangeInterface::class, PermitPlateChange::class);
-		$context->registerServiceAlias(PersonLinkReaderInterface::class, PersonLinkReader::class);
-		$context->registerServiceAlias(PersonNumberLookupInterface::class, PersonNumberLookup::class);
-		$context->registerServiceAlias(PersonReachabilityInterface::class, PersonReachability::class);
-		$context->registerServiceAlias(PersonalAgendaItemServiceInterface::class, PersonalAgendaItemService::class);
-		$context->registerServiceAlias(PersonalQueueServiceInterface::class, PersonalQueueService::class);
-		$context->registerServiceAlias(PersonalStageServiceInterface::class, PersonalStageService::class);
-		$context->registerServiceAlias(PhaseTermServiceInterface::class, PhaseTermService::class);
-		$context->registerServiceAlias(PipelinqGatewayInterface::class, PipelinqGateway::class);
-		$context->registerServiceAlias(PlannedActionServiceInterface::class, PlannedActionService::class);
-		$context->registerServiceAlias(PlannedItemDefaultsInterface::class, PlannedItemDefaults::class);
-		$context->registerServiceAlias(PlatformEventTemplatesInterface::class, PlatformEventTemplates::class);
-		$context->registerServiceAlias(PortalWithdrawalTargetInterface::class, PortalWithdrawalTarget::class);
-		$context->registerServiceAlias(PrimaryTeamServiceInterface::class, PrimaryTeamService::class);
-		$context->registerServiceAlias(ProcessMiningServiceInterface::class, ProcessMiningService::class);
-		$context->registerServiceAlias(ProcessingTimeReportServiceInterface::class, ProcessingTimeReportService::class);
-		$context->registerServiceAlias(ProgrammeConsumerInterface::class, ProgrammeConsumer::class);
-		$context->registerServiceAlias(PublicationServiceInterface::class, PublicationService::class);
-		$context->registerServiceAlias(QueueSourceStatusInterface::class, QueueSourceStatus::class);
-		$context->registerServiceAlias(QueueUrgencySettingsInterface::class, QueueUrgencySettings::class);
-		$context->registerServiceAlias(QueueViewPreferencesInterface::class, QueueViewPreferences::class);
-		$context->registerServiceAlias(QuickActionServiceInterface::class, QuickActionService::class);
-		$context->registerServiceAlias(QuotaGateInterface::class, QuotaGate::class);
-		$context->registerServiceAlias(ReadableObjectsInterface::class, ReadableObjects::class);
-		$context->registerServiceAlias(RecordSealInterface::class, RecordSeal::class);
-		$context->registerServiceAlias(RecordTemplateReaderInterface::class, RecordTemplateReader::class);
-		$context->registerServiceAlias(RefusalOutcomeInterface::class, RefusalOutcome::class);
-		$context->registerServiceAlias(RemedyLodgingInterface::class, RemedyLodging::class);
-		$context->registerServiceAlias(ReportAnswerInterface::class, ReportAnswer::class);
-		$context->registerServiceAlias(ReportGroupingConsumerInterface::class, ReportGroupingConsumer::class);
-		$context->registerServiceAlias(ReportPeriodInterface::class, ReportPeriod::class);
-		$context->registerServiceAlias(ReportRequestInterface::class, ReportRequest::class);
-		$context->registerServiceAlias(ReportingAudienceInterface::class, ReportingAudience::class);
-		$context->registerServiceAlias(ReportingToolsInterface::class, ReportingTools::class);
-		$context->registerServiceAlias(RequesterProjectionInterface::class, RequesterProjection::class);
-		$context->registerServiceAlias(RequesterRegistrySubscriptionInterface::class, RequesterRegistrySubscription::class);
-		$context->registerServiceAlias(RestrictedDocumentReadersInterface::class, RestrictedDocumentReaders::class);
-		$context->registerServiceAlias(RetentionClocksInterface::class, RetentionClocks::class);
-		$context->registerServiceAlias(RetiredNodeMapInterface::class, RetiredNodeMap::class);
-		$context->registerServiceAlias(RetiredNodeRewriterInterface::class, RetiredNodeRewriter::class);
-		$context->registerServiceAlias(ReusableProcessStepServiceInterface::class, ReusableProcessStepService::class);
-		$context->registerServiceAlias(RoleLinkServiceInterface::class, RoleLinkService::class);
-		$context->registerServiceAlias(RolePermissionsInterface::class, RolePermissions::class);
-		$context->registerServiceAlias(RoleResolverServiceInterface::class, RoleResolverService::class);
-		$context->registerServiceAlias(RoutingRuleServiceInterface::class, RoutingRuleService::class);
-		$context->registerServiceAlias(SamenwerkverzoekServiceInterface::class, SamenwerkverzoekService::class);
-		$context->registerServiceAlias(SatelliteOrphanScannerInterface::class, SatelliteOrphanScanner::class);
-		$context->registerServiceAlias(SavedMailImportInterface::class, SavedMailImport::class);
-		$context->registerServiceAlias(ScanVerdictReaderInterface::class, ScanVerdictReader::class);
-		$context->registerServiceAlias(SchemaScopeResolverInterface::class, SchemaScopeResolver::class);
-		$context->registerServiceAlias(ScoringSheetInterface::class, ScoringSheet::class);
-		$context->registerServiceAlias(SendTemplateMessageHandlerInterface::class, SendTemplateMessageHandler::class);
-		$context->registerServiceAlias(SenderBlocklistInterface::class, SenderBlocklist::class);
-		$context->registerServiceAlias(SentimentServiceInterface::class, SentimentService::class);
-		$context->registerServiceAlias(SessionServiceInterface::class, SessionService::class);
-		$context->registerServiceAlias(SetCaseAnswerHandlerInterface::class, SetCaseAnswerHandler::class);
-		$context->registerServiceAlias(SetStatusHandlerInterface::class, SetStatusHandler::class);
-		$context->registerServiceAlias(SettingValueRulesInterface::class, SettingValueRules::class);
-		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
-		$context->registerServiceAlias(SettlementOverviewInterface::class, SettlementOverview::class);
-		$context->registerServiceAlias(ShippedConfigurationServiceInterface::class, ShippedConfigurationService::class);
-		$context->registerServiceAlias(ShippedFlowAdoptionInterface::class, ShippedFlowAdoption::class);
-		$context->registerServiceAlias(SignedPayoutCallbackInterface::class, SignedPayoutCallback::class);
-		$context->registerServiceAlias(SilenceCloseServiceInterface::class, SilenceCloseService::class);
-		$context->registerServiceAlias(SociaalDomeinStoreInterface::class, SociaalDomeinStore::class);
-		$context->registerServiceAlias(StateMachineServiceInterface::class, StateMachineService::class);
-		$context->registerServiceAlias(StatusDeclarationsInterface::class, StatusDeclarations::class);
-		$context->registerServiceAlias(StatusTransitionServiceInterface::class, StatusTransitionService::class);
-		$context->registerServiceAlias(StatusTypeLookupInterface::class, StatusTypeLookup::class);
-		$context->registerServiceAlias(StatusTypePaletteInterface::class, StatusTypePalette::class);
-		$context->registerServiceAlias(StoredDecisionTablesInterface::class, StoredDecisionTables::class);
-		$context->registerServiceAlias(StufIntegriqBridgeInterface::class, StufIntegriqBridge::class);
-		$context->registerServiceAlias(StufRegisterAccessInterface::class, StufRegisterAccess::class);
-		$context->registerServiceAlias(SubsidieRegisterExporterInterface::class, SubsidieRegisterExporter::class);
-		$context->registerServiceAlias(SubsidieServiceInterface::class, SubsidieService::class);
-		$context->registerServiceAlias(SubstitutionAuditServiceInterface::class, SubstitutionAuditService::class);
-		$context->registerServiceAlias(SubstitutionServiceInterface::class, SubstitutionService::class);
-		$context->registerServiceAlias(RaiseDecisionHandlerInterface::class, RaiseDecisionHandler::class);
-		$context->registerServiceAlias(SuspendTermHandlerInterface::class, SuspendTermHandler::class);
-		$context->registerServiceAlias(TakeBackWindowInterface::class, TakeBackWindow::class);
-		$context->registerServiceAlias(TaskAttachmentServiceInterface::class, TaskAttachmentService::class);
-		$context->registerServiceAlias(TaskEffectsInterface::class, TaskEffects::class);
-		$context->registerServiceAlias(TaskToolsInterface::class, TaskTools::class);
-		$context->registerServiceAlias(TemplateLibraryServiceInterface::class, TemplateLibraryService::class);
-		$context->registerServiceAlias(TenantAuditTrailServiceInterface::class, TenantAuditTrailService::class);
-		$context->registerServiceAlias(TenantAuthenticationServiceInterface::class, TenantAuthenticationService::class);
-		$context->registerServiceAlias(TenantBillingServiceInterface::class, TenantBillingService::class);
-		$context->registerServiceAlias(TenantContextInterface::class, TenantContext::class);
-		$context->registerServiceAlias(TenantMigrationServiceInterface::class, TenantMigrationService::class);
-		$context->registerServiceAlias(TenantOnboardingServiceInterface::class, TenantOnboardingService::class);
-		$context->registerServiceAlias(TenantQuotaServiceInterface::class, TenantQuotaService::class);
-		$context->registerServiceAlias(TenantServiceInterface::class, TenantService::class);
-		$context->registerServiceAlias(TermEndRollInterface::class, TermEndRoll::class);
-		$context->registerServiceAlias(TermResolutionInterface::class, TermResolution::class);
-		$context->registerServiceAlias(TermStatusClockInterface::class, TermStatusClock::class);
-		$context->registerServiceAlias(TermToolsInterface::class, TermTools::class);
-		$context->registerServiceAlias(TermijnNotificationServiceInterface::class, TermijnNotificationService::class);
-		$context->registerServiceAlias(TermijnServiceInterface::class, TermijnService::class);
-		$context->registerServiceAlias(TermijnTimerServiceInterface::class, TermijnTimerService::class);
-		$context->registerServiceAlias(TermsEndingFirstInterface::class, TermsEndingFirst::class);
-		$context->registerServiceAlias(TimelineKindsInterface::class, TimelineKinds::class);
-		$context->registerServiceAlias(TranscriptionServiceInterface::class, TranscriptionService::class);
-		$context->registerServiceAlias(TransferredCaseFollowInterface::class, TransferredCaseFollow::class);
-		$context->registerServiceAlias(TriageChannelInterface::class, TriageChannel::class);
-		$context->registerServiceAlias(TriageSleepInterface::class, TriageSleep::class);
-		$context->registerServiceAlias(TussenrapportageServiceInterface::class, TussenrapportageService::class);
-		$context->registerServiceAlias(UnmatchedMailIntakeInterface::class, UnmatchedMailIntake::class);
-		$context->registerServiceAlias(UnpaidCaseGateInterface::class, UnpaidCaseGate::class);
-		$context->registerServiceAlias(VaststellingServiceInterface::class, VaststellingService::class);
-		$context->registerServiceAlias(WOOAnonymisationAssistServiceInterface::class, WOOAnonymisationAssistService::class);
-		$context->registerServiceAlias(WOODeadlineServiceInterface::class, WOODeadlineService::class);
-		$context->registerServiceAlias(WOODecisionServiceInterface::class, WOODecisionService::class);
-		$context->registerServiceAlias(WOODocumentAssessmentServiceInterface::class, WOODocumentAssessmentService::class);
-		$context->registerServiceAlias(WalkthroughCompletionInterface::class, WalkthroughCompletion::class);
-		$context->registerServiceAlias(WithheldListRecorderInterface::class, WithheldListRecorder::class);
-		$context->registerServiceAlias(WooPublicationServiceInterface::class, OutcomePublisher::class);
-		$context->registerServiceAlias(WorkQueueServiceInterface::class, WorkQueueService::class);
-		$context->registerServiceAlias(WorkflowDefinitionServiceInterface::class, WorkflowDefinitionService::class);
-		$context->registerServiceAlias(WorkflowLifecycleGuardInterface::class, WorkflowLifecycleGuard::class);
-		$context->registerServiceAlias(WorkflowTemplateFlowMigratorInterface::class, WorkflowTemplateFlowMigrator::class);
-		$context->registerServiceAlias(ZaakdossierServiceInterface::class, ZaakdossierService::class);
-		$context->registerServiceAlias(ZgwBusinessRulesServiceInterface::class, ZgwBusinessRulesService::class);
-		$context->registerServiceAlias(ZgwDocumentServiceInterface::class, ZgwDocumentService::class);
-		$context->registerServiceAlias(ZgwJwtValidatorInterface::class, ZgwJwtValidator::class);
-		$context->registerServiceAlias(ZgwMappingServiceInterface::class, ZgwMappingService::class);
-		$context->registerServiceAlias(ZgwRuleResultsInterface::class, ZgwRuleResults::class);
-		$context->registerServiceAlias(ZgwServiceInterface::class, ZgwService::class);
-		$context->registerServiceAlias(ZrcStatusEffectsInterface::class, ZrcStatusEffects::class);
-		$context->registerServiceAlias(ZtcCrossReferenceEnricherInterface::class, ZtcCrossReferenceEnricher::class);
-		$context->registerServiceAlias(ZtcTypeNameResolverInterface::class, ZtcTypeNameResolver::class);
-		$context->registerServiceAlias(ZtcUrlValidityFilterInterface::class, ZtcUrlValidityFilter::class);
+		foreach (self::ALIASES as $contract => $implementation) {
+			$context->registerServiceAlias($contract, $implementation);
+		}
 	}//end register()
 }//end class

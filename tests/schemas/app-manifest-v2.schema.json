@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.206.0",
+	"version": "2.207.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -2246,7 +2246,7 @@
 						"query": { "type": "object", "additionalProperties": true },
 						"href": { "type": "string" },
 						"tab": { "type": "string", "minLength": 1 },
-						"placement": { "type": "string", "enum": ["title"], "description": "`title` draws the link under the widget title instead of among the header actions (2.145.0, header-link-under-title; DqDashboard \"Alles bekijken\")." }
+						"placement": { "type": "string", "enum": ["title", "footer"], "description": "`title` draws the link under the widget title instead of among the header actions (2.145.0, header-link-under-title; DqDashboard \"Alles bekijken\"). `footer` draws it at the foot of the card under a rule (2.207.0, header-link-in-footer; LpVandaag \"Agenda openen\")." }
 					}
 				},
 				"showButtons": {

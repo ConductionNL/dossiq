@@ -29,20 +29,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
-use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
-use OCA\Dossiq\Controller\Support\DrcDocumentCreate;
-use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
-use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
-use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
-use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
+use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -54,13 +46,7 @@ use OCP\IRequest;
  * base64 file content handling, document locking/unlocking, and downloads.
  *
  * @psalm-suppress UnusedClass
- *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Thirteen: one per route of the Documenten API (the
- *  constructor is the thirteenth phpmd counts), each a guard and a call into a helper.
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Seventeen, and seven of them are the helpers under
- *  Controller/Support this class delegates its acts to (create, update, removal, locks, the upload
- *  in parts, the download and the reference rules), each built here over the one MappedObjectCalls.
- *
+ * *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class DrcController extends ZgwController {
@@ -82,60 +68,11 @@ class DrcController extends ZgwController {
 	private const EIO_RESOURCE = 'enkelvoudiginformatieobjecten';
 
 	/**
-	 * The calls on the object service for an object of a mapped schema.
+	 * The act helpers (create, update, removal, locks, the upload in parts, the download, the reference rules).
 	 *
-	 * @var MappedObjectCalls
+	 * @var DrcDocumentActs
 	 */
-	private readonly MappedObjectCalls $objects;
-
-	/**
-	 * Refuses a delete a document's references forbid, and keeps its usage rights in step.
-	 *
-	 * @var DocumentReferenceRules
-	 */
-	private readonly DocumentReferenceRules $referenceRules;
-
-	/**
-	 * Locks and unlocks a document.
-	 *
-	 * @var DrcDocumentLocks
-	 */
-	private readonly DrcDocumentLocks $locks;
-
-	/**
-	 * Runs a PUT or PATCH of a document.
-	 *
-	 * @var DrcDocumentUpdate
-	 */
-	private readonly DrcDocumentUpdate $documentUpdate;
-
-	/**
-	 * Receives a document's content in parts and lists the parts it waits for.
-	 *
-	 * @var DrcChunkedUpload
-	 */
-	private readonly DrcChunkedUpload $chunkedUpload;
-
-	/**
-	 * Creates a document from a validated ZGW body.
-	 *
-	 * @var DrcDocumentCreate
-	 */
-	private readonly DrcDocumentCreate $documentCreate;
-
-	/**
-	 * Deletes a document or a usage right and cleans up what it leaves behind.
-	 *
-	 * @var DrcDocumentRemoval
-	 */
-	private readonly DrcDocumentRemoval $documentRemoval;
-
-	/**
-	 * Answers a document's stored file.
-	 *
-	 * @var DrcDocumentDownload
-	 */
-	private readonly DrcDocumentDownload $documentDownload;
+	private readonly DrcDocumentActs $acts;
 
 	/**
 	 * Constructor.
@@ -152,24 +89,7 @@ class DrcController extends ZgwController {
 		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->objects          = new MappedObjectCalls();
-		$this->referenceRules   = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
-		$this->locks            = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->documentUpdate   = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->chunkedUpload    = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->documentCreate   = new DrcDocumentCreate(
-			zgwService: $zgwService,
-			request: $request,
-			objects: $this->objects,
-			chunkedUpload: $this->chunkedUpload
-		);
-		$this->documentRemoval  = new DrcDocumentRemoval(
-			zgwService: $zgwService,
-			request: $request,
-			referenceRules: $this->referenceRules,
-			objects: $this->objects
-		);
-		$this->documentDownload = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
+		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -279,7 +199,7 @@ class DrcController extends ZgwController {
 		if ($resource === 'gebruiksrechten') {
 			$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
-				$this->referenceRules->markFromCreated(response: $response);
+				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
 
 			return $response;
@@ -313,7 +233,7 @@ class DrcController extends ZgwController {
 		}
 
 		try {
-			return $this->documentCreate->create(resource: $resource, mappingConfig: $mappingConfig);
+			return $this->acts->create()->create(resource: $resource, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->loggedFailure(logPrefix: 'DRC create error: ', e: $e);
 		}//end try
@@ -354,7 +274,7 @@ class DrcController extends ZgwController {
 			&& $response->getStatus() === Http::STATUS_OK
 			&& $this->zgwService->getObjectService() !== null
 		) {
-			$this->chunkedUpload->enrichWithBestandsdelen(response: $response, uuid: $uuid);
+			$this->acts->chunkedUpload()->enrichWithBestandsdelen(response: $response, uuid: $uuid);
 		}
 
 		return $response;
@@ -385,7 +305,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: false);
+			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false);
@@ -416,7 +336,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: true);
+			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true);
@@ -448,91 +368,15 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten delete — update indicatieGebruiksrecht on EIO.
 		if ($resource === 'gebruiksrechten') {
-			return $this->documentRemoval->destroyGebruiksrecht(uuid: $uuid);
+			return $this->acts->removal()->destroyGebruiksrecht(uuid: $uuid);
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentRemoval->destroyEio(uuid: $uuid);
+			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
 		return $this->zgwService->handleDestroy($this->request, self::ZGW_API, $resource, $uuid);
 	}//end destroy()
-
-	/**
-	 * Download the binary file content for an EIO document.
-	 *
-	 * Rate-limit rationale: lower than the sibling reads — a download moves
-	 * file bytes.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return DataDownloadResponse|JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function download(string $uuid): DataDownloadResponse|JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->documentDownload->download(uuid: $uuid);
-	}//end download()
-
-	/**
-	 * Lock an EIO document.
-	 *
-	 * Sets the document as locked and generates a lock identifier.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function lock(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->locks->lock(objectService: $objectService, uuid: $uuid);
-	}//end lock()
-
-	/**
-	 * Unlock an EIO document.
-	 *
-	 * Verifies the lock identifier and sets the document as unlocked.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function unlock(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->locks->unlock(objectService: $objectService, uuid: $uuid);
-	}//end unlock()
 
 	/**
 	 * List audit trail entries for a resource.
@@ -575,62 +419,5 @@ class DrcController extends ZgwController {
 	public function audittrailShow(string $resource, string $uuid, string $auditUuid): JSONResponse {
 		return $this->audittrailEntry(resource: $resource, uuid: $uuid, auditUuid: $auditUuid);
 	}//end audittrailShow()
-
-	/**
-	 * Upload a chunk (bestandsdeel) for a document.
-	 *
-	 * Receives raw binary data for a single chunk and stores it.
-	 * When all chunks have been uploaded, merges them into the final file.
-	 *
-	 * Rate-limit rationale: tight — each call accepts a chunk of file bytes,
-	 * so this is the cheapest way for an anonymous caller to consume storage.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function uploadChunk(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, self::EIO_RESOURCE);
-		}
-
-		try {
-			return $this->chunkedUpload->receive(uuid: $uuid, objectService: $objectService, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			return $this->loggedFailure(logPrefix: 'DRC chunk upload error: ', e: $e);
-		}//end try
-	}//end uploadChunk()
-
-	/**
-	 * Pass the JWT check and answer the object service, or the auth error or 503 that stops the request.
-	 *
-	 * @return object The object service, or the JSONResponse that refuses the request.
-	 */
-	private function authorisedObjectService(): object {
-		$authError = $this->requireValidJwt();
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		return $objectService;
-	}//end authorisedObjectService()
 
 }//end class

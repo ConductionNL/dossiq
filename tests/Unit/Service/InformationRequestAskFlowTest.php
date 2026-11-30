@@ -70,6 +70,13 @@ class InformationRequestAskFlowTest extends TestCase {
 	private array $checks = [];
 
 	/**
+	 * The case row each send was handed, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $requesters = [];
+
+	/**
 	 * A sent request: the letter, then the pause, then the event, then the log.
 	 *
 	 * @return void
@@ -94,6 +101,21 @@ class InformationRequestAskFlowTest extends TestCase {
 			$result
 		);
 	}//end testASentRequestHandsEachCollaboratorItsPart()
+
+	/**
+	 * The case row the caller read goes to the sender, so the letter is offered
+	 * to the requester's portal inbox, digital post and paper too; a caller
+	 * that has none sends on the case id alone, as before.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseRowReachesTheSender(): void {
+		$row = ['id' => 'c1', 'portalSubject' => 'person:bsn-hash-1'];
+		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: '', durationDays: 14, case: $row);
+		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+
+		self::assertSame([$row, []], $this->requesters);
+	}//end testTheCaseRowReachesTheSender()
 
 	/**
 	 * A request without a rationale is suspended for the standard reason.
@@ -191,8 +213,9 @@ class InformationRequestAskFlowTest extends TestCase {
 
 		$notifications = $this->createMock(TermijnNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
-			function (string $template, string $instanceId, string $recipient, array $variables): array {
+			function (string $template, string $instanceId, string $recipient, array $variables, array $requester = []): array {
 				$this->calls[] = ['send', $template, $instanceId, $recipient, $variables];
+				$this->requesters[] = $requester;
 				if ($this->sendFails === true) {
 					throw new RuntimeException('transport down');
 				}

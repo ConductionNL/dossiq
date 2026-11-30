@@ -152,7 +152,8 @@ final class FlowTimerEngine {
 	}//end cancelOn()
 
 	/**
-	 * One escalation rule of normal priority that notifies no role and opens no incident.
+	 * One escalation rule of medium priority (OpenRegister's timer engine takes low, medium,
+	 * high or critical; 'normal' was refused) that notifies no role and opens no incident.
 	 *
 	 * @param string $trigger The trigger: slaBreached or preBreach.
 	 * @param int    $offset  The offset from the trigger.
@@ -170,7 +171,7 @@ final class FlowTimerEngine {
 			'offsetUnit'     => $unit,
 			'notifyRole'     => [],
 			'escalateToRole' => [],
-			'priority'       => 'normal',
+			'priority'       => 'medium',
 			'message'        => $message,
 			'openIncident'   => false,
 		];

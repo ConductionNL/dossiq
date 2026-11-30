@@ -54,6 +54,7 @@ use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ResidentQuestionTaskInterface;
 use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
 use OCA\Dossiq\Service\Support\AskedItems;
+use OCA\Dossiq\Service\Support\PortalTaskOfRequest;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
@@ -93,6 +94,13 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	private readonly AskedItems $askedItems;
 
 	/**
+	 * Raises, remembers and closes the request's task in the resident's portal.
+	 *
+	 * @var PortalTaskOfRequest
+	 */
+	private readonly PortalTaskOfRequest $portalTaskOf;
+
+	/**
 	 * Constructor.
 	 *
 	 * There is deliberately NO TermijnService here. Everything this class needs
@@ -112,10 +120,11 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		private readonly InformationRequestService $act,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?ResidentQuestionTaskInterface $portalTask = null,
+		?ResidentQuestionTaskInterface $portalTask = null,
 		private readonly DayCount $days = new DayCount(),
 	) {
 		$this->askedItems = new AskedItems();
+		$this->portalTaskOf = new PortalTaskOfRequest(portalTask: $portalTask, logger: $logger, source: self::PORTAL_TASK_SOURCE);
 	}//end __construct()
 
 	/**
@@ -157,7 +166,11 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		$request = $this->requestRow(ask: $ask, instance: $instance);
 		$written = $this->write(request: $request);
-		$written = $this->raisePortalTask(written: $written, userId: $userId);
+		$written = $this->portalTaskOf->raise(
+			written: $written,
+			actor: $userId,
+			remember: fn (array $changes, string $id): array => $this->write(request: $changes, id: $id)
+		);
 		$this->markCaseWaiting(caseId: $caseId, since: $ask['now']);
 
 		$this->logger->info(
@@ -242,6 +255,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			durationDays: $ask['durationDays'],
 			rationale: $ask['rationale'],
 			pauseReason: $ask['pauseReason'],
+			case: $this->caseRowOf(caseId: $ask['caseId']),
 		);
 
 		if (($outcome['sent'] ?? false) !== true) {
@@ -294,96 +308,6 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	}//end requestRow()
 
 	/**
-	 * Raise the resident's portal task for a request just written, and
-	 * remember it on the request so the request can close it (decision 169).
-	 *
-	 * A task that cannot be raised, or remembered, leaves the request as it
-	 * is: the letter went out and the term is suspended, and the question still
-	 * shows under "Vragen aan u".
-	 *
-	 * @param array<string, mixed> $written The stored request.
-	 * @param string               $userId  The handler who asked.
-	 *
-	 * @return array<string, mixed> The request, with `portalTask` when one was raised.
-	 *
-	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
-	 */
-	private function raisePortalTask(array $written, string $userId): array {
-		if ($this->portalTask === null) {
-			return $written;
-		}
-
-		$id = $this->requestId(written: $written);
-		$task = $this->portalTask->raise(question: $this->portalQuestion(written: $written, id: $id), actor: $userId);
-		if ($task === null || $id === '') {
-			return $written;
-		}
-
-		return $this->rememberTask(written: $written, task: $task);
-	}//end raisePortalTask()
-
-	/**
-	 * The trimmed id of a stored request, '' when it has none.
-	 *
-	 * @param array<string, mixed> $written The stored request.
-	 *
-	 * @return string The id.
-	 */
-	private function requestId(array $written): string {
-		return trim((string)($written['id'] ?? ($written['uuid'] ?? '')));
-	}//end requestId()
-
-	/**
-	 * The question the resident's portal task asks: what is missing, on which case, by when.
-	 *
-	 * @param array<string, mixed> $written The stored request.
-	 * @param string               $id      Its id.
-	 *
-	 * @return array<string, mixed> The question.
-	 */
-	private function portalQuestion(array $written, string $id): array {
-		$items = array_map(
-			static fn (mixed $row): string => (string)(((array)$row)['item'] ?? (((array)$row)[0] ?? '')),
-			(array)($written['missingItems'] ?? [])
-		);
-
-		return [
-			'id' => $id,
-			'case' => (string)($written['case'] ?? ''),
-			'portalSubject' => (string)($written['portalSubject'] ?? ''),
-			'title' => 'Vul uw aanvraag aan',
-			'items' => $items,
-			'due' => (string)($written['hersteltermijn'] ?? ''),
-			'source' => self::PORTAL_TASK_SOURCE,
-		];
-	}//end portalQuestion()
-
-	/**
-	 * Remember the raised task on the request; a request that cannot remember it is left as written.
-	 *
-	 * @param array<string, mixed> $written The stored request.
-	 * @param string               $task    The raised task's uuid.
-	 *
-	 * @return array<string, mixed> The request, with `portalTask` when it was remembered.
-	 *
-	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
-	 */
-	private function rememberTask(array $written, string $task): array {
-		$id = $this->requestId(written: $written);
-		try {
-			$this->write(request: ['portalTask' => $task], id: $id);
-		} catch (RefusedException $e) {
-			$this->logger->warning(
-				'Dossiq: the portal task was raised, but the request could not remember it',
-				['app' => AppIdentity::APP_ID, 'request' => $id, 'task' => $task, 'error' => $e->getMessage()]
-			);
-			return $written;
-		}
-
-		return array_merge($written, ['portalTask' => $task]);
-	}//end rememberTask()
-
-	/**
 	 * The case's type: the identifier its version chain shares when the case
 	 * carries one, else the uuid of its version, or '' when it cannot be read.
 	 *
@@ -415,6 +339,37 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		return (string)(reset($keys));
 	}//end caseTypeOf()
+
+	/**
+	 * The case row the letter is sent on, or [] when there is none to read.
+	 *
+	 * The sender picks the requester's channel from it (portal subject,
+	 * digital post, paper); without it a request on a portal case found no
+	 * channel and was refused as having no address (30 Nov 2026 live).
+	 *
+	 * Protected rather than private so a test can hand the row in without an
+	 * OpenRegister, like `portalSubjectOf()`.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, mixed> The case row.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 */
+	protected function caseRowOf(string $caseId): array {
+		// No register or no case schema configured: there is no row to read,
+		// and the letter still goes out on the case id. Checked up front, not
+		// caught: a store that is there but fails is not a missing row, and
+		// the ask then stops before any letter leaves.
+		$objectService = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue('case_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
+		}
+
+		return ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
+	}//end caseRowOf()
 
 	/**
 	 * The case's portal subject, or '' when it has none or cannot be read.
@@ -608,18 +563,13 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// a trusted system operation stamps it. Unelevated, every write
 			// failed with "Cannot modify readOnly properties" and the flag
 			// was never set (live, 29 Nov 2026).
-			$this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->patchObjectAsArray(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					id: $caseId,
-					changes: [
-						'waitingOnApplicant' => ($since !== null),
-						'waitingOnApplicantSince' => $since,
-					]
-				)
+			$this->patchObjectAsSystem(
+				source: [$objectService, $register, $schema],
+				id: $caseId,
+				changes: [
+					'waitingOnApplicant' => ($since !== null),
+					'waitingOnApplicantSince' => $since,
+				]
 			);
 		} catch (Throwable $e) {
 			// The flag is a convenience over rows that are already correct. A
@@ -704,14 +654,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			changes: $write->request
 		) ?? $write->request);
 
-		$request = $write->request;
-		if (array_key_exists('state', $request) === true && $request['state'] !== 'open') {
-			$this->portalTask?->close(
-				taskUuid: (string)($patched['portalTask'] ?? ''),
-				reason: sprintf('The aanvullingsverzoek is %s in dossiq.', (string)$request['state']),
-				source: self::PORTAL_TASK_SOURCE
-			);
-		}
+		$this->portalTaskOf->closeIfLeftOpen(changes: $write->request, patched: $patched);
 
 		return $patched;
 	}//end patchRequest()

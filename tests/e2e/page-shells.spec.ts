@@ -55,10 +55,10 @@ import {
  * @param route   app-relative route, from `helpers/page-components.ts`
  * @param heading the heading text this screen renders unconditionally
  */
-async function expectPageShell(page, route: string, heading: string) {
+async function expectPageShell(page, route: string, heading: string, level = 2) {
 	await navToRoute(page, route)
 	await expect(
-		page.getByRole('heading', { name: heading, level: 2 }).first(),
+		page.getByRole('heading', { name: heading, level }).first(),
 	).toBeVisible({ timeout: 15000 })
 	// A rendered heading rules out the Dashboard fallback and the empty-page
 	// placeholder; this rules out a shell that rendered around a 500.
@@ -69,7 +69,9 @@ test.describe('Dashboard page shells', () => {
 	test('process mining dashboard renders its bottleneck-analysis heading', async ({
 		page,
 	}) => {
-		await expectPageShell(page, ProcessMiningDashboard, 'Process mining')
+		// A manifest dashboard's title is its page header, a level-1 heading;
+		// the page is titled "Process analysis" in the manifest.
+		await expectPageShell(page, ProcessMiningDashboard, 'Process analysis', 1)
 	})
 
 	// Tenant onboarding was retired as an app page by page-topology-cleanup (B3)
@@ -78,7 +80,9 @@ test.describe('Dashboard page shells', () => {
 	test('tenant onboarding renders as an administration section', async ({
 		page,
 	}) => {
-		await page.goto(`/index.php${TenantOnboardingAdminSettings}`)
+		// The admin page is tabbed (tab in the fragment, tabs mount lazily);
+		// the Tenant onboarding card sits on the Advanced tab.
+		await page.goto(`/index.php${TenantOnboardingAdminSettings}#advanced`)
 		// AdminRoot mounts its sections lazily as the viewport reaches them, and
 		// this one is 14th of 16 — well below the fold on first paint. Without
 		// scrolling them in, the assertion fails for position rather than for
@@ -93,7 +97,8 @@ test.describe('Dashboard page shells', () => {
 	test('termijn dashboard renders its deadline-monitoring heading', async ({
 		page,
 	}) => {
-		await expectPageShell(page, TermijnDashboard, 'Deadline monitoring')
+		// The page header: a level-1 heading, as on every manifest dashboard.
+		await expectPageShell(page, TermijnDashboard, 'Deadline monitoring', 1)
 	})
 })
 

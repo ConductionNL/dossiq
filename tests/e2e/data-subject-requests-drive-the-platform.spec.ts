@@ -142,18 +142,43 @@ test.describe('data subject requests drive the platform', () => {
 	}) => {
 		const token = await getRequestToken(request)
 		const machine = await seedStateMachine(request, token)
+		// The erasure only withholds a close the transition DECLARES it on
+		// (`requiresSettled: [{ kind: 'erasureComplete' }]`, read by
+		// TransitionPreconditions), as a data subject request's case type does.
+		// The generic machine declares none, so its closing move is given one.
+		const workflowId = String(
+			(machine.created.find(([schema]) => schema === 'workflowTemplate') ?? [])[1] ?? '',
+		)
+		expect(workflowId, 'the seeded machine has a workflow template').not.toBe('')
+		const workflow = await showObject(request, 'workflowTemplate', workflowId)
+		const moves = typeof workflow.transitions === 'string'
+			? JSON.parse(workflow.transitions)
+			: workflow.transitions
+		await updateObject(request, token, 'workflowTemplate', workflowId, {
+			transitions: JSON.stringify(
+				moves.map((move: any) => (move.id === 't2'
+					? { ...move, requiresSettled: [{ kind: 'erasureComplete' }] }
+					: move)),
+			),
+		})
 		const created = await seedCase(request, token, {
 			title: `${RUN_PREFIX} verwijderverzoek onvoltooid`,
 			caseType: machine.caseTypeId,
+			// In behandeling, where the closing move is on offer: from the
+			// initial status the only move is "Start behandeling", which closes
+			// nothing, so there would be no close for the guard to withhold.
+			status: machine.statusInProgress,
+			// The machine's close requires a description; without one that
+			// guard fails first and the erasure is never what withholds it.
+			description: 'Verwijderverzoek met een onvoltooide verwijdering.',
 			dataSubjectRequestType: 'verwijdering',
 			dataSubject: `${RUN_PREFIX}-3@example.invalid`,
-		})
-		const caseId = objectId(created)
-
-		// The exception this file opens with: the ENGINE's reading of a run
-		// report is what is under test, and the report itself is seeded
-		// because the platform cannot be made to leave something behind here.
-		await updateObject(request, token, 'case', caseId, {
+			// The exception this file opens with: the ENGINE's reading of a run
+			// report is what is under test, and the report itself is seeded
+			// because the platform cannot be made to leave something behind
+			// here. It is seeded at create: `erasureOutcome` is readOnly, so
+			// OpenRegister refuses it on an update ('Cannot modify readOnly
+			// properties'); only the erasure run stamps it on a live case.
 			erasureOutcome: {
 				complete: false,
 				destroyed: [],
@@ -163,6 +188,7 @@ test.describe('data subject requests drive the platform', () => {
 				failed: [],
 			},
 		})
+		const caseId = objectId(created)
 
 		const res = await request.get(
 			`${DOSSIQ_API}/case/${caseId}/available-transitions`,
@@ -175,7 +201,7 @@ test.describe('data subject requests drive the platform', () => {
 		// to answer the data subject about. A reason reading "a condition
 		// failed" would pass a weaker assertion and help nobody.
 		const reasons = JSON.stringify(body.withheld ?? [])
-		expect(reasons).toContain(`${RUN_PREFIX} subsidiedossier`)
+		expect(reasons, JSON.stringify(body).slice(0, 1500)).toContain(`${RUN_PREFIX} subsidiedossier`)
 	})
 
 	test('an inzage case is handed the platform export, not an erasure', async ({

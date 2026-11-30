@@ -25,6 +25,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -122,13 +123,20 @@ test.describe('a case holds several dated incidents', () => {
 
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: /^(Work|Werk)$/ }).click()
+		// The work panel (`case-work-panel`, where Incidents sits) is labelled
+		// Tasks on the strip; the helper also finds it in the Actions menu.
+		await openCaseTab(page, /^(Tasks|Taken|Work|Werk)\b/)
 
-		const rows = page.getByRole('row').filter({ hasText: RUN_PREFIX })
-		await expect(rows).toHaveCount(3)
-		await expect(rows.nth(0)).toContainText('Maart')
-		await expect(rows.nth(1)).toContainText('Juni')
-		await expect(rows.nth(2)).toContainText('September')
+		// The Incidents list shows the event and recording dates, the reporter,
+		// state and owner; the description is not a column, so the rows are
+		// read by their Happened date (the case is this spec's own and holds
+		// only these three when this test runs first).
+		const section = page.getByTestId('cn-section-case-incidents')
+		const rows = section.getByRole('row').filter({ hasText: 'melder' })
+		await expect(rows).toHaveCount(3, { timeout: 30_000 })
+		await expect(rows.nth(0)).toContainText(/Mar 4|4 mrt/i)
+		await expect(rows.nth(1)).toContainText(/Jun 11|11 jun/i)
+		await expect(rows.nth(2)).toContainText(/Sep 2|2 sep/i)
 	})
 
 	test('an incident is handed over without moving the case', async () => {
@@ -139,13 +147,10 @@ test.describe('a case holds several dated incidents', () => {
 		)
 		const before = await showObject(api, 'case', caseId)
 
-		await api.put(
-			`/index.php/apps/openregister/api/objects/dossiq/incident/${incidentId}`,
-			{
-				headers: { requesttoken: token },
-				data: { assignee: 'inspecteur' },
-			},
-		)
+		// The schema is `caseIncident` (as recordIncident creates it); the
+		// write is checked, so a refused hand-over fails here and not as an
+		// `undefined` owner below.
+		await updateObject(api, token, 'caseIncident', incidentId, { assignee: 'inspecteur' })
 
 		const incident = await showObject(api, 'caseIncident', incidentId)
 		const after = await showObject(api, 'case', caseId)

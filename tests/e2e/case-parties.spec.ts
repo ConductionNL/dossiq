@@ -69,8 +69,19 @@ const TYPED_ROLE_NAME = `${RUN_PREFIX} typed role`
 const HANDLER_PARTICIPANT = `${RUN_PREFIX}-handler-person`
 const ADVISOR_PARTICIPANT = `${RUN_PREFIX}-advisor-person`
 const OTHER_PARTICIPANT = `${RUN_PREFIX}-other-case-person`
-const TYPED_PARTICIPANT = `${RUN_PREFIX}-typed-person`
+const TYPED_PARTICIPANT = `${RUN_PREFIX} Typed Advisor B.V.`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
+
+/**
+ * The parties the Roles card lists. Board DqZaakBetrokkenen "Rollen" draws the
+ * case's OpenRegister party links (`/parties` of the case), grouped by role:
+ * an applicant, and a representative who acts for the applicant until a date.
+ * The third is linked to ANOTHER case and must stay off this one.
+ */
+const APPLICANT_NAME = `${RUN_PREFIX} Aanvrager BV`
+const REPRESENTATIVE_NAME = `${RUN_PREFIX} Gemachtigde BV`
+const OTHER_PARTY_NAME = `${RUN_PREFIX} Andere zaak BV`
+const REPRESENTATION_UNTIL = '2026-12-31'
 
 const DELEGATE_FROM = '2026-05-01T00:00:00+00:00'
 const DELEGATE_UNTIL = '2026-07-31T00:00:00+00:00'
@@ -114,6 +125,8 @@ let otherCaseId = ''
 let emptyCaseId = ''
 /** A case the Add party form writes to, kept apart so the row is unambiguous. */
 let formCaseId = ''
+/** The organisation the Add party form picks as participant (REQ-ROLE-008). */
+let typedParticipantId = ''
 /** A case that gets a team. */
 let teamCaseId = ''
 
@@ -147,6 +160,47 @@ async function seedRole(
 				}),
 	})
 	return objectId(created)
+}
+
+/**
+ * Seed an organisation as a party record.
+ *
+ * @param tradeName The name the Roles card shows.
+ * @param kvkNumber An eight-digit CoC number.
+ * @return The party's uuid.
+ */
+async function seedParty(tradeName: string, kvkNumber: string): Promise<string> {
+	return objectId(await createObject(api, token, 'kvkCompany', { tradeName, kvkNumber }))
+}
+
+/**
+ * Give a party a role on a case, through OpenRegister's party route.
+ *
+ * @param onCase    The case.
+ * @param partyUuid The party.
+ * @param role      The role code (`aanvrager`, `gemachtigde`, ...).
+ * @param period    Optional end of the link, and whether it is the primary party.
+ * @param period.validUntil The date the link ends.
+ * @param period.primary    Whether the case is filed against this party.
+ */
+async function linkParty(
+	onCase: string,
+	partyUuid: string,
+	role: string,
+	period: { validUntil?: string; primary?: boolean } = {},
+): Promise<void> {
+	const res = await api.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${onCase}/parties`,
+		{
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: { partyUuid, role, ...period },
+		},
+	)
+	expect(res.status(), `link ${role} -> ${res.status()} ${await res.text()}`).toBe(201)
 }
 
 /**
@@ -341,51 +395,82 @@ test.describe('Case detail — the Parties tab', () => {
 			handlerTypeId,
 			OTHER_PARTICIPANT,
 		)
+
+		// The party model the Roles card reads: organisations as party
+		// records, linked to the case in a role. The representative's link
+		// ends on a date, and a role row names whom they act for
+		// (`representedParty`), which is where the card's pill comes from.
+		const [applicant, representative, otherParty] = await Promise.all([
+			seedParty(APPLICANT_NAME, '90000001'),
+			seedParty(REPRESENTATIVE_NAME, '90000002'),
+			seedParty(OTHER_PARTY_NAME, '90000003'),
+		])
+		await linkParty(partiesCaseId, applicant, 'aanvrager', { primary: true })
+		await linkParty(partiesCaseId, representative, 'gemachtigde', {
+			validUntil: REPRESENTATION_UNTIL,
+		})
+		await linkParty(otherCaseId, otherParty, 'aanvrager')
+		// The Add party form picks its participant as a party record.
+		typedParticipantId = await seedParty(TYPED_PARTICIPANT, '90000004')
+		await createObject(api, token, 'role', {
+			name: `${RUN_PREFIX} representation`,
+			roleType: advisorTypeId,
+			case: partiesCaseId,
+			participant: representative,
+			representedParty: applicant,
+		})
 	})
 
 	test.afterAll(async () => {
 		if (!api) return
-		// Roles, role types and the team. The cases are archival and
-		// cannot be removed by a user; they carry the family prefix, so
-		// global-setup's residue sweep takes them before the next run rather
-		// than this teardown failing on a 403 it was never going to win.
-		await cleanupRunObjects(api, token, ['role', 'roleType'])
+		// Roles, role types, party records and the team. The cases are
+		// archival and cannot be removed by a user; they carry the family
+		// prefix, so global-setup's residue sweep takes them before the next
+		// run rather than this teardown failing on a 403 it was never going
+		// to win.
+		await cleanupRunObjects(api, token, ['role', 'roleType', 'kvkCompany'])
 		await removeTeams(api)
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/roles-decisions/spec.md#parties-visible-on-the-case
 	// @e2e roles-decisions::parties-visible-on-the-case
-	test('the tab lists this case parties with their delegation, and not another case one', async ({
+	test('the tab lists this case parties with their representation, and not another case one', async ({
 		page,
 	}) => {
 		const widget = await openPartiesTab(page, partiesCaseId)
 
-		const rows = widget.locator('tbody tr')
-		await expect(rows).toHaveCount(2, { timeout: 20_000 })
+		// One ruled row per party, grouped by role (board DqZaakBetrokkenen
+		// "Rollen"). The parties are named by the trade names this spec wrote.
+		const parties = widget.locator('[data-testid="cn-object-parties-party"]')
+		await expect(parties).toHaveCount(2, { timeout: 20_000 })
 
-		// The delegated party: participant, delegate and the end of the
-		// delegation window all read off one row. The role-type cell renders
-		// the reference's uuid until nextcloud-vue renders label fields for
-		// $ref columns (triage #8), so the row is identified by its
-		// participant, which is data this spec wrote.
-		const handler = rows.filter({ hasText: HANDLER_PARTICIPANT })
-		await expect(handler).toHaveCount(1)
-		await expect(handler).toContainText(DELEGATE_PARTICIPANT)
-		// The YEAR of the delegation end, which proves the cell is bound
-		// without pinning a locale's date format.
-		await expect(handler).toContainText(/2026/)
+		// The representative sits under its role and ends its row with the
+		// pill naming when the authorisation ends. The pill's date is the
+		// board's short date, so its words are asserted, not a locale format.
+		const representative = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="gemachtigde"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(representative).toHaveCount(1)
+		await expect(representative).toContainText(REPRESENTATIVE_NAME)
+		await expect(
+			representative.locator('[data-testid="cn-object-parties-until"]'),
+		).toContainText(/Authorisation until|Machtiging tot/)
 
-		// The party with no delegate: present, and not carrying the other
-		// row's delegate.
-		const advisor = rows.filter({ hasText: ADVISOR_PARTICIPANT })
-		await expect(advisor).toHaveCount(1)
-		await expect(advisor).not.toContainText(DELEGATE_PARTICIPANT)
+		// The applicant acts for nobody, so it carries no such pill.
+		const applicant = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="aanvrager"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(applicant).toHaveCount(1)
+		await expect(applicant).toContainText(APPLICANT_NAME)
+		await expect(
+			applicant.locator('[data-testid="cn-object-parties-until"]'),
+		).toHaveCount(0)
 
 		// The other case's party exists and is filtered out. Without the
-		// filter this widget would list every role on the instance, which on a
-		// demo-seeded install still looks plausible.
-		await expect(widget.getByText(OTHER_PARTICIPANT)).toHaveCount(0)
+		// object scope this card would list every link on the instance,
+		// which on a demo-seeded install still looks plausible.
+		await expect(widget.getByText(OTHER_PARTY_NAME)).toHaveCount(0)
 	})
 
 	// No citation, on purpose. This test used to carry
@@ -515,10 +600,15 @@ test.describe('Case detail — the Parties tab', () => {
 			.locator('[data-cn-field="name"]')
 			.getByRole('textbox')
 			.fill(TYPED_ROLE_NAME)
-		await dialog
-			.locator('[data-cn-field="participant"]')
-			.getByRole('textbox')
-			.fill(TYPED_PARTICIPANT)
+		// The participant is a party picker (CnPartyPicker): search the
+		// seeded organisation by name and pick its result line.
+		const participant = dialog.locator('[data-cn-field="participant"]')
+		await participant.locator('input').first().fill(TYPED_PARTICIPANT)
+		await page
+			.getByRole('option')
+			.filter({ hasText: TYPED_PARTICIPANT })
+			.first()
+			.click({ timeout: 20_000 })
 
 		// The role-type picker is a reference select over `roleType`. The
 		// option is this spec's own seeded row, so the choice does not depend
@@ -533,7 +623,7 @@ test.describe('Case detail — the Parties tab', () => {
 			.click()
 
 		await dialog
-			.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan)$/ })
+			.getByRole('button', { name: /^(Add|Toevoegen|Create|Save|Aanmaken|Opslaan)$/ })
 			.click()
 
 		// The SAVED OBJECT, not the prefilled field. `props` seeding the case
@@ -543,18 +633,26 @@ test.describe('Case detail — the Parties tab', () => {
 		let saved: any
 		await expect(async () => {
 			const rows = await listObjects(api, 'role', { _limit: '200' })
-			saved = rows.find((r) => String(r.name ?? '') === TYPED_ROLE_NAME)
+			// By participant and case, not by the typed name: the link the row
+			// makes is projected back onto this same row (CaseRoleProjection),
+			// which names it after the party.
+			saved = rows.find((r) => String(r.participant ?? '') === typedParticipantId && String(r.case ?? '') === formCaseId)
 			expect(saved, 'the role should have been created').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
 
 		const stored = await showObject(api, 'role', objectId(saved))
 		expect(String(stored.case)).toBe(formCaseId)
-		expect(String(stored.participant)).toBe(TYPED_PARTICIPANT)
+		expect(String(stored.participant)).toBe(typedParticipantId)
 		expect(String(stored.roleType)).toBe(advisorTypeId)
 
+		// The Roles card draws the case's party links; the saved role row
+		// links the party it names (RoleRowPartyLinkListener), so the picked
+		// organisation shows on the card.
 		const widget = await openPartiesTab(page, formCaseId)
 		await expect(
-			widget.locator('tbody tr').filter({ hasText: TYPED_PARTICIPANT }),
+			widget
+				.locator('[data-testid="cn-object-parties-party"]')
+				.filter({ hasText: TYPED_PARTICIPANT }),
 		).toHaveCount(1, { timeout: 20_000 })
 	})
 
@@ -628,23 +726,24 @@ test.describe('Case detail — the Parties tab', () => {
 		const roles = page.locator('[data-testid="cn-object-parties"]')
 		await expect(roles).toBeVisible({ timeout: 20_000 })
 
-		// This case has role rows and no PARTY links, so the honest answer is
-		// the empty state. What must never appear is the empty state beside a
-		// party: that is the ordering bug and the failed-read bug at once.
+		// This case has party links, the applicant marked primary (the empty
+		// case is the empty-state test above). The rows are awaited rather
+		// than counted once: a count taken while the card still loads reads 0.
+		// What must never appear is the empty state beside a party: that is
+		// the ordering bug and the failed-read bug at once.
 		const parties = roles.locator('[data-testid="cn-object-parties-party"]')
-		const count = await parties.count()
-		if (count === 0) {
-			await expect(roles).toContainText(
-				/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
-			)
-			return
-		}
+		await expect(parties.first()).toBeVisible({ timeout: 20_000 })
+		await expect(roles).not.toContainText(
+			/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
+		)
 
-		// A case that does have parties: the first one carries the primary
-		// badge, and it is the first party in the first role group.
+		// The first party is the applicant this spec marked primary. The board
+		// look (DqZaakBetrokkenen "Rollen") says so in the row's meta line,
+		// "Primary party · requester", not in a separate badge.
+		await expect(parties.first()).toContainText(APPLICANT_NAME)
 		await expect(
-			parties.first().locator('[data-testid="cn-object-parties-primary"]'),
-		).toHaveCount(1)
+			parties.first().locator('[data-testid="cn-object-parties-meta"]'),
+		).toContainText(/^(Primary party|Hoofdbetrokkene)\b/)
 	})
 
 	// --- The generic Gemachtigde role type, row 5.8. ---
@@ -819,13 +918,23 @@ test.describe('Case detail — the Parties tab', () => {
 			const editor = core.locator('.cn-object-data-widget__editor')
 			await expect(editor).toBeVisible({ timeout: 15_000 })
 
-			// The team is a Nextcloud group id. nextcloud-vue's inline editor
-			// has no group picker yet (the create and edit dialogs do), so the
-			// Data panel edits the id as text and Enter commits it. What was
-			// STORED and what the index shows are asserted below either way.
-			const input = editor.locator('input').first()
-			await input.fill(teamId)
-			await input.press('Enter')
+			// The team is a Nextcloud group, and the inline editor is a group
+			// picker (a searchable select, run live 30 Nov 2026; it used to be a
+			// text field for the id). Typing the id and pressing Enter picks
+			// whichever group the search lists first, so the test searches the
+			// team's name, picks that option, and saves. What was STORED and
+			// what the index shows are asserted below.
+			const picker = editor.getByRole('combobox').first()
+			await picker.click()
+			await picker.fill(teamName)
+			// The option's text is the group's display name (drawn shortened
+			// with an ellipsis), so it is found by its text, not its role name.
+			await page.locator('.vs__dropdown-option').filter({ hasText: teamName }).first().click({ timeout: 15_000 })
+			// Picking an option commits it and closes the editor; a build that
+			// keeps the editor open needs its Save. Either way the stored value
+			// below is the check, so a Save that is already gone is no failure.
+			const save = editor.getByRole('button', { name: 'Save' })
+			await save.click({ timeout: 3_000 }).catch(() => undefined)
 
 			// The stored reference, not the rendered label.
 			await expect

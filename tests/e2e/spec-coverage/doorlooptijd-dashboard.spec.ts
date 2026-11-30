@@ -30,7 +30,9 @@ import { expect, test } from '@playwright/test'
 import { navToRoute } from '../helpers/nav.ts'
 
 /** The dashboard page's title, rendered by CnDashboardPage as its `<h2>`. */
-const HEADING = /^(Processing time|Doorlooptijd)$/
+// The manifest titles the page "Lead time" now (Dutch: Doorlooptijd), and a
+// dashboard page draws its title as the page's h1.
+const HEADING = /^(Lead time|Doorlooptijd)$/
 
 test.describe('Doorlooptijd Dashboard spec coverage', () => {
 	// @e2e openspec/specs/doorlooptijd-dashboard/spec.md#doorlooptijd-page-renders-heading
@@ -55,7 +57,7 @@ test.describe('Doorlooptijd Dashboard spec coverage', () => {
 	}) => {
 		await navToRoute(page, '/doorlooptijd')
 		await expect(
-			page.getByRole('heading', { name: HEADING, level: 2 }),
+			page.getByRole('heading', { name: HEADING, level: 1 }),
 			'the page must name itself as the manifest titles it',
 		).toBeVisible({ timeout: 15000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')

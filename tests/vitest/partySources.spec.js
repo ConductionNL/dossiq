@@ -51,7 +51,10 @@ const overrides = [
 describe('party sources', () => {
 	it('declares the party widget on every requester and represented party', () => {
 		// The second representedParty is the simple profile's Partij toevoegen form (DqZaakBetrokkenen).
+		// The participants are the Add party form's (page action and the simple profile's copy, REQ-ROLE-008).
 		expect(overrides.map((o) => o.field).sort()).toEqual([
+			'participant',
+			'participant',
 			'representedParty',
 			'representedParty',
 			...Array(9).fill('requester'),
@@ -59,11 +62,12 @@ describe('party sources', () => {
 	})
 
 	it('searches the person and company register sets, persons first', () => {
-		for (const { override } of overrides.filter((o) => !o.override.kindSwitch)) {
+		for (const { field, override } of overrides.filter((o) => !o.override.kindSwitch)) {
 			const [person, company] = override.sources
 			expect(person).toMatchObject({ id: 'person', register: 'dossiq', schema: 'brpPerson', label: 'Resident', title: '{displayName}' })
 			expect(company).toMatchObject({ id: 'company', register: 'dossiq', schema: 'kvkCompany', label: 'Organisation', title: '{tradeName}', secondary: 'CoC {kvkNumber}' })
-			expect(override.testid).toBe('initiator-picker-search')
+			// The Add party form shows two pickers; its participant carries its own test id.
+			expect(override.testid).toBe(field === 'participant' ? 'participant-picker-search' : 'initiator-picker-search')
 			expect(override.placeholder).toBe('Name, BSN, trade name or KvK number')
 		}
 	})
@@ -79,7 +83,8 @@ describe('party sources', () => {
 			const [person, company] = override.sources
 			expect(person).toMatchObject({ id: 'person', kind: 'Person', schema: 'brpPerson', label: 'BRP', title: '{displayName}', secondary: 'born {birth.date|date} · BSN {citizenServiceNumber|masked}' })
 			expect(company).toMatchObject({ id: 'company', kind: 'Organisation', schema: 'kvkCompany', label: 'CoC', title: '{tradeName}', secondary: 'trade name {tradeName} · CoC number {kvkNumber}' })
-			expect(override.testid).toBe('initiator-picker-search')
+			// The Add party form shows two pickers; its participant carries its own test id.
+			expect(override.testid).toBe(field === 'participant' ? 'participant-picker-search' : 'initiator-picker-search')
 		}
 		const nl = read('l10n', 'nl.json').translations
 		expect(nl['Kind of requester']).toBe('Soort aanvrager')

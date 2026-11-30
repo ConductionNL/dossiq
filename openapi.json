@@ -36,6 +36,10 @@
     ],
     "tags": [
         {
+            "name": "case-finding",
+            "description": "REST surface for the findings recorded on a case."
+        },
+        {
             "name": "accrual-notice",
             "description": "REST surface for ingebrekestelling registration."
         },
@@ -106,10 +110,6 @@
         {
             "name": "bezwaar-hearing",
             "description": "Controller for bezwaar hearing (hoorzitting) attendance capture."
-        },
-        {
-            "name": "bezwaar-objection",
-            "description": "Say which besluit a bezwaar case is against, and open the objection."
         },
         {
             "name": "brk",
@@ -534,6 +534,10 @@
         {
             "name": "payment-schedule",
             "description": "The payment schedule of a case, for a reader of that case."
+        },
+        {
+            "name": "case-consent",
+            "description": "The consents recorded on a case: withdraw one."
         },
         {
             "name": "case-session",
@@ -3190,70 +3194,6 @@
                                 "properties": {
                                     "entries": {
                                         "description": "The entries."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/bezwaar/{caseId}/objection": {
-            "post": {
-                "operationId": "bezwaar-objection-open",
-                "summary": "Open the objection on a bezwaar case, against a named besluit",
-                "description": "Open the objection on a bezwaar case, against a named besluit. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "bezwaar-objection"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the bezwaar case.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "contestedDecision": {
-                                        "description": "The contested decision."
-                                    },
-                                    "objection": {
-                                        "description": "The objection."
                                     }
                                 },
                                 "additionalProperties": false
@@ -10264,6 +10204,193 @@
                 }
             }
         },
+        "/cases/{caseId}/payment-schedule/advance": {
+            "post": {
+                "operationId": "payment-schedule-advance",
+                "summary": "Pay an advance: raise the case's next open instalment now",
+                "description": "Raise the case's next open instalment (the unpaid one with the earliest due date, with an amount and no unmet condition) with finance today, through the same path as the daily payment run; its payable id is written back, so the daily run does not raise it again. A case the user may not change answers 403 before anything is raised; a case with no open instalment answers 409; finance not answering or refusing answers 503 and the instalment stays open. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "payment-schedule"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The instalment was raised.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "decisionId": {
+                                            "type": "string"
+                                        },
+                                        "instalment": {
+                                            "type": "integer",
+                                            "description": "The instalment's place in its schedule, from 1."
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "amountCents": {
+                                            "type": "integer"
+                                        },
+                                        "plannedOn": {
+                                            "type": "string",
+                                            "format": "date"
+                                        },
+                                        "payableId": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings": {
+            "get": {
+                "operationId": "case-finding-index",
+                "summary": "The verdicts the case's type offers and the findings the case holds",
+                "description": "The verdicts the case's type declares (`caseType.findingVerdicts`, each a key and its label in the reader's language) and the findings recorded on the case, newest first. The case page's Record finding action reads it. A case the user may not read answers 403 before anything is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "case-finding-create",
+                "summary": "Record a finding on the case",
+                "description": "Record a finding: a verdict the case type declares and the motivation for it, stored as its own record on the case with who recorded it and when. The case stays open; its result is still picked at close. A verdict the case type does not declare, or an empty motivation, answers 400. A case the user may not change answers 403 before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "verdict",
+                                    "motivation"
+                                ],
+                                "properties": {
+                                    "verdict": {
+                                        "type": "string",
+                                        "description": "The key of one of the case type's findingVerdicts."
+                                    },
+                                    "motivation": {
+                                        "type": "string",
+                                        "description": "Why the worker reached this verdict."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The finding was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/settlements": {
             "get": {
                 "operationId": "settlement-for-case",
@@ -10392,6 +10519,69 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/consents/{consentId}/withdraw": {
+            "post": {
+                "operationId": "case-consent-withdraw",
+                "summary": "Withdraw a consent recorded on the case",
+                "description": "Withdraws one consent of the case for the signed-in user: `withdrawn` is set and `validTo` moves to today when it ran later or not at all. OpenRegister decides whether the user may read and change the consent. A consent of another case answers 404, a consent with `withdrawalPossible: false` answers 409. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-consent"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "consentId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The consent UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The consent was withdrawn (or already was).",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"

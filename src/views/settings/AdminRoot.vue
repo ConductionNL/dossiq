@@ -132,22 +132,25 @@
 				:savedMessage="t('dossiq', 'Saved. The widgets follow the new groups the next time the dashboard is opened.')"
 				:fields="widgetAudienceFields" />
 
-			<CnSettingsFieldsSection
-				id="section-mailbox"
-				:name="t('dossiq', 'Case email: shared mailbox')"
-				:description="
-					t(
-						'dossiq',
-						'Mail to the shared mailbox comes in as a case or on an existing case.',
-					)
-				"
-				url="/apps/dossiq/api/settings/email"
-				:columns="2"
-				:saveAll="true"
-				:hintsToggle="true"
-				:saveLabel="t('dossiq', 'Save')"
-				:savedMessage="t('dossiq', 'Mailbox settings saved.')"
-				:fields="sharedMailboxFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-mailbox" placeholderHeight="560px">
+				<CnSettingsFieldsSection
+					id="section-mailbox"
+					:name="t('dossiq', 'Case email: shared mailbox')"
+					:description="
+						t(
+							'dossiq',
+							'Mail to the shared mailbox comes in as a case or on an existing case.',
+						)
+					"
+					url="/apps/dossiq/api/settings/email"
+					:columns="2"
+					:saveAll="true"
+					:hintsToggle="true"
+					:saveLabel="t('dossiq', 'Save')"
+					:savedMessage="t('dossiq', 'Mailbox settings saved.')"
+					:fields="sharedMailboxFields" />
+			</WhenNearView>
 
 			<CnSettingsFieldsSection
 				id="section-ai"
@@ -165,21 +168,24 @@
 				:autoSave="true"
 				:fields="aiFields" />
 
-			<CnSettingsFieldsSection
-				id="section-consultation"
-				appId="dossiq"
-				:name="t('dossiq', 'Consultation management')"
-				:description="
-					t(
-						'dossiq',
-						'Standards for advice requests to other departments and organisations.',
-					)
-				"
-				docUrl="https://dossiq.conduction.nl/docs/n8n-consultation-workflows"
-				:columns="2"
-				valuesPath="config"
-				:saveLabel="t('dossiq', 'Save')"
-				:fields="consultationFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-consultation" placeholderHeight="320px">
+				<CnSettingsFieldsSection
+					id="section-consultation"
+					appId="dossiq"
+					:name="t('dossiq', 'Consultation management')"
+					:description="
+						t(
+							'dossiq',
+							'Standards for advice requests to other departments and organisations.',
+						)
+					"
+					docUrl="https://dossiq.conduction.nl/docs/n8n-consultation-workflows"
+					:columns="2"
+					valuesPath="config"
+					:saveLabel="t('dossiq', 'Save')"
+					:fields="consultationFields" />
+			</WhenNearView>
 
 			<CnSettingsSection
 				id="section-search-index"
@@ -191,7 +197,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<SearchIndexTab v-if="storesReady" />
+				<WhenNearView>
+					<SearchIndexTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 		</template>
 
@@ -564,7 +572,9 @@
 						'The state of OpenRegister\'s search index, read on opening. Dossiq keeps none of it itself.',
 					)
 				">
-				<SearchIndexFacts variant="rows" />
+				<WhenNearView>
+					<SearchIndexFacts variant="rows" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -606,7 +616,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufEndpoints v-if="storesReady" />
+				<WhenNearView>
+					<StufEndpoints v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -618,7 +630,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufAuditLog v-if="storesReady" />
+				<WhenNearView>
+					<StufAuditLog v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -644,7 +658,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<FirstRunTab v-if="storesReady" />
+				<WhenNearView>
+					<FirstRunTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -669,7 +685,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<ShippedConfiguration v-if="storesReady" />
+				<WhenNearView>
+					<ShippedConfiguration v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -681,7 +699,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<TenantOnboardingTab v-if="storesReady" />
+				<WhenNearView>
+					<TenantOnboardingTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -704,7 +724,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<DeadlineDefinitionsTab v-if="storesReady" />
+				<WhenNearView>
+					<DeadlineDefinitionsTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -773,21 +795,26 @@
 					)
 				"
 				:loading="!storesReady">
-				<DelegationMatrixTab v-if="storesReady" />
+				<WhenNearView>
+					<DelegationMatrixTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
-			<CnSettingsFieldsSection
-				id="section-archival"
-				:name="t('dossiq', 'Archiving')"
-				:description="
-					t(
-						'dossiq',
-						'How often a reviewer is reminded of the archival decisions they hold. The setting lives in OpenRegister, which runs the archiving process; dossiq keeps no copy of it.',
-					)
-				"
-				url="/apps/openregister/api/settings/archival"
-				saveMethod="POST"
-				:fields="archivalFields" />
+			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
+			<WhenNearView data-section="section-archival" placeholderHeight="200px">
+				<CnSettingsFieldsSection
+					id="section-archival"
+					:name="t('dossiq', 'Archiving')"
+					:description="
+						t(
+							'dossiq',
+							'How often a reviewer is reminded of the archival decisions they hold. The setting lives in OpenRegister, which runs the archiving process; dossiq keeps no copy of it.',
+						)
+					"
+					url="/apps/openregister/api/settings/archival"
+					saveMethod="POST"
+					:fields="archivalFields" />
+			</WhenNearView>
 
 			<CnSettingsFieldsSection
 				id="section-woo-reports"
@@ -836,6 +863,7 @@ import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
+import WhenNearView from './components/WhenNearView.vue'
 import ShippedConfiguration from './ShippedConfiguration.vue'
 import StufAuditLog from './StufAuditLog.vue'
 import StufEndpoints from './StufEndpoints.vue'
@@ -848,6 +876,7 @@ import SearchIndexTab from './tabs/SearchIndexTab.vue'
 import TenantOnboardingTab from './tabs/TenantOnboardingTab.vue'
 import ZgwMappingSettings from './ZgwMappingSettings.vue'
 import manifest from '../../manifest.json'
+import { adminBootReads, SETTINGS_PATH } from '../../services/adminBootReads.js'
 import { fetchAdminTabCounts } from '../../services/adminTabCounts.js'
 import { initializeStores } from '../../store/store.js'
 import { feeRuleBasis, feeRuleCalculation, feeRuleName } from '../../utils/feeRules.js'
@@ -915,6 +944,7 @@ export default {
 		PackageAdminTab,
 		SearchIndexFacts,
 		SettingsFactsList,
+		WhenNearView,
 	},
 
 	/**
@@ -1646,13 +1676,21 @@ export default {
 	/**
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	async created() {
 		fetchAdminTabCounts().then((counts) => {
 			this.tabCounts = counts
 		})
-		this.loadRegisterConfiguration()
-		await initializeStores()
+		// The form answered /api/settings in its own request: the register ids
+		// and the stores take that answer, the sections its seed (settings.js).
+		const settings = adminBootReads()[SETTINGS_PATH]
+		if (settings && typeof settings === 'object') {
+			this.registerConfiguration = settings.config ?? {}
+		} else {
+			this.loadRegisterConfiguration()
+		}
+		await initializeStores({ settings })
 		this.storesReady = true
 	},
 

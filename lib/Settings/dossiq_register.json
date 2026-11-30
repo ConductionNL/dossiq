@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.110"
+        "version": "0.20.118"
     },
     "x-openregister": {
         "type": "application",
@@ -5910,14 +5910,12 @@
                 "properties": {
                     "document": {
                         "type": "string",
-                        "format": "uri",
-                        "description": "URI reference to the document",
+                        "description": "The document this dispatch is for: the uuid dossiq writes, or the informatieobject URL a ZGW client sends. No uri format, because the first is not one.",
                         "title": "Document"
                     },
                     "involvedParty": {
                         "type": "string",
-                        "format": "uri",
-                        "description": "URI of the involved party",
+                        "description": "The party this dispatch names: the uuid dossiq writes, or the betrokkene URL a ZGW client sends.",
                         "title": "Involved Party"
                     },
                     "relationshipType": {
@@ -7297,10 +7295,10 @@
             "beroep": {
                 "slug": "beroep",
                 "icon": "ScaleBalance",
-                "version": "1.0.0",
+                "version": "1.0.2",
                 "x-schema-org": "schema:LegalAction",
                 "title": "Appeal",
-                "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. Immutability after appellantFilingDate is enforced by BeroepService; OpenRegister provides the per-save audit trail.",
+                "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
                 "type": "object",
                 "required": [
                     "case",
@@ -13129,7 +13127,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.3.0",
+                    "version": "1.5.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13197,14 +13195,31 @@
                   {
                     "id": "oordeel",
                     "title": {"nl": "Oordeel", "en": "Verdict"},
+                    "record": "finding",
                     "intro": {"nl": "Na het hoorgesprek kies je een oordeel. Het gaat eerst ter goedkeuring naar de klachtencoördinator, de termijn loopt intussen door. Daarna maak je de antwoordbrief voor de klager.", "en": "After the hearing you choose a verdict. It first goes to the complaints coordinator for approval; the deadline keeps running meanwhile. Then you write the reply letter to the complainant."},
                     "rows": [
                       {
                         "label": {"nl": "Oordeel", "en": "Verdict"},
-                        "field": "oordeel"
+                        "field": "verdictLabel"
+                      },
+                      {
+                        "label": {"nl": "Motivering", "en": "Motivation"},
+                        "field": "motivation"
+                      },
+                      {
+                        "label": {"nl": "Vastgelegd", "en": "Recorded"},
+                        "field": "recordedAt"
                       }
                     ]
                   }
+                ],
+                "sideCards": ["case-tile-deadline", "side-social-people"],
+                "headerActions": ["session-schedule", "record-finding"],
+                "primaryAction": "record-finding",
+                "findingVerdicts": [
+                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}},
+                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}},
+                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}}
                 ],
                 "colour": "orange",
                 "icon": "MessageAlertOutline",

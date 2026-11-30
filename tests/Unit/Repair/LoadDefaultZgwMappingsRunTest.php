@@ -38,6 +38,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses \OCA\Dossiq\Repair\Support\DefaultTestConsumers
  * @uses \OCA\Dossiq\Repair\Support\DefaultNotificationChannels
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */
@@ -56,6 +59,13 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $said = [];
+
+	/**
+	 * The app settings the step wrote, by key.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $config = [];
 
 	/**
 	 * The consumers the fake ConsumerMapper holds, by name.
@@ -197,6 +207,51 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	}//end testTheRunSaysEverythingInOrder()
 
 	/**
+	 * A run remembers the version of every mapping file, and rewrites nothing the first time it sees them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function testTheFirstRunOnlyRemembersTheFileVersions(): void {
+		$this->mappings = ['decision' => ['sourceSchema' => 'edited', 'propertyMapping' => ['by' => 'operator']]];
+		$this->server(objects: null);
+
+		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
+
+		$this->assertSame(
+			expected: ['zaak' => 1, 'documents' => 1, 'besluit' => 1, 'catalogi' => 1],
+			actual: json_decode($this->config['zgw_default_mapping_versions'], true)
+		);
+		$this->assertSame(expected: ['sourceSchema' => 'edited', 'propertyMapping' => ['by' => 'operator']], actual: $this->mappings['decision']);
+		$this->assertSame(expected: [], actual: preg_grep('/Re-imported/', $this->said));
+	}//end testTheFirstRunOnlyRemembersTheFileVersions()
+
+	/**
+	 * A file whose version moved replaces the stored mappings of its own resources, and only those.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function testAChangedFileVersionReimportsItsResources(): void {
+		$this->config = ['zgw_default_mapping_versions' => '{"zaak":1,"documents":1,"besluit":0,"catalogi":1}'];
+		$edited = ['sourceSchema' => 'edited', 'propertyMapping' => ['by' => 'operator']];
+		$this->mappings = ['decision' => $edited, 'besluitinformatieobject' => $edited, 'zaak' => $edited];
+		$this->server(objects: null);
+
+		$repair = $this->repair(register: 'reg-1');
+		$repair->run(output: $this->recordingOutput());
+
+		$defaults = $repair->getDefaultMappings(registerId: 'reg-1');
+		$this->assertSame(expected: $defaults['decision'], actual: $this->mappings['decision']);
+		$this->assertSame(expected: $defaults['besluitinformatieobject'], actual: $this->mappings['besluitinformatieobject']);
+		$this->assertSame(expected: $edited, actual: $this->mappings['zaak']);
+		$this->assertContains(needle: 'info: Re-imported 2 besluit ZGW mappings: their file version changed.', haystack: $this->said);
+		$this->assertSame(expected: 1, actual: json_decode($this->config['zgw_default_mapping_versions'], true)['besluit']);
+	}//end testAChangedFileVersionReimportsItsResources()
+
+	/**
 	 * Without OpenRegister's services, or with a channel mapping that is not configured, the seeds are skipped.
 	 *
 	 * @return void
@@ -235,6 +290,38 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	}//end testAThrowingSeedDoesNotAbortTheStep()
 
 	/**
+	 * A mapping stored before the ZGW names were restored gets them back; a run on a restored one changes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
+	 */
+	public function testAStoredMappingGetsItsZgwFieldNamesBack(): void {
+		$this->server(objects: null);
+		$this->mappings['zaak'] = [
+			'zgwResource' => 'zaak',
+			'propertyMapping' => ['omschrijving' => '{{ title }}', 'notes' => '{{ description }}', 'caseType' => '{{ caseType }}', 'mine' => '{{ x }}'],
+			'nullableFields' => ['endDate'],
+			'queryParameterMapping' => ['caseType' => ['field' => 'caseType', 'extractUuid' => true]],
+		];
+
+		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
+
+		$this->assertSame(
+			expected: ['omschrijving' => '{{ title }}', 'toelichting' => '{{ description }}', 'zaaktype' => '{{ caseType }}', 'mine' => '{{ x }}'],
+			actual: $this->mappings['zaak']['propertyMapping'],
+			message: 'renamed in place; templates and an administrator\'s own key stay'
+		);
+		$this->assertSame(expected: ['einddatum'], actual: $this->mappings['zaak']['nullableFields']);
+		$this->assertSame(expected: ['zaaktype'], actual: array_keys($this->mappings['zaak']['queryParameterMapping']));
+		$this->assertContains(needle: 'info: Restored the ZGW field names of 1 stored ZGW mapping(s).', haystack: $this->said);
+
+		$this->said = [];
+		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
+		$this->assertNotContains(needle: 'info: Restored the ZGW field names of 1 stored ZGW mapping(s).', haystack: $this->said);
+	}//end testAStoredMappingGetsItsZgwFieldNamesBack()
+
+	/**
 	 * The repair over an in-memory mapping store.
 	 *
 	 * @param string      $register         The configured register.
@@ -247,7 +334,12 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	private function repair(string $register, bool $schemas = true, ?string $mappingsThrowFor = null, ?string $drop = null): LoadDefaultZgwMappings {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => ['register' => $register][$key] ?? $default
+			fn (string $key, string $default = ''): string => (['register' => $register] + $this->config)[$key] ?? $default
+		);
+		$settings->method('setConfigValue')->willReturnCallback(
+			function (string $key, string $value): void {
+				$this->config[$key] = $value;
+			}
 		);
 		$settings->method('getSettings')->willReturnCallback(
 			static function () use ($schemas): array {

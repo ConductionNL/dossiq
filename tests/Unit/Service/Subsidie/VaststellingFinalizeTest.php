@@ -171,6 +171,34 @@ class VaststellingFinalizeTest extends TestCase {
 	}//end testAnOverpaymentOpensAClawback()
 
 	/**
+	 * Settling stamps the day it is settled as the settlement date the case's Settlement card shows.
+	 *
+	 * @return void
+	 */
+	public function testSettlingRecordsTheSettlementDate(): void {
+		$service = $this->service();
+		$this->objects->store['subsidieVaststelling']['vst-1'] = ['id' => 'vst-1', 'subsidieuitvoering' => 'uit-1', 'status' => 'draft'];
+
+		$result = $service->finalize('vst-1', 100000.0, 80000.0, 80000.0);
+
+		self::assertSame(expected: (new \DateTimeImmutable())->format('Y-m-d'), actual: $result['determination']['determinationDate']);
+	}//end testSettlingRecordsTheSettlementDate()
+
+	/**
+	 * A settlement date the vaststelling already carries is kept.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingSettlementDateIsKept(): void {
+		$service = $this->service();
+		$this->objects->store['subsidieVaststelling']['vst-1'] = ['id' => 'vst-1', 'subsidieuitvoering' => 'uit-1', 'determinationDate' => '2026-03-01'];
+
+		$result = $service->finalize('vst-1', 100000.0, 80000.0, 80000.0);
+
+		self::assertSame(expected: '2026-03-01', actual: $result['determination']['determinationDate']);
+	}//end testAnExistingSettlementDateIsKept()
+
+	/**
 	 * No overpayment, or no uitvoering to claw back from, opens nothing.
 	 *
 	 * @return void
