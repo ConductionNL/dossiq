@@ -306,7 +306,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	private function callLinks(string $method, array $args): mixed {
 		$controller = $this->controller();
-		$links = (new \ReflectionMethod($controller, 'documentLinks'))->invoke($controller);
+		$links = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller)->documentLinks();
 		return $links->$method(...$args);
 	}//end callLinks()
 
@@ -370,7 +370,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->willReturn(['valid' => false, 'status' => 400]);
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 
-		$checks = $this->call(method: 'createChecks', args: []);
+		$checks = $this->call(method: 'writeParts', args: [])->createChecks();
 		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
@@ -386,7 +386,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw->expects($this->never())->method('getRequestBody');
 
 		// The update path moved to ZrcUpdate (method-decomposition 8zr2); the same call on the helper the controller builds.
-		$update = $this->call(method: 'updatePath', args: []);
+		$update = $this->call(method: 'writeParts', args: [])->updatePath();
 		$this->assertSame(
 			expected: $response,
 			actual: (new \ReflectionMethod($update, 'enrichUpdated'))->invokeArgs($update, ['resource' => 'rollen', 'uuid' => 'u', 'response' => $response])
@@ -701,7 +701,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with('zrc-005b: Could not get ZIO data for OIO sync: not found');
 
 		$controller = $this->controller();
-		$links = (new \ReflectionMethod($controller, 'documentLinks'))->invoke($controller);
+		$links = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller)->documentLinks();
 		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
 		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
 		$this->assertCount(expectedCount: 1, haystack: $this->store->finds);

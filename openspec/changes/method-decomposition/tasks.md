@@ -3324,6 +3324,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zc1 `ZrcController` CouplingBetweenObjects (its last class-level suppression; coupling 21 against phpmd's 13).
+        The controller built ten collaborators itself (body checks, related cases, case read access, document links,
+        zaak delete, update path, destroy path, create checks, create path, create effects). They are now built in two
+        bundles the controller builds on first use: `Controller/Support/ZrcCaseParts` (the parts that read or check
+        one zaak, and the 403 permission_denied answer they share, written once in `ZrcPermissionDenied`) and
+        `Controller/Support/ZrcWriteParts` (the create, update/patch and delete paths, built on the same case parts,
+        and the ZRC scope check the create checks and the delete route share). Every collaborator is still built once per controller with the same arguments, the
+        related cases and document links stay one instance per controller, and the constructor is unchanged.
+        ZrcController's coupling drops under 13, so its CouplingBetweenObjects suppression is gone; phpmd (both
+        rulesets) reports nothing on the controller or the three new classes; gate-122 (units) adds nothing.
+        `.debt-baseline.json` phpmd.suppressWarnings 140 to 139. The suites that reached a part through the
+        controller now reach it through its bundle (`ZrcControllerPartsTest`, `ZrcControllerCoverageTest`,
+        `ZrcCaseListsTest`, `ZrcCreateGuardsTest`, `ZrcRelatedCasesTest`); `tests/Unit/Controller` (2,860+) green.
+        Own tests: `ZrcControllerPartsTest` (+2: each bundle built once, the write paths stand on the controller's case
+        parts, the destroy path shares the document links) and `ZrcWritePartsTest` (scope held passes, missing scope
+        answers 403 permission_denied).
   - [x] 8zu1 Four findings development reported without a suppression (TASK-VERIFY-006), outside the contract
         interfaces' LongClassName (4, left: renaming a kernel contract is a rename across the app, not a cleanup).
         StaticAccess (1): `Settings/SchemaAnnotationReconciler::writeElevated()` called OpenRegister's

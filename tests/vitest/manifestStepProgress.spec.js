@@ -6,7 +6,7 @@
  * the stage strip's missed state, all reading one blueprint and all turned on
  * per case type by `stepProgress`.
  *
- * @spec openspec/changes/step-progress/specs/step-progress/spec.md
+ * @spec openspec/changes/archive/2026-11-30-step-progress/specs/step-progress/spec.md
  */
 
 import fs from 'fs'
