@@ -240,7 +240,7 @@ class CallbackServicePersistenceTest extends TestCase {
 	public function testTheOwnerCancels(): void {
 		$register = self::register(stored: ['cb-1' => ['preferredAgent' => 'alice', 'status' => 'attempted', 'nextAttemptAt' => '2026-11-14T10:00:00+00:00']]);
 
-		$saved = $this->service(objectService: $register)->cancel(id: 'cb-1', agentId: 'alice');
+		$saved = $this->service(objectService: $register)->cancel(id: 'cb-1', agentId: 'alice', isPrivileged: false);
 
 		$cancelled = ['preferredAgent' => 'alice', 'status' => 'cancelled', 'nextAttemptAt' => null];
 		$this->assertSame(['id' => 'cb-1'] + $cancelled, $saved);
@@ -256,7 +256,7 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register(stored: ['cb-1' => ['preferredAgent' => 'alice', 'status' => 'scheduled']]);
 		$service = $this->service(objectService: $register);
 
-		$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'bob')));
+		$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'bob', isPrivileged: false)));
 		$this->assertCount(1, $register->calls);
 
 		$this->assertSame('cancelled', $service->cancel(id: 'cb-1', agentId: 'bob', isPrivileged: true)['status']);
@@ -288,7 +288,7 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register(stored: ['cb-1' => ['id' => 'cb-1'], 'cb-2' => 'not a row']);
 		$service = $this->service(objectService: $register);
 
-		$this->assertSame([['id' => 'cb-1'], []], $service->list(filters: ['status' => 'scheduled'], agentId: 'alice'));
+		$this->assertSame([['id' => 'cb-1'], []], $service->list(filters: ['status' => 'scheduled'], agentId: 'alice', isPrivileged: false));
 		$service->list(filters: ['status' => ''], agentId: 'alice', isPrivileged: true);
 
 		$this->assertSame(
@@ -326,8 +326,8 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register();
 		foreach ([['register' => '4'], ['callback_request_schema' => '9']] as $config) {
 			$service = $this->service(objectService: $register, config: $config);
-			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->list(filters: [], agentId: 'alice')));
-			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'alice')));
+			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->list(filters: [], agentId: 'alice', isPrivileged: false)));
+			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'alice', isPrivileged: false)));
 		}
 
 		$this->assertSame([], $register->calls);

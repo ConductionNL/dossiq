@@ -50,7 +50,7 @@ interface CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function cancel(string $id, string $agentId, bool $isPrivileged = false): array;
+	public function cancel(string $id, string $agentId, bool $isPrivileged): array;
 
 	/**
 	 * List callback requests, scoped to the agent unless privileged.
@@ -63,7 +63,7 @@ interface CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged = false): array;
+	public function list(array $filters, string $agentId, bool $isPrivileged): array;
 
 	/**
 	 * Schedule a new callback request.

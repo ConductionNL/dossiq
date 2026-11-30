@@ -87,7 +87,7 @@ class FilinqRedactionClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAMarkFilinqRefusesAndNothingIsWritten(): void {
-		$outcome = $this->client()->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen');
+		$outcome = $this->client()->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false);
 
 		self::assertSame('not_checked', $outcome['status']);
 		self::assertSame('never_checked', $outcome['notChecked']);
@@ -104,7 +104,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
 
-		$outcome = $client->anonymize(fileId: 42, entities: array_reverse(self::ENTITIES), userId: 'pjansen');
+		$outcome = $client->anonymize(fileId: 42, entities: array_reverse(self::ENTITIES), userId: 'pjansen', wooCase: false);
 
 		self::assertSame('redacted', $outcome['status']);
 		self::assertSame(9001, $outcome['anonymizedFileId']);
@@ -150,7 +150,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
 
-		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen');
+		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false);
 
 		self::assertSame('redacted', $outcome['status']);
 		self::assertFalse($this->filinq->anonymised[0]['wooCase']);
@@ -165,7 +165,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: [self::ENTITIES[0]], checkedBy: 'pjansen');
 
-		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen');
+		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false);
 
 		self::assertSame('not_checked', $outcome['status']);
 		self::assertSame('checked_an_older_run', $outcome['notChecked']);
@@ -193,7 +193,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
 
-		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen');
+		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false);
 
 		self::assertSame('detection_unavailable', $outcome['status']);
 		self::assertSame('detection_disabled', $outcome['detectionUnavailable']);
@@ -210,7 +210,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: [], checkedBy: 'pjansen');
 
-		self::assertSame('no_entities_detected', $client->anonymize(fileId: 42, entities: [], userId: 'pjansen')['status']);
+		self::assertSame('no_entities_detected', $client->anonymize(fileId: 42, entities: [], userId: 'pjansen', wooCase: false)['status']);
 	}//end testAnEmptyListIsNotCalledRedacted()
 
 	/**
@@ -223,7 +223,7 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
 
-		self::assertSame('no_output_produced', $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen')['status']);
+		self::assertSame('no_output_produced', $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false)['status']);
 	}//end testARunWithoutAnOutputFileIsNotCalledRedacted()
 
 	/**
@@ -240,7 +240,7 @@ class FilinqRedactionClientTest extends TestCase {
 		foreach ([
 			static fn () => $client->detect(fileId: 42),
 			static fn () => $client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen'),
-			static fn () => $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen'),
+			static fn () => $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false),
 		] as $call) {
 			try {
 				$call();

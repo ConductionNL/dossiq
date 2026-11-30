@@ -44,9 +44,6 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — $isPrivileged is the standard
- * cross-agent/own-record scoping flag used across the app's controllers.
- *
  * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-05
  */
 class CallbackService implements CallbackServiceInterface {
@@ -231,7 +228,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function cancel(string $id, string $agentId, bool $isPrivileged = false): array {
+	public function cancel(string $id, string $agentId, bool $isPrivileged): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$existing = $this->found(store: new CallbackStore(objectService: $objectService, register: $register, schema: $schema), id: $id);
 		if ($isPrivileged === false && ((string)($existing['preferredAgent'] ?? '')) !== $agentId) {
@@ -259,7 +256,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged = false): array {
+	public function list(array $filters, string $agentId, bool $isPrivileged): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		$query = ['register' => (int)$register, 'schema' => (int)$schema];

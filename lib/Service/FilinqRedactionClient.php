@@ -174,7 +174,7 @@ class FilinqRedactionClient {
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-a-redacted-copy-is-written-only-after-a-named-officer-checked-the-entities-req-drd-002
 	 */
-	public function anonymize(int $fileId, array $entities, string $userId, bool $wooCase = false): array {
+	public function anonymize(int $fileId, array $entities, string $userId, bool $wooCase): array {
 		$service = $this->service(relative: self::ANONYMIZATION_SERVICE);
 		$options = $this->anonymizeOptions(userId: $userId, wooCase: $wooCase);
 
