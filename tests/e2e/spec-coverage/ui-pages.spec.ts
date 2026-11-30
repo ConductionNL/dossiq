@@ -118,7 +118,9 @@ test.describe('Cases index page render', () => {
 			timeout: 15000,
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
-		await expect(page.getByRole('button', { name: /^Add / })).toBeVisible()
+		// The Cases page sets addLabel 'New case' (decision of 30 Nov 2026,
+		// REQ-FCF-001's words), not the library's generic 'Add Case'.
+		await expect(page.getByRole('button', { name: 'New case', exact: true }).first()).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()

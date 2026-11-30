@@ -74,19 +74,42 @@ export function labelIn(value, language = getLanguage()) {
 }
 
 /**
- * The declared sections with their rows filled from the case.
+ * The record schemas the declared sections read their rows from (`record`).
+ *
+ * @param {Array<object>} declared The case type's `overviewSections`.
+ *
+ * @return {Array<string>} The schemas, each once.
+ *
+ * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ */
+export function recordSchemasOf(declared) {
+	if (!Array.isArray(declared)) {
+		return []
+	}
+
+	return [...new Set(declared.map((section) => section?.record).filter((schema) => typeof schema === 'string' && schema !== ''))]
+}
+
+/**
+ * The declared sections with their rows filled from the case. A section that
+ * names a `record` reads its rows from the case's newest record of that
+ * schema instead (a finding, say), and shows dashes while the case has none.
  *
  * @param {Array<object>} declared The case type's `overviewSections`.
  * @param {object|null} caseObject The case.
+ * @param {object} [records] The newest record of each schema a section names, by schema.
  *
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+ * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
-export function resolveOverviewSections(declared, caseObject) {
+export function resolveOverviewSections(declared, caseObject, records = {}) {
 	if (!Array.isArray(declared) || !caseObject) {
 		return []
 	}
+
+	const sourceOf = (section) => (section.record ? (records?.[section.record] ?? {}) : caseObject)
 
 	return declared
 		.filter((section) => section?.id && labelIn(section.title))
@@ -95,7 +118,7 @@ export function resolveOverviewSections(declared, caseObject) {
 			title: labelIn(section.title),
 			intro: labelIn(section.intro),
 			note: labelIn(section.note),
-			pill: section.pillField ? (propertyOf(caseObject, section.pillField) ?? '') : '',
-			rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, caseObject) })),
+			pill: section.pillField ? (propertyOf(sourceOf(section), section.pillField) ?? '') : '',
+			rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, sourceOf(section)) })),
 		}))
 }

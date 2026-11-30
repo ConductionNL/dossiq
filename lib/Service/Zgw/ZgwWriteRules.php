@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -41,14 +41,14 @@ class ZgwWriteRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService              $zgw           The ZGW service: the validation error body.
+	 * @param ZgwServiceInterface     $zgw           The ZGW service: the validation error body.
 	 * @param ZgwBusinessRulesService $rules         The business rules.
 	 * @param object|null             $objectService OpenRegister's ObjectService, handed to the rules.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwService $zgw,
+		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwBusinessRulesService $rules,
 		private readonly ?object $objectService,
 	) {

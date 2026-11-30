@@ -47,4 +47,19 @@ interface PaymentScheduleRaiserInterface {
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	public function raiseDue(DateTimeImmutable $today): int;
+
+	/**
+	 * Raise the case's next open instalment now, ahead of its due date.
+	 *
+	 * @param string            $caseId The case uuid.
+	 * @param DateTimeImmutable $today  The day the advance counts as.
+	 *
+	 * @return array{decisionId: string, instalment: int, label: string, amountCents: int, plannedOn: string, payableId: string}|null
+	 *         The raised instalment, or null when none is open.
+	 *
+	 * @throws \RuntimeException When OpenRegister or the finance app is unavailable, or finance refuses the payout.
+	 *
+	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	public function advanceNext(string $caseId, DateTimeImmutable $today): ?array;
 }//end interface
