@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case list's side panel counts the list under its title ("48 zaken, 8 op
- * deze pagina", DqFilterBeheren and the other filter boards) instead of the
+ * deze pagina", DqManageFilters and the other filter boards) instead of the
  * case schema's English description (nextcloud-vue index-sidebar-count-subtitle).
  *
  * @spec openspec/specs/case-management/spec.md

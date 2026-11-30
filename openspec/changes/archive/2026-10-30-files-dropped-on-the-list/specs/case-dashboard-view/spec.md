@@ -2,7 +2,7 @@
 
 ### Requirement: Files are added with a button or by dropping them on the list (REQ-CDV-22)
 
-The case Files tab SHALL offer adding files as a primary button labelled "Add files" ("Bestanden toevoegen") beside the New menu, as the board `DqZaakDocumenten` draws it. Dragging files over the list SHALL show the drop state on the list itself, as `DqZaakDocumentenSlepen` draws it: a dashed frame with "Drop to add" ("Laat los om toe te voegen") centred over it. Dropping SHALL upload the files through the same path as the button. A line "Or drag files onto this list." ("Of sleep bestanden op deze lijst.") SHALL stand under the list, and no separate drop zone SHALL render. The drop target SHALL NOT be the only way in: the button stays, and the drop state SHALL be announced to screen readers through a polite live region, which after a drop says how many files were added.
+The case Files tab SHALL offer adding files as a primary button labelled "Add files" ("Bestanden toevoegen") beside the New menu, as the board `DqCaseDocuments` draws it. Dragging files over the list SHALL show the drop state on the list itself, as `DqCaseDocumentsDrag` draws it: a dashed frame with "Drop to add" ("Laat los om toe te voegen") centred over it. Dropping SHALL upload the files through the same path as the button. A line "Or drag files onto this list." ("Of sleep bestanden op deze lijst.") SHALL stand under the list, and no separate drop zone SHALL render. The drop target SHALL NOT be the only way in: the button stays, and the drop state SHALL be announced to screen readers through a polite live region, which after a drop says how many files were added.
 
 #### Scenario: Add files is a button
 @e2e tests/e2e/case-documents-on-the-case.spec.ts

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypeVelden: the Fields tab ends with what a case type declares
+ * Board DqCaseTypeFields: the Fields tab ends with what a case type declares
  * about forms and receipt, and the package a shipped type came from.
  *
  * @spec openspec/specs/case-types/spec.md

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact: the contact log and the Contact tab's count list the contacts
+ * DqCaseContact: the contact log and the Contact tab's count list the contacts
  * a person recorded ("4 vastgelegd"). A message the system sent by itself, such
  * as the receipt, carries `automatic: true` and stays in the thread and the
  * history, not in the log.
@@ -38,6 +38,9 @@ describe('automatic contact moments stay out of the contact log', () => {
 	})
 
 	it('keeps every moment, the receipt too, in the conversation', () => {
-		expect(widget('case-resident-thread').content.source.filter).toEqual({ case: '@objectId' })
+		// The thread reads the case's contact moments (case filter only, so the
+		// receipt stays) and its portal messages through one endpoint
+		// (CaseResidentThread, REQ-PORTAL-RT-01).
+		expect(widget('case-resident-thread').content.source).toEqual({ url: '/apps/dossiq/api/cases/@objectId/resident-thread', responsePath: 'results' })
 	})
 })

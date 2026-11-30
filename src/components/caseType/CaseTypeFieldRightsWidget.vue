@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   The case type's field rights as a matrix of fields by role, on the Fields
-  tab (DqZaaktypeVelden "Wie wat ziet en invult, per rol en status"). A view
+  tab (DqCaseTypeFields "Wie wat ziet en invult, per rol en status"). A view
   over the stored rules: fieldRoleRules (per role, a Nextcloud group,
   optionally limited to statuses) and what each status requires. The rules
   are enforced by OpenRegister; this card only reads them.
@@ -223,7 +223,7 @@ export default {
 .case-type-field-rights__table {
 	width: 100%;
 	/* The columns share the card's width and their heads wrap, as
-	   DqZaaktypeVelden draws them, rather than running the table past the card. */
+	   DqCaseTypeFields draws them, rather than running the table past the card. */
 	table-layout: fixed;
 	border-collapse: collapse;
 	font-size: 14px;

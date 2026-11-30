@@ -114,8 +114,80 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 			];
 		}
 
-		return $tabs;
+		return $this->withItems(tabs: $tabs);
 	}//end installed()
+
+	/**
+	 * The tabs with every listed item's title and status, read one schema at a time.
+	 *
+	 * Reading each item on its own was ~70 ms of the admin page's own request on
+	 * the reference stack (one OpenRegister read per item, about forty on a full
+	 * package); one `_ids` read per schema answers the same rows.
+	 *
+	 * @param array<int, array<string, mixed>> $tabs The tabs, with each list as `[slug, id]` pairs.
+	 *
+	 * @return array<int, array<string, mixed>> The tabs, with each list as items.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function withItems(array $tabs): array {
+		$rows = $this->rowsById(tabs: $tabs);
+		foreach ($tabs as &$tab) {
+			foreach ($tab['lists'] as $name => $pairs) {
+				$tab['lists'][$name] = array_map(
+					fn (array $pair): array => $this->item(id: $pair[1], row: ($rows[$pair[0]][$pair[1]] ?? [])),
+					$pairs
+				);
+			}
+		}
+
+		unset($tab);
+
+		return $tabs;
+	}//end withItems()
+
+	/**
+	 * The rows of every listed item, by slug and id, one read per schema.
+	 *
+	 * @param array<int, array<string, mixed>> $tabs The tabs, with each list as `[slug, id]` pairs.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>> Rows by slug and id; an item not found is absent.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function rowsById(array $tabs): array {
+		$ids = [];
+		foreach ($tabs as $tab) {
+			foreach ($tab['lists'] as $pairs) {
+				foreach ($pairs as [$slug, $id]) {
+					$ids[$slug][$id] = true;
+				}
+			}
+		}
+
+		$rows = [];
+		foreach ($ids as $slug => $wanted) {
+			$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
+			if ($configKey === '') {
+				continue;
+			}
+
+			$wanted = array_map('strval', array_keys($wanted));
+			$found = $this->store->rows(configKey: $configKey, filters: ['_ids' => $wanted, '_limit' => count($wanted)]);
+			foreach ((array)$found as $row) {
+				$id = '';
+				if (is_array($row) === true) {
+					$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+				}
+
+				if ($id !== '') {
+					$rows[$slug][$id] = $row;
+				}
+			}
+		}
+
+		return $rows;
+	}//end rowsById()
 
 	/**
 	 * The ledger rows of these packages, read in one request and grouped by package.
@@ -195,13 +267,14 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	}//end installedVersion()
 
 	/**
-	 * The items of each declared list, from the package's ledger rows.
+	 * What each declared list holds, from the package's ledger rows: the schema
+	 * slug and id of every item, read into items by {@see withItems()}.
 	 *
 	 * @param array<int, string>               $names  The declared lists.
 	 * @param array<int, array<string, mixed>> $ledger The package's ledger rows.
 	 * @param array<string, string>            $slugs  List schema slugs by schema id ({@see slugsBySchema()}).
 	 *
-	 * @return array<string, array<int, array{id: string, title: string, status: string}>> The items by list.
+	 * @return array<string, array<int, array{0: string, 1: string}>> The `[slug, id]` pairs by list.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
@@ -215,7 +288,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 				$slug = ($slugs[$schema] ?? $schema);
 				$object = (string)($row['targetObject'] ?? '');
 				if ($object !== '' && in_array($slug, PackageAdminTab::LISTS[$name], true) === true) {
-					$lists[$name][] = $this->item(slug: $slug, id: $object);
+					$lists[$name][] = [$slug, $object];
 				}
 			}
 		}
@@ -253,22 +326,15 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	/**
 	 * One listed item: its id, and its title and status when this app stores the row.
 	 *
-	 * @param string $slug The schema slug.
-	 * @param string $id   The row id.
+	 * @param string               $id  The row id.
+	 * @param array<string, mixed> $row The stored row, empty when this app does not store it or it is gone.
 	 *
 	 * @return array{id: string, title: string, status: string} The item.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
-	private function item(string $slug, string $id): array {
-		$configKey = (SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
-		$row = null;
-		if ($configKey !== '') {
-			$row = $this->store->row(configKey: $configKey, id: $id);
-		}
-
-		$row = (array)$row;
-
+	private function item(string $id, array $row): array {
 		return [
 			'id' => $id,
 			'title' => $this->text->forReader(value: ($row['title'] ?? ($row['name'] ?? ''))),

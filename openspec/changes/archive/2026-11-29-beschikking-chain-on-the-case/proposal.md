@@ -3,7 +3,7 @@
 A correction of a signed beschikking is now a numbered successor (REQ-BES-012, built in
 `frozen-beschikking-and-numbered-successor`): the original keeps its text and its number, the
 successor carries its own number, and the two point at each other. The data is there. The case
-page does not show it yet: the drawn board `DqZaakBesluiten` shows one beschikking per case and
+page does not show it yet: the drawn board `DqCaseDecisions` shows one beschikking per case and
 no chain, so a handler who opens a case with a correction cannot see which beschikking is in force
 and which was replaced.
 
@@ -23,5 +23,5 @@ and which was replaced.
 
 ## Impact
 
-- The case page's decisions section (board `DqZaakBesluiten`).
+- The case page's decisions section (board `DqCaseDecisions`).
 - No backend change: the endpoint, the numbering and the pointers exist.

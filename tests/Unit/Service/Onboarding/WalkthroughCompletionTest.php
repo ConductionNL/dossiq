@@ -87,6 +87,39 @@ final class WalkthroughCompletionTest extends TestCase {
 	}//end testNoUserHoldsNothingBack()
 
 	/**
+	 * The page carries both walkthrough preferences as the endpoint answers them: unset is null.
+	 *
+	 * @return void
+	 */
+	public function testPreferencesCarryBothStoredValues(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('nieuw');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['nieuw', 'dossiq', 'pref_walkthrough_completed_version', '', '0.4.52'],
+				['nieuw', 'dossiq', 'pref_walkthrough_completed_version-progress', '', ''],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['seen' => '0.4.52', 'progress' => null],
+			actual: (new WalkthroughCompletion(config: $config, userSession: $session))->preferences()
+		);
+	}//end testPreferencesCarryBothStoredValues()
+
+	/**
+	 * With nobody signed in the page carries nothing, so the shell asks as before.
+	 *
+	 * @return void
+	 */
+	public function testNoUserCarriesNoPreferences(): void {
+		$this->assertNull(actual: $this->completion(stored: null)->preferences());
+	}//end testNoUserCarriesNoPreferences()
+
+	/**
 	 * The key read here is the one the manifest tells nextcloud-vue to write.
 	 *
 	 * @return void

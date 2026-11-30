@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZakenSorteren: the side panel's "Sorteren op" offers Termijn first, then
+ * DqCasesSort: the side panel's "Sorteren op" offers Termijn first, then
  * Zaak, Behandelaar and Laatst gewijzigd, so the list's own deadline order is
  * a choice it can name. The urgency and newest orders stay.
  *
@@ -18,7 +18,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.jso
 const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
 const options = manifest.pages.find((page) => page.id === 'Cases').config.sortSelectOptions
 
-describe('DqZakenSorteren', () => {
+describe('DqCasesSort', () => {
 	it('offers the deadline first, then case, handler and last changed, and keeps urgency and newest', () => {
 		expect(options.map((option) => option.value)).toEqual(['deadline', 'title', 'assignee', 'updated', 'urgency', 'newest'])
 	})

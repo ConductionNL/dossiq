@@ -479,7 +479,7 @@ export default {
 	margin: 0 0 16px;
 }
 
-/* One table, a definition per row, as board DqBeheerGeavanceerd
+/* One table, a definition per row, as board DqAdminAdvanced
    "AWB-termijndefinities" draws it. The board look styles the plain table. */
 .deadline-definitions-tab__table {
 	width: 100%;

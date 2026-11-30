@@ -44,9 +44,6 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag)      — $isPrivileged is the standard
- * cross-agent/own-record scoping flag used across the app's controllers.
- *
  * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
  */
 class ContactMomentService implements KccContactMomentServiceInterface {
@@ -147,8 +144,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @param string $id The contact moment id.
 	 * @param array<string, mixed> $data The fields to update.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller bypasses ownership.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<string, mixed> The updated contact moment.
 	 *
@@ -156,12 +152,13 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
-	public function update(string $id, array $data, string $agentId, bool $isPrivileged = false): array {
+	public function update(string $id, array $data, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		$existing = $this->findOwned(
 			store: [$objectService, $register, $schema],
-			caller: ['id' => $id, 'agentId' => $agentId, 'isPrivileged' => $isPrivileged]
+			id: $id,
+			caller: $caller
 		);
 
 		$update = $this->payload->merged(existing: $existing, data: $data);
@@ -181,14 +178,13 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 * (kccAgentRef) to prevent IDOR-style enumeration.
 	 *
 	 * @param array<string, mixed> $filters Optional channel/outcome/team filters.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see all moments.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<int, array<string, mixed>> The contact moments.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged = false): array {
+	public function list(array $filters, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		$query = ['register' => (int)$register, 'schema' => (int)$schema];
@@ -199,11 +195,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 			}
 		}
 
-		if ($isPrivileged === false) {
-			$query['kccAgentRef'] = $agentId;
-		}
-
-		$results = $objectService->findAll(['filters' => $query]);
+		$results = $objectService->findAll(['filters' => $caller->scoped(query: $query, ownerField: 'kccAgentRef')]);
 
 		return array_map([$this, 'toArray'], $results);
 	}//end list()
@@ -212,8 +204,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 * Find a single contact moment, enforcing ownership for non-privileged callers.
 	 *
 	 * @param string $id The contact moment id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see any moment.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<string, mixed> The contact moment.
 	 *
@@ -221,11 +212,12 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function get(string $id, string $agentId, bool $isPrivileged = false): array {
+	public function get(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		return $this->findOwned(
 			store: [$objectService, $register, $schema],
-			caller: ['id' => $id, 'agentId' => $agentId, 'isPrivileged' => $isPrivileged]
+			id: $id,
+			caller: $caller
 		);
 	}//end get()
 
@@ -233,18 +225,18 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 * Find related contact moments for the same customer.
 	 *
 	 * @param string $id The reference contact moment id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see any moment.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<int, array<string, mixed>> Related contact moments.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function related(string $id, string $agentId, bool $isPrivileged = false): array {
+	public function related(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$base = $this->findOwned(
 			store: [$objectService, $register, $schema],
-			caller: ['id' => $id, 'agentId' => $agentId, 'isPrivileged' => $isPrivileged]
+			id: $id,
+			caller: $caller
 		);
 
 		$customerRef = (string)($base['customerRef'] ?? '');
@@ -282,15 +274,15 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 * Find a contact moment by id and enforce ownership.
 	 *
 	 * @param array{0: object, 1: string, 2: string} $store  The ObjectService, the register id and the schema id.
-	 * @param array<string, mixed>                  $caller The contact moment id, the agent's user id as agentId, isPrivileged.
+	 * @param string                                $id     The contact moment id.
+	 * @param KccCaller                             $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<string, mixed> The contact moment.
 	 *
 	 * @throws OCSBadRequestException When not found or not owned.
 	 */
-	private function findOwned(array $store, array $caller): array {
+	private function findOwned(array $store, string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $store;
-		$id = $caller['id'];
 		try {
 			$found = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable $e) {
@@ -302,7 +294,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 			throw new OCSBadRequestException('Contact moment not found');
 		}
 
-		if ($caller['isPrivileged'] === false && ((string)($arr['kccAgentRef'] ?? '')) !== $caller['agentId']) {
+		if ($caller->holds(ownerRef: (string)($arr['kccAgentRef'] ?? '')) === false) {
 			// Do not disclose existence to non-owners.
 			throw new OCSBadRequestException('Contact moment not found');
 		}

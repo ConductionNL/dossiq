@@ -16,7 +16,7 @@ The Rules tab reads in Dutch.
 
 Every title and line the Rules tab shows for the case schema's rules SHALL have a Dutch translation.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **WHEN** an administrator opens the Rules tab in Dutch
 - **THEN** a row reads "Dagen te laat" with "Berekend uit de zaak, bij elk opslaan." under it, not "Days overdue"

@@ -122,7 +122,7 @@ SHALL render the BSN in full.
 
 You find a person by name, number or place. The manifest page `Contacts`
 (route `/contacts`, type `index`, register `dossiq`, schema `brpPerson`)
-SHALL follow board DqContacten: a count line naming the BRP as the source, an
+SHALL follow board DqContacts: a count line naming the BRP as the source, an
 Add person button, the quick filters All and With data protection
 (`indicatieGeheim`), and the columns Name (initials, with street, number and
 city under it), BSN, Place of residence and Description. The BSN SHALL show
@@ -132,7 +132,7 @@ contact page, where showing it is logged. The view action of a row SHALL open
 SHALL NOT carry a `folderSidebar`.
 
 #### Scenario: The BSN is masked in the list
-@e2e exclude measured against board DqContacten by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against board DqContacts by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a seeded `brpPerson` row with BSN 123457609
 - **WHEN** you open Contacts
@@ -166,7 +166,7 @@ is not a column OpenRegister can order by.
 
 The page SHALL be reached by a menu entry `OrganisationsMenu`. In the
 default simple structure it stands beside Contacts under the Relations
-caption ("Relaties" with "Contacten" and "Organisaties"), as board DqZijbalk
+caption ("Relaties" with "Contacten" and "Organisaties"), as board DqSidebar
 draws it. In the full structure `src/menu-layout.json` relocates it under
 `Contacts`, so the top-level count does not move: ADR-097 Decision 1 counts
 top-level entries only. `Contacts` SHALL
@@ -180,7 +180,7 @@ be hidden behind a chevron.
 - **GIVEN** the Contacts index
 - **WHEN** you read the navigation
 - **THEN** an Organisations entry SHALL be visible beside or under Contacts
-- **AND** in the simple structure the menu SHALL read Dashboard, Mijn werk and Wachtrij, then the groups Zaken and Relaties, as board DqZijbalk draws it
+- **AND** in the simple structure the menu SHALL read Dashboard, Mijn werk and Wachtrij, then the groups Zaken and Relaties, as board DqSidebar draws it
 
 #### Scenario: An organisation opens on its own page
 @e2e tests/e2e/contacts-domain.spec.ts

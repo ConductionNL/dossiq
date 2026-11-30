@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type Overview carries the board's cards and the phase board opens
- * the case type's workflow (boards DqZaaktypeOverzicht, DqZaaktype).
+ * the case type's workflow (boards DqCaseTypeOverview, DqCaseType).
  *
  * @spec openspec/specs/case-type-overview-cards/spec.md#requirement-the-case-type-overview-shows-the-boards-cards
  */

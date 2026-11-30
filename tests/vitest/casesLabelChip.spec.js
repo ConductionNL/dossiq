@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaken names a label filter on the Active line "Label: wijk-noord",
+ * Board DqCases names a label filter on the Active line "Label: wijk-noord",
  * not the schema's own "Tags: wijk-noord".
  *
  * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/cases-filter-labels-for-views/spec.md
@@ -16,7 +16,7 @@ const cases = read('src', 'manifest.json').pages.find((entry) => entry.id === 'C
 const register = read('lib', 'Settings', 'dossiq_register.json')
 const nl = read('l10n', 'nl.json').translations
 
-describe('the label chip on the cases list (DqZaken)', () => {
+describe('the label chip on the cases list (DqCases)', () => {
 	it('names the tags filter Label, in Dutch too', () => {
 		expect(cases.config.filterLabels.tags).toEqual({ label: 'Label' })
 		expect(nl.Label).toBe('Label')

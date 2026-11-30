@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSubsidie draws, under "Verantwoording en vaststelling", the
+ * Board DqGrant draws, under "Verantwoording en vaststelling", the
  * interim reports of a grant case with their assessment and the recovery
  * the settlement proposes, and under Bewijsstukken its evidence documents.
  * They hang off the execution, two references away from the case, so the

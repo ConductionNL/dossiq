@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie head the Tickets card with "Alle 2 tickets bekijken", which opens the party's
+Boards DqContact and DqOrganisation head the Tickets card with "Alle 2 tickets bekijken", which opens the party's
 tickets in pipelinq. The card showed "2 open" and no way to the tickets.
 
 ## What changes

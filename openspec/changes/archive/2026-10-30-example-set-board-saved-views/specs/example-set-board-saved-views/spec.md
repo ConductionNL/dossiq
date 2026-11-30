@@ -18,7 +18,7 @@ The set SHALL give Pieter Jansen the private case-list views "Termijn deze week"
 "Status wacht op inwoner, gedeeld met team Woo") and "Opgeschort" (described as "Status opgeschort, alle teams", with
 the conditions of the case list's Suspended lens).
 
-#### Scenario: DqFilterBeheren
+#### Scenario: DqManageFilters
 
 - **GIVEN** the Zuiddrecht set is installed
 - **WHEN** Pieter opens the Weergaven tab of Alle zaken

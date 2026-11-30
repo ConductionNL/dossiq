@@ -2,7 +2,7 @@
 
 /**
  * The Jeugdwet example case has its handler: Fatma Kaya, the regisseur, so
- * DqSociaalDomein's "Wat nu?" ticks "Kies een behandelaar". The set declares
+ * DqSocialDomain's "Wat nu?" ticks "Kies een behandelaar". The set declares
  * the case itself (the package's example row is written only on an instance
  * that opted into example data), and writes her as a change on that object.
  *

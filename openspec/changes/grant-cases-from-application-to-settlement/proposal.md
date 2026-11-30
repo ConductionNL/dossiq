@@ -2,7 +2,7 @@
 
 ## Why
 
-Row 15.2 (process grants from application through advances to final settlement). The `subsidie` package (fully ticked `subsidie-package`) installs the case type and flows, and the register holds nine schemas (`lib/Settings/register.d/50-subsidie.json`: regeling, aanvraag, beoordeling, beschikking, uitvoering, interimReport, vaststelling, terugvordering, bewijsstuk). `SubsidieController` serves them under `/api/subsidies/...`. Nothing under `src/` calls those routes and no page shows a grant, so a handler cannot run a grant past the application. Board DqSubsidie is still missing (gap list b), so the screens follow it once drawn.
+Row 15.2 (process grants from application through advances to final settlement). The `subsidie` package (fully ticked `subsidie-package`) installs the case type and flows, and the register holds nine schemas (`lib/Settings/register.d/50-subsidie.json`: regeling, aanvraag, beoordeling, beschikking, uitvoering, interimReport, vaststelling, terugvordering, bewijsstuk). `SubsidieController` serves them under `/api/subsidies/...`. Nothing under `src/` calls those routes and no page shows a grant, so a handler cannot run a grant past the application. Board DqGrant is still missing (gap list b), so the screens follow it once drawn.
 
 ## What changes
 

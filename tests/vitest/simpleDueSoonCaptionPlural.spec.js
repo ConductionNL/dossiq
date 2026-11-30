@@ -72,7 +72,7 @@ describe('simple profile "Due this week" caption', () => {
 		expect(caption(en, 2)).toBe('2 end today')
 	})
 
-	it('keeps its figure in ink and turns only the caption red while a case ends today, as DqMijnWerk draws it', () => {
+	it('keeps its figure in ink and turns only the caption red while a case ends today, as DqMyWork draws it', () => {
 		expect(tile.content.variant).toBeUndefined()
 		expect(tile.content.captionVariantWhen).toEqual([{ op: 'gt', value: 0, variant: 'error' }])
 		const closed = findWidget(read('src', 'menu-layout.simple.json'), 'simple-closed-month')

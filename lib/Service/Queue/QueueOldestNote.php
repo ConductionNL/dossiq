@@ -4,7 +4,7 @@
  * The line under the team queue's "Waiting longest" tile
  *
  * The oldest waiting case's type and the days to its deadline ("Woo-verzoek,
- * termijn over 4 dagen", DqTeamwachtrij), else the plain line.
+ * termijn over 4 dagen", DqTeamQueue), else the plain line.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Queue

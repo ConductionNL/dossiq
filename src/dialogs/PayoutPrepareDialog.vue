@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!--
 	Prepare the payout of a definitive penalty, the row action on the notices
-	of default (board DqTermijnen). The handler gives the account the money goes
+	of default (board DqDeadlines). The handler gives the account the money goes
 	to; the server raises the payout with the finance app through the payout
 	route. A payout the finance app took reads as a payment signal sent; without
 	a finance app it stays prepared here.

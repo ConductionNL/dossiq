@@ -4,9 +4,9 @@
  *
  * The list and work pages carry the blocks their boards draw.
  *
- * - DqPostvak: the header holds Download and Actions.
- * - DqAanMijToegewezen: the header holds Actions and New case, no Download.
- * - DqMijnTeam: the team's queue reads as rows with a Pick up button, not as
+ * - DqInbox: the header holds Download and Actions.
+ * - DqAssignedToMe: the header holds Actions and New case, no Download.
+ * - DqMyTeam: the team's queue reads as rows with a Pick up button, not as
  *   a table with column headings.
  *
  * @spec openspec/specs/my-work/spec.md
@@ -30,20 +30,20 @@ const page = (id) => pages.find((item) => item.id === id)
 
 const actionsOf = (buttons) => (buttons || []).map((button) => button.action)
 
-describe('DqPostvak', () => {
+describe('DqInbox', () => {
 	it('offers Download and the Actions menu in the header', () => {
 		expect(actionsOf(page('Postvak').config.headerButtons)).toEqual(['export', 'actions-menu'])
 	})
 })
 
-describe('DqAanMijToegewezen', () => {
+describe('DqAssignedToMe', () => {
 	it('offers Actions and New case in the header, without Download', () => {
 		const view = page('Cases').config.defaultSavedViews.find((item) => item.slug === 'my-work')
 		expect(actionsOf(view.overrides.headerButtons)).toEqual(['actions-menu', 'add'])
 	})
 })
 
-describe('DqMijnTeam', () => {
+describe('DqMyTeam', () => {
 	const queue = pageView(page('MyWorkHome'), 'team').widgets.find((widget) => widget.id === 'your-teams-queue')
 
 	it('lists the team queue as rows, not as a table with headings', () => {

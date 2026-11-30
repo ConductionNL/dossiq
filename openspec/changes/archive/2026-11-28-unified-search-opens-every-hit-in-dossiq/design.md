@@ -2,7 +2,7 @@
 
 ## Screen
 
-The board is `DqKop` ("Werkplek bovenbalk"): the workplace top bar with one
+The board is `DqHeader` ("Werkplek bovenbalk"): the workplace top bar with one
 search field, placeholder "Zoek zaken, documenten of contacten". That field is
 the Nextcloud header search as thematiq themes it, not a dossiq component. The
 board's placeholder sets the scope this change delivers: a hit on a case, a

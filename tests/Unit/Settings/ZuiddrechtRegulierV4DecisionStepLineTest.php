@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaaktype: the regular permit's v4 work process step
+ * Example data for DqCaseType: the regular permit's v4 work process step
  * "Besluit opstellen" has no term, so its card reads the step's description,
  * which the board draws as "Vergunningverlener · mandaat teamleider VTH".
  *

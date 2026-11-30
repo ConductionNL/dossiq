@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd's Gerelateerde zaken as the board draws them: the other
+ * DqCaseRelated's Gerelateerde zaken as the board draws them: the other
  * case's type initials on the primary tint, ruled rows, and a closed case as
  * "Afgehandeld". Read from the layout.
  *

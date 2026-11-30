@@ -324,7 +324,50 @@
       "remedy": {
         "enabled": false
       },
-      "stepProgress": true
+      "stepProgress": true,
+      "deadlineRule": {
+        "terms": [
+          {
+            "anchor": "vaststellingsdatum",
+            "offset": "P8D",
+            "label": "Deponeren binnen 8 dagen na vaststelling (BW2 394 lid 1)"
+          },
+          {
+            "anchor": "einddatumBoekjaar",
+            "offset": "P12M",
+            "label": "Wettelijk uiterlijk 12 maanden na einde boekjaar (BW2 394 lid 3)"
+          }
+        ]
+      },
+      "transitionActions": [
+        {
+          "id": "send-reminder",
+          "label": "Herinnering sturen",
+          "to": "f6ef3183-25df-54c2-a131-fb54790a469f"
+        },
+        {
+          "id": "register-filing",
+          "label": "Deponering registreren",
+          "to": "04d973aa-a258-5c95-bda3-e4c6fc6dab77",
+          "icon": "Check"
+        },
+        {
+          "id": "signal-prosecutor",
+          "label": "Signaal aan het OM verzenden",
+          "to": "3da5d664-040a-56d1-ab5d-f3bc381f479c"
+        }
+      ],
+      "headerActions": [
+        "send-reminder",
+        "signal-prosecutor"
+      ],
+      "primaryAction": "register-filing",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "e231c5a1-1054-57fe-88b0-9d9b5235b3b6",
@@ -1372,10 +1415,10 @@
       "group": "Jaarrekening"
     },
     {
-      "id": "a40363c9-28aa-5464-9524-dcf66a14cd4a",
-      "name": "uitersteDeponeerdatum",
-      "definition": "Uiterste deponeerdatum",
-      "description": "De laatste dag om te deponeren, uiterlijk twaalf maanden na het einde van het boekjaar. Daarna is de jaarrekening te laat.",
+      "id": "9503e40c-8cc9-53a7-8252-93edf51049e0",
+      "name": "vaststellingsdatum",
+      "definition": "Datum vaststelling",
+      "description": "De dag waarop de jaarrekening is vastgesteld, bij ondertekening door alle aandeelhouders-bestuurders de dag van ondertekening.",
       "propertyType": "date",
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "order": 6,

@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqContacten: the lens on the municipality reads "Woonplaats Zuiddrecht",
+ * DqContacts: the lens on the municipality reads "Woonplaats Zuiddrecht",
  * and the list opens sorted by its Naam column, ascending, so the header
  * shows the sort.
  *
- * @spec exclude board wording and sort state of one list (DqContacten), configuration only
+ * @spec exclude board wording and sort state of one list (DqContacts), configuration only
  */
 
 import fs from 'fs'

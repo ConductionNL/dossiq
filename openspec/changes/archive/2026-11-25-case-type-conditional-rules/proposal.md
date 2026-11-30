@@ -5,7 +5,7 @@
 
 ## Why
 
-Board DqZaaktypeRegels draws the rules of a case type as sentences a functional administrator writes and reads:
+Board DqCaseTypeRules draws the rules of a case type as sentences a functional administrator writes and reads:
 
 - "Als Bouwkosten groter is dan € 100.000, dan taak Toets door constructeur toevoegen"
 - "Als Welstandsgebied ja is, dan variant Met welstand kiezen"

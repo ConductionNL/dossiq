@@ -8,7 +8,7 @@
 is narrowed to that case type it SHALL show them in place of the page's own.
 
 #### Scenario: The complaints list reads as Complaints
-@e2e exclude measured against board DqKlachten by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against board DqComplaints by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** the seeded complaint case type with its `x-index`
 - **WHEN** you open the Cases list narrowed to that case type

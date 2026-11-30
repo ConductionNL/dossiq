@@ -2,7 +2,7 @@
 
 ## Why
 
-DqTermijnen opens with the week, "Week 41 · alle teams", and closes the quarterly report with one line on how the
+DqDeadlines opens with the week, "Week 41 · alle teams", and closes the quarterly report with one line on how the
 quarter went: "Kwartaal 3 van 2026: 72 zaken beslist, 67 binnen de wettelijke of verlengde termijn (93 %)." Live said
 "Lopende termijnen, alle teams" and had no such line.
 

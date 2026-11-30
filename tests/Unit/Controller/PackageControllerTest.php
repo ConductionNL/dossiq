@@ -24,6 +24,8 @@ use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -43,6 +45,7 @@ class PackageControllerTest extends TestCase {
 	 * @param boolean                          $loggedIn  Whether a user is in the session.
 	 * @param array<int, array<string, mixed>> $reloaded  What reloadInstalled() answers.
 	 * @param PackageInstaller|null            $installer A prepared installer mock, if any.
+	 * @param boolean                          $admin     Whether the user is an administrator.
 	 *
 	 * @return PackageController The controller.
 	 */
@@ -50,19 +53,25 @@ class PackageControllerTest extends TestCase {
 		array $outcome = [],
 		bool $loggedIn = true,
 		array $reloaded = [],
-		?PackageInstaller $installer = null
+		?PackageInstaller $installer = null,
+		bool $admin = true
 	): PackageController {
 		$installer = $installer ?? $this->createMock(originalClassName: PackageInstaller::class);
 		$installer->method('install')->willReturn($outcome);
 		$installer->method('reloadInstalled')->willReturn($reloaded);
 		$installer->method('catalogue')->willReturn(
-			[['id' => 'fixture-case-type', 'title' => 'Fixture case type', 'version' => '1.0.0', 'install' => 'on-request', 'installed' => '', 'valid' => true]]
+			[['id' => 'fixture-case-type', 'title' => 'Fixture case type', 'summary' => 'What it holds', 'version' => '1.0.0', 'install' => 'on-request', 'installed' => '', 'valid' => true]]
 		);
 
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn === true ? $this->createMock(IUser::class) : null);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('someone');
+		$session->method('getUser')->willReturn($loggedIn === true ? $user : null);
 
-		return new PackageController($this->createMock(IRequest::class), $installer, $session);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($admin);
+
+		return new PackageController($this->createMock(IRequest::class), $installer, $session, $groups);
 	}//end controller()
 
 	/**
@@ -115,6 +124,24 @@ class PackageControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('fixture-case-type', $response->getData()['results'][0]['id']);
 	}//end testTheCatalogueListsTheShippedPackages()
+
+	/**
+	 * A user who is not an administrator reads only the names of the packages.
+	 *
+	 * @return void
+	 */
+	public function testANonAdminReadsOnlyTheNames(): void {
+		$method = new \ReflectionMethod(objectOrMethod: PackageController::class, method: 'index');
+		$this->assertCount(expectedCount: 1, haystack: $method->getAttributes(name: NoAdminRequired::class));
+
+		$response = $this->controller(admin: false)->index();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(
+			[['id' => 'fixture-case-type', 'title' => 'Fixture case type', 'summary' => 'What it holds', 'version' => '1.0.0']],
+			$response->getData()['results']
+		);
+	}//end testANonAdminReadsOnlyTheNames()
 
 	/**
 	 * Without a user nothing is listed or installed.

@@ -257,7 +257,7 @@ test.describe('The attribute catalogue is in folders', () => {
 		page,
 	}) => {
 		// The picker is the Fields tab's "From the catalogue" dialog on the
-		// case type's own page (DqZaaktypeVelden "Attribuut kiezen uit de
+		// case type's own page (DqCaseTypeFields "Attribuut kiezen uit de
 		// catalogus"; case-type-status-field-lists-as-config moved the fields
 		// off the admin page). It shows every shared attribute in its folder.
 		await openCaseTypeTab(page, CASE_TYPE_TITLE, /^(Fields|Velden)/)

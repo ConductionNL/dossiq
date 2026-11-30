@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqHandhaving draws an LHS enforcement advice as a record page: the
+Board DqEnforcement draws an LHS enforcement advice as a record page: the
 advised intervention as the pill, Enforcement as the breadcrumb, when it was
 calculated, and beside the body the case it belongs to, the classification and
 the history. The live page showed the same record as two data cards and a

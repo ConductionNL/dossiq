@@ -220,10 +220,11 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @return bool True when equal.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CanonicalValue is the one stateless canonical form shared with the seal.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function same(mixed $left, mixed $right): bool {
-		return CanonicalValue::formOf(value: $left) === CanonicalValue::formOf(value: $right);
+		$canonical = new CanonicalValue();
+		return $canonical->formOf(value: $left) === $canonical->formOf(value: $right);
 	}//end same()
 
 	/**

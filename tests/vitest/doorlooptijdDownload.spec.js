@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqDoorlooptijd's "Downloaden": a header action that GETs the metrics
+ * DqLeadTime's "Downloaden": a header action that GETs the metrics
  * endpoint as CSV with the period and case type the page shows.
  *
  * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv

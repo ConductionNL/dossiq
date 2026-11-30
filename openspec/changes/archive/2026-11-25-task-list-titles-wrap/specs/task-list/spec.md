@@ -13,7 +13,7 @@
 The Tasks list SHALL show a task's title and its subject in full, wrapping over lines within their columns, rather
 than cutting them with an ellipsis.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** a task "Bezwaarschrift aanvullen bij de indiener" in the Tasks list
 - **THEN** its title reads in full over three lines

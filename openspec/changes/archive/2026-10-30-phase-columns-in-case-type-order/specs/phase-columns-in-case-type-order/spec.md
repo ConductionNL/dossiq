@@ -8,7 +8,7 @@ The days-per-phase matrix SHALL order its columns by the status `order` of the c
 another when more case types that have both pass it first. Columns no case type orders against each other SHALL keep
 their first-seen order.
 
-#### Scenario: DqProcesanalyse
+#### Scenario: DqProcessAnalysis
 
 - **GIVEN** Woo-verzoek passing Ontvangst, Beoordeling, Besluit, Verzending and Omgevingsvergunning passing Ontvangst,
   Beoordeling, Advies, Besluit

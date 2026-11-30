@@ -172,14 +172,14 @@ SHALL keep its conclusion, text and the conditions checked, and the notification
 
 ### Requirement: A handler asks for advice from the case (REQ-ADV-CASE-01)
 
-The case page SHALL hold the card board DqZaakBesluiten draws on the Decisions tab: the internal and external advice requested on the case, each with its advisor, when it was asked, its deadline or the date the answer came in, and its state. Ask for advice in the card's title row SHALL record the advisor, internal or external, the subject, the questions and a deadline, linked to the case. An open request SHALL offer Remind. The per-case advice routes SHALL live under `/api/cases/{id}/advice-requests`, with the old `/api/vth/` address answering for one release. An advice request on the personal queue SHALL open its case on the tab with this card.
+The case page SHALL hold the card board DqCaseDecisions draws on the Decisions tab: the internal and external advice requested on the case, each with its advisor, when it was asked, its deadline or the date the answer came in, and its state. Ask for advice in the card's title row SHALL record the advisor, internal or external, the subject, the questions and a deadline, linked to the case. An open request SHALL offer Remind. The per-case advice routes SHALL live under `/api/cases/{id}/advice-requests`, with the old `/api/vth/` address answering for one release. An advice request on the personal queue SHALL open its case on the tab with this card.
 
 #### Scenario: Asking for advice with a deadline
 
 - **GIVEN** a case in status "in behandeling"
 - **WHEN** the handler asks "Welstand" for advice with deadline 20 November
 - **THEN** an advice request SHALL be linked to the case with state "requested"
-- **AND** the case's advice card SHALL show it with "antwoord uiterlijk 20 nov" and the state "Open", as the board DqZaakBesluiten draws "antwoord uiterlijk 10 okt" with Open
+- **AND** the case's advice card SHALL show it with "antwoord uiterlijk 20 nov" and the state "Open", as the board DqCaseDecisions draws "antwoord uiterlijk 10 okt" with Open
 - @e2e tests/e2e/advice-on-the-case.spec.ts
 
 #### Scenario: The answer shows on the case

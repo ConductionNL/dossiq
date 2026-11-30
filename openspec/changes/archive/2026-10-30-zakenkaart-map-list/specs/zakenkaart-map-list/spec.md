@@ -24,7 +24,7 @@ per case per page load.
 The case page's "Locaties" card SHALL show its empty line ("Nog geen locatie") at 14px in the muted text colour with no
 padding of its own, so it starts the card's body gap below the title.
 
-#### Scenario: DqZaakLocatie "Nog geen locatie"
+#### Scenario: DqCaseLocation "Nog geen locatie"
 
 - **GIVEN** a case without locations
 - **THEN** "Nog geen locatie" starts 12px below the "Locaties" title

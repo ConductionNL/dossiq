@@ -79,6 +79,35 @@
 					</span>
 				</div>
 
+				<section
+					v-if="rule"
+					class="case-terms-tab__rule"
+					data-testid="case-terms-rule">
+					<h4>{{ t('dossiq', 'How the deadline is set') }}</h4>
+					<p
+						v-if="rule.window"
+						class="case-terms-tab__rule-window"
+						data-testid="case-terms-rule-window">
+						{{ rule.window }}
+					</p>
+					<ul class="case-terms-tab__rule-rows">
+						<li
+							v-for="row in rule.rows"
+							:key="row.key"
+							class="case-terms-tab__rule-row"
+							:class="{ 'case-terms-tab__rule-row--decides': row.decides }"
+							data-testid="case-terms-rule-row">
+							<span class="case-terms-tab__kind">{{ row.label }}</span>
+							<span
+								class="case-terms-tab__sentence"
+								:class="{ 'case-terms-tab__hint': row.waiting }">
+								{{ row.detail }}
+							</span>
+							<span v-if="row.note" class="case-terms-tab__hint">{{ row.note }}</span>
+						</li>
+					</ul>
+				</section>
+
 				<p
 					v-if="attention"
 					class="case-terms-tab__attention"
@@ -155,10 +184,12 @@
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { caseTab } from '../../../mixins/caseTab.js'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
 import { fetchCaseTerms } from '../../../services/caseTermsApi.js'
+import { deadlineRuleLines } from '../../../utils/caseDeadlineRule.js'
 import { needsAttention, termRows } from '../../../utils/caseTerms.js'
 
 export default {
@@ -175,6 +206,7 @@ export default {
 			unreadable: false,
 			terms: [],
 			progress: {},
+			deadlineRule: null,
 		}
 	},
 
@@ -187,6 +219,16 @@ export default {
 		 */
 		rows() {
 			return termRows(this.terms, t)
+		},
+
+		/**
+		 * The window and the rule rows, or null when the case type declares no rule.
+		 *
+		 * @return {object|null} The lines.
+		 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+		 */
+		rule() {
+			return deadlineRuleLines(this.deadlineRule, t, getLanguage())
 		},
 
 		/**
@@ -225,6 +267,7 @@ export default {
 				this.unreadable = true
 				this.terms = []
 				this.progress = {}
+				this.deadlineRule = null
 				this.loading = false
 				return
 			}
@@ -232,6 +275,7 @@ export default {
 			this.unreadable = false
 			this.terms = Array.isArray(body.terms) ? body.terms : []
 			this.progress = body.progress || {}
+			this.deadlineRule = body.rule || null
 			this.loading = false
 		},
 	},
@@ -287,6 +331,29 @@ export default {
 .case-terms-tab__progress-bar {
 	flex: 1 1 120px;
 	min-width: 120px;
+}
+
+.case-terms-tab__rule {
+	margin-bottom: 12px;
+}
+
+.case-terms-tab__rule-window {
+	font-weight: bold;
+}
+
+.case-terms-tab__rule-rows {
+	list-style: none;
+	padding: 0;
+	margin: 4px 0 0;
+}
+
+.case-terms-tab__rule-row {
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.case-terms-tab__rule-row--decides {
+	border-inline-start: 4px solid var(--color-primary-element);
 }
 
 .case-terms-tab__attention {

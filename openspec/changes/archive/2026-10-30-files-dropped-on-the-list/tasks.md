@@ -1,6 +1,6 @@
 # Tasks: files-dropped-on-the-list
 
-Kind: code. Board canon: DqZaakDocumenten and DqZaakDocumentenSlepen
+Kind: code. Board canon: DqCaseDocuments and DqCaseDocumentsDrag
 (design-system#148). Needs nextcloud-vue#1419 (change
 `caption-edit-link-and-files-drop-state`) released and installed.
 

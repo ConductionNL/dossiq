@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakLocatie: a refused save names why, above the buttons.
+ * Board DqCaseLocation: a refused save names why, above the buttons.
  *
  * @spec openspec/specs/bag-location-save-validation/spec.md
  */

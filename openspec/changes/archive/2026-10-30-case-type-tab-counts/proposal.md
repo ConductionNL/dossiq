@@ -2,7 +2,7 @@
 
 ## Why
 
-Every DqZaaktype* board draws the case type's tab strip with a number after Fasen en taken (6), Regels (3) and
+Every DqCaseType* board draws the case type's tab strip with a number after Fasen en taken (6), Regels (3) and
 Vertalingen (2). Live shows a number after Velden, Statussen and Versies only.
 
 ## What changes

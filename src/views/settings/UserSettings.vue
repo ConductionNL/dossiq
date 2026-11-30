@@ -20,7 +20,7 @@
   @spec openspec/specs/personal-settings-surface/spec.md
 -->
 <template>
-	<!-- Order, names and descriptions follow board DqPersoonlijkeInstellingen. -->
+	<!-- Order, names and descriptions follow board DqPersonalSettings. -->
 	<NcAppSettingsSection id="notification-routing" :name="t('dossiq', 'Notifications')">
 		<template #icon>
 			<BellOutline :size="18" />
@@ -127,7 +127,7 @@ export default {
 
 <style scoped>
 /* A section's description sits 16px above its content, as the board draws
-   it (DqPersoonlijkeInstellingen "Meldingen"): the section content already
+   it (DqPersonalSettings "Meldingen"): the section content already
    sets its children 24px apart, so the description gives 8px back. */
 .dossiq-user-settings__intro {
 	margin-block: 0 -8px;

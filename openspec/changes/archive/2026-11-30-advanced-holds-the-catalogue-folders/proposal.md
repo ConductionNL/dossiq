@@ -21,4 +21,4 @@ The first version of this change ("the catalogue holds the case types"), which h
 
 ## Boards
 
-DqCatalogus no longer matches. design-system follows in its own PR: the board becomes the Object types page under Advanced, without the folder tree and the Store card.
+DqCatalogue no longer matches. design-system follows in its own PR: the board becomes the Object types page under Advanced, without the folder tree and the Store card.

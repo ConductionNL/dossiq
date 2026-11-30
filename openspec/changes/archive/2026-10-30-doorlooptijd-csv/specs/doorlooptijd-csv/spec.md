@@ -13,7 +13,7 @@ average processing days and the rounded share closed within their deadline (empt
 refuse a reader outside the reporting audience and an unknown `format` before reading anything. A cell that starts with
 `=`, `+`, `-`, `@`, a tab or a carriage return SHALL be prefixed with `'`.
 
-#### Scenario: DqDoorlooptijd Downloaden
+#### Scenario: DqLeadTime Downloaden
 
 - **GIVEN** the Doorlooptijd page with the period "Quarter" and the case type Woo-verzoek chosen
 - **WHEN** the reader activates "Downloaden"

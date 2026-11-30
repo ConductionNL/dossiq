@@ -25,12 +25,12 @@ import { contentTemplateOption } from './templatePicker.js'
 /**
  * The layout of the acts that have one of their own.
  *
- * - `columns: 2` sets the inputs side by side (board DqVolgendeStap).
+ * - `columns: 2` sets the inputs side by side (board DqNextStep).
  * - `pauseReasons` offers the case type's pause reasons before the free text.
  * - `reasonWidget` is the reason's field: one line beside the days, else a text area.
  * - `summary` and `notice` show the case and what the act makes of it; a
- *   notice's `icon` names a CnIcon (board DqArchiveren draws a lock).
- * - `reasonNote` replaces the line under the reason; '' draws none (DqVolgendeStap).
+ *   notice's `icon` names a CnIcon (board DqArchive draws a lock).
+ * - `reasonNote` replaces the line under the reason; '' draws none (DqNextStep).
  * - `notifyRequester` adds a ticked checkbox that tells the requester afterwards.
  * - `title` names the dialog while the act is open; `confirmIcon` sits on its confirm button.
  *
@@ -50,7 +50,7 @@ function actLayouts() {
 }
 
 /**
- * The archive act's layout (board DqArchiveren): its title and confirm icon,
+ * The archive act's layout (board DqArchive): its title and confirm icon,
  * the case with its retention, and the read-only notice.
  *
  * @return {object} The layout.
@@ -321,7 +321,7 @@ function formRun(entry, scope) {
 /**
  * The checkboxes that tell or remind the requester, last in the form: the
  * notice on archiving, and on Suspend the reminder when the case type sets
- * one (board DqVolgendeStap). Without the server's reminder policy the
+ * one (board DqNextStep). Without the server's reminder policy the
  * reminder is not offered, so a handler never ticks a reminder nobody sends.
  *
  * @param {object} run The form being built: the chosen act, its layout from

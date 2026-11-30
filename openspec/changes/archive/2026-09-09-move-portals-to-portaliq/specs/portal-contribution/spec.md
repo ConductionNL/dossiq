@@ -77,7 +77,7 @@ MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
-- THEN no `LeverancierDashboard`, `MijnZaken`, `MijnNotificaties` or `Inspecties` menu entry and no `PortaalGroup` group appears
+- THEN no `LeverancierDashboard`, `MyCases`, `MijnNotificaties` or `Inspecties` menu entry and no `PortaalGroup` group appears
 
 #### Scenario: Backend supplier/portal/inspection endpoints still resolve
 

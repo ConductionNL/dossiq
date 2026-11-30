@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The procurement pages share one set of tabs with the supplier portal
- * accounts, as board DqContracten draws "Contracten | Leveranciers |
+ * accounts, as board DqContracts draws "Contracten | Leveranciers |
  * Portaalaccounts". The accounts tab shows to an admin only.
  *
  * @spec openspec/specs/procurement-pages/spec.md#requirement-the-procurement-pages-link-the-supplier-portal-accounts

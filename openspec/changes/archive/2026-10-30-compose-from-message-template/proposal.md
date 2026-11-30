@@ -2,7 +2,7 @@
 
 ## Why
 
-DqBerichtVersturen draws the Berichtenbox letter already written: a subject ("Uw Woo-verzoek 2026-0082: we beoordelen
+DqSendMessage draws the Berichtenbox letter already written: a subject ("Uw Woo-verzoek 2026-0082: we beoordelen
 de stukken") and a body addressed to the requester. The case type keeps its messages as email templates, and the
 backend already fills one for a case (`POST /api/cases/{caseId}/email-templates/{templateId}/draft`), but no place
 where a handler writes a message offered them: every letter started empty.

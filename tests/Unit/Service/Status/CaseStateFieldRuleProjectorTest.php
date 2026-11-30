@@ -151,7 +151,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 	/**
 	 * A role rule limited to statuses lands only in those states; an empty
 	 * list means every status (coordinator, 24 Oct: field rights per role and
-	 * status, DqZaaktypeVelden).
+	 * status, DqCaseTypeFields).
 	 *
 	 * @return void
 	 */

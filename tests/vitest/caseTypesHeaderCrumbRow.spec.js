@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Case types list draws the breadcrumb row under its title with the count
- * in its note, and no count subtitle (board DqZaaktypen).
+ * in its note, and no count subtitle (board DqCaseTypes).
  *
  * @spec openspec/specs/case-types-header-crumb-row/spec.md#requirement-the-case-types-list-keeps-its-count-in-the-breadcrumb-row
  */

@@ -213,7 +213,7 @@ Built by `task-search-fields`, requirement REQ-TASK-021.
 ### Requirement: The Cases list filters from its column headers (REQ-CSL-07)
 
 The Cases list in the simple structure SHALL show a filter funnel in the
-header of each of its columns, as the DqZaken board draws them on Zaak, Type,
+header of each of its columns, as the DqCases board draws them on Zaak, Type,
 Status, Behandelaar and Termijn. A header filter SHALL write into the same
 active filters as the filter panel, so the list, its count and the panel
 agree.
@@ -231,7 +231,7 @@ agree.
 The Cases page SHALL offer, in this order, sorting by deadline, case title, handler and last change (newest first),
 followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" as the chosen order.
 
-#### Scenario: DqZakenSorteren
+#### Scenario: DqCasesSort
 
 - GIVEN the Cases cards sorted by deadline, ascending, with the side panel open
 - THEN "Sorteren op" reads "Termijn" and the line under the direction reads the order in words, not the field name
@@ -241,7 +241,7 @@ followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" a
 In the board look dossiq's index pages SHALL set the card track minimum to 232px, so the case cards fit three beside the
 open side panel and four at full width.
 
-#### Scenario: DqZakenSorteren
+#### Scenario: DqCasesSort
 
 - GIVEN the Cases cards with the side panel open
 - THEN three cards of about 240px stand in a row
@@ -254,12 +254,12 @@ opened. A reader in no team SHALL get no team filter. When the address carries f
 views SHALL still hide closed cases (`heldDefaultFilters: ["isFinalStatus"]`) unless the address names `isFinalStatus`
 itself (Ruben, 29 October).
 
-#### Scenario: DqZaken
+#### Scenario: DqCases
 
 - GIVEN /apps/dossiq/cases opened from the menu
 - THEN no closed case and no other team's case is listed, and the Active line reads "Status: lopend" and "Team: Woo en informatie"
 
-#### Scenario: DqWerkbord from a link with its own filters
+#### Scenario: DqWorkBoard from a link with its own filters
 
 - GIVEN the Cases board opened from a link that names a case type and a team
 - THEN no closed case is listed, and no "Elders" column holds one
@@ -269,7 +269,7 @@ itself (Ruben, 29 October).
 In the simple profile the Cases list SHALL show its first three lenses (All, Mine, Due this week) as chips on the row and
 every other lens, in its order, behind the More chip.
 
-#### Scenario: DqZaken
+#### Scenario: DqCases
 
 - GIVEN the Cases list
 - THEN the row reads "Alles · Mijn zaken · Termijn deze week · ⋯"
@@ -278,7 +278,7 @@ every other lens, in its order, behind the More chip.
 
 The Cases board view SHALL draw a card's owner as the handler's display name and its initials.
 
-#### Scenario: DqWerkbord
+#### Scenario: DqWorkBoard
 
 - GIVEN a case assigned to pieter (Pieter Jansen)
 - THEN its card shows the owner "PJ", titled "Pieter Jansen"

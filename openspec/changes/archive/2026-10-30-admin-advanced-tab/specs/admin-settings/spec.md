@@ -16,7 +16,7 @@ The admin page SHALL end its tab strip with "Geavanceerd" (`advanced`), holding 
 The "Decision tables (DMN)" card on the Geavanceerd tab SHALL carry its text as the card's body (15px at 1.5, main
 ink, under the title), not as the card description.
 
-#### Scenario: DqBeheerGeavanceerd
+#### Scenario: DqAdminAdvanced
 
 - **GIVEN** the Geavanceerd tab in the board look
 - **THEN** "Beslistabellen staan in het register decision-tables" reads 15px in the main ink under "Beslistabellen (DMN)"

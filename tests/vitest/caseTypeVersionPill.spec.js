@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype, DqZaaktypeOverzicht and DqZaaktypeVelden: the status pill names
+ * DqCaseType, DqCaseTypeOverview and DqCaseTypeFields: the status pill names
  * the version, "Versie 4 gepubliceerd" or "Versie 5 concept".
  *
  * @spec openspec/specs/case-types/spec.md

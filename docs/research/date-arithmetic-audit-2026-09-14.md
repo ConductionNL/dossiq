@@ -164,6 +164,7 @@ consults for the day a date lands on, after this change.
 | `lib/Service/WorkingDayCalculator.php` | 170, 204 | neither | itself | the calendar. It is the fallback the three sites use when the engine is absent, and the only holiday list dossiq is allowed to hold |
 | `lib/Woo/WooThroughputReport.php` | 164 | neither | | the throughput report adds one verdict to a per-reviewer, per-day tally through its own `add()` method. It counts work done on a day; no term is computed and nobody is held to a date |
 | `lib/Service/Term/ApplicantTermNote.php` | 256 | neither | | not date arithmetic: it parses the case type's `extensionPeriod` (ISO 8601) into a `DateInterval` only to say the period in words ("twee weken") in the sentence the applicant reads. No date is computed; the day the decision is due is copied from the case deadline the term engine keeps |
+| `lib/Service/Term/AnchoredDeadline.php` | 164 | statutory | allowlisted | a case type's `deadlineRule` counts the deadline from dates on the case (a start of business, an adoption date) plus an ISO period, and takes the earliest term. Those are statutory terms (Hrw 20, BW2 394), counted in calendar days on purpose for now, so an end can land on a Saturday. Owned by `deadlines-anchored-on-case-dates`, which built it; routing the end through `TermijnTimerService::rollTermEndFor()` is its open task |
 
 ## Rows added after the reading
 

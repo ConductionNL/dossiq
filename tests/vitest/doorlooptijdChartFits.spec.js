@@ -4,7 +4,7 @@
  *
  * The processing-time chart on the Doorlooptijd page draws its plot 233px in a
  * tile sized to its content, and carries its source line as a footnote under
- * the plot, as the DqDoorlooptijd board draws it (a 352px card; r32 live 296).
+ * the plot, as the DqLeadTime board draws it (a 352px card; r32 live 296).
  * The Naleving cards' charts are 130px, the board's 203px cards (live 223).
  *
  * @spec openspec/specs/dashboard/spec.md

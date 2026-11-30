@@ -6,7 +6,7 @@
  * The notices of default, one row per notice, named by the case it was given
  * on: the case number and title, the day it came in, how it was assessed,
  * the penalty it started and where that money stands. The deadline
- * dashboard lists them (board DqTermijnen, "Ingebrekestellingen en
+ * dashboard lists them (board DqDeadlines, "Ingebrekestellingen en
  * dwangsom").
  *
  * @category Service

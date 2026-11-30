@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBesluiten Beschikking: the letter card reads the case's decision
+ * DqCaseDecisions Beschikking: the letter card reads the case's decision
  * letter through dossiq's letters route, the newest dossier document of the
  * type the case type declares under documentDrafts.decision, with the
  * signing route and delivery declared beside it, and is empty while there

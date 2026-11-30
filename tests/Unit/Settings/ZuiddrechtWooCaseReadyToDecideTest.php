@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Example data for DqBesluit: a Woo case whose seven documents are all marked
+ * Example data for DqDecision: a Woo case whose seven documents are all marked
  * relevant and assessed, with its decision letter on the case, so "Besluit
  * vastleggen" opens on the full form: the decision date, the reasons and the
  * letter "Besluit Woo-verzoek <number>.pdf" with Andere brief.
  *
- * The Lindelaan case keeps 4 of 7 assessed for DqZaakDocumenten; one case
- * cannot draw both boards, so DqBesluit is measured on this one.
+ * The Lindelaan case keeps 4 of 7 assessed for DqCaseDocuments; one case
+ * cannot draw both boards, so DqDecision is measured on this one.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Woo case DqBesluit is measured on.
+ * The Woo case DqDecision is measured on.
  */
 class ZuiddrechtWooCaseReadyToDecideTest extends TestCase {
 

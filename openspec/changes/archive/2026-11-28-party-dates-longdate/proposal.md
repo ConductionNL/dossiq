@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie spell the month out in the side cards. Live wrote them short:
+Boards DqContact and DqOrganisation spell the month out in the side cards. Live wrote them short:
 
 - Historie: board "Laatst gewijzigd op 3 oktober", live "21 okt 2026";
 - Identiteit: board "bij het contactmoment van 4 oktober", live "4 okt".

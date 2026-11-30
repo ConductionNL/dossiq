@@ -307,7 +307,7 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(`/index.php/apps/dossiq/cases/${objectId(row)}`, PAGE_LOAD)
 
-		// Board DqZaak (REQ-CDV-16) labels the communication panel's tab
+		// Board DqCase (REQ-CDV-16) labels the communication panel's tab
 		// Contact; it holds the receipt confirmation section.
 		const contactTab = page.getByRole('tab', { name: /^(Contact|Communication|Communicatie)$/i })
 		await expect(contactTab).toBeVisible(PAGE_LOAD)

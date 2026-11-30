@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   CaseAiFeaturesPanel — the AI features this case's type switched on, and the
-  report group the case is in (board DqZaakAssistent, the assistant panel).
+  report group the case is in (board DqCaseAssistant, the assistant panel).
 
   🔴 A REFUSAL IS SHOWN AS ONE. When hermiq will not run a feature, the panel
   names the feature, the reason and hermiq's own gate. A generic "AI error"

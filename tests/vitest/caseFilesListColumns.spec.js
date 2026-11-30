@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case Files tab declares the document columns of board DqZaakDocumenten
+ * The case Files tab declares the document columns of board DqCaseDocuments
  * as `row` columns over the dossier listing, read once per folder through
  * `rowDataUrl`. Document type, direction and sender or recipient sit in the
  * Columns chooser; the assessment shows only on a case type that reviews its
@@ -61,7 +61,7 @@ describe('the case files list columns', () => {
 
 	it('declares document type, direction and sender or recipient as row columns in the chooser', () => {
 		// In the Columns chooser everywhere, on by default on a case type that
-		// reviews its documents (REQ-ZAK-COL-01; board DqZaakDocumenten, live
+		// reviews its documents (REQ-ZAK-COL-01; board DqCaseDocuments, live
 		// pass of case-files-list-columns task 6: Document, Type, Direction,
 		// Author, Assessment).
 		for (const key of ['documentType', 'direction', 'partyName']) {

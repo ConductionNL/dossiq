@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein's side Historie lists what people did:
+Board DqSocialDomain's side Historie lists what people did:
 
 - "Inzage medisch verslag · Fatma Kaya · doel onderzoek · 6 okt";
 - "Toestemming vastgelegd · Fatma Kaya · 3 okt".

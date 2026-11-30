@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZakenKaart and the case lists: an anonymous report of
+ * Example data for DqCasesMap and the case lists: an anonymous report of
  * loose paving stones at Kerkplein 7, received on the install day.
  *
  * @category Test

@@ -2,7 +2,7 @@
 
 ## Why
 
-DqProcesanalyse "Dagen per fase" moved from day to day under the same example data: the dwell statistics count the visit
+DqProcessAnalysis "Dagen per fase" moved from day to day under the same example data: the dwell statistics count the visit
 a still-open case is in up to now, so its days grow daily and every mean and median with it. A board drawn from one run
 no longer matched the next (r33: Melding Jeugdwet 23 -> 14, Woo Ontvangst 9 -> 8).
 

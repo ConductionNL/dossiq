@@ -8,7 +8,7 @@ The integrations tab SHALL list Kadaster (BRK) en WOZ as a connection, switched 
 connection row SHALL link to its settings card on the same page. The Kadaster card SHALL show only once its row was
 followed, saying it was opened from that row.
 
-#### Scenario: DqInstellingen
+#### Scenario: DqSettings
 
 - **GIVEN** the integrations tab with the Kadaster source on None
 - **THEN** the Kadaster row reads Uit

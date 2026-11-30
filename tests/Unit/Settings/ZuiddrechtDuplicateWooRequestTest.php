@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqNieuweZaakDubbel: an open Woo request a new one can
+ * Example data for DqNewCaseDuplicate: an open Woo request a new one can
  * duplicate, a Woo case type that asks a reason, and a coordinator who may give one.
  *
  * @category Test

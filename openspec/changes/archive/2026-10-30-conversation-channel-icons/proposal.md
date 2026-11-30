@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakContact draws each message's channel chip with its icon (phone, envelope, globe), the same icons as the contact-moments Kanaal column. Live chips had the name only (r31 verdict: icon true>false on Telefoon, E-mail, Mijn Zuiddrecht).
+DqCaseContact draws each message's channel chip with its icon (phone, envelope, globe), the same icons as the contact-moments Kanaal column. Live chips had the name only (r31 verdict: icon true>false on Telefoon, E-mail, Mijn Zuiddrecht).
 
 ## What changes
 

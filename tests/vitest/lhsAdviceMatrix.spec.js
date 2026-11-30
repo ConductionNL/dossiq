@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The LHS matrix on the enforcement advice page (board DqHandhaving) is read
+ * The LHS matrix on the enforcement advice page (board DqEnforcement) is read
  * from the municipality's own lhsMatrix record, never from a table written
  * into the manifest: a fixed table would show one municipality's matrix on
  * every install and could disagree with the matrix the advice used.
@@ -35,7 +35,7 @@ describe('the LHS matrix on the enforcement advice', () => {
 	it('names rows, columns and cells where the chart reads them, inside cellSource', () => {
 		// CnChartWidget reads rowLabels, columnLabels and valueLabels off the
 		// cellSource; beside it they were ignored and the cells read
-		// "last_under_penaltypayment" (DqHandhaving: "Last onder dwangsom").
+		// "last_under_penaltypayment" (DqEnforcement: "Last onder dwangsom").
 		const source = matrix.content.cellSource
 		expect(source.valueLabels.last_under_penaltypayment).toBe('Order subject to a penalty')
 		expect(source.rowLabels.goedwillend).toBe('Behaviour 1: well-meaning')
@@ -45,18 +45,18 @@ describe('the LHS matrix on the enforcement advice', () => {
 		}
 	})
 
-	it('numbers behaviour and consequence as DqHandhaving does', () => {
+	it('numbers behaviour and consequence as DqEnforcement does', () => {
 		const source = matrix.content.cellSource
 		const dutch = (key) => nl.translations[key] || key
 		expect(Object.values(source.rowLabels).map(dutch)).toEqual(['Gedrag 1: welwillend', 'Gedrag 2: onwetend', 'Gedrag 3: calculerend', 'Gedrag 4: crimineel'])
 		expect(Object.values(source.columnLabels).map(dutch)).toEqual(['Gevolg A: gering', 'Gevolg B: aanzienlijk', 'Gevolg C: ernstig', 'Gevolg D: zeer ernstig'])
 	})
 
-	it('fits its card to the matrix, so no empty band sits above it (DqHandhaving)', () => {
+	it('fits its card to the matrix, so no empty band sits above it (DqEnforcement)', () => {
 		expect(page.config.layout.find((l) => l.widgetId === 'lhs-matrix').sizeToContent).toBe(true)
 	})
 
-	it('says the advice under the matrix in the board words (DqHandhaving)', () => {
+	it('says the advice under the matrix in the board words (DqEnforcement)', () => {
 		const notice = matrix.content.notice
 		const dutch = (key) => nl.translations[key] || key
 		const record = { recommendedIntervention: 'last_under_penaltypayment', matrixVersion: 2, behaviour: 'onverschillig', severity: 'ernstig' }
@@ -74,7 +74,7 @@ describe('the LHS matrix on the enforcement advice', () => {
 		expect(fill(notice.text)).toBe('Uitkomst van de beslistabel Handhavingsmatrix Zuiddrecht versie 2 met gedrag 2 en gevolg C.')
 	})
 
-	it('gives the row labels the board\'s 170px column (DqHandhaving)', () => {
+	it('gives the row labels the board\'s 170px column (DqEnforcement)', () => {
 		expect(matrix.content.matrixLabelWidth).toBe(170)
 	})
 

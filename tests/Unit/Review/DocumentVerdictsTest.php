@@ -212,8 +212,53 @@ class DocumentVerdictsTest extends TestCase {
 		$verdicts = $this->verdicts(register: $register);
 
 		self::assertSame(expected: array_fill_keys(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'], []), actual: $verdicts->groundsByDocument(caseId: 'case-1'));
-		self::assertSame(expected: array_fill_keys(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'], 'open'), actual: $verdicts->byDocument(caseId: 'case-1'));
 	}//end testGroundsHiddenFromTheCallerAreNotRead()
+
+	/**
+	 * REQ-WSA-004 (woo-request-scoped-access 4.2): with another reviewer's verdicts hidden, a document assessed
+	 * only in an assessment the caller may not read is not "still to be assessed": its row says it was assessed
+	 * by another reviewer, and carries no classification and no grounds. What nobody assessed stays open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
+	 */
+	public function testAHiddenVerdictShowsAsAssessedByAnotherReviewer(): void {
+		$register = $this->lindelaan();
+		$register->hiddenFromCaller = ['wooDocumentAssessment'];
+		$verdicts = $this->verdicts(register: $register);
+
+		$answer = $verdicts->byDocument(caseId: 'case-1');
+
+		self::assertSame(
+			expected: [
+				'd1' => DocumentVerdicts::ASSESSED_BY_ANOTHER,
+				'd2' => DocumentVerdicts::ASSESSED_BY_ANOTHER,
+				'd3' => DocumentVerdicts::ASSESSED_BY_ANOTHER,
+				'd4' => DocumentVerdicts::ASSESSED_BY_ANOTHER,
+				'd5' => DocumentVerdicts::OPEN,
+				'd6' => DocumentVerdicts::OPEN,
+				'd7' => DocumentVerdicts::OPEN,
+			],
+			actual: $answer
+		);
+		self::assertSame(expected: 'assessed-by-another', actual: DocumentVerdicts::ASSESSED_BY_ANOTHER);
+		self::assertNotContains(needle: 'openbaar', haystack: $answer);
+		self::assertNotContains(needle: 'niet_openbaar', haystack: $answer);
+		self::assertSame(expected: [], actual: $verdicts->groundsByDocument(caseId: 'case-1')['d2']);
+	}//end testAHiddenVerdictShowsAsAssessedByAnotherReviewer()
+
+	/**
+	 * A verdict the caller may read is answered as it is, also while hiding is on for the others.
+	 *
+	 * @return void
+	 */
+	public function testAReadableVerdictIsNotMarkedAsAnothers(): void {
+		$answer = $this->verdicts(register: $this->lindelaan())->byDocument(caseId: 'case-1');
+
+		self::assertNotContains(needle: DocumentVerdicts::ASSESSED_BY_ANOTHER, haystack: $answer);
+		self::assertSame(expected: 'deels_openbaar', actual: $answer['d2']);
+	}//end testAReadableVerdictIsNotMarkedAsAnothers()
 
 	/**
 	 * The summary counts assessments another reviewer recorded, which the caller may not read itself, so a

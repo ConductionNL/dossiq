@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeFlow draws a case type's flow on a page of its own, opened with View as flow or Add task. The header shows the case type, the version and a status pill, with Check, More and Save. A Canvas | List switch sits under it ("The same flow and the same steps as on the canvas; what you change here is there too"). The List shows the trigger first ("When: Case created"), then the statuses and steps in order, numbered, each with its kind pill (Status, Task, Message, Action), move up/down, edit and delete. A side panel edits the chosen step (step name, name of the status, steps in this status, next status, deadline in this status, Done, Delete step).
+Board DqCaseTypeFlow draws a case type's flow on a page of its own, opened with View as flow or Add task. The header shows the case type, the version and a status pill, with Check, More and Save. A Canvas | List switch sits under it ("The same flow and the same steps as on the canvas; what you change here is there too"). The List shows the trigger first ("When: Case created"), then the statuses and steps in order, numbered, each with its kind pill (Status, Task, Message, Action), move up/down, edit and delete. A side panel edits the chosen step (step name, name of the status, steps in this status, next status, deadline in this status, Done, Delete step).
 
 On the demo stack (24 Nov 2026) `/settings/case-types/{id}/flow` shows the older editor: a grid canvas with an Elements palette and Edit/Download/Import buttons. It has no list view and no side panel in the board's shape, so a person who prefers a list, or uses a screen reader, cannot read the flow in order.
 

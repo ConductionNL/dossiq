@@ -53,7 +53,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 #### Scenario DASH-001b: Overdue cases count with action indicator
 - GIVEN there are 3 cases where `deadline < today` and status is not final
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Overdue" ("Te laat" in Dutch, as boards DqDashboard and DqMijnTeam name it)
+- THEN the system MUST display a KPI card titled "Overdue" ("Te laat" in Dutch, as boards DqDashboard and DqMyTeam name it)
 - AND the card MUST show the count "3"
 - AND the card MUST show a warning sub-label "action needed" to indicate urgency
 - AND clicking the card MUST navigate to the Cases view filtered by `overdue=true`
@@ -684,7 +684,7 @@ The widget is titled "Stilstaande zaken" in Dutch, and a row reads "N dagen stil
 
 ### Requirement: REQ-DASH-V1-006 Workflow Board View [V1]
 
-The Cases list in board view (`/cases?_view=board`, the library's CnBoardView, board DqWerkbord)
+The Cases list in board view (`/cases?_view=board`, the library's CnBoardView, board DqWorkBoard)
 SHALL provide a Kanban board with one column per non-final status type, case cards in each column,
 and a status transition control that MUST be operable by both drag-and-drop AND keyboard alone —
 drag-and-drop MUST NOT be the only path to advance a case's status. The former `/workflow-board`
@@ -942,7 +942,7 @@ to visible.
 
 ### Requirement: The simple cases list leads with three counted views and six columns (REQ-DASH-026)
 In the simple structure the cases list MUST lead with the views Alles, Mijn
-zaken and Termijn deze week, each with a count, as board DqZaken draws them, and
+zaken and Termijn deze week, each with a count, as board DqCases draws them, and
 MUST keep every other lens reachable behind the overflow chip after them. It
 MUST show the columns Zaak (the title with the case number under it), Type,
 Status, Behandelaar, Team and Termijn.
@@ -990,7 +990,7 @@ only. The full structure MUST keep every one of these pages as it was.
 - **AND** First today MUST be drawn without a card around its own card
 
 #### Scenario: The case page header
-@e2e exclude Asserted on the built manifest in simpleCasePage.spec.js; compared with DqZaak live.
+@e2e exclude Asserted on the built manifest in simpleCasePage.spec.js; compared with DqCase live.
 - **GIVEN** the simple structure
 - **WHEN** a handler opens a case
 - **THEN** the stages MUST sit inside the header card

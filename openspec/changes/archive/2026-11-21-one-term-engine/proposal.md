@@ -5,7 +5,7 @@ depends_on: []
 
 # Proposal: one-term-engine
 
-Ruben's decision of 2026-10-09, made reviewing the board `dossiq/DqMijnWerk`:
+Ruben's decision of 2026-10-09, made reviewing the board `dossiq/DqMyWork`:
 one term engine. A case's deadline is computed in one place, and every list,
 card, count and page reads that one answer.
 
@@ -98,6 +98,6 @@ can be told a third.
 
 - The quarterly report (`woo-term-is-computed-and-reported-right` task 4).
 - The portal's own confirmation screen (portaliq).
-- Editing the boards. DqMijnWerk draws the case whose term ends today with the
-  late border on its week strip, and DqTermijnen's "Verlopen" tile says
+- Editing the boards. DqMyWork draws the case whose term ends today with the
+  late border on its week strip, and DqDeadlines's "Verlopen" tile says
   "Beslis vandaag of verdaag"; both are noted for the design-system owner.

@@ -1,5 +1,5 @@
 {
-  "_note": "An advice request keeps who asked, its decidiq decision and, once received, its outcome (DqZaakBesluiten Advies vragen, DqZaak Advies uitbrengen). AdviceService::requestAdvice writes these requests to adviesAanvraag, the schema AdviceRepository reads; `type` (intern/extern) is the request's kind and `subject` its subject. A fragment per ADR-037.",
+  "_note": "An advice request keeps who asked, its decidiq decision and, once received, its outcome (DqCaseDecisions Advies vragen, DqCase Advies uitbrengen). AdviceService::requestAdvice writes these requests to adviesAanvraag, the schema AdviceRepository reads; `type` (intern/extern) is the request's kind and `subject` its subject. A fragment per ADR-037.",
   "components": {
     "schemas": {
       "adviesAanvraag": {

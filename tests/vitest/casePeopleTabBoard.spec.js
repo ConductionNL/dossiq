@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBetrokkenen: "Partijen" first, the people on the case grouped by role
+ * DqCaseParties: "Partijen" first, the people on the case grouped by role
  * with Contact koppelen and Nieuw contact, then "Rollen" from OpenRegister's
  * party model, then the seats, then Toegang. Each card carries the board's
  * line under its title.
