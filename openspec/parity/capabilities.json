@@ -16754,7 +16754,7 @@
 			"area": "communication",
 			"name": "Messaging with citizens through a portal",
 			"name_nl": "Berichten met burgers via een portaal",
-			"dossiq": "partial",
+			"dossiq": "yes",
 			"opencase": "no",
 			"gzac": "partial",
 			"zaaksysteem": "yes",
@@ -16765,7 +16765,7 @@
 			"feature": "zaakportaal-mijngemeente",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
+				"state": "built",
 				"change": "communication-portal-conversation-on-the-case",
 				"prs": [
 					{
@@ -16781,9 +16781,9 @@
 						"mergedAt": "2026-09-18T11:46:00Z"
 					}
 				],
-				"evidence": "register.d/50-zaakportaal.json#portaalBericht; portaliq#607 809fde293; dossiq#2928 1184f78f2",
-				"readOn": "2026-09-26",
-				"note": "OpenSpec pass 2026-09-27: the missing half is the inbox contract (body, receivedAt and read), the attachments and the handler side. Specified with portaliq rows cmp-act-ask-question-case, dem-tnd-portal-talk-on-case and sib-dossiq-6-7.",
+				"evidence": "register.d/50-zaakportaal.json#portaalBericht; src/dialogs/PortalMessageDialog.vue; lib/Listener/PortalMessageTimelineListener.php; lib/Portal/CaseResidentThread.php; portaliq#607 809fde293; dossiq#2928 1184f78f2; dossiq#7207; dossiq#7212; dossiq#7564",
+				"readOn": "2026-11-30",
+				"note": "OpenSpec pass 2026-09-27: the missing half is the inbox contract (body, receivedAt and read), the attachments and the handler side. Specified with portaliq rows cmp-act-ask-question-case, dem-tnd-portal-talk-on-case and sib-dossiq-6-7. Live pass 2026-11-29/30 (portal-conversation-live-pass): the handler's message with its file reaches the resident's inbox, the read stamp is set, the resident's reply reaches the case history and the Contact tab thread (dossiq#7207, #7212, #7564).",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
