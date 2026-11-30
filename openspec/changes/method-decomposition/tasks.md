@@ -3220,3 +3220,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
         in and out and a refused relation is the answer), seen red with the status check dropped.
         `tests/Unit/Controller` (2,789) green after.
+  - [x] 8zr3 `ZrcController` (five class-level suppressions; 1,033 lines, class 1,015 against phpmd's 1,000 with the
+        two traits counted in). The nine collaborators the controller builds on first use (body checks, related cases,
+        document links, update path, destroy path, case read access, create checks, create store, join answer) are
+        each built and kept in one `??=` line instead of an `if (… === null)` block; every accessor keeps its name, so
+        the suites that reach a part through the controller are unchanged. 1,033 lines to 995, and
+        ExcessiveClassLength is no longer suppressed: `composer phpmd` (both rulesets) reports the same findings as on
+        development, none on ZrcController. The other four stay (CouplingBetweenObjects, ExcessiveClassComplexity,
+        TooManyMethods, TooManyPublicMethods). Own test: `tests/Unit/Controller/ZrcControllerPartsTest` (10: each part
+        built once and reused, two controllers never share one, the update path holds the related cases the
+        controller hands out), seen red with the create store built on every call.
