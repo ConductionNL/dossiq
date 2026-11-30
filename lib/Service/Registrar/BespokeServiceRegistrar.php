@@ -191,7 +191,7 @@ class BespokeServiceRegistrar {
 						queueUrgency: $c->get('OCA\\Dossiq\\Service\\Queue\\QueueUrgencySettings'),
 						packageTabs: $c->get('OCA\\Dossiq\\Kernel\\Contracts\\PackageAdminTabsInterface')
 					),
-					reads: new AdminSettingsReads(container: $c, appManager: $c->get('OCP\\App\\IAppManager'))
+					reads: new AdminSettingsReads(container: $c)
 				);
 			}
 		);
