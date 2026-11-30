@@ -33,7 +33,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use RuntimeException;
 use Throwable;
 
@@ -49,8 +48,7 @@ class CaseConsentController extends Controller {
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
-	 * @param ConsentWithdrawal $withdrawal Ends a consent today.
-	 * @param IUserSession $userSession The signed-in user the consent is withdrawn for.
+	 * @param ConsentWithdrawal $withdrawal Ends a consent today, for the signed-in user.
 	 *
 	 * @return void
 	 */
@@ -58,7 +56,6 @@ class CaseConsentController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ConsentWithdrawal $withdrawal,
-		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -79,10 +76,8 @@ class CaseConsentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function withdraw(string $caseId, string $consentId): JSONResponse {
-		$userId = (string)$this->userSession->getUser()?->getUID();
-
 		try {
-			$result = $this->withdrawal->withdraw(caseId: $caseId, consentId: $consentId, userId: $userId);
+			$result = $this->withdrawal->withdrawAsSignedInUser(caseId: $caseId, consentId: $consentId);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		} catch (Throwable) {

@@ -30,6 +30,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -180,6 +182,36 @@ class ConsentWithdrawalTest extends TestCase {
 		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $outcome);
 		$this->assertSame(expected: ConsentWithdrawal::NOT_FOUND, actual: $service->withdraw(caseId: '', consentId: 'k1', userId: 'pieter')['outcome']);
 	}//end testAMissingOrRefusedConsentIsNotFound()
+
+	/**
+	 * The signed-in user of the request is the one the consent is withdrawn for;
+	 * without one nothing is read or written.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawAsSignedInUserUsesTheSessionUser(): void {
+		$this->withdrawal(consents: ['k1' => ['id' => 'k1', 'caseId' => 'case-1']]);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consent_schema' => 'toestemming'][$key] ?? $default)
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$signedIn = $this->createMock(originalClassName: IUserSession::class);
+		$signedIn->method('getUser')->willReturn($user);
+		$signedOut = $this->createMock(originalClassName: IUserSession::class);
+		$signedOut->method('getUser')->willReturn(null);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		$anonymous = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedOut);
+		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $anonymous->withdrawAsSignedInUser(caseId: 'case-1', consentId: 'k1')['outcome']);
+		$this->assertSame(expected: [], actual: $this->store->patches);
+
+		$service = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedIn);
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $service->withdrawAsSignedInUser(caseId: 'case-1', consentId: 'k1')['outcome']);
+		$this->assertCount(expectedCount: 1, haystack: $this->store->patches);
+	}//end testWithdrawAsSignedInUserUsesTheSessionUser()
 
 	/**
 	 * Without a signed-in user nothing is read or written.

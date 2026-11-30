@@ -27,8 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseConsentController;
 use OCA\Dossiq\Service\Consent\ConsentWithdrawal;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -47,16 +45,10 @@ class CaseConsentControllerTest extends TestCase {
 	 * @return CaseConsentController
 	 */
 	private function controller(ConsentWithdrawal $withdrawal): CaseConsentController {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-
 		return new CaseConsentController(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			withdrawal: $withdrawal,
-			userSession: $session,
 		);
 	}//end controller()
 
@@ -69,7 +61,7 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	private function statusFor(string $outcome): int {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->method('withdraw')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
+		$withdrawal->method('withdrawAsSignedInUser')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
 
 		return $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k')->getStatus();
 	}//end statusFor()
@@ -81,8 +73,8 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	public function testAWithdrawnConsentAnswers200(): void {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->expects($this->once())->method('withdraw')
-			->with('case-1', 'k1', 'pieter')
+		$withdrawal->expects($this->once())->method('withdrawAsSignedInUser')
+			->with('case-1', 'k1')
 			->willReturn(['outcome' => ConsentWithdrawal::WITHDRAWN, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'case-1', consentId: 'k1');
@@ -109,7 +101,7 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	public function testAnUnconfiguredRegisterAnswers503(): void {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->method('withdraw')->willThrowException(new RuntimeException('Dossier register not configured'));
+		$withdrawal->method('withdrawAsSignedInUser')->willThrowException(new RuntimeException('Dossier register not configured'));
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');
 

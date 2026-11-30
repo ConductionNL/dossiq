@@ -39,6 +39,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,12 +81,34 @@ class ConsentWithdrawal {
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LoggerInterface $logger Where a write that failed for another reason is noted.
+	 * @param IUserSession|null $userSession The signed-in user, for withdrawAsSignedInUser().
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Withdraw one consent of one case for the user signed in to this request.
+	 *
+	 * Without a signed-in user the outcome is FORBIDDEN.
+	 *
+	 * @param string $caseId The case the consent must belong to.
+	 * @param string $consentId The consent.
+	 *
+	 * @return array{outcome: string, consent: array<string, mixed>|null} The outcome and the consent as stored.
+	 *
+	 * @throws \RuntimeException When OpenRegister or the consent schema is not configured.
+	 *
+	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+	 */
+	public function withdrawAsSignedInUser(string $caseId, string $consentId): array {
+		$userId = (string)$this->userSession?->getUser()?->getUID();
+
+		return $this->withdraw(caseId: $caseId, consentId: $consentId, userId: $userId);
+	}//end withdrawAsSignedInUser()
 
 	/**
 	 * Withdraw one consent of one case, for the signed-in user.
