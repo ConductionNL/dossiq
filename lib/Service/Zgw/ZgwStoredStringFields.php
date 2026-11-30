@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Repair\Support\DefaultMappingTables;
+use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 
@@ -71,7 +71,7 @@ final class ZgwStoredStringFields {
 	 * @return string|null The setting key, or null when the resource has none.
 	 */
 	private function schemaSettingOf(string $zgwResource): ?string {
-		foreach (DefaultMappingTables::BY_RESOURCE as $entry) {
+		foreach ((new ZgwMappingFiles())->byResource() as $entry) {
 			if (($entry['mapping']['zgwResource'] ?? null) === $zgwResource) {
 				return $entry['schemaSetting'];
 			}

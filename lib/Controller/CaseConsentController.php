@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * Case consent controller.
+ *
+ * `POST /api/cases/{caseId}/consents/{consentId}/withdraw`: the "Withdraw"
+ * row action of the case's Consents card (board DqSociaalDomein, "Intrekken").
+ *
+ * @category Controller
+ * @package  OCA\Dossiq\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Controller;
+
+use OCA\Dossiq\Service\Consent\ConsentWithdrawal;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Withdraws a consent recorded on a case.
+ *
+ * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+ */
+class CaseConsentController extends Controller {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string $appName The app name.
+	 * @param IRequest $request The request.
+	 * @param ConsentWithdrawal $withdrawal Ends a consent today, for the signed-in user.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		string $appName,
+		IRequest $request,
+		private readonly ConsentWithdrawal $withdrawal,
+	) {
+		parent::__construct(appName: $appName, request: $request);
+	}//end __construct()
+
+	/**
+	 * Withdraw one consent of the case, as the signed-in user.
+	 *
+	 * `NoAdminRequired` still requires a signed-in user: Nextcloud answers an
+	 * anonymous request before it reaches this method.
+	 *
+	 * @param string $caseId The case.
+	 * @param string $consentId The consent.
+	 *
+	 * @return JSONResponse 200 with the consent; 404 when the case holds no such consent for this user;
+	 *                      409 when the consent cannot be withdrawn; 403 when OpenRegister refuses this user.
+	 *
+	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+	 */
+	#[NoAdminRequired]
+	public function withdraw(string $caseId, string $consentId): JSONResponse {
+		try {
+			$result = $this->withdrawal->withdrawForCurrentUser(caseId: $caseId, consentId: $consentId);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		} catch (Throwable) {
+			return new JSONResponse(['error' => 'The consent was not withdrawn.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return match ($result['outcome']) {
+			ConsentWithdrawal::WITHDRAWN => new JSONResponse(['consent' => $result['consent']]),
+			ConsentWithdrawal::NOT_WITHDRAWABLE => new JSONResponse(['error' => 'This consent cannot be withdrawn.'], Http::STATUS_CONFLICT),
+			ConsentWithdrawal::FORBIDDEN => new JSONResponse(['error' => 'You may not withdraw this consent.'], Http::STATUS_FORBIDDEN),
+			default => new JSONResponse(['error' => 'This case holds no such consent.'], Http::STATUS_NOT_FOUND),
+		};
+	}//end withdraw()
+}//end class

@@ -15,17 +15,16 @@ import { ZGW_RESOURCE_NAMES, zgwResourceName } from '../../src/views/settings/zg
 
 const ROOT = path.resolve(__dirname, '../..')
 const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
-const SUPPORT = path.join(ROOT, 'lib/Repair/Support')
-const repair = fs.readdirSync(SUPPORT)
-	.filter((name) => name.endsWith('ResourceMappings.php'))
-	.map((name) => fs.readFileSync(path.join(SUPPORT, name), 'utf8'))
-	.join('\n')
+const MAPPING_FILES = path.join(ROOT, 'lib/Settings/zgw_mappings')
+const defaults = fs.readdirSync(MAPPING_FILES)
+	.filter((name) => name.endsWith('_mappings.json'))
+	.flatMap((name) => Object.values(JSON.parse(fs.readFileSync(path.join(MAPPING_FILES, name), 'utf8')).mappings))
 const table = fs.readFileSync(path.join(ROOT, 'src/views/settings/ZgwMappingSettings.vue'), 'utf8')
 const dutch = (app, text) => nl[text] || text
 
 describe('the ZGW mapping names', () => {
 	it('names every resource the default mappings store', () => {
-		const keys = [...new Set([...repair.matchAll(/'zgwResource' => '(\w+)'/g)].map((m) => m[1]))]
+		const keys = [...new Set(defaults.map((mapping) => mapping.zgwResource))]
 		expect(keys.length).toBeGreaterThan(20)
 		for (const key of keys) {
 			expect(ZGW_RESOURCE_NAMES[key]).toBeTruthy()
