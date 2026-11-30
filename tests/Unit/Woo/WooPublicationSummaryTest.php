@@ -39,7 +39,10 @@ class WooPublicationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesTheRequestByTheCaseTitle(): void {
-		$this->assertSame(expected: 'Besluit op het Woo-verzoek "Raadsstukken"', actual: (new WooPublicationSummary())->forTitle(caseTitle: '  Raadsstukken '));
+		$this->assertSame(
+			expected: 'Besluit op het Woo-verzoek "Raadsstukken"',
+			actual: (new WooPublicationSummary())->forTitle(caseTitle: '  Raadsstukken ')
+		);
 	}//end testNamesTheRequestByTheCaseTitle()
 
 	/**
@@ -58,6 +61,9 @@ class WooPublicationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionServiceAnswersTheSameLine(): void {
-		$this->assertSame(expected: (new WooPublicationSummary())->forTitle(caseTitle: 'Brug'), actual: WOODecisionService::publicationSummary(caseTitle: 'Brug'));
+		$this->assertSame(
+			expected: (new WooPublicationSummary())->forTitle(caseTitle: 'Brug'),
+			actual: WOODecisionService::publicationSummary(caseTitle: 'Brug')
+		);
 	}//end testTheDecisionServiceAnswersTheSameLine()
 }//end class
