@@ -165,4 +165,16 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 		$ids = array_column(array: $questions['rows'], column_key: 'id');
 		$this->assertSame(expected: $ids, actual: array_values(array: array_unique(array: $ids)));
 	}//end testTwelveQuestionsArePublishedInTheMemorandum()
+
+	/**
+	 * The tender names the board's formula, relative price on the board's ten-point scale, so its bids can be scored and awarded.
+	 *
+	 * @return void
+	 */
+	public function testTheTenderNamesTheBoardsFormula(): void {
+		$answers = array_column(array: self::tender()['properties'], column_key: 'value', index_key: 'name');
+
+		$this->assertSame(expected: 'relative-price', actual: $answers['scoringFormula']);
+		$this->assertSame(expected: '10', actual: $answers['maxPoints']);
+	}//end testTheTenderNamesTheBoardsFormula()
 }//end class

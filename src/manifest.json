@@ -6808,7 +6808,7 @@
 					{
 						"id": "award-propose",
 						"type": "open-modal",
-						"label": "Propose award",
+						"label": "Record award decision",
 						"icon": "HandshakeOutline",
 						"target": "AwardProposeDialog",
 						"props": {

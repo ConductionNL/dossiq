@@ -300,7 +300,7 @@ describe('the actions', () => {
 		// 50: Record interim report, Assess interim report and Settle grant
 		// joined Case beside Score bid (grant-cases-from-application-to-settlement 1.2).
 		// 51: Plan a session joined Case beside Settle grant (complaints-are-a-case-type 2.3).
-		// 52: Propose award joined Case beside Score bid (tenders-run-on-the-tender-case-type 3.2).
+		// 52: Record award decision (award-propose) joined Case beside Score bid (tenders-run-on-the-tender-case-type 3.2).
 		// 53: Impose recovery joined Case beside Settle grant (grant-cases-from-application-to-settlement 1.2b).
 		// 55: Pay an advance and Record finding joined Case (case-type-declares-its-header-actions 2).
 		expect(placed).toHaveLength(55)
