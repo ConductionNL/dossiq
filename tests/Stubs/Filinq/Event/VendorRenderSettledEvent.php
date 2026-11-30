@@ -4,7 +4,7 @@
  * Test stub: a verbatim copy of filinq's lib/Event/VendorRenderSettledEvent.php (ConductionNL/filinq#2600,
  * read 2026-11-30), loaded by tests/bootstrap.php only when the real class is absent, so dossiq's
  * vendor-render listener can be tested and analysed without filinq. If filinq changes the class,
- * change this copy with it. Its spec links point into filinq's repository.
+ * change this copy with it. Its spec links point into filinq's repository and are left out here.
  *
  * Filinq VendorRenderSettledEvent
  *
@@ -22,8 +22,6 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
- *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +42,6 @@ use OCP\EventDispatcher\Event;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
  */
 class VendorRenderSettledEvent extends Event {
 
@@ -58,7 +55,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function __construct(
 		private readonly array $entry,
@@ -73,7 +69,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string The job id.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getJobId(): string {
 		return (string) ($this->entry['vendorJobId'] ?? '');
@@ -85,7 +80,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getStatus(): string {
 		return (string) ($this->entry['status'] ?? '');
@@ -97,7 +91,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return integer|null Null when nothing was filed.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getFileId(): ?int {
 		$fileId = ($this->entry['fileId'] ?? null);
@@ -114,7 +107,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string|null Null when nothing was filed.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getFilePath(): ?string {
 		$path = ($this->entry['filePath'] ?? null);
@@ -131,7 +123,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string The reason, empty when it did not fail.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getError(): string {
 		return (string) ($this->entry['errorMessage'] ?? '');
@@ -143,7 +134,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string The case id, empty when the render named none.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getCaseId(): string {
 		return (string) ($this->entry['caseId'] ?? '');
@@ -155,7 +145,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string The engine.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getEngine(): string {
 		return (string) ($this->entry['engine'] ?? '');
@@ -167,7 +156,6 @@ class VendorRenderSettledEvent extends Event {
 	 *
 	 * @return string|null Lowercase hex, null when nothing was filed.
 	 *
-	 * @spec openspec/changes/template-engine-renders-through-a-vendor/tasks.md#2.6
 	 */
 	public function getChecksumSha256(): ?string {
 		return $this->checksumSha256;

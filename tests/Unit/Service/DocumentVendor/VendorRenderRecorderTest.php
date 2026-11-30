@@ -12,11 +12,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Beschikking;
+namespace OCA\Dossiq\Tests\Unit\Service\DocumentVendor;
 
 use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\VendorRenderRecorder;
-use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,8 +43,7 @@ final class VendorRenderRecorderTest extends TestCase {
 	 * @return VendorRenderRecorder
 	 */
 	private function recorder(): VendorRenderRecorder {
-		/** @var BeschikkingRepository&MockObject $repository */
-		$repository = $this->createMock(BeschikkingRepository::class);
+		$repository = $this->createMock(originalClassName: BeschikkingRepository::class);
 		$repository->method('findByCase')->willReturnCallback(fn (string $caseId): array => $this->onTheCase);
 		$repository->method('save')->willReturnCallback(
 			function (array $decision): array {
@@ -70,7 +68,13 @@ final class VendorRenderRecorderTest extends TestCase {
 			'id' => 'besch-' . $jobId,
 			'caseId' => 'case-1',
 			'currentStatus' => 'draft',
-			'compositeContent' => ['format' => 'pdf', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => $jobId, 'status' => $status, 'paginas' => 0],
+			'compositeContent' => [
+				'format' => 'pdf',
+				'engine' => 'vendor:smartdocuments',
+				'vendorJobId' => $jobId,
+				'status' => $status,
+				'paginas' => 0,
+			],
 		];
 	}//end waiting()
 
@@ -79,13 +83,19 @@ final class VendorRenderRecorderTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $overrides Fields to change.
 	 *
-	 * @return array{caseId: string, jobId: string, status: string, fileId: int|null, checksumSha256: string|null, error: string}
+	 * @return array<string, mixed>
 	 */
 	private static function outcome(array $overrides = []): array {
-		return array_merge(
-			['caseId' => 'case-1', 'jobId' => 'job-2', 'status' => 'generated', 'fileId' => 118, 'checksumSha256' => str_repeat('a', 64), 'error' => ''],
-			$overrides
-		);
+		$outcome = [
+			'caseId' => 'case-1',
+			'jobId' => 'job-2',
+			'status' => 'generated',
+			'fileId' => 118,
+			'checksumSha256' => str_repeat('a', 64),
+			'error' => '',
+		];
+
+		return array_merge($outcome, $overrides);
 	}//end outcome()
 
 	/**
@@ -96,14 +106,20 @@ final class VendorRenderRecorderTest extends TestCase {
 	public function testAFiledRenderGivesTheWaitingBeschikkingItsDocument(): void {
 		$this->onTheCase = [self::waiting(jobId: 'job-1'), self::waiting(jobId: 'job-2')];
 
-		$this->assertTrue($this->recorder()->record(outcome: self::outcome()));
+		$this->assertTrue(condition: $this->recorder()->record(outcome: self::outcome()));
 
-		$this->assertCount(1, $this->saved);
-		$this->assertSame('besch-job-2', $this->saved[0]['id']);
-		$this->assertSame(
-			['format' => 'pdf', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => 'job-2', 'status' => 'generated', 'paginas' => 0, 'fileId' => '118', 'checksumSha256' => str_repeat('a', 64)],
-			$this->saved[0]['compositeContent']
-		);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'besch-job-2', actual: $this->saved[0]['id']);
+		$expected = [
+			'format' => 'pdf',
+			'engine' => 'vendor:smartdocuments',
+			'vendorJobId' => 'job-2',
+			'status' => 'generated',
+			'paginas' => 0,
+			'fileId' => '118',
+			'checksumSha256' => str_repeat('a', 64),
+		];
+		$this->assertSame(expected: $expected, actual: $this->saved[0]['compositeContent']);
 	}//end testAFiledRenderGivesTheWaitingBeschikkingItsDocument()
 
 	/**
@@ -113,13 +129,14 @@ final class VendorRenderRecorderTest extends TestCase {
 	 */
 	public function testAFailedRenderKeepsTheReasonAndNoFile(): void {
 		$this->onTheCase = [self::waiting(jobId: 'job-2')];
+		$failed = ['status' => 'failed', 'fileId' => null, 'checksumSha256' => null, 'error' => 'Xential is niet bereikbaar'];
 
-		$this->assertTrue($this->recorder()->record(outcome: self::outcome(overrides: ['status' => 'failed', 'fileId' => null, 'checksumSha256' => null, 'error' => 'Xential is niet bereikbaar'])));
+		$this->assertTrue(condition: $this->recorder()->record(outcome: self::outcome(overrides: $failed)));
 
 		$composition = $this->saved[0]['compositeContent'];
-		$this->assertSame('failed', $composition['status']);
-		$this->assertSame('Xential is niet bereikbaar', $composition['error']);
-		$this->assertArrayNotHasKey('fileId', $composition);
+		$this->assertSame(expected: 'failed', actual: $composition['status']);
+		$this->assertSame(expected: 'Xential is niet bereikbaar', actual: $composition['error']);
+		$this->assertArrayNotHasKey(key: 'fileId', array: $composition);
 	}//end testAFailedRenderKeepsTheReasonAndNoFile()
 
 	/**
@@ -132,10 +149,10 @@ final class VendorRenderRecorderTest extends TestCase {
 		$this->onTheCase = [self::waiting(jobId: 'job-1'), self::waiting(jobId: 'job-2', status: 'generated')];
 		$recorder = $this->recorder();
 
-		$this->assertFalse($recorder->record(outcome: self::outcome()));
-		$this->assertFalse($recorder->record(outcome: self::outcome(overrides: ['jobId' => 'job-9'])));
-		$this->assertFalse($recorder->record(outcome: self::outcome(overrides: ['caseId' => ''])));
-		$this->assertFalse($recorder->record(outcome: self::outcome(overrides: ['jobId' => ''])));
-		$this->assertSame([], $this->saved);
+		$this->assertFalse(condition: $recorder->record(outcome: self::outcome()));
+		$this->assertFalse(condition: $recorder->record(outcome: self::outcome(overrides: ['jobId' => 'job-9'])));
+		$this->assertFalse(condition: $recorder->record(outcome: self::outcome(overrides: ['caseId' => ''])));
+		$this->assertFalse(condition: $recorder->record(outcome: self::outcome(overrides: ['jobId' => ''])));
+		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testAJobNoBeschikkingWaitsOnIsIgnored()
 }//end class

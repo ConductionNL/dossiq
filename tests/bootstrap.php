@@ -697,7 +697,15 @@ if (class_exists('\\OCA\\OpenRegister\\Event\\FlowEmailSentEvent') === false) {
 
 // Filinq's signing events (signing-through-filinq): a decision asks filinq for a
 // signature and hears how the request ended. SigningProvenance first: both events take it.
-foreach (['DocumentGeneratedEvent', 'DocumentGenerationRequestedEvent', 'SigningProvenance', 'DocumentSigningRequestedEvent', 'SigningConcludedEvent', 'VendorRenderSettledEvent'] as $stubEvent) {
+$filinqStubEvents = [
+	'DocumentGeneratedEvent',
+	'DocumentGenerationRequestedEvent',
+	'SigningProvenance',
+	'DocumentSigningRequestedEvent',
+	'SigningConcludedEvent',
+	'VendorRenderSettledEvent',
+];
+foreach ($filinqStubEvents as $stubEvent) {
 	if (class_exists('\\OCA\\Filinq\\Event\\' . $stubEvent) === false) {
 		include_once __DIR__ . '/Stubs/Filinq/Event/' . $stubEvent . '.php';
 	}

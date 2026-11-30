@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\VendorRenderSettledListener;
-use OCA\Dossiq\Service\Beschikking\VendorRenderRecorder;
+use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Filinq\Event\VendorRenderSettledEvent;
@@ -45,19 +45,50 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	private BackgroundServiceAccount $account;
 
 	/**
-	 * The listener over doubles; the account runs the operation it is given.
+	 * Fresh doubles; the account runs the operation it is given.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->recorder = $this->createMock(originalClassName: VendorRenderRecorder::class);
+		$this->account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+	}//end setUp()
+
+	/**
+	 * The listener over the doubles.
 	 *
 	 * @param LoggerInterface|null $logger The logger.
 	 *
 	 * @return VendorRenderSettledListener
 	 */
 	private function listener(?LoggerInterface $logger = null): VendorRenderSettledListener {
-		$this->recorder = $this->createMock(VendorRenderRecorder::class);
-		$this->account = $this->createMock(BackgroundServiceAccount::class);
-		$this->account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-
-		return new VendorRenderSettledListener($this->recorder, $this->account, ($logger ?? new NullLogger()));
+		return new VendorRenderSettledListener(
+			recorder: $this->recorder,
+			serviceAccount: $this->account,
+			logger: ($logger ?? new NullLogger())
+		);
 	}//end listener()
+
+	/**
+	 * Let the account run what it is given.
+	 *
+	 * @return void
+	 */
+	private function accountRuns(): void {
+		$this->account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+	}//end accountRuns()
+
+	/**
+	 * A settled-render event.
+	 *
+	 * @param array<string, mixed> $entry    The settled entry.
+	 * @param string|null          $checksum The checksum.
+	 *
+	 * @return VendorRenderSettledEvent
+	 */
+	private static function settled(array $entry, ?string $checksum = null): VendorRenderSettledEvent {
+		return new VendorRenderSettledEvent(entry: $entry, checksumSha256: $checksum);
+	}//end settled()
 
 	/**
 	 * The event names filinq's class, the one registered by name.
@@ -65,7 +96,7 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItListensForFilinqsSettledRenderEvent(): void {
-		$this->assertSame(VendorRenderSettledEvent::class, VendorRenderSettledListener::EVENT);
+		$this->assertSame(expected: VendorRenderSettledEvent::class, actual: VendorRenderSettledListener::EVENT);
 	}//end testItListensForFilinqsSettledRenderEvent()
 
 	/**
@@ -74,25 +105,27 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFiledRenderIsRecordedAsTheServiceAccount(): void {
-		$listener = $this->listener();
+		$this->accountRuns();
 		$this->account->expects($this->once())->method('runAs');
-		$this->recorder->expects($this->once())->method('record')->with(
-			[
-				'caseId' => 'case-1',
-				'jobId' => 'job-1',
-				'status' => 'generated',
-				'fileId' => 118,
-				'checksumSha256' => str_repeat('b', 64),
-				'error' => '',
-			]
-		)->willReturn(true);
+		$expected = [
+			'caseId' => 'case-1',
+			'jobId' => 'job-1',
+			'status' => 'generated',
+			'fileId' => 118,
+			'checksumSha256' => str_repeat('b', 64),
+			'error' => '',
+		];
+		$this->recorder->expects($this->once())->method('record')->with($expected)->willReturn(true);
+		$entry = [
+			'vendorJobId' => 'job-1',
+			'status' => 'generated',
+			'fileId' => 118,
+			'filePath' => '/a/b.pdf',
+			'caseId' => 'case-1',
+			'engine' => 'vendor:smartdocuments',
+		];
 
-		$listener->handle(
-			new VendorRenderSettledEvent(
-				entry: ['vendorJobId' => 'job-1', 'status' => 'generated', 'fileId' => 118, 'filePath' => '/a/b.pdf', 'caseId' => 'case-1', 'engine' => 'vendor:smartdocuments'],
-				checksumSha256: str_repeat('b', 64)
-			)
-		);
+		$this->listener()->handle(event: self::settled(entry: $entry, checksum: str_repeat('b', 64)));
 	}//end testAFiledRenderIsRecordedAsTheServiceAccount()
 
 	/**
@@ -101,12 +134,19 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedRenderCarriesItsReason(): void {
-		$listener = $this->listener();
-		$this->recorder->expects($this->once())->method('record')->with(
-			['caseId' => 'case-1', 'jobId' => 'job-1', 'status' => 'failed', 'fileId' => null, 'checksumSha256' => null, 'error' => 'Xential is niet bereikbaar']
-		)->willReturn(true);
+		$this->accountRuns();
+		$expected = [
+			'caseId' => 'case-1',
+			'jobId' => 'job-1',
+			'status' => 'failed',
+			'fileId' => null,
+			'checksumSha256' => null,
+			'error' => 'Xential is niet bereikbaar',
+		];
+		$this->recorder->expects($this->once())->method('record')->with($expected)->willReturn(true);
+		$entry = ['vendorJobId' => 'job-1', 'status' => 'failed', 'errorMessage' => 'Xential is niet bereikbaar', 'caseId' => 'case-1'];
 
-		$listener->handle(new VendorRenderSettledEvent(entry: ['vendorJobId' => 'job-1', 'status' => 'failed', 'errorMessage' => 'Xential is niet bereikbaar', 'caseId' => 'case-1']));
+		$this->listener()->handle(event: self::settled(entry: $entry));
 	}//end testAFailedRenderCarriesItsReason()
 
 	/**
@@ -115,11 +155,10 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherEventIsIgnored(): void {
-		$listener = $this->listener();
 		$this->account->expects($this->never())->method('runAs');
 		$this->recorder->expects($this->never())->method('record');
 
-		$listener->handle(new Event());
+		$this->listener()->handle(event: new Event());
 	}//end testAnyOtherEventIsIgnored()
 
 	/**
@@ -128,17 +167,16 @@ final class VendorRenderSettledListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAServiceAccountNothingIsWrittenAndItIsLogged(): void {
-		$logger = $this->createMock(LoggerInterface::class);
-		$listener = $this->listener(logger: $logger);
-		$this->account = $this->createMock(BackgroundServiceAccount::class);
-		$this->account->method('runAs')->willThrowException(new ServiceAccountUnavailableException('No usable background service account (unset).'));
-		$listener = new VendorRenderSettledListener($this->recorder, $this->account, $logger);
+		$refusal = new ServiceAccountUnavailableException(message: 'No usable background service account (unset).');
+		$this->account->method('runAs')->willThrowException($refusal);
 		$this->recorder->expects($this->never())->method('record');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Dossiq: a settled vendor render could not be recorded on its beschikking',
-			$this->callback(static fn (array $context): bool => $context['vendorJob'] === 'job-1' && $context['case'] === 'case-1')
+			$this->callback(callback: static fn (array $context): bool => $context['vendorJob'] === 'job-1' && $context['case'] === 'case-1')
 		);
+		$entry = ['vendorJobId' => 'job-1', 'status' => 'generated', 'fileId' => 7, 'caseId' => 'case-1'];
 
-		$listener->handle(new VendorRenderSettledEvent(entry: ['vendorJobId' => 'job-1', 'status' => 'generated', 'fileId' => 7, 'caseId' => 'case-1']));
+		$this->listener(logger: $logger)->handle(event: self::settled(entry: $entry));
 	}//end testWithoutAServiceAccountNothingIsWrittenAndItIsLogged()
 }//end class

@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Service\Beschikking\VendorRenderRecorder;
+use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -105,7 +105,7 @@ class VendorRenderSettledListener implements IEventListener {
 	 *
 	 * @param Event $event The event.
 	 *
-	 * @return array{caseId: string, jobId: string, status: string, fileId: int|null, checksumSha256: string|null, error: string}|null
+	 * @return array<string, mixed>|null caseId, jobId, status, fileId, checksumSha256 and error; null for another event.
 	 *
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
 	 */

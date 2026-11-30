@@ -688,14 +688,21 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 		$this->settings->method('getConfigValue')->willReturn('');
 		$this->engine = 'vendor:smartdocuments';
 		$this->givenFilinq(
-			['status' => 'pending', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => 'job-77', 'content' => '', 'format' => 'pdf', 'output' => ['mode' => 'files', 'fileId' => null]]
+			result: [
+				'status' => 'pending',
+				'engine' => 'vendor:smartdocuments',
+				'vendorJobId' => 'job-77',
+				'content' => '',
+				'format' => 'pdf',
+				'output' => ['mode' => 'files', 'fileId' => null],
+			]
 		);
 
-		$composition = $this->adapter()->render('tpl-abc', ['caseId' => 'case-1']);
+		$composition = $this->adapter()->render(templateId: 'tpl-abc', context: ['caseId' => 'case-1']);
 
 		$this->assertSame(
-			['format' => 'pdf', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => 'job-77', 'status' => 'pending', 'paginas' => 0],
-			$composition
+			expected: ['format' => 'pdf', 'engine' => 'vendor:smartdocuments', 'vendorJobId' => 'job-77', 'status' => 'pending', 'paginas' => 0],
+			actual: $composition
 		);
 	}//end testAPendingVendorRenderComposesWithItsJobAndNoDocument()
 
@@ -709,12 +716,12 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	public function testAVendorAnswerWithoutJobOrDocumentIsRefused(): void {
 		$this->settings->method('getConfigValue')->willReturn('');
 		$this->engine = 'vendor:smartdocuments';
-		$this->givenFilinq(['status' => 'pending', 'content' => '', 'output' => ['fileId' => null]]);
+		$this->givenFilinq(result: ['status' => 'pending', 'content' => '', 'output' => ['fileId' => null]]);
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('filinq_render_empty');
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'filinq_render_empty');
 
-		$this->adapter()->render('tpl-abc', ['caseId' => 'case-1']);
+		$this->adapter()->render(templateId: 'tpl-abc', context: ['caseId' => 'case-1']);
 	}//end testAVendorAnswerWithoutJobOrDocumentIsRefused()
 
 	/**

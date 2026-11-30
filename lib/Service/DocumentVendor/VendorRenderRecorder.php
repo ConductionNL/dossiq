@@ -13,7 +13,7 @@
  * or the reason the vendor gave. A job no beschikking waits on is ignored.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Beschikking
+ * @package  OCA\Dossiq\Service\DocumentVendor
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -31,7 +31,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Beschikking;
+namespace OCA\Dossiq\Service\DocumentVendor;
+
+use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
 
 /**
  * Writes a settled vendor render onto the beschikking that waits on it.
@@ -74,7 +76,8 @@ class VendorRenderRecorder {
 	/**
 	 * Record a settled vendor render on the beschikking of its case.
 	 *
-	 * @param array{caseId: string, jobId: string, status: string, fileId: int|null, checksumSha256: string|null, error: string} $outcome The settled render.
+	 * @param array<string, mixed> $outcome The settled render: caseId, jobId, status, fileId (int|null),
+	 *                                      checksumSha256 (string|null) and error.
 	 *
 	 * @return boolean True when a beschikking waited on the job and was written.
 	 *
@@ -123,8 +126,8 @@ class VendorRenderRecorder {
 	/**
 	 * The composition once the vendor settled.
 	 *
-	 * @param array<string, mixed>                                                                                       $composition The pending composition.
-	 * @param array{caseId: string, jobId: string, status: string, fileId: int|null, checksumSha256: string|null, error: string} $outcome     The settled render.
+	 * @param array<string, mixed> $composition The pending composition.
+	 * @param array<string, mixed> $outcome     The settled render (see record()).
 	 *
 	 * @return array<string, mixed> The settled composition.
 	 *
