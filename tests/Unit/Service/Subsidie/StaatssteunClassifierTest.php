@@ -79,17 +79,25 @@ class StaatssteunClassifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testClassificationTree(): void {
-		// DAEB wins.
-		$this->assertSame(expected: 'daeb', actual: $this->classifier->classify(amount: 500000.0, eerdereDeMinimis: 0.0, agvvArtikel: 'art14', isDaeb: true));
-		// Within ceiling -> de_minimis.
-		$this->assertSame(expected: 'de_minimis', actual: $this->classifier->classify(amount: 40000.0, eerdereDeMinimis: 250000.0, agvvArtikel: null, isDaeb: false));
-		// Zero amount within ceiling -> geen.
-		$this->assertSame(expected: 'none', actual: $this->classifier->classify(amount: 0.0, eerdereDeMinimis: 0.0, agvvArtikel: null, isDaeb: false));
-		// Above ceiling with a valid AGVV article -> agvv.
-		$this->assertSame(expected: 'agvv', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: 'art14', isDaeb: false));
-		// Above ceiling without cover -> notificatieplicht.
-		$this->assertSame(expected: 'notificatieplicht', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: null, isDaeb: false));
-		$this->assertSame(expected: 'notificatieplicht', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: 'art999', isDaeb: false));
+		$cases = [
+			// DAEB wins.
+			'daeb' => [500000.0, 0.0, 'art14', true],
+			// Within ceiling -> de_minimis.
+			'de_minimis' => [40000.0, 250000.0, null, false],
+			// Zero amount within ceiling -> geen.
+			'none' => [0.0, 0.0, null, false],
+			// Above ceiling with a valid AGVV article -> agvv.
+			'agvv' => [60000.0, 250000.0, 'art14', false],
+			// Above ceiling without cover, and with an unknown article -> notificatieplicht.
+			'notificatieplicht' => [60000.0, 250000.0, null, false],
+			'notificatieplicht, unknown article' => [60000.0, 250000.0, 'art999', false],
+		];
+
+		foreach ($cases as $label => [$amount, $prior, $article, $daeb]) {
+			$expected = explode(separator: ',', string: $label)[0];
+			$category = $this->classifier->classify(amount: $amount, eerdereDeMinimis: $prior, agvvArtikel: $article, isDaeb: $daeb);
+			$this->assertSame(expected: $expected, actual: $category, message: $label);
+		}
 	}//end testClassificationTree()
 
 	/**

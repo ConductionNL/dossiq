@@ -145,7 +145,10 @@ final class ConfigurationImportTest extends TestCase {
 
 		$importer = $this->importer(openRegister: false);
 
-		$this->assertSame(expected: ['success' => false, 'message' => 'OpenRegister is not installed or enabled'], actual: $importer->loadConfiguration(force: false));
+		$this->assertSame(
+			expected: ['success' => false, 'message' => 'OpenRegister is not installed or enabled'],
+			actual: $importer->loadConfiguration(force: false)
+		);
 		$this->assertSame(0, $importer->reconcileSchemaConfig());
 		$this->assertSame(0, $importer->reconcileSchemaDeclarativeConfig());
 	}//end testWithoutOpenRegisterNothingIsImported()
