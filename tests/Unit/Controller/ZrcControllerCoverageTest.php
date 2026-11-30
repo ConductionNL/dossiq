@@ -387,9 +387,11 @@ class ZrcControllerCoverageTest extends TestCase {
 		$response = new JSONResponse(['url' => 'x'], Http::STATUS_OK);
 		$this->zgw->expects($this->never())->method('getRequestBody');
 
+		// The update path moved to ZrcUpdate (method-decomposition 8zr2); the same call on the helper the controller builds.
+		$update = $this->call(method: 'updatePath', args: []);
 		$this->assertSame(
 			expected: $response,
-			actual: $this->call(method: 'enrichUpdated', args: ['resource' => 'rollen', 'uuid' => 'u', 'response' => $response])
+			actual: (new \ReflectionMethod($update, 'enrichUpdated'))->invokeArgs($update, ['resource' => 'rollen', 'uuid' => 'u', 'response' => $response])
 		);
 	}//end testEnrichUpdatedPassesOtherResourcesThrough()
 
