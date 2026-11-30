@@ -214,8 +214,14 @@ test.describe('A saved case view shared with a team', () => {
 	test('a member cannot overwrite or delete the view', async () => {
 		const before: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json()).view
 
+		// The read's numeric `id` stays out of the body: OpenRegister answers a
+		// PUT whose body `id` is an integer next to the route's `{id}` with an
+		// empty 400 before any access check, the owner's own write included, so
+		// sending it tested that and not the member's refusal.
+		const writable: any = { ...before }
+		delete writable.id
 		const put = await member.put(`${VIEWS_API}/${viewId}`, {
-			data: { ...before, query: { ...before.query, search: `${RUN_PREFIX} overwritten` } },
+			data: { ...writable, query: { ...before.query, search: `${RUN_PREFIX} overwritten` } },
 		})
 		expect(put.status(), `a member's overwrite is refused: ${await put.text()}`).toBe(403)
 		expect(await put.text()).toMatch(/may not change these fields/i)

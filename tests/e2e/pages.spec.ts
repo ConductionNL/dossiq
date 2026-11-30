@@ -530,7 +530,9 @@ test.describe('Assigned to me view', () => {
 		await expect(page.getByText(TITLE).first()).toBeVisible({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/specs/my-work/spec.md#scenario-card-and-table-view
+	// Not a citation: it pointed at my-work#scenario-card-and-table-view, which
+	// the my-work spec no longer holds (gate-19: the anchor matches no
+	// scenario), and the test is fixme'd until the view overrides return.
 	//
 	// The scenario: the list MUST default to card view and offer a card/table
 	// toggle, AND the table view MUST show identifier, title, case type,
