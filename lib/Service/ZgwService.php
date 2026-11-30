@@ -43,11 +43,13 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
-use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
+use OCA\Dossiq\Service\Zgw\ZgwResourceUpdate;
+use OCA\Dossiq\Service\Zgw\ZgwUpdateStore;
+use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -178,18 +180,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwResourceShow $resourceShow = null;
 
 	/**
-	 * The business rules of a write (built on first use).
+	 * The parts of a create, update or delete, by name, each built on first use.
 	 *
-	 * @var ZgwWriteRules|null
+	 * @var array<string, object>
 	 */
-	private ?ZgwWriteRules $writeRules = null;
-
-	/**
-	 * The delete of one stored object (built on first use).
-	 *
-	 * @var ZgwResourceDestroy|null
-	 */
-	private ?ZgwResourceDestroy $resourceDestroy = null;
+	private array $writeParts = [];
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -1014,11 +1009,11 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function writeRules(): ZgwWriteRules {
-		if ($this->writeRules === null) {
-			$this->writeRules = new ZgwWriteRules(zgw: $this, rules: $this->businessRulesService, objectService: $this->objectService);
-		}
-
-		return $this->writeRules;
+		return ($this->writeParts['rules'] ??= new ZgwWriteRules(
+			zgw: $this,
+			rules: $this->businessRulesService,
+			objectService: $this->objectService
+		));
 	}//end writeRules()
 
 	/**
@@ -1056,7 +1051,7 @@ class ZgwService implements ZgwServiceInterface {
 	private function storeCreated(ResourceWrite $write, array $ruleResult): JSONResponse {
 		// Map to English; direct OpenRegister fields (array fields like documentTypes/caseTypes
 		// that Twig cannot handle) bypass the inbound mapping.
-		$englishData = $this->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
+		$englishData = $this->writeMapping()->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
 
 		$besluitStore = $this->besluitStoreFor(route: $write->route);
 		if ($besluitStore !== null) {
@@ -1137,7 +1132,7 @@ class ZgwService implements ZgwServiceInterface {
 	 */
 	private function createdResponse(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
-		$outbound = $this->outboundFor(write: $write, object: $object);
+		$outbound = $this->writeMapping()->outboundFor(write: $write, object: $object);
 		$objectUuid = $outbound['objectData']['id'] ?? ($outbound['objectData']['@self']['id'] ?? '');
 		$this->publishNotification(
 			zgwApi: $route->api,
@@ -1260,7 +1255,9 @@ class ZgwService implements ZgwServiceInterface {
 			return $draft;
 		}
 
-		return $this->update(draft: $draft, flags: $flags);
+		$records = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
+
+		return $this->resourceUpdate()->update(draft: $draft, flags: $flags, records: $records);
 	}//end updateRoute()
 
 	/**
@@ -1286,126 +1283,31 @@ class ZgwService implements ZgwServiceInterface {
 	}//end existingWrite()
 
 	/**
-	 * Validate, store and announce an update of a stored object.
+	 * The update of one stored object, built on first use.
 	 *
-	 * @param ResourceWrite $draft The write on the stored object, before its body is read.
-	 * @param RuleFlags     $flags The action (update or patch) and parent state flags.
+	 * @return ZgwResourceUpdate
 	 *
-	 * @return JSONResponse The updated object, or the refusal
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function update(ResourceWrite $draft, RuleFlags $flags): JSONResponse {
-		$route = $draft->route;
-		try {
-			$write = $draft->withBody(body: $this->getRequestBody(request: $route->request));
-			$ruleResult = $this->writeRules()->check(write: $write, flags: $flags);
-			if ($ruleResult['valid'] === false) {
-				return $this->writeRules()->refusal(ruleResult: $ruleResult);
-			}
-
-			return $this->storeUpdated(write: $write, data: $this->updatedData(write: $write, ruleResult: $ruleResult + ['patch' => $flags->isPatch()]));
-		} catch (\Throwable $e) {
-			return $this->updateFailure(route: $route, error: $e);
-		}//end try
-	}//end update()
+	private function resourceUpdate(): ZgwResourceUpdate {
+		return ($this->writeParts['update'] ??= new ZgwResourceUpdate(
+			zgw: $this,
+			rules: $this->writeRules(),
+			mapping: $this->writeMapping(),
+			store: new ZgwUpdateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
+		));
+	}//end resourceUpdate()
 
 	/**
-	 * Log a failed update and answer it as a bad request.
+	 * The inbound and outbound mapping of a write, built on first use.
 	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 * @param \Throwable    $error The failure
+	 * @return ZgwWriteMapping
 	 *
-	 * @return JSONResponse The 400 answer with the failure message
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function updateFailure(ResourceRoute $route, \Throwable $error): JSONResponse {
-		$this->logger->error(
-			'ZGW update error (' . $route->objectLabel() . '): ' . $error->getMessage(),
-			['exception' => $error, 'trace' => $error->getTraceAsString()]
-		);
-		return new JSONResponse(data: ['detail' => $error->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-	}//end updateFailure()
-
-	/**
-	 * Store the data of a validated update.
-	 *
-	 * @param ResourceWrite $write The write on the stored object.
-	 * @param array         $data  The English data to save
-	 *
-	 * @return JSONResponse The updated object
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function storeUpdated(ResourceWrite $write, array $data): JSONResponse {
-		$records = $this->besluitRecordsFor(route: $write->route, mappingConfig: $write->mapping);
-		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
-			// The besluit is held in decidiq (REQ-BRC-023): the correction is stored there.
-			return $this->updatedResponse(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
-		}
-
-		$object = $this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $write->mapping['sourceRegister'],
-						schema: $write->mapping['sourceSchema']
-					),
-				uuid: $write->route->uuid
-			)
-		);
-
-		return $this->updatedResponse(write: $write, object: $object);
-	}//end storeUpdated()
-
-	/**
-	 * Announce an updated object and answer it outbound.
-	 *
-	 * @param ResourceWrite $write  The write on the stored object.
-	 * @param mixed         $object The stored object
-	 *
-	 * @return JSONResponse The updated object
-	 */
-	private function updatedResponse(ResourceWrite $write, mixed $object): JSONResponse {
-		$route = $write->route;
-		$outbound = $this->outboundFor(write: $write, object: $object);
-		$this->publishNotification(
-			zgwApi: $route->api,
-			resource: $route->resource,
-			resourceUrl: $outbound['baseUrl'] . '/' . $route->uuid,
-			action: 'update'
-		);
-
-		return new JSONResponse(data: $outbound['mapped']);
-	}//end updatedResponse()
-
-	/**
-	 * The English data an update stores: mapped, merged over the stored object for a patch.
-	 *
-	 * @param ResourceWrite $write      The write, with its body and stored object.
-	 * @param array         $ruleResult The rule result, plus `patch` for a partial update.
-	 *
-	 * @return array The data to save
-	 */
-	private function updatedData(ResourceWrite $write, array $ruleResult): array {
-		// Map to English; direct OpenRegister fields bypass the Twig inbound mapping.
-		$inbound = $this->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping);
-		$englishData = $inbound['data'];
-		$englishData['id'] = $write->route->uuid;
-
-		// For partial updates (PATCH), merge with the existing object read above.
-		if ($ruleResult['patch'] === true) {
-			$englishData = (new ZgwPatchMerger())->merge(
-				existingData: $write->existing,
-				body: $write->body,
-				englishData: $englishData,
-				mappingConfig: $write->mapping
-			);
-		}
-
-		// Apply _directFields after PATCH merge to ensure they override correctly.
-		if (empty($inbound['directFields']) === false) {
-			$englishData = array_merge($englishData, $inbound['directFields']);
-		}
-
-		return $englishData;
-	}//end updatedData()
+	private function writeMapping(): ZgwWriteMapping {
+		return ($this->writeParts['mapping'] ??= new ZgwWriteMapping(zgw: $this));
+	}//end writeMapping()
 
 	/**
 	 * The stored object an update or delete acts on, or the answer when it cannot be read.
@@ -1454,61 +1356,6 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $existingObj;
 	}//end findSerialized()
-
-	/**
-	 * Map a validated ZGW body to English field names.
-	 *
-	 * `_directFields` bypass the Twig inbound mapping (array fields Twig drops) and are merged
-	 * over the mapped data.
-	 *
-	 * @param array $enrichedBody The body the business rules returned
-	 * @param array $mappingConfig The ZGW mapping
-	 *
-	 * @return array{data: array, directFields: array} The mapped data and the direct fields
-	 */
-	private function mapInbound(array $enrichedBody, array $mappingConfig): array {
-		$directFields = $enrichedBody['_directFields'] ?? [];
-		unset($enrichedBody['_directFields']);
-
-		$data = $this->applyInboundMapping(
-			body: $enrichedBody,
-			mapping: $this->createInboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig
-		);
-		if (empty($directFields) === false) {
-			$data = array_merge($data, $directFields);
-		}
-
-		return ['data' => $data, 'directFields' => $directFields];
-	}//end mapInbound()
-
-	/**
-	 * Map a written object back to the ZGW shape of its route.
-	 *
-	 * @param ResourceWrite $write  The write.
-	 * @param mixed         $object The saved object.
-	 *
-	 * @return array{mapped: array, baseUrl: string, objectData: mixed} The ZGW object, its
-	 *                                                                  collection URL and the
-	 *                                                                  serialised object
-	 */
-	private function outboundFor(ResourceWrite $write, mixed $object): array {
-		$objectData = $object;
-		if (is_array($object) === false) {
-			$objectData = $object->jsonSerialize();
-		}
-
-		$route = $write->route;
-		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$mapped = $this->applyOutboundMapping(
-			objectData: $objectData,
-			mapping: $this->createOutboundMapping(mappingConfig: $write->mapping),
-			mappingConfig: $write->mapping,
-			baseUrl: $baseUrl
-		);
-
-		return ['mapped' => $mapped, 'baseUrl' => $baseUrl, 'objectData' => $objectData];
-	}//end outboundFor()
 
 	/**
 	 * Generic destroy (delete) operation for a ZGW resource.
@@ -1567,11 +1414,11 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function resourceDestroy(): ZgwResourceDestroy {
-		if ($this->resourceDestroy === null) {
-			$this->resourceDestroy = new ZgwResourceDestroy(zgw: $this, rules: $this->writeRules(), objectService: $this->objectService);
-		}
-
-		return $this->resourceDestroy;
+		return ($this->writeParts['destroy'] ??= new ZgwResourceDestroy(
+			zgw: $this,
+			rules: $this->writeRules(),
+			objectService: $this->objectService
+		));
 	}//end resourceDestroy()
 
 	/**
