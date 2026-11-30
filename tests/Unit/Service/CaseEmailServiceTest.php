@@ -257,9 +257,9 @@ class CaseEmailServiceTest extends TestCase {
 				outbound: $this->outbound(),
 				allowlist: new RecipientAllowlist(appConfig: $this->appConfig),
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
+				firstResponse: $firstResponse,
 			),
 			timeline: ($timeline ?? $this->createMock(originalClassName: CaseTimeline::class)),
-			firstResponse: $firstResponse,
 		);
 	}//end serviceWithCase()
 
@@ -333,7 +333,7 @@ class CaseEmailServiceTest extends TestCase {
 		$case = ['identifier' => '2026-0001', 'title' => 'Dakkapel', 'email' => 'aanvrager@example.nl'];
 		$firstResponse = $this->createMock(originalClassName: FirstResponseOnSend::class);
 		$firstResponse->expects($this->once())->method('recordIfFirst')
-			->with('case-1', $case, 'aanvrager@example.nl', $this->isInstanceOf(\DateTimeImmutable::class))
+			->with('case-1', $case, 'aanvrager@example.nl')
 			->willReturn(['status' => 'met', 'overrunDays' => 0]);
 		$service = $this->serviceWithCase(
 			fromAddress: 'zaken@gemeente.nl',

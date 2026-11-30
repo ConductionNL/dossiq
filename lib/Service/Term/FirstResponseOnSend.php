@@ -46,21 +46,27 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 class FirstResponseOnSend {
 
 	/**
+	 * The requester's addresses on a case.
+	 *
+	 * @var CaseContactDirectory
+	 */
+	private readonly CaseContactDirectory $contacts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FirstResponseOutcomeInterface      $outcomes    Writes the outcome on the case.
 	 * @param TermResolutionInterface            $terms       Resolves the case type's first-response term.
 	 * @param WorkingDayCalculator               $workingDays Counts the term's working days.
-	 * @param CaseContactDirectory               $contacts    The requester's addresses on the case.
 	 * @param CaseTypeSlugResolverInterface|null $slugs       Reads a case type uuid as the slug terms are keyed by.
 	 */
 	public function __construct(
 		private readonly FirstResponseOutcomeInterface $outcomes,
 		private readonly TermResolutionInterface $terms,
 		private readonly WorkingDayCalculator $workingDays,
-		private readonly CaseContactDirectory $contacts,
 		private readonly ?CaseTypeSlugResolverInterface $slugs = null,
 	) {
+		$this->contacts = new CaseContactDirectory();
 	}//end __construct()
 
 	/**
@@ -75,13 +81,13 @@ class FirstResponseOnSend {
 	 * @param string               $caseId    The case.
 	 * @param array<string, mixed> $caseData  The case as the sender read it.
 	 * @param string               $recipient The address the mail went to.
-	 * @param DateTimeImmutable    $sent      When it went out.
+	 * @param DateTimeImmutable|null $sent    When it went out; now when not given.
 	 *
 	 * @return array{status: string, overrunDays: int}|null What was recorded, or null.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
-	public function recordIfFirst(string $caseId, array $caseData, string $recipient, DateTimeImmutable $sent): ?array {
+	public function recordIfFirst(string $caseId, array $caseData, string $recipient, ?DateTimeImmutable $sent = null): ?array {
 		if (trim((string)($caseData['firstResponseAt'] ?? '')) !== '' || $this->isToTheRequester(caseData: $caseData, recipient: $recipient) === false) {
 			return null;
 		}
@@ -95,7 +101,7 @@ class FirstResponseOnSend {
 		return $this->outcomes->record(
 			caseId: $caseId,
 			due: $this->dueFrom(start: $start, term: $term),
-			sent: $sent,
+			sent: ($sent ?? new DateTimeImmutable()),
 			countingMode: $term['countingMode'],
 		);
 	}//end recordIfFirst()

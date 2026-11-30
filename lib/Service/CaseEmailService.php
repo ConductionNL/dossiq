@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\RecipientOptedOutException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseEmailServiceInterface;
@@ -38,7 +37,6 @@ use OCA\Dossiq\Service\Email\CaseMailOptOut;
 use OCA\Dossiq\Service\Email\OutboundMailRules;
 use OCA\Dossiq\Service\Email\ReceivedEmail;
 use OCA\Dossiq\Service\Email\SentMailRecorder;
-use OCA\Dossiq\Service\Term\FirstResponseOnSend;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -86,10 +84,8 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @param CaseContactDirectory $contactDirectory Contact addresses registered on a case
 	 * @param OutboundMailRules $sending The outbound mail, the recipient allowlist and the opt-out.
 	 * @param CaseTimeline $timeline The one seam that writes a timeline entry
-	 * @param FirstResponseOnSend|null $firstResponse Records the case's first response when this mail is it.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -97,7 +93,6 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		private readonly CaseContactDirectory $contactDirectory,
 		private readonly OutboundMailRules $sending,
 		CaseTimeline $timeline,
-		private readonly ?FirstResponseOnSend $firstResponse = null,
 	) {
 		$this->recorder = new SentMailRecorder(repository: $repository, timeline: $timeline);
 	}//end __construct()
@@ -155,12 +150,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		// response (REQ-TCF-01, decision of 30 Nov 2026). The automatic
 		// acknowledgement of receipt leaves through the requester-notice
 		// channel, not through here, so it never counts.
-		$this->firstResponse?->recordIfFirst(
-			caseId: $send->caseId,
-			caseData: $send->caseData,
-			recipient: $send->recipient,
-			sent: new DateTimeImmutable(),
-		);
+		$this->sending->firstResponse?->recordIfFirst(caseId: $send->caseId, caseData: $send->caseData, recipient: $send->recipient);
 
 		return $this->sentResult(send: $send, messageId: $messageId);
 	}//end sendEmail()

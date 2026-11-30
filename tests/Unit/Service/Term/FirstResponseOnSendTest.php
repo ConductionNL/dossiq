@@ -26,7 +26,6 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
-use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Term\FirstResponseOnSend;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WorkingDayCalculator;
@@ -105,7 +104,6 @@ final class FirstResponseOnSendTest extends TestCase {
 			outcomes: $this->outcomes,
 			terms: $this->terms,
 			workingDays: $workingDays,
-			contacts: new CaseContactDirectory(),
 			slugs: $slugs,
 		);
 	}//end subject()
