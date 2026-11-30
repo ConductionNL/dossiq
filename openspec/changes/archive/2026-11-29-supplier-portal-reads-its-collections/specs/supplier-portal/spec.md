@@ -15,5 +15,5 @@ A signed-in supplier SHALL see on the portal the tenders, contracts, invoices an
 
 - **GIVEN** a message from the buyer in the supplier's inbox
 - **WHEN** the supplier replies
-- **THEN** the reply SHALL be stored as a `supplierMessage` from the supplier and shown to the buyer on the tender case
-- @e2e exclude the reply is made on portaliq's page; asserted on the contribution and the listener in PHPUnit
+- **THEN** the reply SHALL be stored as a `supplierMessage` from the supplier and shown to the buyer on the supplier (the Messages card of the supplier's detail page, every `supplierMessage` whose `supplierRef` is that supplier); a supplier reply SHALL carry no `caseRef`
+- @e2e exclude the reply is made on portaliq's page; asserted on the contribution and the listener in PHPUnit, and on the supplier detail page in `tests/vitest/supplierDetailMessages.spec.js`

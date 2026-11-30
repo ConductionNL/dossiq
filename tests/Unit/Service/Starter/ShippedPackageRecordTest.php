@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Starter;
 
+use OCA\Dossiq\Service\Starter\InstalledSetVersions;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCA\Dossiq\Service\Starter\ShippedFingerprint;
 use OCA\Dossiq\Service\Starter\ShippedLedgerTargets;
@@ -30,6 +31,10 @@ use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\StarterStoreHarness;
+use OCP\ICache;
+use OCP\ICacheFactory;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +45,7 @@ use Psr\Log\NullLogger;
  * Tests for the package record, the installed version and the stored-row stamp.
  */
 #[CoversClass(ShippedConfigurationService::class)]
+#[CoversClass(InstalledSetVersions::class)]
 #[UsesClass(ShippedFingerprint::class)]
 #[UsesClass(ShippedLedgerTargets::class)]
 #[UsesClass(ShippedRowShape::class)]
@@ -252,6 +258,116 @@ final class ShippedPackageRecordTest extends TestCase {
 	}//end over()
 
 	/**
+	 * A complete read is kept for the next request of the same reader, which
+	 * answers without reading the ledger.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAKeptReadAnswersTheNextRequest(): void {
+		$register = new CountingRegister();
+		$cache = new ArrayCache();
+		$harness = new StarterStoreHarness(test: $this, register: $register);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '1.2.0']);
+
+		self::assertSame(expected: '1.2.0', actual: $this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo'));
+		$next = $this->request(harness: $harness, cache: $cache, uid: 'alice');
+		self::assertSame(expected: '1.2.0', actual: $next->installedVersion(set: 'pkg-woo'));
+		self::assertSame(expected: '', actual: $next->installedVersion(set: 'pkg-never'));
+		self::assertSame(expected: [['_limit' => 5000]], actual: $register->searches[self::LEDGER_SCHEMA]);
+	}//end testAKeptReadAnswersTheNextRequest()
+
+	/**
+	 * A ledger write in one request makes the next request read the ledger
+	 * again, and see the new version.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAWriteIsSeenByTheNextRequest(): void {
+		$cache = new ArrayCache();
+		$harness = new StarterStoreHarness(test: $this);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '1.2.0']);
+		self::assertSame(expected: '1.2.0', actual: $this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo'));
+
+		$this->request(harness: $harness, cache: $cache, uid: 'admin')->recordPackage(set: 'pkg-woo', version: '1.3.0', digest: 'xyz');
+
+		self::assertSame(expected: '1.3.0', actual: $this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo'));
+	}//end testAWriteIsSeenByTheNextRequest()
+
+	/**
+	 * The ledger is read with the reader's rights, so another reader reads it
+	 * itself rather than taking a kept read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnotherReaderReadsTheLedgerItself(): void {
+		$register = new CountingRegister();
+		$cache = new ArrayCache();
+		$harness = new StarterStoreHarness(test: $this, register: $register);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '1.2.0']);
+
+		$this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo');
+		$this->request(harness: $harness, cache: $cache, uid: 'bob')->installedVersion(set: 'pkg-woo');
+
+		self::assertCount(expectedCount: 2, haystack: $register->searches[self::LEDGER_SCHEMA]);
+	}//end testAnotherReaderReadsTheLedgerItself()
+
+	/**
+	 * A whole-ledger read during which another request writes the ledger is
+	 * not kept: the next request reads the ledger again.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAReadDuringAWriteIsNotKept(): void {
+		$register = new InterruptedRegister();
+		$cache = new ArrayCache();
+		$harness = new StarterStoreHarness(test: $this, register: $register);
+		$harness->seed(schema: self::LEDGER_SCHEMA, uuid: 'w1', row: ['set' => 'pkg-woo', 'setVersion' => '1.2.0']);
+		$writer = $this->request(harness: $harness, cache: $cache, uid: 'admin');
+		$register->during = static function () use ($writer): void {
+			$writer->recordPackage(set: 'pkg-woo', version: '9.0.0', digest: 'xyz');
+		};
+
+		self::assertSame(expected: '1.2.0', actual: $this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo'));
+		$register->during = null;
+
+		self::assertSame(expected: '9.0.0', actual: $this->request(harness: $harness, cache: $cache, uid: 'alice')->installedVersion(set: 'pkg-woo'));
+	}//end testAReadDuringAWriteIsNotKept()
+
+	/**
+	 * A service as one request builds it: over the harness, with the shared
+	 * cache and the named reader.
+	 *
+	 * @param StarterStoreHarness $harness The store and its rows.
+	 * @param ArrayCache          $cache   The cache every request shares.
+	 * @param string              $uid     The reader.
+	 *
+	 * @return ShippedConfigurationService
+	 */
+	private function request(StarterStoreHarness $harness, ArrayCache $cache, string $uid): ShippedConfigurationService {
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($cache);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new ShippedConfigurationService(
+			store: $harness->store,
+			sets: new ShippedSets(installed: new InstalledSetVersions(cacheFactory: $factory, userSession: $session)),
+			fingerprint: new ShippedFingerprint(),
+			logger: new NullLogger(),
+		);
+	}//end request()
+
+	/**
 	 * The ledger is available when its schema is configured, and not otherwise.
 	 *
 	 * @return void
@@ -413,4 +529,114 @@ class CountingRegister extends InMemoryRegister {
 		$this->searches[$schema][] = $filters;
 		return parent::searchObjectsBySlug(register: $register, schema: $schema, filters: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end searchObjectsBySlug()
+}//end class
+
+/**
+ * The in-memory register, running a callback after a whole-ledger read has
+ * collected its rows and before it answers: another request writing meanwhile.
+ */
+class InterruptedRegister extends InMemoryRegister {
+
+	/**
+	 * What runs during a whole-ledger read, or null.
+	 *
+	 * @var (callable(): void)|null
+	 */
+	public $during = null;
+
+	/**
+	 * @param string               $register      Ignored.
+	 * @param string               $schema        The schema slug.
+	 * @param array<string, mixed> $filters       Equality filters.
+	 * @param bool                 $_rbac         Passed on.
+	 * @param bool                 $_multitenancy Passed on.
+	 *
+	 * @return array<int, array<string, mixed>> The matching rows, as they were before the callback ran.
+	 */
+	public function searchObjectsBySlug(
+		string $register,
+		string $schema,
+		array $filters = [],
+		bool $_rbac = true,
+		bool $_multitenancy = true,
+	): array {
+		$rows = parent::searchObjectsBySlug(register: $register, schema: $schema, filters: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		$during = $this->during;
+		if ($during !== null && ($filters['_limit'] ?? null) === InstalledSetVersions::READ_LIMIT) {
+			$this->during = null;
+			$during();
+		}
+
+		return $rows;
+	}//end searchObjectsBySlug()
+}//end class
+
+/**
+ * A distributed cache in memory, shared by the requests of one test.
+ */
+class ArrayCache implements ICache {
+
+	/**
+	 * The kept values.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $values = [];
+
+	/**
+	 * @param string $key The key.
+	 *
+	 * @return mixed The value, or null.
+	 */
+	public function get($key) {
+		return ($this->values[$key] ?? null);
+	}//end get()
+
+	/**
+	 * @param string $key   The key.
+	 * @param mixed  $value The value.
+	 * @param int    $ttl   Ignored.
+	 *
+	 * @return bool
+	 */
+	public function set($key, $value, $ttl = 0) {
+		$this->values[$key] = $value;
+		return true;
+	}//end set()
+
+	/**
+	 * @param string $key The key.
+	 *
+	 * @return bool
+	 */
+	public function hasKey($key) {
+		return array_key_exists($key, $this->values);
+	}//end hasKey()
+
+	/**
+	 * @param string $key The key.
+	 *
+	 * @return bool
+	 */
+	public function remove($key) {
+		unset($this->values[$key]);
+		return true;
+	}//end remove()
+
+	/**
+	 * @param string $prefix The prefix.
+	 *
+	 * @return bool
+	 */
+	public function clear($prefix = '') {
+		$this->values = [];
+		return true;
+	}//end clear()
+
+	/**
+	 * @return bool
+	 */
+	public static function isAvailable(): bool {
+		return true;
+	}//end isAvailable()
 }//end class
