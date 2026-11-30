@@ -22,13 +22,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\CallbackRetrySchedule;
 use OCA\Dossiq\Service\Kcc\CallbackService;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Writes go to the configured callback schema; an agent only cancels and
@@ -240,7 +241,7 @@ class CallbackServicePersistenceTest extends TestCase {
 	public function testTheOwnerCancels(): void {
 		$register = self::register(stored: ['cb-1' => ['preferredAgent' => 'alice', 'status' => 'attempted', 'nextAttemptAt' => '2026-11-14T10:00:00+00:00']]);
 
-		$saved = $this->service(objectService: $register)->cancel(id: 'cb-1', agentId: 'alice');
+		$saved = $this->service(objectService: $register)->cancel(id: 'cb-1', caller: new KccCaller(agentId: 'alice', seesEveryAgent: false));
 
 		$cancelled = ['preferredAgent' => 'alice', 'status' => 'cancelled', 'nextAttemptAt' => null];
 		$this->assertSame(['id' => 'cb-1'] + $cancelled, $saved);
@@ -256,10 +257,10 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register(stored: ['cb-1' => ['preferredAgent' => 'alice', 'status' => 'scheduled']]);
 		$service = $this->service(objectService: $register);
 
-		$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'bob')));
+		$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: 'cb-1', caller: new KccCaller(agentId: 'bob', seesEveryAgent: false))));
 		$this->assertCount(1, $register->calls);
 
-		$this->assertSame('cancelled', $service->cancel(id: 'cb-1', agentId: 'bob', isPrivileged: true)['status']);
+		$this->assertSame('cancelled', $service->cancel(id: 'cb-1', caller: new KccCaller(agentId: 'bob', seesEveryAgent: true))['status']);
 	}//end testAnotherAgentsCallbackIsNotFoundUnlessPrivileged()
 
 	/**
@@ -272,7 +273,7 @@ class CallbackServicePersistenceTest extends TestCase {
 		$service = $this->service(objectService: $register);
 
 		foreach (['gone', 'empty', 'boom'] as $id) {
-			$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: $id, agentId: 'alice', isPrivileged: true)));
+			$this->assertSame('Callback request not found', $this->refusal(static fn () => $service->cancel(id: $id, caller: new KccCaller(agentId: 'alice', seesEveryAgent: true))));
 		}
 
 		$this->assertSame([], array_filter($register->calls, static fn (array $call): bool => $call[0] === 'saveObject'));
@@ -288,8 +289,8 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register(stored: ['cb-1' => ['id' => 'cb-1'], 'cb-2' => 'not a row']);
 		$service = $this->service(objectService: $register);
 
-		$this->assertSame([['id' => 'cb-1'], []], $service->list(filters: ['status' => 'scheduled'], agentId: 'alice'));
-		$service->list(filters: ['status' => ''], agentId: 'alice', isPrivileged: true);
+		$this->assertSame([['id' => 'cb-1'], []], $service->list(filters: ['status' => 'scheduled'], caller: new KccCaller(agentId: 'alice', seesEveryAgent: false)));
+		$service->list(filters: ['status' => ''], caller: new KccCaller(agentId: 'alice', seesEveryAgent: true));
 
 		$this->assertSame(
 			[
@@ -326,8 +327,8 @@ class CallbackServicePersistenceTest extends TestCase {
 		$register = self::register();
 		foreach ([['register' => '4'], ['callback_request_schema' => '9']] as $config) {
 			$service = $this->service(objectService: $register, config: $config);
-			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->list(filters: [], agentId: 'alice')));
-			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->cancel(id: 'cb-1', agentId: 'alice')));
+			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->list(filters: [], caller: new KccCaller(agentId: 'alice', seesEveryAgent: false))));
+			$this->assertSame('KCC callback schema is not configured', $this->refusal(static fn () => $service->cancel(id: 'cb-1', caller: new KccCaller(agentId: 'alice', seesEveryAgent: false))));
 		}
 
 		$this->assertSame([], $register->calls);
