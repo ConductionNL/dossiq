@@ -2,9 +2,9 @@
 
 ## Why
 
-Boards DqSociaalDomein and DqHandhaving draw the side card Historie with rows 10px above and below ("Inzage medisch
+Boards DqSocialDomain and DqEnforcement draw the side card Historie with rows 10px above and below ("Inzage medisch
 verslag" over "Fatma Kaya · doel onderzoek · 6 okt"; "Advies berekend" over "Systeem · 24 okt 13:37"), the first row
-10px under the title. The board look pads a stacked history row 12px, as DqTaak draws it, so r34 read DqSociaalDomein
+10px under the title. The board look pads a stacked history row 12px, as DqTask draws it, so r34 read DqSocialDomain
 Historie content.gapBelowTitle 21 > 23.7.
 
 ## What changes

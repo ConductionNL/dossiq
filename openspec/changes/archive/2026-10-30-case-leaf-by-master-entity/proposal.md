@@ -2,7 +2,7 @@
 
 ## Why
 
-Pipelinq's client page (boards PqKlant and PqOrganisatie) lists the client's cases: a Zaken card in the overview, an Open zaken card in the side column and a Zaken tab. Pipelinq does not hold dossiq's party uuids. It holds the master entity its client shares with dossiq's brpPerson or kvkCompany (`masterEntityRef`). Dossiq already reads pipelinq's tickets this way (pipelinq's TicketLeafProvider); this is the same leaf in the other direction.
+Pipelinq's client page (boards PqCustomer and PqOrganisation) lists the client's cases: a Zaken card in the overview, an Open zaken card in the side column and a Zaken tab. Pipelinq does not hold dossiq's party uuids. It holds the master entity its client shares with dossiq's brpPerson or kvkCompany (`masterEntityRef`). Dossiq already reads pipelinq's tickets this way (pipelinq's TicketLeafProvider); this is the same leaf in the other direction.
 
 ## What changes
 

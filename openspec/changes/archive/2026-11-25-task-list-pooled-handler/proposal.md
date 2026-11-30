@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken shows a task nobody has claimed with its team in the Behandelaar column: "TW  Team Woo, niet geclaimd".
+Board DqTasks shows a task nobody has claimed with its team in the Behandelaar column: "TW  Team Woo, niet geclaimd".
 The list showed a dash.
 
 ## What changes

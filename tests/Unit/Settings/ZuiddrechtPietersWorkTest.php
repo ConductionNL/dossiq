@@ -2,7 +2,7 @@
 
 /**
  * Example data for the work boards: the cases Pieter Jansen works on
- * (DqMijnWerk, DqTaken, DqTaak) and the tasks on them, one per priority,
+ * (DqMyWork, DqTasks, DqTask) and the tasks on them, one per priority,
  * one finished and one still in the team's pool.
  *
  * @category Test
@@ -72,7 +72,7 @@ class ZuiddrechtPietersWorkTest extends TestCase {
 	}//end testTheWorkBoardsCasesAreInTheSet()
 
 	/**
-	 * Seven tasks: the hearing on the objection, every priority, one done, one in the pool and Anouk's concept decision (DqTaken).
+	 * Seven tasks: the hearing on the objection, every priority, one done, one in the pool and Anouk's concept decision (DqTasks).
 	 *
 	 * @return void
 	 */

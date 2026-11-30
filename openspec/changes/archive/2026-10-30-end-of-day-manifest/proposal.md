@@ -2,7 +2,7 @@
 
 ## Why
 
-"Close out your day" (DqDagAfsluiten) was a custom Vue view of about 880 lines. Ruben decided (20 October 2026) that it
+"Close out your day" (DqCloseDay) was a custom Vue view of about 880 lines. Ruben decided (20 October 2026) that it
 moves onto the standard manifest setup, losing nothing, and that the day lists are worked out on the server so
 "Recorded today" survives a reload. "Ready to record" (typed, not yet recorded notes) stays browser-only, as a figure
 inside the list that holds the notes.

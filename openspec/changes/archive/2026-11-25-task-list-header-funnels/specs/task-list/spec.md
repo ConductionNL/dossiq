@@ -13,7 +13,7 @@
 The task list's Subject, Status, Priority and Deadline columns SHALL filter on the task inbox's search fields
 (`objectUuid`, `state`, `priority`, `dueAt`), so their headers carry a funnel that writes the sidebar's filter.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** the task list with the month's deadline filter
 - **THEN** Onderwerp, Status, Prioriteit and Deadline carry a funnel, the Deadline one active

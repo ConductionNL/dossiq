@@ -17,7 +17,7 @@ Flow starten says what it offers and where the list comes from.
 The Start a flow dialog SHALL list the case type's startable flows under the legend "Sub-process", SHALL say beneath
 them that only flows the case type allows are listed, and SHALL confirm with "Start it".
 
-#### Scenario: DqZaakDialogen
+#### Scenario: DqCaseDialogs
 
 - **WHEN** the handler opens Flow starten on a case whose type lists flows
 - **THEN** the flows are under "Deelproces" with their descriptions, "Alleen flows die het zaaktype toestaat." is beneath

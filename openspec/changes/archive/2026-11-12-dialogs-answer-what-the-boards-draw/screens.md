@@ -1,7 +1,7 @@
 # Screens
 
-- dossiq/DqVolgendeStap https://identity.conduction.nl/screens/board?id=dossiq/DqVolgendeStap
-- dossiq/DqBerichtVersturen https://identity.conduction.nl/screens/board?id=dossiq/DqBerichtVersturen
-- dossiq/DqZaakBesluiten https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBesluiten
-- dossiq/DqZaakLocatie https://identity.conduction.nl/screens/board?id=dossiq/DqZaakLocatie
-- dossiq/DqDocumentGenereren https://identity.conduction.nl/screens/board?id=dossiq/DqDocumentGenereren
+- dossiq/DqNextStep https://identity.conduction.nl/screens/board?id=dossiq/DqNextStep
+- dossiq/DqSendMessage https://identity.conduction.nl/screens/board?id=dossiq/DqSendMessage
+- dossiq/DqCaseDecisions https://identity.conduction.nl/screens/board?id=dossiq/DqCaseDecisions
+- dossiq/DqCaseLocation https://identity.conduction.nl/screens/board?id=dossiq/DqCaseLocation
+- dossiq/DqGenerateDocument https://identity.conduction.nl/screens/board?id=dossiq/DqGenerateDocument

@@ -2,7 +2,7 @@
 
 ## Why
 
-Requirement REQ-VTH-05 (vth-module) says the system supports annual supervision plans, and board DqToezichtplan draws the page:
+Requirement REQ-VTH-05 (vth-module) says the system supports annual supervision plans, and board DqSupervisionPlan draws the page:
 - the header "Supervision plan 2026", with Download and "Suggest a schedule";
 - the subtitle "Annual supervision plan: 150 inspections across hospitality, construction and environment", a Year | Quarter switch, and "Set categories and capacity";
 - four figures: Scheduled, Completed, Completion, Capacity and demand;

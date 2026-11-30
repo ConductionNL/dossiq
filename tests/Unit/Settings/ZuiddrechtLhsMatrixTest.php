@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqHandhaving and DqVthInstellingen: Zuiddrecht's own
+ * Example data for DqEnforcement and DqVthSettings: Zuiddrecht's own
  * enforcement matrix, version 2, with four consequence columns.
  *
  * @category Test

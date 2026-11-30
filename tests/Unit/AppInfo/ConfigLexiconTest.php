@@ -28,7 +28,7 @@ use OCP\Config\ValueType;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Dossiq declares the words of the top bar's search field (board DqKop) as a
+ * Dossiq declares the words of the top bar's search field (board DqHeader) as a
  * config lexicon default, translated to the board's Dutch, and leaves every
  * other key alone.
  */

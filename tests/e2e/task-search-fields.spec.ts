@@ -189,7 +189,7 @@ test.afterAll(async ({ playwright, baseURL }) => {
 async function openTasksWithFilters(page: any): Promise<any> {
 	await page.goto(TASKS_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	// Board DqTaken opens on this month's deadlines (manifest defaultFilters
+	// Board DqTasks opens on this month's deadlines (manifest defaultFilters
 	// dueAt, a removable chip). A task seeded ten working days out falls in
 	// the next month, and with no row the list draws no table; clear it.
 	const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })

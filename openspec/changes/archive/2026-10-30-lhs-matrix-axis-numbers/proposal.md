@@ -2,7 +2,7 @@
 
 ## Why
 
-DqHandhaving numbers the LHS matrix axes: "Gedrag 1: welwillend" to "Gedrag 4: crimineel" and "Gevolg A: gering" to
+DqEnforcement numbers the LHS matrix axes: "Gedrag 1: welwillend" to "Gedrag 4: crimineel" and "Gevolg A: gering" to
 "Gevolg C: ernstig", which is how the advice names a cell ("gedrag 2 en gevolg C"). The matrix said "Gedrag: welwillend"
 and "Gevolg: gering", so a row or column could not be named by its number.
 

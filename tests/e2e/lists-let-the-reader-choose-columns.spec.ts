@@ -268,7 +268,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 		await page.goto(TASKS_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		// The page opens on this month's deadlines (defaultFilters dueAt,
-		// board DqTaken). Which rows that leaves is not this test's question,
+		// board DqTasks). Which rows that leaves is not this test's question,
 		// and on a month's last day it can leave none, so the chip is cleared.
 		const clearAll = page.getByText(/^(Clear all|Alles wissen)$/)
 		if (await clearAll.isVisible()) {

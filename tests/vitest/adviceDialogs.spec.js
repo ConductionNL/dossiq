@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The two advice dialogs the case page opens: asking for advice (board
- * DqZaakBesluiten, "Advies vragen") and giving it (board DqZaak, "Advies
+ * DqCaseDecisions, "Advies vragen") and giving it (board DqCase, "Advies
  * uitbrengen"). Each posts once, tells the page, and keeps a refusal in the
  * dialog in the server's words.
  *

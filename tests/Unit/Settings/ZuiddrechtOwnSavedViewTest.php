@@ -85,7 +85,7 @@ class ZuiddrechtOwnSavedViewTest extends TestCase {
 	}//end testItsConditionsAreTheShippedDefaultViews()
 
 	/**
-	 * Pieter also owns "Wacht op inwoner", the view the DqFilterBeheren, -Bewerken, -Delen and
+	 * Pieter also owns "Wacht op inwoner", the view the DqManageFilters, -Bewerken, -Delen and
 	 * -Verwijderen boards open; its conditions are the case list's "Waiting on the applicant" lens.
 	 *
 	 * @return void
@@ -123,7 +123,7 @@ class ZuiddrechtOwnSavedViewTest extends TestCase {
 	}//end testPieterOwnsTheViewTheFilterBoardsOpen()
 
 	/**
-	 * DqFilterBeheren's Active line names what the view chose, not the list's own conditions:
+	 * DqManageFilters's Active line names what the view chose, not the list's own conditions:
 	 * the view's filter is "waiting on the applicant" alone, and the conditions every case list
 	 * applies (not hidden, not a draft, still open) are locked, so they show no chip.
 	 *

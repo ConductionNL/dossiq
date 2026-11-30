@@ -26,112 +26,112 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Zaak registreren in een dialoog (zaaktype, aanvrager, velden) | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNieuweZaak) |
-| Zaak aanmaken vanuit een contact of inwoner | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNieuweZaak), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisatie) |
+| Zaak registreren in een dialoog (zaaktype, aanvrager, velden) | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNewCase) |
+| Zaak aanmaken vanuit een contact of inwoner | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNewCase), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisation) |
 | Wachtrij voor binnengekomen documenten (toewijzen of afwijzen) |  |
 | Zaken aanmaken via de API |  |
-| Geplande en terugkerende zaken | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen), [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakGerelateerd) |
-| Intake routeren naar afdeling of rol | [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamwachtrij) |
-| Zaak starten vanaf het dashboard | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMijnWerk) |
-| Dubbele zaken herkennen bij de intake | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNieuweZaak) |
+| Geplande en terugkerende zaken | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs), [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseRelated) |
+| Intake routeren naar afdeling of rol | [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamQueue) |
+| Zaak starten vanaf het dashboard | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMyWork) |
+| Dubbele zaken herkennen bij de intake | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNewCase) |
 
 ### Zaken dagelijks behandelen
 
 | Capability | Scherm |
 |---|---|
-| Zaaknummer uit een masker of reeks | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Zaak toewijzen, oppakken en teruggeven | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAanMijToegewezen), [MijnTeam](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMijnTeam), [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamwachtrij), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| Zaak toewijzen aan een team of afdeling met rol | [Overdragen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOverdragen), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
-| Bulkacties op de zakenlijst | [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Labels op zaken | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Zaak kopiëren | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen), [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakMeer) |
-| Deelzaken, gerelateerde zaken en hiërarchie | [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakGerelateerd) |
-| Afgesloten zaak heropenen | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
-| Zaak verwijderen met controle | [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakMeer) |
-| Favorieten en recent geopend | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMijnWerk) |
-| Zaakpagina die live bijwerkt | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| Ruwe zaakgegevens inzien voor beheerders (data, variabelen, logs) | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen), [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakMeer) |
-| Twee zaken samenvoegen | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen) |
-| Automatisch rappelleren terwijl een zaak op een ander wacht | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen) |
-| Bewerkslot op de zaak, met de naam van wie hem vasthoudt | [ZaakSamenwerken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakSamenwerken) |
-| Een zaak delen met of overdragen aan een andere Nextcloud-omgeving | [ZaakSamenwerken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakSamenwerken) |
+| Zaaknummer uit een masker of reeks | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Zaak toewijzen, oppakken en teruggeven | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAssignedToMe), [MijnTeam](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMyTeam), [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamQueue), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| Zaak toewijzen aan een team of afdeling met rol | [Overdragen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqHandOver), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
+| Bulkacties op de zakenlijst | [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Labels op zaken | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Zaak kopiëren | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs), [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseMore) |
+| Deelzaken, gerelateerde zaken en hiërarchie | [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseRelated) |
+| Afgesloten zaak heropenen | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
+| Zaak verwijderen met controle | [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseMore) |
+| Favorieten en recent geopend | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMyWork) |
+| Zaakpagina die live bijwerkt | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| Ruwe zaakgegevens inzien voor beheerders (data, variabelen, logs) | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs), [ZaakMeer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseMore) |
+| Twee zaken samenvoegen | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs) |
+| Automatisch rappelleren terwijl een zaak op een ander wacht | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs) |
+| Bewerkslot op de zaak, met de naam van wie hem vasthoudt | [ZaakSamenwerken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseCollaborate) |
+| Een zaak delen met of overdragen aan een andere Nextcloud-omgeving | [ZaakSamenwerken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseCollaborate) |
 
 ### Taken en werkvoorraad
 
 | Capability | Scherm |
 |---|---|
-| Taken met een formulier | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaak) |
-| Vervaldatum op taken | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaak), [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken), [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakTaken) |
-| Taak toewijzen, oppakken, teruggeven of naar een team | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaak), [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken) |
-| Taken automatisch naar de behandelaar | [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakTaken) |
+| Taken met een formulier | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTask) |
+| Vervaldatum op taken | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTask), [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks), [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTasks) |
+| Taak toewijzen, oppakken, teruggeven of naar een team | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTask), [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks) |
+| Taken automatisch naar de behandelaar | [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTasks) |
 | Taken toewijzen aan externe partners |  |
-| Persoonlijke wachtrij op urgentie en termijn, met een werklastoverzicht van het team | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAanMijToegewezen), [MijnTeam](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMijnTeam), [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamwachtrij), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqUwWachtrij) |
+| Persoonlijke wachtrij op urgentie en termijn, met een werklastoverzicht van het team | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAssignedToMe), [MijnTeam](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMyTeam), [Teamwachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTeamQueue), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqYourQueue) |
 
 ### Termijnbewaking
 
 | Capability | Scherm |
 |---|---|
-| Opschorten en hervatten met reden of termijn | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
-| Wettelijke termijn en servicetermijn per zaaktype met streefdatum | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| Te-laat- en urgentie-indicator op zaak en lijst | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Herinneringen op een zaak met een verantwoordelijke | [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqUwWachtrij), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen) |
-| Termijn verlengen of wijzigen met reden | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
+| Opschorten en hervatten met reden of termijn | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
+| Wettelijke termijn en servicetermijn per zaaktype met streefdatum | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| Te-laat- en urgentie-indicator op zaak en lijst | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Herinneringen op een zaak met een verantwoordelijke | [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqYourQueue), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs) |
+| Termijn verlengen of wijzigen met reden | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
 | Termijnmeldingen per mail |  |
-| Mijlpalen met geplande intervallen | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Mijlpalen met geplande intervallen | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 | Timers in het proces |  |
-| Opschorttermijn met automatisch hervatten | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
+| Opschorttermijn met automatisch hervatten | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
 | Einddatum schuift op bij weekend of feestdag |  |
-| Eén werkdagenkalender, op één plek beheerd | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInstellingenAlgemeen) |
-| Opschorten geeft de gepauzeerde tijd terug aan de termijn | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Eén werkdagenkalender, op één plek beheerd | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSettingsGeneral) |
+| Opschorten geeft de gepauzeerde tijd terug aan de termijn | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 | Escalatieladder met meerdere stappen bij een overschreden termijn |  |
-| Een termijn eindigt op een dag, niet op een tijdstip | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Een termijn eindigt op een dag, niet op een tijdstip | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 
 ### Notities, meldingen en de zaaktijdlijn
 
 | Capability | Scherm |
 |---|---|
-| Notities op de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
-| Eén communicatietijdlijn per zaak (notities, mail, berichten) | [ZaakContact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakContact), [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
+| Notities op de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
+| Eén communicatietijdlijn per zaak (notities, mail, berichten) | [ZaakContact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseContact), [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
 | Meldingen in de app |  |
-| Interne of openbare zichtbaarheid per tijdlijnregel | [ZaakContact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakContact), [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
+| Interne of openbare zichtbaarheid per tijdlijnregel | [ZaakContact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseContact), [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
 
 ### Betrokkenen en contacten op de zaak
 
 | Capability | Scherm |
 |---|---|
-| Betrokkenen op de zaak met rollen | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
-| Register van personen en organisaties | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacten), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisatie), [Organisaties](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisaties) |
-| Alles van een contact in één beeld (zaken, documenten, communicatie) | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisatie) |
-| Organisatieboom en medewerkersgids | [Afdelingen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAfdelingen) |
-| Gemachtigde op een zaak | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
-| Aanvrager als kaart in de kop van de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Betrokkenen op de zaak met rollen | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
+| Register van personen en organisaties | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacts), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisation), [Organisaties](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisations) |
+| Alles van een contact in één beeld (zaken, documenten, communicatie) | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Organisatie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqOrganisation) |
+| Organisatieboom en medewerkersgids | [Afdelingen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDepartments) |
+| Gemachtigde op een zaak | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
+| Aanvrager als kaart in de kop van de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 
 ### Zoeken en opgeslagen lijsten
 
 | Capability | Scherm |
 |---|---|
-| Uitgebreid zoeken met velden per zaaktype | [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Persoonlijke opgeslagen zoekopdrachten | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
-| Zelf kolommen kiezen in lijsten | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
+| Uitgebreid zoeken met velden per zaaktype | [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Persoonlijke opgeslagen zoekopdrachten | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
+| Zelf kolommen kiezen in lijsten | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
 | Zoekresultaten gefilterd op toegangsrechten |  |
-| Zoeken in eigen objecten | [Zoekresultaten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZoekresultaten) |
-| Zoeken in taken | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken) |
-| Lijsten exporteren naar CSV of XLSX | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaken), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaken) |
+| Zoeken in eigen objecten | [Zoekresultaten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSearchResults) |
+| Zoeken in taken | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks) |
+| Lijsten exporteren naar CSV of XLSX | [Taken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTasks), [Zaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCases) |
 
 ### Kaartweergave met PDOK
 
 | Capability | Scherm |
 |---|---|
-| Zaaklocatie (adres, coördinaten) op de kaart | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZakenKaart) |
-| Pand of adres als betrokken object (BAG) | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| Zoekresultaten op de kaart | [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZakenKaart) |
-| Kaart- en geodiensten (PDOK, BAG, ArcGIS) | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZakenKaart) |
+| Zaaklocatie (adres, coördinaten) op de kaart | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCasesMap) |
+| Pand of adres als betrokken object (BAG) | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| Zoekresultaten op de kaart | [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCasesMap) |
+| Kaart- en geodiensten (PDOK, BAG, ArcGIS) | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZakenKaart](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCasesMap) |
 
 ### Bezwaar en beroep
 
 | Capability | Scherm |
 |---|---|
-| Bezwaar en beroep behandelen | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBesluiten) |
+| Bezwaar en beroep behandelen | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDecisions) |
 
 ## Zaaktypen en flows
 
@@ -139,43 +139,43 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Getypeerd gegevensschema per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
-| Zaaktypeversies met concept, publiceren en activeren | [Zaaktype](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktype), [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht) |
-| Instelbare statussen met kleur en volgorde | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht) |
-| Zaaktype of versie van een lopende zaak wijzigen | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen) |
-| Eigen objecten gekoppeld aan zaken | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen), [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakGerelateerd) |
-| Zaaktypen bewerken in de interface | [Zaaktype](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktype), [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht), [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
-| Inrichting als code: zaaktypen importeren en exporteren | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogus), [Zaaktypen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypen) |
-| Eigen velden per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
-| Keuzelijsten en codelijsten | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
-| Objecttypen beheren | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogus) |
+| Getypeerd gegevensschema per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
+| Zaaktypeversies met concept, publiceren en activeren | [Zaaktype](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseType), [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview) |
+| Instelbare statussen met kleur en volgorde | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview) |
+| Zaaktype of versie van een lopende zaak wijzigen | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs) |
+| Eigen objecten gekoppeld aan zaken | [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs), [ZaakGerelateerd](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseRelated) |
+| Zaaktypen bewerken in de interface | [Zaaktype](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseType), [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview), [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
+| Inrichting als code: zaaktypen importeren en exporteren | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogue), [Zaaktypen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypes) |
+| Eigen velden per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
+| Keuzelijsten en codelijsten | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
+| Objecttypen beheren | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogue) |
 | Inrichtingsfouten opsporen |  |
-| Regels per zaaktype (voorwaarden en acties) | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht) |
-| Moeder- en kindzaaktypen (overerving) | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht), [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
-| Catalogus met mappen voor zaaktypen, attributen en sjablonen | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogus) |
+| Regels per zaaktype (voorwaarden en acties) | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview) |
+| Moeder- en kindzaaktypen (overerving) | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview), [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
+| Catalogus met mappen voor zaaktypen, attributen en sjablonen | [Catalogus](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCatalogue) |
 
 ### Zaakpagina-indeling en formulieren per zaaktype
 
 | Capability | Scherm |
 |---|---|
-| Instelbare lijstkolommen per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
+| Instelbare lijstkolommen per zaaktype | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
 
 ### Meertalige zaaktypen
 
 | Capability | Scherm |
 |---|---|
-| Vertalingen beheren in de interface | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht) |
+| Vertalingen beheren in de interface | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview) |
 
 ### Workflow-engine met voorwaarden en acties
 
 | Capability | Scherm |
 |---|---|
-| Lineaire fasen per zaaktype | [Werkbord](https://identity.conduction.nl/screens/board.html?id=dossiq/DqWerkbord), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| Checklist per fase | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaak), [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
+| Lineaire fasen per zaaktype | [Werkbord](https://identity.conduction.nl/screens/board.html?id=dossiq/DqWorkBoard), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| Checklist per fase | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTask), [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
 | Automatische acties bij een fase- of procesovergang (sjablonen, mails, gerelateerde zaken) |  |
-| Deelprocessen en bouwblokken, te starten vanuit de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDialogen) |
+| Deelprocessen en bouwblokken, te starten vanuit de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakDialogen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDialogs) |
 | Regelengine (voorwaarden naar een veld- of actie-uitkomst) |  |
-| Voortgangs- of fasewidget op de zaakpagina | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Voortgangs- of fasewidget op de zaakpagina | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 | Velden vullen en datums berekenen met formules |  |
 | Webhooks en event-outbox op zaakgebeurtenissen |  |
 
@@ -183,10 +183,10 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Resultaat uit een instelbare lijst per zaaktype | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqVolgendeStap) |
+| Resultaat uit een instelbare lijst per zaaktype | [VolgendeStap](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNextStep) |
 | Beslistabellen (DMN) |  |
-| Formeel besluit vastleggen | [Besluit](https://identity.conduction.nl/screens/board.html?id=dossiq/DqBesluit), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBesluiten) |
-| Besluitbrief als stap in de flow | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDocumentGenereren), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBesluiten) |
+| Formeel besluit vastleggen | [Besluit](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDecision), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDecisions) |
+| Besluitbrief als stap in de flow | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqGenerateDocument), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDecisions) |
 
 ## Documenten en archief
 
@@ -194,33 +194,33 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Document als metadatarecord met bestanden | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Mappenstructuur binnen een zaak | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Bestandsversies bekijken, downloaden en terugzetten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Documentmetadata (type, status, vertrouwelijkheid, richting, datums) | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Labels op documenten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Samenvoegen tot pdf, kopiëren naar een andere zaak | [DocumentenBeheer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDocumentenBeheer) |
+| Document als metadatarecord met bestanden | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Mappenstructuur binnen een zaak | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Bestandsversies bekijken, downloaden en terugzetten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Documentmetadata (type, status, vertrouwelijkheid, richting, datums) | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Labels op documenten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Samenvoegen tot pdf, kopiëren naar een andere zaak | [DocumentenBeheer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqManageDocuments) |
 | Volledige tekst van bestanden doorzoekbaar |  |
-| Virusscan en integriteitscontrole | [DocumentenBeheer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDocumentenBeheer) |
-| Uploaden door te slepen | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Afzenders en ontvangers van documenten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
+| Virusscan en integriteitscontrole | [DocumentenBeheer](https://identity.conduction.nl/screens/board.html?id=dossiq/DqManageDocuments) |
+| Uploaden door te slepen | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Afzenders en ontvangers van documenten | [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
 
 ### Documenten bewerken, genereren en ondertekenen
 
 | Capability | Scherm |
 |---|---|
-| Documenten beoordelen en goedkeuren | [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqUwWachtrij), [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Document genereren uit een sjabloon met samenvoegvelden | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDocumentGenereren) |
-| Digitaal ondertekenen | [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBesluiten) |
-| Bibliotheek met documentsjablonen | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDocumentGenereren) |
+| Documenten beoordelen en goedkeuren | [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqYourQueue), [ZaakDocumenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Document genereren uit een sjabloon met samenvoegvelden | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqGenerateDocument) |
+| Digitaal ondertekenen | [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDecisions) |
+| Bibliotheek met documentsjablonen | [DocumentGenereren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqGenerateDocument) |
 
 ### Archivering naar e-Depot
 
 | Capability | Scherm |
 |---|---|
-| Archiefexport van afgesloten zaken (XML, SIP, TMLO/MDTO) | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchiveren), [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Het resultaat bepaalt waardering en bewaartermijn | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchiveren), [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Bewaartermijn, vernietigingsdatum en automatische vernietiging | [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
+| Archiefexport van afgesloten zaken (XML, SIP, TMLO/MDTO) | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchive), [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Het resultaat bepaalt waardering en bewaartermijn | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchive), [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Bewaartermijn, vernietigingsdatum en automatische vernietiging | [ZaakArchivering](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
 
 ### Woo-verzoeken met lakken en publiceren
 
@@ -228,7 +228,7 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 |---|---|
 | Documenten anonimiseren en lakken | [Lakken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqLakken) |
 | Document publiceren naar portaal of website | [Publiceren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqPubliceren) |
-| Woo-verzoek met beoordeling en lakken per document | [Besluit](https://identity.conduction.nl/screens/board.html?id=dossiq/DqBesluit), [Publiceren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqPubliceren), [WooVerzoeken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqWooVerzoeken) |
+| Woo-verzoek met beoordeling en lakken per document | [Besluit](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDecision), [Publiceren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqPubliceren), [WooVerzoeken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqWooVerzoeken) |
 
 ## Communicatie met inwoners
 
@@ -236,17 +236,17 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Mail uit een postvak wordt een zaak | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
-| Mailen vanuit de zaak met sjablonen en zaakdocumenten | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
-| Postvak van de organisatie, met toewijzen aan een zaak | [Postvak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqPostvak) |
-| .msg- of .eml-bestanden in een zaak importeren | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
-| Bibliotheek met mailsjablonen | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakEmail) |
+| Mail uit een postvak wordt een zaak | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
+| Mailen vanuit de zaak met sjablonen en zaakdocumenten | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
+| Postvak van de organisatie, met toewijzen aan een zaak | [Postvak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInbox) |
+| .msg- of .eml-bestanden in een zaak importeren | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
+| Bibliotheek met mailsjablonen | [ZaakEmail](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseEmail) |
 
 ### Digitale post aan inwoners
 
 | Capability | Scherm |
 |---|---|
-| Digitale post aan inwoners (Berichtenbox, Postex) | [BerichtVersturen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqBerichtVersturen) |
+| Digitale post aan inwoners (Berichtenbox, Postex) | [BerichtVersturen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSendMessage) |
 
 ### Burgerportaal Mijn Zaken
 
@@ -254,13 +254,13 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 |---|---|
 | Webformulier voor inwoners per zaaktype |  |
 | Wijzigingsvoorstellen van collega's of inwoners in een wachtrij |  |
-| Portaalrechten voor inwoners per zaak | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
+| Portaalrechten voor inwoners per zaak | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
 
 ### Afspraken maken
 
 | Capability | Scherm |
 |---|---|
-| Afspraken plannen | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTaak), [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakTaken) |
+| Afspraken plannen | [Taak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqTask), [ZaakTaken](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTasks) |
 
 ## Toegang en verantwoording
 
@@ -268,25 +268,25 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| Vertrouwelijkheidsniveau op de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
-| Bijzondere persoonsgegevens achter een extra recht | [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacten) |
-| Velden verborgen, verplicht of alleen-lezen per rol en zaakstatus | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeVelden) |
+| Vertrouwelijkheidsniveau op de zaak | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
+| Bijzondere persoonsgegevens achter een extra recht | [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacts) |
+| Velden verborgen, verplicht of alleen-lezen per rol en zaakstatus | [ZaaktypeVelden](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeFields) |
 | Applicatierollen |  |
 | Toegang tot gegevens op voorwaarden (attributen en beleid) |  |
-| Toegang met een einddatum | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
+| Toegang met een einddatum | [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
 | Rechten per veld |  |
-| Delegatie, mandaten en vervanging | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAanMijToegewezen), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqUwWachtrij), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBesluiten) |
-| Afwezigheid met een waarnemer die het werk ziet | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAanMijToegewezen), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqUwWachtrij) |
-| Volgers op een zaak, los van de behandelaar | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
+| Delegatie, mandaten en vervanging | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAssignedToMe), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqYourQueue), [ZaakBesluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDecisions) |
+| Afwezigheid met een waarnemer die het werk ziet | [AanMijToegewezen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqAssignedToMe), [UwWachtrij](https://identity.conduction.nl/screens/board.html?id=dossiq/DqYourQueue) |
+| Volgers op een zaak, los van de behandelaar | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
 
 ### Zaakhistorie, audittrail en verwerkingenlogging
 
 | Capability | Scherm |
 |---|---|
-| Versiegeschiedenis van zaakgegevens | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
-| Audittijdlijn op de zaakpagina | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
-| Audittrail inclusief lezen en inzien | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
-| Verwerkingsregister (AVG) per zaaktype | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaaktypeOverzicht) |
+| Versiegeschiedenis van zaakgegevens | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
+| Audittijdlijn op de zaakpagina | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
+| Audittrail inclusief lezen en inzien | [ZaakHistorie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
+| Verwerkingsregister (AVG) per zaaktype | [ZaaktypeOverzicht](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseTypeOverview) |
 
 ## Standaarden en koppelingen
 
@@ -312,8 +312,8 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 
 | Capability | Scherm |
 |---|---|
-| BRP en KvK bevragen | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNieuweZaak) |
-| Geheimhouding en adresafscherming | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacten), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakBetrokkenen) |
+| BRP en KvK bevragen | [NieuweZaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqNewCase) |
+| Geheimhouding en adresafscherming | [Contact](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContact), [Contacten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqContacts), [ZaakBetrokkenen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseParties) |
 
 ### DSO / Omgevingsloket
 
@@ -328,31 +328,31 @@ Achter elke capability staat het scherm waarop je hem ziet. De link opent het on
 | Capability | Scherm |
 |---|---|
 | Instelbare KPI-dashboards (teller, meter, grafiek) | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard) |
-| Persoonlijk dashboard met zelfgekozen widgets | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMijnWerk) |
-| Procesanalyse (heatmap, doorlooptijden) | [Procesanalyse](https://identity.conduction.nl/screens/board.html?id=dossiq/DqProcesanalyse) |
+| Persoonlijk dashboard met zelfgekozen widgets | [Dashboard](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDashboard), [MijnWerk](https://identity.conduction.nl/screens/board.html?id=dossiq/DqMyWork) |
+| Procesanalyse (heatmap, doorlooptijden) | [Procesanalyse](https://identity.conduction.nl/screens/board.html?id=dossiq/DqProcessAnalysis) |
 | API voor statistieken en rapportage |  |
 
 ### Subsidies, uren en zaakkosten
 
 | Capability | Scherm |
 |---|---|
-| Uren schrijven op een zaak | [DagAfsluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqDagAfsluiten), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
+| Uren schrijven op een zaak | [DagAfsluiten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCloseDay), [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
 
 ### Inrichting en app-instellingen
 
 | Capability | Scherm |
 |---|---|
-| Huisstijl en thema | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInstellingenAlgemeen) |
-| Koppelingen instellen in de interface, met geheimen | [Instellingen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInstellingen) |
-| Omgevingsinstellingen (meldingsteksten, portaalteksten, CORS) | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInstellingenAlgemeen) |
-| Wizard voor de eerste inrichting, met voorbeeldgegevens | [Instellen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqInstellen) |
+| Huisstijl en thema | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSettingsGeneral) |
+| Koppelingen instellen in de interface, met geheimen | [Instellingen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSettings) |
+| Omgevingsinstellingen (meldingsteksten, portaalteksten, CORS) | [InstellingenAlgemeen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSettingsGeneral) |
+| Wizard voor de eerste inrichting, met voorbeeldgegevens | [Instellen](https://identity.conduction.nl/screens/board.html?id=dossiq/DqSetup) |
 
 ### AI-assistentie
 
 | Capability | Scherm |
 |---|---|
-| Kennisbank met zichtbaarheid per rol | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaak) |
-| AI-assistent die acties voorstelt en na bevestiging uitvoert | [ZaakAssistent](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakAssistent) |
+| Kennisbank met zichtbaarheid per rol | [Zaak](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCase) |
+| AI-assistent die acties voorstelt en na bevestiging uitvoert | [ZaakAssistent](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseAssistant) |
 
 ## Verder lezen
 

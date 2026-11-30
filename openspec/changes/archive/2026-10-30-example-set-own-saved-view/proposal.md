@@ -2,7 +2,7 @@
 
 ## Why
 
-DqFilterBeheren, DqFilterBewerken, DqFilterDelen, DqFilterInMenu and DqFilterVerwijderen draw the cases list with the
+DqManageFilters, DqEditFilter, DqShareFilter, DqFilterInMenu and DqDeleteFilter draw the cases list with the
 side panel on Weergaven, where the handler's own views stand under "Mijn weergaven" with their row menu (Bewerken,
 Delen, Toevoegen aan menu, Verwijderen). That menu only exists on a view the reader owns, and the example data gave
 the handler the boards draw (Pieter Jansen) none, so four of the five boards could not be reached.

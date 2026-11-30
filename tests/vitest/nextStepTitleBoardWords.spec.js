@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqVolgendeStap titles the lifecycle menu "Wat u met deze zaak kunt doen"
+ * DqNextStep titles the lifecycle menu "Wat u met deze zaak kunt doen"
  * (coordinator 24 Oct: the board's words; only this string).
  *
- * @spec exclude board wording of one dialog title (DqVolgendeStap), translation only
+ * @spec exclude board wording of one dialog title (DqNextStep), translation only
  */
 
 import fs from 'fs'

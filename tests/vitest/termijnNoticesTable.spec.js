@@ -5,7 +5,7 @@
  * The notices-of-default table reads its register and schema where the table
  * widget (CnObjectListWidget) looks for them: on the content itself. Nested
  * under `source` the widget saw no schema, fetched nothing and drew its empty
- * state over three stored notices (DqTermijnen "Ingebrekestellingen en
+ * state over three stored notices (DqDeadlines "Ingebrekestellingen en
  * dwangsom", r33).
  *
  * @spec openspec/specs/notices-table-reads-its-schema/spec.md#requirement-the-notices-table-names-its-schema-where-the-table-reads-it
@@ -29,7 +29,7 @@ describe('the notices-of-default table', () => {
 		expect(notices.content.source).toBeUndefined()
 	})
 
-	it('sorts and filters from its column heads and carries the board\'s footnote (DqTermijnen r35)', () => {
+	it('sorts and filters from its column heads and carries the board\'s footnote (DqDeadlines r35)', () => {
 		expect(notices.content.sortable).toBe(true)
 		expect(notices.content.filterable).toBe(true)
 		expect(notices.content.footnote).toBe('A notice of default only counts once the decision term has passed (Awb 4:17). A fixed amount goes to the financial administration as a payment signal; the result comes back on the case.')
@@ -37,7 +37,7 @@ describe('the notices-of-default table', () => {
 		expect(nl[notices.content.footnote]).toBe('Een ingebrekestelling telt pas als de beslistermijn voorbij is (Awb 4:17). Een vastgesteld bedrag gaat als betaalsignaal naar de financiële administratie; het resultaat komt terug op de zaak.')
 	})
 
-	it('draws the case as a plain link, as DqTermijnen (r36: 15/600 title ink, board 14/400 link)', () => {
+	it('draws the case as a plain link, as DqDeadlines (r36: 15/600 title ink, board 14/400 link)', () => {
 		// A borderless object table keeps the board title-column look (DqDashboard's case list);
 		// a framed one in a card shows its first column plain. The dashboard card draws no frame either way.
 		expect(notices.content.borderless).toBeUndefined()

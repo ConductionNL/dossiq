@@ -2,7 +2,7 @@
 
 ## Why
 
-DqHandhaving draws an LHS recommendation for Molenweg 4, made by Lars de Koning: a serious violation, advice a penalty order (last onder dwangsom). The set's only recommendation is on Schuur Molenweg 3, and another on :8080 points at a case that does not exist.
+DqEnforcement draws an LHS recommendation for Molenweg 4, made by Lars de Koning: a serious violation, advice a penalty order (last onder dwangsom). The set's only recommendation is on Schuur Molenweg 3, and another on :8080 points at a case that does not exist.
 
 ## What changes
 

@@ -3,7 +3,7 @@
 ## Why
 
 The case-flow seed creates each status once. "Omgevingsvergunning kleine bouwactiviteit" was seeded before statuses
-carried a phase, so its statuses kept none and DqProcesanalyse drew "In behandeling" and "Bij commissie" as phase columns
+carried a phase, so its statuses kept none and DqProcessAnalysis drew "In behandeling" and "Bij commissie" as phase columns
 of their own. The board puts "Bij commissie" under Advies, where the seed said Besluit.
 
 ## What changes

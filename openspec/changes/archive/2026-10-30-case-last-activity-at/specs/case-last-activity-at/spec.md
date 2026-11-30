@@ -31,7 +31,7 @@ completed, and when a case is created without one. A case save that leaves the s
 `daysSinceActivity` SHALL count whole days from `lastActivityAt`, falling back to the creation date, and every stalled-cases
 list and its View all link SHALL sort on `lastActivityAt` ascending.
 
-#### Scenario: DqMijnTeam "Vastgelopen zaken"
+#### Scenario: DqMyTeam "Vastgelopen zaken"
 
 - **GIVEN** open cases last worked on 12, 8 and 6 days ago and others worked on today
 - **THEN** the card lists the three, longest idle first, with "12 dagen stil", "8 dagen stil", "6 dagen stil"

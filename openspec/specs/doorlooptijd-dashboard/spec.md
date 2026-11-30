@@ -59,7 +59,7 @@ The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case 
   - Within-SLA count and percentage
   - Average actual processing days
   - Target processing days (from `processingDeadline`)
-- **AND** the system MUST display "Naleving per zaaktype" as board DqDoorlooptijd draws it: a list with one row per case type, its name and its within-SLA percentage ("Omgevingsvergunning 50 %"), not a donut chart
+- **AND** the system MUST display "Naleving per zaaktype" as board DqLeadTime draws it: a list with one row per case type, its name and its within-SLA percentage ("Omgevingsvergunning 50 %"), not a donut chart
 
 #### Scenario: Case type with zero completed cases
 - **WHEN** a case type has zero completed cases in the selected date range
@@ -206,7 +206,7 @@ title the page carries, so the requirement was the stale half, not the tests.
 #### Scenario: Doorlooptijd page renders heading
 - **GIVEN** an authenticated user on the Dossiq app
 - **WHEN** they navigate to the doorlooptijd page
-- **THEN** the main content MUST render a "Lead time" page heading, as `src/manifest.json` declares the page's title (board DqDoorlooptijd)
+- **THEN** the main content MUST render a "Lead time" page heading, as `src/manifest.json` declares the page's title (board DqLeadTime)
 - **AND** the page MUST NOT show an Internal Server Error
 - **AND** the dashboard body MUST render its widgets, not page chrome alone
 
@@ -274,7 +274,7 @@ Dwell SHALL be reported per phase and per assignee.
 - **GIVEN** the Process mining page
 - **WHEN** you read the dwell table
 - **THEN** the headline column SHALL be titled "Werkuren" (en "Working hours")
-- **AND** a second column SHALL be titled "Klokuren" (en "Wall-clock hours"), as board DqProcesanalyse draws them
+- **AND** a second column SHALL be titled "Klokuren" (en "Wall-clock hours"), as board DqProcessAnalysis draws them
 
 #### Scenario: Per assignee
 @e2e tests/e2e/dwell-time-clock.spec.ts

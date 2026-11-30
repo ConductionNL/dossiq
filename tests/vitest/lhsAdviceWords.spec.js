@@ -4,7 +4,7 @@ import nl from '../../l10n/nl.json'
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqHandhaving: the override authority reads as the role, the Zaak card's
+ * DqEnforcement: the override authority reads as the role, the Zaak card's
  * handler as a person, and the notice names the matrix the advice applied.
  */
 import manifest from '../../src/manifest.json'
@@ -12,7 +12,7 @@ import manifest from '../../src/manifest.json'
 const page = manifest.pages.find((entry) => entry.id === 'LhsRecommendationDetail')
 const card = (id) => page.config.sideColumn.find((entry) => entry.id === id)
 
-describe('the advice words on the side cards (DqHandhaving)', () => {
+describe('the advice words on the side cards (DqEnforcement)', () => {
 	it('names the override authority as the role and the handler as a person', () => {
 		const override = card('side-override').content.fields.find((f) => f.path === 'overrideAuthority')
 		expect(nl.translations[override.map.manager]).toBe('Teamleider handhaving')
@@ -26,7 +26,7 @@ describe('the advice words on the side cards (DqHandhaving)', () => {
 	})
 })
 
-describe('the inspection on the advice cards (DqHandhaving)', () => {
+describe('the inspection on the advice cards (DqEnforcement)', () => {
 	it('names the inspection by where it took place, its report having no title', () => {
 		const labels = page.config.sideColumn
 			.flatMap((entry) => (entry.content && entry.content.fields) || [])

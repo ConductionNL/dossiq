@@ -17,7 +17,7 @@ The blueprint card's facts read as the board draws them.
 The blueprint summary card SHALL draw its facts as a label column as wide as the longest label, left aligned, beside the
 values, 8px 16px apart, without an inset of its own inside the card.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **WHEN** an administrator opens the Statussen tab
 - **THEN** "Statussen", "Resultaten" and "Kenmerken" start at the card's inset with their values beside them

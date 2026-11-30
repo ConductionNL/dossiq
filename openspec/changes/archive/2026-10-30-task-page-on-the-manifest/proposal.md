@@ -2,7 +2,7 @@
 
 ## Why
 
-The task page (`/tasks/:id`, board DqTaak) is TaskDetailView, about 1,000 lines of custom view, because a detail page
+The task page (`/tasks/:id`, board DqTask) is TaskDetailView, about 1,000 lines of custom view, because a detail page
 could not read an engine task. Ruben's rule is that pages are manifest config over generic nextcloud-vue widgets. The
 library now reads one task (`entitySource: "tasks"`, tasks-record-source), offers its verbs in the header
 (record-source-verbs), ticks its checklist (record-checklist-widget) and draws a priority pill only for high and

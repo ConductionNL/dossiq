@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTermijnen draws the annual penalty audit with a table of the forfeited payments: the case, its case type, the
+Board DqDeadlines draws the annual penalty audit with a table of the forfeited payments: the case, its case type, the
 requester, the day it was forfeited, the amount and the payment (Ruben, 21 Oct: Termijnen follows the board). The annual
 statement endpoint lists payments by payment reference only, so the page showed three figures instead.
 

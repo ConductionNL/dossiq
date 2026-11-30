@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqInspectie draws the device's outbox as cards: "Molenweg 4, checklist" over "18 antwoorden, 4 foto's", "Kerkplein 7, foto" over "Vraag 7", the conflict over its reason, each with its pill top right. Live drew a ruled list with "update · 24 okt, 10:12" under each label (COMPDIFF r25e).
+Board DqInspection draws the device's outbox as cards: "Molenweg 4, checklist" over "18 antwoorden, 4 foto's", "Kerkplein 7, foto" over "Vraag 7", the conflict over its reason, each with its pill top right. Live drew a ruled list with "update · 24 okt, 10:12" under each label (COMPDIFF r25e).
 
 ## What changes
 

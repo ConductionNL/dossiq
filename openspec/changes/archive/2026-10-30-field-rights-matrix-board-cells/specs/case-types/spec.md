@@ -7,7 +7,7 @@
 The field rights matrix SHALL set its heads and cells at the normal line height, vertically centred, pad its body cells
 11px 12px, and draw the field name in weight 400 on the card's own ground.
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **GIVEN** the matrix with five columns whose heads wrap to five lines
 - **WHEN** the Fields tab is drawn

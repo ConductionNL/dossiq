@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTermijnen draws its widgets without an Actions menu; the page keeps
+ * Board DqDeadlines draws its widgets without an Actions menu; the page keeps
  * its own Actions menu, which carries refresh and documentation.
  *
  * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md

@@ -2,7 +2,7 @@
 
 ## Why
 
-On the VTH admin tab (board dossiq/DqVthInstellingen) each inspection checklist was a bordered box with an "Actief"
+On the VTH admin tab (board dossiq/DqVthSettings) each inspection checklist was a bordered box with an "Actief"
 badge and Bewerken / Verwijderen buttons. The board draws plain list rows: the name over its version and size, the state
 as a pill on the right. The badge drew on the solid success colour; under the Zuiddrecht theme the text took the main ink,
 rgb(27, 28, 29) on rgb(30, 107, 42), 2.59:1, which fails WCAG AA (4.5:1). The library's success pill is

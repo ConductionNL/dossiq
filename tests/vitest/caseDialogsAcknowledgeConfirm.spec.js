@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * "Ontvangst bevestigd vastleggen" asks what DqZaakDialogen asks: whether the
+ * "Ontvangst bevestigd vastleggen" asks what DqCaseDialogs asks: whether the
  * confirmation really went outside dossiq, and that the Awb 4:3a term then
  * counts as met, and confirms with "Vastleggen" and a check, where it asked
  * "Weet je zeker dat je wilt doorgaan?" and confirmed with "Bevestigen".
@@ -36,7 +36,7 @@ function withId(node, id) {
 	return null
 }
 
-describe('Ontvangst bevestigd vastleggen against DqZaakDialogen', () => {
+describe('Ontvangst bevestigd vastleggen against DqCaseDialogs', () => {
 	it('asks the board\'s question and confirms with Vastleggen and a check', () => {
 		const action = withId(manifest, 'case-acknowledgement-met')
 		expect(action.confirm).toBe(true)

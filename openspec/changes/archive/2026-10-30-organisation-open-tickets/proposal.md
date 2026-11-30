@@ -2,7 +2,7 @@
 
 ## Why
 
-DqOrganisaties draws an "Open tickets" column, and DqOrganisatie draws a
+DqOrganisations draws an "Open tickets" column, and DqOrganisation draws a
 tickets card. The tickets are pipelinq's, and a pipelinq ticket points at a
 pipelinq client, not at dossiq's `kvkCompany`. The designed cross-app join is
 the master entity: records in different apps that describe the same party

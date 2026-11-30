@@ -65,7 +65,7 @@ describe('per-card buttons on the record boards', () => {
 	it('recomputes the archive nomination once, from the Archiving card\'s own title row', () => {
 		const archival = simple.configPatch.widgets['case-archival-panel']
 		// The retention widget draws "Recompute nomination" in its own title row and asks the reason;
-		// a host header action would draw it a second time (DqZaakArchivering).
+		// a host header action would draw it a second time (DqCaseArchiving).
 		expect(archival.headerActions).toBeUndefined()
 		expect(archival.content.recompute).not.toBe(false)
 		expect(archival.content).toMatchObject({
@@ -94,7 +94,7 @@ describe('per-card buttons on the record boards', () => {
 		expect(calendar.integrationId).toBe('calendar')
 		expect(calendar.props.headerActions).toEqual(['link', 'create'])
 	})
-	it('links an existing Deck card or makes one from the Kaarten card, not collapsible (DqZaakTaken)', () => {
+	it('links an existing Deck card or makes one from the Kaarten card, not collapsible (DqCaseTasks)', () => {
 		const deck = appended('case-deck-card')
 		expect(deck.integrationId).toBe('deck')
 		expect(deck.props).toMatchObject({ headerActions: ['link', 'create'], collapsible: false })

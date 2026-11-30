@@ -32,7 +32,7 @@ describe('the wording of an optional field', () => {
 		)
 		expect(library.translations.optional).toBe('niet verplicht')
 
-		// A select placeholder the board draws word for word: DqUwWachtrij labels the
+		// A select placeholder the board draws word for word: DqYourQueue labels the
 		// field "(niet verplicht)" and its empty select reads "Kies een sjabloon (optioneel)".
 		const boardPlaceholders = ['Choose a template (optional)']
 		const nl = read(path.join(ROOT, 'l10n', 'nl.json')).translations

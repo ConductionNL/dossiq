@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type's field rights as a matrix of fields by role: per cell what
- * the field is for that role, in the statuses its rules name (DqZaaktypeVelden
+ * the field is for that role, in the statuses its rules name (DqCaseTypeFields
  * "Wie wat ziet en invult, per rol en status"). A view over the stored rules, which stay the
  * truth: fieldRoleRules (per role, a Nextcloud group, optionally limited to
  * statuses), the statuses' required field rules and a property's

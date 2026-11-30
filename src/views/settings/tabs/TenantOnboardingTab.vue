@@ -467,7 +467,7 @@ export default {
 
 <style scoped>
 /* A section of the admin card: no frame of its own. The tenant field and
-   Refresh stack at the content edge, as board DqBeheerGeavanceerd draws them. */
+   Refresh stack at the content edge, as board DqAdminAdvanced draws them. */
 .tenant-onboarding {
 	padding: 0;
 }

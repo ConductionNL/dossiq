@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The lifecycle menu's options span the dialog's content, as board
- * DqVolgendeStap draws them (592 wide). The dialog already pads its content;
+ * DqNextStep draws them (592 wide). The dialog already pads its content;
  * the menu's own 16px at the sides made them 560 (r24), and its 8px above and
  * 16px below made the dialog 24px taller (r30).
  *

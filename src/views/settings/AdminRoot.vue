@@ -1497,7 +1497,7 @@ export default {
 				// The section's title row draws Add day.
 				addButton: false,
 
-				// DqInstellingenAlgemeen says what the red days mean under
+				// DqSettingsGeneral says what the red days mean under
 				// the calendar, not under the card title.
 				footnote: this.t(
 					'dossiq',
@@ -1507,7 +1507,7 @@ export default {
 		},
 
 		/**
-		 * The active enforcement matrix as facts (DqVthInstellingen
+		 * The active enforcement matrix as facts (DqVthSettings
 		 * Handhavingsstrategie): its name, version and last change.
 		 *
 		 * @return {object} The facts widget content.
@@ -1806,7 +1806,7 @@ export default {
 }
 
 /* A card whose text is its body, drawn as body text 16px under the title
-   (DqBeheerGeavanceerd "Beslistabellen (DMN)"); the card's gap is 14px. */
+   (DqAdminAdvanced "Beslistabellen (DMN)"); the card's gap is 14px. */
 .dq-settings-body-text {
 	margin: 2px 0 0;
 	font-size: 15px;

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisaties reads Rechtsvorm "BV" where the KvK stores "Besloten Vennootschap". The coordinator decided
+Board DqOrganisations reads Rechtsvorm "BV" where the KvK stores "Besloten Vennootschap". The coordinator decided
 (24 Oct) on a display map in config that follows the board.
 
 ## What changes

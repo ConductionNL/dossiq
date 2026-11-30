@@ -14,5 +14,5 @@ a control nobody sees.
 
 ## What the board says
 
-DqZaak draws one "Volgen" button in the header, beside the case title, and no
+DqCase draws one "Volgen" button in the header, beside the case title, and no
 follow strip under it.

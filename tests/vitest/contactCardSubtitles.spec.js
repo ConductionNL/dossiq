@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact draws a muted line under "Ontvangstbevestiging" and "Live
+ * DqCaseContact draws a muted line under "Ontvangstbevestiging" and "Live
  * gesprek"; the card's subtitle carries it.
  */
 

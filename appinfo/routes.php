@@ -147,7 +147,7 @@ $extra = [
     ['name' => 'caseType#publish',         'url' => '/api/case-types/{id}/publish',          'verb' => 'POST'],
         // The case surfaces that read and act through pipelinq
         // (parties-and-contact-moments-consume-pipelinq, boards
-        // DqZaakContactmomenten, DqZaakPartijen, DqZaaktype).
+        // DqZaakContactmomenten, DqZaakPartijen, DqCaseType).
     // A party's open pipelinq tickets by master entity (organisation-open-tickets).
     ['name' => 'partyTicket#openTicketCounts', 'url' => '/api/parties/open-tickets',      'verb' => 'GET'],
     ['name' => 'partyTicket#openTickets',      'url' => '/api/parties/open-tickets/list', 'verb' => 'GET'],
@@ -226,7 +226,7 @@ $extra = [
     ['name' => 'sociaalDomeinPlan#grounds',          'url' => '/api/cross-domain/grounds',                     'verb' => 'GET'],
     ['name' => 'sociaalDomeinPlan#lookUp',           'url' => '/api/cross-domain/lookup',                      'verb' => 'POST'],
     ['name' => 'sociaalDomeinPlan#lookupsAbout',     'url' => '/api/cross-domain/lookups/{bsn}',               'verb' => 'GET'],
-        // The household card on a social domain case (DqSociaalDomein). Other domains are read only on a
+        // The household card on a social domain case (DqSocialDomain). Other domains are read only on a
         // chosen ground, logged, and kept in the reader's session.
     ['name' => 'householdCases#index',  'url' => '/api/cases/{caseId}/household-cases',        'verb' => 'GET'],
     ['name' => 'householdCases#lookUp', 'url' => '/api/cases/{caseId}/household-cases/lookup', 'verb' => 'POST'],
@@ -617,7 +617,7 @@ $extra = [
     ['name' => 'bulkJobHandoff#create', 'url' => '/api/cases/bulk-jobs', 'verb' => 'POST'],
         // The anonymised variant of the list export (social-domain-consent-and-safeguards, REQ-SDC-ANON-01).
     ['name' => 'caseAnonymisedExport#export', 'url' => '/api/cases/anonymised-export', 'verb' => 'POST'],
-        // Withdraw a consent recorded on the case: the Consents card's row action (REQ-SDC-CONSENT-01, board DqSociaalDomein).
+        // Withdraw a consent recorded on the case: the Consents card's row action (REQ-SDC-CONSENT-01, board DqSocialDomain).
     ['name' => 'caseConsent#withdraw', 'url' => '/api/cases/{caseId}/consents/{consentId}/withdraw', 'verb' => 'POST'],
 
         // The tenant CRUD + lifecycle routes retired with the tenant admin store
@@ -898,7 +898,7 @@ $extra = [
     // Woo review (woo-review-triage): relevance apart from the verdict, and the case summary.
     ['name' => 'documentReview#summary',   'url' => '/api/cases/{id}/review/summary', 'verb' => 'GET'],
     ['name' => 'documentVerdicts#forCase', 'url' => '/api/cases/{id}/review/verdicts', 'verb' => 'GET'],
-    // A reply to the resident kept as the caller's draft on the case (DqZaakContact "Opslaan als concept").
+    // A reply to the resident kept as the caller's draft on the case (DqCaseContact "Opslaan als concept").
     ['name' => 'caseReplyDraft#show', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'GET'],
     ['name' => 'caseReplyDraft#save', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'PUT'],
     ['name' => 'documentReview#relevance', 'url' => '/api/cases/{id}/review/documents/{documentRef}/relevance', 'verb' => 'POST'],
@@ -1297,7 +1297,7 @@ $extra = [
     ['name' => 'fileRequest#parties',              'url' => '/api/cases/{caseId}/file-requests/parties',       'verb' => 'GET'],
     ['name' => 'fileRequest#create',               'url' => '/api/cases/{caseId}/file-requests',               'verb' => 'POST'],
     ['name' => 'zaakdossierDownload#downloadZip',  'url' => '/api/cases/{caseId}/dossier/zip',                 'verb' => 'POST'],
-    // The ticked documents merged into one PDF in the case folder, by filinq (DqDocumentenBeheer "Samenvoegen tot pdf").
+    // The ticked documents merged into one PDF in the case folder, by filinq (DqManageDocuments "Samenvoegen tot pdf").
     ['name' => 'caseDocumentMerge#merge',          'url' => '/api/cases/{caseId}/dossier/merge',               'verb' => 'POST'],
         // Generate document: asks Filinq to render a library template over
         // the case (DocumentGenerationRequestedEvent) and files the result
@@ -1316,7 +1316,7 @@ $extra = [
     ['name' => 'zaakdossier#bulkUpdateMetadata',   'url' => '/api/informatieobjecten/bulk/metadata',          'verb' => 'POST'],
     ['name' => 'documentCopy#bulkCopy',           'url' => '/api/informatieobjecten/bulk/copy',              'verb' => 'POST'],
     ['name' => 'zaakdossier#transitionStatus',     'url' => '/api/informatieobjecten/{infoObjectId}/status',   'verb' => 'PATCH'],
-    // document-access-exception: only named people and groups see this document (DqDocumentenBeheer, Who can see this).
+    // document-access-exception: only named people and groups see this document (DqManageDocuments, Who can see this).
     ['name' => 'documentAccessException#update',  'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'PUT'],
     ['name' => 'documentAccessException#destroy', 'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'DELETE'],
     ['name' => 'zaakdossier#updateMetadata',       'url' => '/api/informatieobjecten/{infoObjectId}',          'verb' => 'PATCH'],

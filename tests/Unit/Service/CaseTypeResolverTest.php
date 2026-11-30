@@ -559,7 +559,7 @@ class CaseTypeResolverTest extends TestCase {
 
 	/**
 	 * The blueprint counts the fields: all, the ones a parent gave, and the
-	 * ones the child overrides (DqZaaktypeVelden Moedertype "Geërfde velden
+	 * ones the child overrides (DqCaseTypeFields Moedertype "Geërfde velden
 	 * 6 van 14", "Overschreven"). A shared attribute is neither.
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-the-blueprint-counts-inherited-and-overridden-fields

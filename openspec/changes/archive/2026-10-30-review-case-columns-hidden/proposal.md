@@ -3,7 +3,7 @@
 ## Why
 
 On a case that reviews its documents the Files tab carries the verdict per
-row and the Beoordelen button; the DqZaakDocumenten board draws that table
+row and the Beoordelen button; the DqCaseDocuments board draws that table
 with its head, checkboxes and Columns menu, and without the Scan and Visible
 to columns (coordinator decision, 25 Oct). Users keep both columns: they are
 one tick away in Columns.

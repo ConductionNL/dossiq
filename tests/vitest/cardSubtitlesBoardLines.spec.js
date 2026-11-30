@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The boards draw a muted line under these card titles (DqZaak Flows,
- * DqZaakArchivering, DqZaakBesluiten, DqZaakContact, DqZaakTaken, DqTaak,
- * DqMijnWerk); the card's subtitle carries it, in the user's language.
+ * The boards draw a muted line under these card titles (DqCase Flows,
+ * DqCaseArchiving, DqCaseDecisions, DqCaseContact, DqCaseTasks, DqTask,
+ * DqMyWork); the card's subtitle carries it, in the user's language.
  */
 
 import fs from 'fs'

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBesluit (r34 letter card y +48, notes y +56): the decide dialog's labels
+ * DqDecision (r34 letter card y +48, notes y +56): the decide dialog's labels
  * and help lines sit on the font's normal line, the date field and the text
  * area leave no descender gap, and the text area takes no margin or ring
  * room above or below, so every field stands as the board draws it.

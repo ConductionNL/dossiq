@@ -4,7 +4,7 @@
 
 /**
  * Sharing a case with, or handing it to, another organisation (board
- * DqZaakSamenwerken): the library's CnActionDialog configured on the case
+ * DqCaseCollaborate): the library's CnActionDialog configured on the case
  * page's action. One dialog, two acts that post to their own endpoint, every
  * partner organisation read from the server, and the field selection kept as
  * an option of the share, sent as the fields left out.
@@ -242,7 +242,7 @@ describe('CaseShareOrganisationDialog', () => {
 	})
 })
 
-describe('CaseShareOrganisationDialog on the board (DqZaakSamenwerken)', () => {
+describe('CaseShareOrganisationDialog on the board (DqCaseCollaborate)', () => {
 	it('offers Share and Hand over as option rows side by side, the legend for assistive tech only', async () => {
 		const cards = (await mountDialog()).findComponent({ name: 'CnChoiceCards' })
 		expect(cards.props('options').map((option) => [option.value, option.label, option.description])).toEqual([

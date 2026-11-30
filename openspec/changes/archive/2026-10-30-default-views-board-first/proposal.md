@@ -2,7 +2,7 @@
 
 ## Why
 
-DqFilterBeheren draws three default views on the case list, each with a line: Mijn zaken (Behandelaar is ik), Alle
+DqManageFilters draws three default views on the case list, each with a line: Mijn zaken (Behandelaar is ik), Alle
 lopende zaken (Status niet afgehandeld) and Termijn verstreken (Termijn voor vandaag, niet afgehandeld). dossiq shipped
 nine others and none of these three. Ruben decided on 23 Oct: the board's three first, the other defaults under "Meer
 standaardweergaven".

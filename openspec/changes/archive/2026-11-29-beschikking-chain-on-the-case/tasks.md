@@ -1,10 +1,10 @@
 ## 1. Board
 
-- [x] 1.1 Draw the beschikking chain on `DqZaakBesluiten`: every beschikking in issue order with its
+- [x] 1.1 Draw the beschikking chain on `DqCaseDecisions`: every beschikking in issue order with its
   number, "Geldt" or "Vervangen door B-2026-000124", and the actions "Wijzigingsbeschikking
-  maken" and "Intrekkingsbeschikking maken" on a signed one. (UI waits for board DqZaakBesluiten
+  maken" and "Intrekkingsbeschikking maken" on a signed one. (UI waits for board DqCaseDecisions
   chain, decision 162)
-  - Drawn: the published board DqZaakBesluiten has the section "Beschikkingen van deze zaak" (issue
+  - Drawn: the published board DqCaseDecisions has the section "Beschikkingen van deze zaak" (issue
     order, "Vervangen door B2", "Geldt nu" with one action "Correctie starten", a "Concept" draft
     "gestart vanuit B3"). The board draws ONE action, so the case page offers the
     wijzigingsbeschikking; an intrekkingsbeschikking stays on the API (`decisionType: withdrawal`).
@@ -13,7 +13,7 @@
 
 - [x] 2.1 Render the chain on the case page as the board shows it, reading the case's
   beschikkingen (`caseId`, `supersedes`, `supersededBy` are facetable). (UI waits for board
-  DqZaakBesluiten chain, decision 162)
+  DqCaseDecisions chain, decision 162)
   - Card `case-decision-chain` (record-list) on the Decisions tab after the decision letter
     (`src/menu-layout.simple.json`), read from `GET /api/cases/{id}/decision-letters`
     (`CaseDecisionLetterChainController::index` through `DecisionLetterChainReader`, case read access): `DecisionLetterChain` orders the case's
@@ -24,7 +24,7 @@
     `DecisionLetterChainReaderTest`, `BeschikkingRepositoryByCaseTest`, `CaseDecisionLetterChainControllerTest`.
     Named generically (decision 182, gate-119), not after the procedure.
 - [x] 2.2 Wire the two actions to `POST /api/beschikkingen/{id}/successor` and show a refusal's
-  sentence as it comes back. (UI waits for board DqZaakBesluiten chain, decision 162)
+  sentence as it comes back. (UI waits for board DqCaseDecisions chain, decision 162)
   - The board's one action "Correctie starten" is the row action on the beschikking in force:
     `POST /api/beschikkingen/{id}/successor?decisionType=amendment`, then the list is read again; a
     refusal shows under the list.

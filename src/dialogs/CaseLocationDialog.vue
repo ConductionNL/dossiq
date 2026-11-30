@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  Adding a location to a case (board DqZaakLocatie).
+  Adding a location to a case (board DqCaseLocation).
 
   The address comes from the PDOK Locatieserver, so only a BAG address can be
   saved while the search answers. When the Locatieserver does not answer, the
@@ -423,7 +423,7 @@ export default {
 }
 
 /* The layer rows stand 34px apart (a 24px row and 10px), their labels at
-   regular weight, as DqZaakLocatie draws them. */
+   regular weight, as DqCaseLocation draws them. */
 .case-location-dialog__layers :deep(.checkbox-content__text) {
 	font-size: 14px;
 	font-weight: 400;

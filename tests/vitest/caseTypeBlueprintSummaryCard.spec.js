@@ -5,7 +5,7 @@
  *
  * "Statuses, results and attributes" on the case type's Statuses tab is a
  * titled card that leads with what the type offers in numbers, as board
- * DqZaaktypeStatussen draws it; every row stays one click away.
+ * DqCaseTypeStatuses draws it; every row stays one click away.
  *
  * @spec openspec/specs/case-types/spec.md#requirement-the-blueprint-reads-as-a-summary-card
  */

@@ -205,13 +205,13 @@ describe('BerichtenboxComposeDialog', () => {
 		expect(source).toMatch(/\.compose-dialog__check-note \{\s*padding-inline-start: var\(--cn-dialog-check-label-inset, 44px\);/)
 	})
 
-	it('opens on the kind Status update, as board DqBerichtVersturen does', () => {
+	it('opens on the kind Status update, as board DqSendMessage does', () => {
 		const wrapper = open()
 		expect(wrapper.vm.form.berichtTypeCode?.code).toBe('status')
 		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toEqual(wrapper.vm.typeCodes.find((type) => type.code === 'status'))
 	})
 
-	it('marks the delivery note with the outgoing-mail icon, as board DqBerichtVersturen does', () => {
+	it('marks the delivery note with the outgoing-mail icon, as board DqSendMessage does', () => {
 		const wrapper = open()
 		const note = wrapper.findAllComponents({ name: 'NcNoteCard' })[0]
 		const icon = note.vm.$slots.icon?.()
@@ -273,7 +273,7 @@ describe('BerichtenboxComposeDialog', () => {
 		expect(wrapper.emitted('sent')).toBeUndefined()
 	})
 
-	it('says what the administrator sets up when no Berichtenbox connection exists (DqBerichtVersturen)', async () => {
+	it('says what the administrator sets up when no Berichtenbox connection exists (DqSendMessage)', async () => {
 		mockPost.mockRejectedValue({ response: { status: 400, data: { code: 'provider-not-configured', error: 'No provider.' } } })
 		const wrapper = open()
 

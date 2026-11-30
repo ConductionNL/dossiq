@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Contact vastleggen in the words of board DqZaakDialogen: "Starttijd" and
+ * Contact vastleggen in the words of board DqCaseDialogs: "Starttijd" and
  * "Wie belde" marked optional, and "Vastleggen" with a phone icon where it said
  * "Opslaan". Every field and choice stays.
  *
@@ -35,7 +35,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: defineComponent({ name: 
 const { default: LogContactDialog } = await import('../../src/dialogs/LogContactDialog.vue')
 const dutch = (key) => nl.translations[key] || key
 
-describe('Contact vastleggen against DqZaakDialogen', () => {
+describe('Contact vastleggen against DqCaseDialogs', () => {
 	it('marks start time and caller optional and records with Vastleggen and a phone', () => {
 		const w = mount(LogContactDialog, { props: { caseId: 'c-1' }, global: { mocks: { $route: { params: { id: 'c-1' } } } } })
 		expect(dutch(w.find('[data-testid="log-contact-start"]').attributes('data-label'))).toBe('Starttijd (niet verplicht)')

@@ -3,7 +3,7 @@
 /**
  * Archiving a case tells the requester only when the handler asked for it.
  *
- * Board DqArchiveren draws "Sanne de Vries laten weten dat de zaak is
+ * Board DqArchive draws "Sanne de Vries laten weten dat de zaak is
  * afgehandeld" under the reason. The act posts it as `notifyRequester`; the
  * answer then carries whether the requester was told, in the same keys an
  * extension answers with.

@@ -1,4 +1,4 @@
-- PtProducten https://identity.conduction.nl/screens/board?id=portaliq/PtProducten
+- PtProducts https://identity.conduction.nl/screens/board?id=portaliq/PtProducts
 - PtProduct https://identity.conduction.nl/screens/board?id=portaliq/PtProduct
 # Screens
 

@@ -10,7 +10,7 @@ location data and draws no map of its own.
 The case detail page SHALL render the case's geographic location using OpenRegister's `maps`
 integration leaf (ADR-019) instead of an in-app Leaflet component. Dossiq SHALL NOT register
 its own map UI, tile source, or layer switcher. The map SHALL sit in a Locaties card in the
-main column of the Overzicht tab, as board DqZaak draws it: the heading Locaties, the count
+main column of the Overzicht tab, as board DqCase draws it: the heading Locaties, the count
 ("1 locatie"), the map with a pin per location, and the address under it.
 
 @e2e exclude Map rendering (tiles, marker placement, empty/no-location state) is owned by OpenRegister's `maps` integration leaf (cross-app, ADR-019); the leaf tab surfaces via `@conduction/nextcloud-vue`'s builtin integration registry and fetches from the OR integrations endpoint. Without the OR maps leaf installed it cannot be exercised by a dossiq-only UI e2e. The dossiq-side change is the removal of the bespoke `CaseMap.vue`/Leaflet surface (a static no-parallel-UI check) plus the registry/manifest tab wiring (gate-22 manifest validation), not a dossiq UI surface.

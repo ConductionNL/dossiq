@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Vervolgzaak plannen against board DqZaakDialogen: case type, title and date,
+ * Vervolgzaak plannen against board DqCaseDialogs: case type, title and date,
  * then repeat and end side by side, one short note instead of two paragraphs,
  * and "Plannen". Every field stays.
  *
@@ -47,7 +47,7 @@ async function open() {
 	return w
 }
 
-describe('Vervolgzaak plannen against DqZaakDialogen', () => {
+describe('Vervolgzaak plannen against DqCaseDialogs', () => {
 	it('asks case type, title, date, then repeat and end side by side', async () => {
 		const w = await open()
 		const labels = w.findAll('[data-label]').map((f) => dutch(f.attributes('data-label')))

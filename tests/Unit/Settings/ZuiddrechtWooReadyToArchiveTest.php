@@ -2,7 +2,7 @@
 
 /**
  * The Zuiddrecht example set seeds a closed Woo case ready to archive, as
- * DqArchiveren draws it: ended, a result and a decision recorded, and the
+ * DqArchive draws it: ended, a result and a decision recorded, and the
  * case type's retention facts with the archive status still to archive.
  *
  * @category Test

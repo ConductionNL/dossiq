@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak draws the hearing task "Hoorzitting inplannen" as created on 5 okt 16:20, the moment its bezwaar run
+Board DqTask draws the hearing task "Hoorzitting inplannen" as created on 5 okt 16:20, the moment its bezwaar run
 started (the board's today is 7 okt). The example set could not say when a task was created, so every install
 stamped the install moment. OpenRegister now reads `createdAt` on an example-set task (openregister #5585, with the
 `{{datetime}}` fix in #5586).

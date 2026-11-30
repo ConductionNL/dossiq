@@ -4,7 +4,7 @@
  * Dossiq DeadlineNoticesController.
  *
  * The notices of default by case, with the penalty each started and where
- * that money stands (board DqTermijnen "Ingebrekestellingen en dwangsom").
+ * that money stands (board DqDeadlines "Ingebrekestellingen en dwangsom").
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

@@ -28480,7 +28480,7 @@
             "get": {
                 "operationId": "work-queue-index",
                 "summary": "Return the authenticated user's urgency-scored open cases and tasks",
-                "description": "Return the authenticated user's urgency-scored open cases and tasks. With `covering=1` the queue also holds the open cases the caller covers for an absent colleague (board DqAanMijToegewezen, \"Inclusief werk waarvoor u waarneemt\"), each marked `coveredFor`, and `coveredCount` says how many. Only cases the caller may already read are added. Needs a signed-in Nextcloud user.",
+                "description": "Return the authenticated user's urgency-scored open cases and tasks. With `covering=1` the queue also holds the open cases the caller covers for an absent colleague (board DqAssignedToMe, \"Inclusief werk waarvoor u waarneemt\"), each marked `coveredFor`, and `coveredCount` says how many. Only cases the caller may already read are added. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "work-queue"
                 ],

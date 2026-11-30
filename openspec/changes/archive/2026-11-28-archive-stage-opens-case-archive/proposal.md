@@ -2,7 +2,7 @@
 
 ## Why
 
-On a closed case the what-now card's "Archive it" button opens its own copy of the archive dialog, kept inline in `primaryActionByStage.closed` of the simple case page so the button cannot hide. The copy fell behind the `case-archive` action of the Lifecycle menu: the eyebrow lacked the case number, the facts lacked the archive status afterwards, the reason hint did not say how to restore, and the "let the requester know" checkbox was missing (COMPDIFF DqArchiveren, 23 Oct: "Afronden" without "· 2026-0082", two facts, no checkbox).
+On a closed case the what-now card's "Archive it" button opens its own copy of the archive dialog, kept inline in `primaryActionByStage.closed` of the simple case page so the button cannot hide. The copy fell behind the `case-archive` action of the Lifecycle menu: the eyebrow lacked the case number, the facts lacked the archive status afterwards, the reason hint did not say how to restore, and the "let the requester know" checkbox was missing (COMPDIFF DqArchive, 23 Oct: "Afronden" without "· 2026-0082", two facts, no checkbox).
 
 ## What changes
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The duplicate warning at intake as DqNieuweZaakDubbel draws it: a case type
+ * The duplicate warning at intake as DqNewCaseDuplicate draws it: a case type
  * that blocks a second case asks a coordinator for a reason (the policy was
  * read twice through the normaliser and every block became warn), each match
  * names its number, case type, requester and receipt date, and the warning
@@ -24,7 +24,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ candidateWithoutBlanks: (x) => x, 
 const { askAboutDuplicates, duplicatePolicyFor } = await import('../../src/services/createCaseWithDuplicateCheck.js')
 const { fetchMatchedCases } = await import('../../src/services/duplicateCheckApi.js')
 
-describe('the duplicate warning against DqNieuweZaakDubbel', () => {
+describe('the duplicate warning against DqNewCaseDuplicate', () => {
 	beforeEach(() => {
 		get.mockReset()
 		opened.mockClear()

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqVolgendeStap: the lifecycle menu draws ONE entry, "Heropenen of
+ * Board DqNextStep: the lifecycle menu draws ONE entry, "Heropenen of
  * terughalen uit het archief" ("Alleen bij een afgeronde of gearchiveerde
  * zaak."), where it used to draw Reopen and Restore side by side. On an ended
  * case the entry reopens; on an archived case it restores, because an archived

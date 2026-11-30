@@ -19,7 +19,7 @@ The Cases page New case form SHALL confirm with "Create case" ("Zaak aanmaken") 
 end date "From the case type's term", under Impact "How much it matters if it goes wrong" and under Urgency "How fast
 the case matters", and no helper line under Title, Requester, Description, Assigned to and Confidentiality.
 
-#### Scenario: DqNieuweZaak
+#### Scenario: DqNewCase
 
 - **GIVEN** the Cases page in the simple structure
 - **WHEN** the handler opens New case

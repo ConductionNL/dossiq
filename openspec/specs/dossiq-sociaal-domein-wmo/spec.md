@@ -46,7 +46,7 @@ Every WMO case concerns vulnerable adults; the zaak MUST declare its special-cat
 - **AND** `avgClassificatie.bijzonderePersoonsgegevens` is `true`
 
 ### Requirement: Wijkteam-only access control
-Only staff in the assigned wijkteam MAY read a zaak's content; other staff MAY learn only that the zaak exists, as board DqSociaalDomein shows it. Access MUST be enforced at query time by comparing `zaak.wijkteam` to the requesting user's wijkteam (data-driven, not role-driven alone), with a `tweedeBehandelaarId` override.
+Only staff in the assigned wijkteam MAY read a zaak's content; other staff MAY learn only that the zaak exists, as board DqSocialDomain shows it. Access MUST be enforced at query time by comparing `zaak.wijkteam` to the requesting user's wijkteam (data-driven, not role-driven alone), with a `tweedeBehandelaarId` override.
 
 #### Scenario: Out-of-team staff see only that the case exists
 - **GIVEN** `WmoZaak` `zaak-2026-wmo-04832` has `wijkteam = wijkteam-zuid`

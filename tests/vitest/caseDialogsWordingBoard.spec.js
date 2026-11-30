@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The smaller case dialogs in the words of board DqZaakDialogen: a one-line
+ * The smaller case dialogs in the words of board DqCaseDialogs: a one-line
  * intro where a paragraph stood, "Naar een andere versie" with its current
  * version in a notice, and the board's field and button words. No field goes.
  *
@@ -17,7 +17,7 @@ import nl from '../../l10n/nl.json'
 const source = (name) => fs.readFileSync(path.resolve(__dirname, '../../src/dialogs', `${name}.vue`), 'utf8')
 const dutch = (key) => nl.translations[key]
 
-describe('case dialogs in the words of DqZaakDialogen', () => {
+describe('case dialogs in the words of DqCaseDialogs', () => {
 	it.each([
 		['CaseSplitDialog', 'What you tick moves to the new case.', 'Wat je aanvinkt gaat naar de nieuwe zaak.'],
 		['CaseCopyDialog', 'The copy gets its own case number.', 'De kopie krijgt een eigen zaaknummer.'],

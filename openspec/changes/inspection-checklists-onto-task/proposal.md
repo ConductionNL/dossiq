@@ -68,7 +68,7 @@ version lineage, or a field type vocabulary of its own."
 **The checklist item does not map.** `Task.checklist` is a list of
 `{id, label, description, checked}`. A checked box is all it holds. Dossiq's
 item carries a typed answer (`boolean`, `enum`, `text`, `photo`), a `weight`
-for the score and a `parent` for nested items. The DqInspectie board draws
+for the score and a `parent` for nested items. The DqInspection board draws
 three answers per question (Ja, Nee, Niet van toepassing) and a photo with GPS
 per question. None of that fits a checked box. A native task form does not
 help either: it writes fields of the subject object, and a case has no

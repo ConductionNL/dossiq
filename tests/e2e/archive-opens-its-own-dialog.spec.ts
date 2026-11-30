@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqArchiveren: choosing Archiveren in the lifecycle menu closes the menu
+ * Board DqArchive: choosing Archiveren in the lifecycle menu closes the menu
  * and opens the case-archive dialog of its own ("Zaak archiveren"), with the
  * case on top, its readiness checklist and its reason field. The form no longer
  * folds open inside the menu.

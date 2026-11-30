@@ -29,7 +29,7 @@ All three widgets query OpenRegister against the `dossiq` register, schema
 OpenRegister's task engine (`useEngineTaskStore`):
 - **My work**: the current user's open tasks, soonest due first.
 - **Deadlines** ("Termijnen deze week"): open cases (`isFinalStatus: false`)
-  whose deadline falls in the current working week, drawn as board DqMijnWerk
+  whose deadline falls in the current working week, drawn as board DqMyWork
   draws it: one column per day, Monday to Friday, today highlighted, each case
   on the day its deadline falls with its number, type and the days in the card
   meta ("2 dagen te laat", "vandaag"), a late case in red, "Geen termijnen" on

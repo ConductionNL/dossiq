@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case page's Archive this case dialog (`case-archive`, a CnActionDialog)
- * against board DqArchiveren: the eyebrow names the case number, the
+ * against board DqArchive: the eyebrow names the case number, the
  * retention facts end on the status the case gets, and the reason says how
  * the case comes back.
  *
@@ -49,7 +49,7 @@ function archive() {
 	return found[0].props.config
 }
 
-describe('the Archive this case dialog against board DqArchiveren', () => {
+describe('the Archive this case dialog against board DqArchive', () => {
 	it('names the case number in the eyebrow ("Afronden · 2026-0082")', () => {
 		expect(archive().eyebrow).toBe('Complete · {identifier}')
 		expect(nl['Complete · {identifier}']).toBe('Afronden · {identifier}')

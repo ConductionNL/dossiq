@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The archival reviews widget (DqMijnWerk) reads openregister's
+ * The archival reviews widget (DqMyWork) reads openregister's
  * /archival/reviews/pending, whose rows name the entry as `uuid` and its
  * destruction list as `list`. The widget's id and the decision URL are filled
  * from those row fields, in both manifests, or the answer is posted to a URL

@@ -13,7 +13,7 @@ Translations side by side. The Rules card SHALL list the case schema's rules fro
 #### Scenario: Overview
 
 - **GIVEN** a case type page on Overview
-- **THEN** it shows Statussen, Regels, Rechten, Privacy and Vertalingen, as on board DqZaaktypeOverzicht
+- **THEN** it shows Statussen, Regels, Rechten, Privacy and Vertalingen, as on board DqCaseTypeOverview
 
 ### Requirement: The phase board opens the case type's workflow
 

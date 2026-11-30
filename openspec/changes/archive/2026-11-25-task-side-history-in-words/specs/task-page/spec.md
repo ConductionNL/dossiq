@@ -13,7 +13,7 @@
 The side "Historie" card on the task page SHALL name each engine action in the same words as the task's history
 tab, with the actor where the action has one.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** a task that Pieter Jansen picked up
 - **THEN** the side Historie card reads "Taak opgepakt door Pieter Jansen", not `claim (active)`

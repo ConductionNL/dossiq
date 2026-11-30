@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-The example data the setup wizard loads is generated from the schemas: three placeholder objects per schema. A fresh install that loads it still shows empty work pages. Nothing is assigned to the person who loaded it, no deadline falls this week, no Woo document is assessed and there is no data subject request. The boards (DqMijnWerk, DqAanMijToegewezen, DqDagAfsluiten, DqDashboard, DqMijnTeam, DqBesluit, DqLakken, DqPrivacy) draw a working day.
+The example data the setup wizard loads is generated from the schemas: three placeholder objects per schema. A fresh install that loads it still shows empty work pages. Nothing is assigned to the person who loaded it, no deadline falls this week, no Woo document is assessed and there is no data subject request. The boards (DqMyWork, DqAssignedToMe, DqCloseDay, DqDashboard, DqMyTeam, DqDecision, DqLakken, DqPrivacy) draw a working day.
 
 ## What changes
 

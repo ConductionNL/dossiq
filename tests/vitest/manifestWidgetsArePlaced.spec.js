@@ -7,7 +7,7 @@
  * A widget in `config.widgets` renders only where the page's layout, a tab or
  * a sidebar names its id. A declared but unplaced widget fails quietly: the
  * build passes, the page renders, the widget is simply never there. The live
- * pass of DqInspectie (vth-cases-run-end-to-end 4.3) found exactly that: the
+ * pass of DqInspection (vth-cases-run-end-to-end 4.3) found exactly that: the
  * CaseDetail widget `case-inspection-checklist` (task 3.2) was declared with
  * its `visibleWhen`, but no layout entry named it, so a Toezichtzaak Bouw
  * case showed no inspection panel at all.

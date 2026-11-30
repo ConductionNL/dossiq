@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * One refusal or result banner in a dialog: a bold title and the sentence
- * under it, as the boards draw it above the footer buttons (DqBerichtVersturen,
- * DqZaakLocatie).
+ * under it, as the boards draw it above the footer buttons (DqSendMessage,
+ * DqCaseLocation).
  *
  * The library's CnDialog draws it through its `notices` prop once that ships;
  * until then the dialog draws the same notice itself. `dialogNoticeProps`

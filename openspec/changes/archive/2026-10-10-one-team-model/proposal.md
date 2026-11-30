@@ -19,7 +19,7 @@ uses a Nextcloud group id:
 - `TeamDirectory`, the handover (`InternalHandover`) and the custody chain,
   which write a group id into `assignedGroup` and ask `IGroupManager` who is in it;
 - `handling.teams` on the case type (case-type-handling-teams, dossiq#3532);
-- the board `DqAfdelingen`, "teams uit Nextcloud-groepen".
+- the board `DqDepartments`, "teams uit Nextcloud-groepen".
 
 So a case that was handed over holds a group id in a field declared as a uuid
 reference, a case picked on the case page holds a role uuid that no membership

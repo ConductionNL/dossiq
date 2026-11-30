@@ -3,7 +3,7 @@
 /**
  * ProcessMiningController CSV download tests
  *
- * Board DqProcesanalyse "Downloaden": the days per phase per case type the
+ * Board DqProcessAnalysis "Downloaden": the days per phase per case type the
  * page shows, as CSV, in the statistic (mean or median) and for the case
  * type the page is filtered on.
  *

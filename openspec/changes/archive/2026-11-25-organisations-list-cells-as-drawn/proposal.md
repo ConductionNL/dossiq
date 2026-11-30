@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisaties wraps a long trade name under itself ("Aannemersbedrijf / Van Wijk B.V.") and reads an
+Board DqOrganisations wraps a long trade name under itself ("Aannemersbedrijf / Van Wijk B.V.") and reads an
 organisation without open cases as "Geen", as it does for open tickets. The list cut the name ("Regional Stimflex
 Coöpe...") and showed a "0" badge for open cases.
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-DqProcesanalyse "Dagen per fase" draws its phases in the flow's order: Ontvangst, Beoordeling, Advies, Besluit,
+DqProcessAnalysis "Dagen per fase" draws its phases in the flow's order: Ontvangst, Beoordeling, Advies, Besluit,
 Verzending. Live put the columns in the order they first appeared while reading the case types, so Advies, which only
 some case types pass, came after Besluit and Verzending.
 

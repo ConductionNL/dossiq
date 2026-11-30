@@ -2,7 +2,7 @@
 
 ## D-1 The funnels follow the board
 
-DqZaken (https://identity.conduction.nl/screens/board?id=dossiq/DqZaken)
+DqCases (https://identity.conduction.nl/screens/board?id=dossiq/DqCases)
 draws a funnel on each of the five columns of the simple Cases list. The
 library shows header filters by default (`CnIndexPage` prop `headerFilters`,
 default `true`) and a column opts out with `filterable: false`. The simple

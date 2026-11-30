@@ -3,10 +3,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakDocumenten: on a case type that reviews its documents each row shows
+ * DqCaseDocuments: on a case type that reviews its documents each row shows
  * its verdict as a pill and a "Beoordelen" button, primary while the document
  * is open, which opens the assessment dialog with that document chosen.
- * DqDocumentenBeheer (any other case) shows neither.
+ * DqManageDocuments (any other case) shows neither.
  *
  * @spec openspec/specs/files-review-row-verdict/spec.md
  */

@@ -324,7 +324,7 @@ class PortalCasePageTest extends TestCase {
 	}
 
 	/**
-	 * The outcome sits above the steps, as board ZaakAfgerond draws it: the
+	 * The outcome sits above the steps, as board CaseCompleted draws it: the
 	 * case screen as the outcome only, while the screen at the bottom keeps
 	 * the actions, which show no outcome.
 	 *

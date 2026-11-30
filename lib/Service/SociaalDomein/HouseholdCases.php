@@ -3,7 +3,7 @@
 /**
  * The other cases of a household, as the case page shows them.
  *
- * Board DqSociaalDomein draws "Andere zaken van dit huishouden" on a social
+ * Board DqSocialDomain draws "Andere zaken van dit huishouden" on a social
  * domain case: the cases of the people in the case's family plan. Two kinds of
  * row, kept apart:
  *

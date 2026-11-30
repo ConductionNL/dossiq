@@ -224,7 +224,7 @@ function fillRow(fill, run) {
  * period, and the day it ends counted from the `from` date), `after-extension`
  * (the day after that end) or plain text. A fill whose field the case lacks is left out, unless it is
  * `required`: then it stays, marked missing, so the handler sees what to add
- * (board DqDocumentGenereren). A fill with a `value` of its own states a fact
+ * (board DqGenerateDocument). A fill with a `value` of its own states a fact
  * of the template ("Status after generating"). Labels and fixed values stay
  * untranslated for the caller to translate.
  *

@@ -10,7 +10,7 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **WHEN** a "Parkeervergunning bewoners" case of resident S gets a granted decision effective 1 January 2026 until 31 December 2026
 - **THEN** a permit for S exists with theme `parkeren`, title "Bewonersvergunning binnenstad", the licence plate from the case and those dates
 - **AND** dossiq's citizen contribution for S lists it in `mijnVergunningen` with `kind: products`
-- @e2e exclude cross-app render belongs to portaliq's ThemaOverzicht e2e; the contribution and the issuing are covered by PHPUnit
+- @e2e exclude cross-app render belongs to portaliq's ThemeOverview e2e; the contribution and the issuing are covered by PHPUnit
 
 #### Scenario: a revoked permit leaves the list
 - **WHEN** a later decision on that case revokes the permit

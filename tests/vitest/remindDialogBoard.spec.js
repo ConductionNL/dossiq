@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Herinneren against board DqZaakDialogen: what to remind about first, then the
+ * Herinneren against board DqCaseDialogs: what to remind about first, then the
  * date, then the colleague, who is optional and means you when left empty.
  *
  * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
@@ -33,7 +33,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: defineComponent({ name: 
 
 const { default: RemindDialog } = await import('../../src/dialogs/RemindDialog.vue')
 
-describe('Herinneren against DqZaakDialogen', () => {
+describe('Herinneren against DqCaseDialogs', () => {
 	it('asks what, when and then the optional colleague, in the board\'s words', () => {
 		const w = mount(RemindDialog, { global: { mocks: { $route: { params: { id: 'c-1' } } } } })
 		const labels = w.findAll('[data-label]').map((f) => nl.translations[f.attributes('data-label')] || f.attributes('data-label'))

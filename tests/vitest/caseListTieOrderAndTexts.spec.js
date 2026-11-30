@@ -6,15 +6,15 @@
  *
  * - Cases with the same deadline keep one order: the one received first
  *   comes first (`deadline,receivedAt`). On :8080 the two ties the boards
- *   draw (DqZakenSorteren, design-system #741) are 2026-4865 before 2026-4866
+ *   draw (DqCasesSort, design-system #741) are 2026-4865 before 2026-4866
  *   and 2026-4845 before 2026-4838: the identifier gives the first pair
  *   ascending and the second descending, so neither direction holds both;
  *   receivedAt ascending holds both.
  * - The team queue's deadline reads late under five days left and soon up
- *   to seven (DqTeamwachtrij "nog 4 dagen" red, "nog 6 dagen" amber).
+ *   to seven (DqTeamQueue "nog 4 dagen" red, "nog 6 dagen" amber).
  * - The map's missing-address card counts cases ("8 zaken zonder adres").
  * - The cards view's footer says how the cards are sorted and where to
- *   change it (DqZakenSorteren).
+ *   change it (DqCasesSort).
  *
  * @spec openspec/specs/case-search-and-lists/spec.md
  */

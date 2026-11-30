@@ -315,13 +315,13 @@ describe('the page is wired to the registry', () => {
 })
 
 /**
- * DqZaaktypeOverzicht draws a Vertalingen summary on the Overview tab: one
+ * DqCaseTypeOverview draws a Vertalingen summary on the Overview tab: one
  * row per language with how many labels it has and a pill, Compleet or the
  * number missing. The editor stays on the Translations tab.
  *
  * @spec openspec/specs/case-types/spec.md#requirement-the-overview-tab-summarises-the-translations
  */
-describe('the translations summary (DqZaaktypeOverzicht)', () => {
+describe('the translations summary (DqCaseTypeOverview)', () => {
 	it('draws one row per language with its count and a pill, and no editor', async () => {
 		caseType.title.en = 'Environmental permit'
 		rows = [{ property: 'title', language: 'en', status: 'human_reviewed' }]

@@ -1,7 +1,7 @@
 # first-time-setup Delta: setup-wizard-board-steps
 
 **Status**: draft
-**Scope**: the setup wizard's steps follow the DqInstellen board.
+**Scope**: the setup wizard's steps follow the DqSetup board.
 
 ## ADDED Requirements
 
@@ -63,5 +63,5 @@ The Example data step SHALL offer "Load example data" first and "Start empty" se
 
 ### Requirement: The dwangsom secret step explains itself
 
-**Reason**: the wizard follows the DqInstellen board, which has no dwangsom step; the secret is a procedure-specific setting.
+**Reason**: the wizard follows the DqSetup board, which has no dwangsom step; the secret is a procedure-specific setting.
 **Migration**: set it under admin settings > Financial integration, which already holds it.

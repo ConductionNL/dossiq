@@ -1,5 +1,5 @@
 {
-  "_note": "case-type-short-name: `shortName` is the case type's name where a line has room for a word or two, such as the week strip on Mijn werk (DqMijnWerk \"2026-4837 · Woo\"). Places that read it fall back to `title` when it is empty. caseType moves to 1.46.0 so an existing instance re-imports the schema (renumber at merge if 1.46.0 is taken).",
+  "_note": "case-type-short-name: `shortName` is the case type's name where a line has room for a word or two, such as the week strip on Mijn werk (DqMyWork \"2026-4837 · Woo\"). Places that read it fall back to `title` when it is empty. caseType moves to 1.46.0 so an existing instance re-imports the schema (renumber at merge if 1.46.0 is taken).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."

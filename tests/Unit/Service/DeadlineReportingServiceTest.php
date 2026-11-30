@@ -111,7 +111,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	}
 
 	/**
-	 * The quarter's decided terms in one line a footnote reads (DqTermijnen
+	 * The quarter's decided terms in one line a footnote reads (DqDeadlines
 	 * "Kwartaal 2 van 2026: 4 zaken beslist, 3 binnen de termijn (75 %)").
 	 *
 	 * @return void
@@ -128,7 +128,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	/**
 	 * The quarterly report counts the notices of default and the penalty
 	 * amount of each term from the accruing amounts that point at it
-	 * (DqTermijnen Kwartaalrapport: Parkstraat's € 1.442 under its case type).
+	 * (DqDeadlines Kwartaalrapport: Parkstraat's € 1.442 under its case type).
 	 *
 	 * @return void
 	 */
@@ -401,7 +401,7 @@ class DeadlineReportingServiceTest extends TestCase {
 
 	/**
 	 * The KPI tiles say which case type most of the week's ending terms belong
-	 * to, and how far the longest running penalty is (DqTermijnen "3 bij
+	 * to, and how far the longest running penalty is (DqDeadlines "3 bij
 	 * Woo-verzoeken", "1 zaak, dag 9 van 42").
 	 *
 	 * @return void

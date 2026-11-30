@@ -2,7 +2,7 @@
 
 /**
  * Example data for portaliq's theme page Parkeren: Sanne de Vries's two
- * parking permits, as the ThemaOverzicht board draws them.
+ * parking permits, as the ThemeOverview board draws them.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

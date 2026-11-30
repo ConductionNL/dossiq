@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Record pages under Settings read their whole trail, as the boards do:
- * DqZaaktype "Instellingen / Zaaktypen / <case type>" and DqTenant
+ * DqCaseType "Instellingen / Zaaktypen / <case type>" and DqTenant
  * "Instellingen / Organisaties / <organisation>". The first crumb is the
  * crumb the list pages above them already draw.
  */

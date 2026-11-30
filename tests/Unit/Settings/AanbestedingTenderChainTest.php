@@ -254,7 +254,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	}//end testTheClosingDateGuardReadsFieldsTheBidAndTheTenderHave()
 
 	/**
-	 * The tender's header row is board DqAanbesteding's: publish an answer, record the award decision as the primary.
+	 * The tender's header row is board DqTender's: publish an answer, record the award decision as the primary.
 	 *
 	 * @return void
 	 */

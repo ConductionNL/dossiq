@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak's "Wat deze taak tegenhoudt" reads "De zaak gaat pas naar Beslissing op bezwaar als deze taak klaar is.
+Board DqTask's "Wat deze taak tegenhoudt" reads "De zaak gaat pas naar Beslissing op bezwaar als deze taak klaar is.
 De flow wacht hierop sinds 5 okt." Live showed a generic notice: "A case is waiting on this task. Complete the task
 and the case moves on."
 

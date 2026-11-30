@@ -14,7 +14,7 @@ The simple case page SHALL offer an "AI oversight" tab that holds the AI Chat Co
 the case as its context, and SHALL say hermiq is not installed when it is absent. The tab SHALL wait under Acties and
 SHALL take its place in the strip while it is open. The launcher hex and the Assistant sidebar tab SHALL stay.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht from Acties on a case
 - **THEN** the tab shows the assistant's window, open, with its agents, sessions and input

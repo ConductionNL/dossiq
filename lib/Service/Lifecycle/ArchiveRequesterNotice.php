@@ -3,7 +3,7 @@
 /**
  * Tells the requester that their case is completed, when the handler archives it.
  *
- * Board DqArchiveren offers it under the reason ("Sanne de Vries laten weten
+ * Board DqArchive offers it under the reason ("Sanne de Vries laten weten
  * dat de zaak is afgehandeld"). The notice goes through RequesterNoticeSender,
  * the one sender for requester notices, so it takes the requester's channel in
  * the declared order and is recorded on the case like every other notice.

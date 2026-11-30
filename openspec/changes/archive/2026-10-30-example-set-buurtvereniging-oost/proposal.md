@@ -2,7 +2,7 @@
 
 ## Why
 
-DqOrganisatie draws Buurtvereniging Oost: an association with its chair Marja Verbeek and three cases filed for it:
+DqOrganisation draws Buurtvereniging Oost: an association with its chair Marja Verbeek and three cases filed for it:
 - Subsidie buurtfeest Oosthaven, in decision with Lars de Koning;
 - Evenementenvergunning buurtfeest 2026, closed;
 - Melding kapot speeltoestel Oosthavenplein, closed.

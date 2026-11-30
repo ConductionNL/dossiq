@@ -49,7 +49,7 @@ not. This change closes that and decides the other two groups.
   index, and no deep link shape addresses them. That half is openregister's
   (`CROSS openregister` in the hand-back). `/tasks/:id` is ready for the day a
   provider exists.
-- The search field itself. The board `DqKop` draws it in the workplace top bar,
+- The search field itself. The board `DqHeader` draws it in the workplace top bar,
   which is the Nextcloud header as thematiq themes it. dossiq does not own the
   header.
 - Quick links such as "My open cases" inside the search. Nextcloud's unified

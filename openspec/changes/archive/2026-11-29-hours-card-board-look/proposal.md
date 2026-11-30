@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaak/DqZaakMeer "Uren registreren" ends its week line "op deze zaak",
+Board DqCase/DqCaseMore "Uren registreren" ends its week line "op deze zaak",
 keeps only the title, the week and the Actions menu in the header, has "Timer
 starten" under the form and a note that the hours come through humaniq.
 

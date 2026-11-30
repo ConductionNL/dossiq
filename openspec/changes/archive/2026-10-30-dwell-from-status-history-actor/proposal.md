@@ -2,7 +2,7 @@
 
 ## Why
 
-DqProcesanalyse "Doorlooptijd per behandelaar" draws five handlers; live drew one row, "Niet vastgelegd". Cases without
+DqProcessAnalysis "Doorlooptijd per behandelaar" draws five handlers; live drew one row, "Niet vastgelegd". Cases without
 status records (example data, imported cases) are read from their `statusHistory`, whose entries carry a status and a
 moment but no actor, so every interval was unattributed.
 

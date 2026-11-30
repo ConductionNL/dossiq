@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Contact vastleggen asks what DqZaakDialogen draws.
+Contact vastleggen asks what DqCaseDialogs draws.
 
 ## ADDED Requirements
 
@@ -18,7 +18,7 @@ The Log contact dialog SHALL ask the channel and the direction as two selects in
 each holding a value from the start. Every channel and direction the dialog offered SHALL stay choosable, and the saved
 values SHALL not change.
 
-#### Scenario: DqZaakDialogen
+#### Scenario: DqCaseDialogs
 
 - **WHEN** the handler opens Contact vastleggen
 - **THEN** Kanaal (niet verplicht) and Richting (niet verplicht) are selects on one row, set to Telefoon and Inkomend

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBetrokkenen "Zetels" as the board draws it (design-system #356): a
+ * DqCaseParties "Zetels" as the board draws it (design-system #356): a
  * subtitle, the pairs in as many 200px columns as the card holds (three on
  * the case page), "Wacht op oppakken: Nee" and "Doorgegeven aan: Niemand"
  * when nothing is pending.

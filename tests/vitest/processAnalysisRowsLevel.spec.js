@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqProcesanalyse draws its four KPI tiles at one height and "Dwell time
+ * Board DqProcessAnalysis draws its four KPI tiles at one height and "Dwell time
  * by status" as tall as the throughput chart beside it. Measured to their
  * content, live drew the tiles 89/89/89/110 and the bar list 231 beside a 300
  * chart, and the bar list rose under the shorter tiles (r36 y -27). The
@@ -43,7 +43,7 @@ describe('throughput page rows', () => {
 	const doorlooptijd = manifest.pages.find((candidate) => candidate.id === 'Doorlooptijd')
 	const at = (widgetId) => doorlooptijd.config.layout.find((item) => item.widgetId === widgetId)
 
-	it('draws "Zaken met risico" as tall as "Prestaties per zaaktype" beside it, as DqDoorlooptijd (r36 340 vs 396)', () => {
+	it('draws "Zaken met risico" as tall as "Prestaties per zaaktype" beside it, as DqLeadTime (r36 340 vs 396)', () => {
 		expect(at('processing-time-at-risk').gridY).toBe(at('processing-time-breakdown').gridY)
 		expect(at('processing-time-at-risk').sameHeight).toBe(true)
 		expect(at('processing-time-breakdown').sameHeight).toBe(true)

@@ -271,7 +271,7 @@ export default {
 
 		/**
 		 * The document to start with chosen, when the dialog is opened from a
-		 * document's row ("Beoordelen", DqZaakDocumenten). Ignored when it is
+		 * document's row ("Beoordelen", DqCaseDocuments). Ignored when it is
 		 * not outstanding.
 		 *
 		 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-a-document-is-assessed-from-its-row

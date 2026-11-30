@@ -16,7 +16,7 @@ The Cases page SHALL name the `waitingOnApplicant` filter "Status: wacht op inwo
 
 ### Requirement: The cases list names a label filter Label
 
-The Cases page SHALL name the `tags` filter "Label" on the Active line, so a link with `tags=wijk-noord` reads "Label: wijk-noord", as board DqZaken draws it.
+The Cases page SHALL name the `tags` filter "Label" on the Active line, so a link with `tags=wijk-noord` reads "Label: wijk-noord", as board DqCases draws it.
 
 #### Scenario: A label filter on the Active line
 @e2e exclude manifest filter label; covered by tests/vitest/casesLabelChip.spec.js

@@ -6,6 +6,6 @@
 
 The jeugdwet package SHALL give its case type the colour teal.
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **THEN** the "Melding Jeugdwet" type pill is teal

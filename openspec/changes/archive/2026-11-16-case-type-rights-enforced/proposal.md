@@ -25,4 +25,4 @@ A case type's Rights tab declares who may do what (`caseType.rightsMatrix`), and
 
 ## Reach
 
-dossiq: schema fragment, listener, projection, Rights tab config, l10n, tests. OpenRegister: the generic change named above, built first. The DqZaaktypeOverzicht board already draws these shapes (Eigen team, Fase 1 / Alle fasen, Tot € 50.000, Toevoegen / Alles / Lezen), so no board change is needed.
+dossiq: schema fragment, listener, projection, Rights tab config, l10n, tests. OpenRegister: the generic change named above, built first. The DqCaseTypeOverview board already draws these shapes (Eigen team, Fase 1 / Alle fasen, Tot € 50.000, Toevoegen / Alles / Lezen), so no board change is needed.

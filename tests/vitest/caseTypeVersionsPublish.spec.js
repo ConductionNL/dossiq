@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypeOverzicht, Versies: on a draft the versions card ends with
+ * Board DqCaseTypeOverview, Versies: on a draft the versions card ends with
  * the case type's existing Publish action; a published version offers a new
  * version instead.
  *

@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"why": "The workflow canvas of one case type on a page of its own (case-type-page-follows-its-boards). Board DqZaaktype draws Phases and tasks without the canvas, with View as flow and Add a task opening it."
+		"why": "The workflow canvas of one case type on a page of its own (case-type-page-follows-its-boards). Board DqCaseType draws Phases and tasks without the canvas, with View as flow and Add a task opening it."
 	},
 	"pages": [
 		{

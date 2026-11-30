@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws a task being worked on as "In uitvoering", the word the task page's own pill uses (DqTaak).
+Board DqTasks draws a task being worked on as "In uitvoering", the word the task page's own pill uses (DqTask).
 The task list read the state through the library's `stateLabel`, which says "In behandeling" ("In progress"), so
 the same task had two names one click apart. Its tones were keyed on the shown words in two languages.
 

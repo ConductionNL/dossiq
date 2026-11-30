@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakContact: the reply box of "Gesprek met de inwoner" says the
+ * Board DqCaseContact: the reply box of "Gesprek met de inwoner" says the
  * answer goes to the message box in the portal and offers a switch,
  * "Vastleggen als contactmoment op deze zaak", on by default. The switch's
  * state travels with the reply into the portal message dialog, which then

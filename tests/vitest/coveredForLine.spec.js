@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 /**
  * A case on Assigned to me that the reader covers names whom for, and until
- * when (board DqAanMijToegewezen, "Voor Anouk Bakker, tot 10 okt"); the header
+ * when (board DqAssignedToMe, "Voor Anouk Bakker, tot 10 okt"); the header
  * says how many of the cases are covered ("waarvan 1 als waarnemer").
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md

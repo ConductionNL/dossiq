@@ -2,7 +2,7 @@
 
 /**
  * The Adviesaanvraag case type the example set declares names the phase of
- * each open status, as the shipped status types do, so DqProcesanalyse's Dagen
+ * each open status, as the shipped status types do, so DqProcessAnalysis's Dagen
  * per fase counts it too.
  *
  * @category Test

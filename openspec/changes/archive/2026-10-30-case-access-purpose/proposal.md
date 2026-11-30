@@ -4,7 +4,7 @@
 
 Ruben decided (20 October 2026) to build purpose logging: opening a case whose case type processes special categories
 of personal data (caseType.specialDataCategories, AVG articles 9 and 10) asks the reader why, and the purpose is kept in
-the audit trail with the reader, the case and the time. Then the DqSociaalDomein notice can say "Elke inzage wordt
+the audit trail with the reader, the case and the time. Then the DqSocialDomain notice can say "Elke inzage wordt
 gelogd met het doel".
 
 ## What changes

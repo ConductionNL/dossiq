@@ -108,7 +108,7 @@ subject's own set:
 ## Retired vs kept
 
 **Retired (deleted):** `src/views/leverancier/*` (8 views), `src/views/portaal/*`
-(MijnZaken, MijnNotificaties + 5 components), `src/services/leverancierApi.js`,
+(MyCases, MijnNotificaties + 5 components), `src/services/leverancierApi.js`,
 `src/utils/portaalForms.js` (orphaned), manifest fragments
 `60-leverancier.json` / `50-zaakportaal.json` / `70-mobiel-inspectie.json`, the
 `registry.js` + `customComponents.js` entries, the `PortaalGroup` group + its

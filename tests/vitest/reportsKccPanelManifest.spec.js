@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The KCC report on the reports page (board DqRapportages) is manifest config
+ * The KCC report on the reports page (board DqReports) is manifest config
  * over pipelinq's reporting routes, drawn under the report cards. Dossiq
  * counts nothing itself (Ruben, 6 Nov): every figure is read from pipelinq.
  *
@@ -14,7 +14,7 @@
  * as a dash.
  *
  * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-volume-and-sla-reporting-dashboard
- *   (built for pipelinq's change kcc-report-top-occupancy-forecast-export, board DqRapportages)
+ *   (built for pipelinq's change kcc-report-top-occupancy-forecast-export, board DqReports)
  */
 
 import fs from 'fs'

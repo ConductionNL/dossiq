@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The VTH tab's section headers carry the board's actions (DqVthInstellingen),
+ * The VTH tab's section headers carry the board's actions (DqVthSettings),
  * each wired to something that exists: integriq's admin settings link a DSO
  * activity, shillinq's fee schedules add a fee rule, and the checklist editor
  * opens a new checklist.
@@ -58,7 +58,7 @@ describe('the VTH section header actions', () => {
 		expect(nl['Add day']).toBe('Dag toevoegen')
 	})
 
-	it('ends each owned list with a link to the app that manages it, as DqVthInstellingen does', () => {
+	it('ends each owned list with a link to the app that manages it, as DqVthSettings does', () => {
 		// "Koppelingen beheren in integriq" and "Leges beheren in shillinq": a
 		// section footer link (nextcloud-vue footerLink), only with the app there.
 		expect(admin).toMatch(/:footerLink="ownerApps\.integriq \? \{ label: t\('dossiq', 'Manage the links in integriq'\), href: integriqAdminUrl \} : null"/)

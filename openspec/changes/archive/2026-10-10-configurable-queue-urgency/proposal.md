@@ -5,7 +5,7 @@ depends_on: []
 
 # Proposal: configurable-queue-urgency
 
-Ruben's decision of 2026-10-09, reviewing the board `dossiq/DqAanMijToegewezen`:
+Ruben's decision of 2026-10-09, reviewing the board `dossiq/DqAssignedToMe`:
 the urgency of the "Aan mij toegewezen" list becomes configurable, and it means
 what the board says it means.
 

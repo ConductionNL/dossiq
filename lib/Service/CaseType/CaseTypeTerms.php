@@ -3,7 +3,7 @@
 /**
  * Dossiq case type terms.
  *
- * A case type's terms in words, as board DqZaaktype writes them on the Phases
+ * A case type's terms in words, as board DqCaseType writes them on the Phases
  * and tasks tab ("8 weeks, extendable once by 6 weeks"). The terms are stored
  * as ISO 8601 durations and flags, which a declarative card shows as P56D; the
  * sentence needs the term, its extension and how often it may be extended

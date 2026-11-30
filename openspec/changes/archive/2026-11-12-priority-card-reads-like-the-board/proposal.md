@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaak draws the "Prioriteit" card of the case Overview as a short
+Board DqCase draws the "Prioriteit" card of the case Overview as a short
 explanation: the priority as a pill in the title row ("Hoog"), then where it
 came from in label-left rows ("Afgeleid: Hoog, uit impact gemiddeld en
 urgentie hoog", "Overschreven: Nee", "Ondergrens: Normaal, van ..."), and one

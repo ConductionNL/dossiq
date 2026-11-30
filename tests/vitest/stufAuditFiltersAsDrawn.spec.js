@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerGeavanceerd "StUF-ZKN-auditlog": the three filters share one row in
+ * DqAdminAdvanced "StUF-ZKN-auditlog": the three filters share one row in
  * equal columns, and "Opnieuw laden" and "CSV exporteren" stand under them as
  * two secondary buttons.
  */

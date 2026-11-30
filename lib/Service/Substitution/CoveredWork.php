@@ -4,7 +4,7 @@
  * The cases a substitute covers today, for the personal work queue
  *
  * "Assigned to me" can include the work of colleagues the reader stands in
- * for (board DqAanMijToegewezen, "Inclusief werk waarvoor u waarneemt"). The
+ * for (board DqAssignedToMe, "Inclusief werk waarvoor u waarneemt"). The
  * active substitutions route an absentee's open cases to the substitute
  * ({@see SubstitutionService::getSubstitutedWorkFor()}); this keeps the ones
  * the substitute may read and says, per case, whom it is covered for.

@@ -3,7 +3,7 @@
 /**
  * Dossiq DeadlineEndingFirstController.
  *
- * The running statutory terms that end first (board DqTermijnen, "Verloopt
+ * The running statutory terms that end first (board DqDeadlines, "Verloopt
  * het eerst").
  *
  * @category Controller

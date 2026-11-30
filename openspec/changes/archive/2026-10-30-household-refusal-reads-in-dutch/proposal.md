@@ -2,7 +2,7 @@
 
 ## Why
 
-On DqSociaalDomein the card "Andere zaken van dit huishouden" read "Deze lijst
+On DqSocialDomain the card "Andere zaken van dit huishouden" read "Deze lijst
 kon niet worden geladen" for Pieter. Cause: `GET /api/cases/{id}/household-cases`
 answers 403 `household-not-allowed` to a reader outside `dossiq-sensitive`
 (on :8080 only thomas.kuiper is in it), and the record list showed any failed

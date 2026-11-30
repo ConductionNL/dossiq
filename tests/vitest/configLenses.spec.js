@@ -3,7 +3,7 @@
 /**
  * A lens that names an app setting (`@config.<key>`) is offered only when the
  * setting holds a value: the contacts and organisations lists open on the
- * municipality's city (boards DqContacten, DqOrganisaties), and an instance
+ * municipality's city (boards DqContacts, DqOrganisations), and an instance
  * without one opens on All instead of a lens that filters on nothing.
  *
  * @spec openspec/specs/admin-settings/spec.md
@@ -82,7 +82,7 @@ describe.each([
 	})
 })
 
-describe('the Organisations list (DqOrganisaties: All, with "Plaats: Zuiddrecht" in the Filter panel)', () => {
+describe('the Organisations list (DqOrganisations: All, with "Plaats: Zuiddrecht" in the Filter panel)', () => {
 	/**
 	 * The Organisations page config after the config is applied.
 	 *

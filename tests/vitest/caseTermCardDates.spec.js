@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak "Termijn en betaling" writes "Laatst gecontroleerd" as the board's
+ * DqCase "Termijn en betaling" writes "Laatst gecontroleerd" as the board's
  * date with the year ("6 okt 2026"), not the stored date-time
  * ("26-10-2026, 17:47:35", r32).
  *

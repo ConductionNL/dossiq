@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case's contact moments draw an outgoing moment in the blue tone and an
- * incoming one neutral, as DqZaakContact does.
+ * incoming one neutral, as DqCaseContact does.
  *
- * @spec exclude board tone of the direction pills (DqZaakContact), configuration only
+ * @spec exclude board tone of the direction pills (DqCaseContact), configuration only
  */
 
 import fs from 'fs'

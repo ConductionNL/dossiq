@@ -1,5 +1,5 @@
 {
-  "_note": "case-goals: `goalPrompt` is the question the case page's goals row asks while a case of this type has no goals (DqZaak Zaakplan: \"nog geen doelen: wat wil de verzoeker dat er verandert?\"). A case type without it shows no goals row. caseType moves to 1.45.0 so an existing instance re-imports the schema (renumber at merge if 1.45.0 is taken).",
+  "_note": "case-goals: `goalPrompt` is the question the case page's goals row asks while a case of this type has no goals (DqCase Zaakplan: \"nog geen doelen: wat wil de verzoeker dat er verandert?\"). A case type without it shows no goals row. caseType moves to 1.45.0 so an existing instance re-imports the schema (renumber at merge if 1.45.0 is taken).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."

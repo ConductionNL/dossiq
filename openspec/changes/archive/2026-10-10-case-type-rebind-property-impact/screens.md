@@ -1,5 +1,5 @@
 # Screens
 
 - Design backlog: DqZaaktypeWijzigen (decision 157)
-- DqZaakDialogen https://identity.conduction.nl/screens/board?id=dossiq/DqZaakDialogen
-- DqZaaktype https://identity.conduction.nl/screens/board?id=dossiq/DqZaaktype
+- DqCaseDialogs https://identity.conduction.nl/screens/board?id=dossiq/DqCaseDialogs
+- DqCaseType https://identity.conduction.nl/screens/board?id=dossiq/DqCaseType

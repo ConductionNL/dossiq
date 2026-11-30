@@ -809,7 +809,7 @@ export default {
 		min-width: 0;
 	}
 
-	// Labels and help lines sit on the font's normal line, as DqBesluit draws
+	// Labels and help lines sit on the font's normal line, as DqDecision draws
 	// them; the body's 1.5 put each 2px lower and 4px taller.
 	&__label {
 		font-size: 14px;
@@ -881,7 +881,7 @@ export default {
 		border-radius: 8px;
 	}
 
-	// The letter's mark is a 32px tile on the success tint, as DqBesluit draws it.
+	// The letter's mark is a 32px tile on the success tint, as DqDecision draws it.
 	&__letter-icon {
 		display: inline-flex;
 		flex: none;
@@ -934,7 +934,7 @@ export default {
 		color: var(--color-error-text);
 	}
 
-	// A muted side note as DqBesluit draws it: 10px 14px in, 13px on a 1.5
+	// A muted side note as DqDecision draws it: 10px 14px in, 13px on a 1.5
 	// line in the boards' soft ink, an 18px mark.
 	&__aside {
 		display: flex;

@@ -75,7 +75,7 @@ describe('Merge into, on the case page', () => {
 		expect(field.required).not.toBe(false)
 	})
 
-	it('asks why, in the words of board DqZaakDialogen', () => {
+	it('asks why, in the words of board DqCaseDialogs', () => {
 		const config = mergeAction().props.config
 		const [field] = config.fields
 

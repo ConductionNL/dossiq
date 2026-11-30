@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Rules tab against board DqZaaktypeRegels: one row per rule with a title
+ * The Rules tab against board DqCaseTypeRules: one row per rule with a title
  * a reader understands, a line saying what it does and a pill (Calculated, On,
  * Off), in a titled card; trying a rule sits behind a disclosure.
  *
@@ -51,7 +51,7 @@ describe('ruleRows', () => {
 	})
 })
 
-describe('the Rules tab against DqZaaktypeRegels', () => {
+describe('the Rules tab against DqCaseTypeRules', () => {
 	it('is a titled card with the board\'s line under "Regels op de zaak"', () => {
 		const registry = fs.readFileSync(path.resolve(__dirname, '../../src/registry.js'), 'utf8')
 		const block = registry.slice(registry.indexOf('CaseTypeRulesWidget: {'))

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaken, DqZakenSorteren and DqFilterInMenu: the bulk band offers the case
+ * DqCases, DqCasesSort and DqFilterInMenu: the bulk band offers the case
  * acts only (another handler, another status, suspend, resume, extend the
  * term). Copying and deleting the selection stay reachable in the header's
  * Actions menu.

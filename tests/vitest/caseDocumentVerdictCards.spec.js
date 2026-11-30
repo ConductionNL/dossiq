@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakDocumenten: on a case type that reviews its documents, the Files tab
+ * DqCaseDocuments: on a case type that reviews its documents, the Files tab
  * opens with "4 van 7 beoordeeld" over the verdicts so far and closes with
  * "Weigeringsgronden tot nu toe", both read from the case's verdicts route.
  * The folder sits between them as the files browser in a card.
@@ -46,7 +46,7 @@ function filesTab(node) {
 
 describe('the Files tab on a case type that reviews its documents', () => {
 	it('holds the folder with the verdicts inside its card, then the grounds', () => {
-		// DqZaakDocumenten: Volledigheid van de aanvraag sits between the files and the grounds.
+		// DqCaseDocuments: Volledigheid van de aanvraag sits between the files and the grounds.
 		expect(filesTab(simple).widgetIds).toEqual(['case-files', 'case-completeness-card', 'case-refusal-grounds-card'])
 		expect(simple.configPatch.widgets['case-files'].content.view).toBe('tab')
 		expect(simple.configPatch.widgets['case-files'].content.leadWidgetIds).toEqual(['case-document-verdicts-card'])
@@ -105,7 +105,7 @@ describe('the Files card on a case type that reviews its documents', () => {
 	})
 })
 
-describe('the verdicts summary in the files card (DqZaakDocumenten)', () => {
+describe('the verdicts summary in the files card (DqCaseDocuments)', () => {
 	it('is the compact box: thin bar, legend on one line, no inset of its own', () => {
 		const summary = card('case-document-verdicts-card')
 		expect(summary.content.compact).toBe(true)

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The line under a held conversation, as DqZaakContact "Live gesprek" draws
+ * The line under a held conversation, as DqCaseContact "Live gesprek" draws
  * it: "4 okt, 10:30 tot 10:42 · Pieter Jansen en Sanne de Vries · 12 minuten".
  *
  * @spec openspec/specs/case-management/spec.md

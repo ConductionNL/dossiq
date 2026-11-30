@@ -70,7 +70,7 @@ describe('the my-work view', () => {
 		expect(overrides.lockedFilters).toEqual({ assignee: '@me', statusHiddenInLists: false, isDraft: false })
 	})
 
-	// Board DqAanMijToegewezen: "Woo-verzoek · Stichting Kindzorg", the cover line
+	// Board DqAssignedToMe: "Woo-verzoek · Stichting Kindzorg", the cover line
 	// in the purple ink, and a footer with the status pill in its status type's
 	// colour and "Termijn 9 okt"; no description and no chips.
 	it('draws type and requester, the cover line, and the status pill beside the overdue deadline', () => {
@@ -86,7 +86,7 @@ describe('the my-work view', () => {
 		expect(overrides.cardLayout.headPill).toMatchObject({
 			field: 'deadlineTier',
 			labels: { overdue: 'Late', critical: 'Critical', warning: 'Soon', normal: 'Normal' },
-			// Board DqAanMijToegewezen: "Te laat" and "Kritiek" red, "Bijna" amber, "Normaal" grey.
+			// Board DqAssignedToMe: "Te laat" and "Kritiek" red, "Bijna" amber, "Normaal" grey.
 			colorMap: { overdue: 'error', critical: 'error', warning: 'warning', normal: 'default' },
 		})
 		expect(overrides.cardLayout).toMatchObject({ number: 'identifier', title: 'title' })

@@ -6,7 +6,7 @@
  * `occ dossiq:package:install --over-local-changes` runs with no user, and a
  * case is a schema with authorization rules: read under the caller's access,
  * the shipped case answered nothing and kept the keys a later package version
- * added (DqSociaalDomein De melding without Grondslag and Gemeld door).
+ * added (DqSocialDomain De melding without Grondslag and Gemeld door).
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service

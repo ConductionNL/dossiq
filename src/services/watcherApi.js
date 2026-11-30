@@ -13,7 +13,7 @@
  *
  * 🔴 A FAVOURITE IS A FOLLOW WITH NOTIFICATIONS OFF. Following and starring
  * were two features with two tables; since openregister
- * `merge-follow-and-favourites` (Ruben, 9 October, reviewing DqMijnWerk) they
+ * `merge-follow-and-favourites` (Ruben, 9 October, reviewing DqMyWork) they
  * are one. Every follow carries a notifications switch, `PUT .../watch` with
  * `{"notify": false}` turns it off and keeps the follow, and the star is gone
  * from dossiq (`one-follow-control`). The follower list stays visible to the

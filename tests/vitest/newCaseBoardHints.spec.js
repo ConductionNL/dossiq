@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The New case form in the simple structure reads as the DqNieuweZaak board:
+ * The New case form in the simple structure reads as the DqNewCase board:
  * the confirm button says "Zaak aanmaken" and every field carries the board's
  * helper line, or none where the board draws none. The schema's own
  * descriptions are written for the data model ("Reference to the case
@@ -38,7 +38,7 @@ function newCaseForms() {
 	return (cases.configAppend?.headerActions ?? []).filter((action) => action.id === 'new-case')
 }
 
-describe('New case in the simple structure, against DqNieuweZaak', () => {
+describe('New case in the simple structure, against DqNewCase', () => {
 	it('labels the confirm button Zaak aanmaken', () => {
 		const forms = newCaseForms()
 		expect(forms).toHaveLength(1)

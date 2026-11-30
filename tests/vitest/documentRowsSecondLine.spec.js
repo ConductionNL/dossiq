@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakDocumenten draws each document on two lines: the name, and under it
+ * DqCaseDocuments draws each document on two lines: the name, and under it
  * its type, size and date ("PDF · 1,2 MB · 14 januari 2026": the long date with
  * the year on a review case).
  */
@@ -28,7 +28,7 @@ describe('the second line per case', () => {
 describe('the case documents toolbar', () => {
 	const props = panels.caseWidget('case-files').props
 
-	it('asks for a file as a button, as DqZaakDocumenten draws it, with no New menu', () => {
+	it('asks for a file as a button, as DqCaseDocuments draws it, with no New menu', () => {
 		expect(props.newMenu).toBe(false)
 		expect(props.newActions).toBeUndefined()
 		expect(props.headerActions).toEqual([
@@ -42,7 +42,7 @@ describe('the case documents toolbar', () => {
 	})
 })
 
-describe('the drop panel (DqZaakDocumentenSlepen)', () => {
+describe('the drop panel (DqCaseDocumentsDrag)', () => {
 	const props = panels.caseWidget('case-files').props
 
 	it('says the files go to this case by its number, as documents to assess on a review case', () => {

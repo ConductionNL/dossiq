@@ -2858,7 +2858,7 @@
                         {
                             "name": "Finish the Woo request",
                             "app": "dossiq",
-                            "description": "Macro (DqZaakAssistent \"Woo-verzoek afronden\"): moves the case to the status Besluit and creates the Publiceren task, in one click on the case page. Run by the declared action finish-woo-request, as the handler.",
+                            "description": "Macro (DqCaseAssistant \"Woo-verzoek afronden\"): moves the case to the status Besluit and creates the Publiceren task, in one click on the case page. Run by the declared action finish-woo-request, as the handler.",
                             "trigger": "manual",
                             "triggerRegister": "dossiq",
                             "executionMode": "sync",
@@ -2916,7 +2916,7 @@
                         {
                             "name": "Suspend for supplementary information",
                             "app": "dossiq",
-                            "description": "Macro (DqZaakAssistent \"Opschorten voor aanvulling\"): suspends the term (Awb 4:15) under the case type's rules and asks the handler to send the applicant the message Aanvullende gegevens. The applicant has no Nextcloud identity, so the message itself is the handler's: the flow cannot address the indiener (see ask-aanvulling in Case behandeling).",
+                            "description": "Macro (DqCaseAssistant \"Opschorten voor aanvulling\"): suspends the term (Awb 4:15) under the case type's rules and asks the handler to send the applicant the message Aanvullende gegevens. The applicant has no Nextcloud identity, so the message itself is the handler's: the flow cannot address the indiener (see ask-aanvulling in Case behandeling).",
                             "trigger": "manual",
                             "triggerRegister": "dossiq",
                             "executionMode": "sync",

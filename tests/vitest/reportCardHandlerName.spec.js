@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein: De melding names the handler, not the user id, in
+ * Board DqSocialDomain: De melding names the handler, not the user id, in
  * three columns of facts.
  *
  * @spec openspec/changes/archive/2026-11-25-report-card-handler-name/specs/case-page/spec.md#requirement-the-report-card-names-the-handler
@@ -36,7 +36,7 @@ function find(node, id, out = []) {
 	return out
 }
 
-describe('the report card (DqSociaalDomein De melding)', () => {
+describe('the report card (DqSocialDomain De melding)', () => {
 	it('shows the handler by display name', () => {
 		const [card] = find(JSON.parse(layout), 'case-summary')
 		const handler = card.content.fields.find((field) => field.path === 'assignee')

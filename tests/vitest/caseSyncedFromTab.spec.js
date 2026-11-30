@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The "Synced from" tab (board integriq/IqGesynchroniseerdVan): two library
+ * The "Synced from" tab (board integriq/IqSynchronisedFrom): two library
  * widgets over integriq's provenance endpoint, shown only for a case a
  * synchronization wrote.
  *

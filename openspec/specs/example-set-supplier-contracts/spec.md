@@ -8,7 +8,7 @@ What dossiq does for example set supplier contracts. The requirements were first
 ### Requirement: The Zuiddrecht set has supplier contracts in every status
 
 The Zuiddrecht example set SHALL hold the six supplier contracts and suppliers
-DqContracten names, as it draws them, among 34 contracts from 18 suppliers,
+DqContracts names, as it draws them, among 34 contracts from 18 suppliers,
 each contract pointing at a supplier of the set. With the four contracts dossiq
 ships, each of which SHALL carry a status, the contracts SHALL count as the
 board does: 38 contracts at 25 suppliers in the subtitle, and the lenses Alles

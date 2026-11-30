@@ -5,7 +5,7 @@
   Remind a colleague about this case on a date.
 
   Three fields, because a reminder is three things: what it says, when it is
-  due, and who it is for (board DqZaakDialogen, in that order; the colleague
+  due, and who it is for (board DqCaseDialogs, in that order; the colleague
   is optional and means you when left empty). There is no fourth. A description, a priority and a
   checklist all belong to the task the reminder becomes, and every one of them
   offered here would turn a two-second gesture into a form.

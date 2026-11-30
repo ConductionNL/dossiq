@@ -23,7 +23,7 @@ a reader cannot use:
 
 - `MyWorkCaseCard`: the chips end in an ellipsis inside the card, with the full
   case type as tooltip. A late deadline uses `--color-error-text` (#8A0000 under
-  the same theme, about 10:1), as the board DqAanMijToegewezen draws late text in dark
+  the same theme, about 10:1), as the board DqAssignedToMe draws late text in dark
   red.
 - `src/manifest.json`: the Deadline column of Your team's queue (My work, team
   view, and the Dashboard preset) and of the Cases you follow preset carries
@@ -34,7 +34,7 @@ a reader cannot use:
 
 ## Not changed, by the board
 
-- DqZaken draws no Team column on Cases (Zaak, Type, Status, Behandelaar,
+- DqCases draws no Team column on Cases (Zaak, Type, Status, Behandelaar,
   Termijn), so the Team column stays off by default.
 
 ## Impact

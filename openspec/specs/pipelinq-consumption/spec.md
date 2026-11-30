@@ -145,7 +145,7 @@ fallback for an instance without pipelinq, and SHALL NOT be offered beside
 pipelinq's. On the case (board DqZaakPartijen) the Roles section SHALL list the
 kinds the case's type accepts, in declared order and saying who answered, and
 SHALL mark a party whose kind the type does not accept. On the case type (board
-DqZaaktype) an admin SHALL declare the accepted kinds and their order.
+DqCaseType) an admin SHALL declare the accepted kinds and their order.
 
 #### Scenario: A subsidy case type declares two kinds
 @e2e tests/e2e/parties-and-contact-moments-consume-pipelinq.spec.ts
@@ -290,7 +290,7 @@ register.
 A party's Tickets card SHALL list the party's open and handled tickets. Each row SHALL read the ticket's reference, its
 type and its handler's name. A handled ticket SHALL show "Handled" with its done date.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with one ticket in progress and two resolved
 - **THEN** the Tickets card lists all three, the resolved ones green with "Klaar <date>"

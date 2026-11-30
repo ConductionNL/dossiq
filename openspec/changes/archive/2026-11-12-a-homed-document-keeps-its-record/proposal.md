@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer r39: the Controlegetal card of Offerte herplant essen.pdf is empty. The example set writes a document record, attaches its file to the record's own folder, then joins the record to its case, which moves the file into the case folder. The record named its file only after the move, so the move's own file event did not find it and projected a second record of the file. That second record got the checksum; the set's record never did.
+DqManageDocuments r39: the Controlegetal card of Offerte herplant essen.pdf is empty. The example set writes a document record, attaches its file to the record's own folder, then joins the record to its case, which moves the file into the case folder. The record named its file only after the move, so the move's own file event did not find it and projected a second record of the file. That second record got the checksum; the set's record never did.
 
 ## What changes
 

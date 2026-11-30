@@ -8,7 +8,7 @@ So the earlier plan of this change, a generic grouped-cost report in dossiq with
 
 1. It keeps `caseType.iv3TaskField` (the classification; the decision text calls it `iv3Taakveld`, the register property has been `iv3TaskField` since the English rename) and lets a beheerder pick the code from Shillinq's `BbvTaakveld` catalogue.
 2. It exposes what Shillinq needs through the OpenRegister objects it already has: the case, its `caseType` reference and that type's `iv3TaskField`. Hours on a case are humaniq `TimeEntry` records carrying the case reference (`domainObjectRef`, `domainObjectType: dossiq:case`), written through the `humaniq-hours` widget that is already on the case. No dossiq endpoint, no money field, no sum.
-3. The reports page gets a link card "Kosten per taakveld staat in Shillinq" that opens Shillinq's Iv3 report (`Iv3ReportGenerator`, board ShOverheid).
+3. The reports page gets a link card "Kosten per taakveld staat in Shillinq" that opens Shillinq's Iv3 report (`Iv3ReportGenerator`, board ShGovernment).
 
 ## What exists and what goes
 
@@ -20,7 +20,7 @@ So the earlier plan of this change, a generic grouped-cost report in dossiq with
 
 - Spec `iv3-taakveld-2023-refinement`: the three requirements about the dossiq list and the dossiq report are removed; three requirements say what dossiq does now (classify, expose, link out, never sum money).
 - Code (tasks): retire the list, controller, route and their tests; the case type form picks the code from Shillinq's catalogue when Shillinq is installed; the reports page link card, which needs a `href` card in nextcloud-vue's `CnReportsPage`.
-- Board DqRapportages: the opened Iv3 cost report and the "Kosten per zaaktype" card leave the board; the link card takes their place (design-system PR).
+- Board DqReports: the opened Iv3 cost report and the "Kosten per zaaktype" card leave the board; the link card takes their place (design-system PR).
 
 ## Impact
 

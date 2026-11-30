@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakBetrokkenen "Rollen" in the simple structure: the Rollen card of
+ * Board DqCaseParties "Rollen" in the simple structure: the Rollen card of
  * `src/menu-layout.simple.json` is its own widget, not an overlay on the full
  * manifest's, so it carries the same row words: "Primaire partij · verzoeker",
  * "Geen geheimhouding" on the primary person, "Machtiging tot 31 dec" on a

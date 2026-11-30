@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 final class CitizenCaseCollection {
 
 	/**
-	 * The words of boards MijnZaken and MijnZakenTabel on the case tag, per turn
+	 * The words of boards MyCases and MyCasesTable on the case tag, per turn
 	 * value; `applicant` is drawn in the warning tone (portaliq#1253).
 	 */
 	private const TURN_WORDS = [
@@ -216,7 +216,7 @@ final class CitizenCaseCollection {
 			'statusLabelField' => StatusPublicLabels::CASE_LABEL_FIELD,
 			// WHAT WAS DECIDED AND WHY, on the page of an ended case. Both
 			// fields are on CITIZEN_CASE_FIELDS: portaliq drops an outcome
-			// field the collection does not project (board ZaakAfgerond).
+			// field the collection does not project (board CaseCompleted).
 			'outcome' => [
 				'labelField' => 'resultPublicLabel',
 				'descriptionField' => 'resultPublicDescription',

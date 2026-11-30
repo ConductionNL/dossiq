@@ -3,7 +3,7 @@
 ## Why
 
 Ruben, 18 October 2026: side cards are configurable per case type. The domain
-boards (DqSociaalDomein, DqAanbesteding, DqBezwaar) draw their own cards beside
+boards (DqSocialDomain, DqTender, DqBezwaar) draw their own cards beside
 the case near the top and leave the generic ones out; the case page drew one
 column for every case, so the domain cards sat under deadline, requester,
 handling and work instruction.

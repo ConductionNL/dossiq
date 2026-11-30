@@ -2,7 +2,7 @@
 
 ## Summary
 
-DqInstellingen draws a "…" menu at the end of every Koppelingen row. Live had none. The menu holds what the page already offers per row: opening the connection's settings card on this page (the row's `settingsUrl`, the same place the row title links to). A connection without a settings card gets no menu.
+DqSettings draws a "…" menu at the end of every Koppelingen row. Live had none. The menu holds what the page already offers per row: opening the connection's settings card on this page (the row's `settingsUrl`, the same place the row title links to). A connection without a settings card gets no menu.
 
 ## Scope
 

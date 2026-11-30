@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The numbers beside the admin page's Integrations and Map layers tabs
- * (board DqInstellingenAlgemeen): how many connections dossiq has in
+ * (board DqSettingsGeneral): how many connections dossiq has in
  * integriq's registry and how many map layers are set up.
  *
  * @spec openspec/specs/admin-settings/spec.md

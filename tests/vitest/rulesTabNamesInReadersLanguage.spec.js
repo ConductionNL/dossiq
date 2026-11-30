@@ -5,7 +5,7 @@
  *
  * A rule names its status and message by their names in the reader's
  * language. A status name is a language map, and handed to the translation
- * as an object it left the placeholder standing: r31 DqZaaktypeOverzicht read
+ * as an object it left the placeholder standing: r31 DqCaseTypeOverview read
  * "Als status {status} wordt".
  *
  * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules

@@ -1,5 +1,5 @@
 {
-	"$comment": "The two legal teams a case can be handed to, as DqOverdragen draws them: Juridische zaken (bezwaar, beroep en Woo-advies) and Juridische zaken sociaal domein (bezwaar Wmo en jeugd), each an organisation role bound to its Nextcloud group so the handover list names the team and says what it does.",
+	"$comment": "The two legal teams a case can be handed to, as DqHandOver draws them: Juridische zaken (bezwaar, beroep en Woo-advies) and Juridische zaken sociaal domein (bezwaar Wmo en jeugd), each an organisation role bound to its Nextcloud group so the handover list names the team and says what it does.",
 	"objects": [
 		{
 			"key": "team-juridische-zaken",

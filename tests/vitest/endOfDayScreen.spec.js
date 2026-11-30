@@ -72,7 +72,7 @@ describe('the end-of-day page', () => {
 	})
 
 	it('keeps the side column the board\'s 300px, the lists filling the rest', () => {
-		// DqDagAfsluiten: Uw dag, Morgen eerst and Hoe dit werkt 300px wide.
+		// DqCloseDay: Uw dag, Morgen eerst and Hoe dit werkt 300px wide.
 		expect(page.config.gridSideColumn).toEqual({ width: 300 })
 		const tracks = Object.fromEntries(page.config.layout.map((cell) => [cell.widgetId, cell.track]))
 		expect(tracks).toEqual({
@@ -87,7 +87,7 @@ describe('the end-of-day page', () => {
 	})
 
 	it('packs its fitted cards upward, so a short list leaves no band under it', () => {
-		// DqDagAfsluiten: Vandaag vastgelegd starts under Nog open van vandaag,
+		// DqCloseDay: Vandaag vastgelegd starts under Nog open van vandaag,
 		// and Morgen eerst under Uw dag, whatever their length. Every card
 		// sizes to its content; a floating grid would keep each on its row.
 		expect(page.config.gridFloat).toBe(false)
@@ -106,11 +106,11 @@ describe('the end-of-day page', () => {
 	it('says why the open list is empty, and hides First thing tomorrow when nothing is due', () => {
 		expect(widget('eod-open').content.emptyTexts[0].when).toEqual({ endpoint: DAY, field: 'opened', op: 'eq', value: 0 })
 		expect(widget('eod-tomorrow').visibleWhen).toEqual({ endpoint: DAY, field: 'tomorrow', op: 'notEmpty' })
-		// DqDagAfsluiten: the items 10px under the title and 10px apart, unruled.
+		// DqCloseDay: the items 10px under the title and 10px apart, unruled.
 		expect(widget('eod-tomorrow').content.density).toBe('stacked')
 	})
 
-	it('heads Your day and How this works as side headings, as board DqDagAfsluiten (nextcloud-vue titleTone)', () => {
+	it('heads Your day and How this works as side headings, as board DqCloseDay (nextcloud-vue titleTone)', () => {
 		expect(widget('eod-figures').titleTone).toBe('side')
 		expect(widget('eod-how').titleTone).toBe('side')
 		// "Morgen eerst" is the same side heading on the board (15px, 600).
@@ -119,13 +119,13 @@ describe('the end-of-day page', () => {
 		// (nextcloud-vue record-list-footer-link).
 		expect(widget('eod-tomorrow').content.footerLink).toEqual({ label: 'To My work', route: 'MyWorkHome' })
 		expect(widget('eod-tomorrow').content.headerLink).toBeUndefined()
-		// "3 dagen te laat" under the item, as DqDagAfsluiten draws it
+		// "3 dagen te laat" under the item, as DqCloseDay draws it
 		// (nextcloud-vue record-list-due-below).
 		expect(widget('eod-tomorrow').content.duePlacement).toBe('below')
 	})
 
 	it('draws Your day as the board\'s grid of figures, Hours from humaniq among them and gone without it', () => {
-		// DqDagAfsluiten "Uw dag": Geopend, Vastgelegd and Uren, two to a row,
+		// DqCloseDay "Uw dag": Geopend, Vastgelegd and Uren, two to a row,
 		// in one card. Uren reads humaniq's day summary of the reader's own
 		// entries; dossiq keeps no hours (ADR-011).
 		const SUMMARY = '/apps/humaniq/api/time-entries/summary'
@@ -143,14 +143,14 @@ describe('the end-of-day page', () => {
 	})
 })
 
-describe('each row names its case (DqDagAfsluiten r36)', () => {
+describe('each row names its case (DqCloseDay r36)', () => {
 	it('templates the server\'s meta lines under the titles', () => {
 		expect(widget('eod-open').content.meta).toBe('{meta}')
 		expect(widget('eod-recorded').content.meta).toBe('{recordedMeta}')
 	})
 })
 
-describe('Ready for today? as its own card (DqDagAfsluiten r34)', () => {
+describe('Ready for today? as its own card (DqCloseDay r34)', () => {
 	it('is a text card after Recorded today, and the list puts its buttons at its foot', () => {
 		const ready = widget('eod-ready')
 		expect(ready.type).toBe('text')
@@ -164,7 +164,7 @@ describe('Ready for today? as its own card (DqDagAfsluiten r34)', () => {
 	})
 })
 
-describe('the kind pill (DqDagAfsluiten r36)', () => {
+describe('the kind pill (DqCloseDay r36)', () => {
 	it('draws a task purple and a case in the info tone, in both day lists', () => {
 		for (const id of ['eod-open', 'eod-recorded']) {
 			const pill = widget(id).content.pill
@@ -175,7 +175,7 @@ describe('the kind pill (DqDagAfsluiten r36)', () => {
 	})
 })
 
-describe('Recorded today as drawn (DqDagAfsluiten r36)', () => {
+describe('Recorded today as drawn (DqCloseDay r36)', () => {
 	it('leads each row with a green done mark, the pill, title and meta on one line, the note under it, ruled from the first row', () => {
 		const content = widget('eod-recorded').content
 		expect(content.icon).toBe('Check')
@@ -187,7 +187,7 @@ describe('Recorded today as drawn (DqDagAfsluiten r36)', () => {
 	})
 })
 
-describe('Ready for today? counts the notes filled in (DqDagAfsluiten r43)', () => {
+describe('Ready for today? counts the notes filled in (DqCloseDay r43)', () => {
 	it('has a sentence per count, the card\'s own text as the zero form', () => {
 		const text = widget('eod-open').content.noteAction.recordAll.text
 		expect(Object.keys(text).sort()).toEqual(['one', 'other', 'zero'])

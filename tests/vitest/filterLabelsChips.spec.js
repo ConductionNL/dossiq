@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Active line names a filter as a person reads it, also one that came
- * from a link: "Status: lopend" on the cases list (board DqZaken), "Deadline:
- * 1 tot en met 31 oktober" on the task list (board DqTaken). Without
+ * from a link: "Status: lopend" on the cases list (board DqCases), "Deadline:
+ * 1 tot en met 31 oktober" on the task list (board DqTasks). Without
  * `filterLabels` the chips read "Is Final Status: false" and a raw due-date
  * key.
  *
@@ -47,7 +47,7 @@ describe('a saved view\'s line leaves the working-list rules out', () => {
 
 	// Every view of the cases list carries them, so they tell one view from
 	// another in nothing; "Weergaven in mijn menu" read "statusHiddenInLists
-	// nee, isDraft nee" under Woo-verzoeken (DqPersoonlijkeInstellingen).
+	// nee, isDraft nee" under Woo-verzoeken (DqPersonalSettings).
 	it.each([['statusHiddenInLists'], ['isDraft'], ['isTemplate']])('hides %s from the view summary', (key) => {
 		expect(labels[key]).toEqual({ hidden: true })
 	})
@@ -56,7 +56,7 @@ describe('a saved view\'s line leaves the working-list rules out', () => {
 describe('a saved view\'s filters read as the board words them', () => {
 	const labels = page('Cases').config.filterLabels
 
-	// DqFilterBewerken: "Wacht op inwoner ja" under Keep what is saved, and the
+	// DqEditFilter: "Wacht op inwoner ja" under Keep what is saved, and the
 	// Active line named the handler by the schema's "Toegewezen aan" where the
 	// board and the column header say "Behandelaar".
 	it('reads Status: wacht op inwoner for waitingOnApplicant', () => {

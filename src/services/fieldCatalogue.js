@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The attribute catalogue a case type picks its fields from (board
- * DqZaaktypeVelden, "Attribuut kiezen uit de catalogus").
+ * DqCaseTypeFields, "Attribuut kiezen uit de catalogus").
  *
  * Every `propertyDefinition` in the register is an attribute; one attribute
  * name is one catalogue entry, however many case types carry it. Its folder is

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The mandate decision DqBeheerGeavanceerd's Mandaatmatrix lists, by the name
+ * The mandate decision DqAdminAdvanced's Mandaatmatrix lists, by the name
  * the board gives it.
  *
  * @category Test

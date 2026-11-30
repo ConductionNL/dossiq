@@ -15,7 +15,7 @@ the Bids card only for "Inkoop en leveranciers". Each card SHALL list only
 records that name this case.
 
 #### Scenario: A permit case shows no objection cards
-@e2e exclude measured against boards DqBezwaar and DqZaak by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against boards DqBezwaar and DqCase by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a case whose case type category is Vergunningen
 - **WHEN** you open the case
@@ -93,15 +93,15 @@ row, and no line under the title.
 ### Requirement: The social and enforcement Historie cards draw compact rows
 
 The side card Historie of a social-domain case and of an enforcement advice SHALL draw its stacked rows compact, 10px
-above and below, the first row 10px under the title, as DqSociaalDomein and DqHandhaving draw them.
+above and below, the first row 10px under the title, as DqSocialDomain and DqEnforcement draw them.
 
-#### Scenario: DqSociaalDomein Historie
+#### Scenario: DqSocialDomain Historie
 
 - **GIVEN** a Melding Jeugdwet case in the board look
 - **WHEN** its Historie card lists "Inzage medisch verslag" with "Fatma Kaya · doel onderzoek · 6 okt"
 - **THEN** the action starts 21px under the card title and the row is padded 10px above and below
 
-#### Scenario: DqHandhaving Historie
+#### Scenario: DqEnforcement Historie
 
 - **GIVEN** an enforcement advice in the board look
 - **WHEN** its Historie card lists "Advies berekend" with "Systeem · 24 okt 13:37"
@@ -317,16 +317,16 @@ an icon that dossiq registers, so the menu draws it in front of the label.
 The report card of a case SHALL show the handler by display name and team, not by user id, under the case type's
 handler label (`case-type-handler-label`: "Behandelaar" when the case type declares none).
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **GIVEN** a youth case of the Melding Jeugdwet case type, whose handler label is "Regisseur", handled by Fatma Kaya of the jeugdteam
-- **THEN** De melding's field Regisseur reads "Fatma Kaya, jeugdteam", as board DqSociaalDomein draws it
+- **THEN** De melding's field Regisseur reads "Fatma Kaya, jeugdteam", as board DqSocialDomain draws it
 
 ### Requirement: The report card lays its facts out in three columns
 
-The report card SHALL lay its facts out in three columns, as board DqSociaalDomein draws De melding.
+The report card SHALL lay its facts out in three columns, as board DqSocialDomain draws De melding.
 
-#### Scenario: DqSociaalDomein De melding
+#### Scenario: DqSocialDomain De melding
 
 - **THEN** Zaaktype, Grondslag and Gemeld door share the first row, Onderzoek klaar, Regisseur and Gezinsplan the second
 
@@ -372,7 +372,7 @@ button SHALL bring that card into view.
 
 The case page's side card "Who" SHALL list its people as a stacked list (`density: "stacked"`), with no rule above a row.
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **GIVEN** the case "Melding Jeugdwet gezin Oosthaven"
 - **THEN** "Wie" lists Fatma Kaya and Pieter Jansen 10px apart, with no rule between them
