@@ -145,7 +145,7 @@ final class ConfigurationImportTest extends TestCase {
 
 		$importer = $this->importer(openRegister: false);
 
-		$this->assertSame(['success' => false, 'message' => 'OpenRegister is not installed or enabled'], $importer->loadConfiguration());
+		$this->assertSame(['success' => false, 'message' => 'OpenRegister is not installed or enabled'], $importer->loadConfiguration(force: false));
 		$this->assertSame(0, $importer->reconcileSchemaConfig());
 		$this->assertSame(0, $importer->reconcileSchemaDeclarativeConfig());
 	}//end testWithoutOpenRegisterNothingIsImported()
@@ -158,7 +158,7 @@ final class ConfigurationImportTest extends TestCase {
 
 		$this->assertSame(
 			['success' => false, 'message' => 'Could not access ConfigurationService: service missing'],
-			$this->importer()->loadConfiguration()
+			$this->importer()->loadConfiguration(force: false)
 		);
 	}//end testAnUnreachableConfigurationServiceIsNamed()
 
@@ -200,7 +200,7 @@ final class ConfigurationImportTest extends TestCase {
 	public function testAnImportIsNotForcedByDefault(): void {
 		$this->serves($this->configurationService([]));
 
-		$this->importer()->loadConfiguration();
+		$this->importer()->loadConfiguration(force: false);
 
 		$this->assertFalse($this->imported['force']);
 	}//end testAnImportIsNotForcedByDefault()
@@ -213,7 +213,7 @@ final class ConfigurationImportTest extends TestCase {
 
 		$this->assertSame(
 			['success' => false, 'message' => 'Import failed: setSearchable(): Argument #1 must be of type bool'],
-			$this->importer()->loadConfiguration()
+			$this->importer()->loadConfiguration(force: false)
 		);
 	}//end testAnImportThatThrowsAnErrorIsAnsweredNotThrown()
 

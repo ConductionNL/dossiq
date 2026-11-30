@@ -82,14 +82,14 @@ class StaatssteunClassifierTest extends TestCase {
 		// DAEB wins.
 		$this->assertSame('daeb', $this->classifier->classify(500000.0, 0.0, 'art14', true));
 		// Within ceiling -> de_minimis.
-		$this->assertSame('de_minimis', $this->classifier->classify(40000.0, 250000.0));
+		$this->assertSame('de_minimis', $this->classifier->classify(40000.0, 250000.0, null, false));
 		// Zero amount within ceiling -> geen.
-		$this->assertSame('none', $this->classifier->classify(0.0, 0.0));
+		$this->assertSame('none', $this->classifier->classify(0.0, 0.0, null, false));
 		// Above ceiling with a valid AGVV article -> agvv.
-		$this->assertSame('agvv', $this->classifier->classify(60000.0, 250000.0, 'art14'));
+		$this->assertSame('agvv', $this->classifier->classify(60000.0, 250000.0, 'art14', false));
 		// Above ceiling without cover -> notificatieplicht.
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0));
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, 'art999'));
+		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, null, false));
+		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, 'art999', false));
 	}//end testClassificationTree()
 
 	/**

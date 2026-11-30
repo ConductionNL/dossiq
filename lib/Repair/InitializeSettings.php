@@ -99,7 +99,7 @@ class InitializeSettings implements IRepairStep {
 			// change already bumps the version and re-imports; OpenRegister#426 additionally
 			// makes the gate content-aware. And the reconcile below runs unconditionally, so
 			// schema config keys are still provisioned when the import is a no-op.
-			$result = $this->settingsService->loadConfiguration();
+			$result = $this->settingsService->loadConfiguration(force: false);
 
 			$this->reconcileAfterImport(output: $output);
 

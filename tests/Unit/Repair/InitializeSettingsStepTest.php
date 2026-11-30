@@ -55,7 +55,9 @@ final class InitializeSettingsStepTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
 		$settings->method('loadConfiguration')->willReturnCallback(
-			function () use ($import): array {
+			function (bool $force) use ($import): array {
+				// The repair step never forces: a forced import is the admin's Reload.
+				$this->assertFalse($force);
 				$this->calls[] = 'load';
 				if ($import instanceof RuntimeException) {
 					throw $import;
