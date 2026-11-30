@@ -8228,7 +8228,7 @@
             "supplier": {
                 "slug": "supplier",
                 "icon": "Factory",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Organization",
                 "x-openregister-quality": {
                     "field": "qualityScore",
@@ -8322,6 +8322,13 @@
                         "type": "string",
                         "description": "Primary contact person",
                         "title": "Contact Person"
+                    },
+                    "contactEmail": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255,
+                        "title": "Contact E-mail",
+                        "description": "Address the supplier receives portal notifications on (new messages, tender outcomes, expiring contracts, invoices due)"
                     },
                     "iban": {
                         "type": "string",
@@ -8459,8 +8466,37 @@
             },
             "supplierTender": {
                 "slug": "supplierTender",
+                "x-openregister-notifications": {
+                    "tenderPublished": {
+                        "trigger": {
+                            "type": "updated",
+                            "condition": {
+                                "field": "status",
+                                "operator": "changed"
+                            }
+                        },
+                        "enabled": true,
+                        "channels": [
+                            "email"
+                        ],
+                        "recipients": [
+                            {
+                                "kind": "email",
+                                "field": "supplierRef.contactEmail"
+                            }
+                        ],
+                        "subject": {
+                            "nl": "Status van uw inschrijving \"{{title}}\" gewijzigd",
+                            "en": "Status of your tender \"{{title}}\" changed"
+                        },
+                        "message": {
+                            "nl": "De status van uw inschrijving \"{{title}}\" is nu: {{status}}. Bekijk de details in het leveranciersportaal.",
+                            "en": "The status of your tender \"{{title}}\" is now: {{status}}. See the details in the supplier portal."
+                        }
+                    }
+                },
                 "icon": "FileDocumentMultiple",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "title": "Supplier Tender",
                 "description": "Tender submitted by a supplier in response to a municipal procurement procedure.",
                 "type": "object",
@@ -8537,8 +8573,40 @@
             },
             "supplierContract": {
                 "slug": "supplierContract",
+                "x-openregister-notifications": {
+                    "contractExpiring": {
+                        "trigger": {
+                            "type": "scheduled",
+                            "intervalSec": 86400,
+                            "filter": {
+                                "endDate": {
+                                    "operator": "withinNext",
+                                    "value": "P90D"
+                                }
+                            }
+                        },
+                        "enabled": true,
+                        "channels": [
+                            "email"
+                        ],
+                        "recipients": [
+                            {
+                                "kind": "email",
+                                "field": "supplierRef.contactEmail"
+                            }
+                        ],
+                        "subject": {
+                            "nl": "Contract {{number}} verloopt binnenkort",
+                            "en": "Contract {{number}} expires soon"
+                        },
+                        "message": {
+                            "nl": "Uw contract {{number}} ({{subject}}) verloopt op {{endDate}}.",
+                            "en": "Your contract {{number}} ({{subject}}) expires on {{endDate}}."
+                        }
+                    }
+                },
                 "icon": "FileSign",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "title": "Supplier Contract",
                 "description": "Contract between the municipality and a supplier.",
                 "type": "object",
@@ -8612,8 +8680,47 @@
             },
             "caseSupplierInvoice": {
                 "slug": "caseSupplierInvoice",
+                "x-openregister-notifications": {
+                    "invoiceDue": {
+                        "trigger": {
+                            "type": "scheduled",
+                            "intervalSec": 86400,
+                            "filter": {
+                                "dueDate": {
+                                    "operator": "withinNext",
+                                    "value": "P7D"
+                                },
+                                "status": {
+                                    "operator": "notIn",
+                                    "values": [
+                                        "paid",
+                                        "rejected"
+                                    ]
+                                }
+                            }
+                        },
+                        "enabled": true,
+                        "channels": [
+                            "email"
+                        ],
+                        "recipients": [
+                            {
+                                "kind": "email",
+                                "field": "supplierRef.contactEmail"
+                            }
+                        ],
+                        "subject": {
+                            "nl": "Factuur {{number}} vervalt op {{dueDate}}",
+                            "en": "Invoice {{number}} is due on {{dueDate}}"
+                        },
+                        "message": {
+                            "nl": "Uw factuur {{number}} heeft vervaldatum {{dueDate}}; de huidige status is {{status}}.",
+                            "en": "Your invoice {{number}} is due on {{dueDate}}; its current status is {{status}}."
+                        }
+                    }
+                },
                 "icon": "Receipt",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "title": "Supplier Invoice",
                 "description": "Invoice submitted by a supplier.",
                 "type": "object",
@@ -8697,8 +8804,38 @@
             },
             "supplierMessage": {
                 "slug": "supplierMessage",
+                "x-openregister-notifications": {
+                    "supplierMessageReceived": {
+                        "trigger": {
+                            "type": "created",
+                            "filter": {
+                                "field": "direction",
+                                "operator": "equals",
+                                "value": "outbound"
+                            }
+                        },
+                        "enabled": true,
+                        "channels": [
+                            "email"
+                        ],
+                        "recipients": [
+                            {
+                                "kind": "email",
+                                "field": "supplierRef.contactEmail"
+                            }
+                        ],
+                        "subject": {
+                            "nl": "Nieuw bericht van de gemeente: {{subject}}",
+                            "en": "New message from the municipality: {{subject}}"
+                        },
+                        "message": {
+                            "nl": "U heeft een nieuw bericht ontvangen in het leveranciersportaal: {{subject}}",
+                            "en": "You have received a new message in the supplier portal: {{subject}}"
+                        }
+                    }
+                },
                 "icon": "MessageText",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-insert-only": true,
                 "title": "Supplier Message",
                 "description": "Write-once message between municipality and supplier: immutable audit trail.",
