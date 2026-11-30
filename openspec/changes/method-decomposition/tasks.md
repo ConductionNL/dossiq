@@ -3127,3 +3127,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         existing object, done, announced and a 204; a refusal deletes nothing; a failing delete is the store failure
         answer and is not announced), seen red with the notification moved before the delete. `tests/Unit/Service/Zgw`,
         `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files (3,297) green after.
+  - [x] 8zr1 `ZrcController` (the same five class-level suppressions; 1,230 lines). The delete path leaves it: a zaak
+        needs a reachable store and mapping and passes the stored-zaak refusals, then its ObjectInformatieObjecten in
+        DRC, its relations and the object go and the delete is announced (zrc-023); a sub-resource resolves its zaak's
+        closed state (zrc-007), and a deleted ZaakInformatieObject also deletes its ObjectInformatieObject (zrc-005b).
+        `destroySubResource()`, `zioDataBeforeDestroy()`, `syncOioAfterDestroy()`, `destroyCase()`, `removeCase()` and
+        `caseDeleteRefusal()` move unchanged to `Controller/Support/ZrcDestroy` (`destroy()`; four constructor
+        parameters: the ZGW service, the request, the controller's `ZrcDocumentLinkSync` and a `ZrcCaseRemoval`; it
+        builds its own `ZrcClosedCaseState`), built on first use. The zaken.verwijderen check, the first step of both
+        paths (C3, C4), stays in the controller's `destroy()` after the token check through its `scopeDenial()`, so the
+        order of refusals is unchanged; the controller's `caseRemoval()` accessor goes. 1,230 lines to 1,089 (class
+        1,015 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other four). phpmd: no new finding;
+        diff-check green apart from gates 23/66/119/124, which name only other files, as on development.
+        Characterisation, green on the old controller first and unchanged after: `ZrcDestroyCaseTest` (9),
+        `ZrcDestroyCascadeScopeTest` (4, red with the controller's scope check dropped), `ZrcShowDestroyTest` (2),
+        `ZrcControllerCoverageTest` (21). Own test: `tests/Unit/Controller/Support/ZrcDestroyTest` (5: a deleted ZIO
+        deletes its OIO with the closed state passed on, a failed or other delete syncs nothing, no store or mapping
+        answers the service's response, the zaak delete's five steps in order with no scope asked, a refused OIO
+        cleanup or failed object delete stops it), seen red with the 204 check on the OIO sync dropped.
+        `tests/Unit/Controller` (2,785) green after; the full suite fails the same 22 tests as development.
