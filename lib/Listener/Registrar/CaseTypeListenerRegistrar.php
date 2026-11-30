@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
@@ -60,6 +61,15 @@ class CaseTypeListenerRegistrar {
 	 * the inherited deadline is counted from.
 	 */
 	public const INHERITED_DEADLINE_PRIORITY = -100;
+
+	/**
+	 * Where the anchored deadline listener runs relative to the rest.
+	 *
+	 * After the calculation and the inherited deadline, whose dates a case
+	 * type's `deadlineRule` replaces, and before the statutory term, which
+	 * still decides while one is bound.
+	 */
+	public const ANCHORED_DEADLINE_PRIORITY = -105;
 
 	/**
 	 * Where the statutory term's deadline is put back into a case save.
@@ -133,6 +143,11 @@ class CaseTypeListenerRegistrar {
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,
 				priority: self::INHERITED_DEADLINE_PRIORITY
+			);
+			$context->registerEventListener(
+				event: $event,
+				listener: CaseAnchoredDeadlineListener::class,
+				priority: self::ANCHORED_DEADLINE_PRIORITY
 			);
 		}
 
