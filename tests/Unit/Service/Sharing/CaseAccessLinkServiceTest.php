@@ -527,6 +527,8 @@ class CaseAccessLinkServiceTest extends TestCase {
 		self::assertSame('live', $this->accessLinks->stateOf(['expiresAt' => '2099-01-01']));
 		self::assertSame('expired', $this->accessLinks->stateOf(['expiresAt' => '2000-01-01']));
 		self::assertSame('paused', $this->accessLinks->stateOf(['disabled' => true, 'expiresAt' => '2099-01-01']));
+		self::assertSame('paused', $this->accessLinks->stateOf(['status' => 'paused', 'expiresAt' => '2099-01-01']));
+		self::assertSame('live', $this->accessLinks->stateOf(['status' => 'active', 'expiresAt' => '2099-01-01']));
 		self::assertSame(
 			'revoked',
 			$this->accessLinks->stateOf(['revokedAt' => '2026-01-01', 'expiresAt' => '2000-01-01']),

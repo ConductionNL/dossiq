@@ -95,6 +95,18 @@ test.describe('A pause names a reason, and the reason chases', () => {
 			}),
 		)
 
+		// The statutory term a case gets is bound from a deadlineDefinition
+		// keyed on the case type SLUG; `processingDeadline` alone binds none
+		// ("no active TermijnDefinitie for case type ..."), and with no running
+		// term every ask is refused (handler-asks-for-missing-information does
+		// the same).
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: `${RUN_PREFIX.toLowerCase()}-pauzereden`,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 30,
+		})
+
 		await createObject(api, token, 'statusType', {
 			name: `${RUN_PREFIX} In behandeling`,
 			caseType,
@@ -157,10 +169,16 @@ test.describe('A pause names a reason, and the reason chases', () => {
 	 * @param api    The request context.
 	 * @param caseId The case.
 	 */
-	const termsOn = async (api: any, caseId: string) =>
-		(
-			await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`)
-		).json()
+	const termsOn = async (api: any, caseId: string) => {
+		// A GET without the OCS header (or a request token) answers 412 from
+		// Nextcloud's CSRF check, and its body has no `terms`; say so by name
+		// rather than as "cannot read properties of undefined".
+		const response = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(response.ok(), `terms of ${caseId} -> ${response.status()}`).toBeTruthy()
+		return await response.json()
+	}
 
 	// @e2e openspec/specs/termijn-pause-extension/spec.md#a-pause-is-registered-under-a-declared-reason
 	test('a pause carries the declared reason and the party it waits on', async ({

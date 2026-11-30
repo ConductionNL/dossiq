@@ -23,7 +23,7 @@
  * through its own endpoint or asserts the queued state, and `expect.poll` waits
  * on the STORED case rather than on a spinner.
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  *
  * @e2e REQ-TERM-020 an aanvraag arrives through the portal
  * @e2e REQ-TERM-020 an aanvraag arrives by mail
@@ -101,7 +101,9 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 				title: `${RUN_PREFIX} Ontvangst ${name}`,
 				caseType: caseTypeId,
 				intakeChannel: channel,
-				email: `${RUN_PREFIX}-${name}@example.nl`.toLowerCase(),
+				// `case` declares no `email`; AcknowledgementService::addressOn()
+				// reads the initiator's source id when it is an e-mail address.
+				initiatorSourceId: `${RUN_PREFIX}-${name}@example.nl`.toLowerCase(),
 			})
 			const id = objectId(row)
 
@@ -147,7 +149,9 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 			title: `${RUN_PREFIX} Ontvangst record`,
 			caseType: caseTypeId,
 			intakeChannel: 'website',
-			email: `${RUN_PREFIX}-record@example.nl`.toLowerCase(),
+			// `case` declares no `email`; AcknowledgementService::addressOn()
+			// reads the initiator's source id when it is an e-mail address.
+			initiatorSourceId: `${RUN_PREFIX}-record@example.nl`.toLowerCase(),
 		})
 		const id = objectId(row)
 
@@ -170,7 +174,10 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 			record,
 			'the case carries an outbound communication record',
 		).toBeTruthy()
-		expect(record.moment).toBe('case-received')
+		// The sent notice's moment, from the requester-notice vocabulary
+		// (burger-notifications: acknowledgement, information-request, stage,
+		// extension, decision, transfer; receipt-confirmation-card reads it).
+		expect(record.moment).toBe('acknowledgement')
 		expect(record.channel, 'the record names the channel').toBeTruthy()
 		expect(record.recipient, 'the record names the recipient').toBeTruthy()
 		expect(record.sentAt, 'the record names the moment').toBeTruthy()
@@ -283,17 +290,20 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 			title: `${RUN_PREFIX} Ontvangst pagina`,
 			caseType: caseTypeId,
 			intakeChannel: 'website',
-			email: `${RUN_PREFIX}-page@example.nl`.toLowerCase(),
+			// `case` declares no `email`; AcknowledgementService::addressOn()
+			// reads the initiator's source id when it is an e-mail address.
+			initiatorSourceId: `${RUN_PREFIX}-page@example.nl`.toLowerCase(),
 		})
 		await api.dispose()
 
 		const errors = trackDossiqErrors(page)
 		await page.goto(`/index.php/apps/dossiq/cases/${objectId(row)}`, PAGE_LOAD)
 
-		await expect(
-			page.getByRole('tab', { name: /Communication|Communicatie/i }),
-		).toBeVisible(PAGE_LOAD)
-		await page.getByRole('tab', { name: /Communication|Communicatie/i }).click()
+		// Board DqZaak (REQ-CDV-16) labels the communication panel's tab
+		// Contact; it holds the receipt confirmation section.
+		const contactTab = page.getByRole('tab', { name: /^(Contact|Communication|Communicatie)$/i })
+		await expect(contactTab).toBeVisible(PAGE_LOAD)
+		await contactTab.click()
 
 		await expect(
 			page.getByText(/Receipt confirmation|Ontvangstbevestiging/i).first(),

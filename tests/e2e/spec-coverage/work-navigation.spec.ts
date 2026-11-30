@@ -171,9 +171,12 @@ test.describe('Work navigation', () => {
 			'the cases page must still render for a deep link',
 		).toBeVisible({ timeout: 60_000 })
 
+		// The index page's header is visually hidden in the board look
+		// (cn-page-header--visually-hidden): its h1 still names the page for
+		// a screen reader, so it is asserted present, not painted.
 		await expect(
 			page.getByRole('heading', { name: /^(Cases|Zaken)$/i }).first(),
 			'the deep link must land on the CASES page, not whatever the shell defaults to',
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 	})
 })

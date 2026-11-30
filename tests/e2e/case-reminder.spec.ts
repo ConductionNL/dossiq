@@ -35,7 +35,7 @@
  * notification on a real person's screen, which is residue this repository has
  * been bitten by before.
  *
- * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -198,7 +198,10 @@ test.describe('REQ-TASK-020 a reminder is a task with a kind', () => {
 	})
 
 	test('completing the reminder takes it off the case', async () => {
-		await invokeFlowTask(api, token, reminderUuid, 'claim')
+		// No claim first: the reminder is seeded with its assignee, so it is
+		// already that person's and the engine refuses a claim on it (409 'not
+		// claimable'). The assignee completes it directly, as every other
+		// assigned-task spec does.
 		await invokeFlowTask(api, token, reminderUuid, 'complete')
 
 		const open = await listFlowTasks(api, {

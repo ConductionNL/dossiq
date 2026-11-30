@@ -162,8 +162,73 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
 	public function pauseLink(int $linkId, string $userId, bool $paused): ?array {
-		return $this->accessLinks->setPaused(linkId: $linkId, userId: $userId, paused: $paused);
+		$updated = $this->accessLinks->setPaused(linkId: $linkId, userId: $userId, paused: $paused);
+		if ($updated !== null) {
+			$status = 'active';
+			if ($paused === true) {
+				$status = 'paused';
+			}
+
+			$this->recordLinkStatus(linkId: $linkId, status: $status);
+		}
+
+		return $updated;
 	}//end pauseLink()
+
+	/**
+	 * Write a link's switch onto the share records that point at it.
+	 *
+	 * The Sharing tab lists the case's share RECORDS, not OpenRegister's link
+	 * rows, so a pause that only reached the link left the record saying
+	 * `active` and the tab still read the link as live. The record's own
+	 * `status` (active, paused, revoked) is where the listing reads it from.
+	 * A revoked record is left alone: a revoked share cannot be switched back.
+	 * The link itself is already switched when this runs, so a failed write is
+	 * logged rather than undoing it.
+	 *
+	 * @param int    $linkId The OpenRegister access link id.
+	 * @param string $status `paused` or `active`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-sharing-tab-names-each-links-state-and-a-holder-never-reads-case-internals-req-cal-04
+	 */
+	private function recordLinkStatus(int $linkId, string $status): void {
+		$store = $this->shareStore();
+		if ($store === null) {
+			return;
+		}
+
+		[$objectService, $register, $shareSchema] = $store;
+		try {
+			$found = (array)$objectService->findAll(
+				[
+					'filters' => [
+						'register' => (int)$register,
+						'schema' => (int)$shareSchema,
+						'accessLinkId' => $linkId,
+					],
+				]
+			);
+			foreach ($found as $candidate) {
+				$share = $this->gateway->toArray($candidate);
+				if ($share === [] || (int)($share['accessLinkId'] ?? 0) !== $linkId || ($share['status'] ?? '') === 'revoked') {
+					continue;
+				}
+
+				$share['status'] = $status;
+				$objectService->saveObject(
+					object: $share,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$shareSchema))
+				);
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'CaseLinkShares: the link was switched but its share record was not updated',
+				['linkId' => $linkId, 'status' => $status, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end recordLinkStatus()
 
 	/**
 	 * What the holder of a case link reads.

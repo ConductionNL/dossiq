@@ -5,6 +5,9 @@
 		"description": "API/contract coverage for the termijnbewaking-dwangsom-engine chain (member 10 — bezwaar REST API). Exercises the full REST surface that the `TermijnController`, `AccrualNoticeController`, `DwangsomController`, and `DeadlineReportingController` expose against a live dossiq instance.\n\nCovers validation and error cases per task 3 of `openspec/changes/termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md`:\n  - each endpoint with happy + validation paths,\n  - unauthorized case access rejected with 401/403 (no state change),\n  - 400 on missing/invalid bodies,\n  - 404 on unknown ids.\n\nAuth is HTTP Basic + OCS-APIRequest. Defaults to admin:admin against http://localhost:8080. Unauthorized-access tests connect WITHOUT credentials by overriding auth at the request level.\n\n@newman exclude Not dead: the /api/termijn routes are live in appinfo/routes.php, and the collection runs locally through tests/newman/run-all.sh. It has never run in CI because it sits outside newman-collection-path 'data' and the caller sets enable-newman false. See the comment on enable-newman in .github/workflows/code-quality.yml.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
+	"protocolProfileBehavior": {
+		"disableCookies": true
+	},
 	"auth": {
 		"type": "basic",
 		"basic": [
@@ -156,7 +159,7 @@
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
 					"pm.test('400 Bad Request', function () { pm.response.to.have.status(400) })",
-					"pm.test('error names required fields', function () { pm.expect(pm.response.json().message || '').to.match(/termijnInstanceId.*ontvangstDatum.*kanaal/i) })"
+					"pm.test('error names required fields', function () { pm.expect(pm.response.json().message || '').to.match(/termijnInstanceId.*receiptDate.*notificationChannel/i) })"
 				]}}
 			]
 		},
@@ -185,12 +188,12 @@
 				"url": {
 					"raw": "{{base_url}}/api/termijn/dwangsom/00000000-0000-0000-0000-000000000000",
 					"host": ["{{base_url}}"],
-					"path": ["api", "termijn", "penaltyPayment", "00000000-0000-0000-0000-000000000000"]
+					"path": ["api", "termijn", "dwangsom", "00000000-0000-0000-0000-000000000000"]
 				}
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('404 or 503', function () { pm.expect(pm.response.code).to.be.oneOf([404, 500, 503]) })"
+					"pm.test('an amount the caller cannot see is refused (403, fail closed before existence) or not found, never a 500', function () { pm.expect(pm.response.code).to.be.oneOf([403, 404, 503]) })"
 				]}}
 			]
 		},
@@ -206,13 +209,13 @@
 				"url": {
 					"raw": "{{base_url}}/api/termijn/dwangsom/00000000-0000-0000-0000-000000000000/bezwaar/heroverweging",
 					"host": ["{{base_url}}"],
-					"path": ["api", "termijn", "penaltyPayment", "00000000-0000-0000-0000-000000000000", "bezwaar", "heroverweging"]
+					"path": ["api", "termijn", "dwangsom", "00000000-0000-0000-0000-000000000000", "bezwaar", "heroverweging"]
 				}
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('400 Bad Request', function () { pm.response.to.have.status(400) })",
-					"pm.test('error names newBedragCents', function () { pm.expect(pm.response.json().message || '').to.match(/newBedragCents/) })"
+					"pm.test('refused: 403 for an amount the caller cannot see (checked first), else 400', function () { pm.expect(pm.response.code).to.be.oneOf([400, 403]) })",
+					"pm.test('a 400 names newBedragCents', function () { if (pm.response.code === 400) { pm.expect(pm.response.json().message || '').to.match(/newBedragCents/) } })"
 				]}}
 			]
 		},
@@ -228,12 +231,12 @@
 				"url": {
 					"raw": "{{base_url}}/api/termijn/dwangsom/00000000-0000-0000-0000-000000000000/bezwaar",
 					"host": ["{{base_url}}"],
-					"path": ["api", "termijn", "penaltyPayment", "00000000-0000-0000-0000-000000000000", "bezwaar"]
+					"path": ["api", "termijn", "dwangsom", "00000000-0000-0000-0000-000000000000", "bezwaar"]
 				}
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('client error (4xx) not server error', function () { pm.expect(pm.response.code).to.be.oneOf([400, 404, 503]) })"
+					"pm.test('client error (4xx) not server error', function () { pm.expect(pm.response.code).to.be.oneOf([400, 403, 404, 503]) })"
 				]}}
 			]
 		},

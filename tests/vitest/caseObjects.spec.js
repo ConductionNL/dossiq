@@ -79,7 +79,10 @@ describe('the caseObject schema', () => {
 		// OpenRegister compares the incoming schema's `version` with the stored
 		// one and skips the whole schema when they are equal. A property added
 		// at the old version is inert on every existing instance.
-		expect(caseObject().version).toBe('1.2.0')
+		// At least the version that added the facet; later fixes (#7326, 1.2.1)
+		// bump it again, and a lower one would be fast-skipped.
+		const [major, minor] = caseObject().version.split('.').map(Number)
+		expect(major > 1 || (major === 1 && minor >= 2)).toBe(true)
 	})
 
 	it('still requires the case and the object type', () => {
