@@ -81,7 +81,7 @@ class ConsentWithdrawal {
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LoggerInterface $logger Where a write that failed for another reason is noted.
-	 * @param IUserSession|null $userSession The signed-in user, for withdrawAsSignedInUser().
+	 * @param IUserSession|null $userSession The signed-in user, for withdrawForCurrentUser().
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -104,11 +104,11 @@ class ConsentWithdrawal {
 	 *
 	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
-	public function withdrawAsSignedInUser(string $caseId, string $consentId): array {
+	public function withdrawForCurrentUser(string $caseId, string $consentId): array {
 		$userId = (string)$this->userSession?->getUser()?->getUID();
 
 		return $this->withdraw(caseId: $caseId, consentId: $consentId, userId: $userId);
-	}//end withdrawAsSignedInUser()
+	}//end withdrawForCurrentUser()
 
 	/**
 	 * Withdraw one consent of one case, for the signed-in user.

@@ -205,11 +205,11 @@ class ConsentWithdrawalTest extends TestCase {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$anonymous = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedOut);
-		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $anonymous->withdrawAsSignedInUser(caseId: 'case-1', consentId: 'k1')['outcome']);
+		$this->assertSame(expected: ConsentWithdrawal::FORBIDDEN, actual: $anonymous->withdrawForCurrentUser(caseId: 'case-1', consentId: 'k1')['outcome']);
 		$this->assertSame(expected: [], actual: $this->store->patches);
 
 		$service = new ConsentWithdrawal(settingsService: $settings, logger: $logger, userSession: $signedIn);
-		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $service->withdrawAsSignedInUser(caseId: 'case-1', consentId: 'k1')['outcome']);
+		$this->assertSame(expected: ConsentWithdrawal::WITHDRAWN, actual: $service->withdrawForCurrentUser(caseId: 'case-1', consentId: 'k1')['outcome']);
 		$this->assertCount(expectedCount: 1, haystack: $this->store->patches);
 	}//end testWithdrawAsSignedInUserUsesTheSessionUser()
 

@@ -77,7 +77,7 @@ class CaseConsentController extends Controller {
 	#[NoAdminRequired]
 	public function withdraw(string $caseId, string $consentId): JSONResponse {
 		try {
-			$result = $this->withdrawal->withdrawAsSignedInUser(caseId: $caseId, consentId: $consentId);
+			$result = $this->withdrawal->withdrawForCurrentUser(caseId: $caseId, consentId: $consentId);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		} catch (Throwable) {

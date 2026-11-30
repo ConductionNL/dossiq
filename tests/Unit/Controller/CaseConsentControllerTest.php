@@ -61,7 +61,7 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	private function statusFor(string $outcome): int {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->method('withdrawAsSignedInUser')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
+		$withdrawal->method('withdrawForCurrentUser')->willReturn(['outcome' => $outcome, 'consent' => ['id' => 'k1']]);
 
 		return $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k')->getStatus();
 	}//end statusFor()
@@ -73,7 +73,7 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	public function testAWithdrawnConsentAnswers200(): void {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->expects($this->once())->method('withdrawAsSignedInUser')
+		$withdrawal->expects($this->once())->method('withdrawForCurrentUser')
 			->with('case-1', 'k1')
 			->willReturn(['outcome' => ConsentWithdrawal::WITHDRAWN, 'consent' => ['id' => 'k1', 'withdrawn' => true]]);
 
@@ -101,7 +101,7 @@ class CaseConsentControllerTest extends TestCase {
 	 */
 	public function testAnUnconfiguredRegisterAnswers503(): void {
 		$withdrawal = $this->createMock(originalClassName: ConsentWithdrawal::class);
-		$withdrawal->method('withdrawAsSignedInUser')->willThrowException(new RuntimeException('Dossier register not configured'));
+		$withdrawal->method('withdrawForCurrentUser')->willThrowException(new RuntimeException('Dossier register not configured'));
 
 		$response = $this->controller(withdrawal: $withdrawal)->withdraw(caseId: 'c', consentId: 'k');
 
