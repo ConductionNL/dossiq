@@ -495,10 +495,11 @@ describe('the simple profile', () => {
 	// 74 -> 73: CasesDeleted retires; a case is never deleted (cases-are-archival-no-delete).
 	// 73 -> 74: the supervision plan gets a page (DqToezichtplan), reached from Reports (supervision-plan-page).
 	// 74 -> 75: a supplier gets a detail page with its messages (supplier-portal-reads-its-collections).
-	it('builds the same 75 pages as the full profile, so every route stays', () => {
+	// 75 -> 73: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies (page-topology-cleanup D2.2).
+	it('builds the same 73 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(75)
+		expect(built.pages).toHaveLength(73)
 	})
 })
 
