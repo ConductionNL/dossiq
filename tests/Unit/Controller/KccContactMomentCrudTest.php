@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\KccContactController;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Dossiq\Service\Kcc\ContactMomentService;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IGroupManager;
@@ -91,7 +92,7 @@ class KccContactMomentCrudTest extends TestCase {
 	public function testTheListFiltersByChannelOutcomeAndTeamForTheAgent(): void {
 		$this->moments = $this->createMock(ContactMomentService::class);
 		$this->moments->expects($this->once())->method('list')
-			->with(['channel' => 'telefoon', 'outcome' => '', 'assignedTeam' => 'team-a'], 'agent-1', true)
+			->with(['channel' => 'telefoon', 'outcome' => '', 'assignedTeam' => 'team-a'], new KccCaller(agentId: 'agent-1', seesEveryAgent: true))
 			->willReturn([['id' => 'm-1']]);
 
 		$response = $this->controller(params: ['channel' => 'telefoon', 'assignedTeam' => 'team-a'], admin: true)->index();
@@ -160,12 +161,12 @@ class KccContactMomentCrudTest extends TestCase {
 	public function testShowIsTheMomentOr404(): void {
 		$this->moments = $this->createMock(ContactMomentService::class);
 		$this->moments->method('get')->willReturnCallback(
-			static function (string $id, string $agentId, bool $isPrivileged): array {
+			static function (string $id, KccCaller $caller): array {
 				if ($id === 'other') {
 					throw new OCSBadRequestException('Contactmoment niet gevonden');
 				}
 
-				return ['id' => $id, 'agent' => $agentId, 'privileged' => $isPrivileged];
+				return ['id' => $id, 'agent' => $caller->agentId, 'privileged' => $caller->seesEveryAgent()];
 			}
 		);
 
@@ -186,7 +187,7 @@ class KccContactMomentCrudTest extends TestCase {
 	public function testUpdateSendsTheBodyAsTheAgent(): void {
 		$this->moments = $this->createMock(ContactMomentService::class);
 		$this->moments->expects($this->exactly(2))->method('update')
-			->with('m-1', ['outcome' => 'afgehandeld'], 'agent-1', true)
+			->with('m-1', ['outcome' => 'afgehandeld'], new KccCaller(agentId: 'agent-1', seesEveryAgent: true))
 			->willReturnOnConsecutiveCalls(['id' => 'm-1', 'outcome' => 'afgehandeld'], $this->throwException(new OCSBadRequestException('Afgesloten')));
 		$params = ['outcome' => 'afgehandeld', 'id' => 'm-1', '_route' => 'r'];
 

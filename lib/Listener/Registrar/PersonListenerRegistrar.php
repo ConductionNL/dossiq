@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseReadStateTriggersListener;
 use OCA\Dossiq\Listener\CaseSchemaVocabularyListener;
+use OCA\Dossiq\Listener\CoApplicantSeatListener;
 use OCA\Dossiq\Listener\PersonLinkListener;
 use OCA\Dossiq\Listener\RoleGenericRoleStampListener;
 use OCA\Dossiq\Listener\RoleRowPartyLinkListener;
@@ -83,6 +84,7 @@ class PersonListenerRegistrar {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-named-on-the-portal-is-seated-on-the-case-req-portal-032
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach (self::PERSON_EVENTS as $event) {
@@ -102,6 +104,11 @@ class PersonListenerRegistrar {
 		// shared-cases join can filter on the row itself (REQ-PORTAL-031).
 		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: RoleGenericRoleStampListener::class);
+		}
+
+		// A co-applicant a portal filing named sits on the received case (REQ-PORTAL-032).
+		foreach ([ObjectCreatedEvent::class, IntakeListenerRegistrar::DRAFT_SENT_EVENT] as $event) {
+			$context->registerEventListener(event: $event, listener: CoApplicantSeatListener::class);
 		}
 
 		// A register import rewrites the case schema's link roles to the generic ones; this puts the role types back.

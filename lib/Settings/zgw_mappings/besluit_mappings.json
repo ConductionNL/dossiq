@@ -40,7 +40,7 @@
         "besluitinformatieobject": {
             "zgwResource": "besluitinformatieobject",
             "propertyMapping": {
-                "decision": "{{ _baseUrl | replace({\"besluiten/v1/besluitinformatieobjecten\": \"besluiten/v1/besluiten\"}) }}/{{ decision }}",
+                "besluit": "{{ _baseUrl | replace({\"besluiten/v1/besluitinformatieobjecten\": \"besluiten/v1/besluiten\"}) }}/{{ decision }}",
                 "informatieobject": "{{ document }}"
             },
             "reverseMapping": {

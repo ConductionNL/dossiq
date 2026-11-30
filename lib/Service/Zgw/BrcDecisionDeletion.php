@@ -153,8 +153,18 @@ final class BrcDecisionDeletion {
 			'besluiten'
 		) . '/' . $uuid;
 
-		// Cascade delete of BesluitInformatieObjecten is handled by
-		// OpenRegister via onDelete: CASCADE on decisionDocument.decision.
+		// Brc-009: the besluit's BesluitInformatieObjecten go with it. A besluit
+		// decidiq holds (REQ-BRC-022) has no relation an OpenRegister cascade on
+		// the local schema could follow, so they are deleted here by reference.
+		try {
+			$this->deleteDocumentLinks(objectService: $objectService, uuid: $uuid);
+		} catch (\Throwable $e) {
+			$this->zgwService->getLogger()->error(
+				'brc-009: the besluitinformatieobjecten of a besluit were not all deleted: ' . $e->getMessage(),
+				['rule' => 'brc-009', 'resource' => 'besluitinformatieobjecten', 'decision' => $uuid, 'exception' => $e]
+			);
+		}
+
 		// Brc-009: Sync-delete OIOs in DRC (cross-component side-effect).
 		$this->sync->deleteOiosForDecision(decisionUrl: $decisionUrl);
 
@@ -163,4 +173,35 @@ final class BrcDecisionDeletion {
 
 		return null;
 	}//end validateAndDeleteDecision()
+
+	/**
+	 * Delete the besluitinformatieobjecten that point at a besluit (brc-009).
+	 *
+	 * @param object $objectService The object service.
+	 * @param string $uuid          The besluit UUID, as the besluitinformatieobject stores it.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the search or a delete fails.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
+	 * constructor (its constructor is private), as in BrcCrossRegisterSync.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function deleteDocumentLinks(object $objectService, string $uuid): void {
+		$scope = ZgwSearchScope::fromMapping(mappingConfig: $this->zgwService->loadMappingConfig(self::ZGW_API, 'besluitinformatieobjecten'));
+		if ($scope === null) {
+			return;
+		}
+
+		$query = $objectService->buildSearchQuery(requestParams: ['decision' => $uuid], register: $scope->register, schema: $scope->schema);
+		foreach (($objectService->searchObjectsPaginated(query: $query)['results'] ?? []) as $link) {
+			$linkData = $this->objectToArray(row: $link);
+			$linkUuid = (string) ($linkData['id'] ?? ($linkData['@self']['id'] ?? ''));
+			if ($linkUuid !== '') {
+				$objectService->deleteObject(new ObjectDeletion(uuid: $linkUuid), _rbac: false, _multitenancy: false);
+			}
+		}
+	}//end deleteDocumentLinks()
 }//end class

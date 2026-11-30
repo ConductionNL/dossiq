@@ -247,8 +247,8 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 			baseUrl: $baseUrl
 		);
 
-		// Brc-005a: Create OIO in DRC.
-		$decisionUrl = $enrichedBody['decision'] ?? '';
+		// Brc-005a: Create OIO in DRC. The request speaks ZGW: the besluit URL is `besluit`.
+		$decisionUrl = $enrichedBody['besluit'] ?? '';
 		$ioUrl = $enrichedBody['informatieobject'] ?? '';
 		if ($decisionUrl !== '' && $ioUrl !== '') {
 			$this->sync->createOioInDrc(decisionUrl: $decisionUrl, ioUrl: $ioUrl);

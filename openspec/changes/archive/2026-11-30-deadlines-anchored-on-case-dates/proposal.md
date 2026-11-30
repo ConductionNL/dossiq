@@ -27,5 +27,5 @@ Packages work around it today with a hand-filled date property per case type and
 
 ## Out of scope
 
-- Rolling an anchored date onto a working day (the window is in calendar days by law).
+- Rolling an anchored date onto a working day by default (the window is in calendar days by law); a case type opts in with `deadlineRule.rollToWorkingDay`, which goes through the one term-end roll.
 - The KvK packages: a follow-up PR declares the rule on the registration and annual-accounts case types.
