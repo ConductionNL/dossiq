@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ConsumerScopes;
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
@@ -45,6 +44,8 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCA\Dossiq\Service\Zgw\ZgwCreateStore;
+use OCA\Dossiq\Service\Zgw\ZgwResourceCreate;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\Dossiq\Service\Zgw\ZgwResourceUpdate;
@@ -53,8 +54,6 @@ use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -975,9 +974,10 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		return $this->create(
+		return $this->resourceCreate()->create(
 			draft: new ResourceWrite(route: $route, mapping: $mappingConfig),
-			flags: new RuleFlags(action: 'create', parentCaseTypeDraft: $parentCaseTypeDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer)
+			flags: new RuleFlags(action: 'create', parentCaseTypeDraft: $parentCaseTypeDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer),
+			decidiq: fn (): ?DecidiqDecisionStore => $this->besluitStoreFor(route: $route)
 		);
 	}//end handleCreate()
 
@@ -1017,58 +1017,19 @@ class ZgwService implements ZgwServiceInterface {
 	}//end writeRules()
 
 	/**
-	 * Validate, store and announce a new object.
+	 * The create of one object, built on first use.
 	 *
-	 * @param ResourceWrite $draft The write, before its body is read.
-	 * @param RuleFlags     $flags The action and parent state flags.
+	 * @return ZgwResourceCreate
 	 *
-	 * @return JSONResponse The created object, or the refusal
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function create(ResourceWrite $draft, RuleFlags $flags): JSONResponse {
-		$route = $draft->route;
-		try {
-			$write = $draft->withBody(body: $this->getRequestBody(request: $route->request));
-			$ruleResult = $this->writeRules()->check(write: $write, flags: $flags);
-			if ($ruleResult['valid'] === false) {
-				return $this->writeRules()->refusal(ruleResult: $ruleResult);
-			}
-
-			return $this->storeCreated(write: $write, ruleResult: $ruleResult);
-		} catch (\Throwable $e) {
-			$this->logger->error('ZGW create error: ' . $e->getMessage(), ['exception' => $e]);
-			return new JSONResponse(data: ['detail' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		}//end try
-	}//end create()
-
-	/**
-	 * Map a validated create inbound and store it.
-	 *
-	 * @param ResourceWrite $write      The write, with its body.
-	 * @param array         $ruleResult The passed rule result (`enrichedBody`)
-	 *
-	 * @return JSONResponse The created object
-	 */
-	private function storeCreated(ResourceWrite $write, array $ruleResult): JSONResponse {
-		// Map to English; direct OpenRegister fields (array fields like documentTypes/caseTypes
-		// that Twig cannot handle) bypass the inbound mapping.
-		$englishData = $this->writeMapping()->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
-
-		$besluitStore = $this->besluitStoreFor(route: $write->route);
-		if ($besluitStore !== null) {
-			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: array_diff_key($englishData, CallerIdentity::KEYS));
-		}
-
-		// `_directFields` reach the payload unmapped, so a create drops the keys that name a stored object.
-		$object = $this->objectService->saveObject(
-			object: array_diff_key($englishData, CallerIdentity::KEYS),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $write->mapping['sourceRegister'],
-					schema: $write->mapping['sourceSchema']
-				))
-		);
-
-		return $this->createdResponse(write: $write, object: $object);
-	}//end storeCreated()
+	private function resourceCreate(): ZgwResourceCreate {
+		return ($this->writeParts['create'] ??= new ZgwResourceCreate(
+			zgw: $this,
+			rules: $this->writeRules(),
+			store: new ZgwCreateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
+		));
+	}//end resourceCreate()
 
 	/**
 	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
@@ -1093,56 +1054,6 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $store;
 	}//end besluitStoreFor()
-
-	/**
-	 * Store a new besluit in decidiq through the decision seam and answer it outbound.
-	 *
-	 * Fails closed (REQ-PDCD-002): a refused or unanswered delegation answers 503
-	 * and nothing is written to the local schema.
-	 *
-	 * @param ResourceWrite        $write   The write.
-	 * @param DecidiqDecisionStore  $store   The decidiq store.
-	 * @param array<string, mixed> $besluit The besluit, after the inbound mapping.
-	 *
-	 * @return JSONResponse The created besluit, 201, or the 503 refusal
-	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
-	 */
-	private function storeInDecidiq(ResourceWrite $write, DecidiqDecisionStore $store, array $besluit): JSONResponse {
-		try {
-			$object = $store->write(besluit: $besluit);
-		} catch (\RuntimeException $e) {
-			$this->logger->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
-			return new JSONResponse(
-				data: ['detail' => 'The besluit was not stored: the decision service did not accept it. '.$e->getMessage()],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
-		}
-
-		return $this->createdResponse(write: $write, object: $object);
-	}//end storeInDecidiq()
-
-	/**
-	 * Announce a created object and answer it outbound.
-	 *
-	 * @param ResourceWrite $write  The write.
-	 * @param mixed         $object The stored object
-	 *
-	 * @return JSONResponse The created object, 201
-	 */
-	private function createdResponse(ResourceWrite $write, mixed $object): JSONResponse {
-		$route = $write->route;
-		$outbound = $this->writeMapping()->outboundFor(write: $write, object: $object);
-		$objectUuid = $outbound['objectData']['id'] ?? ($outbound['objectData']['@self']['id'] ?? '');
-		$this->publishNotification(
-			zgwApi: $route->api,
-			resource: $route->resource,
-			resourceUrl: $outbound['baseUrl'] . '/' . $objectUuid,
-			action: 'create'
-		);
-
-		return new JSONResponse(data: $outbound['mapped'], statusCode: Http::STATUS_CREATED);
-	}//end createdResponse()
 
 	/**
 	 * Generic show (get single) operation for a ZGW resource.
