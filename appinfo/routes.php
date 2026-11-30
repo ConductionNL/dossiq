@@ -497,8 +497,8 @@ $extra = [
     ['name' => 'caseApproval#raise',      'url' => '/api/case/{caseId}/approvals/{act}', 'verb' => 'POST'],
     ['name' => 'caseActs#finish',         'url' => '/api/case/{caseId}/finish',         'verb' => 'POST'],
     ['name' => 'caseActs#abort',          'url' => '/api/case/{caseId}/abort',          'verb' => 'POST'],
-    ['name' => 'caseActs#archive',        'url' => '/api/case/{caseId}/archive',        'verb' => 'POST'],
-    ['name' => 'caseActs#unarchive',      'url' => '/api/case/{caseId}/unarchive',      'verb' => 'POST'],
+    ['name' => 'caseArchive#archive',     'url' => '/api/case/{caseId}/archive',        'verb' => 'POST'],
+    ['name' => 'caseArchive#unarchive',   'url' => '/api/case/{caseId}/unarchive',      'verb' => 'POST'],
     ['name' => 'caseActs#hold',           'url' => '/api/case/{caseId}/hold',           'verb' => 'POST'],
     ['name' => 'caseActs#releaseHold',    'url' => '/api/case/{caseId}/release-hold',   'verb' => 'POST'],
     ['name' => 'caseActs#draft',          'url' => '/api/case/{caseId}/draft',          'verb' => 'POST'],
@@ -901,6 +901,8 @@ $extra = [
     // A reply to the resident kept as the caller's draft on the case (DqCaseContact "Opslaan als concept").
     ['name' => 'caseReplyDraft#show', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'GET'],
     ['name' => 'caseReplyDraft#save', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'PUT'],
+    // The Contact tab's thread: contact moments and portal messages with the resident (REQ-PORTAL-RT-01).
+    ['name' => 'caseResidentThread#thread', 'url' => '/api/cases/{id}/resident-thread', 'verb' => 'GET'],
     ['name' => 'documentReview#relevance', 'url' => '/api/cases/{id}/review/documents/{documentRef}/relevance', 'verb' => 'POST'],
     ['name' => 'documentReview#batches',     'url' => '/api/cases/{id}/review/batches', 'verb' => 'GET'],
     ['name' => 'documentReview#createBatch', 'url' => '/api/cases/{id}/review/batches', 'verb' => 'POST'],

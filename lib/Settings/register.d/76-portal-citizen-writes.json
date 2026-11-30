@@ -144,6 +144,37 @@
                 "description": "What the applicant reads before confirming the withdrawal."
               }
             }
+          },
+          "portalStatusActions": {
+            "type": "object",
+            "title": "Action at each status in the portal",
+            "description": "Per status (keyed by the status the case is in), the button the portal shows at that step: label, kind (task, page or action) and target. A status without an entry shows no button. In the shape of portaliq's portalCaseType.portalStatusActions.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "task",
+                    "page",
+                    "action"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "label",
+                "kind",
+                "target"
+              ]
+            }
           }
         }
       }

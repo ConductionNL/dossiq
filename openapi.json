@@ -240,6 +240,10 @@
             "description": "Keeps one reply draft per user and case, for a reader of the case only."
         },
         {
+            "name": "case-resident-thread",
+            "description": "Answers the conversation with the resident on one case, for a reader of the case only."
+        },
+        {
             "name": "case-reviewer-access",
             "description": "Runs the reviewer access reconciliation over every declaring case."
         },
@@ -12685,6 +12689,48 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{id}/resident-thread": {
+            "get": {
+                "operationId": "case-resident-thread-thread",
+                "summary": "The contact moments and portal messages of the case: `{results: [...]}`",
+                "description": "The contact moments and portal messages of the case: `{results: [...]}`. A portal message is answered in the contact moment's words (direction, notificationChannel webformulier, startTime, message, subject, attachmentCount); a handler message already logged as a contact moment is answered once. Needs a signed-in Nextcloud user who may read the case.",
+                "tags": [
+                    "case-resident-thread"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

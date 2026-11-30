@@ -28,6 +28,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
+	createObject,
 	getRequestToken,
 	objectId,
 	REGISTER,
@@ -146,5 +147,38 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 		const logged = rows.find((row) => String(row.summary ?? '').includes(text))
 		expect(logged, 'the sent answer is a contact moment on the case').toBeTruthy()
 		expect(logged.direction).toBe('outbound')
+
+		// The answer is in the thread once: as the logged contact moment, not
+		// a second time as the portal message it also is (CaseResidentThread).
+		await page.reload(PAGE_LOAD)
+		await openConversation(page)
+		await expect(
+			page.getByTestId('cn-conversation-message').filter({ hasText: text }),
+		).toHaveCount(1, PAGE_LOAD)
+	})
+
+	// REQ-PORTAL-RT-01: a resident's reply is listed on the case's contact
+	// tab. The thread (board DqCaseContact) reads the case's portal messages
+	// beside its contact moments (decision 29 Nov 2026, option b), so a
+	// message the resident wrote through the portal shows there, from them.
+	// @e2e openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	test('a resident portal reply shows in the Contact tab thread', async ({ page }) => {
+		const errors = trackDossiqErrors(page)
+		const question = `${RUN_PREFIX} Wanneer hoor ik iets?`
+		await createObject(api, token, 'portaalBericht', {
+			caseId,
+			senderRef: `${RUN_PREFIX}-inwoner`,
+			senderType: 'burger',
+			senderName: 'J. Jansen',
+			subject: `${RUN_PREFIX} Termijn`,
+			content: question,
+			direction: 'citizen_to_handler',
+			sentAt: new Date().toISOString(),
+		})
+
+		await openConversation(page)
+		const message = page.getByTestId('cn-conversation-message').filter({ hasText: question })
+		await expect(message).toHaveCount(1, PAGE_LOAD)
+		expect(errors).toEqual([])
 	})
 })

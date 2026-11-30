@@ -21,12 +21,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\CaseActsController;
+use OCA\Dossiq\Controller\CaseArchiveController;
+use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Lifecycle\ArchiveRequesterNotice;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
-use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\CaseHoldActs;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
@@ -40,7 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Controller\CaseActsController
+ * @covers \OCA\Dossiq\Controller\CaseArchiveController
+ * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
@@ -83,9 +84,9 @@ class CaseActsArchiveNoticeTest extends TestCase {
 	 * @param array<string, mixed> $params The request params.
 	 * @param bool                 $wired  Whether the notice is wired.
 	 *
-	 * @return CaseActsController The controller.
+	 * @return CaseArchiveController The controller.
 	 */
-	private function controller(array $params, bool $wired = true): CaseActsController {
+	private function controller(array $params, bool $wired = true): CaseArchiveController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -103,19 +104,20 @@ class CaseActsArchiveNoticeTest extends TestCase {
 			$notice = $this->notice;
 		}
 
-		return new CaseActsController(
+		return new CaseArchiveController(
 			appName: 'dossiq',
 			request: $request,
-			acts: new CaseActs(
-				endings: $this->endings,
-				holds: $this->createMock(originalClassName: CaseHoldActs::class),
-				drafts: $this->createMock(originalClassName: DraftCaseActs::class),
-				incompleteness: $this->createMock(originalClassName: CaseIncompleteness::class),
+			calls: new CaseActCalls(
+				acts: new CaseActs(
+					endings: $this->endings,
+					holds: $this->createMock(originalClassName: CaseHoldActs::class),
+					drafts: $this->createMock(originalClassName: DraftCaseActs::class),
+					incompleteness: $this->createMock(originalClassName: CaseIncompleteness::class),
+				),
+				caseAccessGuard: $guard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
 			),
-			overview: $this->createMock(originalClassName: CaseActsOverview::class),
-			caseAccessGuard: $guard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			archiveNotice: $notice,
 		);
 	}//end controller()

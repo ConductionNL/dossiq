@@ -267,6 +267,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-022-mijn-zaken-must-show-the-status-in-words
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-list-says-what-is-a-case-and-when-it-is-closed-req-portal-010
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	public function collections(): array {
 		return [
@@ -275,6 +276,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->messagesCollection(),
 			$this->requestsCollection(),
 			$this->permitCollection(),
+			(new SharedCaseCollection())->declaration(),
 		];
 	}//end collections()
 
@@ -422,6 +424,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed> The collection.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t01
 	 */
 	private function questionsCollection(): array {
 		return [
@@ -454,6 +457,10 @@ class CitizenManifest implements CitizenManifestInterface {
 			// resident's own, so an answered one showing is untidy rather
 			// than a leak.
 			'defaultFilters' => ['state' => 'open'],
+			// THE CASE THE REQUEST BELONGS TO (portal-case-page-next-step
+			// REQ-PCN-001): the portal's case page lists the open requests
+			// whose `case` holds the case's id above its status steps.
+			'caseField' => 'case',
 			// THE ANSWER GOES ON THE ROW IT ANSWERS (woo-dossier-shared-with-the-requester
 			// REQ-WDS-001). portaliq proves the row is the resident's before it
 			// forwards, and offers the action only on an open request.

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseActsController;
+use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
 use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
@@ -88,11 +89,13 @@ class CaseActsReaderGoldenTest extends TestCase {
 		return new CaseActsController(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
-			acts: $this->createMock(originalClassName: CaseActs::class),
+			calls: new CaseActCalls(
+				acts: $this->createMock(originalClassName: CaseActs::class),
+				caseAccessGuard: $guard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 			overview: $overview,
-			caseAccessGuard: $guard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controller()
 
