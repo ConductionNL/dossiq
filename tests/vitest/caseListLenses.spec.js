@@ -797,6 +797,8 @@ describe('what this change does NOT move', () => {
 		// one, `TenantsMenu` (the multitenancy tenant), retired with dossiq's
 		// tenant store (tenancy-onto-openregister-organisation step 5); a
 		// tenant is an OpenRegister organisation and is administered there.
+		// `Objection advisory committees` retired with its pages
+		// (page-topology-cleanup D2.2): committees are decidiq governance bodies.
 		expect(manifest.menu.map((entry) => entry.label)).toEqual([
 			'Dashboard',
 			// `Your queue` and `Close out your day` are the sixth and seventh
@@ -831,7 +833,6 @@ describe('what this change does NOT move', () => {
 			// `section: "settings"` like `Case types` and `Flows` do.
 			'Attributes (catalogue)',
 			'Flows',
-			'Objection advisory committees',
 			'Deadline monitoring',
 			// Eight schemas that shipped with a register entry and no way in
 			// (#2959, #2961, #2958): the offline inspection trio, the three
