@@ -350,7 +350,6 @@ class TenantScopedLookupsTest extends TestCase {
 		$this->assertTrue(condition: $quota['rbac'], message: 'the quota lookup keeps RBAC');
 		$this->assertFalse(condition: $quota['multitenancy'], message: 'the quota lookup reads past the organisation filter');
 	}//end testTheTenantLookupsReadTheMembersOwnRowsAsTheSystem()
-	}
 
 	/**
 	 * No membership means no membership, whatever tenant is asked about.
