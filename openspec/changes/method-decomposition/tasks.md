@@ -3138,7 +3138,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Service/Zgw/ZgwWriteMapping`. The decidiq records lookup is handed over as a closure and still asked when the
         update is stored, inside the update's failure handling, as before. ZgwService keeps its write parts (rules,
         mapping, update, delete) in one cache of parts built on first use, so it stays inside phpmd's field limit.
-        1,793 lines to 1,670. phpmd: no new finding under both rulesets. Characterisation, green on the old service
+        1,793 lines to 1,641. phpmd: no new finding under both rulesets. Characterisation, green on the old service
         and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every update and patch path),
         `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
         `tests/Unit/Service/Zgw/ZgwResourceUpdateTest` (4: an accepted update mapped, saved, announced and answered
