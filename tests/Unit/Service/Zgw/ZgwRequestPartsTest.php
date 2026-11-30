@@ -134,8 +134,8 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParams')->willReturn($params);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParams')->willReturn(value: $params);
 		return $request;
 	}//end request()
 
@@ -146,11 +146,11 @@ final class ZgwRequestPartsTest extends TestCase {
 	 */
 	public function testTheJsonBodyTakesOnlyTheRouteKeysFromTheParameters(): void {
 		$parts   = new ZgwRequestParts();
-		$request = $this->request(['uuid' => 'route', 'resource' => 'zaken', 'rollen' => []]);
+		$request = $this->request(params: ['uuid' => 'route', 'resource' => 'zaken', 'rollen' => []]);
 
-		$body = $this->served('{"uuid":"body","rollen":["r-1"]}', fn () => $parts->body($request));
+		$body = $this->served(input: '{"uuid":"body","rollen":["r-1"]}', read: fn () => $parts->body(request: $request));
 
-		$this->assertSame(['uuid' => 'route', 'rollen' => ['r-1'], 'resource' => 'zaken'], $body);
+		$this->assertSame(expected: ['uuid' => 'route', 'rollen' => ['r-1'], 'resource' => 'zaken'], actual: $body);
 	}//end testTheJsonBodyTakesOnlyTheRouteKeysFromTheParameters()
 
 	/**
@@ -161,11 +161,11 @@ final class ZgwRequestPartsTest extends TestCase {
 	public function testWithoutJsonTheParametersAreTheBodyAndAreKept(): void {
 		$parts = new ZgwRequestParts();
 
-		$first  = $this->served('titel=x', fn () => $parts->body($this->request(['titel' => 'x'])));
-		$second = $this->served('{"titel":"y"}', fn () => $parts->body($this->request(['titel' => 'z'])));
+		$first  = $this->served(input: 'titel=x', read: fn () => $parts->body(request: $this->request(params: ['titel' => 'x'])));
+		$second = $this->served(input: '{"titel":"y"}', read: fn () => $parts->body(request: $this->request(params: ['titel' => 'z'])));
 
-		$this->assertSame(['titel' => 'x'], $first);
-		$this->assertSame(['titel' => 'x'], $second);
+		$this->assertSame(expected: ['titel' => 'x'], actual: $first);
+		$this->assertSame(expected: ['titel' => 'x'], actual: $second);
 	}//end testWithoutJsonTheParametersAreTheBodyAndAreKept()
 
 	/**
@@ -177,11 +177,11 @@ final class ZgwRequestPartsTest extends TestCase {
 		$parts = new ZgwRequestParts();
 
 		$parts->replaceField(key: 'a', value: 9);
-		$first = $this->served('{"a":1}', fn () => $parts->body($this->request([])));
+		$first = $this->served(input: '{"a":1}', read: fn () => $parts->body(request: $this->request(params: [])));
 		$parts->replaceField(key: 'a', value: 9);
 
-		$this->assertSame(['a' => 1], $first);
-		$this->assertSame(['a' => 9], $parts->body($this->request([])));
+		$this->assertSame(expected: ['a' => 1], actual: $first);
+		$this->assertSame(expected: ['a' => 9], actual: $parts->body(request: $this->request(params: [])));
 	}//end testAFieldIsReplacedOnceTheBodyIsRead()
 
 	/**
@@ -190,13 +190,16 @@ final class ZgwRequestPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUuidAndTheBaseUrl(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getRequestUri')->willReturn('/api/zgw/zaken/v1/rollen/0f0e0d0c-1111-2222-3333-444455556666');
 		$request->method('getServerProtocol')->willReturn('http');
 		$request->method('getServerHost')->willReturn('localhost:8080');
 		$parts = new ZgwRequestParts();
 
-		$this->assertSame('0f0e0d0c-1111-2222-3333-444455556666', $parts->pathUuid(request: $request, uuid: 'injected'));
-		$this->assertSame('http://localhost:8080/index.php/apps/dossiq/api/zgw/zaken/v1/rollen', $parts->baseUrl(request: $request, zgwApi: 'zaken', resource: 'rollen'));
+		$this->assertSame(expected: '0f0e0d0c-1111-2222-3333-444455556666', actual: $parts->pathUuid(request: $request, uuid: 'injected'));
+		$this->assertSame(
+			expected: 'http://localhost:8080/index.php/apps/dossiq/api/zgw/zaken/v1/rollen',
+			actual: $parts->baseUrl(request: $request, zgwApi: 'zaken', resource: 'rollen')
+		);
 	}//end testThePathUuidAndTheBaseUrl()
 }//end class

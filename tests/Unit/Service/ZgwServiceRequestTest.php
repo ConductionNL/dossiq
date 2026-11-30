@@ -151,13 +151,13 @@ final class ZgwServiceRequestTest extends TestCase {
 	 */
 	private function service(): ZgwService {
 		return new ZgwService(
-			$this->createMock(ZgwMappingService::class),
-			$this->createMock(ZgwPaginationHelper::class),
-			$this->createMock(ZgwDocumentService::class),
-			$this->createMock(NotificatieService::class),
-			$this->createMock(ZgwBusinessRulesService::class),
-			$this->createMock(ApiCredentialResolver::class),
-			new NullLogger(),
+			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
+			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
+			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
+			notificationService: $this->createMock(originalClassName: NotificatieService::class),
+			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
+			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
+			logger: new NullLogger(),
 		);
 	}//end service()
 
@@ -169,8 +169,8 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParams')->willReturn($params);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParams')->willReturn(value: $params);
 		return $request;
 	}//end request()
 
@@ -181,16 +181,32 @@ final class ZgwServiceRequestTest extends TestCase {
 	 */
 	public function testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters(): void {
 		$service = $this->service();
-		$request = $this->request(['_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken', 'uuid' => 'route-uuid', 'omschrijving' => 'flattened', 'other' => 'x']);
+		$request = $this->request(
+			params: [
+				'_route' => 'zgw.index',
+				'zgwApi' => 'zaken',
+				'resource' => 'zaken',
+				'uuid' => 'route-uuid',
+				'omschrijving' => 'flattened',
+				'other' => 'x',
+			]
+		);
 
 		$body = $this->served(
-			json_encode(['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]),
-			fn () => $service->getRequestBody($request)
+			input: json_encode(value: ['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]),
+			read: fn () => $service->getRequestBody(request: $request)
 		);
 
 		$this->assertSame(
-			['omschrijving' => 'Melding', 'uuid' => 'route-uuid', 'statustypen' => ['st-1'], '_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken'],
-			$body
+			expected: [
+				'omschrijving' => 'Melding',
+				'uuid' => 'route-uuid',
+				'statustypen' => ['st-1'],
+				'_route' => 'zgw.index',
+				'zgwApi' => 'zaken',
+				'resource' => 'zaken',
+			],
+			actual: $body
 		);
 	}//end testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters()
 
@@ -203,12 +219,12 @@ final class ZgwServiceRequestTest extends TestCase {
 		ZgwRequestInputStream::$opened = 0;
 		$service = $this->service();
 
-		$first  = $this->served('{"a":1}', fn () => $service->getRequestBody($this->request([])));
-		$second = $this->served('{"a":2}', fn () => $service->getRequestBody($this->request(['ignored' => true])));
+		$first  = $this->served(input: '{"a":1}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
+		$second = $this->served(input: '{"a":2}', read: fn () => $service->getRequestBody(request: $this->request(params: ['ignored' => true])));
 
-		$this->assertSame(['a' => 1], $first);
-		$this->assertSame($first, $second);
-		$this->assertSame(1, ZgwRequestInputStream::$opened);
+		$this->assertSame(expected: ['a' => 1], actual: $first);
+		$this->assertSame(expected: $first, actual: $second);
+		$this->assertSame(expected: 1, actual: ZgwRequestInputStream::$opened);
 	}//end testTheBodyIsReadOnce()
 
 	/**
@@ -219,13 +235,13 @@ final class ZgwServiceRequestTest extends TestCase {
 	public function testInputThatIsNotJsonFallsBackToTheParameters(): void {
 		$service = $this->service();
 
-		$first  = $this->served('{broken', fn () => $service->getRequestBody($this->request(['titel' => 'Formulier'])));
-		$second = $this->served('{"titel":"json"}', fn () => $service->getRequestBody($this->request(['titel' => 'Anders'])));
-		$empty  = $this->served('', fn () => $this->service()->getRequestBody($this->request(['leeg' => true])));
+		$first  = $this->served(input: '{broken', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Formulier'])));
+		$second = $this->served(input: '{"titel":"json"}', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Anders'])));
+		$empty  = $this->served(input: '', read: fn () => $this->service()->getRequestBody(request: $this->request(params: ['leeg' => true])));
 
-		$this->assertSame(['titel' => 'Formulier'], $first);
-		$this->assertSame(['titel' => 'Formulier'], $second);
-		$this->assertSame(['leeg' => true], $empty);
+		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $first);
+		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $second);
+		$this->assertSame(expected: ['leeg' => true], actual: $empty);
 	}//end testInputThatIsNotJsonFallsBackToTheParameters()
 
 	/**
@@ -237,14 +253,14 @@ final class ZgwServiceRequestTest extends TestCase {
 		$service = $this->service();
 
 		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$first = $this->served('{"informatieobjecttype":"Besluit"}', fn () => $service->getRequestBody($this->request([])));
+		$first = $this->served(input: '{"informatieobjecttype":"Besluit"}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
 
 		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
 		$service->updateCachedBodyField(key: 'nieuw', value: ['x']);
-		$second = $service->getRequestBody($this->request([]));
+		$second = $service->getRequestBody(request: $this->request(params: []));
 
-		$this->assertSame(['informatieobjecttype' => 'Besluit'], $first);
-		$this->assertSame(['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], $second);
+		$this->assertSame(expected: ['informatieobjecttype' => 'Besluit'], actual: $first);
+		$this->assertSame(expected: ['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], actual: $second);
 	}//end testAFieldIsReplacedOnlyInABodyAlreadyRead()
 
 	/**
@@ -254,13 +270,15 @@ final class ZgwServiceRequestTest extends TestCase {
 	 */
 	public function testThePathUuidWinsOverTheInjectedOne(): void {
 		$service = $this->service();
-		$path    = $this->createMock(IRequest::class);
-		$path->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444');
-		$none = $this->createMock(IRequest::class);
+		$path    = $this->createMock(originalClassName: IRequest::class);
+		$path->method('getRequestUri')->willReturn(
+			value: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444'
+		);
+		$none = $this->createMock(originalClassName: IRequest::class);
 		$none->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
 
-		$this->assertSame('AAAAAAAA-1111-2222-3333-444444444444', $service->resolvePathUuid($path, 'injected'));
-		$this->assertSame('injected', $service->resolvePathUuid($none, 'injected'));
+		$this->assertSame(expected: 'AAAAAAAA-1111-2222-3333-444444444444', actual: $service->resolvePathUuid(request: $path, uuid: 'injected'));
+		$this->assertSame(expected: 'injected', actual: $service->resolvePathUuid(request: $none, uuid: 'injected'));
 	}//end testThePathUuidWinsOverTheInjectedOne()
 
 	/**
@@ -269,13 +287,13 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBaseUrlNamesTheApiAndTheResource(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getServerHost')->willReturn('dossiq.example');
 		$request->method('getServerProtocol')->willReturn('https');
 
 		$this->assertSame(
-			'https://dossiq.example/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen',
-			$this->service()->buildBaseUrl($request, 'catalogi', 'zaaktypen')
+			expected: 'https://dossiq.example/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen',
+			actual: $this->service()->buildBaseUrl(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen')
 		);
 	}//end testTheBaseUrlNamesTheApiAndTheResource()
 }//end class
