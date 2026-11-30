@@ -257,13 +257,20 @@ final class DrcDocumentUpdate {
 	}//end respondUpdated()
 
 	/**
-	 * Save an updated document, keeping the lock state the stored one holds.
+	 * Save an updated document, keeping the lock state the stored one holds, and its status when the body names none.
+	 *
+	 * The document's `status` is its OpenRegister lifecycle field. A ZGW PUT or
+	 * PATCH that leaves `status` out maps it to an empty string, which the
+	 * lifecycle refuses ("must be a non-empty string", ZGW drc-007b/c); leaving
+	 * it out means "unchanged", so the stored state is written back.
 	 *
 	 * @param EioUpdateRun $run The update: the document, its mapping and the body.
 	 *
 	 * @return array The saved document.
 	 *
 	 * @throws \Throwable When the object cannot be read or saved.
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	private function saveEioKeepingItsLock(EioUpdateRun $run): array {
 		$uuid          = $run->uuid;
@@ -277,6 +284,14 @@ final class DrcDocumentUpdate {
 		// Preserve lock state.
 		$englishData['locked'] = $existingData['locked'] ?? false;
 		$englishData['lockId'] = $existingData['lockId'] ?? '';
+
+		// Preserve the lifecycle state when the body names none.
+		if (($englishData['status'] ?? '') === '') {
+			unset($englishData['status']);
+			if (($existingData['status'] ?? '') !== '') {
+				$englishData['status'] = $existingData['status'];
+			}
+		}
 
 		return $this->objectToArray(
 			row: $this->objects->save(objectService: $objectService, data: $englishData, mapping: $mappingConfig, uuid: $uuid)

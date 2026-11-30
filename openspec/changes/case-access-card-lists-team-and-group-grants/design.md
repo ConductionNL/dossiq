@@ -28,7 +28,7 @@ The grant rows follow the link rows in the same card, under the same rule line:
 | avatar | `AccountGroup` icon for `principal.type` `group`; initials of `principal.displayName` for `user`; 32px, the link rows' size |
 | title | `{principal.displayName}`, falling back to `{principal.id}` |
 | origin line | see D-3 |
-| pill | `Verloopt {expiresAt|date}` when a share has an end date |
+| pill | `Tot {expiresAt|date}` (`Until`) when a grant has an end date, else `Vast` (`Fixed`), as DqCaseParties draws them; the link rows keep `Verloopt` |
 | row action | none |
 
 ## D-3. The origin line
@@ -46,6 +46,12 @@ Built from configuration, in this order, first match wins:
 
 When `sharedBy.displayName` is null (the sharer's account is gone), the line reads "shared by
 a former user" / "gedeeld door een oud-gebruiker".
+
+Each line starts with what the holder may do, read from the row's `verbs` (live pass 30 Nov 2026,
+board DqCaseParties "Lezen en wijzigen · via het zaaktype"): "Read and edit · " / "Lezen en
+wijzigen · " when `verbs` holds `update`, else "Read · " / "Lezen · ". A shared or inherited line
+ends with the day it was shared, " on {sharedAt|date}" / " op {sharedAt|date}" (board "gedeeld
+door Pieter Jansen op 6 okt"), and without it when OpenRegister gives no `sharedAt`.
 
 ## D-4. Who sees the rows
 

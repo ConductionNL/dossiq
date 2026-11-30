@@ -178,6 +178,44 @@ class DrcObjectLinkRulesTest extends TestCase {
 	}//end testTheObjectUrlIsCheckedAgainstItsType()
 
 	/**
+	 * Drc-002c/d: the ZGW objectType values `zaak` and `besluit` are the case and the decision.
+	 *
+	 * @return void
+	 */
+	public function testTheZgwObjectTypesAreCheckedLikeTheirStoredNames(): void {
+		$rules = $this->rules(answer: null);
+
+		$notACase = $this->refusal(
+			detail: 'De object URL wijst niet naar een zaak.',
+			code: 'invalid-resource',
+			reason: 'De object URL wijst niet naar een zaak resource.'
+		);
+		$this->assertSame(
+			expected: $notACase,
+			actual: $rules->rulesObjectinformatieobjectenCreate(body: ['object' => self::DECISION_URL, 'objectType' => 'zaak'])
+		);
+		$notADecision = $this->refusal(
+			detail: 'De object URL wijst niet naar een besluit.',
+			code: 'invalid-resource',
+			reason: 'De object URL wijst niet naar een besluit resource.'
+		);
+		$this->assertSame(
+			expected: $notADecision,
+			actual: $rules->rulesObjectinformatieobjectenCreate(body: ['object' => self::CASE_URL, 'objectType' => 'besluit'])
+		);
+
+		// Drc-004 runs for a ZGW objectType too: a besluit link without its BesluitInformatieObject is inconsistent.
+		$besluit = 'Er bestaat geen BesluitInformatieObject in de Besluiten API voor deze combinatie.';
+		$none    = static fn (array $query): array => ['results' => []];
+		$this->assertSame(
+			expected: $this->refusal(detail: $besluit, code: 'inconsistent-relation', reason: $besluit, name: 'nonFieldErrors'),
+			actual: $this->rules(answer: $none)->rulesObjectinformatieobjectenCreate(
+				body: ['informatieobject' => self::DOCUMENT_URL, 'object' => self::DECISION_URL, 'objectType' => 'besluit']
+			)
+		);
+	}//end testTheZgwObjectTypesAreCheckedLikeTheirStoredNames()
+
+	/**
 	 * The informatieobject URL is the rules service's to check: these rules take it as given.
 	 *
 	 * @return void
