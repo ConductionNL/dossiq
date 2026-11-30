@@ -24,6 +24,7 @@ use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\StoreController;
 use OCA\Dossiq\Controller\WidgetAudienceController;
 use OCA\Dossiq\Settings\AdminSettingsReads;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
@@ -79,11 +80,12 @@ class AdminSettingsReadsTest extends TestCase {
 	/**
 	 * The reads over a container that builds these controllers.
 	 *
-	 * @param array<class-string, object> $controllers The controller per class.
+	 * @param array<class-string, object> $controllers            The controller per class.
+	 * @param bool                        $openRegisterInstalled Whether OpenRegister is installed.
 	 *
 	 * @return AdminSettingsReads
 	 */
-	private function reads(array $controllers): AdminSettingsReads {
+	private function reads(array $controllers, bool $openRegisterInstalled=true): AdminSettingsReads {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($controllers): object {
@@ -95,7 +97,12 @@ class AdminSettingsReadsTest extends TestCase {
 			}
 		);
 
-		return new AdminSettingsReads(container: $container);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isInstalled')->willReturnCallback(
+			static fn (string $app): bool => $app === 'openregister' && $openRegisterInstalled
+		);
+
+		return new AdminSettingsReads(container: $container, appManager: $appManager);
 	}//end reads()
 
 	/**
@@ -240,7 +247,7 @@ class AdminSettingsReadsTest extends TestCase {
 		$answers   = $this->reads(
 			controllers: [
 				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '27']])),
-				'OCA\OpenRegister\Controller\RegistersController' => $registers,
+				'OCA\\OpenRegister\\Controller\\RegistersController' => $registers,
 			]
 		)->answers();
 
@@ -268,7 +275,7 @@ class AdminSettingsReadsTest extends TestCase {
 		$answers   = $this->reads(
 			controllers: [
 				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '']])),
-				'OCA\OpenRegister\Controller\RegistersController' => $registers,
+				'OCA\\OpenRegister\\Controller\\RegistersController' => $registers,
 			]
 		)->answers();
 
@@ -288,7 +295,7 @@ class AdminSettingsReadsTest extends TestCase {
 		$answers = $this->reads(
 			controllers: [
 				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => 'gone']])),
-				'OCA\OpenRegister\Controller\RegistersController' => $this->registersController(
+				'OCA\\OpenRegister\\Controller\\RegistersController' => $this->registersController(
 					registers: new JSONResponse(['results' => []]),
 					schemas: new JSONResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND)
 				),
@@ -313,4 +320,26 @@ class AdminSettingsReadsTest extends TestCase {
 
 		$this->assertSame(expected: ['/apps/dossiq/api/settings'], actual: array_keys($answers));
 	}//end testWithoutOpenRegisterOnlyDossiqsReadsAreAnswered()
+
+	/**
+	 * With OpenRegister not installed its controller is not even asked.
+	 *
+	 * @return void
+	 */
+	public function testOpenRegisterNotInstalledIsNotAsked(): void {
+		$registers = $this->registersController(
+			registers: new JSONResponse(['results' => [['id' => 27]]]),
+			schemas: new JSONResponse(['results' => []])
+		);
+		$answers   = $this->reads(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '27']])),
+				'OCA\\OpenRegister\\Controller\\RegistersController' => $registers,
+			],
+			openRegisterInstalled: false
+		)->answers();
+
+		$this->assertSame(expected: ['/apps/dossiq/api/settings'], actual: array_keys($answers));
+		$this->assertSame(expected: [], actual: $registers->schemaReads);
+	}//end testOpenRegisterNotInstalledIsNotAsked()
 }//end class

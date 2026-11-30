@@ -32,6 +32,7 @@ use OCA\Dossiq\Controller\EmailSettingsController;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\StoreController;
 use OCA\Dossiq\Controller\WidgetAudienceController;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
@@ -89,10 +90,12 @@ class AdminSettingsReads {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Builds an action's controller only when the form renders.
+	 * @param ContainerInterface $container  Builds an action's controller only when the form renders.
+	 * @param IAppManager        $appManager Whether OpenRegister is there to answer its reads.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
+		private readonly IAppManager $appManager,
 	) {
 	}//end __construct()
 
@@ -134,6 +137,10 @@ class AdminSettingsReads {
 	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	private function registerMappingAnswers(mixed $settings): array {
+		if ($this->appManager->isInstalled('openregister') === false) {
+			return [];
+		}
+
 		$answers   = [];
 		$registers = $this->answerOf(controller: self::OPENREGISTER_REGISTERS, action: 'index');
 		if ($registers !== null) {
