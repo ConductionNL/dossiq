@@ -103,7 +103,11 @@ test.describe('decision outcomes on the case', () => {
 			approvalGates: [
 				{
 					act: 't1',
-					decisionType: 'besluit-approval',
+					// A type decidiq's shipped vocabulary accepts (its
+					// `decision_types` setting): an unknown slug such as
+					// `besluit-approval` is refused by decidiq, and dossiq then
+					// answers 503 'could not reach the approval service'.
+					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
 				},
 			],
