@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 class PortalContributionManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/portal-contribution-manifests.json';
 
+	private const NO_AUDIENCE = '(no audience)';
+
 	/**
 	 * The manifests by audience, as the provider builds them.
 	 *
@@ -48,9 +50,12 @@ class PortalContributionManifestGoldenTest extends TestCase {
 	private function manifests(): array {
 		$provider = new PortalContributionProvider();
 		$manifests = [];
-		foreach (array_merge($provider->getAudiences(), ['employee', '']) as $audience) {
+		foreach (array_merge($provider->getAudiences(), ['employee']) as $audience) {
 			$manifests[$audience] = $provider->getContribution(['audience' => $audience]);
 		}
+
+		// No audience at all: pinned under a named key, a JSON file holds no empty key.
+		$manifests[self::NO_AUDIENCE] = $provider->getContribution(['audience' => '']);
 
 		return $manifests;
 	}//end manifests()
