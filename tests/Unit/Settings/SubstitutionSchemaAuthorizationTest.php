@@ -89,7 +89,8 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 	}//end schema()
 
 	/**
-	 * Staff register a substitution; nobody else creates one.
+	 * Staff register a substitution, and the background service account keeps
+	 * its write (RegisterAccessDeclaredTest); nobody else creates one.
 	 *
 	 * @return void
 	 */
@@ -97,7 +98,7 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 		$block = ($this->schema()['authorization'] ?? null);
 
 		$this->assertIsArray($block, 'without a block OpenRegister refuses a non-admin create on the schema');
-		$this->assertSame(['dossiq-medewerkers'], $block['create']);
+		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service'], $block['create']);
 	}//end testStaffRegisterASubstitution()
 
 	/**

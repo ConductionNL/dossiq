@@ -15,7 +15,7 @@
         "searchable": false,
         "title": "Substitution",
         "authorization": {
-          "create": ["dossiq-medewerkers"],
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
           "read": [
             {"group": "authenticated", "match": {"absentee": "$userId"}},
             {"group": "authenticated", "match": {"substitute": "$userId"}},
