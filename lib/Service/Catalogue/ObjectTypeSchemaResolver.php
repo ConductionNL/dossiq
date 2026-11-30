@@ -215,13 +215,17 @@ class ObjectTypeSchemaResolver {
 	 * @param array<string, mixed> $where  The resolved register, and the schema id or slug the URL names.
 	 *
 	 * @return array{id: string, title: string, properties: int, views: array<int, string>, objects: int|null} The schema.
+	 *
+	 * @spec openspec/specs/catalogue/spec.md
 	 */
 	private function described($entity, array $where): array {
 		$schema = $where['schema'];
 		$properties = (array)$entity->getProperties();
 
 		$schemaId = '';
-		if (method_exists($entity, 'getId') === true) {
+		// OpenRegister's Schema serves getId() through Entity::__call, so
+		// method_exists() is false for it: call it when it is callable.
+		if (is_callable([$entity, 'getId']) === true) {
 			$schemaId = (string)$entity->getId();
 		}
 
