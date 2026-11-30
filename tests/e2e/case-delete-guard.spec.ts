@@ -2,28 +2,32 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * REQ-CM-35: a case is deleted only when nothing holds it, and when something
- * does, the refusal names every rule that holds.
+ * REQ-CM-90 with REQ-CM-35: a case is never deleted by anyone, through any
+ * door, whatever holds it or does not. A held case is refused like every other
+ * case, and the case is still there afterwards.
  *
- * WHY THIS IS AN E2E AND NOT ONLY A UNIT TEST. The guard hangs off
- * OpenRegister's pre-persist `ObjectDeletingEvent`, which is a seam no PHPUnit
- * in this repo crosses: the unit suite constructs the listener and calls
- * `handle()` itself, so it proves the DECISION and not that the listener is
- * ever reached. A listener that is never registered, or registered on the
- * post-persist event that cannot refuse, passes every unit assertion and
- * deletes every case. Only a real DELETE through a real OpenRegister shows
- * that the store consults it.
+ * WHY THIS CHANGED. This suite was written for REQ-CM-35 as it read before
+ * Ruben's decision of 17 November 2026 (cases-are-archival-no-delete): a case
+ * nothing holds was deleted, a held one was refused by
+ * `CaseDeleteGuardListener` naming the rule. Since then the `case` schema
+ * declares `x-openregister-archival`, and OpenRegister refuses every
+ * user-driven delete on it with 403 `SCHEMA_ARCHIVAL_IMMUTABLE` before any
+ * pre-persist hook runs. The listener still guards the destruction-list path
+ * and its decision (which rules hold, named together) is pinned in
+ * `tests/Unit/Listener/CaseDeleteGuardListenerTest.php`; it is no longer
+ * reachable from a user's DELETE, so it is not asserted here.
  *
- * WHICH STATUS A REFUSAL CARRIES DEPENDS ON WHICH DOOR YOU KNOCK ON, and this
- * suite knocks on the one the app uses. OpenRegister's generic object API
- * wraps a stopped hook in `HookStoppedException` and answers 422, carrying the
- * guard's body through under `errors`. Dossiq's own ZGW door answers
- * `CaseHeldException::STATUS` (409) for the same refusal, and that mapping is
- * pinned in `tests/Unit/Listener/CaseDeleteGuardListenerTest.php` plus
- * `ZrcController::destroyCase()`; it is not asserted here because the ZGW door
- * needs a JWT this suite has no consumer for. So the assertion below is on the
- * exact status THIS door returns, never on "some 4xx", which a 403 from an
- * unrelated permission failure would also satisfy.
+ * WHY THIS IS AN E2E AND NOT ONLY A UNIT TEST. The refusal is OpenRegister's,
+ * driven by a schema property dossiq ships. No PHPUnit in this repo crosses
+ * that seam: a schema that lost the property, or an OpenRegister that stopped
+ * honouring it, passes every unit test and deletes every case. Only a real
+ * DELETE through a real OpenRegister shows the store refuses it.
+ *
+ * WHICH DOOR. Both doors a client can knock on: OpenRegister's generic object
+ * API (403 `SCHEMA_ARCHIVAL_IMMUTABLE`) and dossiq's own
+ * `POST /api/case/{caseId}/delete` (403 `cases_are_archival`). Every test
+ * also reads the case back, because a refusal that answered 403 and deleted
+ * the row anyway would satisfy the status assertion alone.
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -36,19 +40,26 @@ import {
 	ensureCaseType,
 	getRequestToken,
 	objectId,
+	REGISTER,
 	RUN_PREFIX,
 	seedCase,
 	showObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
 
-/** The status OpenRegister's object API answers when a hook stops a delete. */
-const HOOK_STOPPED = 422
+/** The status both doors answer a case delete with. */
+const REFUSED = 403
+
+/** The code OpenRegister's object API carries for a delete on an archival schema. */
+const STORE_REFUSAL = 'SCHEMA_ARCHIVAL_IMMUTABLE'
+
+/** The code dossiq's own delete gesture carries (REQ-CM-90). */
+const APP_REFUSAL = 'cases_are_archival'
 
 /** Ids of the deadlineInstance rows this suite seeded, for teardown. */
 const seededTerms: string[] = []
 
-test.describe('A held case is not deleted, and you are told why', () => {
+test.describe('A case is never deleted, held or not, and it is still there afterwards', () => {
 	test.setTimeout(180_000)
 
 	let api: APIRequestContext
@@ -71,12 +82,29 @@ test.describe('A held case is not deleted, and you are told why', () => {
 		await api.dispose()
 	})
 
+	/**
+	 * Delete the case through OpenRegister's object API, expect the archival
+	 * refusal, and read the case back.
+	 *
+	 * @param id The case id.
+	 * @param why What the refusal protects, for the failure message.
+	 */
+	const expectStoreRefuses = async (id: string, why: string): Promise<void> => {
+		const outcome = await tryDeleteObject(api, token, 'case', id)
+		expect(outcome.status, `${why}: ${JSON.stringify(outcome.body)}`).toBe(REFUSED)
+		expect((outcome.body as any)?.error, 'the refusal is the archival rule speaking').toBe(
+			STORE_REFUSAL,
+		)
+		const survivor = await showObject(api, 'case', id)
+		expect(objectId(survivor)).toBe(id)
+	}
+
 	// @e2e case-management::an-open-term-blocks-the-delete
 	//
 	// The term is seeded `lopend`, which is the status TermijnService writes
 	// when it starts a beslistermijn, so this is the shape a real running case
 	// has rather than one invented for the test.
-	test('an open term blocks the delete, and the refusal names it', async () => {
+	test('a case with an open term is not deleted', async () => {
 		const held = await seedCase(api, token, {
 			title: `${RUN_PREFIX} held by a running term`,
 			caseType: caseTypeId,
@@ -94,70 +122,47 @@ test.describe('A held case is not deleted, and you are told why', () => {
 		})
 		seededTerms.push(objectId(term))
 
-		const refused = await tryDeleteObject(api, token, 'case', heldId)
-
-		expect(
-			refused.status,
-			'a case with a running term must be refused by the store, not merely warned about in the UI',
-		).toBe(HOOK_STOPPED)
-
-		const body = refused.body as any
-		expect(body?.errors?.error, 'the refusal is this guard speaking').toBe(
-			'case.held',
-		)
-		expect(body?.errors?.blockedBy).toContain('open-term')
-		expect(
-			String(body?.errors?.message ?? ''),
-			'the message must say WHICH rule holds the case, in words',
-		).toMatch(/statutory term|wettelijke termijn/i)
-
-		// The case is still there. A refusal that answered 422 and deleted the
-		// row anyway would satisfy every assertion above.
-		const survivor = await showObject(api, 'case', heldId)
-		expect(objectId(survivor)).toBe(heldId)
+		await expectStoreRefuses(heldId, 'a case with a running term must be refused by the store')
 	})
 
 	// @e2e case-management::a-free-case-is-deleted
 	//
-	// THE CONTROL FOR EVERY REFUSAL ABOVE. A guard that refused every delete
-	// would pass the test above and fail nobody until production, so this one
-	// seeds a case in the state the requirement describes as free: closed,
-	// past its disposal date, no sub-cases, no hold, no term.
-	test('a closed case past its retention, held by nothing, is deleted', async () => {
+	// The case the old requirement called free: closed, past its disposal date,
+	// no sub-cases, no hold, no term. It leaves the register only through an
+	// archival destruction list, never through a delete.
+	test('a closed case past its retention, held by nothing, is not deleted either', async () => {
 		const free = await seedCase(api, token, {
 			title: `${RUN_PREFIX} held by nothing`,
 			caseType: caseTypeId,
 			endDate: '2006-01-31',
 			archiveActionDate: '2016-01-31',
 		})
-		const freeId = objectId(free)
 
-		const outcome = await tryDeleteObject(api, token, 'case', freeId)
-
-		expect(
-			outcome.status,
-			`a case nothing holds must delete: ${JSON.stringify(outcome.body)}`,
-		).toBeLessThan(300)
+		await expectStoreRefuses(objectId(free), 'a case nothing holds is still archival')
 	})
 
-	// No @e2e anchor: this is not a scenario of its own, and an anchor that
-	// addresses nothing is worse than none. It is kept because the retention rule
-	// reads a disposal date, and a guard that read the date WITHOUT the close
-	// would refuse every case whose type stamps one in advance. That build
-	// passes both tests above.
-	test('an open case carrying a future disposal date still deletes', async () => {
+	// @e2e case-management::a-handler-tries-to-delete-a-case
+	test("dossiq's own delete gesture is refused and the case is unchanged", async () => {
 		const open = await seedCase(api, token, {
-			title: `${RUN_PREFIX} open with a future disposal date`,
+			title: `${RUN_PREFIX} open, asked to delete`,
 			caseType: caseTypeId,
 			archiveActionDate: '2046-01-31',
 		})
 		const openId = objectId(open)
+		const before = await showObject(api, 'case', openId)
 
-		const outcome = await tryDeleteObject(api, token, 'case', openId)
+		const response = await api.post(
+			`/index.php/apps/${REGISTER}/api/case/${openId}/delete`,
+			{ headers: { requesttoken: token } },
+		)
+		expect(response.status()).toBe(REFUSED)
+		expect((await response.json()).code).toBe(APP_REFUSAL)
 
-		expect(
-			outcome.status,
-			`an open case is never held by retention: ${JSON.stringify(outcome.body)}`,
-		).toBeLessThan(300)
+		const after = await showObject(api, 'case', openId)
+		expect(objectId(after)).toBe(openId)
+		expect(after.title).toBe(before.title)
+
+		// And the store door refuses the same case too.
+		await expectStoreRefuses(openId, 'an open case is archival from its first day')
 	})
 })

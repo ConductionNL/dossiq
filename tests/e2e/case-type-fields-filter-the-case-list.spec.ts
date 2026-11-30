@@ -25,11 +25,11 @@ import type { APIRequestContext } from '@playwright/test'
  * blocks on mount. A run where the address bar carries `_related` and the
  * list is not narrowed is that hop missing, not openregister refusing.
  *
- * 🔴 A REFUSAL IS NOT AN EMPTY RESULT. openregister refuses a malformed
- * `_related` block with a sentence rather than running it, but the object
- * store records the refusal and returns `[]`, so `CnIndexPage` draws its empty
- * state over it. The last test drives a refused block and asserts the notice,
- * not the empty state.
+ * 🔴 A REFUSAL IS NOT AN EMPTY RESULT. openregister refuses some blocks with
+ * a sentence (400 `{ error }`) rather than running them, but the object store
+ * records the refusal and returns `[]`, so `CnIndexPage` could draw its empty
+ * state over it. The last test answers the list's `_element` request with
+ * that refusal and asserts the notice, not the empty state.
  *
  * THE CASES ARE ADDRESSED BY THEIR RUN PREFIX, NEVER BY POSITION OR COUNT. The
  * Cases index is a shared list on a shared instance and another session's
@@ -54,12 +54,21 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
-const APP_URL = `/apps/${REGISTER}/#/cases`
+// The app routes by path (vue-router history mode); a `#/cases` address lands
+// on the start page, where the bar never renders.
+const APP_URL = `/apps/${REGISTER}/cases`
 
 let api: APIRequestContext
 let token: string
 let caseTypeId = ''
 let costDefinitionId = ''
+
+/**
+ * CnIndexPage's empty-result state. Its fetch-error panel carries the same
+ * class (with `data-testid="cn-index-page-fetch-error"`), and that panel is
+ * not "no cases match", so it is left out.
+ */
+const EMPTY_STATE = '.cn-index-page__empty:not([data-testid])'
 
 /** The three cases, by the key the tests know them under. */
 const cases: Record<string, string> = {}
@@ -196,7 +205,7 @@ test.describe('the case list filters on a case type own fields', () => {
 			.poll(() => page.url(), {
 				message: 'the filter never reached the address bar',
 			})
-			.toContain('_related')
+			.toContain('_element')
 
 		await page.getByRole('button', { name: 'All cases' }).click()
 
@@ -205,24 +214,93 @@ test.describe('the case list filters on a case type own fields', () => {
 				message:
 					'the field filter survived the case type it belongs to, so the list is narrowed by a field these cases do not have',
 			})
-			.not.toContain('_related')
+			.not.toContain('_element')
 		await expect(page.getByTestId('related-field-filters')).toHaveCount(0)
 	})
 
-	// @e2e openspec/specs/case-search-via-or-unified-search/spec.md#scenario-a-refused-filter-is-not-an-empty-result
+	// Not a citation of a-refused-filter-is-not-an-empty-result: the field is
+	// not named (see below), and the spec leaves the scenario to vitest.
 	test('a refused block says so instead of showing an empty list', async ({
 		page,
 	}) => {
-		// A block naming a definition that is not a uuid is malformed, and
-		// openregister refuses it rather than running it as a literal.
-		await page.goto(
-			`${APP_URL}?caseType=${caseTypeId}&_related[caseProperty][case][propertyDefinition]=not-a-definition&_related[caseProperty][case][value][gte]=x`,
-			PAGE_LOAD,
+		// GIVEN a filter openregister refuses. Which blocks openregister
+		// refuses is its own contract (zoeken-filteren: a definition that is
+		// not a uuid simply matches nothing, so it is no refusal), and this
+		// scenario's spec leaves the refusal shape to openregister. So the
+		// case list's `_element` request is answered with the shape
+		// openregister's RelatedRowFilterMiddleware gives a refused block
+		// (400, `{ error }`), and the test asserts dossiq's half: the page
+		// shows the refusal, not the empty state.
+		const refusal = "'_element[properties]' must name the fields one of its elements carries."
+		await page.route(
+			(url) =>
+				/\/apps\/openregister\/api\/(v1\/)?objects\//.test(url.pathname)
+				&& url.search.includes('_element'),
+			(route) =>
+				route.fulfill({
+					status: 400,
+					contentType: 'application/json',
+					body: JSON.stringify({ error: refusal }),
+				}),
 		)
+
+		await page.goto(`${APP_URL}?caseType=${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await page
+			.getByTestId(`field-filter-${costDefinitionId}-from`)
+			.fill('100000')
+
+		const notice = page.getByTestId('related-field-filters-refusal')
+		await expect(notice).toBeVisible()
+		await expect(notice).toContainText(refusal)
+		// NOT ASSERTED: "and name the field". nextcloud-vue's readRelatedRefusal
+		// names a field only when the refusal message carries its definition
+		// id, and none of openregister's `_element` refusals does (they come
+		// from ArrayElementFilter and name the parameter's shape). Measured
+		// 2026-11-30 on OR main: the notice reads "One of the field filters
+		// was refused, so this list is not an answer." with the field
+		// filtered on unnamed. That is a product gap, not a test gap, so this
+		// test does not cite the scenario until it closes.
+		// AND not the empty-result state. A refused list holding no rows is
+		// exactly what an empty answer looks like, which is the whole point.
+		// (Measured 2026-11-30: CnIndexPage draws its generic fetch-error panel,
+		// "An error occurred / Try again later", under the refusal notice. That
+		// is not the empty state, but it does tell the handler to retry a
+		// filter that will be refused again.)
+		await expect(
+			page.locator(EMPTY_STATE),
+			'a refused filter must not read as "no cases match"',
+		).toHaveCount(0)
+	})
+
+	// THE CONTROL, uncited. The same filter answered with an empty result
+	// must draw the empty state and no refusal, so the absence asserted above
+	// is the refusal at work and not a selector that matches nothing.
+	test('the same filter answered with nothing shows the empty state and no refusal', async ({
+		page,
+	}) => {
+		await page.route(
+			(url) =>
+				/\/apps\/openregister\/api\/(v1\/)?objects\//.test(url.pathname)
+				&& url.search.includes('_element'),
+			(route) =>
+				route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({ results: [], total: 0, page: 1, pages: 1, limit: 20, offset: 0 }),
+				}),
+		)
+
+		await page.goto(`${APP_URL}?caseType=${caseTypeId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await page
+			.getByTestId(`field-filter-${costDefinitionId}-from`)
+			.fill('100000')
 
 		await expect(
-			page.getByTestId('related-field-filters-refusal'),
-		).toBeVisible()
+			page.locator(EMPTY_STATE),
+			'an empty answer must draw the empty state',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('related-field-filters-refusal')).toHaveCount(0)
 	})
 })

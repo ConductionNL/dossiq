@@ -41,6 +41,8 @@ namespace OCA\Dossiq\Service\Beschikking;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\CaseReadAndPatch;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
@@ -72,6 +74,7 @@ class CaseRemedy {
 		private readonly RemedyClauseDeclaration $declaration,
 		private readonly CaseTermsService $terms,
 		private readonly LoggerInterface $logger,
+		private readonly ?SettingsService $settings = null,
 	) {
 	}//end __construct()
 
@@ -109,7 +112,7 @@ class CaseRemedy {
 	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
 	 *         The declaration.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
 	 */
 	public function declarationOf(string $caseId): array {
 		return $this->declaration->declarationFor(caseType: $this->caseTypeOf(caseId: $caseId));
@@ -159,6 +162,8 @@ class CaseRemedy {
 	 *
 	 * @return void
 	 *
+	 * @throws \RuntimeException When the stamp cannot be written as the system.
+	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
 	 */
 	public function recordSent(string $caseId, DateTimeImmutable $sentOn): void {
@@ -169,6 +174,17 @@ class CaseRemedy {
 
 		$case = $this->store->loadCase(caseId: $caseId);
 		if ($case === null) {
+			return;
+		}
+
+		// decisionSentOn is readOnly on the case schema: the server's own
+		// account of when the decision went out. OpenRegister refuses a
+		// changed readOnly value from every caller ('Cannot modify readOnly
+		// property: decisionSentOn', every verzend answered 500, 30 Nov 2026
+		// live) and lets it through only as the system, so it is stamped there.
+		if ($this->settings !== null) {
+			(new CaseReadAndPatch(settingsService: $this->settings, logger: $this->logger, owner: 'CaseRemedy', act: 'decision-sent'))
+				->patchStamps(caseId: $caseId, stamps: [self::SENT_FIELD => $sentOn->format('Y-m-d')]);
 			return;
 		}
 

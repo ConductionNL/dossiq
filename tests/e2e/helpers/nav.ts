@@ -284,7 +284,12 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		.then(() => true)
 		.catch(() => false)
 	if (!onFirstPage) {
-		const search = page.getByPlaceholder(/^(Search a case type|Zoek een zaaktype)/)
+		// The list's own search box (nextcloud-vue's "Search in this list");
+		// the older page-specific placeholders stay for instances on an older
+		// nextcloud-vue.
+		const search = page.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
 		if (await search.first().isVisible().catch(() => false)) {
 			await search.first().fill(title)
 		}
@@ -299,9 +304,40 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		await row.first().getByText(title, { exact: true }).first().click()
 	}
 	await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, { timeout: 60_000 })
+	// The page draws its editors either as tabs or, as the manifest's
+	// CaseTypeDetail does now, as titled cards down one grid (Statuses,
+	// Fields, Phases and tasks, ...). Click the tab when there is a strip;
+	// otherwise bring the card of that title into view, scrolling so a card
+	// that mounts when near the viewport is there.
 	const strip = page.getByRole('tab', { name: tab })
-	await expect(strip.first()).toBeVisible({ timeout: 60_000 })
-	await strip.first().click()
+	// The card's heading is the whole label: "Statuses, results and
+	// attributes" (the blueprint) must not pass for "Statuses".
+	const whole = new RegExp(tab.source.endsWith('$') ? tab.source : `${tab.source}$`, tab.flags)
+	// A declared widget draws its title in a .cn-widget-wrapper; a custom
+	// widget (the Workflow canvas, Translations, ...) has its title as the
+	// grid item's own heading, outside any wrapper.
+	const card = page.locator('.cn-widget-wrapper, .cn-detail-page__grid-item').filter({
+		has: page.getByRole('heading', { name: whole }),
+	})
+	await expect(strip.or(card).first()).toBeAttached({ timeout: 60_000 }).catch(() => {})
+	if (await strip.first().isVisible().catch(() => false)) {
+		await strip.first().click()
+		return
+	}
+	// Each card mounts only while its grid slot is near the viewport and
+	// unmounts again when scrolled far off, and the wheel scrolls only what
+	// is under the pointer. So walk the slots (each a group named by its
+	// widget id) into view one by one until the card is there.
+	const slots = page.locator('.cn-detail-page [role="group"][aria-label]')
+	const total = await slots.count()
+	for (let i = 0; i < total && (await card.count()) === 0; i++) {
+		await slots.nth(i).scrollIntoViewIfNeeded().catch(() => {})
+		await page.waitForTimeout(300)
+	}
+	await expect(card.first(), `the case type page should carry a ${tab} card or tab`).toBeAttached({
+		timeout: 60_000,
+	})
+	await card.first().scrollIntoViewIfNeeded()
 }
 
 /**
@@ -325,6 +361,29 @@ export async function loadAllAdminSections(page: Page): Promise<void> {
 		await page.waitForTimeout(500)
 	}
 	await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {})
+}
+
+/**
+ * Open the dossiq admin settings page on one of its tabs.
+ *
+ * The admin page is one CnAdminSettingsShell with tabs (General, System,
+ * Integrations, Mail, Map layers, ..., Advanced; admin-settings-tabs), and a
+ * tab mounts its sections only once selected. So a section is reached by its
+ * tab, clicked as an administrator would, and then scrolled in.
+ *
+ * @spec openspec/specs/admin-settings/spec.md
+ *
+ * @param page The page.
+ * @param tab  The tab's label (a count badge may follow it, so match the start).
+ * @return Resolves once the tab is selected.
+ */
+export async function openAdminTab(page: Page, tab: RegExp): Promise<void> {
+	await page.goto('/settings/admin/dossiq', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+	await expect(page).not.toHaveURL(/login/, { timeout: 10_000 })
+	const button = page.getByRole('tab', { name: tab }).first()
+	await expect(button, `the admin page should offer a ${tab} tab`).toBeVisible({ timeout: 60_000 })
+	await button.click()
+	await expect(button).toHaveAttribute('aria-selected', 'true')
 }
 
 /**
@@ -688,5 +747,74 @@ export async function chooseSort(page: Page, label: string): Promise<void> {
  */
 export async function expectSort(page: Page, label: string): Promise<void> {
 	const section = await openSortSection(page)
-	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(label, { timeout: 30_000 })
+	// The line reads as a sentence ("Now: by urgency. ..."), so the label is
+	// matched without regard to case.
+	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
+}
+
+/**
+ * Assert that a case type's page lists one of its flows under Versions.
+ *
+ * The case type page does not print a flow's title: its Versions card
+ * (manifest widget `case-type-versions`, an object-list over the type's
+ * workflowTemplate rows) draws Version, Lifecycle status, Change note and
+ * Updated. So the flow is first found by its title through the objects API,
+ * which proves it belongs to this case type, and then its row is found on the
+ * card by what the card shows of it: the change note (cut off on the card, so
+ * its start) or, without one, its version. The card mounts when near the
+ * viewport, so the page is scrolled until it is there.
+ *
+ * @spec openspec/specs/case-types/spec.md#an-on-request-package-installs-through-the-api
+ *
+ * @param page       The page, on the case type's detail page.
+ * @param caseTypeId The case type's id.
+ * @param flowTitle  The flow's (workflowTemplate's) title.
+ * @return Resolves once the flow's row is visible on the Versions card.
+ */
+export async function expectFlowUnderVersions(
+	page: Page,
+	caseTypeId: string,
+	flowTitle: string,
+): Promise<void> {
+	const flow = await page.evaluate(
+		async ({ id, title }: { id: string, title: string }) => {
+			const res = await fetch(
+				`/index.php/apps/openregister/api/objects/dossiq/workflowTemplate?caseType=${encodeURIComponent(id)}&_limit=200`,
+				{ headers: { Accept: 'application/json' } },
+			)
+			const body = await res.json().catch(() => null)
+			const rows: any[] = Array.isArray(body) ? body : (body?.results ?? [])
+			const row = rows.find((r) => r.title === title)
+			return row
+				? { version: String(row.version ?? ''), description: String(row.description ?? '') }
+				: null
+		},
+		{ id: caseTypeId, title: flowTitle },
+	)
+	expect(flow, `case type ${caseTypeId} should own the flow ${flowTitle}`).not.toBeNull()
+
+	// Every card's grid slot is there from the start, labelled by its widget
+	// id; the card itself mounts once its slot is near the viewport and
+	// unmounts again when scrolled far off, so bring the slot into view
+	// rather than wheeling past it.
+	const slot = page.getByRole('group', { name: 'case-type-versions', exact: true })
+	await expect(slot, 'the case type page should carry a Versions card').toBeAttached({
+		timeout: 60_000,
+	})
+	await slot.scrollIntoViewIfNeeded()
+	const card = slot.locator('.cn-widget-wrapper').filter({
+		has: page.getByRole('heading', { name: /^Versions$/ }),
+	})
+	await expect(card.first(), 'the Versions card should mount in view').toBeVisible({
+		timeout: 30_000,
+	})
+	await card.first().scrollIntoViewIfNeeded()
+	const shown = flow!.description.trim() !== ''
+		? flow!.description.trim().slice(0, 40)
+		: flow!.version
+	await expect(
+		card.first().getByRole('row').filter({ hasText: shown }).first(),
+		`the Versions card should list the flow ${flowTitle}`,
+	).toBeVisible({ timeout: 30_000 })
 }

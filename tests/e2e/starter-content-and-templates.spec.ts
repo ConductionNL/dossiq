@@ -30,7 +30,7 @@
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  * @spec openspec/changes/starter-content-and-templates/specs/admin-settings/spec.md
- * @spec openspec/changes/the-close-form-keeps-its-template/specs/template-library/spec.md
+ * @spec openspec/specs/template-library/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -559,6 +559,8 @@ test.describe('a StUF endpoint is probed', () => {
 		// The StUF-ZKN endpoints section sits on the Advanced tab of the
 		// admin page (AdminRoot `#tab-advanced`).
 		await page.getByRole('tab', { name: 'Advanced' }).click()
+		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+		await page.locator('#section-stuf').scrollIntoViewIfNeeded()
 
 		const table = page.getByTestId('stuf-endpoints-table')
 		const empty = page.getByTestId('stuf-endpoints-empty')

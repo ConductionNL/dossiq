@@ -15,6 +15,11 @@ import axios from '@nextcloud/axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const toasts = []
+const bootState = { settingsReads: undefined }
+
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'settingsReads' && bootState.settingsReads !== undefined ? bootState.settingsReads : fallback),
+}))
 const comp = (name) => ({ default: { name, render: () => null } })
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (m) => toasts.push(['error', m]),
@@ -184,6 +189,49 @@ describe('loading and saving', () => {
 		axios.get.mockRejectedValueOnce(new Error('x'))
 		await p.loadRegisterConfiguration()
 		expect(p.registerConfiguration).toEqual({})
+	})
+
+	it('starts from the settings answer the form provided: no settings GET, and the stores take it', async () => {
+		bootState.settingsReads = { '/apps/dossiq/api/settings': { config: { register: 'boot' } } }
+		const p = page()
+		await AdminRoot.created.call(p)
+		bootState.settingsReads = undefined
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(p.registerConfiguration).toEqual({ register: 'boot' })
+		expect(stores.initializeStores).toHaveBeenCalledWith({ settings: { config: { register: 'boot' } } })
+		expect(p.storesReady).toBe(true)
+	})
+
+	it('reads the settings itself when the form provided no answer', async () => {
+		const p = page()
+		axios.get.mockResolvedValueOnce({ data: { config: { register: 'read' } } })
+		await AdminRoot.created.call(p)
+		await Promise.resolve()
+		await Promise.resolve()
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(p.registerConfiguration).toEqual({ register: 'read' })
+		expect(stores.initializeStores).toHaveBeenCalledWith({ settings: undefined })
+	})
+
+	it('joins a settings read already in flight instead of sending its own', async () => {
+		const { sharedSettingsRead } = await import('@conduction/nextcloud-vue')
+		const p = page()
+		let answer
+		axios.get.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+		// A settings section starts its read of the same target first.
+		const section = sharedSettingsRead('/index.php/apps/dossiq/api/settings', () => axios.get('/index.php/apps/dossiq/api/settings'))
+		const loading = p.loadRegisterConfiguration()
+		await Promise.resolve()
+		await Promise.resolve()
+		answer({ data: { config: { register: 'shared' } } })
+		await Promise.all([section, loading])
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(p.registerConfiguration).toEqual({ register: 'shared' })
+		// Once that read has answered, a later load sends a new one.
+		axios.get.mockResolvedValueOnce({ data: { config: { register: 'later' } } })
+		await p.loadRegisterConfiguration()
+		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(p.registerConfiguration).toEqual({ register: 'later' })
 	})
 
 	it('saves the register mapping, or shows why not', async () => {

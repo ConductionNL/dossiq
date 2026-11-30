@@ -51,6 +51,29 @@ class QueueCaseFacts {
 	private const OPEN_TERM_STATUSES = ['lopend', 'verlengd', 'paused', 'exceeded'];
 
 	/**
+	 * How many case ids one batched term read asks for.
+	 *
+	 * @var int
+	 */
+	private const TERM_BATCH_CASES = 100;
+
+	/**
+	 * The page size of one batched term read. A read that fills it may be cut
+	 * short, so its cases fall back to their own read.
+	 *
+	 * @var int
+	 */
+	private const TERM_BATCH_LIMIT = 1000;
+
+	/**
+	 * The nearest open term end per case id, read in batches for the queue
+	 * being scored (null: the case has no open term with an end).
+	 *
+	 * @var array<string, string|null>
+	 */
+	private array $primedTermDeadlines = [];
+
+	/**
 	 * The case type rows read while scoring this request's queue, by id.
 	 *
 	 * Every case of a type asked for the same row; a queue is a read, so
@@ -287,6 +310,10 @@ class QueueCaseFacts {
 			return null;
 		}
 
+		if (array_key_exists($caseId, $this->primedTermDeadlines) === true) {
+			return $this->primedTermDeadlines[$caseId];
+		}
+
 		try {
 			$instances = $this->searchObjectsAsArrays(
 				objectService: $location[0],
@@ -300,6 +327,89 @@ class QueueCaseFacts {
 
 		return $this->nearestOpenEnd(instances: $instances);
 	}//end nearestActiveTermijnDeadline()
+
+	/**
+	 * Read the open term ends of many cases at once, so scoring a queue reads
+	 * the term instances in a few batched searches instead of one per case.
+	 *
+	 * Replaces what an earlier call primed. A batch that fails, fills its page
+	 * or answers a row whose case it did not ask for primes nothing, so those
+	 * cases keep their own read and the deadline is the same either way.
+	 *
+	 * @param object             $objectService OpenRegister ObjectService.
+	 * @param string             $register      Register slug/id.
+	 * @param array<int, string> $caseIds       The ids of the cases about to be scored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
+	 */
+	public function primeTermDeadlines(object $objectService, string $register, array $caseIds): void {
+		$this->primedTermDeadlines = [];
+		$termSchema = (string)$this->settingsService->getConfigValue('termijn_instance_schema');
+		if ($termSchema === '') {
+			return;
+		}
+
+		$ids = array_values(array_unique(array_filter(array_map('strval', $caseIds), static fn (string $id): bool => $id !== '')));
+		foreach (array_chunk($ids, self::TERM_BATCH_CASES) as $chunk) {
+			$this->primeTermChunk(location: [$objectService, $register], termSchema: $termSchema, caseIds: $chunk);
+		}
+	}//end primeTermDeadlines()
+
+	/**
+	 * Drop the primed term ends, so a later read asks the store again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
+	 */
+	public function forgetTermDeadlines(): void {
+		$this->primedTermDeadlines = [];
+	}//end forgetTermDeadlines()
+
+	/**
+	 * Prime the open term ends of one batch of cases, or nothing when the
+	 * batch cannot be trusted to hold every term of those cases.
+	 *
+	 * @param array{0: object, 1: string} $location   OpenRegister ObjectService and the register slug/id.
+	 * @param string                      $termSchema The term instance schema.
+	 * @param array<int, string>          $caseIds    The batch's case ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
+	 */
+	private function primeTermChunk(array $location, string $termSchema, array $caseIds): void {
+		try {
+			$instances = $this->searchObjectsAsArrays(
+				objectService: $location[0],
+				register: $location[1],
+				schema: $termSchema,
+				filters: ['case' => $caseIds, '_limit' => self::TERM_BATCH_LIMIT]
+			);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		if (count($instances) >= self::TERM_BATCH_LIMIT) {
+			return;
+		}
+
+		$byCase = array_fill_keys($caseIds, []);
+		foreach ($instances as $instance) {
+			$case = ($instance['case'] ?? null);
+			if (is_string($case) === false || array_key_exists($case, $byCase) === false) {
+				return;
+			}
+
+			$byCase[$case][] = $instance;
+		}
+
+		foreach ($byCase as $caseId => $caseInstances) {
+			$this->primedTermDeadlines[(string)$caseId] = $this->nearestOpenEnd(instances: $caseInstances);
+		}
+	}//end primeTermChunk()
 
 	/**
 	 * The nearest `endDateCurrent` among the open term instances.

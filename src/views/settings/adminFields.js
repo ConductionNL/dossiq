@@ -15,11 +15,20 @@ import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
  * theme is thematiq's brand for dossiq, and only the name staff know the app by
  * is dossiq's own setting. Both theming writes are admin only on the server.
  *
+ * The theme and the other logo are READ from thematiq, so they are offered only
+ * where thematiq is installed: on an instance without it both fields asked
+ * thematiq's routes on every open of the page, which answered 404 and drew
+ * fields with nothing behind them. `OC.appswebroots` is keyed by installed app
+ * id (as isFilinqInstalled reads it); where it is not known at all, as in a
+ * unit test, the fields are kept.
+ *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object|undefined} [roots] The app web roots; defaults to `OC.appswebroots`.
  * @return {Array<object>} The fields.
  * @spec openspec/specs/admin-settings/spec.md
  */
-export function houseStyleFields(t) {
+export function houseStyleFields(t, roots = globalThis.OC?.appswebroots) {
+	const thematiq = roots === undefined || roots === null || Object.hasOwn(roots, 'thematiq')
 	return [
 		organisationNameField(t),
 		{
@@ -33,8 +42,7 @@ export function houseStyleFields(t) {
 			label: t('dossiq', 'Name of the app for employees'),
 			placeholder: 'Dossiq',
 		},
-		themeField(t),
-		logoField(t),
+		...(thematiq ? [themeField(t), logoField(t)] : []),
 	]
 }
 

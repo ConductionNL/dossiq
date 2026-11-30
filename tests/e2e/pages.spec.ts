@@ -1,4 +1,4 @@
-import type { APIRequestContext, Locator } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -49,8 +49,10 @@ test.describe('Dashboard', () => {
 			.first()
 			.getByRole('link', { name: 'Dashboard' })
 			.click()
+		// The page title is the page's h1 (CnPageHeader); the widgets below
+		// carry the h2s.
 		await expect(
-			page.getByRole('heading', { name: 'Dashboard', level: 2 }),
+			page.getByRole('heading', { name: 'Dashboard', level: 1 }),
 		).toBeVisible({ timeout: 30_000 })
 		// The page's own description, from the manifest. Asserted alongside the
 		// heading so a bare `<h2>Dashboard</h2>` rendered by some other chrome
@@ -83,14 +85,25 @@ test.describe('Dashboard', () => {
 		await expect(tiles.first()).toBeVisible({ timeout: 30_000 })
 		await expect(tiles).toHaveCount(5)
 		await expect(page.getByText('Widget not available')).toHaveCount(0)
-		// Each tile carries a resolved number, not a dash or an empty value.
+		// Each tile carries a resolved number, not a dash or an empty value,
+		// except SLA Compliance, which the dashboard spec has read "—" while
+		// no case was completed (DASH-001 empty state: "0 as the count, or —
+		// for SLA Compliance"); a fresh instance has none.
 		for (const tile of await tiles.all()) {
-			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(/\d/, {
+			const sla = (await tile.innerText()).match(/SLA/i) !== null
+			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(sla ? /\d|—/ : /\d/, {
 				timeout: 15_000,
 			})
 		}
 	})
 })
+
+/**
+ * The Cases index's add button. It says New case, the same words as the
+ * dashboard's header action for the same act (REQ-FCF-001, #7460; board
+ * DqZaken 'Nieuwe zaak').
+ */
+const NEW_CASE = /^(New case|Nieuwe zaak)$/
 
 test.describe('Cases page', () => {
 	// @e2e openspec/specs/case-management/spec.md#cases-index-page-renders-list-shell
@@ -104,7 +117,7 @@ test.describe('Cases page', () => {
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: NEW_CASE }),
 		).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
@@ -133,7 +146,7 @@ test.describe('Cases page', () => {
 		// CnIndexPage labels the create button "Add <SchemaTitle>" when the
 		// schema title resolves, "Add Item" otherwise — match either.
 		await page
-			.getByRole('button', { name: /^Add (Item|Case|Task)$/ })
+			.getByRole('button', { name: NEW_CASE })
 			.click({ timeout: 30_000 })
 		// The dialog ROOT, not the phase div carrying the testid: NcDialog puts
 		// its buttons in a footer slot beside that div, so a locator scoped to
@@ -157,7 +170,7 @@ test.describe('Cases page', () => {
 
 	test('sidebar has search and filter controls', async ({ page }) => {
 		await navTo(page, /^(All cases|Alle zaken)$/)
-		await page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }).click()
+		await page.getByRole('button', { name: NEW_CASE }).click()
 		await page.getByRole('button', { name: 'Cancel' }).click()
 		// Sidebar should have filter comboboxes
 		const sidebar = page.locator('[role="complementary"], .app-sidebar')
@@ -208,8 +221,23 @@ test.describe('Tasks page', () => {
 	}
 
 	/**
+	 * Remove the default "this month's deadlines" chip board DqTaken opens
+	 * the list with, so a task due later shows.
+	 *
+	 * @param page The page.
+	 */
+	async function clearDefaultDueChip(page: Page): Promise<void> {
+		const clear = page.getByText(/^(Clear all|Alles wissen)$/).first()
+		await expect(clear).toBeVisible({ timeout: 30_000 })
+		await clear.click()
+		await expect(page.getByText(/^(Due by|Deadline):/)).toHaveCount(0, { timeout: 15_000 })
+	}
+
+	/**
 	 * A due date far enough out that the inbox's `-dueAt` sort keeps this
-	 * file's own task on page one.
+	 * file's own task on page one. Board DqTaken opens the list on this
+	 * month's deadlines (a removable "Due by: 1 through <month end>" chip),
+	 * so each test removes that chip first (`clearDefaultDueChip`).
 	 *
 	 * ⚠️ IT IS TOLERANCE, NOT A GUARANTEE. The engine orders by `due_at`
 	 * alone and the page is 25 rows, so where an UNDATED task sorts is the
@@ -303,16 +331,16 @@ test.describe('Tasks page', () => {
 		// zero-size chrome that is still in the accessibility tree, so
 		// "invisible" would pass against a button that is merely collapsed.
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			// Scoped to the page's main region: the app navigation's global
+			// "New case" button sits beside every page and is not this list's Add.
+			page.getByRole('main').getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
-		// CnIndexSidebar's search field — placeholder is "Type to search..."
-		// (lib default). The index sidebar starts COLLAPSED on this route, so
-		// the field is in the DOM but hidden; assert it is wired up rather
-		// than requiring the sidebar to be open.
-		await expect(page.getByPlaceholder('Type to search')).toBeAttached()
+		// The list's own search field ("Search by task or case number" now).
+		await expect(page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst|Search by task or case number|Zoek op taak of zaaknummer)/)).toBeAttached()
+		await clearDefaultDueChip(page)
 
 		// 🔴 AND THE ROW ITSELF, WHICH IS THE HALF THIS TEST USED TO SKIP.
 		// The controls above are the page's chrome: a list that answered
@@ -330,7 +358,7 @@ test.describe('Tasks page', () => {
 			page.locator('[data-testid="cn-object-row"]').first(),
 		).toBeVisible({ timeout: 30_000 })
 
-		// 🔴 THROUGH THE Mine LENS, BECAUSE THE FAR-FUTURE DUE DATE IS NOT
+		// 🔴 THROUGH THE My cases LENS, BECAUSE THE DUE DATE ALONE IS NOT
 		// ENOUGH. The `All` lens the page opens on is every task on the
 		// instance — 69 of them here, paged at 25 — and the engine's order
 		// puts the UNDATED ones first, so a fixture dated 2099 sits on page
@@ -340,7 +368,10 @@ test.describe('Tasks page', () => {
 		// and fits on one page (19 rows when measured). The columns are the
 		// source's and identical under every lens, so narrowing changes which
 		// rows are read, never what a row is made of.
-		await page.getByRole('tab', { name: /^(Mine|Van mij)$/ }).click()
+		// The lens is a quick-filter chip now, labelled "My tasks" (scope=assigned,
+		// open; run live 30 Nov 2026, earlier "My cases"), with its count in the
+		// chip's name ("My tasks 1"), so only the start of the name is anchored.
+		await page.getByRole('button', { name: /^(My tasks|Mijn taken|My cases|Mijn zaken)\b/ }).click()
 		await page.getByRole('button', { name: 'Table' }).click()
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
@@ -361,7 +392,7 @@ test.describe('Tasks page', () => {
 			)
 
 		await expect(
-			await cell(/^(Task|Taak)$/),
+			await cell(/^(Task|Taak)\b/),
 			'the row names the task',
 		).toContainText(taskTitle)
 		// 🔴 THE SUBJECT CELL IS THE SIBLING TEST'S CLAIM, AND IT IS DARK
@@ -376,21 +407,21 @@ test.describe('Tasks page', () => {
 		// add coverage, so this test reads the five facts that do resolve and
 		// leaves the sixth where it already lives.
 		await expect(
-			await cell(/^(State|Status)$/),
+			await cell(/^(State|Status)\b/),
 			'the row shows the state the task was seeded in',
 		).toHaveText(/^\s*(Available|Beschikbaar)\s*$/)
 		await expect(
-			await cell(/^(Priority|Prioriteit)$/),
+			await cell(/^(Priority|Prioriteit)\b/),
 			'the row shows the priority the task was seeded with',
 		).toHaveText(/^\s*(High|Hoog)\s*$/)
 		// `taskDueLabel` returns '' for a task with no `dueAt`, so a cell
 		// carrying a number is a due date that resolved rather than chrome.
 		await expect(
-			await cell(/^(Due|Deadline|Vervaldatum)$/),
+			await cell(/^(Due|Deadline|Vervaldatum)\b/),
 			'the row counts down to the due date it was seeded with',
 		).toHaveText(/\d/)
 		await expect(
-			await cell(/^(Assignee|Toegewezen aan)$/),
+			await cell(/^(Assignee|Case handler|Behandelaar|Toegewezen aan)\b/),
 			'the row names who holds the task',
 		).toContainText(ME)
 	})
@@ -413,6 +444,7 @@ test.describe('Tasks page', () => {
 		// row is still found BY ITS TITLE, never by position.
 		await page.goto(`/apps/${REGISTER}/tasks`)
 		await dismissSupportDialog(page)
+		await clearDefaultDueChip(page)
 
 		// The list has to have ANSWERED before the view is switched. The view
 		// switcher paints with the page shell, so the click lands whether or
@@ -428,7 +460,9 @@ test.describe('Tasks page', () => {
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
 		const header = table.getByRole('columnheader', {
-			name: /^(Subject|Onderwerp)$/,
+			// The header carries its column-filter button beside the label
+			// ("Subject Filter by Subject"), so only the start is anchored.
+			name: /^(Subject|Onderwerp)\b/,
 		})
 		await expect(header).toBeVisible()
 		const index = await header.evaluate((th) =>
@@ -451,7 +485,10 @@ test.describe('Tasks page', () => {
 		// is that a reader sees which case the task belongs to.
 		const seededRow = table.locator('tbody tr').filter({ hasText: taskTitle })
 		await expect(seededRow).toHaveCount(1, { timeout: 20_000 })
-		await expect(seededRow.locator(`td:nth-child(${index + 1})`)).toHaveText(
+		// The cell draws the case number under its title (run live 30 Nov
+		// 2026: "<title><case number>"), so the title is contained, not the
+		// whole text; the uuid loop above still refuses a raw id.
+		await expect(seededRow.locator(`td:nth-child(${index + 1})`)).toContainText(
 			taskCaseTitle,
 			{ timeout: 20_000 },
 		)
@@ -508,7 +545,9 @@ test.describe('Assigned to me view', () => {
 		await expect(page.getByText(TITLE).first()).toBeVisible({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/specs/my-work/spec.md#scenario-card-and-table-view
+	// Not a citation: it pointed at my-work#scenario-card-and-table-view, which
+	// the my-work spec no longer holds (gate-19: the anchor matches no
+	// scenario), and the test is fixme'd until the view overrides return.
 	//
 	// The scenario: the list MUST default to card view and offer a card/table
 	// toggle, AND the table view MUST show identifier, title, case type,
@@ -547,12 +586,14 @@ test.describe('Assigned to me view', () => {
 		// The SORTED column carries its direction glyph inside the header, so
 		// its accessible name reads "Deadline▲" and an end-anchored
 		// pattern misses exactly the column the page is sorted on.
+		// A header carries its sort chevron and its column-filter button
+		// beside the label, so only the start of its name is anchored.
 		for (const column of [
-			/^(Identifier|Kenmerk|Identificatie)[▲▼]?$/,
-			/^(Title|Titel)[▲▼]?$/,
-			/^(Case type|Zaaktype)[▲▼]?$/,
-			/^(Status)[▲▼]?$/,
-			/^(Deadline|Uiterlijke datum)[▲▼]?$/,
+			/^(Identifier|Kenmerk|Identificatie)\b/,
+			/^(Title|Titel)\b/,
+			/^(Case type|Zaaktype)\b/,
+			/^(Status)\b/,
+			/^(Deadline|Uiterlijke datum)\b/,
 		]) {
 			await expect(
 				table.getByRole('columnheader', { name: column }),
@@ -565,21 +606,26 @@ test.describe('Assigned to me view', () => {
 test.describe('Doorlooptijd page', () => {
 	// @e2e openspec/specs/doorlooptijd-dashboard/spec.md#doorlooptijd-page-renders-heading
 	test('renders processing time analytics', async ({ page }) => {
-		// Use the /index.php-prefixed deep link (navToRoute). The comment this
-		// replaces claimed a /index.php deep-link resets to the Dashboard;
-		// measured on a CI runner (2026-08-04) it renders the view correctly.
+		// Board DqDoorlooptijd: the title, four figures, the average per
+		// month and the share within the norm; its header has a Download and
+		// no way back to the dashboard beside the menu's own entry.
 		await navToRoute(page, '/doorlooptijd')
 		await expect(
-			page.getByRole('heading', {
-				// page-topology-cleanup (A3): the heading is the dashboard
-				// page's title now. The old wording lives on as the subtitle,
-				// asserted separately below where this spec checks it.
-				name: 'Processing time',
-				level: 2,
-			}),
+			page.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/, level: 1 }),
 		).toBeVisible({ timeout: 15000 })
-		await expect(page.getByText('SLA adherence')).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Dashboard' })).toBeVisible()
+		for (const figure of [
+			/^(Average lead time|Gemiddelde doorlooptijd)$/,
+			/^(Within the standard|Binnen de norm)$/,
+			/^(Longer than the standard|Langer dan de norm)$/,
+			/^(Completed|Afgehandeld)$/,
+		]) {
+			await expect(page.getByText(figure).first()).toBeVisible({ timeout: 15000 })
+		}
+		await expect(
+			page.getByRole('heading', { name: /^(Average processing time per month|Gemiddelde doorlooptijd per maand)$/ }),
+		).toBeVisible()
+		await expect(page.getByRole('button', { name: /^(Download|Downloaden)$/ })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Dashboard' })).toHaveCount(0)
 	})
 })
 
@@ -636,6 +682,10 @@ test.describe('Settings page', () => {
 		// where the FIXME below said these components actually render.
 		await page.goto('/index.php/settings/admin/dossiq')
 		await dismissSupportDialog(page)
+		// The administration page is tabbed: Configuration is on System, Case
+		// type management and the ZGW API section on Advanced (AdminRoot.vue
+		// `#tab-system`, `#tab-advanced`).
+		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
 		// "Version Information" and a "Re-import configuration" button were
 		// asserted here but exist nowhere in src/ — that surface was removed.
@@ -646,8 +696,10 @@ test.describe('Settings page', () => {
 		// surface renders every section, and four of them have their own
 		// labelled save ("Save mandate matrix settings", "Save consultation
 		// settings", …). The Configuration section's control is the bare one.
+		// Several sections on the tab carry their own bare Save (house style,
+		// texts, ...), so the Configuration section's is one of them.
 		await expect(
-			page.getByRole('button', { name: 'Save', exact: true }),
+			page.getByRole('button', { name: 'Save', exact: true }).first(),
 		).toBeVisible({ timeout: 15000 })
 
 		// The section headings, named individually. A count would redden on
@@ -670,11 +722,15 @@ test.describe('Settings page', () => {
 		// Mapping` set no doc-url, which is why those two passed and this one
 		// did not. Anchored at the start and followed by whitespace or the end
 		// of the name, so a different section cannot satisfy it by prefix.
-		for (const heading of [
-			'Configuration',
-			'Case Type Management',
-			'ZGW API Mapping',
-		]) {
+		// `ZGW API Mapping` is the section now named `ZGW API connection`
+		// (same description: property mappings between OpenRegister and ZGW).
+		for (const [tab, heading] of [
+			[/^System/, 'Configuration'],
+			[/^Advanced/, 'Case type management'],
+			[/^Advanced/, 'ZGW API connection'],
+		] as const) {
+			await page.getByRole('tab', { name: tab }).click()
+			await loadAllAdminSections(page)
 			const sectionHeading = new RegExp(
 				`^${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`,
 			)
@@ -695,12 +751,13 @@ test.describe('Settings page', () => {
 	test('has schema configuration fields', async ({ page }) => {
 		await page.goto('/index.php/settings/admin/dossiq')
 		await dismissSupportDialog(page)
+		// The schema fields are the Configuration section's, on the System tab.
+		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
-		// Scope to the configuration form — "Register" otherwise also matches
-		// section descriptions ("Register and schema settings", etc.). Each
-		// field renders its own <label> plus the NcTextField's label, so take
-		// the first exact match per name.
-		const form = page.locator('.settings-form')
+		// Scope to the fields' labels: "Register" otherwise also matches
+		// section descriptions ("Register and schema settings", etc.). The
+		// `.settings-form` wrapper is gone with the tabbed page.
+		const form = page.locator('main label')
 		await expect(
 			form.getByText('Register', { exact: true }).first(),
 		).toBeVisible({ timeout: 15000 })
@@ -739,9 +796,11 @@ test.describe('Settings page', () => {
 	test('has case type management section', async ({ page }) => {
 		await navToRoute(page, '/settings/case-types')
 		await dismissSupportDialog(page)
+		// The index page's h1 is visually hidden in the board look (the page
+		// opens on its filter chips), so it is asserted present, not visible.
 		await expect(
 			page.getByRole('heading', { name: /^Case types$/i }),
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 		// The management affordance, not just the title: a page that lists case
 		// types but offers no way to add one is not a management section.
 		await expect(

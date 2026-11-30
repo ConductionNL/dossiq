@@ -606,7 +606,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufEndpoints v-if="storesReady" />
+				<WhenNearView>
+					<StufEndpoints v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -618,7 +620,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<StufAuditLog v-if="storesReady" />
+				<WhenNearView>
+					<StufAuditLog v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -644,7 +648,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<FirstRunTab v-if="storesReady" />
+				<WhenNearView>
+					<FirstRunTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -669,7 +675,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<ShippedConfiguration v-if="storesReady" />
+				<WhenNearView>
+					<ShippedConfiguration v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -681,7 +689,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<TenantOnboardingTab v-if="storesReady" />
+				<WhenNearView>
+					<TenantOnboardingTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsSection
@@ -704,7 +714,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<DeadlineDefinitionsTab v-if="storesReady" />
+				<WhenNearView>
+					<DeadlineDefinitionsTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -773,7 +785,9 @@
 					)
 				"
 				:loading="!storesReady">
-				<DelegationMatrixTab v-if="storesReady" />
+				<WhenNearView>
+					<DelegationMatrixTab v-if="storesReady" />
+				</WhenNearView>
 			</CnSettingsSection>
 
 			<CnSettingsFieldsSection
@@ -821,6 +835,7 @@ import {
 	CnSettingsSection,
 	CnWidgetObjectTable,
 	CnWorkingCalendarWidget,
+	sharedSettingsRead,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
@@ -835,6 +850,7 @@ import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
+import WhenNearView from './components/WhenNearView.vue'
 import ShippedConfiguration from './ShippedConfiguration.vue'
 import StufAuditLog from './StufAuditLog.vue'
 import StufEndpoints from './StufEndpoints.vue'
@@ -847,6 +863,7 @@ import SearchIndexTab from './tabs/SearchIndexTab.vue'
 import TenantOnboardingTab from './tabs/TenantOnboardingTab.vue'
 import ZgwMappingSettings from './ZgwMappingSettings.vue'
 import manifest from '../../manifest.json'
+import { adminBootReads, SETTINGS_PATH } from '../../services/adminBootReads.js'
 import { fetchAdminTabCounts } from '../../services/adminTabCounts.js'
 import { initializeStores } from '../../store/store.js'
 import { feeRuleBasis, feeRuleCalculation, feeRuleName } from '../../utils/feeRules.js'
@@ -914,6 +931,7 @@ export default {
 		PackageAdminTab,
 		SearchIndexFacts,
 		SettingsFactsList,
+		WhenNearView,
 	},
 
 	/**
@@ -1645,13 +1663,21 @@ export default {
 	/**
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
 	 */
 	async created() {
 		fetchAdminTabCounts().then((counts) => {
 			this.tabCounts = counts
 		})
-		this.loadRegisterConfiguration()
-		await initializeStores()
+		// The form answered /api/settings in its own request: the register ids
+		// and the stores take that answer, the sections its seed (settings.js).
+		const settings = adminBootReads()[SETTINGS_PATH]
+		if (settings && typeof settings === 'object') {
+			this.registerConfiguration = settings.config ?? {}
+		} else {
+			this.loadRegisterConfiguration()
+		}
+		await initializeStores({ settings })
 		this.storesReady = true
 	},
 
@@ -1682,14 +1708,18 @@ export default {
 		},
 
 		/**
-		 * Read the register and schema ids from dossiq's settings.
+		 * Read the register and schema ids from dossiq's settings. The page's
+		 * settings sections read the same `/api/settings` while it loads, so
+		 * this joins their in-flight read instead of sending its own
+		 * (PERF-HANDOFF 29 Nov: five reads on #system, six on #advanced).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async loadRegisterConfiguration() {
+			const url = generateUrl('/apps/dossiq/api/settings')
 			try {
-				const { data } = await axios.get(generateUrl('/apps/dossiq/api/settings'))
+				const { data } = await sharedSettingsRead(url, () => axios.get(url))
 				this.registerConfiguration = data?.config ?? {}
 			} catch {
 				this.registerConfiguration = {}

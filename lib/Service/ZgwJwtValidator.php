@@ -262,11 +262,10 @@ class ZgwJwtValidator implements ZgwJwtValidatorInterface {
 	 * @throws ZgwAuthValidationException If the token is expired or missing iat.
 	 */
 	private function validatePayloadTiming(array $payload): void {
-		if ($this->authorizationService !== null
-			&& method_exists($this->authorizationService, 'validatePayload') === true
-		) {
+		$check = $this->platformTimingCheck();
+		if ($check !== null) {
 			try {
-				$this->authorizationService->validatePayload($payload);
+				$this->authorizationService->{$check}($payload);
 				return;
 			} catch (\Throwable $e) {
 				throw new ZgwAuthValidationException(message: $e->getMessage());
@@ -283,6 +282,33 @@ class ZgwJwtValidator implements ZgwJwtValidatorInterface {
 			throw new ZgwAuthValidationException(message: 'The token has expired');
 		}
 	}//end validatePayloadTiming()
+
+	/**
+	 * The OpenRegister timing check a ZGW token goes through, or null for the local check.
+	 *
+	 * ZGW clients (VNG practice, Open Zaak) sign `iat` up to a few minutes
+	 * ahead, so OpenRegister offers `validateZgwPayload()` with a 300 s
+	 * allowance for ZGW consumers; every other consumer keeps the 60 s of
+	 * `validatePayload()`. An OpenRegister without the ZGW check falls back to
+	 * `validatePayload()`, and without either to the local check.
+	 *
+	 * @return string|null The method name on the authorisation service, or null when it offers neither.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private function platformTimingCheck(): ?string {
+		if ($this->authorizationService === null) {
+			return null;
+		}
+
+		foreach (['validateZgwPayload', 'validatePayload'] as $method) {
+			if (method_exists($this->authorizationService, $method) === true) {
+				return $method;
+			}
+		}
+
+		return null;
+	}//end platformTimingCheck()
 
 	/**
 	 * Find a Consumer entity by issuer name.

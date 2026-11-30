@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.108"
+        "version": "0.20.113"
     },
     "x-openregister": {
         "type": "application",
@@ -3765,7 +3765,6 @@
                             "medium",
                             "high"
                         ],
-                        "default": "medium",
                         "description": "How much it matters if this case goes wrong. One half of what the case type's matrix reads to derive the priority; urgency is the other half. They are two questions rather than one scale because a different person often knows each, and turning the pair into a priority is work the product should do rather than a handler.",
                         "title": "Impact",
                         "facetable": true,
@@ -3783,7 +3782,6 @@
                             "medium",
                             "high"
                         ],
-                        "default": "medium",
                         "description": "How soon this case matters. The other half of the pair the case type's matrix reads. A case type may declare a default for a new case, and an intake channel that creates cases takes that default rather than inventing one.",
                         "title": "Urgency",
                         "facetable": true,
@@ -4891,7 +4889,7 @@
                     }
                 },
                 "icon": "ProgressClock",
-                "version": "1.3.1",
+                "version": "1.4.0",
                 "x-schema-org": "schema:Event",
                 "x-zgw-equivalent": "Status",
                 "title": "Status record",
@@ -4995,6 +4993,15 @@
                         "maxLength": 255,
                         "description": "Who made this move. Written by the engine on every transition, and read by the four-eyes rule: a transition may declare an earlier act whose performer may not make it, and the performer is read from this chain rather than inferred. A record written before this property existed falls back to the object owner, so the rule binds history that already exists rather than only cases started afterwards.",
                         "title": "Actor",
+                        "facetable": true
+                    },
+                    "via": {
+                        "type": "string",
+                        "enum": [
+                            "assistant"
+                        ],
+                        "description": "How the actor made this move, when not by their own hand on a screen. `assistant`: the actor confirmed a move the assistant proposed, and the move ran with the actor's own rights. Absent on every other move.",
+                        "title": "Via",
                         "facetable": true
                     }
                 }
@@ -5724,7 +5731,7 @@
             "caseObject": {
                 "slug": "caseObject",
                 "icon": "CubeOutline",
-                "version": "1.2.0",
+                "version": "1.2.1",
                 "x-zgw-equivalent": "ZaakObject",
                 "title": "Case Object",
                 "description": "Links an external object to a case",
@@ -5734,9 +5741,9 @@
                     "objectType"
                 ],
                 "configuration": {
-                    "objectNameField": "case | objectIdentification | objectType",
+                    "objectNameField": "{{ case | objectIdentification | objectType }}",
                     "objectDescriptionField": "description",
-                    "x-notes": "THE NAME OF A LINK ROW IS THE CASE IT BELONGS TO, and that is what makes the reverse view readable. OpenRegister's /referenced-by groups the records that reference an object and titles each row with the stored object NAME, which it fills from objectNameField at save time. A caseObject is the row that holds the reference, so the group on a building's page is a list of link rows; naming each one after its case is what turns that list into the answer to 'which cases is this building in'. THE FIRST LINK IN THE CHAIN IS THE RELATION ITSELF, NOT A MIRROR OF IT: `case` carries a $ref, so MetadataHydrationHandler resolves the uuid to the referenced case's own name through the name cache. A calculated mirror was tried first and is wrong here, because metadata is hydrated in SaveObject BEFORE ObjectCreatingEvent materialises a calculation, so the mirror is empty on the save that names the row and the name would only arrive on the next one. The chain falls back to the identification and then to the required objectType, so a row is never unnamed.",
+                    "x-notes": "THE NAME OF A LINK ROW IS THE CASE IT BELONGS TO, and that is what makes the reverse view readable. OpenRegister's /referenced-by groups the records that reference an object and titles each row with the stored object NAME, which it fills from objectNameField at save time. A caseObject is the row that holds the reference, so the group on a building's page is a list of link rows; naming each one after its case is what turns that list into the answer to 'which cases is this building in'. THE FIRST LINK IN THE CHAIN IS THE RELATION ITSELF, NOT A MIRROR OF IT: `case` carries a $ref, so MetadataHydrationHandler resolves the uuid to the referenced case's own name through the name cache. THE CHAIN IS WRITTEN AS A TEMPLATE ({{ ... }}) ON PURPOSE: OpenRegister resolves relations only inside a template; a bare `case | objectIdentification | objectType` chain stores the case uuid as the name (seen live 29 Nov 2026). A calculated mirror was tried first and is wrong here, because metadata is hydrated in SaveObject BEFORE ObjectCreatingEvent materialises a calculation, so the mirror is empty on the save that names the row and the name would only arrive on the next one. The chain falls back to the identification and then to the required objectType, so a row is never unnamed.",
                     "x-openregister-lenses": {
                         "objectTitle": {
                             "through": "objectUrl",
@@ -5903,14 +5910,12 @@
                 "properties": {
                     "document": {
                         "type": "string",
-                        "format": "uri",
-                        "description": "URI reference to the document",
+                        "description": "The document this dispatch is for: the uuid dossiq writes, or the informatieobject URL a ZGW client sends. No uri format, because the first is not one.",
                         "title": "Document"
                     },
                     "involvedParty": {
                         "type": "string",
-                        "format": "uri",
-                        "description": "URI of the involved party",
+                        "description": "The party this dispatch names: the uuid dossiq writes, or the betrokkene URL a ZGW client sends.",
                         "title": "Involved Party"
                     },
                     "relationshipType": {
@@ -13122,7 +13127,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.3.0",
+                    "version": "1.4.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13190,14 +13195,30 @@
                   {
                     "id": "oordeel",
                     "title": {"nl": "Oordeel", "en": "Verdict"},
+                    "record": "finding",
                     "intro": {"nl": "Na het hoorgesprek kies je een oordeel. Het gaat eerst ter goedkeuring naar de klachtencoördinator, de termijn loopt intussen door. Daarna maak je de antwoordbrief voor de klager.", "en": "After the hearing you choose a verdict. It first goes to the complaints coordinator for approval; the deadline keeps running meanwhile. Then you write the reply letter to the complainant."},
                     "rows": [
                       {
                         "label": {"nl": "Oordeel", "en": "Verdict"},
-                        "field": "oordeel"
+                        "field": "verdictLabel"
+                      },
+                      {
+                        "label": {"nl": "Motivering", "en": "Motivation"},
+                        "field": "motivation"
+                      },
+                      {
+                        "label": {"nl": "Vastgelegd", "en": "Recorded"},
+                        "field": "recordedAt"
                       }
                     ]
                   }
+                ],
+                "headerActions": ["session-schedule", "record-finding"],
+                "primaryAction": "record-finding",
+                "findingVerdicts": [
+                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}},
+                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}},
+                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}}
                 ],
                 "colour": "orange",
                 "icon": "MessageAlertOutline",

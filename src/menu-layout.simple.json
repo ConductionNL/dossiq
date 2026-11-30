@@ -130,8 +130,8 @@
 				"type": "open-form",
 				"formTitle": "New case",
 				"formConfirmLabel": "Create case",
-				"size": "normal",
-				"columns": 1,
+				"size": "large",
+				"columns": 2,
 				"includeFields": [
 					"caseType",
 					"title",
@@ -2177,6 +2177,12 @@
 					"grant-recover": {
 						"group": "Case"
 					},
+					"pay-advance": {
+						"group": "Case"
+					},
+					"record-finding": {
+						"group": "Case"
+					},
 					"session-schedule": {
 						"group": "Case"
 					},
@@ -2758,9 +2764,10 @@
 									"widgetIds": [
 										"case-decisions-panel",
 										"case-decision-letter",
+										"case-decision-chain",
 										"case-advice-requests"
 									],
-									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter and the advice on the case as cards."
+									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter, the case's decision letters in issue order, and the advice on the case as cards."
 								},
 								{
 									"label": "Related",
@@ -5834,6 +5841,40 @@
 											"order": 1
 										},
 										"participant": {
+											"widget": "party",
+											"placeholder": "Name, BSN, trade name or KvK number",
+											"testid": "participant-picker-search",
+											"_note": "REQ-ROLE-008: a person or an organisation, picked as a party record, so RoleRowPartyLinkListener links the picked party on the case in this role and the Roles card lists it. The sources are the Roles card's own (manage.add).",
+											"sources": [
+												{
+													"id": "person",
+													"register": "dossiq",
+													"schema": "brpPerson",
+													"lookup": {
+														"url": "/apps/dossiq/api/people/lookup",
+														"when": "^[0-9]{9}$"
+													},
+													"label": "Resident",
+													"title": "{displayName}",
+													"secondary": "{residence.street} {residence.houseNumber}"
+												},
+												{
+													"id": "company",
+													"register": "dossiq",
+													"schema": "kvkCompany",
+													"label": "Organisation",
+													"title": "{tradeName}",
+													"secondary": "CoC {kvkNumber}"
+												},
+												{
+													"id": "colleague",
+													"register": "dossiq",
+													"schema": "colleague",
+													"label": "Colleague",
+													"title": "{displayName}",
+													"secondary": "{jobTitle}"
+												}
+											],
 											"description": "",
 											"order": 3
 										},
@@ -6955,6 +6996,122 @@
 						}
 					},
 					{
+						"id": "case-decision-chain",
+						"type": "record-list",
+						"title": "Decision letters on this case",
+						"subtitle": "In order of issue, with what holds and what was replaced",
+						"icon": "FileDocumentMultipleOutline",
+						"_note": "DqZaakBesluiten Beschikkingen van deze zaak (beschikking-chain-on-the-case, REQ-BES-013): every beschikking of the case in issue order from dossiq's decision-letters route, its number under the field of its kind (so the title names the kind), issued and signed, or a draft with the number it corrects. The pill says In force now, Replaced by <number> or Draft; a beschikking is in force while it names no successor and has been signed. Start a correction posts a wijzigingsbeschikking through the successor route on the one in force and reads the list again; a refusal shows under the list. The board draws one action, Correctie starten, so the intrekkingsbeschikking stays on the API.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/decision-letters",
+								"responsePath": "results"
+							},
+							"presentation": "rows",
+							"ruleAbove": true,
+							"strongTitle": true,
+							"title": [
+								"Amending decision letter {amendmentReference}",
+								"Withdrawing decision letter {withdrawalReference}",
+								"Decision letter {decisionReference}",
+								"{reference}"
+							],
+							"meta": {
+								"cases": [
+									{
+										"when": {
+											"all": [
+												{
+													"field": "state",
+													"op": "eq",
+													"value": "draft"
+												},
+												{
+													"field": "draftOf",
+													"op": "notEmpty"
+												}
+											]
+										},
+										"text": "Draft, own number · started from {draftOf} on {draftStartedOn|date}"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "draft"
+										},
+										"text": "Draft, not signed yet"
+									},
+									{
+										"when": {
+											"field": "issuedOn",
+											"op": "notEmpty"
+										},
+										"text": "Issued {issuedOn|date} · signed"
+									}
+								],
+								"text": "Signed"
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "in-force"
+										},
+										"label": "In force now",
+										"variant": "success"
+									},
+									{
+										"when": {
+											"all": [
+												{
+													"field": "state",
+													"op": "eq",
+													"value": "replaced"
+												},
+												{
+													"field": "replacedBy",
+													"op": "notEmpty"
+												}
+											]
+										},
+										"label": "Replaced by {replacedBy}",
+										"variant": "default"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "replaced"
+										},
+										"label": "Replaced",
+										"variant": "default"
+									}
+								],
+								"label": "Draft",
+								"variant": "purple"
+							},
+							"rowAction": {
+								"label": "Start a correction",
+								"variant": "outlined",
+								"endpoint": "/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment",
+								"method": "POST",
+								"labels": {
+									"field": "state",
+									"map": {
+										"replaced": "",
+										"draft": ""
+									}
+								},
+								"errorText": "The correction could not be started"
+							},
+							"footnote": "A decision letter holds as long as no later one replaces it. A correction of a signed decision letter starts as a draft with its own number; the list then shows the original as replaced.",
+							"emptyText": "No decision letters on this case yet"
+						}
+					},
+					{
 						"id": "case-ai-activity",
 						"type": "object-list",
 						"title": "What the assistant did on this case",
@@ -7559,7 +7716,9 @@
 					"interim-report-assess",
 					"grant-settle",
 					"grant-recover",
+					"pay-advance",
 					"session-schedule",
+					"record-finding",
 					"add-location",
 					"case-acknowledgement-met",
 					"plan-follow-up",
@@ -9162,7 +9321,9 @@
 					{
 						"key": "title",
 						"label": "Case type",
-						"cellClass": "cn-cell--strong",
+						"width": "439px",
+						"cellClass": "cn-cell--strong cn-cell--wrap",
+						"_cellClassNote": "DqZaaktypen draws this column 439px wide and prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
 						"secondary": "{@self.owner} · {subject}",
 						"_secondaryNote": "DqZaaktypen: \"Meegeleverd · Woo\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. Needs nextcloud-vue feat/column-secondary-value-labels; before it the owner shows as stored.",
 						"secondaryLabels": {
@@ -9175,7 +9336,9 @@
 					{
 						"key": "category",
 						"label": "Domain",
-						"width": "149px"
+						"width": "149px",
+						"cellClass": "cn-cell--wrap",
+						"_cellClassNote": "DqZaaktypen wraps a long domain inside its 149px ('Klachten en / meldingen') rather than widening the column."
 					},
 					{
 						"key": "processingDeadline",

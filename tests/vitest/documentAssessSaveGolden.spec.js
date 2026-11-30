@@ -8,7 +8,7 @@
  * keeps and shows for a stored, a partly refused and a failed answer, and
  * that it reads the list again.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
  */
 
 import axios from '@nextcloud/axios'

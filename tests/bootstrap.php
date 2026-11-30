@@ -697,7 +697,15 @@ if (class_exists('\\OCA\\OpenRegister\\Event\\FlowEmailSentEvent') === false) {
 
 // Filinq's signing events (signing-through-filinq): a decision asks filinq for a
 // signature and hears how the request ended. SigningProvenance first: both events take it.
-foreach (['DocumentGeneratedEvent', 'DocumentGenerationRequestedEvent', 'SigningProvenance', 'DocumentSigningRequestedEvent', 'SigningConcludedEvent'] as $stubEvent) {
+$filinqStubEvents = [
+	'DocumentGeneratedEvent',
+	'DocumentGenerationRequestedEvent',
+	'SigningProvenance',
+	'DocumentSigningRequestedEvent',
+	'SigningConcludedEvent',
+	'VendorRenderSettledEvent',
+];
+foreach ($filinqStubEvents as $stubEvent) {
 	if (class_exists('\\OCA\\Filinq\\Event\\' . $stubEvent) === false) {
 		include_once __DIR__ . '/Stubs/Filinq/Event/' . $stubEvent . '.php';
 	}
@@ -822,6 +830,10 @@ if (class_exists('\\OCA\\OpenRegister\\AppHost\\Controller\\GenericDashboardCont
 // these, so a reflection over either controller loads the parent or dies.
 if (class_exists('\\OCA\\OpenRegister\\AppHost\\Controller\\GenericHealthController') === false) {
 	include_once __DIR__ . '/Stubs/AppHost/Controller/GenericHealthController.php';
+}
+
+if (class_exists('\\OCA\\OpenRegister\\AppHost\\Observability\\MetricsAccessGuard') === false) {
+	include_once __DIR__ . '/Stubs/AppHost/Observability/MetricsAccessGuard.php';
 }
 
 if (class_exists('\\OCA\\OpenRegister\\AppHost\\Controller\\GenericMetricsController') === false) {

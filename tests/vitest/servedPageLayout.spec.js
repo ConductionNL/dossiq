@@ -1,0 +1,277 @@
+// @vitest-environment jsdom
+/**
+ * The case page layout buildiq serves: where it puts the task list, how dossiq
+ * asks for it, and that the page stays the manifest when nothing answers.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, h, nextTick } from 'vue'
+
+const get = vi.fn()
+
+vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
+
+/** The apps the test instance has enabled for the reader. */
+const enabledApps = new Set(['buildiq'])
+
+vi.mock('@conduction/nextcloud-vue', () => ({
+	useAppStatus: (app) => ({ enabled: { value: enabledApps.has(app) } }),
+}))
+
+const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchServedPageLayout, isPageLayoutServed, taskPanelOf } = await import('../../src/services/servedPageLayout.js')
+const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
+
+const TARGET = Object.freeze({ tabsWidget: 'case-panels', host: 'case-work-panel', widget: 'case-tasks' })
+
+const taskWidget = { id: 'case-tasks', type: 'tasks', title: 'Tasks', content: { variant: 'focus' } }
+
+/**
+ * A case page config shaped like the manifest's CaseDetail.
+ *
+ * @param {object} [extra] Keys laid over the config.
+ * @return {object} The config.
+ */
+function caseConfig(extra = {}) {
+	return {
+		register: 'dossiq',
+		schema: 'case',
+		widgets: [
+			{
+				id: 'case-panels',
+				type: 'tabs',
+				content: {
+					tabs: [
+						{ widgetId: 'case-data-panel', label: 'Overview' },
+						{ widgetId: 'case-files', label: 'Files' },
+						{ widgetId: 'case-work-panel', label: 'Tasks' },
+						{ widgetId: 'case-decisions-panel', label: 'Decisions' },
+					],
+				},
+			},
+			{
+				id: 'case-work-panel',
+				type: 'sections',
+				title: 'Work',
+				content: {
+					sections: [
+						{ label: 'Tasks', widget: taskWidget },
+						{ label: 'Incidents', widget: { id: 'case-incidents', type: 'object-list' } },
+					],
+				},
+			},
+		],
+		...extra,
+	}
+}
+
+const tabsOf = (config) => config.widgets.find((w) => w.id === 'case-panels').content.tabs
+const sectionsOf = (config) => config.widgets.find((w) => w.id === 'case-work-panel').content.sections.map((s) => s.widget.id)
+
+describe('taskPanelOf', () => {
+	it('reads the served panel', () => {
+		expect(taskPanelOf({ taskList: { panel: { placement: 'side', tabs: ['overview', '', 3], collapsed: true } } }))
+			.toEqual({ placement: 'side', tabs: ['overview'], collapsed: true })
+	})
+
+	it('knows no panel without a placement it can draw', () => {
+		expect(taskPanelOf(null)).toBeNull()
+		expect(taskPanelOf({})).toBeNull()
+		expect(taskPanelOf({ taskList: {} })).toBeNull()
+		expect(taskPanelOf({ taskList: { panel: { placement: 'floating' } } })).toBeNull()
+	})
+})
+
+describe('applyTaskPanel', () => {
+	it('leaves the manifest as it is without a panel', () => {
+		const config = caseConfig()
+		expect(applyTaskPanel(config, null, TARGET)).toBe(config)
+	})
+
+	it('leaves a page without the task list as it is', () => {
+		const config = caseConfig()
+		expect(applyTaskPanel(config, { placement: 'none', tabs: [], collapsed: false }, { ...TARGET, widget: 'other' })).toBe(config)
+	})
+
+	it('shows no task list on placement none, and names the host for the work it keeps', () => {
+		const config = caseConfig()
+		const next = applyTaskPanel(config, { placement: 'none', tabs: [], collapsed: false }, TARGET)
+		expect(sectionsOf(next)).toEqual(['case-incidents'])
+		expect(tabsOf(next).find((t) => t.widgetId === 'case-work-panel').label).toBe('Work')
+		expect(next.sideColumn).toBeUndefined()
+		expect(JSON.stringify(next)).not.toContain('"case-tasks"')
+		// The manifest config is never changed.
+		expect(sectionsOf(config)).toEqual(['case-tasks', 'case-incidents'])
+	})
+
+	it('drops the host tab when the task list was all it held', () => {
+		const config = caseConfig()
+		config.widgets[1].content.sections = [config.widgets[1].content.sections[0]]
+		const next = applyTaskPanel(config, { placement: 'none', tabs: [], collapsed: false }, TARGET)
+		expect(tabsOf(next).map((t) => t.widgetId)).toEqual(['case-data-panel', 'case-files', 'case-decisions-panel'])
+	})
+
+	it('puts the task list in a tab of its own after the last named tab', () => {
+		const next = applyTaskPanel(caseConfig(), { placement: 'tab', tabs: ['overview', 'Files'], collapsed: false }, TARGET)
+		expect(tabsOf(next).map((t) => t.widgetId)).toEqual(['case-data-panel', 'case-files', 'case-tasks', 'case-work-panel', 'case-decisions-panel'])
+		expect(tabsOf(next)[2]).toEqual({ id: 'case-tasks', widgetId: 'case-tasks', label: 'Tasks' })
+		expect(next.widgets.find((w) => w.id === 'case-tasks')).toEqual(taskWidget)
+		expect(sectionsOf(next)).toEqual(['case-incidents'])
+	})
+
+	it('keeps the task tab where the tasks were when no named tab exists here', () => {
+		const next = applyTaskPanel(caseConfig(), { placement: 'tab', tabs: ['besluiten'], collapsed: false }, TARGET)
+		expect(tabsOf(next).map((t) => t.widgetId)).toEqual(['case-data-panel', 'case-files', 'case-tasks', 'case-work-panel', 'case-decisions-panel'])
+	})
+
+	it('stands the task list beside the named tabs in the side column', () => {
+		const config = caseConfig({ sideColumn: ['case-facts'] })
+		const next = applyTaskPanel(config, { placement: 'side', tabs: ['overview', 'case-decisions-panel', 'gone'], collapsed: false }, TARGET)
+		expect(next.sideColumn).toEqual([{ ...taskWidget, tabs: ['case-data-panel', 'case-decisions-panel'] }, 'case-facts'])
+		expect(sectionsOf(next)).toEqual(['case-incidents'])
+		expect(tabsOf(next).length).toBe(4)
+	})
+
+	it('shows the side task list beside every tab when none is named, folded when served collapsed', () => {
+		const next = applyTaskPanel(caseConfig(), { placement: 'side', tabs: [], collapsed: true }, TARGET)
+		expect(next.sideColumn).toEqual([{ ...taskWidget, collapsible: true, collapsed: true }])
+		expect(next.sideColumn[0].tabs).toBeUndefined()
+	})
+})
+
+describe('fetchServedPageLayout', () => {
+	beforeEach(() => {
+		get.mockReset()
+	})
+
+	it('asks the leaf on the record and takes the first layout', async () => {
+		get.mockResolvedValue({ data: { items: [{ id: 'l1' }, { id: 'l2' }], total: 2 } })
+		expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: 'a b' })).toEqual({ id: 'l1' })
+		expect(get).toHaveBeenCalledWith(`/apps/openregister/api/objects/dossiq/case/a%20b/integrations/${PAGE_LAYOUT_LEAF}`)
+	})
+
+	it('answers null when nothing answers, and asks nothing without a record', async () => {
+		get.mockRejectedValue(new Error('404'))
+		expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: 'c1' })).toBeNull()
+		get.mockResolvedValue({ data: { items: [] } })
+		expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: 'c1' })).toBeNull()
+		get.mockReset()
+		expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: '' })).toBeNull()
+		expect(get).not.toHaveBeenCalled()
+	})
+
+	it('asks nothing when no app that serves the layout is enabled', async () => {
+		enabledApps.clear()
+		try {
+			get.mockResolvedValue({ data: { items: [{ id: 'l1' }] } })
+			expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: 'c1' })).toBeNull()
+			expect(get).not.toHaveBeenCalled()
+		} finally {
+			enabledApps.add('buildiq')
+		}
+	})
+})
+
+describe('isPageLayoutServed', () => {
+	it('holds while buildiq or its old id openbuild is enabled, and not otherwise', () => {
+		enabledApps.clear()
+		try {
+			expect(isPageLayoutServed()).toBe(false)
+			enabledApps.add('openbuild')
+			expect(isPageLayoutServed()).toBe(true)
+			enabledApps.clear()
+			enabledApps.add('buildiq')
+			expect(isPageLayoutServed()).toBe(true)
+			expect(isPageLayoutServed(['something-else'])).toBe(false)
+		} finally {
+			enabledApps.clear()
+			enabledApps.add('buildiq')
+		}
+	})
+})
+
+describe('servedLayoutDetailPage', () => {
+	beforeEach(() => {
+		get.mockReset()
+	})
+
+	/**
+	 * Mounts the page around a base that records the props it was given.
+	 *
+	 * @param {object} props The page's props.
+	 * @return {{seen: Array<object>}} What the base saw, render by render.
+	 */
+	function mount(props) {
+		const seen = []
+		const base = defineComponent({
+			inheritAttrs: false,
+			setup(_p, { attrs }) {
+				return () => {
+					seen.push({ ...attrs })
+					return h('div')
+				}
+			},
+		})
+		const Page = servedLayoutDetailPage(base)
+		createApp({ render: () => h(Page, props) }).mount(document.createElement('div'))
+		return { seen }
+	}
+
+	const settle = async () => {
+		for (let i = 0; i < 5; i++) {
+			await Promise.resolve()
+			await nextTick()
+		}
+	}
+
+	it('passes a page without servedLayout through untouched and asks nothing', async () => {
+		const config = caseConfig({ objectId: 'c1', title: 'Case' })
+		const { seen } = mount(config)
+		await settle()
+		expect(get).not.toHaveBeenCalled()
+		expect(seen.at(-1)).toEqual(config)
+	})
+
+	it('renders the manifest first, then the served placement, without handing on servedLayout', async () => {
+		get.mockResolvedValue({ data: { items: [{ taskList: { panel: { placement: 'none' } } }] } })
+		const { seen } = mount(caseConfig({ objectId: 'c1', servedLayout: { leaf: PAGE_LAYOUT_LEAF, taskList: TARGET } }))
+		expect(sectionsOf(seen[0])).toEqual(['case-tasks', 'case-incidents'])
+		await settle()
+		expect(get).toHaveBeenCalledWith(`/apps/openregister/api/objects/dossiq/case/c1/integrations/${PAGE_LAYOUT_LEAF}`)
+		expect(sectionsOf(seen.at(-1))).toEqual(['case-incidents'])
+		expect(seen.at(-1).servedLayout).toBeUndefined()
+		expect(seen.at(-1).objectId).toBe('c1')
+	})
+
+	it('keeps the manifest when buildiq does not answer', async () => {
+		get.mockRejectedValue(new Error('unknown leaf'))
+		const { seen } = mount(caseConfig({ objectId: 'c1', servedLayout: { taskList: TARGET } }))
+		await settle()
+		expect(sectionsOf(seen.at(-1))).toEqual(['case-tasks', 'case-incidents'])
+	})
+})
+
+describe('the case page declares the served layout', () => {
+	it('names parts the CaseDetail config has', () => {
+		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+		const config = manifest.pages.find((page) => page.id === 'CaseDetail').config
+		expect(config.servedLayout.leaf).toBe(PAGE_LAYOUT_LEAF)
+		const { tabsWidget, host, widget } = config.servedLayout.taskList
+		const ids = config.widgets.map((w) => w.id)
+		expect(ids).toContain(tabsWidget)
+		expect(ids).toContain(host)
+		const hostWidget = config.widgets.find((w) => w.id === host)
+		expect(hostWidget.content.sections.some((s) => s.widget?.id === widget)).toBe(true)
+		// Every placement finds the task list on the shipped page.
+		for (const placement of ['side', 'tab', 'none']) {
+			expect(applyTaskPanel(config, { placement, tabs: [], collapsed: false }, config.servedLayout.taskList)).not.toBe(config)
+		}
+	})
+})

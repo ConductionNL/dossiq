@@ -104,7 +104,9 @@ test.describe('a handler files a logged message on a case they pick', () => {
 		).toBeDisabled()
 	})
 
-	// @e2e openspec/specs/case-email-integration/spec.md#a-case-the-caller-may-not-read-is-refused
+	// Not a citation of case-email-integration "A case the caller may not read is
+	// refused": that scenario is a signed-in handler with the intake role and no
+	// access to the case, this test is an anonymous caller (MailIntakeController guard test).
 	test('a caller with no session cannot file a message on a case', async ({
 		request,
 	}) => {

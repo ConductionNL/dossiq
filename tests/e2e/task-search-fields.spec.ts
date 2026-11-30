@@ -31,7 +31,7 @@
  * the sidebar rather than at the instance underneath it. `beforeAll` probes
  * each predicate by behaviour and names it if it is missing.
  *
- * @spec openspec/changes/task-search-fields/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -59,7 +59,7 @@ const ME = process.env.ADMIN_USER ?? 'admin'
 /** The chips, in both languages: CI is English and this instance may be Dutch. */
 const CHIPS = {
 	all: /^(All|Alle)$/,
-	mine: /^(Mine|Van mij)$/,
+	mine: /^(My cases|Mijn zaken)$/,
 }
 
 /** The sidebar filter labels, in both languages. */
@@ -189,9 +189,17 @@ test.afterAll(async ({ playwright, baseURL }) => {
 async function openTasksWithFilters(page: any): Promise<any> {
 	await page.goto(TASKS_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
+	// Board DqTaken opens on this month's deadlines (manifest defaultFilters
+	// dueAt, a removable chip). A task seeded ten working days out falls in
+	// the next month, and with no row the list draws no table; clear it.
+	const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		.or(page.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
+	if (await clearAll.first().isVisible({ timeout: 15_000 }).catch(() => false)) {
+		await clearAll.first().click()
+	}
 	await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 	await page
-		.getByRole('button', { name: /Open sidebar|Filters|Zijbalk/ })
+		.getByRole('button', { name: /^(Filter|Filters|Open sidebar|Zijbalk)\b/ })
 		.first()
 		.click()
 	const sidebar = page.locator('.app-sidebar')
@@ -227,10 +235,44 @@ test.describe('the Tasks index offers its search fields', () => {
 		// `TaskInboxCriteria` has no assignee predicate, so a picker here
 		// would answer about everybody while looking like it answered about
 		// one person. See tasks.md 1.1.
+		// Scoped to the filter tab: the Columns tab lists the table's own
+		// Assignee COLUMN as a show/hide switch (nextcloud-vue#2543), which is
+		// a column, not a filter, and must not count here.
 		await expect(
-			sidebar.getByText(/^(Assignee|Toegewezen aan)$/),
+			sidebar.locator('#tab-search-tab').getByText(/^(Assignee|Toegewezen aan)$/),
 			'the sidebar must not offer a filter the engine cannot answer',
 		).toHaveCount(0)
+	})
+})
+
+test.describe('Search the tasks by their words', () => {
+	// The page's search box sends its term to the inbox as `_search`
+	// (nextcloud-vue 2.269.3: the tasks source declares the parameter and the
+	// inbox store forwards it), and OpenRegister's TaskInboxCriteria keeps the
+	// tasks whose title or description holds it. Before that the box left
+	// every row in place: a search that narrows nothing.
+	test('the search box keeps the task whose title holds the words', async ({ page }) => {
+		await openTasksWithFilters(page)
+		await page.getByRole('button', { name: CHIPS.all }).click()
+
+		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
+		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
+
+		const label = /^(Search in this list|Zoeken in deze lijst)$/
+		await page
+			.getByRole('searchbox', { name: label })
+			.or(page.getByRole('textbox', { name: label }))
+			.first()
+			.fill(`${RUN_PREFIX} beta-task`)
+
+		await expect(
+			row(page, 'beta-task'),
+			'the task whose title holds the words stays',
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			row(page, 'alpha-task'),
+			'a task whose title does not hold them is gone',
+		).toHaveCount(0, { timeout: 20_000 })
 	})
 })
 
@@ -238,15 +280,24 @@ test.describe('Narrow to one case', () => {
 	// @e2e case-search-and-lists::narrowing-the-tasks-to-one-case
 	test("keeps that case's tasks and drops the other case's", async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
-		await page.getByRole('tab', { name: CHIPS.all }).click()
+		await page.getByRole('button', { name: CHIPS.all }).click()
 
 		await expect(row(page, 'alpha-task')).toBeVisible({ timeout: 20_000 })
 		await expect(row(page, 'beta-task')).toBeVisible({ timeout: 20_000 })
 
 		// The case picker lists the cases by title; picking one is the whole
 		// interaction the requirement names.
-		await sidebar.getByText(FIELDS.case).first().click()
-		await page.getByText(`${RUN_PREFIX} search-alpha`).last().click()
+		// The Case field is the sidebar's first picker (it searches as you
+		// type); the option is picked from the picker's own list, not by text,
+		// since the case title also reads in the table's Subject column.
+		const casePicker = sidebar.getByRole('combobox').first()
+		await casePicker.click()
+		await casePicker.fill(`${RUN_PREFIX} search-alpha`)
+		await page
+			.getByRole('option')
+			.filter({ hasText: `${RUN_PREFIX} search-alpha` })
+			.first()
+			.click()
 
 		await expect(
 			row(page, 'alpha-task'),
@@ -271,7 +322,7 @@ test.describe('Due window inside a lens', () => {
 	// @e2e case-search-and-lists::a-due-window-narrows-inside-a-lens
 	test('narrows within Mine rather than replacing it', async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
-		await page.getByRole('tab', { name: CHIPS.mine }).click()
+		await page.getByRole('button', { name: CHIPS.mine }).click()
 
 		// Both are mine and both are open, so the lens alone keeps both. Only
 		// the window separates them.
@@ -297,9 +348,9 @@ test.describe('Due window inside a lens', () => {
 		// The lens is still the one that was picked: a field narrows within a
 		// lens, it does not replace it.
 		await expect(
-			page.getByRole('tab', { name: CHIPS.mine }),
+			page.getByRole('button', { name: CHIPS.mine }),
 			'the Mine lens is still active',
-		).toHaveAttribute('aria-selected', 'true')
+		).toHaveAttribute('aria-pressed', 'true')
 
 		await expect
 			.poll(() => new URL(page.url()).searchParams.get('dueAt'), {

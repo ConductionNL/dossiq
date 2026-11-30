@@ -36,6 +36,10 @@
     ],
     "tags": [
         {
+            "name": "case-finding",
+            "description": "REST surface for the findings recorded on a case."
+        },
+        {
             "name": "accrual-notice",
             "description": "REST surface for ingebrekestelling registration."
         },
@@ -10264,6 +10268,193 @@
                 }
             }
         },
+        "/cases/{caseId}/payment-schedule/advance": {
+            "post": {
+                "operationId": "payment-schedule-advance",
+                "summary": "Pay an advance: raise the case's next open instalment now",
+                "description": "Raise the case's next open instalment (the unpaid one with the earliest due date, with an amount and no unmet condition) with finance today, through the same path as the daily payment run; its payable id is written back, so the daily run does not raise it again. A case the user may not change answers 403 before anything is raised; a case with no open instalment answers 409; finance not answering or refusing answers 503 and the instalment stays open. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "payment-schedule"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The instalment was raised.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "decisionId": {
+                                            "type": "string"
+                                        },
+                                        "instalment": {
+                                            "type": "integer",
+                                            "description": "The instalment's place in its schedule, from 1."
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "amountCents": {
+                                            "type": "integer"
+                                        },
+                                        "plannedOn": {
+                                            "type": "string",
+                                            "format": "date"
+                                        },
+                                        "payableId": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings": {
+            "get": {
+                "operationId": "case-finding-index",
+                "summary": "The verdicts the case's type offers and the findings the case holds",
+                "description": "The verdicts the case's type declares (`caseType.findingVerdicts`, each a key and its label in the reader's language) and the findings recorded on the case, newest first. The case page's Record finding action reads it. A case the user may not read answers 403 before anything is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "case-finding-create",
+                "summary": "Record a finding on the case",
+                "description": "Record a finding: a verdict the case type declares and the motivation for it, stored as its own record on the case with who recorded it and when. The case stays open; its result is still picked at close. A verdict the case type does not declare, or an empty motivation, answers 400. A case the user may not change answers 403 before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "verdict",
+                                    "motivation"
+                                ],
+                                "properties": {
+                                    "verdict": {
+                                        "type": "string",
+                                        "description": "The key of one of the case type's findingVerdicts."
+                                    },
+                                    "motivation": {
+                                        "type": "string",
+                                        "description": "Why the worker reached this verdict."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The finding was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/settlements": {
             "get": {
                 "operationId": "settlement-for-case",
@@ -11962,6 +12153,51 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{id}/decision-letters": {
+            "get": {
+                "operationId": "case-decision-letter-chain",
+                "summary": "The beschikkingen of a case in issue order",
+                "description": "The beschikkingen of a case in issue order, each saying whether it is in force, replaced (and by which number) or a draft. Needs a signed-in Nextcloud user with read access to the case.",
+                "tags": [
+                    "beschikking"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }

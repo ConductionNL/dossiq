@@ -39,7 +39,9 @@ const OPEN_WORK = 'dossiq_my_open_work_widget'
 const ITEMS_API = '/ocs/v2.php/apps/dashboard/api/v2/widget-items'
 
 /** Large enough that the seeded items are not cut off by the shared queue. */
-const LIMIT = 200
+// Nextcloud's dashboard items API refuses a limit outside 1-30 (500,
+// ParameterOutOfRangeException); the summary has two rows anyway.
+const LIMIT = 30
 
 interface Item {
 	title: string
@@ -143,6 +145,8 @@ test.describe('Mijn werk on the start page', () => {
 
 		await page.goto(open.link, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page).toHaveURL(/\/apps\/dossiq\/my-work/)
+		// /my-work is a retired route (RETIRED_ROUTES, 19 October 2026): My work
+		// is a view of the case list now, and the bookmark lands on it.
+		await expect(page).toHaveURL(/\/apps\/dossiq\/cases\?savedView=default(:|%3A)my-work/)
 	})
 })

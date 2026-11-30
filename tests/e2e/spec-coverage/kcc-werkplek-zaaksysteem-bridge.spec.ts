@@ -17,14 +17,14 @@
  * pipelinq respectively — those scenarios are @e2e-excluded at the spec level
  * as cross-app, not exercisable from the dossiq UI.
  *
- * Each test changes two of the four controls on the page, saves through the
+ * The test changes all four controls on the page, saves through the
  * page's own Save button, and reads the values back from GET /api/settings,
  * then puts the originals back. Rendering alone proves only half the scenario:
  * a save that silently drops a key leaves every field on screen.
  *
  * Watched failing on the CLIENT half only. With the served settings bundle
  * rewritten so the form posts only `identification_method` and the trigger
- * words, both tests redden on their "the ... the admin typed is the one
+ * words, the (then two) tests reddened on their "the ... the admin typed is the one
  * stored" assertion. The SERVER half has not been seen red: that mutation
  * needs a change to the shared dev instance still awaiting approval. The
  * point is lib/Service/SettingsService.php, updateSettings(): skip the four
@@ -35,9 +35,8 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { getRequestToken, RUN_PREFIX } from '../helpers/fixtures.ts'
-import { loadAllAdminSections } from '../helpers/nav.ts'
+import { openAdminTab } from '../helpers/nav.ts'
 
-const ADMIN_SETTINGS_URL = '/settings/admin/dossiq'
 const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
 
 /**
@@ -111,20 +110,9 @@ async function restore(page: Page, original: Record<string, string>): Promise<vo
  * @param page The page under test.
  */
 async function openKccSection(page: Page): Promise<void> {
-	// The dossiq admin settings page mounts many heavy sections (ZGW, VTH,
-	// Map Layers, AI, …); waiting for the full `load` event races past the
-	// test timeout. `domcontentloaded` is enough: the KCC fields are
-	// asserted explicitly.
-	await page.goto(ADMIN_SETTINGS_URL, {
-		waitUntil: 'domcontentloaded',
-		timeout: 60_000,
-	})
-	await expect(page).not.toHaveURL(/login/, { timeout: 10000 })
-
-	// The admin settings page renders its sections progressively; the KCC
-	// section is near the bottom and only mounts once scrolled near, so load
-	// every section into the DOM before asserting.
-	await loadAllAdminSections(page)
+	// The KCC section is on the admin page's Advanced tab
+	// (admin-settings-tabs); a tab mounts its sections once selected.
+	await openAdminTab(page, /^(Advanced|Geavanceerd)/)
 	const heading = page
 		.getByRole('heading', { name: /KCC-werkplek Integration/i })
 		.first()
@@ -155,64 +143,49 @@ test.describe('kcc-werkplek-zaaksysteem-bridge spec coverage', () => {
 	test.slow()
 
 	// @e2e openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#kcc-integration-settings-render-and-persist
-	test('the identification threshold and sentiment trigger words save through /api/settings', async ({
+	test('the four KCC controls render and save through /api/settings', async ({
 		page,
 	}) => {
-		// The scenario has two halves, render AND save. Seeing the fields, which
-		// is all this test used to assert, stays green when the save drops them.
-		// So it changes both values on the page, saves through the page's own
-		// button, and reads them back from the stored settings.
+		// The scenario names four controls (identification threshold,
+		// sentiment trigger words, voorblad limit, belplan overflow) and two
+		// halves, render AND save. One test drives all four through the page's
+		// own Save and reads each back from the stored settings, so this one
+		// citation proves the whole scenario. It used to be two tests of two
+		// controls each, and each read as half a proof on its own.
 		const original = await kccSnapshot(page)
 		const threshold = `0.${60 + Math.floor(Math.random() * 30)}`
 		const word = `${RUN_PREFIX}-klacht`
+		const limit = String(11 + Math.floor(Math.random() * 20))
+		const wachttijd = String(200 + Math.floor(Math.random() * 100))
 
 		await openKccSection(page)
 		const thresholdField = page.getByLabel('Identification score threshold (0.6 - 1.0)')
 		const wordsField = page.getByLabel('Sentiment trigger words (one per line)')
-		await expect(thresholdField).toBeVisible({ timeout: 10000 })
-		await expect(wordsField).toBeVisible({ timeout: 10000 })
+		const limitField = page.getByLabel('Max open zaken in voorblad')
+		const overflowField = page.getByLabel('Belplan overflow threshold: wachttijd (seconds)')
+		for (const field of [thresholdField, wordsField, limitField, overflowField]) {
+			await expect(field).toBeVisible({ timeout: 10000 })
+		}
 		await expect(thresholdField).toBeEnabled({ timeout: 15000 })
 
 		try {
 			await thresholdField.fill(threshold)
 			await wordsField.fill(`${word}\nadvocaat`)
-			await saveKcc(page)
-
-			const after = await storedConfig(page)
-			expect(
-				after.identification_score_threshold,
-				'the identification threshold the admin typed is the one stored',
-			).toBe(threshold)
-			expect(
-				JSON.parse(String(after.sentiment_trigger_words || '[]')),
-				'the trigger words the admin typed are the ones stored, one per line',
-			).toEqual([word, 'advocaat'])
-		} finally {
-			await restore(page, original)
-		}
-	})
-
-	// @e2e openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#kcc-integration-settings-render-and-persist
-	test('the voorblad limit and belplan overflow threshold save through /api/settings', async ({
-		page,
-	}) => {
-		const original = await kccSnapshot(page)
-		const limit = String(11 + Math.floor(Math.random() * 20))
-		const wachttijd = String(200 + Math.floor(Math.random() * 100))
-
-		await openKccSection(page)
-		const limitField = page.getByLabel('Max open zaken in voorblad')
-		const overflowField = page.getByLabel('Belplan overflow threshold: wachttijd (seconds)')
-		await expect(limitField).toBeVisible({ timeout: 10000 })
-		await expect(overflowField).toBeVisible({ timeout: 10000 })
-		await expect(limitField).toBeEnabled({ timeout: 15000 })
-
-		try {
 			await limitField.fill(limit)
 			await overflowField.fill(wachttijd)
 			await saveKcc(page)
 
 			const after = await storedConfig(page)
+			// Compared as numbers: the number field stores 0.60 as 0.6, so a
+			// draw on a whole tenth (0.60, 0.70, 0.80) failed as a string.
+			expect(
+				Number(after.identification_score_threshold),
+				'the identification threshold the admin typed is the one stored',
+			).toBe(Number(threshold))
+			expect(
+				JSON.parse(String(after.sentiment_trigger_words || '[]')),
+				'the trigger words the admin typed are the ones stored, one per line',
+			).toEqual([word, 'advocaat'])
 			expect(
 				after.max_zaken_voorblad,
 				'the voorblad limit the admin typed is the one stored',

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
+use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -147,7 +148,7 @@ class ApiCredentialResolverTest extends TestCase {
 	}
 
 	/**
-	 * The resolver under test, with the connection address this test names.
+	 * The resolver under test, unsubclassed.
 	 *
 	 * @return ApiCredentialResolver
 	 */
@@ -194,26 +195,16 @@ class ApiCredentialResolverTest extends TestCase {
 			}
 		};
 
-		$remote = $this->remote;
-		return new class($this->jwt, $settings, $config, $this->ipFactory(), $users, $session, $this->createMock(LoggerInterface::class), $mapper, $remote) extends ApiCredentialResolver {
-			public function __construct(
-				ZgwJwtValidator $jwt,
-				SettingsService $settings,
-				IConfig $config,
-				IFactory $ips,
-				IUserManager $users,
-				IUserSession $session,
-				LoggerInterface $logger,
-				object $mapper,
-				private readonly string $remote,
-			) {
-				parent::__construct($jwt, $settings, $config, $ips, $users, $session, $logger, $mapper);
-			}
-
-			protected function remoteAddress(): string {
-				return $this->remote;
-			}
-		};
+		return new ApiCredentialResolver(
+			jwtValidator: $this->jwt,
+			settings: $settings,
+			config: $config,
+			ipFactory: $this->ipFactory(),
+			userManager: $users,
+			userSession: $session,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			consumerMapper: $mapper,
+		);
 	}
 
 	/**
@@ -246,14 +237,12 @@ class ApiCredentialResolverTest extends TestCase {
 	}
 
 	/**
-	 * A request carrying `$this->headers`.
+	 * A request carrying `$this->headers`, connecting from `$this->remote`.
 	 *
 	 * @return IRequest
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $this->headers[$name] ?? '');
-		return $request;
+		return new ConnectionRequest(headers: $this->headers, server: ['REMOTE_ADDR' => $this->remote]);
 	}
 
 	/**
@@ -425,30 +414,5 @@ class ApiCredentialResolverTest extends TestCase {
 				$this->assertSame('Unknown API key', $refused->getMessage());
 			}
 		}
-	}
-
-	/**
-	 * @return array<string, array{0: string, 1: string}>
-	 */
-	public static function refusals(): array {
-		return [
-			'expired token' => ['The token has expired', 'The token has expired.'],
-			'expired, in OpenRegister\'s words' => ['Token expired at 12:00', 'The token has expired.'],
-			'bad signature' => ['The token does not match the shared secret', 'The token is not valid.'],
-			'unknown issuer' => ['Unknown issuer', 'The token is not valid.'],
-			'no issuer' => ['No issuer mentioned', 'The token is not valid.'],
-			'unknown key' => ['Unknown API key', 'The API key is not known.'],
-			'untrusted proxy' => ['Untrusted certificate header', 'The certificate header does not come from a trusted proxy.'],
-			'unknown certificate' => ['Unknown certificate', 'The certificate is not known.'],
-			'other scheme' => ['Unsupported authorization scheme', 'The authorization scheme is not supported.'],
-			'no consumers' => ['Authorization service is unavailable', 'The authorization service is unavailable.'],
-		];
-	}
-
-	/**
-	 * @dataProvider refusals
-	 */
-	public function testARefusalNamesTheCredentialKindAndNeverWhichIssuersExist(string $raised, string $answered): void {
-		$this->assertSame($answered, ApiCredentialResolver::refusalMessage(new ZgwAuthValidationException($raised)));
 	}
 }

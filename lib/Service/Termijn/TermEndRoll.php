@@ -230,8 +230,13 @@ class TermEndRoll implements TermEndRollInterface {
 		try {
 			$calendar = $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation);
 
-			return $engine['calculator']->add(
-				new SlaAddition(start: $ask->date, value: 0.0, unit: TermijnTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
+			// The engine answers an instant on the calendar's clock; the end is the DAY it names.
+			return (new CalendarDay())->dayNamed(
+				answered: $engine['calculator']->add(
+					new SlaAddition(start: $ask->date, value: 0.0, unit: TermijnTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
+				),
+				calendar: $calendar,
+				asked: $ask->date->getTimezone()
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

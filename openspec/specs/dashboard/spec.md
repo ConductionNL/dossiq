@@ -45,7 +45,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN there are 24 cases with non-final status visible to the current user
 - AND 3 of those cases were created today (startDate == today)
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Open Cases"
+- THEN the system MUST display a KPI card titled "Open cases"
 - AND the card MUST show the count "24"
 - AND the card MUST show a sub-label "+3 today"
 - AND the count MUST only include cases whose current status is not marked `isFinal`
@@ -53,7 +53,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 #### Scenario DASH-001b: Overdue cases count with action indicator
 - GIVEN there are 3 cases where `deadline < today` and status is not final
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Late" ("Te laat" in Dutch, as boards DqDashboard and DqMijnTeam name it)
+- THEN the system MUST display a KPI card titled "Overdue" ("Te laat" in Dutch, as boards DqDashboard and DqMijnTeam name it)
 - AND the card MUST show the count "3"
 - AND the card MUST show a warning sub-label "action needed" to indicate urgency
 - AND clicking the card MUST navigate to the Cases view filtered by `overdue=true`
@@ -62,7 +62,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN 12 cases reached a final status during the current calendar month
 - AND those 12 cases had an average duration of 18 days (from `startDate` to `endDate`)
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Completed This Month"
+- THEN the system MUST display a KPI card titled "Completed this month"
 - AND the card MUST show the count "12"
 - AND the card MUST show a sub-label "avg 18 days"
 
@@ -70,7 +70,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN the current user has 7 tasks assigned with status `available` or `active`
 - AND 2 of those tasks have `dueDate == today`
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "My Tasks"
+- THEN the system MUST display a KPI card titled "My tasks"
 - AND the card MUST show the count "7"
 - AND the card MUST show a sub-label "2 due today"
 
@@ -390,13 +390,13 @@ The dashboard SHALL display the average processing time across completed cases.
 #### Scenario DASH-011a: Average processing time calculation
 - GIVEN 12 cases were completed this month with durations: 14, 16, 18, 20, 22, 15, 17, 19, 21, 13, 19, 22 days
 - WHEN the user views the dashboard
-- THEN the "Completed This Month" KPI card MUST show the average duration as "avg 18 days"
+- THEN the "Completed this month" KPI card MUST show the average duration as "avg 18 days"
 - AND the average MUST be calculated as the arithmetic mean of `endDate - startDate` for all cases completed in the current calendar month
 
 #### Scenario DASH-011b: No completed cases this month
 - GIVEN no cases have reached a final status in the current calendar month
 - WHEN the user views the dashboard
-- THEN the "Completed This Month" KPI card MUST show "0"
+- THEN the "Completed this month" KPI card MUST show "0"
 - AND the average sub-label MUST show "no data" or be omitted
 
 #### Scenario DASH-011c: Average processing time trend
@@ -457,7 +457,7 @@ The dashboard MUST follow a configurable grid layout using `CnDashboardPage` fro
 - GIVEN the user views the dashboard for the first time
 - THEN the page MUST display the following sections in the default layout:
   1. Header with quick action buttons (New Case, New Task, Refresh)
-  2. KPI cards row (4 cards: Open Cases, Late, Completed This Month, My Tasks) each spanning 3 grid columns
+  2. KPI cards row (4 cards: Open cases, Overdue, Completed this month, My tasks) each spanning 3 grid columns
   3. Two-column layout below the KPI row:
      - Left column (6 cols): Cases by Status chart, My Work preview
      - Right column (6 cols): Overdue Cases panel, Recent Activity feed
@@ -1026,85 +1026,38 @@ dossiq MUST offer one dashboard widget "Mijn werk" (English source "My work") th
 - **WHEN** the widget answers
 - **THEN** it MUST still answer one row per kind, counting all twelve
 
-### Requirement: REQ-DASH-030 A reader keeps their own arrangement of a dashboard
+### Requirement: REQ-DASH-031 The lists a handler wants are offered to the administrator by name
 
-Every dashboard page in this app SHALL declare `config.userLayout: true`, so
-a user keeps their own arrangement of it without changing what anybody else
-sees.
+The Dashboard page SHALL declare `config.userWidgets` carrying the case lists
+a handler would ask for and cannot configure: the cases they follow, and their
+team's queue. They SHALL be offered by name to the ADMINISTRATOR, in the
+"Add widget" dialog under the buildiq button (nextcloud-vue
+`buildiq-adds-page-presets`), because the page's layout is the administrator's
+and the same for every reader (REQ-DASH-030 removed). A reader SHALL NOT be
+offered an add-widget dialog.
 
-It SHALL declare `config.appId` beside it. The key on its own does nothing:
-`CnDashboardPage` returns early from both the load and the save unless an app
-id is set, and the manifest renderer passes none of its own, so a page
-carrying only `userLayout` reads and writes no arrangement and looks exactly
-like one that works to a reader who never drags a widget.
+A preset SHALL carry its own type, title, register, schema and filter, so the
+administrator adds it in one step and is asked for neither a register nor a
+schema: a widget type that asks for one is a widget the administrator has to
+rebuild from the schema, and a wrong filter arrives as a blank card rather
+than a refusal.
 
-It SHALL declare `config.pageId` as well, naming the page. Left out, the
-stored arrangement is keyed on a slug of the page TITLE, so editing a heading
-silently orphans every arrangement anybody had.
+#### Scenario: An administrator adds a list they did not have to configure
 
-The manifest SHALL decide which widgets exist and the user SHALL decide
-where they sit. A widget an administrator removes from the manifest SHALL
-disappear for every user, stored arrangement or not, because an arrangement
-that resurrects a widget an administrator deliberately took off the page
-puts it back with nothing on screen to say why.
-
-#### Scenario: One user's arrangement is their own
-
-- **GIVEN** two handlers both open the Dashboard
-- **WHEN** the first moves the Overdue card to the top row
-- **AND** reloads the page
-- **THEN** the first handler SHALL see the card where they left it
-- **AND** the second handler SHALL see the arrangement the manifest ships
-
-@e2e tests/e2e/a-dashboard-the-reader-arranges.spec.ts
-
-#### Scenario: An administrator's removal wins
-
-- **GIVEN** a handler has arranged a dashboard that includes a widget
-- **WHEN** an administrator removes that widget from the manifest
-- **THEN** the widget SHALL NOT appear for that handler
-
-@e2e exclude The merge rule is a pure function in the library and is asserted at its edges there; this app declares the key and adds no code path.
-
-#### Scenario: An instance with no preference route renders the manifest
-
-- **GIVEN** an instance whose preference endpoint is unavailable
-- **WHEN** a handler opens a dashboard
-- **THEN** the page SHALL render the arrangement the manifest ships
-- **AND** SHALL NOT show an error
-
-@e2e exclude Failure path in the library; asserted by its own suite.
-
-### Requirement: REQ-DASH-031 The two lists a handler wants are offered by name
-
-The Dashboard page SHALL declare `config.userWidgets` carrying the case
-lists a handler would ask for and cannot configure: the cases they follow,
-and their team's shared queue.
-
-A preset SHALL carry its own register, schema and filter. A user has neither
-a register nor a schema in front of them, so a widget type that asks for one
-is a widget they cannot finish, and the failure arrives as a blank card
-rather than a refusal.
-
-The second list is the SHARED QUEUE and not the reader's `assignedGroup`.
-Measured 2026-09-18, nothing can express "assigned to my team": the library's
-`resolveFilterTokens` resolves `@me`, `@now`, `@today`, `@today±Nd`,
-`@monthStart`, `@quarterStart` and `@yearStart` and no group token, the
-manifest schema's `sentinelFilterToken` pattern enumerates exactly those, and
-OpenRegister reserves no group lens. A preset filtering on an unresolved token
-sends the literal string, matches nothing, and arrives as a permanently empty
-card, which is the failure this requirement was written to prevent. The
-group-scoped variant waits on a `@myGroups` token in nextcloud-vue.
-
-#### Scenario: A handler adds a list they did not have to configure
-
-- **GIVEN** a handler on the Dashboard
-- **WHEN** they open the add-widget modal
+- **GIVEN** an administrator on the Dashboard in buildiq edit mode
+- **WHEN** they open "Add widget" under the buildiq button
 - **THEN** they SHALL be offered "Cases you follow" and "Your team's queue"
-- **AND** adding one SHALL render the list without asking for a register or
-  a schema
+- **AND** adding one SHALL put the list on the page for every reader without asking for a register or a schema
 
-@e2e tests/e2e/a-dashboard-the-reader-arranges.spec.ts
+@e2e tests/e2e/dashboard-layout-is-the-administrators.spec.ts
+
+#### Scenario: A reader is offered no add-widget dialog
+
+- **GIVEN** a handler without buildiq rights on the Dashboard
+- **WHEN** the page renders
+- **THEN** it SHALL show no Add widget button and no in-page Edit button
+
+@e2e exclude Pinned by tests/vitest/layoutIsBuildiqs.spec.js (no page declares userLayout) and tests/vitest/dashboardUserLayout.spec.js (no page declares allowEdit true).
 
 ### Requirement: REQ-DASH-029 Your team's queue is the unclaimed work of the reader's own teams
 
@@ -1123,10 +1076,10 @@ token could name the reader's groups.
 
 - **GIVEN** a handler in the group `behandelaars` and not in `toezicht`
 - **AND** an unclaimed open case with `assignedGroup: behandelaars` and one with `assignedGroup: toezicht`
-- **WHEN** they add "Your team's queue" to their Dashboard
+- **WHEN** an administrator has added "Your team's queue" to the Dashboard and the handler opens it
 - **THEN** the list SHALL show the first case and SHALL NOT show the second
 
-@e2e exclude The filter is asserted in tests/vitest/dashboardUserLayout.spec.js and its resolution in nextcloud-vue's tests/utils/resolveFilterTokensMyGroups.spec.js; a browser run needs the nextcloud-vue release that carries @myGroups, after which tests/e2e/a-dashboard-the-reader-arranges.spec.ts is the place to extend.
+@e2e exclude The filter is asserted in tests/vitest/dashboardUserLayout.spec.js and its resolution in nextcloud-vue's tests/utils/resolveFilterTokensMyGroups.spec.js; a browser run needs an administrator adding the preset under the buildiq button (nextcloud-vue buildiq-adds-page-presets) and the nextcloud-vue release that carries @myGroups.
 
 #### Scenario: A reader in no team sees a prompt, not every team
 
@@ -1216,7 +1169,7 @@ data-dependent and are excluded above).
 #### Scenario: Dashboard page renders heading and widget grid
 - **GIVEN** an authenticated user on the Dossiq app
 - **WHEN** they click the "Dashboard" entry in the app sidebar
-- **THEN** the main content MUST show a level-2 "Dashboard" heading
+- **THEN** the main content MUST show a level-1 "Dashboard" heading (the page title CnPageHeader renders)
 - **AND** the widget grid container MUST render (showing the configured widget tiles or their unavailable-placeholder shells)
 
 ## Non-Functional Requirements

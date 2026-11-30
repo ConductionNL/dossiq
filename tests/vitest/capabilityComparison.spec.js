@@ -106,8 +106,11 @@ import {
 // 9.20 (case-page-and-list-as-a-place, partial) and 9.21
 // (unread-state-on-the-case, yes). 145/70/25 became 146/71/25, and each
 // rival's `unknown` grew by two.
+//
+// On 2026-11-29 5.20 (suppliers read their own tenders, contracts and
+// messages) was built: partial to yes. 146/71/25 became 147/70/25.
 const AUDIT_TOTALS = {
-	dossiq: { yes: 146, partial: 71, no: 25, unknown: 0 },
+	dossiq: { yes: 147, partial: 70, no: 25, unknown: 0 },
 	opencase: { yes: 62, partial: 37, no: 116, unknown: 27 },
 	gzac: { yes: 66, partial: 68, no: 91, unknown: 17 },
 	zaaksysteem: { yes: 150, partial: 38, no: 37, unknown: 17 },
@@ -162,6 +165,7 @@ const RERATED_IDS = [
 	'2.47',
 	'11.25',
 	'12.14',
+	'5.20',
 ]
 
 // Our column moved again on 2026-09-14, and for a different reason: the corpus

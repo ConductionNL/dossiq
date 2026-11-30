@@ -239,6 +239,34 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(false)
 	})
 
+	// @spec openspec/specs/document-zaakdossier/spec.md
+	it('takes the scan verdict from the dossier row and does not ask the file endpoint', async () => {
+		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1', fileId: 167 } })
+		await flushPromises()
+		mockGet.mockClear()
+
+		const verdict = { state: 'not-scanned', scannerPresent: false }
+		wrapper.vm.record = { fileId: 167, scanVerdict: verdict }
+		await wrapper.vm.loadScanVerdict()
+
+		expect(wrapper.vm.scanVerdict).toEqual(verdict)
+		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(false)
+	})
+
+	// @spec openspec/specs/document-zaakdossier/spec.md
+	it('asks the file endpoint when the file has no dossier row', async () => {
+		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1', fileId: 167 } })
+		await flushPromises()
+		mockGet.mockClear()
+		mockGet.mockResolvedValueOnce({ data: { state: 'clean' } })
+
+		wrapper.vm.record = null
+		await wrapper.vm.loadScanVerdict()
+
+		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/files/167/scan'))).toBe(true)
+		expect(wrapper.vm.scanVerdict).toEqual({ state: 'clean' })
+	})
+
 	it('reports a failed PATCH as not saved', async () => {
 		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
 		await flushPromises()

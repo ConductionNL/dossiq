@@ -26,16 +26,18 @@
  *
  * Runs against the nightly instance, not in the build loop.
  *
- * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
+ * @spec openspec/specs/financial-integration/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
+	adoptableCaseTypes,
 	cleanupRunObjects,
 	createObject,
 	ensureCaseType,
+	getAvailableTransitions,
 	getRequestToken,
 	objectId,
 	REGISTER,
@@ -44,6 +46,7 @@ import {
 } from './helpers/fixtures.ts'
 import { chooseLens } from './helpers/lens.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { occRun, occRunQueuedJobs } from './helpers/occ.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const CASES_URL = `${APP_URL}cases`
@@ -54,6 +57,16 @@ let token: string
 
 /** The case ids this spec seeded, for the transition probes. */
 const cases: Record<string, string> = {}
+
+/** The background job that writes the case's payment state, and how often it ran. */
+const PROJECTION_JOB = 'OCA\\Dossiq\\BackgroundJob\\PaymentStateProjectionJob'
+let projected = 0
+
+/** shillinq's `paymentActionApps` before this run granted dossiq a read: null when unset, undefined before beforeAll. */
+let grantBefore: string | null | undefined
+
+/** What raising the leges answered for each of those cases. */
+const raised: Record<string, { status: number, body: string }> = {}
 
 /**
  * THE TWO CASE TYPES THIS SPEC IS ABOUT, and it used to name neither.
@@ -71,6 +84,51 @@ const cases: Record<string, string> = {}
  */
 let feeCaseType = ''
 let freeCaseType = ''
+
+/** The fee schedule this run published in shillinq, removed again in afterAll. */
+let feeScheduleId = ''
+const FEE_SCHEDULES = '/index.php/apps/openregister/api/objects/shillinq/FeeSchedule'
+
+/**
+ * Publish the fee of `feeCaseType` in shillinq, one amount at the desk and a
+ * default for every other channel.
+ *
+ * The spec used to assume that a fee was already published for whichever
+ * case type it adopted; nothing on a fresh instance publishes one (shillinq's
+ * schedules come from its example set, for `omgevingsvergunning` only), so
+ * every raise answered "no published fee". The amounts are written here and
+ * never asserted as figures: the tests compare the two channels and read the
+ * article back, which is what a published fee is for.
+ *
+ * @param identifier The case type's identifier, which every case of it carries as `caseTypeIdentifier`.
+ */
+async function publishFee(identifier: string) {
+	const res = await api.post(FEE_SCHEDULES, {
+		headers: { requesttoken: token },
+		data: {
+			targetApp: 'dossiq',
+			register: 'dossiq',
+			schema: 'case',
+			typeProperty: 'caseTypeIdentifier',
+			typeValue: identifier,
+			currency: 'EUR',
+			payAtIntake: 'later',
+			validFrom: '2026-01-01',
+			name: `${RUN_PREFIX} leges`,
+			amounts: [
+				{ intakeChannel: 'desk', amount: 120 },
+				{ amount: 95 },
+			],
+			legalBasis: {
+				regulation: 'Legesverordening 2026',
+				article: '1.1',
+				effectiveDate: '2026-01-01',
+			},
+		},
+	})
+	expect(res.ok(), `the fee schedule was not published: ${await res.text()}`).toBe(true)
+	feeScheduleId = objectId(await res.json())
+}
 
 /**
  * Raise the leges for one case through shillinq, for the given intake channel.
@@ -93,11 +151,88 @@ async function raiseLeges(caseId: string, intakeChannel: string) {
 	})
 }
 
+/**
+ * The id of the first move the case's status offers.
+ *
+ * The spec used to post `in-behandeling`, a status name no case type uses as a
+ * transition id, so every probe answered 404 "Could not execute transition"
+ * and the refusal it was written to read never had a chance to happen.
+ *
+ * @param caseId The case uuid.
+ */
+async function firstMove(caseId: string): Promise<string> {
+	const available = await getAvailableTransitions(api, token, caseId)
+	const moves = [...(available.body?.transitions ?? []), ...(available.body?.withheld ?? [])]
+	expect(moves.length, `case ${caseId} offers no move: ${JSON.stringify(available.body)}`).toBeGreaterThan(0)
+	return String(moves[0].id)
+}
+
+/**
+ * Make the fee case type require payment before handling, for this run.
+ *
+ * No shipped case type declares `paymentRequiredBeforeHandling`, and the gate
+ * reads it from the case's type, so the spec sets it on the type it adopted
+ * and puts the old value back in afterAll.
+ *
+ * @param required The value to write.
+ */
+async function requirePayment(required: boolean | null) {
+	const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${feeCaseType}`, {
+		headers: { requesttoken: token },
+		data: { paymentRequiredBeforeHandling: required },
+	})
+	expect(res.ok(), `could not set the payment rule on the case type: ${await res.text()}`).toBe(true)
+}
+
+/** The fee case type's own payment rule before this run, undefined until read. */
+let ruleBefore: boolean | null | undefined
+
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 
-	feeCaseType = (await ensureCaseType(api, token)).id
+	const feeType = await ensureCaseType(api, token)
+	feeCaseType = feeType.id
+	await publishFee(feeType.identifier)
+	const typeRow = await (await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${feeCaseType}`, {
+		headers: { requesttoken: token },
+	})).json()
+	ruleBefore = typeRow.paymentRequiredBeforeHandling ?? null
+	await requirePayment(true)
+
+	// The two cases every later test reads, seeded and charged here and not in
+	// the first test: Playwright starts a fresh worker after a failure, and a
+	// case id a test wrote into module state is gone in that worker, so every
+	// test after the first failure opened "Not found".
+	cases.desk = objectId(await seedCase(api, token, {
+		title: `${RUN_PREFIX} Balie aanvraag`,
+		caseType: feeCaseType,
+		intakeChannel: 'balie',
+	}))
+	cases.web = objectId(await seedCase(api, token, {
+		title: `${RUN_PREFIX} Portaal aanvraag`,
+		caseType: feeCaseType,
+		intakeChannel: 'website',
+	}))
+	for (const [key, channel] of [['desk', 'desk'], ['web', 'web']]) {
+		const answer = await raiseLeges(cases[key], channel)
+		raised[key] = { status: answer.status(), body: await answer.text() }
+	}
+
+	// The case's payment state (the case word and the Awaiting payment lens)
+	// is a projection the hourly PaymentStateProjectionJob writes, and a test
+	// cannot wait an hour: run it once, as cron would. The job has no user, so
+	// it reads the requests as dossiq itself, which shillinq allows only to an
+	// app an administrator granted `payment.request` (`paymentActionApps`; no
+	// app holds it by default). Without the grant the job sees no request and
+	// writes notRequired. Granted for this run, put back in afterAll.
+	const before = await occRun(['config:app:get', 'shillinq', 'paymentActionApps'])
+	grantBefore = before.code === 0 ? before.output.trim() : null
+	const grant: Record<string, string[]> = grantBefore !== null ? JSON.parse(grantBefore || '{}') : {}
+	grant['payment.request'] = Array.from(new Set([...(grant['payment.request'] ?? []), 'dossiq']))
+	const set = await occRun(['config:app:set', 'shillinq', 'paymentActionApps', `--value=${JSON.stringify(grant)}`])
+	expect(set.code, `could not grant dossiq payment.request in shillinq: ${set.output}`).toBe(0)
+	projected = (await occRunQueuedJobs(PROJECTION_JOB, '')).length
 	freeCaseType = objectId(
 		await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Melding`,
@@ -109,42 +244,39 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 })
 
 test.afterAll(async () => {
+	if (ruleBefore !== undefined) {
+		await requirePayment(ruleBefore)
+	}
+	if (grantBefore === null) {
+		await occRun(['config:app:delete', 'shillinq', 'paymentActionApps'])
+	} else if (grantBefore !== undefined) {
+		await occRun(['config:app:set', 'shillinq', 'paymentActionApps', `--value=${grantBefore}`])
+	}
+	if (feeScheduleId !== '') {
+		await api.delete(`${FEE_SCHEDULES}/${feeScheduleId}`, { headers: { requesttoken: token } })
+	}
 	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
 
 test.describe('a case type declares its fee, per intake channel', () => {
 	test('the balie and the portal raise their own amounts', async () => {
-		cases.desk = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Balie aanvraag`,
-			caseType: feeCaseType,
-			intakeChannel: 'balie',
-		})
-		cases.web = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Portaal aanvraag`,
-			caseType: feeCaseType,
-			intakeChannel: 'website',
-		})
-
-		const desk = await raiseLeges(cases.desk, 'desk')
-		const web = await raiseLeges(cases.web, 'web')
-
 		// Both answer, and each carries the fee shillinq resolved for its own
 		// channel. Equal amounts here would mean the channel was ignored,
 		// which is the failure a single amount per case type always has.
-		expect(desk.status(), 'the desk fee was not raised').toBeLessThan(300)
-		expect(web.status(), 'the web fee was not raised').toBeLessThan(300)
-		const deskFee = (await desk.json()).fee
-		const webFee = (await web.json()).fee
+		expect(raised.desk.status, `the desk fee was not raised: ${raised.desk.body}`).toBeLessThan(300)
+		expect(raised.web.status, `the web fee was not raised: ${raised.web.body}`).toBeLessThan(300)
+		const deskFee = JSON.parse(raised.desk.body).fee
+		const webFee = JSON.parse(raised.web.body).fee
 		expect(deskFee.amount).not.toBe(webFee.amount)
 	})
 
 	test('a case type with no published fee raises nothing at all', async () => {
-		const free = await seedCase(api, token, {
+		const free = objectId(await seedCase(api, token, {
 			title: `${RUN_PREFIX} Melding`,
 			caseType: freeCaseType,
 			intakeChannel: 'website',
-		})
+		}))
 		const answer = await raiseLeges(free, 'web')
 
 		// 404, and the body says there is no published fee: a silent success
@@ -163,8 +295,10 @@ test.describe('a case type declares its fee, per intake channel', () => {
 		// Read from shillinq's panel, which is where the citation lives. A
 		// citizen may ask why they are being charged, and "because the
 		// configuration says so" is not an answer a gemeente may give.
+		// DqZaak draws one "Financiële documenten" card (Ruben, 23 Oct: one
+		// Financial documents card), not a "Leges en betalingen" panel.
 		const panel = page.getByRole('region', {
-			name: /Fees and payments|Leges en betalingen/,
+			name: /^(Financial documents|Financiële documenten)$/,
 		})
 		await expect(panel).toBeVisible()
 		await expect(panel).toContainText(/artikel|article/i)
@@ -179,7 +313,13 @@ test.describe('the payment state is on the case and in the list', () => {
 
 		await page.goto(`${APP_URL}cases/${cases.desk}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByText(/Outstanding|Openstaand/)).toBeVisible()
+		// In the Financial documents card: the Linked card repeats the
+		// request's line ("Payment request € 120,00 · Outstanding").
+		await expect(
+			page
+				.getByRole('region', { name: /^(Financial documents|Financiële documenten)$/ })
+				.getByText(/^(Outstanding|Openstaand)$/),
+		).toBeVisible()
 
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -192,6 +332,7 @@ test.describe('the payment state is on the case and in the list', () => {
 	})
 
 	test('the case record carries the state and no amount received', async () => {
+		expect(projected, 'the payment state projection job is not registered').toBeGreaterThan(0)
 		const row = await (
 			await api.get(
 				`/index.php/apps/openregister/api/objects/dossiq/case/${cases.desk}`,
@@ -235,7 +376,7 @@ test.describe('the case type decides whether an unpaid case proceeds', () => {
 			`/index.php/apps/${REGISTER}/api/case/${cases.desk}/transition`,
 			{
 				headers: { requesttoken: token },
-				data: { transitionId: 'in-behandeling' },
+				data: { transitionId: await firstMove(cases.desk) },
 			},
 		)
 
@@ -245,15 +386,22 @@ test.describe('the case type decides whether an unpaid case proceeds', () => {
 	})
 
 	test('a melding does not wait for money', async () => {
-		const melding = await seedCase(api, token, {
+		// A shipped case type with a status chain and no payment rule: the
+		// throwaway `freeCaseType` has no statuses, so it offers no move to
+		// probe, and the fee case type carries the rule for this run.
+		const free = (await adoptableCaseTypes(api)).find(
+			(row: any) => objectId(row) !== feeCaseType && row.paymentRequiredBeforeHandling !== true,
+		)
+		expect(free, 'no shipped case type without a payment rule').toBeTruthy()
+		const melding = objectId(await seedCase(api, token, {
 			title: `${RUN_PREFIX} Melding openbare ruimte`,
-			caseType: freeCaseType,
-		})
+			caseType: objectId(free),
+		}))
 		const answer = await api.post(
 			`/index.php/apps/${REGISTER}/api/case/${melding}/transition`,
 			{
 				headers: { requesttoken: token },
-				data: { transitionId: 'in-behandeling' },
+				data: { transitionId: await firstMove(melding) },
 			},
 		)
 

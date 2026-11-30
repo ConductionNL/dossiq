@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\ApplicatieDirectory;
 use OCA\Dossiq\Controller\Support\ApplicatieRepresentation;
-use OCA\Dossiq\Controller\Support\ApplicatieRules;
+use OCA\Dossiq\Controller\Support\AutorisatieHandler;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -82,60 +82,6 @@ class AcController extends ZgwController {
 	}//end __construct()
 
 	/**
-	 * Refuse a caller that is not a ZGW consumer holding the given scope.
-	 *
-	 * THE CREDENTIAL THESE ENDPOINTS AUTHENTICATE WITH is the ZGW consumer's
-	 * JSON Web Token, presented as `Authorization: Bearer <token>`.
-	 * {@see ZgwService::validateJwtAuth()} reads that header and verifies the
-	 * signature against the consumer's secret; {@see
-	 * ZgwService::consumerHasScope()} reads the same header again to resolve
-	 * the `client_id` and look the consumer's scopes up.
-	 *
-	 * These four writes are `@PublicPage` because a ZGW consumer has no
-	 * Nextcloud session: without it the middleware rejects the caller before
-	 * this controller runs, which is exactly what used to happen. So this guard
-	 * is the only thing between a caller and the credentials every other ZGW
-	 * call authenticates with.
-	 *
-	 * The body it returns was written out three times, once per write, with
-	 * nothing holding the three copies in agreement.
-	 *
-	 * @param string $scope The ac.* scope this action requires
-	 * @param string $title The ZGW error title for this action
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller may proceed
-	 *
-	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 */
-	private function requireAcScope(string $scope, string $title): ?JSONResponse {
-		$presentedToken = str_replace('Bearer ', '', $this->request->getHeader('Authorization'));
-
-		$authError = $this->zgwService->validateJwtAuth($this->request);
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		if ($this->zgwService->consumerHasScope($this->request, 'ac', $scope) === true) {
-			return null;
-		}
-
-		return new JSONResponse(
-			data: [
-				'type' => 'PermissionDenied',
-				'code' => 'permission_denied',
-				'title' => $title,
-				'status' => Http::STATUS_FORBIDDEN,
-				'detail' => sprintf(
-					'Consumer %s heeft scope %s niet.',
-					$this->directory()->clientIdOf(presentedToken: $presentedToken),
-					$scope
-				),
-			],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
-	}//end requireAcScope()
-
-	/**
 	 * List all applicaties, optionally filtered by clientId.
 	 *
 	 * Supports both 'clientId' and 'clientIds' query parameters.
@@ -151,7 +97,7 @@ class AcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function index(): JSONResponse {
-		$refusal = $this->zgwService->validateJwtAuth($this->request) ?? $this->consumerServiceUnavailable();
+		$refusal = $this->handler()->verifyClient() ?? $this->consumerServiceUnavailable();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -219,7 +165,7 @@ class AcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(): JSONResponse {
 		// C2: Gate writes on the ac.aanmaken scope. The credential, the refusal and
-		// the ZGW error body all live in requireAcScope().
+		// the ZGW error body all live in AutorisatieHandler::requireScope().
 		$refused = $this->guardWrite(
 			scope: 'ac.aanmaken',
 			title: 'U heeft geen toestemming om autorisaties aan te maken.'
@@ -233,13 +179,13 @@ class AcController extends ZgwController {
 
 			// C2: Block setting superuser=true unless the requesting consumer is itself a superuser.
 			// Then run the AC business rules validation.
-			$invalid = ($this->refuseSuperuserEscalation(body: $body) ?? $this->rules()->validateApplicatieBody(body: $body));
+			$handler = $this->handler();
+			$invalid = $handler->refuseBody(body: $body);
 			if ($invalid !== null) {
 				return $invalid;
 			}
 
-			$consumerData = $this->representation()->toConsumer(body: $body);
-			$consumer = $this->zgwService->getConsumerMapper()->createFromArray(object: $consumerData);
+			$consumer = $handler->createAutorisatie(body: $body);
 
 			return $this->applicatieResponse(consumer: $consumer, statusCode: Http::STATUS_CREATED);
 		} catch (\Throwable $e) {
@@ -265,7 +211,7 @@ class AcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $uuid): JSONResponse {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->handler()->verifyClient();
 		if ($authError !== null) {
 			return $authError;
 		}
@@ -310,7 +256,7 @@ class AcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $uuid): JSONResponse {
 		// C2: Gate writes on the ac.bijwerken scope. The credential, the refusal and
-		// the ZGW error body all live in requireAcScope().
+		// the ZGW error body all live in AutorisatieHandler::requireScope().
 		$refused = $this->guardWrite(
 			scope: 'ac.bijwerken',
 			title: 'U heeft geen toestemming om autorisaties bij te werken.'
@@ -327,16 +273,11 @@ class AcController extends ZgwController {
 
 			$body = $this->zgwService->getRequestBody($this->request);
 
-			// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope.
-			$escalation = $this->refuseSuperuserEscalation(body: $body);
-			if ($escalation !== null) {
-				return $escalation;
-			}
-
-			// Run the same AC business rules as create (ac-001/002/003). The
+			// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope,
+			// then run the same AC business rules as create (ac-001/002/003). The
 			// applicatie being updated is excluded from the clientId uniqueness
 			// check, so keeping its own clientIds is not a conflict.
-			$validationError = $this->rules()->validateApplicatieBody(body: $body, excludeUuid: $uuid);
+			$validationError = $this->handler()->refuseBody(body: $body, excludeUuid: $uuid);
 			if ($validationError !== null) {
 				return $validationError;
 			}
@@ -414,7 +355,7 @@ class AcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $uuid): JSONResponse {
 		// C2: Gate writes on the ac.verwijderen scope. The credential, the refusal and
-		// the ZGW error body all live in requireAcScope().
+		// the ZGW error body all live in AutorisatieHandler::requireScope().
 		$refused = $this->guardWrite(
 			scope: 'ac.verwijderen',
 			title: 'U heeft geen toestemming om autorisaties te verwijderen.'
@@ -451,7 +392,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function guardWrite(string $scope, string $title): ?JSONResponse {
-		return ($this->requireAcScope(scope: $scope, title: $title) ?? $this->consumerServiceUnavailable());
+		return ($this->handler()->requireScope(scope: $scope, title: $title) ?? $this->consumerServiceUnavailable());
 	}//end guardWrite()
 
 	/**
@@ -471,34 +412,6 @@ class AcController extends ZgwController {
 			statusCode: Http::STATUS_SERVICE_UNAVAILABLE
 		);
 	}//end consumerServiceUnavailable()
-
-	/**
-	 * Refuse heeftAlleAutorisaties=true from a caller without the ac.superuser scope.
-	 *
-	 * @param array $body The request body
-	 *
-	 * @return JSONResponse|null The 403 refusal, or null when the body may be applied
-	 *
-	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 */
-	private function refuseSuperuserEscalation(array $body): ?JSONResponse {
-		if (($body['heeftAlleAutorisaties'] ?? false) !== true
-			|| $this->zgwService->consumerHasScope($this->request, 'ac', 'ac.superuser') === true
-		) {
-			return null;
-		}
-
-		return $this->rules()->invalidParams(
-			params: [
-				[
-					'name' => 'heeftAlleAutorisaties',
-					'code' => 'permission_denied',
-					'reason' => 'Alleen superuser-consumers mogen heeftAlleAutorisaties op true zetten.',
-				],
-			],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
-	}//end refuseSuperuserEscalation()
 
 	/**
 	 * The 404 every lookup by UUID answers with.
@@ -561,18 +474,18 @@ class AcController extends ZgwController {
 	}//end applicatieResponse()
 
 	/**
-	 * The AC business rules an applicatie body is validated against.
+	 * The caller, scope and body checks and the creation behind the writes.
 	 *
-	 * @return ApplicatieRules
+	 * @return AutorisatieHandler
 	 *
-	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function rules(): ApplicatieRules {
-		return new ApplicatieRules(zgwService: $this->zgwService, l10n: $this->l10n);
-	}//end rules()
+	private function handler(): AutorisatieHandler {
+		return new AutorisatieHandler(zgwService: $this->zgwService, l10n: $this->l10n, request: $this->request);
+	}//end handler()
 
 	/**
-	 * The consumer lookups the applicatie list and refusals read.
+	 * The consumer lookups the applicatie list reads.
 	 *
 	 * @return ApplicatieDirectory
 	 *

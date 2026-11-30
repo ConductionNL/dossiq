@@ -9,7 +9,7 @@
         "uuid": "{{ _uuid }}",
         "zaak": "{{ _baseUrl | replace({\"zaken/v1/resultaten\": \"zaken/v1/zaken\"}) }}/{{ case }}",
         "resultaattype": "{{ _baseUrl | replace({\"zaken/v1/resultaten\": \"catalogi/v1/resultaattypen\"}) }}/{{ resultType }}",
-        "notes": "{{ description }}"
+        "toelichting": "{{ description }}"
     },
     "reverseMapping": {
         "name": "{{ toelichting }}",

@@ -127,4 +127,27 @@ final class InspectionAnswersTest extends TestCase {
 			],
 		];
 	}//end snapshot()
+	/**
+	 * Photos go out as `{file}` references and answers as a map by item, keeping a repeated item.
+	 *
+	 * @return void
+	 */
+	public function testTheCompletionPayloadShapes(): void {
+		$answers = new InspectionAnswers();
+
+		$this->assertSame(
+			expected: [['file' => '77'], ['file' => '78']],
+			actual: $answers->evidenceReferences(answers: [['photos' => ['77', 78]], ['photos' => ['77']]])
+		);
+		$this->assertSame(
+			expected: [
+				'q1' => ['itemId' => 'q1', 'value' => 'ja'],
+				'q2' => ['itemId' => 'q2', 'value' => 'nee'],
+				'q1#2' => ['itemId' => 'q1', 'value' => 'nvt'],
+			],
+			actual: $answers->responsesByItem(
+				answers: [['itemId' => 'q1', 'value' => 'ja'], ['itemId' => 'q2', 'value' => 'nee'], ['itemId' => 'q1', 'value' => 'nvt']]
+			)
+		);
+	}//end testTheCompletionPayloadShapes()
 }//end class

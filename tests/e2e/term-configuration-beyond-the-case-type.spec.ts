@@ -25,7 +25,6 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
-	updateObject,
 } from './helpers/fixtures.ts'
 
 let caseTypeId = ''
@@ -73,6 +72,12 @@ test.describe('A term is more than one number on one case type', () => {
 			organisation: `${RUN_PREFIX}-bergen`,
 			standardDurationDays: 28,
 		})
+		// The first-response promise: five calendar days from the start.
+		await define('firstResponse', {
+			kind: 'firstResponse',
+			standardDurationDays: 5,
+			countingMode: 'calendarDays',
+		})
 
 		await api.dispose()
 	})
@@ -93,32 +98,55 @@ test.describe('A term is more than one number on one case type', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		const seed = async (key: string, outcome: Record<string, unknown>) => {
+		// The outcome is a SYSTEM write (readOnly fields, REQ-TCF-01): the
+		// first mail a worker sends the requester records it. So the test
+		// does the act, it does not write the outcome.
+		const dayOffset = (days: number): string => {
+			const at = new Date()
+			at.setUTCDate(at.getUTCDate() + days)
+			return at.toISOString().slice(0, 10)
+		}
+		const requester = (key: string): string => `${RUN_PREFIX.toLowerCase()}-${key}@example.org`
+		const seed = async (key: string, startDate: string) => {
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} eerste reactie ${key}`,
 				caseType: caseTypeId,
-				startDate: new Date().toISOString().slice(0, 10),
+				startDate,
+				email: requester(key),
 			})
 			cases[key] = objectId(row)
-			await updateObject(api, token, 'case', cases[key], outcome)
+		}
+		const reply = async (key: string) => {
+			const res = await api.post(
+				`/index.php/apps/${REGISTER}/api/email/${cases[key]}/send`,
+				{
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+					data: {
+						to: requester(key),
+						subject: `${RUN_PREFIX} reactie`,
+						body: 'Wij hebben uw verzoek in behandeling.',
+					},
+				},
+			)
+			// Case mail leaves through a Nextcloud Mail account (503
+			// mail-account-unavailable without one). A rig without one cannot
+			// send, and an unsent mail is no response: that is the rig, not
+			// the term.
+			test.skip(!res.ok(), `the case mail was not sent (${res.status()}: ${(await res.text()).slice(0, 160)}); this rig has no Nextcloud Mail account for case mail`)
 		}
 
-		await seed('late', {
-			firstResponseStatus: 'missed',
-			firstResponseOverrunDays: 3,
-			firstResponseAt: '2026-09-14T09:00:00+02:00',
-		})
-		await seed('ontime', {
-			firstResponseStatus: 'met',
-			firstResponseOverrunDays: 0,
-			firstResponseAt: '2026-09-10T09:00:00+02:00',
-		})
+		// Started 20 days ago against a 5-day promise: due 15 days ago at
+		// 23:59:59, so a reply today is 14 whole days late.
+		await seed('late', dayOffset(-20))
+		await seed('ontime', dayOffset(0))
+		await reply('late')
+		await reply('ontime')
 
 		const late = await showObject(api, 'case', cases.late)
 		expect(String(late.firstResponseStatus)).toBe('missed')
 		// 🔴 THE SIZE, NOT THE FACT. A pass rate cannot tell a day from three
 		// weeks, and those are different problems with different fixes.
-		expect(Number(late.firstResponseOverrunDays)).toBe(3)
+		expect(Number(late.firstResponseOverrunDays)).toBe(14)
 
 		const ontime = await showObject(api, 'case', cases.ontime)
 		expect(String(ontime.firstResponseStatus)).toBe('met')
@@ -201,23 +229,68 @@ test.describe('A term is more than one number on one case type', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
+		// `case.status` is a statusType uuid and TermStatusClock compares it to
+		// `runsInStatuses` as given, so both name real statuses by uuid (the
+		// names this test used were never statuses at all).
+		//
+		// A THROWAWAY CASE TYPE, not the adopted one: the adopted type ships
+		// its own statutory definition (omgevingsvergunning: Ow 16.64), which
+		// declares no running statuses and is the one the clock reads, so a
+		// declaration made on this run's definition never reached it.
+		const suffix = Math.floor(Math.random() * 1e6)
+		const slug = `${RUN_PREFIX.toLowerCase()}-klok-${suffix}`
+		const clockType = objectId(
+			await createObject(api, token, 'caseType', {
+				title: `${RUN_PREFIX} Klok ${suffix}`,
+				identifier: slug,
+				description: 'Throwaway caseType for the status-clock e2e.',
+				processingDeadline: 'P56D',
+				isDraft: false,
+			}),
+		)
+		const status = async (name: string, order: number) =>
+			objectId(
+				await createObject(api, token, 'statusType', {
+					name: `${RUN_PREFIX} ${name}`,
+					caseType: clockType,
+					order,
+					isFinal: false,
+				}),
+			)
+		await status('Ontvangen', 1)
+		const running = await status('In behandeling', 2)
+		const outside = await status('Bij adviseur', 3)
+
 		// The term declares where its clock runs. Only that declaration turns a
 		// status move into a suspension; without it the clock ran everywhere.
-		await updateObject(api, token, 'deadlineDefinition', definitions.general, {
-			runsInStatuses: [`${RUN_PREFIX}-in-behandeling`],
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: slug,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 56,
+			runsInStatuses: [running],
 		})
 
 		const row = await seedCase(api, token, {
 			title: `${RUN_PREFIX} klok`,
-			caseType: caseTypeId,
-			status: `${RUN_PREFIX}-in-behandeling`,
+			caseType: clockType,
+			status: running,
 			startDate: new Date().toISOString().slice(0, 10),
 		})
 		cases.clock = objectId(row)
 
-		await updateObject(api, token, 'case', cases.clock, {
-			status: `${RUN_PREFIX}-bij-adviseur`,
-		})
+		const moveTo = async (status: string) => {
+			const moved = await api.patch(
+				`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.clock}`,
+				{
+					headers: { requesttoken: token, 'Content-Type': 'application/json' },
+					data: { status },
+				},
+			)
+			expect(moved.ok(), `move to ${status} -> ${moved.status()} ${await moved.text()}`).toBeTruthy()
+		}
+
+		await moveTo(outside)
 
 		const stopped = async () => {
 			const rows = await api.get(
@@ -235,9 +308,7 @@ test.describe('A term is more than one number on one case type', () => {
 			.toBe(true)
 
 		// And coming back starts it again.
-		await updateObject(api, token, 'case', cases.clock, {
-			status: `${RUN_PREFIX}-in-behandeling`,
-		})
+		await moveTo(running)
 
 		await expect
 			.poll(stopped, {

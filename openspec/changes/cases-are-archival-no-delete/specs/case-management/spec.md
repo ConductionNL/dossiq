@@ -15,6 +15,7 @@ retention has run out. The case pages SHALL offer withdraw and close and SHALL
 NOT offer a delete.
 
 #### Scenario: A handler tries to delete a case
+@e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** a handler who may change the case
 - **WHEN** they send a delete for the case
@@ -41,6 +42,42 @@ NOT offer a delete.
 - **THEN** no page SHALL read `/api/cases/deleted` and no menu entry SHALL lead to one
 
 ## MODIFIED Requirements
+
+### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
+
+No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
+schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
+refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
+not, and the case SHALL be unchanged. On the path that still removes a case
+(the archival destruction list), a delete SHALL be refused while any of these
+hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
+`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
+case still inside its retention period; that refusal SHALL name every rule
+that holds in one message.
+
+#### Scenario: An open term blocks the delete
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** an open case with a running beslistermijn
+- **WHEN** you delete the case through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there
+
+#### Scenario: Two rules are named together
+@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
+
+- **GIVEN** a case with a sub-case and a running term
+- **WHEN** the delete event fires
+- **THEN** the event SHALL be stopped
+- **AND** the message SHALL name both the sub-case and the term
+
+#### Scenario: A free case is not deleted either
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** a closed case past its retention with no sub-cases and no hold
+- **WHEN** you delete it through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there; it leaves only through a destruction list
 
 ### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
 

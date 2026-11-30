@@ -75,6 +75,36 @@ class FakePaymentLeaf {
 }//end class
 
 /**
+ * A stand-in for shillinq's leaf that also offers `listAsApp` (REQ-SOPR-012).
+ */
+class FakeAppPaymentLeaf extends FakePaymentLeaf {
+	/** @var array<int, string>|null What the last `listAsApp()` was asked: app, register, schema, id. */
+	public ?array $askedAsApp = null;
+
+	/** @var string|null The message `listAsApp()` throws, or null to answer. */
+	public ?string $refuse = null;
+
+	/**
+	 * The leaf's app read.
+	 *
+	 * @param string $appId    The calling app.
+	 * @param string $register The host object's register.
+	 * @param string $schema   The host object's schema.
+	 * @param string $objectId The host object's id.
+	 *
+	 * @return array<string, mixed>|null The envelope.
+	 */
+	public function listAsApp(string $appId, string $register, string $schema, string $objectId): ?array {
+		$this->askedAsApp = [$appId, $register, $schema, $objectId];
+		if ($this->refuse !== null) {
+			throw new RuntimeException($this->refuse);
+		}
+
+		return $this->answer;
+	}//end listAsApp()
+}//end class
+
+/**
  * The cross-app read.
  *
  * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
@@ -229,4 +259,59 @@ class CasePaymentReaderTest extends TestCase {
 		$this->assertInstanceOf(ObjectRef::class, $this->leaf->asked);
 		$this->assertSame(['dossiq', 'case', 'case-1'], [$this->leaf->asked->register, $this->leaf->asked->schema, $this->leaf->asked->id]);
 	}//end testTheLeafIsAskedAboutTheCaseByObjectRef()
+
+	/**
+	 * Where shillinq offers it, the case is read as dossiq itself, so a fee
+	 * raised as the system reads paid with nobody signed in; `list()` is not
+	 * asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
+	 */
+	public function testTheCaseIsReadAsDossiqWhereShillinqOffersIt(): void {
+		$leaf         = new FakeAppPaymentLeaf();
+		$leaf->answer = ['items' => [['id' => 'r1', 'amount' => 25.0, 'reported' => ['state' => 'paid'], 'settlements' => []]], 'total' => 1];
+
+		$projection = $this->reader(installed: true, leaf: $leaf)->stateOf(caseId: 'case-1');
+
+		$this->assertSame(expected: CasePaymentState::PAID, actual: $projection['paymentState']);
+		$this->assertSame(expected: ['dossiq', 'dossiq', 'case', 'case-1'], actual: $leaf->askedAsApp);
+		$this->assertNull(actual: $leaf->asked);
+	}//end testTheCaseIsReadAsDossiqWhereShillinqOffersIt()
+
+	/**
+	 * Not granted `payment.request` (403): the read falls back to the
+	 * caller's own rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
+	 */
+	public function testWithoutTheGrantTheReadFallsBackToTheCallersRights(): void {
+		$leaf         = new FakeAppPaymentLeaf();
+		$leaf->refuse = '403 This app is not granted the payment.request action (paymentActionApps).';
+
+		$projection = $this->reader(installed: true, leaf: $leaf)->stateOf(caseId: 'case-1');
+
+		$this->assertSame(expected: CasePaymentState::NOT_REQUIRED, actual: $projection['paymentState']);
+		$this->assertInstanceOf(expected: ObjectRef::class, actual: $leaf->asked);
+	}//end testWithoutTheGrantTheReadFallsBackToTheCallersRights()
+
+	/**
+	 * Any other failure of the app read is stale, and is not retried under
+	 * the caller's rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
+	 */
+	public function testAFailingAppReadIsStale(): void {
+		$broken         = new FakeAppPaymentLeaf();
+		$broken->refuse = 'the ledger is down';
+
+		$state = $this->reader(installed: true, leaf: $broken)->stateOf(caseId: 'case-1')['paymentState'];
+		$this->assertSame(expected: CasePaymentState::STALE, actual: $state);
+		$this->assertNull(actual: $broken->asked);
+	}//end testAFailingAppReadIsStale()
 }//end class

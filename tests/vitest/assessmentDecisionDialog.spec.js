@@ -8,7 +8,7 @@
  * The dialog is generic and the manifest action configures it, so every test
  * mounts it with the props the REAL action carries.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

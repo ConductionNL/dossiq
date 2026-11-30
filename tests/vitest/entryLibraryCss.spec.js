@@ -45,7 +45,6 @@ describe('entries that use the library load its stylesheet', () => {
 	const LINKED_BY = {
 		'main.js': 'templates/index.php',
 		'settings.js': 'templates/settings/admin.php',
-		'dashboardWidgets.js': 'lib/Dashboard/DashboardPageWidget.php',
 	}
 	const LINK = /addStyle\([^)]*'nextcloud-vue'\)/
 

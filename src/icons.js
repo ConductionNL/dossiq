@@ -65,6 +65,7 @@ import CallSplit from 'vue-material-design-icons/CallSplit.vue'
 import CameraOutline from 'vue-material-design-icons/CameraOutline.vue'
 import CardAccountDetailsOutline from 'vue-material-design-icons/CardAccountDetailsOutline.vue'
 import Cash from 'vue-material-design-icons/Cash.vue'
+import CashFast from 'vue-material-design-icons/CashFast.vue'
 import CashMultiple from 'vue-material-design-icons/CashMultiple.vue'
 import CashRefund from 'vue-material-design-icons/CashRefund.vue'
 import CashRegister from 'vue-material-design-icons/CashRegister.vue'
@@ -191,6 +192,7 @@ import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed
 import PaperclipCheck from 'vue-material-design-icons/PaperclipCheck.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import PercentOutline from 'vue-material-design-icons/PercentOutline.vue'
 import Phone from 'vue-material-design-icons/Phone.vue'
 import PhoneForward from 'vue-material-design-icons/PhoneForward.vue'
@@ -305,6 +307,7 @@ export default {
 	CallSplit,
 	CameraOutline,
 	Cash,
+	CashFast,
 	CardAccountDetailsOutline,
 	CashMultiple,
 	CashRefund,
@@ -432,6 +435,7 @@ export default {
 	PaperclipCheck,
 	PauseCircleOutline,
 	Pencil,
+	PencilOutline,
 	PercentOutline,
 	Phone,
 	PhoneForward,

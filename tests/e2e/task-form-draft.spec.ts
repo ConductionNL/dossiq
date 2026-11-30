@@ -24,7 +24,7 @@
  * marker, so the task page offers no Save draft (manifest `_draftNote` on
  * TaskDetail), and the case forms are where the button lives.
  *
- * @spec openspec/changes/task-forms-keep-a-draft/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import type { Browser, Page } from '@playwright/test'
@@ -137,7 +137,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/task-forms-keep-a-draft/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
+	 * @spec openspec/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
 	 */
 	test('input survives a reload and is offered back @spec REQ-TM-DRAFT-01', async ({
 		browser,
@@ -173,7 +173,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/task-forms-keep-a-draft/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
+	 * @spec openspec/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
 	 */
 	test('Save draft stores the case as a draft with required fields empty @spec REQ-TM-DRAFT-01', async ({
 		browser,
@@ -196,7 +196,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 
 		const saved = page.waitForResponse(
 			(res) => res.request().method() === 'POST'
-				&& /\/api\/objects\/dossiq\/case(\?|$)/.test(res.url()),
+				&& /\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/.test(res.url()),
 			{ timeout: 30_000 },
 		)
 		await dialog.getByTestId('cn-form-dialog-save-draft').click()

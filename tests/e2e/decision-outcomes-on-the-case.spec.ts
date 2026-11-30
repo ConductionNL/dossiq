@@ -49,6 +49,8 @@ const DOSSIQ_API = '/index.php/apps/dossiq/api'
 const APPROVAL_LABEL = `${RUN_PREFIX} goedkeuring teamleider`
 const DECIDIQ_ABSENT =
 	'decidiq is not enabled on this instance, so no approval can be walked. The refusal scenarios above still ran.'
+const PORTALIQ_ABSENT =
+	'portaliq is not enabled on this instance, so the applicant has no portal inbox: the case schema keeps no e-mail address, and the notice is refused with "no address for the requester". The close itself is asserted in the scenario above.'
 
 /** Server-made rows this spec leaves behind and removes itself. */
 const serverMade: Array<[string, string]> = []
@@ -79,6 +81,36 @@ function headers(token: string): Record<string, string> {
 	return { requesttoken: token, 'Content-Type': 'application/json' }
 }
 
+/** decidiq's governance bodies, in OpenRegister. */
+const GOVERNANCE_BODIES = '/index.php/apps/openregister/api/objects/decidiq/governance-body'
+
+/** The operations-domain body this run's gates name; '' until made, or without decidiq. */
+let operationsBody = ''
+
+/**
+ * The governance body the gates of this run name: one body in the operations
+ * domain, where a decision may be decided without a vote or a chair. A gate
+ * approval is decided under its body's domain; raised without one, decidiq
+ * files it under the restricted domain where nothing can be decided
+ * (decision 30 Nov 2026, option a: the e2e seeds an operations-domain body).
+ *
+ * @param request Authenticated request context.
+ * @param token   CSRF request-token.
+ * @return The body's id, or '' when decidiq is not installed.
+ */
+async function operationsBodyId(request: APIRequestContext, token: string): Promise<string> {
+	if (operationsBody !== '' || !(await appEnabled(request, 'decidiq'))) {
+		return operationsBody
+	}
+	const res = await request.post(GOVERNANCE_BODIES, {
+		headers: { ...headers(token), 'OCS-APIRequest': 'true' },
+		data: { name: `${RUN_PREFIX} Teamleiders`, bodyType: 'operational', domain: 'operations' },
+	})
+	expect(res.ok(), `governance body -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	operationsBody = objectId(await res.json())
+	return operationsBody
+}
+
 test.describe('decision outcomes on the case', () => {
 	test.describe.configure({ mode: 'serial' })
 
@@ -88,6 +120,11 @@ test.describe('decision outcomes on the case', () => {
 			await tryDeleteObject(request, token, schema, id)
 		}
 		await cleanupRunObjects(request, token)
+		if (operationsBody !== '') {
+			await request.delete(`${GOVERNANCE_BODIES}/${operationsBody}`, {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			})
+		}
 	})
 
 	/**
@@ -97,14 +134,23 @@ test.describe('decision outcomes on the case', () => {
 	 * @param token   CSRF request-token.
 	 * @return The machine and a case in its first status.
 	 */
-	async function gatedCase(request: APIRequestContext, token: string) {
+	async function gatedCase(
+		request: APIRequestContext,
+		token: string,
+		governanceBody?: string,
+	) {
 		const machine = await seedStateMachine(request, token)
 		await updateObject(request, token, 'caseType', machine.caseTypeId, {
 			approvalGates: [
 				{
 					act: 't1',
-					decisionType: 'besluit-approval',
+					// A type decidiq's shipped vocabulary accepts (its
+					// `decision_types` setting): an unknown slug such as
+					// `besluit-approval` is refused by decidiq, and dossiq then
+					// answers 503 'could not reach the approval service'.
+					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
+					governanceBody: governanceBody ?? (await operationsBodyId(request, token)),
 				},
 			],
 		})
@@ -117,7 +163,7 @@ test.describe('decision outcomes on the case', () => {
 		return { machine, caseId: objectId(created) }
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-case-waits-for-the-signatures
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-case-waits-for-the-signatures
 	test('a besluit is refused while its approval is outstanding, and the refusal names it', async ({
 		request,
 	}) => {
@@ -155,7 +201,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(after.approvalRefs ?? []).toEqual([])
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-case-says-who-it-is-waiting-for
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-case-says-who-it-is-waiting-for
 	test('the case says what it is waiting for, and on whom', async ({
 		request,
 	}) => {
@@ -206,7 +252,23 @@ test.describe('decision outcomes on the case', () => {
 		}
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-an-approved-case-proceeds
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#an-approved-case-proceeds
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#a-gate-that-names-no-governance-body-is-refused
+	test('a gate that names no governance body is refused, and the refusal names the body', async ({
+		request,
+	}) => {
+		const token = await getRequestToken(request)
+		const { caseId } = await gatedCase(request, token, '')
+
+		const raised = await request.post(`${DOSSIQ_API}/case/${caseId}/approvals/t1`, {
+			headers: headers(token),
+		})
+		expect(raised.status(), await raised.text()).toBe(422)
+		const body = await raised.json()
+		expect(JSON.stringify(body)).toContain('approval-governance-body-missing')
+		expect(JSON.stringify(body)).toContain('governance body')
+	})
+
 	test('an approval decidiq reports as granted lets the besluit through', async ({
 		request,
 	}) => {
@@ -226,7 +288,10 @@ test.describe('decision outcomes on the case', () => {
 
 		// Walk the decision to decided through decidiq's own endpoint, the same
 		// route the live journey spec takes.
-		await request.put(
+		// PATCH, not PUT: a PUT of these three fields alone is a whole-object
+		// write the schema refuses, the decision kept no decisionDate, and
+		// decidiq then refused 'decided' without a recorded result.
+		const recorded = await request.patch(
 			`/index.php/apps/openregister/api/objects/decidiq/decision/${decisionRef}`,
 			{
 				headers: { ...headers(token), 'OCS-APIRequest': 'true' },
@@ -237,7 +302,11 @@ test.describe('decision outcomes on the case', () => {
 				},
 			},
 		)
-		for (const action of ['propose', 'deliberate', 'openVoting', 'decide']) {
+		expect(recorded.ok(), `record the result -> ${recorded.status()} ${await recorded.text()}`).toBeTruthy()
+		// The gate's body is in the operations domain, which decides from
+		// deliberation without a vote (allowDecideWithoutVote); opening a vote
+		// would leave the decision in voting with no ballots cast.
+		for (const action of ['propose', 'deliberate', 'decide']) {
 			await request.post(
 				`/index.php/apps/decidiq/api/decisions/${decisionRef}/transition`,
 				{
@@ -285,12 +354,16 @@ test.describe('decision outcomes on the case', () => {
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
 			email: `${RUN_PREFIX.toLowerCase()}@example.invalid`,
+			// The case schema keeps no e-mail address of its own (the field
+			// above is dropped on save), so the applicant is reached in the
+			// portal inbox; that needs portaliq on the instance.
+			portalSubject: `${RUN_PREFIX}-aanvrager`,
 		})
 
 		return { caseId: objectId(created), result }
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-an-inadmissible-aanvraag-does-not-sit-in-intake
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#an-inadmissible-aanvraag-does-not-sit-in-intake
 	test('an inadmissible verdict closes the case with that result, and records the judge', async ({
 		request,
 	}) => {
@@ -312,7 +385,10 @@ test.describe('decision outcomes on the case', () => {
 		expect(body.closed).toBe(true)
 
 		const stored = await showObject(request, 'case', caseId)
-		expect(stored.result).toBe(result)
+		// The close writes a result record (ZGW resultaat) of the declared type
+		// and links it; the case carries the record, the record the type.
+		expect(stored.result, 'the close links a result').toBeTruthy()
+		expect((await showObject(request, 'result', String(stored.result))).resultType).toBe(result)
 		expect(stored.endDate).toBeTruthy()
 		expect(stored.endingAct).toBe('finish')
 		expect(stored.admissibility?.verdict).toBe('inadmissible')
@@ -320,10 +396,11 @@ test.describe('decision outcomes on the case', () => {
 		expect(stored.admissibility?.reason).toContain(RUN_PREFIX)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#scenario-the-applicant-is-told
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#the-applicant-is-told
 	test('the applicant is told through the declared moment', async ({
 		request,
 	}) => {
+		test.skip(!(await appEnabled(request, 'portaliq')), PORTALIQ_ABSENT)
 		const token = await getRequestToken(request)
 		const { caseId } = await intakeCase(request, token)
 
@@ -404,7 +481,7 @@ test.describe('decision outcomes on the case', () => {
 		return decision
 	}
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-a-besluit-carries-its-bezwaarclausule
+	// @spec openspec/specs/beschikking-generatie/spec.md#a-besluit-carries-its-bezwaarclausule
 	test('a besluit prints the bezwaarclausule its case type declares', async ({
 		request,
 	}) => {
@@ -421,7 +498,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(clause).toContain(`het college ${RUN_PREFIX}`)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-a-change-in-the-law-is-one-configuration-change
+	// @spec openspec/specs/beschikking-generatie/spec.md#a-change-in-the-law-is-one-configuration-change
 	test('two case types on one template print their own terms', async ({
 		request,
 	}) => {
@@ -443,7 +520,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(String(four.legalRemediesClause)).not.toContain('42')
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-the-bezwaartermijn-starts-when-the-besluit-goes-out
+	// @spec openspec/specs/beschikking-generatie/spec.md#the-bezwaartermijn-starts-when-the-besluit-goes-out
 	test('sending the besluit binds a remedy term on the declared days', async ({
 		request,
 	}) => {
@@ -484,7 +561,7 @@ test.describe('decision outcomes on the case', () => {
 		expect(span).toBeLessThan(42 + 7)
 	})
 
-	// @spec openspec/changes/decision-outcomes-on-the-case/specs/beschikking-generatie/spec.md#scenario-is-this-still-open-to-bezwaar
+	// @spec openspec/specs/beschikking-generatie/spec.md#is-this-still-open-to-bezwaar
 	test('a remedy term sent fifty days ago on 42 days reads as expired', async ({
 		request,
 	}) => {

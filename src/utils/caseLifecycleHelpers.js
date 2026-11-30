@@ -128,7 +128,7 @@ export function buildTransitionPayload({ transitionId, comment, resultTypeId }) 
  * @param {object|null} body The extend answer (`{..., notice: {noticeStatus, noticeReason}}`).
  * @param {(key: string) => string} translate The bound t(), taking one string.
  * @return {{told: boolean, text: string}|null} The sentence, or null when the answer carries no notice.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
  */
 export function extensionNotice(body, translate) {
 	const t = translatorFor(translate)

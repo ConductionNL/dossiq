@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Subsidie;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -203,6 +204,8 @@ class VaststellingService implements VaststellingServiceInterface {
 	 * @return array{current: array<string, mixed>, saved: array<string, mixed>} The stored and the saved vaststelling.
 	 *
 	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured, the vaststelling is unknown or the save fails.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	 */
 	private function writeDetermination(string $determinationId, array $patch): array {
 		[$objectService, $register, $schema] = $this->resolve();
@@ -211,6 +214,12 @@ class VaststellingService implements VaststellingServiceInterface {
 			$current = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $determinationId);
 			if ($current === null) {
 				throw new OCSBadRequestException('Vaststelling niet gevonden');
+			}
+
+			// The day it is settled is the settlement date the case's Settlement
+			// card shows; a date the settlement already carries is kept.
+			if (trim((string)($current['determinationDate'] ?? '')) === '') {
+				$patch['determinationDate'] = (new DateTimeImmutable())->format('Y-m-d');
 			}
 
 			$saved = ($this->patchObjectAsArray(

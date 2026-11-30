@@ -389,13 +389,8 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->store->expects($this->once())
 			->method('writeStatusRecord')
 			->with(
-				caseId: 'case-1',
-				toStatus: 'st-received',
-				fromStatus: 'st-done',
-				label: 'Reopened',
-				comment: 'Nieuw feit',
-				evaluatedGuards: [],
-				noWorkflowTemplate: true,
+				move: ['caseId' => 'case-1', 'toStatus' => 'st-received', 'fromStatus' => 'st-done', 'label' => 'Reopened', 'comment' => 'Nieuw feit'],
+				verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 			)
 			->willReturn(['id' => 'rec-1']);
 
@@ -573,7 +568,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testExtendIsRefusedOnceTheCaseTypesLimitIsReached(): void {
 		$service = $this->serviceLimitedTo(maxExtensions: 1);
@@ -597,7 +592,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testACaseTypeWithoutALimitAnswersNone(): void {
 		$state = $this->service->state(caseId: 'case-1');
@@ -612,7 +607,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 	 */
 	public function testExtendAnswersWhetherTheRequesterWasTold(): void {
 		$service = $this->serviceWithTheDeadlineMirror(
@@ -643,7 +638,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 	 */
 	public function testExtendWithoutATermSaysNoNoticeWasSent(): void {
 		$state = $this->service->extend(caseId: 'case-1', reason: 'Meer onderzoek nodig');

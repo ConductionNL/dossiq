@@ -13,6 +13,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"ontvangen": {
 					"schema": "statusType",
 					"where": {
@@ -111,6 +132,23 @@
 					"verzoekerEmail": "{{cast:sanne.email}}",
 					"verzoekerType": "burger"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Verlichting fietspad Lindelaan"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:sanne.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:sanne.email}}"
+					}
+				],
 				"wooPublicationStatus": "published",
 				"wooWithheldNote": "Eén document is niet openbaar gemaakt. De publicatie noemt het nummer op de inventarislijst en de weigeringsgrond.",
 				"tags": [

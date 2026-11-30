@@ -78,6 +78,7 @@ const SILENT = [
 	'erasureProtected',
 	'geometry',
 	'handoverRecord',
+	'intakeObligations',
 	'intakeRefusal',
 	'majorChannel',
 	'mergeRelinked',

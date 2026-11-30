@@ -101,7 +101,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
 	 */
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
 
@@ -110,7 +110,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var array<string, mixed>
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
 	 */
 	private const SUPPLIER_ATTACHMENTS_FIELD = PortalConversation::ATTACHMENTS_FIELD;
 
@@ -818,10 +818,14 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * no supplier writes as another. The `direction` is the server's, so a
 	 * reply never arrives dressed as the buyer's message. `caseRef` is not
 	 * whitelisted: no supplier collection can guard the case it names.
+	 * `sentAt` is the server's moment of the reply (portaliq's
+	 * `createdAtField`), so the buyer reads when the supplier wrote; the live
+	 * pass of 29 Nov 2026 stored replies without it.
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/tasks.md#3
 	 */
 	private function supplierReplyAction(): array {
 		return [
@@ -833,6 +837,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'scopeField' => 'supplierRef',
 			'fields' => ['subject', 'body', 'attachmentRefs'],
 			'defaults' => ['direction' => 'inbound'],
+			'createdAtField' => 'sentAt',
 			'requiredFields' => ['body'],
 			'fieldConfigs' => [
 				'subject' => ['label' => 'Onderwerp'],

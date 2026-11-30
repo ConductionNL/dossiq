@@ -19,7 +19,10 @@
       requested with correlationId persisted, terminal projection (delivered + abandoned),
       provenance filter, idempotency, no-match warning path.
 
-## Phase 2: StUF-ZKN outbound re-point — staged
+## Phase 2: StUF-ZKN outbound re-point — done
+
+> 29 Nov 2026: delivered by decision 193 and the archived change `stuf-onto-integriq`; each task
+> below says where. The blocker text that follows is kept as the record of why it was staged.
 
 Blocked on: **endpoint + vault credential migration design** (dossiq stores `stufEndpoint` register
 objects with `vault://` references resolved via `IAppConfig` keys `stuf.vault.<sha256>`; integriq
@@ -45,46 +48,90 @@ StUF-ZKN zaaksysteem; it stops owning the SOAP client, the circuit breaker, the 
 job. The gap that exposes is integriq's to close, and it is named below rather than left for
 whoever deletes the code to discover.
 
-- [ ] Re-point `creeerZaak` and `actualiseerZaak` through the ADR-041 delivery seam, the same
+- [x] Re-point `creeerZaak` and `actualiseerZaak` through the ADR-041 delivery seam, the same
       `DeliveryRequestedEvent` path phase 1 already uses for publication. These are the two integriq
       can carry today, as a `zakLk01` kennisgeving.
-- [ ] **integriq-side prerequisite:** teach the outbound ZKN translator to write `<stuf:functie>`,
+      > Done another way (decision 193, archived change `stuf-onto-integriq`, re-verified
+      > 29 Nov 2026): the seam is integriq's `StufZdsCaseRequestedEvent`, a cross-app command
+      > with a synchronous result slot, not `DeliveryRequestedEvent`. integriq's
+      > `StufZdsCaseRequestedListener` routes `creeerZaak` (zakLk01) and `actualiseerZaak`
+      > (zakLk02) to `StufZdsCaseClient`. dossiq's own senders are deleted and it has no
+      > caller of either verb; a caller asks through `StufIntegriqBridge`'s event.
+- [x] **integriq-side prerequisite:** teach the outbound ZKN translator to write `<stuf:functie>`,
       so a create and an update are distinguishable on the wire. Until this lands, re-pointing the
       two verbs above silently collapses them into one message.
-- [ ] **integriq-side prerequisite:** a synchronous Lv01 `geefZaakDetails` round-trip and a Du01
+      > Met: integriq `StufZdsMessageBuilder` writes `<stuf:functie>` from the message head's role
+      > (`creeerZaak`, `actualiseerZaak`), and `StufZdsOutbound` reads it back for the SOAPAction.
+- [x] **integriq-side prerequisite:** a synchronous Lv01 `geefZaakDetails` round-trip and a Du01
       `genereerZaakIdentificatie` round-trip. Both are request and response rather than
       fire-and-forget, so they do not fit `DeliveryRequestedEvent` as it stands and need their own
       seam.
-- [ ] Re-point `geefZaakDetails` and `genereerZaakIdentificatie` once that seam exists. Do NOT
+      > Met: `StufZdsCaseClientInterface::geefZaakdetails()` and `::genereerZaakIdentificatie()`
+      > (Di02/Du02), sent by `StufZdsOutbound::sendQuestion()`, which concludes the row at once;
+      > the same `StufZdsCaseRequestedEvent` carries them (its result slot is the answer).
+- [x] Re-point `geefZaakDetails` and `genereerZaakIdentificatie` once that seam exists. Do NOT
       delete dossiq's implementations before then: they are the only implementations the fleet has.
-- [ ] Re-point `StufController::outbound()` (`vrijBericht`) at integriq's `stuf_message` intake via
+      > The seam exists (above), and dossiq's implementations went with `stuf-onto-integriq`
+      > (StufAdapterService, StufMessageBuilder, StufMessageParser deleted). Nothing in dossiq asks
+      > for either today; `StufIntegriqBridge` is where a caller would.
+- [x] Re-point `StufController::outbound()` (`vrijBericht`) at integriq's `stuf_message` intake via
       the delivery seam or `StufZknSyncService`, keeping the admin surface read-only views.
-- [ ] Repair step: migrate `stufEndpoint` objects to integriq `source` objects
+      > Done in `stuf-onto-integriq`: `StufController::outbound()` asks
+      > `StufIntegriqBridge::vrijBericht()`, which dispatches `StufZdsCaseRequestedEvent` on the
+      > endpoint's `integriqSource`; unanswered is unavailable, never sent. Tests:
+      > `tests/Unit/Service/Stuf/StufIntegriqBridgeTest.php`, `tests/Unit/Controller/StufControllerCoverageTest.php`.
+- [x] Repair step: migrate `stufEndpoint` objects to integriq `source` objects
       (`type=stuf-zkn`) with broker credential refs; keep `zaaksysteemMapping` (case↔extern id) in
       dossiq — it is case data.
-- [ ] Delete the outbound half of `lib/Service/Stuf/` (`StufOutboundTransport`, `StufHttpClient`,
+      > Superseded by `stuf-onto-integriq` (re-verified 29 Nov 2026): `stufEndpoint` 1.1.0 names
+      > the integriq source it sends through in `integriqSource`, which the administrator links,
+      > rather than dossiq writing `source` objects into integriq's register (ADR-022/066 forbid
+      > that) or copying secrets (the blocker above: re-entered or brokered, never copied blind).
+      > An endpoint without one is refused with nothing sent (spec "Outbound StUF goes through
+      > integriq"), and the endpoint list reads whether it is linked. `zaaksysteemMapping` stays in
+      > dossiq (`register.d/80-stuf-zkn-outbound.json`).
+- [x] Delete the outbound half of `lib/Service/Stuf/` (`StufOutboundTransport`, `StufHttpClient`,
       `CircuitBreakerService`, `StufVaultService`, `NeedsInputDispatcher`, `StufRetryJob`) once
       nothing references it; the inbound responder half stays until its own extraction is ruled on.
-- [ ] Keep `openspec/specs/stuf-zkn-outbound/spec.md` in dossiq, and record in it which party now
+      > Deleted in `stuf-onto-integriq` (`StufOutboundTransport`, `StufHttpClient`,
+      > `CircuitBreakerService`, `StufRetryJob`, ...); `StufVaultService` went with the provider
+      > half. `NeedsInputDispatcher` stays on purpose: it is how integriq's failed conclusion
+      > reaches the administrators (`StufZdsCaseConcludedListener`, spec "A failed message still
+      > reaches the administrators"). `tests/Unit/Architecture/StufWireBelongsToIntegriqTest.php`
+      > keeps the wire out of dossiq.
+- [x] Keep `openspec/specs/stuf-zkn-outbound/spec.md` in dossiq, and record in it which party now
       performs each requirement. The orchestration, circuit breaker, retry and credential clauses
       describe behaviour dossiq still depends on, so they change owner rather than cease to exist,
       and integriq's `stuf-zkn-bridge` spec should reference them rather than restate them.
+      > Done 29 Nov 2026: the spec's Purpose carries a table naming the performer of each of its
+      > 18 requirements and, for integriq's, the requirement of integriq's `stuf-zds-case-client`
+      > spec that carries it.
 
-## Phase 3: Notificaties + webhooks re-point — staged
+## Phase 3: Notificaties + webhooks re-point: done
 
 Blocked on: **integriq subscription provisioning** (the ZGW notificaties fan-out is per-abonnement
 callback URLs stored as register objects; re-pointing needs either integriq's `notificaties` action
 kind fed per-callback, or a delivery-request per callback — the mapping is a design decision for
 the integriq side, tracked in `absorb-dossiq-deliveries` phase 2).
 
-- [ ] Re-point `ZgwService::publishNotification()` through the delivery seam
+- [x] Re-point `ZgwService::publishNotification()` through the delivery seam
       (`deliveryKind: 'zgw-notificatie'`); retire `NotificatieService`'s raw Guzzle client and one
       of the two duplicated SSRF CIDR lists.
-- [ ] Re-point `Actions/CallWebhookHandler` (slug-resolved webhooks) through the seam
+      Done per the 29 Nov 2026 decisions (per-callback routing (a), abonnement auth (a)):
+      `NotificatieService` asks Integriq for a Source of its own per abonnement
+      (`SourceRequestedEvent::forRecord('abonnement-<uuid>', <auth>)`, integriq#4150) and raises one
+      `DeliveryRequestedEvent` per abonnement whose payload is only `{targetSource, body}`; the
+      Guzzle client is gone and the callback no longer passes `OutboundUrlGuard` (Integriq judges
+      the host with Nextcloud's remote-host rule where it makes the Source). Tests:
+      `tests/Unit/Service/NotificatieServiceTest.php`; the notification rows left
+      `OutboundCallersTest`/`OutboundRefusalCasesTest`.
+- [x] Re-point `Actions/CallWebhookHandler` (slug-resolved webhooks) through the seam
       (`deliveryKind: 'webhook'`); retire `Transitions/WebhookHandler` (inline-URL, no SSRF guard)
       outright — flows configure the URL on the integriq subscription instead.
-- [ ] E2E: `tests/e2e/spec-coverage/integrations-and-flows.spec.ts` asserts the webhook action
+- [x] E2E: `tests/e2e/spec-coverage/integrations-and-flows.spec.ts` asserts the webhook action
       vocabulary — update alongside the retirement.
+      Both handlers are gone (webhook-steps-through-integriq) and the spec file no longer names
+      any webhook action vocabulary (checked 29 Nov 2026), so nothing is left to update.
 
 ## Phase 4: Dormant/mocked transports — staged
 

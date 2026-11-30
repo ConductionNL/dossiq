@@ -465,22 +465,33 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * @return array<int, array<string, mixed>> One item per open case, each with `coveredFor`.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
 	 */
 	private function scoreCases(QueueScoringRun $run, array $cases): array {
-		$profilesByType = [];
-		$items = [];
-		foreach ($cases as $case) {
-			if ($this->isClosed(row: $case) === true) {
-				// Closed case — not part of the open queue.
-				continue;
-			}
+		$open = array_values(
+			array_filter($cases, fn (array $case): bool => $this->isClosed(row: $case) === false)
+		);
 
-			$caseTypeId = $this->caseFacts->caseTypeIdOf($case);
-			if (array_key_exists($caseTypeId, $profilesByType) === false) {
-				$profilesByType[$caseTypeId] = $this->caseTypeProfile(run: $run, caseTypeId: $caseTypeId);
-			}
+		// One batched term read for the whole queue instead of one per case.
+		$this->caseFacts->primeTermDeadlines(
+			objectService: $run->source->objectService,
+			register: $run->source->register,
+			caseIds: array_map(static fn (array $case): string => (string)($case['id'] ?? ''), $open)
+		);
 
-			$items[] = $this->caseItem(run: $run->withProfile(profile: $profilesByType[$caseTypeId]), row: $case);
+		try {
+			$profilesByType = [];
+			$items = [];
+			foreach ($open as $case) {
+				$caseTypeId = $this->caseFacts->caseTypeIdOf($case);
+				if (array_key_exists($caseTypeId, $profilesByType) === false) {
+					$profilesByType[$caseTypeId] = $this->caseTypeProfile(run: $run, caseTypeId: $caseTypeId);
+				}
+
+				$items[] = $this->caseItem(run: $run->withProfile(profile: $profilesByType[$caseTypeId]), row: $case);
+			}
+		} finally {
+			$this->caseFacts->forgetTermDeadlines();
 		}
 
 		return $items;

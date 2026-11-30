@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -7,6 +8,7 @@
  * mappings, whether a request is running and why one failed.
  */
 
+import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -30,6 +32,14 @@ function answer(body, ok = true) {
 	globalThis.fetch = vi.fn(async () => {
 		await held
 		return { ok, status: ok ? 200 : 500, json: async () => body }
+	})
+	// The settings store reads through axios (the shared settings read).
+	axios.get.mockImplementation(async () => {
+		await held
+		if (!ok) {
+			throw Object.assign(new Error('Request failed'), { response: { status: 500, statusText: 'Internal Server Error' } })
+		}
+		return { data: body }
 	})
 	return release
 }

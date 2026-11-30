@@ -145,7 +145,7 @@ async function openObjectsTab(page: Page, id: string) {
  * Dashboard.
  *
  * @param page  The Playwright page.
- * @param route The in-app route, e.g. `/case-objects`.
+ * @param route The in-app route, e.g. `/objects`.
  * @param query The filter query params.
  */
 async function openIndex(
@@ -406,7 +406,7 @@ test.describe('Case objects', () => {
 			.fill('The shed at the back')
 
 		await dialog
-			.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan)$/ })
+			.getByRole('button', { name: /^(Create|Save|Link it|Aanmaken|Opslaan|Koppelen)$/ })
 			.click()
 
 		// The SAVED OBJECT, not the prefilled field. `props` seeding the case
@@ -429,9 +429,11 @@ test.describe('Case objects', () => {
 		expect(String(stored.description)).toBe('The shed at the back')
 
 		const widget = await openObjectsTab(page, formCaseId)
-		await expect(
-			widget.locator('tbody tr').filter({ hasText: TYPED_ID }),
-		).toHaveCount(1, { timeout: 20_000 })
+		const row = widget.locator('tbody tr').filter({ hasText: TYPED_ID })
+		await expect(row).toHaveCount(1, { timeout: 20_000 })
+		// The THEN names all three on the row, not only in the stored object.
+		await expect(row, 'the row shows the object type').toContainText(BUILDING_TYPE)
+		await expect(row, 'the row shows the description').toContainText('The shed at the back')
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#a-link-without-an-object-type-is-refused
@@ -465,16 +467,19 @@ test.describe('Case objects', () => {
 		// dialog that is merely slow, so the disabled button, the required
 		// marker and the absence of a saved row are asserted together.
 		const save = dialog.getByRole('button', {
-			name: /^(Create|Save|Aanmaken|Opslaan)$/,
+			name: /^(Create|Save|Link it|Aanmaken|Opslaan|Koppelen)$/,
 		})
 		await expect(save).toBeDisabled({ timeout: 10_000 })
 
-		// The field carries the required marker CnFormDialog appends to a
-		// required field's label. An asterisk is the same character in every
-		// locale the app ships, so this survives a Dutch instance.
-		await expect(dialog.locator('[data-cn-field="objectType"]')).toContainText(
-			'*',
+		// CnFormDialog marks the OPTIONAL fields ("(optional)" after the
+		// label) and leaves a required one unmarked: the object type carries
+		// no such mark while the identification beside it does.
+		await expect(dialog.locator('[data-cn-field="objectIdentification"]')).toContainText(
+			/\((optional|optioneel)\)/,
 			{ timeout: 10_000 },
+		)
+		await expect(dialog.locator('[data-cn-field="objectType"]')).not.toContainText(
+			/\((optional|optioneel)\)/,
 		)
 
 		// Filling the object type is what releases the button: that is what
@@ -500,7 +505,7 @@ test.describe('Case objects', () => {
 	test('the index finds one building on two cases and leaves the vehicle out', async ({
 		page,
 	}) => {
-		await openIndex(page, '/case-objects', {
+		await openIndex(page, '/objects', {
 			objectIdentification: BUILDING_ID,
 		})
 
@@ -524,7 +529,7 @@ test.describe('Case objects', () => {
 	// @e2e openspec/specs/case-management/spec.md#a-row-opens-its-case
 	// @e2e case-management::a-row-opens-its-case
 	test('View case on a row opens that row case, not the row', async ({ page }) => {
-		await openIndex(page, '/case-objects', {
+		await openIndex(page, '/objects', {
 			objectIdentification: VEHICLE_ID,
 		})
 
@@ -564,7 +569,7 @@ test.describe('Case objects', () => {
 		// data this spec wrote rather than from whatever the instance was
 		// seeded with. The tree's folder names ARE the stored values, so
 		// `building` and `vehicle` are language-neutral here.
-		await openIndex(page, '/case-objects', {
+		await openIndex(page, '/objects', {
 			case: objectsCaseId,
 		})
 

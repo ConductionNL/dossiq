@@ -120,6 +120,7 @@ delta specs and validates strictly.
         render one answer per item; the collections and `submitChecklistRun`
         retire in step 5.
   - [ ] 4.4 Live pass (decision 139).
+    - 29 Nov 2026, sandbox (NC 34.0.6, PostgreSQL 16, OpenRegister main 232b9774, dossiq development, VTH 1.4.1): `vth-inspection-result-authz.spec.ts` 5/7, then 7/7 after two app reds fixed in this PR: the template was read under the submitter's rights (the case's assignee outside every group got 422 "Unknown checklist template"), and `TaskService::complete(...)` no longer exists in OpenRegister (now `completeWithAnswer()` with a `TaskAnswer`). Not ticked: the offline leaf has not run on a device yet, and `packages/vth.spec.ts` "an administrator finds the six VTH case types, both handhaving routes and the checklists" is red before its checklist half: the case type page no longer names its flows by title (Versions shows the workflow descriptions only), which belongs to vth-workflow-templates.
 - [ ] 5 **Remove.** One release after step 4. Retire the six schemas and `checklistResult`, the
       immutability listener, the stack C template paths and the portal
       collections. The test for "gone" is the one in the umbrella's task 5.2:
