@@ -147,7 +147,7 @@ final class TermTimerFields {
 			'offsetUnit' => 'calendarDays',
 			'notifyRole' => [],
 			'escalateToRole' => [],
-			'priority' => 'normal',
+			'priority' => 'medium',
 			'message' => 'pauze-chase',
 			'openIncident' => false,
 		];
