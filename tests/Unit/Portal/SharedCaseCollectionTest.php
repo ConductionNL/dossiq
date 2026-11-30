@@ -63,19 +63,19 @@ class SharedCaseCollectionTest extends TestCase {
 	public function testItJoinsOverCoApplicantRoleRowsOnly(): void {
 		$collection = (new SharedCaseCollection())->declaration();
 
-		$this->assertSame('sharedCases', $collection['id']);
-		$this->assertSame('case', $collection['schema']);
-		$this->assertSame('Gedeelde zaken', $collection['label']);
-		$this->assertArrayNotHasKey('scopeField', $collection);
+		$this->assertSame(expected: 'sharedCases', actual: $collection['id']);
+		$this->assertSame(expected: 'case', actual: $collection['schema']);
+		$this->assertSame(expected: 'Gedeelde zaken', actual: $collection['label']);
+		$this->assertArrayNotHasKey(key: 'scopeField', array: $collection);
 		$this->assertSame(
-			[
+			expected: [
 				'register' => 'dossiq',
 				'schema' => 'role',
 				'scopeField' => 'portalSubject',
 				'targetField' => 'case',
 				'when' => ['field' => 'genericRole', 'in' => ['co_initiator']],
 			],
-			$collection['via']
+			actual: $collection['via']
 		);
 	}//end testItJoinsOverCoApplicantRoleRowsOnly()
 
@@ -88,9 +88,9 @@ class SharedCaseCollectionTest extends TestCase {
 	public function testItProjectsTheCitizenCaseFieldsAndStaysOutOfTheMergedCaseList(): void {
 		$collection = (new SharedCaseCollection())->declaration();
 
-		$this->assertSame(PortalContributionProvider::CITIZEN_CASE_FIELDS, $collection['fields']);
-		$this->assertArrayNotHasKey('kind', $collection);
-		$this->assertTrue($collection['listable']);
+		$this->assertSame(expected: PortalContributionProvider::CITIZEN_CASE_FIELDS, actual: $collection['fields']);
+		$this->assertArrayNotHasKey(key: 'kind', array: $collection);
+		$this->assertTrue(condition: $collection['listable']);
 	}//end testItProjectsTheCitizenCaseFieldsAndStaysOutOfTheMergedCaseList()
 
 	/**
@@ -104,14 +104,14 @@ class SharedCaseCollectionTest extends TestCase {
 
 		$shared = $this->byId(rows: $contribution['collections'], id: SharedCaseCollection::ID);
 		$own    = $this->byId(rows: $contribution['collections'], id: 'mijnZaken');
-		$this->assertNotNull($shared);
-		$this->assertSame('portalSubject', $own['scopeField']);
-		$this->assertArrayNotHasKey('via', $own);
+		$this->assertNotNull(actual: $shared);
+		$this->assertSame(expected: 'portalSubject', actual: $own['scopeField']);
+		$this->assertArrayNotHasKey(key: 'via', array: $own);
 
 		$page = $this->byId(rows: $contribution['pages'], id: SharedCaseCollection::ID);
-		$this->assertNotNull($page);
-		$this->assertSame('Gedeelde zaken', $page['label']);
-		$this->assertContains(['type' => 'collection', 'collection' => SharedCaseCollection::ID], $page['blocks']);
-		$this->assertContains(['type' => 'detail', 'collection' => SharedCaseCollection::ID], $page['blocks']);
+		$this->assertNotNull(actual: $page);
+		$this->assertSame(expected: 'Gedeelde zaken', actual: $page['label']);
+		$this->assertContains(needle: ['type' => 'collection', 'collection' => SharedCaseCollection::ID], haystack: $page['blocks']);
+		$this->assertContains(needle: ['type' => 'detail', 'collection' => SharedCaseCollection::ID], haystack: $page['blocks']);
 	}//end testTheCitizenContributionDeclaresItWithAPage()
 }//end class

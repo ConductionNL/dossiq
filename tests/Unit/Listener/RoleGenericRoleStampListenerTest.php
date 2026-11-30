@@ -91,12 +91,12 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$config = ['register' => '7', 'role_schema' => self::ROLE_SCHEMA, 'role_type_schema' => '13'];
-		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
 		$this->settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$this->settings->method('getObjectService')->willReturn($this->store());
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -175,12 +175,12 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewRoleRowTakesItsRoleTypesGenericRole(): void {
-		$event = new ObjectCreatingEvent($this->entity(['case' => 'case-1', 'roleType' => 'rt-co', 'portalSubject' => 'subj-b']));
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'portalSubject' => 'subj-b']));
 		$event->setModifiedData(['name' => 'B. de Vries']);
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['name' => 'B. de Vries', 'genericRole' => 'co_initiator'], $event->getModifiedData());
+		$this->assertSame(expected: ['name' => 'B. de Vries', 'genericRole' => 'co_initiator'], actual: $event->getModifiedData());
 	}//end testANewRoleRowTakesItsRoleTypesGenericRole()
 
 	/**
@@ -190,11 +190,11 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypedGenericRoleIsReplaced(): void {
-		$event = new ObjectCreatingEvent($this->entity(['case' => 'case-1', 'roleType' => 'rt-stake', 'genericRole' => 'co_initiator']));
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-stake', 'genericRole' => 'co_initiator']));
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['genericRole' => 'stakeholder'], $event->getModifiedData());
+		$this->assertSame(expected: ['genericRole' => 'stakeholder'], actual: $event->getModifiedData());
 	}//end testATypedGenericRoleIsReplaced()
 
 	/**
@@ -203,14 +203,14 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateFollowsTheNewRoleType(): void {
-		$old = $this->entity(['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']);
-		$new = $this->entity(['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']);
+		$old = $this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']);
+		$new = $this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']);
 		$event = new ObjectUpdatingEvent($new, $old);
 		$event->setModifiedData(['roleType' => 'rt-stake']);
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['roleType' => 'rt-stake', 'genericRole' => 'stakeholder'], $event->getModifiedData());
+		$this->assertSame(expected: ['roleType' => 'rt-stake', 'genericRole' => 'stakeholder'], actual: $event->getModifiedData());
 	}//end testAnUpdateFollowsTheNewRoleType()
 
 	/**
@@ -219,14 +219,14 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoGenericRoleClearsTheField(): void {
-		$withoutGeneric = new ObjectCreatingEvent($this->entity(['case' => 'case-1', 'roleType' => 'rt-none', 'genericRole' => 'co_initiator']));
-		$withoutType = new ObjectCreatingEvent($this->entity(['case' => 'case-1', 'genericRole' => 'co_initiator']));
+		$withoutGeneric = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-none', 'genericRole' => 'co_initiator']));
+		$withoutType = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'genericRole' => 'co_initiator']));
 
 		$this->listener()->handle($withoutGeneric);
 		$this->listener()->handle($withoutType);
 
-		$this->assertSame(['genericRole' => null], $withoutGeneric->getModifiedData());
-		$this->assertSame(['genericRole' => null], $withoutType->getModifiedData());
+		$this->assertSame(expected: ['genericRole' => null], actual: $withoutGeneric->getModifiedData());
+		$this->assertSame(expected: ['genericRole' => null], actual: $withoutType->getModifiedData());
 	}//end testNoGenericRoleClearsTheField()
 
 	/**
@@ -236,13 +236,13 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 */
 	public function testAnUnreadableRoleTypeFailsClosed(): void {
 		$this->readThrows = true;
-		$event = new ObjectCreatingEvent($this->entity(['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
 		$this->logger->expects($this->once())->method('warning')
 			->with('Dossiq: the role type of a role row could not be read, the row carries no generic role');
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['genericRole' => null], $event->getModifiedData());
+		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
 	}//end testAnUnreadableRoleTypeFailsClosed()
 
 	/**
@@ -251,10 +251,10 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent($this->entity(['roleType' => 'rt-co'], schema: '99'));
+		$event = new ObjectCreatingEvent($this->entity(payload: ['roleType' => 'rt-co'], schema: '99'));
 
 		$this->listener()->handle($event);
 
-		$this->assertSame([], $event->getModifiedData());
+		$this->assertSame(expected: [], actual: $event->getModifiedData());
 	}//end testAnotherSchemaIsLeftAlone()
 }//end class
