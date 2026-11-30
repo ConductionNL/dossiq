@@ -80,8 +80,8 @@ class UserPreferencesInitialStateListener implements IEventListener {
 			provide: function (): void {
 				$preferences = $this->preferences();
 				if ($preferences !== null) {
-					// An object even when empty: nextcloud-vue reads `{}` as "nothing set".
-					$this->initialState->provideInitialState('user_preferences', (object) $preferences);
+					// An empty array encodes as `[]`, which nextcloud-vue reads as "nothing set".
+					$this->initialState->provideInitialState('user_preferences', $preferences);
 				}
 			}
 		);

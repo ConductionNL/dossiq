@@ -7,7 +7,7 @@
 Dossiq's own logged-in page SHALL provide `user_preferences` as initial state:
 an object of every preference the reader stored through
 `PUT /api/preferences/{key}` (key without its storage prefix) to the stored
-value, `{}` when none is set. Other apps' pages and public pages SHALL get
+value (an empty list when none is set, which nextcloud-vue reads as nothing set). Other apps' pages and public pages SHALL get
 nothing.
 
 #### Scenario: The reader's preferences ride with the page

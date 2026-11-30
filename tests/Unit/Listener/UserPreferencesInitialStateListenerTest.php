@@ -88,18 +88,18 @@ final class UserPreferencesInitialStateListenerTest extends TestCase {
 			values: ['pref_columns.Cases' => '["title"]', 'setup_dismissed_version' => '1', 'pref_empty' => '']
 		);
 		$this->assertSame(expected: ['user_preferences'], actual: array_keys($provided));
-		$this->assertSame(expected: ['columns.Cases' => '["title"]'], actual: (array) $provided['user_preferences']);
+		$this->assertSame(expected: ['columns.Cases' => '["title"]'], actual: $provided['user_preferences']);
 	}//end testDossiqsPageCarriesThePreferences()
 
 	/**
-	 * No preferences set is an empty object, not an empty list.
+	 * No preferences set is still carried, as an empty array ("nothing set").
 	 *
 	 * @return void
 	 */
-	public function testNoPreferencesIsAnEmptyObject(): void {
+	public function testNoPreferencesIsCarriedEmpty(): void {
 		$provided = $this->provided(app: 'dossiq', loggedIn: true, values: []);
-		$this->assertSame(expected: '{}', actual: json_encode($provided['user_preferences']));
-	}//end testNoPreferencesIsAnEmptyObject()
+		$this->assertSame(expected: ['user_preferences' => []], actual: $provided);
+	}//end testNoPreferencesIsCarriedEmpty()
 
 	/**
 	 * Another app's page, a public page and a page without a reader get nothing.
