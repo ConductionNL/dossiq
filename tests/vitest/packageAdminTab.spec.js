@@ -50,7 +50,10 @@ const pkg = {
 describe('the VTH package declares its tab', () => {
 	it('titles it VTH and lists all six kinds of configuration', () => {
 		expect(vth.adminTab).toEqual({ title: 'VTH', lists: PACKAGE_LISTS })
-		expect(vth.version).toBe('1.4.0')
+		// At least the version that added the tab; a later package fix bumps it
+		// again (1.4.1), and the importer skips a package whose version is unchanged.
+		const [major, minor] = vth.version.split('.').map(Number)
+		expect(major > 1 || (major === 1 && minor >= 4)).toBe(true)
 	})
 })
 

@@ -73,6 +73,15 @@ final class InformationRequestRun {
 	public string $recipient = '';
 
 	/**
+	 * The case row, so the letter can reach the requester the way every other
+	 * requester notice does (portal inbox, digital post, paper); only its id
+	 * when the caller could not read it.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $case = [];
+
+	/**
 	 * How many days the applicant is given, at least one.
 	 *
 	 * @var integer

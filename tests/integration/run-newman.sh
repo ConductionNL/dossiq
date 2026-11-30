@@ -55,7 +55,15 @@ fi
 
 # --ignore-redirects: assert NC's 303-to-login on unauthenticated requests
 # directly instead of following it to a 200 HTML page (so authz tests are honest).
-"${NEWMAN[@]}" run "${COLLECTION}" \
+# Folders 6 and 7 (a decision through a document vendor) need filinq and
+# integriq and a status sweep between them: vendor-decision.sh runs those two.
+# This run selects every other folder of the collection.
+FOLDERS=()
+while IFS= read -r folder; do
+  FOLDERS+=(--folder "${folder}")
+done < <(php -r '$c = json_decode(file_get_contents($argv[1]), true); foreach ($c["item"] as $i) { if (preg_match("/^[67]\\. Decision through a document vendor/", $i["name"]) !== 1) { echo $i["name"], "\n"; } }' "${COLLECTION}")
+
+"${NEWMAN[@]}" run "${COLLECTION}" "${FOLDERS[@]}" \
   --env-var "baseUrl=${BASE_URL}" \
   --env-var "noAuthBase=${NOAUTH_BASE}" \
   --env-var "adminUser=${ADMIN_USER}" \
