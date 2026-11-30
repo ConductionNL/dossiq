@@ -225,16 +225,8 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 			return;
 		}
 
-		[$objectService, $register, $schema] = $source;
-
 		try {
-			$this->patchObjectAsSystem(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: $changes
-			);
+			$this->patchObjectAsSystem(source: $source, id: $caseId, changes: $changes);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: the first-response outcome of "' . $caseId . '" was not recorded: ' . $e->getMessage()

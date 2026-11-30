@@ -609,9 +609,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// failed with "Cannot modify readOnly properties" and the flag
 			// was never set (live, 29 Nov 2026).
 			$this->patchObjectAsSystem(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
+				source: [$objectService, $register, $schema],
 				id: $caseId,
 				changes: [
 					'waitingOnApplicant' => ($since !== null),

@@ -405,11 +405,9 @@ trait SearchesObjects {
 	 * writer patches them through here. Only the given fields are written, and
 	 * only pass values the calling service computed, never request data.
 	 *
-	 * @param object               $objectService The OpenRegister ObjectService instance.
-	 * @param int|string           $register      The register.
-	 * @param int|string           $schema        The schema.
-	 * @param string               $id            The object id.
-	 * @param array<string, mixed> $changes       The platform-owned fields to write.
+	 * @param array{0: object, 1: int|string, 2: int|string} $source  The object service, register and schema.
+	 * @param string                                         $id      The object id.
+	 * @param array<string, mixed>                           $changes The platform-owned fields to write.
 	 *
 	 * @return array<string, mixed>|null The stored object, or null when the store answers none.
 	 *
@@ -417,23 +415,13 @@ trait SearchesObjects {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
-	protected function patchObjectAsSystem(
-		object $objectService,
-		int|string $register,
-		int|string $schema,
-		string $id,
-		array $changes,
-	): ?array {
-		return $this->runAsSystemIfAvailable(
-			objectService: $objectService,
-			operation: fn (): ?array => $this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $id,
-				changes: $changes
-			)
+	protected function patchObjectAsSystem(array $source, string $id, array $changes): ?array {
+		[$objectService, $register, $schema] = $source;
+		$patch = fn (): ?array => $this->patchObjectAsArray(
+			objectService: $objectService, register: $register, schema: $schema, id: $id, changes: $changes
 		);
+
+		return $this->runAsSystemIfAvailable(objectService: $objectService, operation: $patch);
 	}//end patchObjectAsSystem()
 
 	/**
