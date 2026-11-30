@@ -53,11 +53,11 @@ class AnchoredDeadlineTest extends TestCase {
 
 		$result = (new AnchoredDeadline())->compute(rule: self::WINDOW, case: $case);
 
-		$this->assertSame('2026-12-08', $result['deadline']);
-		$this->assertSame('2026-11-24', $result['opensAt']);
-		$this->assertSame(['opens', 'term'], array_column($result['basis'], 'edge'));
-		$this->assertSame([false, true], array_column($result['basis'], 'decides'));
-		$this->assertSame('2026-12-01', $result['basis'][1]['anchorDate']);
+		$this->assertSame(expected: '2026-12-08', actual: $result['deadline']);
+		$this->assertSame(expected: '2026-11-24', actual: $result['opensAt']);
+		$this->assertSame(expected: ['opens', 'term'], actual: array_column($result['basis'], 'edge'));
+		$this->assertSame(expected: [false, true], actual: array_column($result['basis'], 'decides'));
+		$this->assertSame(expected: '2026-12-01', actual: $result['basis'][1]['anchorDate']);
 	}//end testAWindowAroundTheStartOfBusiness()
 
 	/**
@@ -75,10 +75,10 @@ class AnchoredDeadlineTest extends TestCase {
 
 		$result = (new AnchoredDeadline())->compute(rule: self::CHAIN, case: $case);
 
-		$this->assertSame('2026-11-08', $result['deadline']);
-		$this->assertSame('', $result['opensAt']);
-		$this->assertSame(['2026-11-08', '2026-12-31'], array_column($result['basis'], 'date'));
-		$this->assertSame([true, false], array_column($result['basis'], 'decides'));
+		$this->assertSame(expected: '2026-11-08', actual: $result['deadline']);
+		$this->assertSame(expected: '', actual: $result['opensAt']);
+		$this->assertSame(expected: ['2026-11-08', '2026-12-31'], actual: array_column($result['basis'], 'date'));
+		$this->assertSame(expected: [true, false], actual: array_column($result['basis'], 'decides'));
 	}//end testTheEarliestTermDecides()
 
 	/**
@@ -91,8 +91,8 @@ class AnchoredDeadlineTest extends TestCase {
 
 		$result = (new AnchoredDeadline())->compute(rule: self::CHAIN, case: $case);
 
-		$this->assertSame('2026-12-31', $result['deadline']);
-		$this->assertSame([false, true], array_column($result['basis'], 'decides'));
+		$this->assertSame(expected: '2026-12-31', actual: $result['deadline']);
+		$this->assertSame(expected: [false, true], actual: array_column($result['basis'], 'decides'));
 	}//end testTheCapDecidesWhenAdoptionIsLate()
 
 	/**
@@ -105,9 +105,9 @@ class AnchoredDeadlineTest extends TestCase {
 
 		$result = (new AnchoredDeadline())->compute(rule: self::CHAIN, case: $case);
 
-		$this->assertSame('2026-12-31', $result['deadline']);
-		$this->assertSame('', $result['basis'][0]['date']);
-		$this->assertSame('', $result['basis'][0]['anchorDate']);
+		$this->assertSame(expected: '2026-12-31', actual: $result['deadline']);
+		$this->assertSame(expected: '', actual: $result['basis'][0]['date']);
+		$this->assertSame(expected: '', actual: $result['basis'][0]['anchorDate']);
 	}//end testATermWithoutItsDateWaits()
 
 	/**
@@ -118,9 +118,9 @@ class AnchoredDeadlineTest extends TestCase {
 	public function testNoDateNoDeadline(): void {
 		$result = (new AnchoredDeadline())->compute(rule: self::WINDOW, case: ['startdatumOnderneming' => 'binnenkort']);
 
-		$this->assertSame('', $result['deadline']);
-		$this->assertSame('', $result['opensAt']);
-		$this->assertCount(2, $result['basis']);
+		$this->assertSame(expected: '', actual: $result['deadline']);
+		$this->assertSame(expected: '', actual: $result['opensAt']);
+		$this->assertCount(expectedCount: 2, haystack: $result['basis']);
 	}//end testNoDateNoDeadline()
 
 	/**
@@ -133,8 +133,8 @@ class AnchoredDeadlineTest extends TestCase {
 
 		$result = (new AnchoredDeadline())->compute(rule: $rule, case: ['startDate' => '2026-01-01']);
 
-		$this->assertSame('2026-02-12', $result['deadline']);
-		$this->assertSame('', $result['basis'][1]['date']);
+		$this->assertSame(expected: '2026-02-12', actual: $result['deadline']);
+		$this->assertSame(expected: '', actual: $result['basis'][1]['date']);
 	}//end testACaseFieldAnchorAndABadOffset()
 
 	/**
@@ -145,10 +145,10 @@ class AnchoredDeadlineTest extends TestCase {
 	public function testWhatCountsAsDeclared(): void {
 		$deadlines = new AnchoredDeadline();
 
-		$this->assertTrue($deadlines->isDeclared(rule: self::CHAIN));
-		$this->assertFalse($deadlines->isDeclared(rule: null));
-		$this->assertFalse($deadlines->isDeclared(rule: []));
-		$this->assertFalse($deadlines->isDeclared(rule: ['terms' => [['offset' => 'P8D']]]));
-		$this->assertFalse($deadlines->isDeclared(rule: ['opensAt' => ['anchor' => 'x']]));
+		$this->assertTrue(condition: $deadlines->isDeclared(rule: self::CHAIN));
+		$this->assertFalse(condition: $deadlines->isDeclared(rule: null));
+		$this->assertFalse(condition: $deadlines->isDeclared(rule: []));
+		$this->assertFalse(condition: $deadlines->isDeclared(rule: ['terms' => [['offset' => 'P8D']]]));
+		$this->assertFalse(condition: $deadlines->isDeclared(rule: ['opensAt' => ['anchor' => 'x']]));
 	}//end testWhatCountsAsDeclared()
 }//end class

@@ -100,7 +100,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -112,10 +112,9 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		);
 
 		return new CaseAnchoredDeadlineListener(
-			$settings,
-			new CaseTypeResolver(new CaseTypeStore($settings)),
-			$this->createMock(LoggerInterface::class),
-		);
+			settingsService: $settings,
+			resolver: new CaseTypeResolver(store: new CaseTypeStore(settingsService: $settings)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end listener()
 
 	/**
@@ -145,7 +144,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 */
 	public function testAWindowCaseGetsBothEdges(): void {
 		$event = $this->create(
-			[
+			payload: [
 				'caseType' => 'inschrijving',
 				'startDate' => '2026-11-25',
 				'deadline' => '2026-11-30',
@@ -154,9 +153,9 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		);
 
 		$data = $event->getModifiedData();
-		$this->assertSame('2026-12-08', $data['deadline']);
-		$this->assertSame('2026-11-24', $data['deadlineOpensAt']);
-		$this->assertSame(['Een week voor de start', 'Een week na de start'], array_column($data['deadlineBasis'], 'label'));
+		$this->assertSame(expected: '2026-12-08', actual: $data['deadline']);
+		$this->assertSame(expected: '2026-11-24', actual: $data['deadlineOpensAt']);
+		$this->assertSame(expected: ['Een week voor de start', 'Een week na de start'], actual: array_column($data['deadlineBasis'], 'label'));
 	}//end testAWindowCaseGetsBothEdges()
 
 	/**
@@ -166,9 +165,9 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 */
 	public function testAChangedAnchorMovesTheDeadline(): void {
 		$before = $this->create(
-			['caseType' => 'jaarrekening', 'properties' => [['name' => 'einddatumBoekjaar', 'value' => '2025-12-31']]]
+			payload: ['caseType' => 'jaarrekening', 'properties' => [['name' => 'einddatumBoekjaar', 'value' => '2025-12-31']]]
 		);
-		$this->assertSame('2026-12-31', $before->getModifiedData()['deadline']);
+		$this->assertSame(expected: '2026-12-31', actual: $before->getModifiedData()['deadline']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject(
@@ -189,9 +188,9 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		$this->listener()->handle($event);
 
 		$data = $event->getModifiedData();
-		$this->assertSame('set by another listener', $data['note']);
-		$this->assertSame('2026-11-08', $data['deadline']);
-		$this->assertSame([true, false], array_column($data['deadlineBasis'], 'decides'));
+		$this->assertSame(expected: 'set by another listener', actual: $data['note']);
+		$this->assertSame(expected: '2026-11-08', actual: $data['deadline']);
+		$this->assertSame(expected: [true, false], actual: array_column($data['deadlineBasis'], 'decides'));
 	}//end testAChangedAnchorMovesTheDeadline()
 
 	/**
@@ -201,10 +200,10 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 */
 	public function testAChildInheritsTheRule(): void {
 		$event = $this->create(
-			['caseType' => 'jaarrekening-kind', 'properties' => [['name' => 'einddatumBoekjaar', 'value' => '2025-06-30']]]
+			payload: ['caseType' => 'jaarrekening-kind', 'properties' => [['name' => 'einddatumBoekjaar', 'value' => '2025-06-30']]]
 		);
 
-		$this->assertSame('2026-06-30', $event->getModifiedData()['deadline'] ?? null);
+		$this->assertSame(expected: '2026-06-30', actual: $event->getModifiedData()['deadline'] ?? null);
 	}//end testAChildInheritsTheRule()
 
 	/**
@@ -213,11 +212,11 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnAnchorDateTheFallbackStands(): void {
-		$data = $this->create(['caseType' => 'inschrijving', 'startDate' => '2026-11-25'])->getModifiedData();
+		$data = $this->create(payload: ['caseType' => 'inschrijving', 'startDate' => '2026-11-25'])->getModifiedData();
 
-		$this->assertArrayNotHasKey('deadline', $data);
-		$this->assertSame('', $data['deadlineOpensAt']);
-		$this->assertCount(2, $data['deadlineBasis']);
+		$this->assertArrayNotHasKey(key: 'deadline', array: $data);
+		$this->assertSame(expected: '', actual: $data['deadlineOpensAt']);
+		$this->assertCount(expectedCount: 2, haystack: $data['deadlineBasis']);
 	}//end testWithoutAnAnchorDateTheFallbackStands()
 
 	/**
@@ -226,9 +225,9 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEverythingElseIsLeftAlone(): void {
-		$this->assertSame([], $this->create(['caseType' => 'los', 'startDate' => '2026-09-11'])->getModifiedData());
-		$this->assertSame([], $this->create(['caseType' => 'inschrijving'], schemaId: 'other-schema')->getModifiedData());
-		$this->assertSame([], $this->create(['startDate' => '2026-09-11'])->getModifiedData());
+		$this->assertSame(expected: [], actual: $this->create(payload: ['caseType' => 'los', 'startDate' => '2026-09-11'])->getModifiedData());
+		$this->assertSame(expected: [], actual: $this->create(payload: ['caseType' => 'inschrijving'], schemaId: 'other-schema')->getModifiedData());
+		$this->assertSame(expected: [], actual: $this->create(payload: ['startDate' => '2026-09-11'])->getModifiedData());
 
 		$this->listener()->handle(new Event());
 	}//end testEverythingElseIsLeftAlone()
@@ -239,7 +238,8 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm(): void {
-		$this->assertLessThan(CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY);
-		$this->assertGreaterThan(CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY);
+		$anchored = CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY;
+		$this->assertLessThan(expected: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY, actual: $anchored);
+		$this->assertGreaterThan(expected: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY, actual: $anchored);
 	}//end testItRunsBetweenTheInheritedDeadlineAndTheStatutoryTerm()
 }//end class
