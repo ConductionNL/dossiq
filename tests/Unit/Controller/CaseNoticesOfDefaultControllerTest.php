@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseNoticesOfDefaultController;
 use OCA\Dossiq\Service\Access\ReadableObjects;
-use OCA\Dossiq\Service\Termijn\NoticeOfDefaultRows;
+use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;

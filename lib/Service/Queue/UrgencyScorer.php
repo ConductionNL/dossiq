@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Queue;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Term\DayCount;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 
 /**

@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseRebindTerms;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
-use OCA\Dossiq\Service\Termijn\TermRearm;
+use OCA\Dossiq\Service\Term\TermRearm;
 use PHPUnit\Framework\TestCase;
 
 /**

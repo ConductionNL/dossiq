@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermRearm;
+use OCA\Dossiq\Service\Term\TermRearm;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -38,15 +38,15 @@ use Psr\Log\NullLogger;
 /**
  * Re-arming a running term against another case type's definition.
  *
- * @covers \OCA\Dossiq\Service\Termijn\TermRearm
+ * @covers \OCA\Dossiq\Service\Term\TermRearm
  * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Termijn\TermRebind
+ * @uses \OCA\Dossiq\Service\Term\TermRebind
  */
 class TermijnRearmTest extends TestCase {
 	use MakesCaseDateNormaliser;
