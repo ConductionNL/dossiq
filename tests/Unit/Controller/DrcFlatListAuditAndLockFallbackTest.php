@@ -253,7 +253,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->assertSame($refused, $this->controller()->show(resource: 'gebruiksrechten', uuid: self::UUID));
 		$this->assertSame($refused, $this->controller()->audittrailIndex(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID));
 		$this->assertSame($refused, $this->controller()->audittrailShow(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID, auditUuid: 'a-1'));
-		$this->assertSame($refused, $this->files()->lock(uuid: self::UUID));
+		$this->assertSame(expected: $refused, actual: $this->files()->lock(uuid: self::UUID));
 	}//end testARefusedCallerReadsNothing()
 
 	/**

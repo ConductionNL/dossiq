@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
-use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -48,8 +47,14 @@ use OCP\IRequest;
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class DrcFileController extends ZgwController {
-	use GuardsZgwRequests;
 	use MapsZgwRows;
+
+	/**
+	 * The resource whose file these routes act on: the enkelvoudiginformatieobject.
+	 *
+	 * @var string
+	 */
+	private const EIO_RESOURCE = 'enkelvoudiginformatieobjecten';
 
 	/**
 	 * The ZGW API identifier for the Documenten register.
@@ -57,13 +62,6 @@ class DrcFileController extends ZgwController {
 	 * @var string
 	 */
 	private const ZGW_API = 'documenten';
-
-	/**
-	 * The EIO resource name.
-	 *
-	 * @var string
-	 */
-	private const EIO_RESOURCE = 'enkelvoudiginformatieobjecten';
 
 	/**
 	 * The act helpers (locks, the upload in parts, the download).
@@ -218,7 +216,7 @@ class DrcFileController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function authorisedObjectService(): object {
-		$authError = $this->requireValidJwt();
+		$authError = $this->zgwService->validateJwtAuth($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
