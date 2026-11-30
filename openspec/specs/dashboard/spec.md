@@ -739,7 +739,8 @@ address MUST redirect there, so a bookmark never lands elsewhere.
   "In behandeling" from the card's menu
 - THEN the system MUST update the case's `status` to the "In behandeling" statusType ID via the
   same persistence path as the drag-and-drop scenario (optimistic move, the offered transition
-  posted to the status-transition engine, revert-and-toast on failure)
+  posted to the status-transition engine; on failure the card reverts and the board says the
+  refusal in its alert, in the engine's own words)
 - AND the card MUST move to the "In behandeling" column
 - AND the card's existing "open case detail" keyboard activation (Enter on the card's title)
   MUST remain unaffected by the move gesture
@@ -765,7 +766,7 @@ address MUST redirect there, so a bookmark never lands elsewhere.
 - GIVEN a mouse/touch user
 - WHEN they drag a card between columns as in Scenario DASH-V1-006c
 - THEN the drop MUST go through the same transition path as the keyboard move of Scenario
-  DASH-V1-006f: the engine's offer for that case, the same POST, revert-and-toast on refusal
+  DASH-V1-006f: the engine's offer for that case, the same POST, revert and the board's alert on refusal
 - AND the card's click (Scenario DASH-V1-006d) and its selection checkbox MUST keep working: a
   press without movement is a click, and the checkbox is never a drag handle
 
