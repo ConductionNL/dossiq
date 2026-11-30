@@ -210,7 +210,8 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: [], checkedBy: 'pjansen');
 
-		self::assertSame('no_entities_detected', $client->anonymize(fileId: 42, entities: [], userId: 'pjansen', wooCase: false)['status']);
+		$outcome = $client->anonymize(fileId: 42, entities: [], userId: 'pjansen', wooCase: false);
+		self::assertSame(expected: 'no_entities_detected', actual: $outcome['status']);
 	}//end testAnEmptyListIsNotCalledRedacted()
 
 	/**
@@ -223,7 +224,8 @@ class FilinqRedactionClientTest extends TestCase {
 		$client = $this->client();
 		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
 
-		self::assertSame('no_output_produced', $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false)['status']);
+		$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'pjansen', wooCase: false);
+		self::assertSame(expected: 'no_output_produced', actual: $outcome['status']);
 	}//end testARunWithoutAnOutputFileIsNotCalledRedacted()
 
 	/**
