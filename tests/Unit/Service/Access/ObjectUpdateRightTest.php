@@ -306,14 +306,15 @@ class ObjectUpdateRightTest extends TestCase {
 		};
 		$object->setSchema('42');
 
-		$this->assertTrue($this->right($handler, true, $lookedUp, $schema)->allows(object: $object, schema: 'inspectionChecklistRun'));
-		$this->assertSame($schema, $handler->asked->schema);
-		$this->assertSame('update', $handler->asked->action);
-		$this->assertNull($handler->asked->userId);
-		$this->assertSame('anja', $handler->asked->objectOwner);
-		$this->assertSame($object, $handler->asked->object);
-		$this->assertSame('7', $handler->asked->register);
-		$this->assertTrue($handler->rbac);
-		$this->assertSame(['42'], $lookedUp);
+		$right = $this->right(handler: $handler, installed: true, lookedUp: $lookedUp, schemaEntity: $schema);
+		$this->assertTrue(condition: $right->allows(object: $object, schema: 'inspectionChecklistRun'));
+		$this->assertSame(expected: $schema, actual: $handler->asked->schema);
+		$this->assertSame(expected: 'update', actual: $handler->asked->action);
+		$this->assertNull(actual: $handler->asked->userId);
+		$this->assertSame(expected: 'anja', actual: $handler->asked->objectOwner);
+		$this->assertSame(expected: $object, actual: $handler->asked->object);
+		$this->assertSame(expected: '7', actual: $handler->asked->register);
+		$this->assertTrue(condition: $handler->rbac);
+		$this->assertSame(expected: ['42'], actual: $lookedUp);
 	}//end testAHandlerTakingAPermissionAskIsAskedTheSameQuestion()
 }//end class

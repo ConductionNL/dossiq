@@ -184,7 +184,7 @@ class DeadlineReportingServiceTest extends TestCase {
 			 * @return mixed
 			 */
 			public function searchObjectsBySlug(mixed ...$arguments): mixed {
-				return $this->__call('searchObjectsBySlug', $arguments);
+				return $this->__call(name: 'searchObjectsBySlug', arguments: $arguments);
 			}
 
 			/**

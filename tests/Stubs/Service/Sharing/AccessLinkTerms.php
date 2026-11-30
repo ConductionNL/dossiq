@@ -76,7 +76,13 @@ final class AccessLinkTerms {
 	 * @param string|null        $label        Optional human label.
 	 * @param string|null        $journey      The journey an `edit` link opens.
 	 */
-	public function __construct(array $capabilities = [], ?string $expiresAt = null, ?string $password = null, ?string $label = null, ?string $journey = null) {
+	public function __construct(
+		array $capabilities = [],
+		?string $expiresAt = null,
+		?string $password = null,
+		?string $label = null,
+		?string $journey = null
+	) {
 		$this->capabilities = $capabilities;
 		$this->expiresAt    = $expiresAt;
 		$this->password     = $password;

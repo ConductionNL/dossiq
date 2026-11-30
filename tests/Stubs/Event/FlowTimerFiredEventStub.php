@@ -75,7 +75,9 @@ if (class_exists('\\OCA\\OpenRegister\\Event\\FlowTimerFiredEvent', false) === f
         /**
          * The timer that fired.
          *
-         * @return FlowTimer OpenRegister main declares FlowTimerInterface; the stub declares no type so it says nothing the real class does not.
+         * @return FlowTimer
+         *         OpenRegister main declares FlowTimerInterface; the stub declares no
+         *         type, so it says nothing the real class does not.
          */
         public function getTimer() {
             return $this->timer;

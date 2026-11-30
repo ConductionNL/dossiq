@@ -42,7 +42,9 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\Timer\\SlaAddition', false
         /**
          * The calendar, which a business unit cannot do without.
          *
-         * @return WorkingCalendar The calendar. OpenRegister main declares WorkingCalendarInterface; the stub declares no type so it says nothing the real class does not.
+         * @return WorkingCalendar The calendar.
+         *         OpenRegister main declares WorkingCalendarInterface; the stub declares no
+         *         type, so it says nothing the real class does not.
          */
         public function calendar() {
             if ($this->calendar === null) {
