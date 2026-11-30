@@ -53,7 +53,8 @@ describe('the Files tab keeps the documents list\'s metadata', () => {
 	it('declares Direction and Keywords from the row, hidden until ticked, in a Columns chooser it remembers', () => {
 		const direction = files.columns.find((column) => column.key === 'direction')
 		const keywords = files.columns.find((column) => column.key === 'keywords')
-		expect(direction).toMatchObject({ source: 'row', property: 'direction', formatter: 'documentDirection', hidden: true })
+		// On by default on a case type that reviews its documents (REQ-ZAK-COL-01).
+		expect(direction).toMatchObject({ source: 'row', property: 'direction', formatter: 'documentDirection', hidden: { not: '@context.caseType.documentReview.enabled' } })
 		expect(keywords).toMatchObject({ source: 'row', property: 'keywords', hidden: true })
 		expect(files.preferenceApp).toBe('dossiq')
 	})
