@@ -308,7 +308,7 @@ class BrcController extends ZgwController {
 	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
 		// Brc-009d: Verify the parent resource exists before returning audit trail.
 		return $this->requireValidJwt()
-			?? $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found')
+			?? $this->missingDecisionRefusal(resource: $resource, uuid: $uuid)
 			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 
@@ -418,13 +418,61 @@ class BrcController extends ZgwController {
 			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
 		}
 
-		$refusal = $this->decisions->delete(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid, request: $this->request);
+		$refusal = $this->decisions->delete(
+			objectService: $objectService,
+			mappingConfig: $this->decisionMapping(uuid: $uuid, mappingConfig: $mappingConfig),
+			uuid: $uuid,
+			request: $this->request
+		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->notifiedDeletion(resource: $resource, uuid: $uuid);
 	}//end destroyBesluit()
+
+	/**
+	 * The 404 for a resource that exists in neither store; a besluit decidiq holds exists (REQ-BRC-023).
+	 *
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID.
+	 *
+	 * @return JSONResponse|null The 404, or null when the resource exists
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function missingDecisionRefusal(string $resource, string $uuid): ?JSONResponse {
+		if ($resource === 'besluiten') {
+			$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
+			if ($mappingConfig !== null && $this->decisionMapping(uuid: $uuid, mappingConfig: $mappingConfig) !== $mappingConfig) {
+				return null;
+			}
+		}
+
+		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+	}//end missingDecisionRefusal()
+
+	/**
+	 * The mapping that finds a besluit: decidiq's when decidiq holds it, else the given one.
+	 *
+	 * A lookup that fails falls back to the given mapping, so the local read answers as before.
+	 *
+	 * @param string               $uuid          The besluit UUID.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return array<string, mixed> The mapping to find the besluit with
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function decisionMapping(string $uuid, array $mappingConfig): array {
+		try {
+			$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+
+			return $records?->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig) ?? $mappingConfig;
+		} catch (\Throwable) {
+			return $mappingConfig;
+		}
+	}//end decisionMapping()
 
 	/**
 	 * Publish the delete notification and answer 204.

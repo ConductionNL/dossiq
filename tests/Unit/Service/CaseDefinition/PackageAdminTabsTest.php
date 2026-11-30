@@ -78,8 +78,11 @@ class PackageAdminTabsTest extends TestCase {
 	private function store(array $ledger, array $objects = [], array $ids = []): StarterStore {
 		$store = $this->createMock(StarterStore::class);
 		$store->method('rows')->willReturnCallback(
-			function (string $configKey, array $filters) use ($ledger): ?array {
-				$this->assertSame('shipped_origin_schema', $configKey);
+			function (string $configKey, array $filters) use ($ledger, $objects): ?array {
+				if ($configKey !== 'shipped_origin_schema') {
+					return $this->objectsById(objects: ($objects[$configKey] ?? []), filters: $filters);
+				}
+
 				$rows = [];
 				foreach ((array)$filters['set'] as $set) {
 					if (array_key_exists($set, $ledger) === true && $ledger[$set] === null) {
@@ -92,15 +95,33 @@ class PackageAdminTabsTest extends TestCase {
 				return $rows;
 			}
 		);
-		$store->method('row')->willReturnCallback(
-			static fn (string $configKey, string $id): ?array => ($objects[$configKey][$id] ?? null)
-		);
+		$store->expects($this->never())->method('row');
 		$store->method('schemaIdOf')->willReturnCallback(
 			static fn (string $configKey): string => ($ids[$configKey] ?? '')
 		);
 
 		return $store;
 	}//end store()
+
+	/**
+	 * The rows an `_ids` read of one schema answers, each carrying its id as OpenRegister's search does.
+	 *
+	 * @param array<string, array<string, mixed>> $objects Rows by id.
+	 * @param array<string, mixed>                $filters The read's filters.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function objectsById(array $objects, array $filters): array {
+		$this->assertSame(expected: count($filters['_ids']), actual: $filters['_limit']);
+		$rows = [];
+		foreach ($filters['_ids'] as $id) {
+			if (isset($objects[$id]) === true) {
+				$rows[] = ['id' => $id] + $objects[$id];
+			}
+		}
+
+		return $rows;
+	}//end objectsById()
 
 	/**
 	 * The reader over the temporary directory and this store.
@@ -187,18 +208,21 @@ class PackageAdminTabsTest extends TestCase {
 		$this->package(id: 'subsidie', manifest: ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
 		$this->package(id: 'woo', manifest: ['title' => 'Woo']);
 		$store = $this->createMock(originalClassName: StarterStore::class);
-		$store->expects($this->once())->method('rows')
-			->with(
-				'shipped_origin_schema',
-				$this->callback(callback: static fn (array $filters): bool => $filters['set'] === ['subsidie', 'vth'] && $filters['_limit'] === 1000)
-			)
-			->willReturn(
-				[
+		$reads = [];
+		$store->method('rows')->willReturnCallback(
+			static function (string $configKey, array $filters) use (&$reads): array {
+				$reads[] = [$configKey, $filters];
+				if ($configKey !== 'shipped_origin_schema') {
+					return [];
+				}
+
+				return [
 					['set' => 'vth', 'setVersion' => '1.4.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-1'],
 					['set' => 'subsidie', 'setVersion' => '1.10.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-2'],
 					['set' => 'woo', 'setVersion' => '2.0.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-3'],
-				]
-			);
+				];
+			}
+		);
 		$slugReads = 0;
 		$store->method('schemaIdOf')->willReturnCallback(
 			static function () use (&$slugReads): string {
@@ -206,9 +230,18 @@ class PackageAdminTabsTest extends TestCase {
 				return '';
 			}
 		);
-		$store->method('row')->willReturn(null);
+		$store->expects($this->never())->method('row');
 
 		$tabs = $this->tabs(store: $store)->installed();
+
+		$this->assertSame(
+			expected: [
+				['shipped_origin_schema', ['set' => ['subsidie', 'vth'], '_limit' => 1000]],
+				['case_type_schema', ['_ids' => ['ct-2', 'ct-1'], '_limit' => 2]],
+			],
+			actual: $reads,
+			message: 'one ledger read for every package, and one item read for every schema'
+		);
 
 		$this->assertSame(expected: ['subsidie', 'vth'], actual: array_column($tabs, 'id'));
 		$this->assertSame(expected: ['1.10.0', '1.4.0'], actual: array_column($tabs, 'version'));
@@ -247,4 +280,34 @@ class PackageAdminTabsTest extends TestCase {
 
 		$this->assertSame(['feeRules' => [['id' => 'fee-1', 'title' => '', 'status' => '']]], $tabs[0]['lists']);
 	}//end testAnItemThisAppDoesNotStoreKeepsItsIdWithoutATitle()
+
+	/**
+	 * Every item of one schema is read in one request, across lists and tabs; an item the read does not return keeps its id without a title.
+	 *
+	 * @return void
+	 */
+	public function testTheItemsOfOneSchemaAreReadInOneRequest(): void {
+		$this->package(id: 'vth', manifest: ['adminTab' => ['title' => 'VTH', 'lists' => ['templates']]]);
+		$ledger = [
+			'vth' => [
+				['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'contentTemplate', 'targetObject' => 'tp-1'],
+				['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'contentTemplate', 'targetObject' => 'tp-2'],
+				['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'contentTemplate', 'targetObject' => 'tp-gone'],
+			],
+		];
+		$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY['contentTemplate'];
+		$objects = [$configKey => ['tp-1' => ['title' => 'Besluit'], 'tp-2' => ['title' => 'Brief', 'status' => 'active']]];
+		$store = $this->store(ledger: $ledger, objects: $objects);
+
+		$tabs = $this->tabs(store: $store)->installed();
+
+		$this->assertSame(
+			expected: [
+				['id' => 'tp-1', 'title' => 'Besluit', 'status' => ''],
+				['id' => 'tp-2', 'title' => 'Brief', 'status' => 'active'],
+				['id' => 'tp-gone', 'title' => '', 'status' => ''],
+			],
+			actual: $tabs[0]['lists']['templates']
+		);
+	}//end testTheItemsOfOneSchemaAreReadInOneRequest()
 }//end class
