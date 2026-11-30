@@ -253,12 +253,12 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
 
 		$this->assertSame(
-			['omschrijving' => '{{ title }}', 'toelichting' => '{{ description }}', 'zaaktype' => '{{ caseType }}', 'mine' => '{{ x }}'],
-			$this->mappings['zaak']['propertyMapping'],
-			'renamed in place; templates and an administrator\'s own key stay'
+			expected: ['omschrijving' => '{{ title }}', 'toelichting' => '{{ description }}', 'zaaktype' => '{{ caseType }}', 'mine' => '{{ x }}'],
+			actual: $this->mappings['zaak']['propertyMapping'],
+			message: 'renamed in place; templates and an administrator\'s own key stay'
 		);
-		$this->assertSame(['einddatum'], $this->mappings['zaak']['nullableFields']);
-		$this->assertSame(['zaaktype'], array_keys($this->mappings['zaak']['queryParameterMapping']));
+		$this->assertSame(expected: ['einddatum'], actual: $this->mappings['zaak']['nullableFields']);
+		$this->assertSame(expected: ['zaaktype'], actual: array_keys($this->mappings['zaak']['queryParameterMapping']));
 		$this->assertContains(needle: 'info: Restored the ZGW field names of 1 stored ZGW mapping(s).', haystack: $this->said);
 
 		$this->said = [];

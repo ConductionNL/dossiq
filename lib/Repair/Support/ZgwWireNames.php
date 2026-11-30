@@ -117,17 +117,17 @@ final class ZgwWireNames {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
 	 */
-	public static function restore(array $mapping): array {
+	public function restore(array $mapping): array {
 		$renames = (self::RENAMES[(string)($mapping['zgwResource'] ?? '')] ?? []);
 		$property = ($renames['property'] ?? []);
 		$query = ($renames['query'] ?? []);
 
 		if (is_array($mapping['propertyMapping'] ?? null) === true) {
-			$mapping['propertyMapping'] = self::renameKeys(map: $mapping['propertyMapping'], renames: $property);
+			$mapping['propertyMapping'] = $this->renameKeys(map: $mapping['propertyMapping'], renames: $property);
 		}
 
 		if (is_array($mapping['queryParameterMapping'] ?? null) === true) {
-			$mapping['queryParameterMapping'] = self::renameKeys(map: $mapping['queryParameterMapping'], renames: $query);
+			$mapping['queryParameterMapping'] = $this->renameKeys(map: $mapping['queryParameterMapping'], renames: $query);
 		}
 
 		if (is_array($mapping['nullableFields'] ?? null) === true) {
@@ -147,7 +147,7 @@ final class ZgwWireNames {
 	 *
 	 * @return array<string, mixed> The renamed map.
 	 */
-	private static function renameKeys(array $map, array $renames): array {
+	private function renameKeys(array $map, array $renames): array {
 		$renamed = [];
 		foreach ($map as $key => $value) {
 			$new = ($renames[$key] ?? $key);

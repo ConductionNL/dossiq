@@ -35,7 +35,7 @@ use OCA\Dossiq\Repair\Support\DefaultMappingTables;
 use OCA\Dossiq\Repair\Support\DefaultNotificationChannels;
 use OCA\Dossiq\Repair\Support\DefaultTestConsumers;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
-use OCA\Dossiq\Repair\Support\ZgwWireNames;
+use OCA\Dossiq\Repair\Support\StoredZgwWireNames;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
@@ -208,7 +208,10 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 */
 	private function patchExistingMappings(array $defaults, IOutput $output): void {
 		$this->healEmptySourceSchemas(defaults: $defaults, output: $output);
-		$this->restoreZgwWireNames(defaults: $defaults, output: $output);
+		(new StoredZgwWireNames(zgwMappingService: $this->zgwMappingService))->restoreAll(
+			resourceKeys: array_keys($defaults),
+			output: $output
+		);
 
 		// Patch: enkelvoudiginformatieobject indicatieGebruiksrecht Twig template.
 		// Old: '{{ usageRightsIndication }}' renders false as "" → ?bool → null.
@@ -328,67 +331,6 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 			);
 		}
 	}//end logHealed()
-
-	/**
-	 * Give every stored mapping back the ZGW field names its ZGW side must speak.
-	 *
-	 * A mapping stored before this fix answers `caseType`, `notes`, `endDate` and
-	 * friends where a ZGW client reads `zaaktype`, `toelichting` and `einddatum`
-	 * (see ZgwWireNames). Only the names change: each template, and every key
-	 * an administrator added, stays as it is.
-	 *
-	 * @param array<string, array> $defaults The default mappings, for the resource keys.
-	 * @param IOutput              $output   The repair output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
-	 */
-	private function restoreZgwWireNames(array $defaults, IOutput $output): void {
-		$restored = 0;
-		foreach (array_keys($defaults) as $resourceKey) {
-			try {
-				$restored += $this->restoreWireNamesOf(resourceKey: $resourceKey);
-			} catch (\Throwable $e) {
-				// A repair step that throws aborts the install; one mapping that
-				// cannot be read is reported and the others are still restored.
-				$output->warning("Could not restore the ZGW field names of the {$resourceKey} mapping: ".$e->getMessage());
-			}
-		}
-
-		if ($restored > 0) {
-			$output->info("Restored the ZGW field names of {$restored} stored ZGW mapping(s).");
-		}
-	}//end restoreZgwWireNames()
-
-	/**
-	 * Restore the ZGW field names of one stored mapping.
-	 *
-	 * @param string $resourceKey The mapping's resource key.
-	 *
-	 * @return int 1 when the stored mapping changed, else 0.
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
-	 */
-	private function restoreWireNamesOf(string $resourceKey): int {
-		if ($this->zgwMappingService->hasMapping($resourceKey) === false) {
-			return 0;
-		}
-
-		$existing = $this->zgwMappingService->getMapping($resourceKey);
-		if ($existing === null) {
-			return 0;
-		}
-
-		$renamed = ZgwWireNames::restore(mapping: $existing);
-		if ($renamed === $existing) {
-			return 0;
-		}
-
-		$this->zgwMappingService->saveMapping(resourceKey: $resourceKey, config: $renamed);
-
-		return 1;
-	}//end restoreWireNamesOf()
 
 	/**
 	 * Get the default mapping configurations for all 12 ZGW resources.

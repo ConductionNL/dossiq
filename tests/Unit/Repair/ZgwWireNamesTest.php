@@ -53,57 +53,83 @@ class ZgwWireNamesTest extends TestCase {
 		return $mappings;
 	}//end defaults()
 
+	/**
+	 * No default mapping answers or filters on a translated ZGW name.
+	 *
+	 * @return void
+	 */
 	public function testNoDefaultMappingCarriesATranslatedZgwName(): void {
 		foreach ($this->defaults() as $name => $mapping) {
 			$renames = (ZgwWireNames::RENAMES[$mapping['zgwResource']] ?? []);
 			foreach (array_keys($renames['property'] ?? []) as $old) {
-				$this->assertArrayNotHasKey($old, $mapping['propertyMapping'], "$name answers '$old'");
-				$this->assertNotContains($old, ($mapping['nullableFields'] ?? []), "$name lists '$old' as nullable");
+				$this->assertArrayNotHasKey(key: $old, array: $mapping['propertyMapping'], message: "$name answers '$old'");
+				$this->assertNotContains(needle: $old, haystack: ($mapping['nullableFields'] ?? []), message: "$name lists '$old' as nullable");
 			}
 
 			foreach (array_keys($renames['query'] ?? []) as $old) {
-				$this->assertArrayNotHasKey($old, ($mapping['queryParameterMapping'] ?? []), "$name filters on '$old'");
+				$this->assertArrayNotHasKey(key: $old, array: ($mapping['queryParameterMapping'] ?? []), message: "$name filters on '$old'");
 			}
 		}
 	}//end testNoDefaultMappingCarriesATranslatedZgwName()
 
+	/**
+	 * Every restored name is read by its reverse mapping, or is an output-only field.
+	 *
+	 * @return void
+	 */
 	public function testEveryRestoredNameIsOneTheReverseMappingReadsOrAnOutputOnlyField(): void {
 		$outputOnly = ['zaaktype', 'registratiedatum'];
 		foreach ($this->defaults() as $name => $mapping) {
 			$read = implode(' ', array_map('strval', ($mapping['reverseMapping'] ?? [])));
 			foreach (array_values((ZgwWireNames::RENAMES[$mapping['zgwResource']]['property'] ?? [])) as $new) {
 				$this->assertTrue(
-					str_contains($read, '{{ '.$new) || in_array($new, $outputOnly, true),
-					"$name answers '$new', which its reverse mapping does not read"
+					condition: str_contains($read, '{{ '.$new) || in_array($new, $outputOnly, true),
+					message: "$name answers '$new', which its reverse mapping does not read"
 				);
 			}
 		}
 	}//end testEveryRestoredNameIsOneTheReverseMappingReadsOrAnOutputOnlyField()
 
+	/**
+	 * The zaak mapping answers and filters in ZGW names.
+	 *
+	 * @return void
+	 */
 	public function testTheZaakSpeaksZgw(): void {
 		$keys = array_keys(CaseResourceMappings::CASE['propertyMapping']);
 
 		foreach (['toelichting', 'zaaktype', 'registratiedatum', 'einddatum'] as $zgw) {
-			$this->assertContains($zgw, $keys);
+			$this->assertContains(needle: $zgw, haystack: $keys);
 		}
 
-		$this->assertSame(['zaaktype', 'einddatum'], array_values(array_intersect(['zaaktype', 'einddatum'], array_keys(CaseResourceMappings::CASE['queryParameterMapping']))));
+		$queryKeys = array_keys(CaseResourceMappings::CASE['queryParameterMapping']);
+		$this->assertSame(expected: ['zaaktype', 'einddatum'], actual: array_values(array_intersect(['zaaktype', 'einddatum'], $queryKeys)));
 	}//end testTheZaakSpeaksZgw()
 
+	/**
+	 * Restore renames in place, and a key already in ZGW form wins.
+	 *
+	 * @return void
+	 */
 	public function testRestoreRenamesInPlaceAndKeepsWhatIsAlreadyZgw(): void {
-		$restored = ZgwWireNames::restore(
+		$restored = (new ZgwWireNames())->restore(
 			mapping: [
 				'zgwResource' => 'decision',
 				'propertyMapping' => ['url' => 'u', 'notes' => '{{ explanation }}', 'toelichting' => 'kept', 'date' => '{{ decisionDate }}'],
 			]
 		);
 
-		$this->assertSame(['url' => 'u', 'toelichting' => 'kept', 'datum' => '{{ decisionDate }}'], $restored['propertyMapping']);
+		$this->assertSame(expected: ['url' => 'u', 'toelichting' => 'kept', 'datum' => '{{ decisionDate }}'], actual: $restored['propertyMapping']);
 	}//end testRestoreRenamesInPlaceAndKeepsWhatIsAlreadyZgw()
 
+	/**
+	 * A mapping of a resource without renames is left as it is.
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownResourceIsLeftAlone(): void {
 		$mapping = ['zgwResource' => 'abonnement', 'propertyMapping' => ['notes' => 'x'], 'nullableFields' => ['endDate']];
 
-		$this->assertSame($mapping, ZgwWireNames::restore(mapping: $mapping));
+		$this->assertSame(expected: $mapping, actual: (new ZgwWireNames())->restore(mapping: $mapping));
 	}//end testAnUnknownResourceIsLeftAlone()
 }//end class
