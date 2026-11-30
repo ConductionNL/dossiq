@@ -83,7 +83,7 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 	 */
 	private function schema(): array {
 		$schema = ($this->config['components']['schemas']['substitution'] ?? null);
-		$this->assertIsArray($schema, 'the merged register defines the substitution schema');
+		$this->assertIsArray(actual: $schema, message: 'the merged register defines the substitution schema');
 
 		return $schema;
 	}//end schema()
@@ -97,8 +97,8 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 	public function testStaffRegisterASubstitution(): void {
 		$block = ($this->schema()['authorization'] ?? null);
 
-		$this->assertIsArray($block, 'without a block OpenRegister refuses a non-admin create on the schema');
-		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service'], $block['create']);
+		$this->assertIsArray(actual: $block, message: 'without a block OpenRegister refuses a non-admin create on the schema');
+		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service'], actual: $block['create']);
 	}//end testStaffRegisterASubstitution()
 
 	/**
@@ -111,10 +111,10 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 		$block = $this->schema()['authorization'];
 
 		foreach (['read', 'update'] as $verb) {
-			$this->assertSame(self::INVOLVED, $block[$verb], $verb);
-			$this->assertNotContains('dossiq-medewerkers', $block[$verb], $verb . ' is not for all staff');
-			$this->assertNotContains('public', $block[$verb], $verb);
-			$this->assertNotContains('authenticated', $block[$verb], $verb . ' is never open to every account');
+			$this->assertSame(expected: self::INVOLVED, actual: $block[$verb], message: $verb);
+			$this->assertNotContains(needle: 'dossiq-medewerkers', haystack: $block[$verb], message: $verb . ' is not for all staff');
+			$this->assertNotContains(needle: 'public', haystack: $block[$verb], message: $verb);
+			$this->assertNotContains(needle: 'authenticated', haystack: $block[$verb], message: $verb . ' is never open to every account');
 		}
 	}//end testTheRowIsForThePeopleItNames()
 
@@ -125,7 +125,7 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodyIsGrantedADelete(): void {
-		$this->assertArrayNotHasKey('delete', $this->schema()['authorization']);
+		$this->assertArrayNotHasKey(key: 'delete', array: $this->schema()['authorization']);
 	}//end testNobodyIsGrantedADelete()
 
 	/**
@@ -143,7 +143,7 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 				}
 
 				foreach (array_keys($entry['match']) as $property) {
-					$this->assertArrayHasKey($property, $schema['properties'], $verb . ' matches ' . $property);
+					$this->assertArrayHasKey(key: $property, array: $schema['properties'], message: $verb . ' matches ' . $property);
 				}
 			}
 		}
@@ -156,7 +156,7 @@ final class SubstitutionSchemaAuthorizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVersionsMove(): void {
-		$this->assertTrue(version_compare((string)$this->schema()['version'], '1.0.1', '>'));
-		$this->assertTrue(version_compare((string)$this->config['info']['version'], '0.20.110', '>'));
+		$this->assertTrue(condition: version_compare((string)$this->schema()['version'], '1.0.1', '>'));
+		$this->assertTrue(condition: version_compare((string)$this->config['info']['version'], '0.20.110', '>'));
 	}//end testTheVersionsMove()
 }//end class
