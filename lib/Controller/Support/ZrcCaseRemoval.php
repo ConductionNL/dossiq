@@ -32,10 +32,9 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -57,6 +56,13 @@ class ZrcCaseRemoval {
 	private const ZGW_API = 'zaken';
 
 	/**
+	 * The calls on the object service for an object of a mapped schema.
+	 *
+	 * @var MappedObjectCalls
+	 */
+	private readonly MappedObjectCalls $objects;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface          $zgwService          The shared ZGW service.
@@ -70,6 +76,7 @@ class ZrcCaseRemoval {
 		private readonly IL10N $l10n,
 		private readonly CaseRelationServiceInterface $caseRelationService,
 	) {
+		$this->objects = new MappedObjectCalls();
 	}//end __construct()
 
 	/**
@@ -108,13 +115,7 @@ class ZrcCaseRemoval {
 	 */
 	private function findCaseOrNull(object $objectService, array $mappingConfig, string $uuid): mixed {
 		try {
-			$caseObj = $objectService->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
+			$caseObj = $this->objects->find(objectService: $objectService, uuid: $uuid, mapping: $mappingConfig);
 		} catch (\Throwable $e) {
 			$caseObj = null;
 		}
@@ -189,7 +190,7 @@ class ZrcCaseRemoval {
 	 */
 	public function deleteCaseObject(object $objectService, string $uuid): ?JSONResponse {
 		try {
-			$objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
+			$this->objects->delete(objectService: $objectService, uuid: $uuid);
 			return null;
 		} catch (HookStoppedException $stopped) {
 			$held = CaseHeldException::fromHookErrors(errors: $stopped->getErrors());
