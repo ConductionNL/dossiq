@@ -36,9 +36,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentIntegrityVerifierInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -60,7 +60,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService  $settingsService OpenRegister access and the configured register and schema.
-	 * @param IRootFolder      $rootFolder      The files, read as the system.
+	 * @param OwnedFileFinder  $files           The files, read as the system, through their owner's folder.
 	 * @param DocumentDefaults $defaults        Hashes a file the way it was hashed when stored.
 	 * @param IAppConfig       $appConfig       Keeps where the next run starts.
 	 *
@@ -68,7 +68,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly IRootFolder $rootFolder,
+		private readonly OwnedFileFinder $files,
 		private readonly DocumentDefaults $defaults,
 		private readonly IAppConfig $appConfig,
 	) {
@@ -232,13 +232,11 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * @param int $fileId The file id.
 	 *
 	 * @return array<string, mixed> The integrity block.
+	 *
+	 * @spec openspec/specs/document-integrity-check/spec.md
 	 */
 	private function firstHashOf(int $fileId): array {
-		$node = null;
-		if ($fileId > 0) {
-			$node = $this->rootFolder->getFirstNodeById(id: $fileId);
-		}
-
+		$node = $this->files->byId(fileId: $fileId);
 		if ($node instanceof File === false) {
 			return [];
 		}
@@ -258,13 +256,11 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * @param int    $fileId The file id.
 	 *
 	 * @return string `unchanged`, `changed`, `missing`, or `unchecked` when the file is too large to hash.
+	 *
+	 * @spec openspec/specs/document-integrity-check/spec.md
 	 */
 	private function statusOf(string $stored, int $fileId): string {
-		$node = null;
-		if ($fileId > 0) {
-			$node = $this->rootFolder->getFirstNodeById(id: $fileId);
-		}
-
+		$node = $this->files->byId(fileId: $fileId);
 		if ($node instanceof File === false) {
 			return 'missing';
 		}
