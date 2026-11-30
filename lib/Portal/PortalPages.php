@@ -156,13 +156,14 @@ class PortalPages {
 	}//end residentPages()
 
 	/**
-	 * The two list pages that stay as they were: the messages and the requests.
+	 * The list pages: the messages, the requests and the cases shared with the resident.
 	 *
 	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
 	 *
 	 * @return array<int, array<string, mixed>> The pages, those whose collection is declared.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	private function residentListPages(ResidentPortal $portal): array {
 		$collections = $portal->collections;
@@ -191,8 +192,38 @@ class PortalPages {
 			$pages[] = $page;
 		}//end foreach
 
+		if ($this->declares(rows: $collections, id: SharedCaseCollection::ID) === true) {
+			$pages[] = $this->sharedCasesPage(portal: $portal);
+		}
+
 		return $pages;
 	}//end residentListPages()
+
+	/**
+	 * The page of the cases shared with the resident: the list and the case,
+	 * and no start point. A create action on the case schema starts on its own
+	 * page, never here, because a shared case is somebody else's application.
+	 *
+	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
+	 */
+	private function sharedCasesPage(ResidentPortal $portal): array {
+		$id = SharedCaseCollection::ID;
+
+		return [
+			'id' => $id,
+			'label' => ($portal->labels[$id] ?? 'Gedeelde zaken'),
+			'group' => $portal->group,
+			'menu' => false,
+			'blocks' => [
+				['type' => 'collection', 'collection' => $id],
+				['type' => 'detail', 'collection' => $id],
+			],
+		];
+	}//end sharedCasesPage()
 
 	/**
 	 * One page for every start point no page offers yet.
