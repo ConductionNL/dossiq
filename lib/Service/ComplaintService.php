@@ -277,7 +277,14 @@ class ComplaintService implements ComplaintServiceInterface {
 	}//end listComplaints()
 
 	/**
-	 * Update a complaint.
+	 * Update a complaint: the given fields over the stored complaint.
+	 *
+	 * OpenRegister's save with a uuid REPLACES the object, so a partial
+	 * payload (a status move is `['status' => ...]`) was saved without the
+	 * required subject, description and receipt date and refused, and every
+	 * complaint transition answered 500. The stored complaint is therefore read
+	 * first and the change merged over it; its `@self` metadata is OpenRegister's
+	 * and is not written back.
 	 *
 	 * @param string $id Complaint UUID
 	 * @param array<string, mixed> $data Updated data
@@ -289,6 +296,10 @@ class ComplaintService implements ComplaintServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
 	 */
 	public function updateComplaint(string $id, array $data): array {
+		$current = ($this->getComplaint(id: $id) ?? []);
+		unset($current['@self']);
+		$data = array_merge($current, $data);
+
 		$result = $this->store->update(id: $id, object: $data);
 
 		if (is_array($result) === true) {
