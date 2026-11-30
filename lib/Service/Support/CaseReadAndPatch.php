@@ -114,6 +114,44 @@ final class CaseReadAndPatch {
 	}//end patch()
 
 	/**
+	 * Write fields the case schema declares readOnly, as the system, or a refusal.
+	 *
+	 * `readOnly` means no client may write the field: OpenRegister refuses a
+	 * changed value from every caller ("Cannot modify readOnly property") and
+	 * lets it through only inside its system context, where the server stamps
+	 * its own account of what happened. So only stamps go through here, and only
+	 * after the caller's own write of the same act was accepted under their
+	 * rights: this never decides whether the caller may change the case.
+	 *
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $stamps The readOnly fields to write.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException With code `case_not_found` or `<act>_write_failed`.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-attention-flag-is-raised-and-cleared-with-a-written-reason-req-mrk-01
+	 */
+	public function patchStamps(string $caseId, array $stamps): void {
+		$target = $this->target();
+		try {
+			$this->runAsSystemIfAvailable(
+				objectService: $target['objectService'],
+				operation: fn () => $this->patchObjectAsArray(
+					objectService: $target['objectService'],
+					register: $target['register'],
+					schema: $target['schema'],
+					id: $caseId,
+					changes: $stamps
+				)
+			);
+		} catch (Throwable $e) {
+			$this->warn(warning: $this->act . ' stamp write failed: ' . $e->getMessage(), context: ['caseId' => $caseId]);
+			throw new RuntimeException($this->act . '_write_failed');
+		}
+	}//end patchStamps()
+
+	/**
 	 * The OpenRegister seam and the case schema, or a refusal.
 	 *
 	 * @return array{objectService: object, register: string, schema: string} The three.
