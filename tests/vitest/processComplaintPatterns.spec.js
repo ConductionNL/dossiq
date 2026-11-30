@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqProcesanalyse ends with "Klachten: terugkerende patronen": four
+ * Board DqProcessAnalysis ends with "Klachten: terugkerende patronen": four
  * figures against their targets, the system report, complaints per category,
  * department, channel and month, and the handling time per category. All of
  * it reads one endpoint, and none of it is drawn before that endpoint answers.
@@ -21,7 +21,7 @@ const IDS = ['pm-complaint-kpis', 'pm-complaint-finding', 'pm-complaints-by-cate
 const widget = (id) => page.config.widgets.find((entry) => entry.id === id)
 const placed = (id) => page.config.layout.find((entry) => entry.widgetId === id)
 
-describe('complaint patterns on the process analysis page (DqProcesanalyse)', () => {
+describe('complaint patterns on the process analysis page (DqProcessAnalysis)', () => {
 	it('places the cards under the existing ones, in the board\'s order', () => {
 		const assignee = placed('pm-dwell-by-assignee')
 		const ys = IDS.map((id) => placed(id).gridY)

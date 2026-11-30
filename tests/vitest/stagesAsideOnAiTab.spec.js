@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakAssistent r34: beside the AI oversight tab the case header draws no
+ * DqCaseAssistant r34: beside the AI oversight tab the case header draws no
  * stages bars, as the what-now card and the stage action stand aside there
  * (the page stood 87px low under the bars). Needs nextcloud-vue
  * fix/r34-header-widget-follows-tab; before it the key is ignored.

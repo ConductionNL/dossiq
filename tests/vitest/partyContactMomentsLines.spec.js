@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie: each latest contact moment reads
+ * Boards DqContact and DqOrganisation: each latest contact moment reads
  * "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0070", the count sits at the
  * right of the card title.
  *

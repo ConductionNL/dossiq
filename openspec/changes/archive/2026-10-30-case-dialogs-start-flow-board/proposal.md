@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDialogen draws Flow starten with the case type's flows under the legend "Deelproces", each with its one-line
+DqCaseDialogs draws Flow starten with the case type's flows under the legend "Deelproces", each with its one-line
 description, the line "Alleen flows die het zaaktype toestaat." beneath them, and "Starten" as the confirm. The dialog
 listed the flows without a legend or that line and confirmed with "Uitvoeren".
 

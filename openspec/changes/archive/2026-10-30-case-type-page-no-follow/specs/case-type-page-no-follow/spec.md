@@ -19,4 +19,4 @@ The `CaseTypeDetail` page SHALL set `follow: false`, and no menu structure profi
 #### Scenario: Case type header
 
 - **GIVEN** a case type page in any menu structure profile
-- **THEN** the header shows its actions without a Follow toggle or follower count, as on board DqZaaktypeOverzicht
+- **THEN** the header shows its actions without a Follow toggle or follower count, as on board DqCaseTypeOverview

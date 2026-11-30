@@ -419,7 +419,7 @@ test.describe('A saved view is managed from the side panel', () => {
 		await manageEntry(page, 'delete', id).click()
 		const dialog = deleteDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		// The board's sentence (DqFilterVerwijderen): the view named in it, then what stays in the
+		// The board's sentence (DqDeleteFilter): the view named in it, then what stays in the
 		// Cases page's words (nextcloud-vue savedViewDeleteStays, "The cases themselves stay.").
 		const name = `${RUN_PREFIX} Zin`
 		await expect(dialog, 'the confirm reads the board\'s sentence').toContainText(new RegExp(

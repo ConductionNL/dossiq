@@ -15,7 +15,7 @@ days to its deadline ("Woo-verzoek, termijn over 4 dagen"; "termijn vandaag"; "N
 oudste zaak in de wachtrij" when that case has no type or no deadline. The team queue's "Wacht het langst" tile SHALL
 show it as its caption in the error tone.
 
-#### Scenario: DqTeamwachtrij
+#### Scenario: DqTeamQueue
 
 - GIVEN the oldest unassigned case is a Woo-verzoek waiting 6 days with its deadline in 4 days
 - THEN the tile reads "6 dagen" over "Woo-verzoek, termijn over 4 dagen" in red

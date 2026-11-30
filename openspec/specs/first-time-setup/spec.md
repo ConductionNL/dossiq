@@ -7,7 +7,7 @@ Give dossiq a first-time setup flow that (a) is rendered by the abstract `CnSetu
 
 ### Requirement: REQ-SETUP-PRO-001 — dossiq Declares Its Setup Steps In The Manifest
 
-dossiq SHALL declare a `setup` block in `src/manifest.json` whose steps follow board DqInstellen's stepper, in its order: Welkom (`welcome`), Voorbeeldgegevens (`demo-data`, with `load-demo-data` behind it), Organisatie (`organisation-details`), Huisstijl (`house-style`), Zaaktypen (`case-types`) and Klaar (`done`, the summary board DqInstellenKlaar draws), and SHALL set `completionConfigKey` to `setup_completed_version`. The stepper SHALL read "Dossiq instellen, stap <n> van 6".
+dossiq SHALL declare a `setup` block in `src/manifest.json` whose steps follow board DqSetup's stepper, in its order: Welkom (`welcome`), Voorbeeldgegevens (`demo-data`, with `load-demo-data` behind it), Organisatie (`organisation-details`), Huisstijl (`house-style`), Zaaktypen (`case-types`) and Klaar (`done`, the summary board DqSetupDone draws), and SHALL set `completionConfigKey` to `setup_completed_version`. The stepper SHALL read "Dossiq instellen, stap <n> van 6".
 
 dossiq SHALL NOT declare a `seed` step. The requirement used to mandate one, and the step was retired while the bezwaar/beroep seed data was parked and every click answered 422. The `seed` ACTION stays and installs the on-request `bezwaar-beroep` package (case-types REQ-CT-50); offering it in the wizard again is a product choice that has not been made.
 
@@ -295,7 +295,7 @@ The Organisation step SHALL write the name and logo address onto the active Open
 
 ### Requirement: The house style is handed to Thematiq
 
-The House style step SHALL require the Thematiq app. The stepper SHALL keep Huisstijl as step 4 of 6 either way, as board DqInstellen draws it. Where Thematiq is not installed, the wizard SHALL pass over the step, and the Klaar summary (board DqInstellenKlaar) SHALL list Huisstijl as "Overgeslagen: de huisstijl regel je in Thematiq, niet hier", naming Thematiq as the screen that sets it.
+The House style step SHALL require the Thematiq app. The stepper SHALL keep Huisstijl as step 4 of 6 either way, as board DqSetup draws it. Where Thematiq is not installed, the wizard SHALL pass over the step, and the Klaar summary (board DqSetupDone) SHALL list Huisstijl as "Overgeslagen: de huisstijl regel je in Thematiq, niet hier", naming Thematiq as the screen that sets it.
 
 #### Scenario: Without Thematiq the step is skipped
 @e2e exclude the skip is CnSetupWizard's `requires` behaviour, tested in nextcloud-vue; the declaration is checked by `tests/validate-manifest.js`

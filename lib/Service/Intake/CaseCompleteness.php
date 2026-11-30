@@ -404,13 +404,13 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FilledValue is the one stateless filled-in check shared with derived status.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isAnswered(mixed $value): bool {
 		if ($value === null) {
 			return false;
 		}
 
-		return FilledValue::isFilled(value: $value);
+		return (new FilledValue())->isFilled(value: $value);
 	}//end isAnswered()
 }//end class

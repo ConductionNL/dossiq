@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakLocatie: the search field is labelled "Adres zoeken" above the field,
+ * DqCaseLocation: the search field is labelled "Adres zoeken" above the field,
  * and the map is a preview of the chosen address without fit, locate or
  * fullscreen buttons.
  */
@@ -55,8 +55,8 @@ describe('the location dialog as the board draws it', () => {
 	})
 })
 
-describe('the Locaties card as DqZaakMeer draws it', () => {
-	// DqZaak and DqZaakMeer draw the card's map 120px high with zoom (+, -) and
+describe('the Locaties card as DqCaseMore draws it', () => {
+	// DqCase and DqCaseMore draw the card's map 120px high with zoom (+, -) and
 	// fit-all buttons, and no locate or fullscreen button.
 	it('is a short map with zoom and fit, without locate or fullscreen', () => {
 		const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))

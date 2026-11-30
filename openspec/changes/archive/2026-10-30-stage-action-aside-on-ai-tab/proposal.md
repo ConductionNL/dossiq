@@ -2,7 +2,7 @@
 
 ## Why
 
-COMPDIFF r25b DqZaakAssistent: on the AI oversight tab the what-now card stands aside, and the page put the stage's "Volgende stap" in the header instead (five header buttons, the board draws four).
+COMPDIFF r25b DqCaseAssistant: on the AI oversight tab the what-now card stands aside, and the page put the stage's "Volgende stap" in the header instead (five header buttons, the board draws four).
 
 ## What changes
 

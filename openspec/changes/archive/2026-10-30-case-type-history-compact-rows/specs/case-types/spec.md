@@ -4,9 +4,9 @@
 
 ### Requirement: The case type Historie card draws compact rows
 
-The side card Historie of a case type SHALL draw its stacked rows compact, 10px above and below, as DqZaaktype draws them.
+The side card Historie of a case type SHALL draw its stacked rows compact, 10px above and below, as DqCaseType draws them.
 
-#### Scenario: DqZaaktype Historie
+#### Scenario: DqCaseType Historie
 
 - **GIVEN** the case type page on Fasen en taken in the board look
 - **WHEN** its Historie card lists "Versie 4 gepubliceerd" with "Lars de Koning · 2 okt"

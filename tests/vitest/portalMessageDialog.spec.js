@@ -185,7 +185,7 @@ describe('PortalMessageDialog', () => {
 		expect(wrapper.emitted('close')).toBeTruthy()
 	})
 
-	it('tells the page a reply on this case was sent, so a saved draft is cleared (DqZaakContact)', async () => {
+	it('tells the page a reply on this case was sent, so a saved draft is cleared (DqCaseContact)', async () => {
 		mockBusEmit.mockReset()
 		const wrapper = mountDialog()
 		await flushPromises()

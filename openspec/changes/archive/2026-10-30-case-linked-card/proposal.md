@@ -3,7 +3,7 @@
 ## Why
 
 The case page showed planninq's projects as an undesigned widget of its own ("0 Projecten", a sentence and two buttons).
-DqZaak, the canon, draws projects inside the "Gekoppeld" side card with the other apps' links: "Leges en betalingen,
+DqCase, the canon, draws projects inside the "Gekoppeld" side card with the other apps' links: "Leges en betalingen,
 contract en projecten: niets gekoppeld", then "Nieuw project" and "Openen in planninq".
 
 ## What changes

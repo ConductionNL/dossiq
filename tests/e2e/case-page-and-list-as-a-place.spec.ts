@@ -216,7 +216,7 @@ test.describe('A case opens beside the list it came from', () => {
 			'the queue never scrolled, so this run cannot tell a kept position from a lost one',
 		).toBeGreaterThan(0)
 
-		// Round 6 (9 Oct, boards DqWachtrij/DqZaak): no board draws a split
+		// Round 6 (9 Oct, boards DqWachtrij/DqCase): no board draws a split
 		// pane, a row opens the case as its own page (caseListPlace.spec.js
 		// pins that no page declares splitView). The position the requirement
 		// asks for is the one the handler comes back to.

@@ -5,7 +5,7 @@
 "Case types in my menu" SHALL show, beside every chosen case type and every
 case type it offers to add, the number of open cases of that type the user may
 see, as "{n} open cases" (nl "{n} open zaken"), as the board
-`DqPersoonlijkeInstellingen` draws it.
+`DqPersonalSettings` draws it.
 
 The numbers SHALL come from one aggregate query per load: a terms facet on the
 case's `caseType` over open cases, never one query per case type. A case is

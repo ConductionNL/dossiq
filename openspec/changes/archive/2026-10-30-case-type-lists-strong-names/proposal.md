@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaaktypeStatussen draws status and result names 14px at 600 without an underline, a status with its list colour as a
+DqCaseTypeStatuses draws status and result names 14px at 600 without an underline, a status with its list colour as a
 dot before the name, and archival actions in sentence case ("Vernietigen"). Live drew underlined 15px links, no dot,
 and the stored codes ("vernietigen"). Decided 25 Oct (coordinator).
 

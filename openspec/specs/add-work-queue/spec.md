@@ -29,7 +29,7 @@ openregister `isnull-filter-operator`.
 
 #### Scenario: The queue narrows by case type
 
-- **WHEN** a handler picks a case type's chip on the queue's toolbar (board DqTeamwachtrij; the chips are the case types with waiting work, after "All types")
+- **WHEN** a handler picks a case type's chip on the queue's toolbar (board DqTeamQueue; the chips are the case types with waiting work, after "All types")
 - **THEN** the rows are the unassigned open cases of that case type
 - **AND** the rows drawn on the page are rows of that answer, the waiting case of that type among them
 

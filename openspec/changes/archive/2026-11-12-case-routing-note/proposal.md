@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTeamwachtrij draws a line on a queue row saying why the case stands there: a refused move to another team, or a submission that opened several cases and missed a destination. Today only the person who acted sees the refusal, and the fan-out result is gone after the answer. Ruben accepted one routing note on the case (6 Nov).
+Board DqTeamQueue draws a line on a queue row saying why the case stands there: a refused move to another team, or a submission that opened several cases and missed a destination. Today only the person who acted sees the refusal, and the fan-out result is gone after the answer. Ruben accepted one routing note on the case (6 Nov).
 
 ## What changes
 

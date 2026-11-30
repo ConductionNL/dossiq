@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaakHistorie draws "Notitie toevoegen" as a card of its own under
+Board DqCaseHistory draws "Notitie toevoegen" as a card of its own under
 "Historie van de zaak". Live drew the note form inside the history card.
 
 ## What changes

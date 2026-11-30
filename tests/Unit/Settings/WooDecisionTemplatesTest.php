@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The template library ships the Woo decision letters DqDocumentGenereren
+ * The template library ships the Woo decision letters DqGenerateDocument
  * offers: partly public (version 3) and public (version 2).
  *
  * @category Test

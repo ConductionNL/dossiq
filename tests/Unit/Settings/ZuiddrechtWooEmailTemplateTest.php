@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakEmail: the Woo case type's e-mail template
+ * Example data for DqCaseEmail: the Woo case type's e-mail template
  * "Ontvangstbevestiging Woo", version 2 active over version 1.
  *
  * @category Test

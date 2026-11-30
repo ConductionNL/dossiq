@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer draws "Samenvoegen tot pdf" in the band over the ticked
+DqManageDocuments draws "Samenvoegen tot pdf" in the band over the ticked
 documents. The coordinator decided (24 Oct) to build it when filinq already
 merges: it does (filinq merge-documents-to-pdf, DocumentMergeService), so
 dossiq hands the files to filinq the way it already hands a document to

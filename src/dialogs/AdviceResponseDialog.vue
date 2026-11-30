@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  The consulted department gives its advice on a case (board DqZaak,
+  The consulted department gives its advice on a case (board DqCase,
   "Advies uitbrengen").
 
   A conclusion, a summary, and the conditions the department's form asks it

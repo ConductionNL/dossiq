@@ -2619,11 +2619,11 @@
 						"name": "einddatumBoekjaar"
 					}
 				},
-				"veld-uitersteDeponeerdatum": {
+				"veld-vaststellingsdatum": {
 					"schema": "propertyDefinition",
 					"where": {
 						"caseType": "{{lookup:caseType}}",
-						"name": "uitersteDeponeerdatum"
+						"name": "vaststellingsdatum"
 					}
 				},
 				"veld-grootteklasse": {
@@ -2697,9 +2697,9 @@
 						"value": "{{date:-334}}"
 					},
 					{
-						"propertyDefinition": "{{lookup:veld-uitersteDeponeerdatum}}",
-						"name": "uitersteDeponeerdatum",
-						"value": "{{date:-22}}"
+						"propertyDefinition": "{{lookup:veld-vaststellingsdatum}}",
+						"name": "vaststellingsdatum",
+						"value": "{{date:-30}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-grootteklasse}}",

@@ -11407,7 +11407,7 @@
 	"specScreens": {
 		"ai-oversight-log": {
 			"board": [
-				"DqZaakAssistent"
+				"DqCaseAssistant"
 			]
 		},
 		"app-metadata-claims": {
@@ -11428,25 +11428,25 @@
 		},
 		"avg-processing-surface": {
 			"board": [
-				"DqZaken",
-				"DqZaak"
+				"DqCases",
+				"DqCase"
 			]
 		},
 		"bag-location-save-validation": {
 			"board": [
-				"DqZaakLocatie"
+				"DqCaseLocation"
 			]
 		},
 		"bag-register-adapter": {
 			"board": [
-				"DqZaakLocatie",
-				"DqInstellingen"
+				"DqCaseLocation",
+				"DqSettings"
 			]
 		},
 		"beroep-escalation": {
 			"board": [
-				"DqZaak",
-				"DqZaaktypen"
+				"DqCase",
+				"DqCaseTypes"
 			]
 		},
 		"beta-alignment": {
@@ -11455,19 +11455,19 @@
 		},
 		"bezwaar-advisory-committee": {
 			"board": [
-				"DqZaak"
+				"DqCase"
 			]
 		},
 		"bezwaar-rest-api": {
 			"board": [
-				"DqZaken",
-				"DqZaak"
+				"DqCases",
+				"DqCase"
 			]
 		},
 		"brk-woz-register-adapters": {
 			"board": [
-				"DqZaakLocatie",
-				"DqInstellingen"
+				"DqCaseLocation",
+				"DqSettings"
 			]
 		},
 		"brp-register": {
@@ -11477,17 +11477,17 @@
 		},
 		"burger-notifications": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"case-assistant-via-hermiq": {
 			"board": [
-				"DqZaakAssistent"
+				"DqCaseAssistant"
 			]
 		},
 		"case-message-opt-out": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"case-status-machinery": {
@@ -11496,12 +11496,12 @@
 		},
 		"case-type-seed-data": {
 			"board": [
-				"DqZaaktypen"
+				"DqCaseTypes"
 			]
 		},
 		"contract-decision-delegation": {
 			"board": [
-				"DqContracten"
+				"DqContracts"
 			]
 		},
 		"docs-product-pages": {
@@ -11526,8 +11526,8 @@
 		},
 		"dossiq-config-to-settings": {
 			"board": [
-				"DqInstellingen",
-				"DqInstellingenAlgemeen"
+				"DqSettings",
+				"DqSettingsGeneral"
 			]
 		},
 		"dossiq-object-store": {
@@ -11536,22 +11536,22 @@
 		},
 		"dossiq-procurement-compliance": {
 			"board": [
-				"DqAanbesteding"
+				"DqTender"
 			]
 		},
 		"dossiq-procurement-contract-lifecycle": {
 			"board": [
-				"DqContracten"
+				"DqContracts"
 			]
 		},
 		"dossiq-procurement-evaluation-award": {
 			"board": [
-				"DqAanbesteding"
+				"DqTender"
 			]
 		},
 		"dossiq-procurement-publication-platform": {
 			"board": [
-				"DqAanbesteding"
+				"DqTender"
 			]
 		},
 		"dossiq-procurement-spend-analytics-integration": {
@@ -11560,34 +11560,34 @@
 		},
 		"dossiq-procurement-supplier-management": {
 			"board": [
-				"DqContracten"
+				"DqContracts"
 			]
 		},
 		"dossiq-procurement-system-integration": {
 			"board": [
-				"DqInstellingen"
+				"DqSettings"
 			]
 		},
 		"dossiq-procurement-tender-management": {
 			"board": [
-				"DqAanbesteding"
+				"DqTender"
 			]
 		},
 		"dossiq-sociaal-domein-avg-consent": {
 			"board": [
-				"DqSociaalDomein"
+				"DqSocialDomain"
 			]
 		},
 		"dossiq-sociaal-domein-jeugdwet": {
 			"board": [
-				"DqSociaalDomein",
-				"DqZaaktypen"
+				"DqSocialDomain",
+				"DqCaseTypes"
 			]
 		},
 		"dossiq-sociaal-domein-participatiewet": {
 			"board": [
-				"DqSociaalDomein",
-				"DqZaaktypen"
+				"DqSocialDomain",
+				"DqCaseTypes"
 			]
 		},
 		"dossiq-store-migration": {
@@ -11600,19 +11600,19 @@
 		},
 		"dso-omgevingsloket-client": {
 			"board": [
-				"DqInstellingen",
-				"DqVthInstellingen"
+				"DqSettings",
+				"DqVthSettings"
 			]
 		},
 		"email-case-matching": {
 			"board": [
-				"DqInstellingen",
-				"DqZaakEmail"
+				"DqSettings",
+				"DqCaseEmail"
 			]
 		},
 		"enforcement-lhs": {
 			"board": [
-				"DqHandhaving"
+				"DqEnforcement"
 			]
 		},
 		"external-integration-test-wiring": {
@@ -11621,12 +11621,12 @@
 		},
 		"features-roadmap": {
 			"board": [
-				"DqFunctionaliteiten"
+				"DqFeatures"
 			]
 		},
 		"financial-integration": {
 			"board": [
-				"DqTermijnen"
+				"DqDeadlines"
 			]
 		},
 		"flow-nodes-to-their-owners": {
@@ -11644,18 +11644,18 @@
 		},
 		"ingebrekestelling": {
 			"board": [
-				"DqTermijnen"
+				"DqDeadlines"
 			]
 		},
 		"inspection-checklists": {
 			"board": [
-				"DqInspectie",
-				"DqVthInstellingen"
+				"DqInspection",
+				"DqVthSettings"
 			]
 		},
 		"inspection-forms-via-forms-leaf": {
 			"board": [
-				"DqInspectie"
+				"DqInspection"
 			]
 		},
 		"kcc-routing": {
@@ -11664,13 +11664,13 @@
 		},
 		"kvk-register": {
 			"board": [
-				"DqOrganisatie"
+				"DqOrganisation"
 			]
 		},
 		"lhs-decision-table": {
 			"board": [
-				"DqHandhaving",
-				"DqVthInstellingen"
+				"DqEnforcement",
+				"DqVthSettings"
 			]
 		},
 		"master-data-management": {
@@ -11679,7 +11679,7 @@
 		},
 		"mcp-integration": {
 			"board": [
-				"DqInstellingen"
+				"DqSettings"
 			]
 		},
 		"migrate-status-engine-to-or-lifecycle": {
@@ -11688,7 +11688,7 @@
 		},
 		"mobiel-inspectie-offline": {
 			"board": [
-				"DqInspectie"
+				"DqInspection"
 			]
 		},
 		"objections-appeals-nav-group": {
@@ -11721,8 +11721,8 @@
 		},
 		"pdok-integration": {
 			"board": [
-				"DqZaakLocatie",
-				"DqZakenKaart"
+				"DqCaseLocation",
+				"DqCasesMap"
 			]
 		},
 		"performance-hardening": {
@@ -11735,7 +11735,7 @@
 		},
 		"process-step-configuration": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"quality-gates": {
@@ -11744,7 +11744,7 @@
 		},
 		"realtime-updates-ui": {
 			"board": [
-				"DqWerkbord"
+				"DqWorkBoard"
 			]
 		},
 		"role-based-step-routing": {
@@ -11757,7 +11757,7 @@
 		},
 		"sla-charts-via-analytics-leaf": {
 			"board": [
-				"DqDoorlooptijd"
+				"DqLeadTime"
 			]
 		},
 		"spec-anchor-convention": {
@@ -11766,17 +11766,17 @@
 		},
 		"stuf-integration": {
 			"board": [
-				"DqInstellingen"
+				"DqSettings"
 			]
 		},
 		"subsidie-settlement-case-costs": {
 			"board": [
-				"DqSubsidie"
+				"DqGrant"
 			]
 		},
 		"subsidieverlening-keten": {
 			"board": [
-				"DqSubsidie"
+				"DqGrant"
 			]
 		},
 		"tenant-auth": {
@@ -11831,12 +11831,12 @@
 		},
 		"termijn-reporting": {
 			"board": [
-				"DqTermijnen"
+				"DqDeadlines"
 			]
 		},
 		"termijn-verification-admin": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"termijnbewaking-schemas": {
@@ -11849,32 +11849,32 @@
 		},
 		"vth-admin-settings": {
 			"board": [
-				"DqVthInstellingen"
+				"DqVthSettings"
 			]
 		},
 		"vth-case-type-seed": {
 			"board": [
-				"DqZaaktypen"
+				"DqCaseTypes"
 			]
 		},
 		"vth-config-foundation": {
 			"board": [
-				"DqVthInstellingen"
+				"DqVthSettings"
 			]
 		},
 		"vth-dso-integration": {
 			"board": [
-				"DqVthInstellingen"
+				"DqVthSettings"
 			]
 		},
 		"vth-lhso-classification": {
 			"board": [
-				"DqHandhaving"
+				"DqEnforcement"
 			]
 		},
 		"vth-mobile-inspection": {
 			"board": [
-				"DqInspectie"
+				"DqInspection"
 			]
 		},
 		"vth-quality-docs": {
@@ -11887,7 +11887,7 @@
 		},
 		"vth-workflow-templates": {
 			"board": [
-				"DqZaaktypen"
+				"DqCaseTypes"
 			]
 		},
 		"webhook-steps-through-integriq": {
@@ -11896,35 +11896,35 @@
 		},
 		"wms-wfs-layers": {
 			"board": [
-				"DqZaakLocatie"
+				"DqCaseLocation"
 			]
 		},
 		"workflow-definition-model": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"workflow-definitions-to-flow": {
 			"board": [
 				"DqFlow",
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"workflow-import-export": {
 			"board": [
-				"DqZaaktypen",
-				"DqCatalogus"
+				"DqCaseTypes",
+				"DqCatalogue"
 			]
 		},
 		"workflow-variants": {
 			"board": [
-				"DqZaaktype"
+				"DqCaseType"
 			]
 		},
 		"zaaktype-versioning": {
 			"board": [
-				"DqZaaktype",
-				"DqZaaktypeOverzicht"
+				"DqCaseType",
+				"DqCaseTypeOverview"
 			]
 		},
 		"zgw-api-mapping": {
@@ -12099,7 +12099,7 @@
 				"spec": "openspec/specs/friendly-case-create-form",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqNieuweZaak"
+					"board": "DqNewCase"
 				},
 				"requirement": [
 					"openspec/specs/friendly-case-create-form :: REQ-FCF-001 The New Case Dialog Is The Plain Form",
@@ -12141,8 +12141,8 @@
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
 						"DqContact",
-						"DqOrganisatie",
-						"DqNieuweZaak"
+						"DqOrganisation",
+						"DqNewCase"
 					]
 				},
 				"requirement": [
@@ -12240,7 +12240,7 @@
 				"owner": "ConductionNL/integriq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakEmail"
+					"board": "DqCaseEmail"
 				},
 				"requirement": [
 					"integriq:openspec/specs/mail-intake :: A mailbox is a source and a message is an object (REQ-MAIL-001)",
@@ -12365,8 +12365,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakGerelateerd",
-						"DqZaakDialogen"
+						"DqCaseRelated",
+						"DqCaseDialogs"
 					]
 				},
 				"requirement": [
@@ -12522,7 +12522,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqTeamwachtrij"
+					"board": "DqTeamQueue"
 				},
 				"requirement": [
 					"openspec/specs/kcc-routing :: A refused intake goes to a named department and role (REQ-TRIAGE-04)",
@@ -12563,7 +12563,7 @@
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
 						"DqDashboard",
-						"DqMijnWerk"
+						"DqMyWork"
 					]
 				},
 				"spec": "openspec/specs/dashboard",
@@ -12611,8 +12611,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaken"
+						"DqCase",
+						"DqCases"
 					]
 				},
 				"requirement": "openregister:openspec/changes/generated-identifier/specs/computed-fields :: A property declares a generated identifier from a sequence and a format"
@@ -12648,7 +12648,7 @@
 				"spec": "openspec/specs/property-definition-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"requirement": [
 					"openspec/specs/property-definition-management :: A case-type field can be every type the engine validates (REQ-PDM-10)"
@@ -12691,8 +12691,8 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqZaaktypeOverzicht",
-						"DqZaaktype"
+						"DqCaseTypeOverview",
+						"DqCaseType"
 					]
 				},
 				"requirement": [
@@ -12745,10 +12745,10 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqTeamwachtrij",
-						"DqAanMijToegewezen",
-						"DqMijnTeam"
+						"DqCase",
+						"DqTeamQueue",
+						"DqAssignedToMe",
+						"DqMyTeam"
 					]
 				},
 				"requirement": [
@@ -12797,8 +12797,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakBetrokkenen",
-						"DqOverdragen"
+						"DqCaseParties",
+						"DqHandOver"
 					]
 				},
 				"requirement": [
@@ -12840,7 +12840,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaken"
+					"board": "DqCases"
 				},
 				"requirement": [
 					"openspec/specs/case-bulk-status-transition :: Bulk actions on the case index"
@@ -12877,7 +12877,7 @@
 				"spec": "openspec/specs/case-types",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/case-types :: Status and result names are strong text, a status with its colour dot",
@@ -12922,8 +12922,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaken"
+						"DqCase",
+						"DqCases"
 					]
 				},
 				"requirement": [
@@ -12962,8 +12962,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakDialogen",
-						"DqZaakMeer"
+						"DqCaseDialogs",
+						"DqCaseMore"
 					]
 				},
 				"requirement": [
@@ -13004,7 +13004,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakGerelateerd"
+					"board": "DqCaseRelated"
 				},
 				"requirement": [
 					"openspec/specs/deelzaak-support :: Sub-case creation from parent case",
@@ -13044,7 +13044,7 @@
 				"spec": "openspec/specs/termijn-pause-extension",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqVolgendeStap"
+					"board": "DqNextStep"
 				},
 				"requirement": [
 					"openspec/specs/termijn-pause-extension :: Suspending from the case page MUST offer the case type's pause reasons",
@@ -13086,7 +13086,7 @@
 				"spec": "openspec/specs/case-management",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqVolgendeStap"
+					"board": "DqNextStep"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: Finish, abort, archive and reopen are four acts (REQ-LIFE-11)"
@@ -13130,7 +13130,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDialogen"
+					"board": "DqCaseDialogs"
 				},
 				"requirement": [
 					"openspec/specs/zaaktype-versioning :: A running case moves to another version only as a named act (REQ-ZV-09)"
@@ -13174,8 +13174,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZakenKaart"
+						"DqCase",
+						"DqCasesMap"
 					]
 				},
 				"requirement": [
@@ -13219,8 +13219,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakGerelateerd",
-						"DqZaakDialogen"
+						"DqCaseRelated",
+						"DqCaseDialogs"
 					]
 				},
 				"requirement": [
@@ -13263,7 +13263,7 @@
 				"spec": "openspec/specs/case-history-surface",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakHistorie"
+					"board": "DqCaseHistory"
 				},
 				"requirement": [
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page",
@@ -13310,8 +13310,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakMeer",
-						"DqZaakDialogen"
+						"DqCaseMore",
+						"DqCaseDialogs"
 					]
 				},
 				"spec": "openspec/specs/case-management",
@@ -13353,8 +13353,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakBetrokkenen"
+						"DqCase",
+						"DqCaseParties"
 					]
 				},
 				"requirement": [
@@ -13408,7 +13408,7 @@
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
 						"DqDashboard",
-						"DqMijnWerk"
+						"DqMyWork"
 					]
 				},
 				"requirement": [
@@ -13457,7 +13457,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/realtime-updates-ui :: The case page subscribes to its object and its runs"
@@ -13500,7 +13500,7 @@
 				"owner": "ConductionNL/portaliq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "PtVoorstelBeoordelen"
+					"board": "PtReviewProposal"
 				},
 				"requirement": [
 					"portaliq:openspec/specs/change-proposal-queue :: A change proposal is a queued object on its subject (REQ-CPQ-001)",
@@ -13548,8 +13548,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakMeer",
-						"DqZaakDialogen"
+						"DqCaseMore",
+						"DqCaseDialogs"
 					]
 				},
 				"requirement": [
@@ -13596,7 +13596,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDialogen"
+					"board": "DqCaseDialogs"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: Two cases merge into one through the platform (REQ-CM-37)"
@@ -13642,8 +13642,8 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqNieuweZaak",
-						"DqNieuweZaakDubbel"
+						"DqNewCase",
+						"DqNewCaseDuplicate"
 					]
 				},
 				"requirement": [
@@ -13691,8 +13691,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakDialogen"
+						"DqCase",
+						"DqCaseDialogs"
 					]
 				},
 				"requirement": [
@@ -13740,7 +13740,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/relation-types-with-inverses (openregister lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakGerelateerd"
+					"board": "DqCaseRelated"
 				},
 				"requirement": [
 					"openregister:openspec/changes/relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides",
@@ -13787,7 +13787,7 @@
 				"owner": "ConductionNL/openregister",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaakSamenwerken"
+					"board": "DqCaseCollaborate"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: An edit takes the platform lock and names its holder (REQ-CM-39)"
@@ -13822,7 +13822,7 @@
 				"spec": "openspec/specs/complaint-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqKlachten"
+					"board": "DqComplaints"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "none: no page, menu entry or action reaches the complaint routes",
@@ -13879,8 +13879,8 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqAanbesteding",
-						"DqContracten"
+						"DqTender",
+						"DqContracts"
 					]
 				},
 				"readOn": "2026-10-07",
@@ -13996,8 +13996,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqWerkbord"
+						"DqCase",
+						"DqWorkBoard"
 					]
 				},
 				"requirement": [
@@ -14039,8 +14039,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqTaak",
-						"DqVolgendeStap"
+						"DqTask",
+						"DqNextStep"
 					]
 				},
 				"requirement": [
@@ -14090,7 +14090,7 @@
 				"owner": "ConductionNL/openregister",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqTaak"
+					"board": "DqTask"
 				},
 				"requirement": [
 					"openregister:openspec/specs/flow-task-forms :: A task form is a declaration of existing fields, not a new form definition",
@@ -14172,9 +14172,9 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqTaken",
-						"DqTaak",
-						"DqZaakTaken"
+						"DqTasks",
+						"DqTask",
+						"DqCaseTasks"
 					]
 				},
 				"requirement": [
@@ -14223,8 +14223,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqTaak",
-						"DqTaken"
+						"DqTask",
+						"DqTasks"
 					]
 				},
 				"requirement": [
@@ -14275,7 +14275,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakTaken"
+					"board": "DqCaseTasks"
 				},
 				"requirement": [
 					"openspec/specs/task-management :: REQ-TASK-019 A task on a case defaults to the case handler"
@@ -14355,8 +14355,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakDialogen",
-						"DqZaak"
+						"DqCaseDialogs",
+						"DqCase"
 					]
 				},
 				"requirement": "openspec/specs/workflow-definition-engine :: You start an allowed flow from the case (REQ-WDE-01)"
@@ -14476,8 +14476,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqUwWachtrij",
-						"DqZaakDocumenten"
+						"DqYourQueue",
+						"DqCaseDocuments"
 					]
 				},
 				"requirement": [
@@ -14517,7 +14517,7 @@
 				"change": "nextcloud-vue/form-dialog-autosave",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqTaak"
+					"board": "DqTask"
 				},
 				"plan": "openspec/changes/task-forms-keep-a-draft",
 				"requirement": "openspec/changes/task-forms-keep-a-draft/specs/task-management :: A task form keeps what you typed (REQ-TM-DRAFT-01)"
@@ -14553,7 +14553,7 @@
 				"spec": "openspec/specs/milestone-tracking",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/termijn-reporting :: Progress and days left are computed at read time (REQ-TERM-068)"
@@ -14677,8 +14677,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakTaken"
+						"DqCase",
+						"DqCaseTasks"
 					]
 				},
 				"requirement": [
@@ -14779,7 +14779,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/macro-flows-with-next-item (openregister lane).",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaakAssistent"
+					"board": "DqCaseAssistant"
 				},
 				"requirement": "openregister:openspec/changes/macro-flows-with-next-item/specs/declared-actions :: A declared action may run a manual flow as a macro"
 			},
@@ -14808,7 +14808,7 @@
 			"built": {
 				"state": "built",
 				"change": "advice-and-consultation-on-the-case",
-				"builtEvidence": "src/menu-layout.simple.json CaseDetail Decisions tab, record-list case-advice-requests (Ask for advice, Remind) over adviesAanvraag, board DqZaakBesluiten; appinfo/routes.php /api/cases/{id}/advice-requests with the /api/vth/ address as advice#*LegacyPath; lib/Service/Queue/Source/ApprovalSource.php opens the case on #case-decisions-panel and drops received and expired requests",
+				"builtEvidence": "src/menu-layout.simple.json CaseDetail Decisions tab, record-list case-advice-requests (Ask for advice, Remind) over adviesAanvraag, board DqCaseDecisions; appinfo/routes.php /api/cases/{id}/advice-requests with the /api/vth/ address as advice#*LegacyPath; lib/Service/Queue/Source/ApprovalSource.php opens the case on #case-decisions-panel and drops received and expired requests",
 				"evidence": "src/menu-layout.simple.json case-advice-requests (record-list over adviesAanvraag on the case's Decisions tab: Ask for advice open-form with advisor, type, deadline and questions; rows with status, deadline and received date; Remind row action); src/manifest.json#CaseDetail/advice-request (AdviceRequestDialog); lib/Service/AdviceService.php; appinfo/routes.php:436-437,743-748 (advice) and :766-779 (consultations); tests/e2e/advice-on-the-case.spec.ts",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -14818,9 +14818,9 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakBesluiten",
-						"DqZaak",
-						"DqUwWachtrij"
+						"DqCaseDecisions",
+						"DqCase",
+						"DqYourQueue"
 					]
 				},
 				"readOn": "2026-10-07",
@@ -14867,10 +14867,10 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqUwWachtrij",
-						"DqAanMijToegewezen",
-						"DqTeamwachtrij",
-						"DqMijnTeam"
+						"DqYourQueue",
+						"DqAssignedToMe",
+						"DqTeamQueue",
+						"DqMyTeam"
 					]
 				},
 				"readOn": "2026-10-07",
@@ -14920,7 +14920,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-zaakdossier :: REQ-ZAK-001 Zaak objects MUST support linked documents via ZGW informatieobject and zaakinformatieobject"
@@ -14965,7 +14965,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-projection :: A file in the case folder is a document (REQ-DPR-001)",
@@ -15011,8 +15011,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakDocumenten",
-						"DqDocumentVersies"
+						"DqCaseDocuments",
+						"DqDocumentVersions"
 					]
 				},
 				"requirement": [
@@ -15054,7 +15054,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqDocumentGenereren"
+					"board": "DqGenerateDocument"
 				},
 				"requirement": [
 					"openspec/specs/vth-beschikking-generation :: Template-based beschikking generation",
@@ -15159,7 +15159,7 @@
 				"spec": "openspec/specs/document-zaakdossier",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-zaakdossier :: REQ-ZAK-005 Upload MUST present a metadata dialog and require informatieobjecttype and vertrouwelijkheidaanduiding",
@@ -15198,7 +15198,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/nextcloud-vue openspec/changes/files-browser-columns (nextcloud-vue lane). Built in dossiq by case-files-list-columns (30 Oct, lane dq-build-4).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"plan": "openspec/changes/archive/2026-11-25-case-files-list-columns",
 				"requirement": "openspec/changes/archive/2026-11-25-case-files-list-columns/specs/document-zaakdossier :: The case files list shows the document columns of the board (REQ-ZAK-COL-01)"
@@ -15234,7 +15234,7 @@
 				"spec": "openspec/specs/document-zaakdossier",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"reachedOn": "#CaseDetail Files tab > row > Document properties",
 				"note": "Rating moved yes to partial on 2026-10-07 (decision 82) because the keywords were not shown on the row and the case page had no keyword filter; the case Files widget now offers Keywords as a column and a keywords facet (case-files-list-columns).",
@@ -15349,7 +15349,7 @@
 				"spec": "openspec/specs/libresign-besluit-signing",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBesluiten"
+					"board": "DqCaseDecisions"
 				},
 				"requirement": [
 					"openspec/specs/libresign-besluit-signing :: REQ-LBS-001 — Signature Request Creation",
@@ -15387,7 +15387,7 @@
 				"spec": "openspec/specs/woo-llm-anonymisation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "OcLakken"
+					"board": "OcRedaction"
 				},
 				"requirement": [
 					"openspec/specs/document-redaction :: The redaction panel shows what filinq and Hermiq detected (REQ-DRD-001)",
@@ -15431,7 +15431,7 @@
 				"owner": "ConductionNL/filinq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqDocumentenBeheer"
+					"board": "DqManageDocuments"
 				},
 				"requirement": [
 					"filinq:openspec/specs/document-merge :: The merge converts, orders, bookmarks and stores (REQ-DMG-02)",
@@ -15544,8 +15544,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqKop",
-						"DqZoekresultaten"
+						"DqHeader",
+						"DqSearchResults"
 					]
 				},
 				"requirement": "openregister:openspec/specs/unified-search-provider :: The unified-search provider MUST search extracted file text"
@@ -15616,7 +15616,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqDocumentenBeheer"
+					"board": "DqManageDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-zaakdossier :: REQ-ZAK-013 A document row shows its scan verdict",
@@ -15663,8 +15663,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakArchivering",
-						"DqArchiveren"
+						"DqCaseArchiving",
+						"DqArchive"
 					]
 				},
 				"requirement": [
@@ -15703,7 +15703,7 @@
 				"spec": "openspec/specs/woo-publication-via-opencatalogi",
 				"screen": {
 					"canvas": "design-system",
-					"board": "OcPubliceren"
+					"board": "OcPublish"
 				},
 				"requirement": [
 					"openspec/specs/woo-publication-via-opencatalogi :: Publish a WOO decision to OpenCatalogi"
@@ -15751,7 +15751,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-zaakdossier :: REQ-ZAK-005 Upload MUST present a metadata dialog and require informatieobjecttype and vertrouwelijkheidaanduiding"
@@ -15829,7 +15829,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBetrokkenen"
+					"board": "DqCaseParties"
 				},
 				"requirement": [
 					"openspec/specs/roles-decisions :: The case page shows who is on the case, in their roles (REQ-ROLE-014)",
@@ -15873,10 +15873,10 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqContacten",
+						"DqContacts",
 						"DqContact",
-						"DqOrganisaties",
-						"DqOrganisatie"
+						"DqOrganisations",
+						"DqOrganisation"
 					]
 				},
 				"requirement": [
@@ -15929,7 +15929,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqNieuweZaak"
+					"board": "DqNewCase"
 				},
 				"requirement": [
 					"openspec/specs/initiator-selection :: Cross-source initiator search returns unified results",
@@ -15978,7 +15978,7 @@
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
 						"DqContact",
-						"DqOrganisatie"
+						"DqOrganisation"
 					]
 				},
 				"requirement": [
@@ -16041,9 +16041,9 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqContacten",
+						"DqContacts",
 						"DqContact",
-						"DqZaakBetrokkenen"
+						"DqCaseParties"
 					]
 				},
 				"requirement": [
@@ -16094,7 +16094,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqContacten"
+					"board": "DqContacts"
 				},
 				"requirement": [
 					"openspec/specs/security-hardening :: Sensitive fields are declared behind an extra group (REQ-SEC-SF-1)"
@@ -16135,7 +16135,7 @@
 				"spec": "openspec/specs/mandaat-matrix",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqAfdelingen"
+					"board": "DqDepartments"
 				},
 				"requirement": "openspec/specs/mandaat-matrix :: OrganisatieRol and Toewijzing Management"
 			},
@@ -16178,7 +16178,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBetrokkenen"
+					"board": "DqCaseParties"
 				},
 				"requirement": [
 					"openspec/specs/roles-decisions :: Every case type offers a Gemachtigde role (REQ-ROLE-009)",
@@ -16220,7 +16220,7 @@
 				"spec": "openspec/specs/initiator-display",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/initiator-display :: Case detail shows the initiator"
@@ -16261,8 +16261,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakLocatie"
+						"DqCase",
+						"DqCaseLocation"
 					]
 				},
 				"requirement": [
@@ -16347,7 +16347,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakDocumenten"
+					"board": "DqCaseDocuments"
 				},
 				"requirement": [
 					"openspec/specs/document-zaakdossier :: REQ-ZAK-011 A document names its sender and its recipients, and both are parties"
@@ -16394,7 +16394,7 @@
 					"canvas": "design-system",
 					"board": [
 						"DqContact",
-						"DqOrganisatie"
+						"DqOrganisation"
 					]
 				},
 				"requirement": "openregister:openspec/changes/external-register-view-leaf/specs/object-source-providers :: An external register record renders on another object"
@@ -16426,8 +16426,8 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/supplier-portal",
 				"screen": {
-					"board": "PtLeverancier",
-					"reason": "the supplier pages are portaliq's (portaliq/PtLeverancier); the buyer side is DqContracten's Suppliers tab and the supplier detail page, which has no drawn board"
+					"board": "PtSupplier",
+					"reason": "the supplier pages are portaliq's (portaliq/PtSupplier); the buyer side is DqContracts's Suppliers tab and the supplier detail page, which has no drawn board"
 				},
 				"readOn": "2026-11-29",
 				"reachedOn": "portaliq supplier pages after a supplier sign-in; Procurement > Suppliers > a supplier (Messages) for the buyer; Settings > supplier users",
@@ -16481,8 +16481,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakEmail",
-						"DqZaak"
+						"DqCaseEmail",
+						"DqCase"
 					]
 				},
 				"requirement": [
@@ -16531,7 +16531,7 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakContact",
+						"DqCaseContact",
 						"DqContact"
 					]
 				},
@@ -16577,7 +16577,7 @@
 				"spec": "openspec/specs/case-email-integration",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakEmail"
+					"board": "DqCaseEmail"
 				},
 				"requirement": [
 					"openspec/specs/case-email-integration :: The system SHALL provide per-zaaktype email templates as a leaf extension",
@@ -16634,8 +16634,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakHistorie",
-						"DqZaakContact"
+						"DqCaseHistory",
+						"DqCaseContact"
 					]
 				},
 				"requirement": [
@@ -16681,7 +16681,7 @@
 				"owner": "ConductionNL/integriq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqPostvak"
+					"board": "DqInbox"
 				},
 				"requirement": [
 					"integriq:openspec/specs/mail-intake :: A mailbox is a source and a message is an object (REQ-MAIL-001)",
@@ -16734,7 +16734,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqBerichtVersturen"
+					"board": "DqSendMessage"
 				},
 				"requirement": [
 					"openspec/specs/berichtenbox-integration :: Digital post is sent through integriq and never simulated by dossiq"
@@ -16787,7 +16787,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakContact"
+					"board": "DqCaseContact"
 				},
 				"plan": [
 					"openspec/changes/portal-conversation-live-pass",
@@ -16875,7 +16875,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/send-at-on-the-messaging-leaf (openregister lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakEmail"
+					"board": "DqCaseEmail"
 				},
 				"requirement": "openregister:openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch :: A send may be scheduled and bound to an object"
 			},
@@ -16917,7 +16917,7 @@
 				"owner": "ConductionNL/integriq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakEmail"
+					"board": "DqCaseEmail"
 				},
 				"requirement": [
 					"integriq:openspec/specs/mail-intake :: .eml and .msg files import into the same message shape (REQ-MAIL-002)",
@@ -17004,7 +17004,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/files-leaf-save-to-object (openregister lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakContact"
+					"board": "DqCaseContact"
 				},
 				"requirement": "openregister:openspec/changes/files-leaf-save-to-object/specs/file-actions :: A Talk action saves a conversation to a register object"
 			},
@@ -17055,8 +17055,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakContact",
-						"DqZaakDialogen"
+						"DqCaseContact",
+						"DqCaseDialogs"
 					]
 				},
 				"requirement": "openspec/specs/kcc-werkplek-zaaksysteem-bridge :: Case-voorblad resolves for a burger on inbound contact"
@@ -17097,7 +17097,7 @@
 				"evidence": "src/manifest.json case page integration \"notes\" (CnNotesTab over OpenRegister notes); openregister lib/Files/Service/NoteService.php and lib/Notifications/Controller/NotesController.php store a note as a Nextcloud comment on the case object. Was: dossiq#3116 fc7fc1bc8; dossiq#3086 6a1ab145; integriq#2070 fe1704f5f (note sync to an external register)",
 				"owner": "ConductionNL/openregister",
 				"screen": {
-					"board": "DqZaakNotities",
+					"board": "DqCaseNotes",
 					"canvas": "design-system"
 				},
 				"note": "Decision 395(b), 12 Nov 2026: case notes stay in dossiq and are stored in OpenRegister as notes on the case; there is no sync to an external case register.",
@@ -17148,8 +17148,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakEmail",
-						"DqZaakContact"
+						"DqCaseEmail",
+						"DqCaseContact"
 					]
 				},
 				"requirement": [
@@ -17217,7 +17217,7 @@
 				"spec": "openspec/specs/result-type-management",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqVolgendeStap"
+					"board": "DqNextStep"
 				},
 				"requirement": [
 					"openspec/specs/roles-decisions :: REQ-RESULT-001: Case Result Recording",
@@ -17302,8 +17302,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakBesluiten",
-						"DqBesluit"
+						"DqCaseDecisions",
+						"DqDecision"
 					]
 				},
 				"requirement": [
@@ -17347,8 +17347,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqDocumentGenereren",
-						"DqZaakBesluiten"
+						"DqGenerateDocument",
+						"DqCaseDecisions"
 					]
 				},
 				"requirement": [
@@ -17390,9 +17390,9 @@
 					"canvas": "design-system",
 					"board": [
 						"OcWooBatch",
-						"OcLakken",
-						"DqBesluit",
-						"OcPubliceren"
+						"OcRedaction",
+						"DqDecision",
+						"OcPublish"
 					]
 				},
 				"requirement": [
@@ -17456,8 +17456,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakBesluiten"
+						"DqCase",
+						"DqCaseDecisions"
 					]
 				},
 				"requirement": [
@@ -17505,8 +17505,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakArchivering",
-						"DqArchiveren"
+						"DqCaseArchiving",
+						"DqArchive"
 					]
 				},
 				"requirement": [
@@ -17548,11 +17548,11 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqHandhaving"
+					"board": "DqEnforcement"
 				},
 				"readOn": "2026-11-14",
 				"reachedOn": "CaseDetail",
-				"note": "Built from code and unit tests; the live pass against board DqHandhaving and the e2e spec are still open in the plan, and /api/lhs still answers on its own rather than forwarding to /api/decision-advice.",
+				"note": "Built from code and unit tests; the live pass against board DqEnforcement and the e2e spec are still open in the plan, and /api/lhs still answers on its own rather than forwarding to /api/decision-advice.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": "openspec/changes/enforcement-intervention-from-the-case",
 				"requirement": "openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs :: A handler asks the case type's decision table for advice on the case (REQ-LHS-CASE-01)"
@@ -17595,7 +17595,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/termijn-binding :: A case type's term is a lead time or a fixed date (REQ-TERM-064)",
@@ -17645,8 +17645,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaken",
+						"DqCase",
+						"DqCases",
 						"DqDashboard"
 					]
 				},
@@ -17689,8 +17689,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqTaken",
-						"DqTaak"
+						"DqTasks",
+						"DqTask"
 					]
 				},
 				"requirement": [
@@ -17736,8 +17736,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakDialogen",
-						"DqUwWachtrij"
+						"DqCaseDialogs",
+						"DqYourQueue"
 					]
 				},
 				"requirement": [
@@ -17775,7 +17775,7 @@
 				"spec": "openspec/specs/termijn-pause-extension",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqVolgendeStap"
+					"board": "DqNextStep"
 				},
 				"requirement": [
 					"openspec/specs/termijn-pause-extension :: Verlenging volgens AWB 4:14 (REQ-TERM-003)"
@@ -17851,7 +17851,7 @@
 				"change": "case-recycle-window",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakArchivering"
+					"board": "DqCaseArchiving"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: Restoring and destroying are separate, recorded acts (REQ-CRW-02)",
@@ -17891,7 +17891,7 @@
 				"spec": "openspec/specs/milestone-tracking",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/milestone-tracking :: Milestone sets MUST be configurable per zaaktype",
@@ -17971,7 +17971,7 @@
 				"spec": "openspec/specs/termijn-pause-extension",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqVolgendeStap"
+					"board": "DqNextStep"
 				},
 				"requirement": "openspec/changes/expired-pause-resumes-the-term/specs/termijn-pause-extension :: An expired pause SHALL resume the term by itself and tell the handler (REQ-TERM-080)",
 				"plan": "openspec/changes/expired-pause-resumes-the-term"
@@ -18064,7 +18064,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInstellingenAlgemeen"
+					"board": "DqSettingsGeneral"
 				},
 				"requirement": [
 					"openspec/specs/termijnbewaking-schemas :: Every working-day answer reads the administered calendar (REQ-TERM-026)",
@@ -18105,7 +18105,7 @@
 				"spec": "openspec/specs/termijn-pause-extension",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/termijn-pause-extension :: Pauze wegens onvolledige aanvraag (REQ-TERM-002)"
@@ -18182,7 +18182,7 @@
 				"spec": "openspec/specs/termijn-binding",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"readOn": "2026-10-07",
 				"requirement": [
@@ -18213,7 +18213,7 @@
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
 				"state": "built",
-				"evidence": "CaseDetail header action notice-of-default-register (NoticeOfDefaultDialog, shown when the case type carries penaltyOnLateDecision) posts the case id to /api/notices-of-default; AccrualNoticeController picks the statutory term, checks case mutation access and refuses a notice while the term runs (409). The DqTermijnen notices card reads the payout state (NoticeOfDefaultRows over stored and finance-held payouts), and its payout-prepare row action (prepareNoticePayout, PayoutPrepareDialog) raises the payout through /api/accruing-amounts/{id}/payout. Live pass pending.",
+				"evidence": "CaseDetail header action notice-of-default-register (NoticeOfDefaultDialog, shown when the case type carries penaltyOnLateDecision) posts the case id to /api/notices-of-default; AccrualNoticeController picks the statutory term, checks case mutation access and refuses a notice while the term runs (409). The DqDeadlines notices card reads the payout state (NoticeOfDefaultRows over stored and finance-held payouts), and its payout-prepare row action (prepareNoticePayout, PayoutPrepareDialog) raises the payout through /api/accruing-amounts/{id}/payout. Live pass pending.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dwangsom-calculation",
@@ -18223,7 +18223,7 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqTermijnen"
+					"board": "DqDeadlines"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "TermijnDashboard audit widget; BezwaarDetail dwangsom fields (display only)",
@@ -18281,7 +18281,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/unified-search-index (openregister lane). Spec part 3 (2026-10-07): openregister's half is done (unified-search-index, all tasks ticked). The dossiq half is specified in unified-search-opens-every-hit-in-dossiq: 162 of 167 dossiq schemas are searchable with no deep link, so a hit opens openregister's JSON endpoint. Engine tasks still have no provider; that half is openregister's.",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqKop"
+					"board": "DqHeader"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: A hit on a record with no page opens its case",
 				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
@@ -18340,8 +18340,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqKop",
-						"DqZaken"
+						"DqHeader",
+						"DqCases"
 					]
 				},
 				"requirement": [
@@ -18382,8 +18382,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaken",
-						"DqTaken"
+						"DqCases",
+						"DqTasks"
 					]
 				},
 				"requirement": [
@@ -18425,7 +18425,7 @@
 				"note": "Re-read 2026-11-24: the group share is in nextcloud-vue's save dialog now, and dossiq limits it to the reader's own groups (case-views-shared-with-a-team tasks 2 to 5). Re-read 2026-10-07 had found no group picker in CnSaveViewDialog (specified as nextcloud-vue/saved-views-shared-by-role); the backend half is openregister/view-group-share. The live check of the picker (task 1) follows.",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaken"
+					"board": "DqCases"
 				},
 				"evidence": "openregister view-group-share (archived 2026-09-30): View.sharedWith with ViewMapper::findAllFor(user) and owner-or-admin guards; nextcloud-vue CnSaveViewDialog draws a share section (CnSavedViewShareFields, people and groups, read-only or edit) narrowed by `savedViewsShareGroups` (change saved-view-share-groups); dossiq sets `savedViewsShareGroups: mine` on every list page with saved views (src/manifest.json Cases, Tasks, CaseObjects, Contacts, Organisations; src/manifest.d/89-search.json SearchResults; dossiq #6894, tests/vitest/savedViewsShareOwnGroups.spec.js); the Zuiddrecht example set ships Marleen Postma's view shared read-only with Team Vergunningen (lib/Settings/example-sets/zuiddrecht.json, tests/Unit/Settings/ZuiddrechtBoardSavedViewsTest.php); tests/e2e/case-views-shared.spec.ts written (runs in the nightly)",
 				"readOn": "2026-11-24",
@@ -18464,8 +18464,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaken",
-						"DqTaken"
+						"DqCases",
+						"DqTasks"
 					]
 				},
 				"requirement": [
@@ -18512,8 +18512,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqKop",
-						"DqZoekresultaten"
+						"DqHeader",
+						"DqSearchResults"
 					]
 				},
 				"requirement": "openregister:openspec/changes/content-search-index/specs/unified-search-provider :: The provider searches file content beside object data"
@@ -18591,7 +18591,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZakenKaart"
+					"board": "DqCasesMap"
 				},
 				"requirement": [
 					"openspec/specs/case-map-overview :: REQ-OVERVIEW-01: Cases Map View",
@@ -18638,8 +18638,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqKop",
-						"DqContacten"
+						"DqHeader",
+						"DqContacts"
 					]
 				},
 				"requirement": [
@@ -18679,7 +18679,7 @@
 				"spec": "openspec/specs/case-search-and-lists",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZoekresultaten"
+					"board": "DqSearchResults"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: You find every case on an object (REQ-CM-30)"
@@ -18723,7 +18723,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqTaken"
+					"board": "DqTasks"
 				},
 				"requirement": [
 					"openspec/specs/task-management :: REQ-TASK-021 The Tasks index has five search fields"
@@ -18769,7 +18769,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/unified-search-index (openregister lane). Spec part 3 (2026-10-07): openregister's half is done (unified-search-index, all tasks ticked). The dossiq half is specified in unified-search-opens-every-hit-in-dossiq: 162 of 167 dossiq schemas are searchable with no deep link, so a hit opens openregister's JSON endpoint. Engine tasks still have no provider; that half is openregister's.",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqKop"
+					"board": "DqHeader"
 				},
 				"requirement": "openspec/changes/unified-search-opens-every-hit-in-dossiq/specs/case-search-via-or-unified-search :: Every dossiq schema is linked or kept out",
 				"plan": "openspec/changes/archive/2026-11-28-case-search-declares-its-fields"
@@ -18804,7 +18804,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/saved-view-count-alert (openregister lane).",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZoekresultaten"
+					"board": "DqSearchResults"
 				},
 				"requirement": "openregister:openspec/changes/saved-view-count-alert/specs/saved-search-views :: A view alert fires once per crossing and re-arms"
 			},
@@ -18837,9 +18837,9 @@
 				"change": "openspec/changes/case-page-and-list-as-a-place",
 				"screen": {
 					"board": [
-						"DqZaken",
-						"DqZaak",
-						"DqPersoonlijkeInstellingen"
+						"DqCases",
+						"DqCase",
+						"DqPersonalSettings"
 					]
 				},
 				"readOn": "2026-11-12",
@@ -18884,8 +18884,8 @@
 				"change": "openspec/changes/unread-state-on-the-case",
 				"screen": {
 					"board": [
-						"DqZaken",
-						"DqPersoonlijkeInstellingen"
+						"DqCases",
+						"DqPersonalSettings"
 					]
 				},
 				"readOn": "2026-11-12",
@@ -18988,7 +18988,7 @@
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
 						"DqDashboard",
-						"DqMijnWerk"
+						"DqMyWork"
 					]
 				},
 				"requirement": [
@@ -19027,8 +19027,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaken",
-						"DqTaken"
+						"DqCases",
+						"DqTasks"
 					]
 				},
 				"requirement": [
@@ -19067,7 +19067,7 @@
 				"change": "2026-07-14-process-mining-bottlenecks",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqProcesanalyse"
+					"board": "DqProcessAnalysis"
 				},
 				"requirement": [
 					"openspec/specs/process-mining-bottlenecks :: Per-status dwell-time statistics",
@@ -19110,7 +19110,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/audit-log-page (openregister lane). Closing round 12 Nov: the missing part is openregister's (the audit trail export (openregister appinfo/routes.php:1350) is admin-only; dossiq has only the AI audit export); specified in change capability-rows-say-the-whole-capability.",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaakHistorie"
+					"board": "DqCaseHistory"
 				},
 				"requirement": [
 					"openregister:openspec/changes/audit-log-page/specs/audit-trail-immutable :: An instance-wide audit list with filters",
@@ -19187,7 +19187,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/an-export-is-a-file-with-a-life (openregister lane). Closing round 12 Nov: the missing part is openregister's (the exports area (openregister lib/Db/ExportRun.php)); specified in change capability-rows-say-the-whole-capability.",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZoekresultaten"
+					"board": "DqSearchResults"
 				},
 				"requirement": [
 					"openregister:openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export :: An exports area lists the runs",
@@ -19239,7 +19239,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/activity-leaf (openregister lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakHistorie"
+					"board": "DqCaseHistory"
 				},
 				"requirement": "openregister:openspec/changes/activity-leaf/specs/integration-activity :: The feed filters by kind and period and exports"
 			},
@@ -19274,7 +19274,7 @@
 				"spec": "openspec/specs/case-history-surface",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakHistorie"
+					"board": "DqCaseHistory"
 				},
 				"requirement": [
 					"openspec/specs/case-history-surface :: Change history is a case-detail sidebar tab, not a standalone page",
@@ -19367,8 +19367,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqDagAfsluiten"
+						"DqCase",
+						"DqCloseDay"
 					]
 				},
 				"spec": "openspec/specs/case-hours-via-humaniq-leaf",
@@ -19403,8 +19403,8 @@
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/iv3-taakveld-2023-refinement",
 				"screen": {
-					"board": "DqRapportages",
-					"reason": "reports page link card to Shillinq; the report itself is board shillinq/ShOverheid"
+					"board": "DqReports",
+					"reason": "reports page link card to Shillinq; the report itself is board shillinq/ShGovernment"
 				},
 				"readOn": "2026-11-24",
 				"reachedOn": "case type field iv3TaskField (CaseTypeDetail)",
@@ -19452,9 +19452,9 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqZaaktypeOverzicht",
-						"DqZaaktypeVelden",
-						"DqZaaktype"
+						"DqCaseTypeOverview",
+						"DqCaseTypeFields",
+						"DqCaseType"
 					]
 				},
 				"requirement": [
@@ -19506,8 +19506,8 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqCatalogus",
-						"DqZaaktypen"
+						"DqCatalogue",
+						"DqCaseTypes"
 					]
 				},
 				"requirement": [
@@ -19551,7 +19551,7 @@
 				"spec": "openspec/specs/property-definition-management",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"requirement": [
 					"openspec/specs/property-definition-management :: A case-type field can be every type the engine validates (REQ-PDM-10)"
@@ -19797,7 +19797,7 @@
 				"owner": "ConductionNL/nextcloud-vue",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"spec": "openspec/specs/case-search-and-lists",
 				"requirement": "openspec/specs/case-search-and-lists :: The columns of a list follow the case type (REQ-CSL-04)",
@@ -19842,7 +19842,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"spec": "openspec/specs/property-definition-management",
 				"requirement": "openspec/specs/property-definition-management :: A property takes its options from a concept scheme (REQ-PDM-03)"
@@ -19878,7 +19878,7 @@
 				"spec": "openspec/specs/template-library",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqDocumentGenereren"
+					"board": "DqGenerateDocument"
 				},
 				"requirement": [
 					"openspec/specs/generate-fills-per-template :: A template names what it fills in",
@@ -19918,7 +19918,7 @@
 				"spec": "openspec/specs/case-email-integration",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakEmail"
+					"board": "DqCaseEmail"
 				},
 				"requirement": [
 					"openspec/specs/case-email-integration :: The system SHALL provide `EmailTemplateAdmin.vue` for per-case-type template CRUD",
@@ -19965,7 +19965,7 @@
 				"spec": "openspec/specs/case-configuration-i18n",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/case-configuration-i18n :: The case type page edits its translations (REQ-CFI-03)",
@@ -20004,7 +20004,7 @@
 				"spec": "openspec/specs/tenant-configuration",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInstellingenAlgemeen"
+					"board": "DqSettingsGeneral"
 				},
 				"requirement": [
 					"openspec/specs/first-time-setup :: The house style is handed to Thematiq",
@@ -20086,7 +20086,7 @@
 				"spec": "openspec/specs/admin-settings",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInstellingen"
+					"board": "DqSettings"
 				},
 				"requirement": [
 					"openspec/specs/admin-settings :: An Integrations page under the gear (REQ-ADMIN-018)",
@@ -20131,7 +20131,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqCatalogus"
+					"board": "DqCatalogue"
 				},
 				"requirement": [
 					"openspec/specs/admin-settings :: Manage object types is one click from the objects (REQ-ADMIN-023)",
@@ -20170,7 +20170,7 @@
 				"spec": "openspec/specs/case-type-publish-validation",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/case-type-publish-validation :: Backend MUST enforce publish prerequisites",
@@ -20254,7 +20254,7 @@
 				"spec": "openspec/specs/status-transition-engine",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/status-transition-engine :: The rules of a case type are listed and tried in the editor (REQ-SDC-05)",
@@ -20294,8 +20294,8 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqZaaktypeVelden",
-						"DqZaaktypeOverzicht"
+						"DqCaseTypeFields",
+						"DqCaseTypeOverview"
 					]
 				},
 				"requirement": [
@@ -20333,7 +20333,7 @@
 				"spec": "openspec/specs/avg-verwerkingenlogging",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/avg-verwerkingenlogging :: You record per case type which personal data it processes (REQ-AVG-01)"
@@ -20377,7 +20377,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqCatalogus"
+					"board": "DqCatalogue"
 				},
 				"requirement": [
 					"openspec/specs/property-definition-management :: You group case types in folders (REQ-PDM-01)",
@@ -20420,7 +20420,7 @@
 				"spec": "openspec/specs/admin-settings",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInstellingenAlgemeen"
+					"board": "DqSettingsGeneral"
 				},
 				"requirement": [
 					"openspec/changes/admin-message-and-portal-texts/specs/admin-settings :: An administrator SHALL set the message and portal texts in the admin settings",
@@ -20473,7 +20473,7 @@
 				"note": "Rating moved partial to yes on 2026-10-07 (decision 82): openregister archived field-rules-by-state on 2026-10-05 and dossiq declares, publishes and shows the rules (what-a-status-declares, still an open change here). Hidden, read-only and required apply per role and per status.",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "Settings > case type > status (StatusTypeForm, Field rules) and #CaseDetail status strip (CaseStatusDeclarationPanel)",
@@ -20519,7 +20519,7 @@
 				"spec": "openspec/specs/case-knowledge-base",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"openspec/specs/case-knowledge-base :: The work instruction for a case type is on the case (REQ-CKB-01)",
@@ -20562,10 +20562,10 @@
 				"screen": {
 					"canvas": "design-system",
 					"board": [
-						"DqZaaktypen",
-						"DqVthInstellingen",
-						"DqHandhaving",
-						"DqInspectie"
+						"DqCaseTypes",
+						"DqVthSettings",
+						"DqEnforcement",
+						"DqInspection"
 					]
 				},
 				"readOn": "2026-10-07",
@@ -20612,7 +20612,7 @@
 				"spec": "openspec/specs/first-time-setup",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInstellen"
+					"board": "DqSetup"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "setup wizard on first open (CnSetupWizard)",
@@ -20873,7 +20873,7 @@
 				],
 				"screen": {
 					"board": null,
-					"reason": "backend: registry adapters, used inside DqNieuweZaak"
+					"reason": "backend: registry adapters, used inside DqNewCase"
 				},
 				"requirement": [
 					"openspec/specs/brp-register :: BRP person register schema exists in OpenRegister",
@@ -20991,7 +20991,7 @@
 				"spec": "openspec/specs/berichtenbox-integration",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqBerichtVersturen"
+					"board": "DqSendMessage"
 				},
 				"requirement": [
 					"openspec/specs/berichtenbox-integration :: Digital post is sent through integriq and never simulated by dossiq",
@@ -21029,7 +21029,7 @@
 				"spec": "openspec/specs/libresign-besluit-signing",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBesluiten"
+					"board": "DqCaseDecisions"
 				},
 				"requirement": [
 					"openspec/specs/libresign-besluit-signing :: REQ-LBS-001 — Signature Request Creation",
@@ -21122,7 +21122,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/shillinq openspec/changes/case-payment-requests (shillinq lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaak"
+					"board": "DqCase"
 				},
 				"requirement": [
 					"shillinq:openspec/changes/case-payment-requests/specs/object-payment-requests :: A payment request may stand on an object (REQ-SOPR-001)",
@@ -21164,8 +21164,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqTaak",
-						"DqZaakTaken"
+						"DqTask",
+						"DqCaseTasks"
 					]
 				},
 				"requirement": [
@@ -21275,8 +21275,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZakenKaart",
-						"DqZaak"
+						"DqCasesMap",
+						"DqCase"
 					]
 				},
 				"requirement": [
@@ -21541,7 +21541,7 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaakAssistent"
+					"board": "DqCaseAssistant"
 				},
 				"requirement": [
 					"openspec/specs/ai-assistance :: REQ-001: AI REST surface for classify / extract / ask / summarize / suggestRouting / suggestNext",
@@ -21584,7 +21584,7 @@
 				"spec": "openspec/specs/federated-case-collaboration",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaakSamenwerken"
+					"board": "DqCaseCollaborate"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "#CaseDetail Sharing tab (CaseSharingTab); public federated transfer page",
@@ -21720,7 +21720,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/object-level-sharing-and-private-scope (openregister lane).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBetrokkenen"
+					"board": "DqCaseParties"
 				},
 				"requirement": [
 					"openregister:openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing :: Access can be granted on a single object",
@@ -21767,7 +21767,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakBetrokkenen"
+					"board": "DqCaseParties"
 				},
 				"requirement": [
 					"openspec/specs/case-management :: A case type may say when a right it grants ends (REQ-CGP-08)",
@@ -21813,7 +21813,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/object-level-sharing-and-private-scope (openregister lane).",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqDocumentenBeheer"
+					"board": "DqManageDocuments"
 				},
 				"requirement": "openregister:openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing :: Access can be granted on a single object",
 				"plan": "openspec/changes/document-access-exception"
@@ -21897,8 +21897,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaak",
-						"DqZaakBetrokkenen"
+						"DqCase",
+						"DqCaseParties"
 					]
 				},
 				"requirement": [
@@ -21944,7 +21944,7 @@
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeVelden"
+					"board": "DqCaseTypeFields"
 				},
 				"requirement": [
 					"openspec/specs/security-hardening :: A case type declares which roles keep a field and which lose it (REQ-SEC-FR-1)"
@@ -21984,7 +21984,7 @@
 				],
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakHistorie"
+					"board": "DqCaseHistory"
 				},
 				"requirement": [
 					"openspec/specs/avg-verwerkingenlogging :: Person-bearing schemas MUST opt into read logging with attribution",
@@ -22026,7 +22026,7 @@
 				"note": "OpenSpec pass 2026-09-27: Open Register's half shipped in openregister openspec/changes/archive/2026-06-14-retention-management: an approved destruction list destroys its cases (openregister lib/Service/Archival/DestructionApproval.php, lib/BackgroundJob/DestructionExecutionJob.php). dossiq's half, writing the retention onto the case at close, is lib/Service/Archival/ArchivalNominationDeriver.php derive(), called from lib/Service/Transitions/CaseResultWriter.php and lib/Service/Zgw/ZrcStatusEffects.php (row 7.7); lib/Listener/BezwaarLegalHoldListener.php places holds.",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
-					"board": "DqZaakArchivering"
+					"board": "DqCaseArchiving"
 				},
 				"requirement": [
 					"openregister:openspec/specs/retention-management :: The system MUST generate destruction lists via a background job",
@@ -22064,7 +22064,7 @@
 				"spec": "openspec/specs/avg-verwerkingenlogging",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openspec/specs/avg-verwerkingenlogging :: Dossiq MUST declare its processing-activity catalogue declaratively",
@@ -22106,9 +22106,9 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqAanMijToegewezen",
-						"DqUwWachtrij",
-						"DqZaakBesluiten"
+						"DqAssignedToMe",
+						"DqYourQueue",
+						"DqCaseDecisions"
 					]
 				},
 				"requirement": [
@@ -22156,8 +22156,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakBetrokkenen",
-						"DqZaakDocumenten"
+						"DqCaseParties",
+						"DqCaseDocuments"
 					]
 				},
 				"requirement": [
@@ -22265,7 +22265,7 @@
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/rbac-department-role-matrix (openregister lane). Closing round 12 Nov: the missing part is openregister's (the role matrix grid (openregister rbac-department-role-matrix)); specified in change capability-rows-say-the-whole-capability.",
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqZaaktypeOverzicht"
+					"board": "DqCaseTypeOverview"
 				},
 				"requirement": [
 					"openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: An admin edits the matrix as a grid with a per-user preview",
@@ -22312,8 +22312,8 @@
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqAanMijToegewezen",
-						"DqUwWachtrij"
+						"DqAssignedToMe",
+						"DqYourQueue"
 					]
 				},
 				"requirement": [
@@ -22355,13 +22355,13 @@
 						"mergedAt": "2026-09-17T01:20:55Z"
 					}
 				],
-				"evidence": "the library Follow toggle in the case page header (DqZaak, dossiq#3640 010b94159); src/manifest.json#Cases rowActions follow (toggleCaseFollow, :2961) and the followed-cases lens over OpenRegister _watching (:1363,3009); openregister appinfo/routes.php:127-140; dossiq#2895 790c1bcf3",
+				"evidence": "the library Follow toggle in the case page header (DqCase, dossiq#3640 010b94159); src/manifest.json#Cases rowActions follow (toggleCaseFollow, :2961) and the followed-cases lens over OpenRegister _watching (:1363,3009); openregister appinfo/routes.php:127-140; dossiq#2895 790c1bcf3",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": [
-						"DqZaakBetrokkenen",
-						"DqZaak"
+						"DqCaseParties",
+						"DqCase"
 					]
 				},
 				"spec": "openspec/specs/case-management",
@@ -22401,7 +22401,7 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqSociaalDomein"
+					"board": "DqSocialDomain"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "needs assessment, MDO, re-integration and data breach register pages; family-plan widget",
@@ -22456,7 +22456,7 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqSubsidie"
+					"board": "DqGrant"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "none: no page or caller reaches the subsidy routes",
@@ -22506,7 +22506,7 @@
 				],
 				"screen": {
 					"canvas": "design-system",
-					"board": "DqInspectie"
+					"board": "DqInspection"
 				},
 				"readOn": "2026-10-07",
 				"reachedOn": "Settings > Checklists; FieldEvidence and OfflineSync admin lists",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 /**
- * The postvak's header line reads as board DqPostvak draws it: the page as
+ * The postvak's header line reads as board DqInbox draws it: the page as
  * its one crumb, then the note, "Postvak · berichten van de hele organisatie
  * die nog bij geen zaak horen" (nextcloud-vue header-trail-current-once).
  *

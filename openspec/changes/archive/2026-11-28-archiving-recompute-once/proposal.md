@@ -2,7 +2,7 @@
 
 ## Why
 
-On the case Archiving tab the retention widget draws "Nominatie herberekenen" in its own title row, and a host header action drew a second one in an empty row above the card (COMPDIFF r24, DqZaakArchivering). The host action also skipped what REQ-ARCH-11 asks: it was not disabled for a reader without the archivist role.
+On the case Archiving tab the retention widget draws "Nominatie herberekenen" in its own title row, and a host header action drew a second one in an empty row above the card (COMPDIFF r24, DqCaseArchiving). The host action also skipped what REQ-ARCH-11 asks: it was not disabled for a reader without the archivist role.
 
 ## What changes
 

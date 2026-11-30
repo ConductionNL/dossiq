@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Object types page (DqCatalogus without its folder level): what only the
+ * The Object types page (DqCatalogue without its folder level): what only the
  * catalogue page offered, the object types table and its actions, admin-only.
  *
  * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md

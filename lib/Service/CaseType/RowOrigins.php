@@ -4,7 +4,7 @@
  * Dossiq case type row origins.
  *
  * Which rows of a case type's merged blueprint a parent gave and which the
- * type overrides, as board DqZaaktypeVelden counts them on the parent type
+ * type overrides, as board DqCaseTypeFields counts them on the parent type
  * card ("Geërfde velden 6 van 14", "Overschreven").
  *
  * @category Service

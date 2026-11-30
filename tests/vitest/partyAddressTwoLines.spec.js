@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie write the address as two lines of one
+ * Boards DqContact and DqOrganisation write the address as two lines of one
  * block and put a map pin before "Zaken op de kaart".
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-a-partys-address-is-two-lines-of-one-block

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakContact: the reply box of "Gesprek met de inwoner" says the
+ * Board DqCaseContact: the reply box of "Gesprek met de inwoner" says the
  * answer goes to the message box in the portal and offers a switch,
  * "Vastleggen als contactmoment op deze zaak", on by default. The switch's
  * state travels with the reply into the portal message dialog, which then
@@ -158,7 +158,7 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 	})
 
 	// REQ-PORTAL-RT-01: a resident's reply is listed on the case's contact
-	// tab. The thread (board DqZaakContact) reads the case's portal messages
+	// tab. The thread (board DqCaseContact) reads the case's portal messages
 	// beside its contact moments (decision 29 Nov 2026, option b), so a
 	// message the resident wrote through the portal shows there, from them.
 	// @e2e openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1

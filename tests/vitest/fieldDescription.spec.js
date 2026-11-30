@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeVelden's Velden table: what kind of answer a field holds, in
+ * DqCaseTypeFields's Velden table: what kind of answer a field holds, in
  * words ("Keuzelijst, 6 opties", "Ja of nee, berekend"), and how it is
  * filled in (Verplicht, Optioneel, Alleen lezen).
  *

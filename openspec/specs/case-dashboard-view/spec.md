@@ -547,7 +547,7 @@ library honours it is a deletion rather than a new idea.
 ### Requirement: The case page names the list and the case number under its title (REQ-CDV-15)
 
 The case page SHALL render, on the line under the case title, a trail of
-"Alle zaken" (a link to the cases list) and the case number, as board DqZaak
+"Alle zaken" (a link to the cases list) and the case number, as board DqCase
 draws it: `Alle zaken / 2026-0110`. The trail's last crumb SHALL be the case
 number, never the case title, so the trail never repeats the heading above it.
 A sub-case SHALL carry its parent's case number between the two (deelzaak-support).
@@ -696,7 +696,7 @@ writes only, as REQ-CDV-17 and REQ-CDV-18 describe.
 ### Requirement: Five tabs and Meer hold every panel of the case (REQ-CDV-16)
 
 You reach the panels you use every day from five tabs, and every other panel
-from Meer, as boards DqZaak and DqZaakMeer draw it. The `case-panels` widget on
+from Meer, as boards DqCase and DqCaseMore draw it. The `case-panels` widget on
 `CaseDetail` SHALL show five tabs, in the order Overzicht (`case-data-panel`),
 Bestanden (`case-files`), Contact (`case-communication-panel`), Taken
 (`case-work-panel`) and Historie (`case-timeline-panel`), each with its count
@@ -706,13 +706,13 @@ panels, Notes (`case-notes-panel`), People (`case-people-panel`), Email
 (`case-related-panel`), Custody (`case-custody-panel`), Archiving
 (`case-archival-panel`) and Knowledge (`case-knowledge-panel`), SHALL be
 reachable as the extra tabs under Meer. Where the case assistant is on, an
-Assistent tab MAY follow Historie (board DqZaakAssistent). The strip SHALL sit
+Assistent tab MAY follow Historie (board DqCaseAssistant). The strip SHALL sit
 above the fold at 1024 pixels wide, and its tabs and Meer SHALL be visible
 there without a scroll or a gesture.
 
 Objects and locations is retired. Its objects are the last section of Related,
 an object linked to a case being a relation like any other, and its locations
-are the Locaties card on Overzicht (board DqZaak): `case-location` already
+are the Locaties card on Overzicht (board DqCase): `case-location` already
 carries latitude and longitude, so the list was a table of coordinates nobody
 could picture.
 
@@ -763,8 +763,8 @@ collection holding nothing could be absent rather than empty; with tabs that
 hold one or two collections each, an empty section is a line of text inside a
 tab the handler opened deliberately.
 
-> The strip counted thirteen tabs until 2026-11-03. Board DqZaak draws five, and
-> DqZaakMeer draws the other eight under Meer (decision 130: the board is the UI
+> The strip counted thirteen tabs until 2026-11-03. Board DqCase draws five, and
+> DqCaseMore draws the other eight under Meer (decision 130: the board is the UI
 > canon). Nothing left the page: the eight panels moved from the strip to Meer.
 > The count stays exact on purpose. A sixth everyday tab still reddens it, and
 > whoever wants it says here what it answers that the five do not.
@@ -861,7 +861,7 @@ hold the case folder and nothing else: no section heading and no second list.
 
 ### Requirement: Files are added with a button or by dropping them on the list (REQ-CDV-22)
 
-The case Files tab SHALL offer adding files as a primary button labelled "Add files" ("Bestanden toevoegen") beside the New menu, as the board `DqZaakDocumenten` draws it. Dragging files over the list SHALL show the drop state on the list itself, as `DqZaakDocumentenSlepen` draws it: a dashed frame with "Drop to add" ("Laat los om toe te voegen") centred over it. Dropping SHALL upload the files through the same path as the button. A line "Or drag files onto this list." ("Of sleep bestanden op deze lijst.") SHALL stand under the list, and no separate drop zone SHALL render. The drop target SHALL NOT be the only way in: the button stays, and the drop state SHALL be announced to screen readers through a polite live region, which after a drop says how many files were added.
+The case Files tab SHALL offer adding files as a primary button labelled "Add files" ("Bestanden toevoegen") beside the New menu, as the board `DqCaseDocuments` draws it. Dragging files over the list SHALL show the drop state on the list itself, as `DqCaseDocumentsDrag` draws it: a dashed frame with "Drop to add" ("Laat los om toe te voegen") centred over it. Dropping SHALL upload the files through the same path as the button. A line "Or drag files onto this list." ("Of sleep bestanden op deze lijst.") SHALL stand under the list, and no separate drop zone SHALL render. The drop target SHALL NOT be the only way in: the button stays, and the drop state SHALL be announced to screen readers through a polite live region, which after a drop says how many files were added.
 
 #### Scenario: Add files is a button
 @e2e tests/e2e/case-documents-on-the-case.spec.ts
@@ -891,7 +891,7 @@ The case Files tab SHALL offer adding files as a primary button labelled "Add fi
 The case page's tab strip and its sidebar SHALL NOT carry two tabs with the same
 id or the same label in the reader's language. The history of the case is the
 tab "Historie" in the strip; the sidebar tab over the audit trail SHALL be called
-"Audit trail", as DqZaakHistorie points to it ("Volledige audit trail in de zijbalk").
+"Audit trail", as DqCaseHistory points to it ("Volledige audit trail in de zijbalk").
 
 #### Scenario: One Historie tab
 @e2e exclude {asserted for both structure profiles in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live on the tab list}
@@ -906,7 +906,7 @@ tab "Historie" in the strip; the sidebar tab over the audit trail SHALL be calle
 The Add location dialog SHALL open at the wizard width, name its address field once, set the map beside a 200px layer
 list, and draw the BAG and cadastre cards 12px rounded with a 17px title at 700 over rows 8px apart.
 
-#### Scenario: DqZaakLocatie
+#### Scenario: DqCaseLocation
 
 - **WHEN** a handler opens Add location on a case
 - **THEN** the dialog is 720px wide
@@ -918,7 +918,7 @@ The simple case page SHALL offer an "AI oversight" tab that holds the AI Chat Co
 the case as its context, and SHALL say hermiq is not installed when it is absent. The tab SHALL wait under Acties and
 SHALL take its place in the strip while it is open. The launcher hex and the Assistant sidebar tab SHALL stay.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht from Acties on a case
 - **THEN** the tab shows the assistant's window, open, with its agents, sessions and input
@@ -929,7 +929,7 @@ The case page's AI oversight tab SHALL list hermiq's advisory decisions on the c
 the user, the question or suggestion, the outcome and the model; SHALL offer the case schema's macros; and SHALL
 show the assistant chat in the side column while it is open.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** "Wat de assistent op deze zaak deed" lists the decisions recorded for this case
@@ -941,7 +941,7 @@ show the assistant chat in the side column while it is open.
 The AI-toezicht list SHALL read the case's AI oversight records through hermiq's subject endpoint with the case as
 subject, and SHALL name the outcomes used, adapted, not used and rejected.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler who may open the case opens AI-toezicht
 - **THEN** the list shows the case's suggestions, a suggestion nobody acted on as "Niet gebruikt"
@@ -951,7 +951,7 @@ subject, and SHALL name the outcomes used, adapted, not used and rejected.
 While the AI oversight tab is open, the four generic side cards SHALL stand aside, so the Assistant chat is the side
 column's card. Beside every other tab they SHALL show as before.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the side column holds the Assistent card and not Termijn, Verzoeker, Behandeling or Werkinstructie
@@ -974,7 +974,7 @@ for supplementary information" (the term suspended under the case type's rules, 
 Aanvullende gegevens), each bound by name to a manual flow the schema declares. Every step that changes the case SHALL
 carry a label written for people.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the Macro's card lists "Woo-verzoek afronden" and "Opschorten voor aanvulling"

@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqBezwaar, DqSubsidie, DqSociaalDomein and DqAanbesteding are the case
+Boards DqBezwaar, DqGrant, DqSocialDomain and DqTender are the case
 page of a case of one kind: an objection, a grant, a youth care report, a
 tender. Procedures are case types and configuration, so these are not pages of
 their own: the generic case page shows extra side cards when the case type's

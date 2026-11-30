@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * DqZakenSorteren: three case cards beside the open side panel, four at full
+ * DqCasesSort: three case cards beside the open side panel, four at full
  * width. Dossiq sets the library's card track minimum for its lists in the
  * board look only; the fleet default stays.
  *

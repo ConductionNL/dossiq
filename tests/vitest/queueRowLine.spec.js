@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The team queue's rows read as DqTeamwachtrij writes them: "2026-0076 ·
+ * The team queue's rows read as DqTeamQueue writes them: "2026-0076 ·
  * Dagblad Drechtsteden · Ontvangen · prioriteit hoog", the status by its name
  * and the priority as a word, where live printed the stored "normal". Needs
  * nextcloud-vue `{field|formatter}` in a row's subtitleTemplate.

@@ -1,5 +1,5 @@
 # Screens
 
-- DqZaak https://identity.conduction.nl/screens/board?id=dossiq/DqZaak
-- DqZaken https://identity.conduction.nl/screens/board?id=dossiq/DqZaken
+- DqCase https://identity.conduction.nl/screens/board?id=dossiq/DqCase
+- DqCases https://identity.conduction.nl/screens/board?id=dossiq/DqCases
 - DqDashboard https://identity.conduction.nl/screens/board?id=dossiq/DqDashboard

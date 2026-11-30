@@ -10,7 +10,7 @@
 		"TermijnDashboardMenu": "Reports",
 		"ProcessMiningDashboardMenu": "Reports"
 	},
-	"pagesNote": "Page overlays, applied by src/utils/structureProfile.js as in the simple profile. The team queue is a view of the Cases page (`team-queue`) whose overrides are the simple profile's DqTeamwachtrij look; the full profile keeps the Queue page it had: that title, its columns (priority among them; unread rows read in bold, as on the Cases page), its view modes opening on the table, and the case type folders. `configPatch` addresses the view by slug and merges into its `overrides` deeply, so everything else the view carries stays.",
+	"pagesNote": "Page overlays, applied by src/utils/structureProfile.js as in the simple profile. The team queue is a view of the Cases page (`team-queue`) whose overrides are the simple profile's DqTeamQueue look; the full profile keeps the Queue page it had: that title, its columns (priority among them; unread rows read in bold, as on the Cases page), its view modes opening on the table, and the case type folders. `configPatch` addresses the view by slug and merges into its `overrides` deeply, so everything else the view carries stays.",
 	"pages": [
 		{
 			"id": "Cases",

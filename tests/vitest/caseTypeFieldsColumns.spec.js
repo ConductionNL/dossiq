@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeVelden's Velden table reads Veld, Soort, Invullen: the field, the
+ * DqCaseTypeFields's Velden table reads Veld, Soort, Invullen: the field, the
  * kind of answer in words and how it is filled in, through the app's cell
  * formatters. "In de lijst" has no filter, as drawn: its funnel took the
  * width the field names need.
@@ -24,7 +24,7 @@ const page = readJson('src', 'manifest.json').pages.find((entry) => entry.id ===
 const editor = page.config.widgets.find((entry) => entry.id === 'case-type-fields-editor')
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('the Velden table (DqZaaktypeVelden)', () => {
+describe('the Velden table (DqCaseTypeFields)', () => {
 	it('reads Field, Kind, Fill in', () => {
 		expect(editor.content.columns).toEqual([
 			{ key: 'name', label: 'Field', cellClass: 'cn-cell--wrap', formatter: 'fieldTitle' },

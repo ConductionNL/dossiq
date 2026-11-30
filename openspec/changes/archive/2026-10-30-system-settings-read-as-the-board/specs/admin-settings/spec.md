@@ -4,7 +4,7 @@
 
 ### Requirement: The Systeem cards read as the board
 
-The Systeem tab SHALL describe each card in one plain line and label its fields as board DqBeheerinstellingen does. A
+The Systeem tab SHALL describe each card in one plain line and label its fields as board DqAdminSettings does. A
 field the board does not draw SHALL stay available behind the card's Geavanceerd disclosure, never be removed.
 
 #### Scenario: Zaak-e-mail

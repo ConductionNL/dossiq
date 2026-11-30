@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype's Historie side card ends in "Kenmerk ZT-OMV-REG", the case type's identifier.
+Board DqCaseType's Historie side card ends in "Kenmerk ZT-OMV-REG", the case type's identifier.
 
 ## What changes
 

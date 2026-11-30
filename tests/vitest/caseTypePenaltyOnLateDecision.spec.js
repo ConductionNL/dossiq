@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype's Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja,
+ * DqCaseType's Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja,
  * na een ingebrekestelling". The case type says so in two generic fields,
  * edited where its other terms are.
  *
@@ -27,7 +27,7 @@ describe('the penalty on a late decision', () => {
 		expect(fragment.properties.penaltyMaxAmount.type).toBe('number')
 	})
 
-	it('reads on the Termijnen card after the decision term, before the suspension (DqZaaktype)', () => {
+	it('reads on the Termijnen card after the decision term, before the suspension (DqCaseType)', () => {
 		const fields = simple.configAppend.widgets.find((widget) => widget.id === 'case-type-terms-written').content.fields
 		const penalty = fields.find((field) => field.path === 'penalty')
 		expect(nl[penalty.label]).toBe('Dwangsom bij niet tijdig beslissen')

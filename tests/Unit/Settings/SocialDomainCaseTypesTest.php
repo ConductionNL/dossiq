@@ -287,7 +287,7 @@ class SocialDomainCaseTypesTest extends TestCase {
 	}//end testABenefitApplicationRunsOnItsDecisionTerm()
 
 	/**
-	 * Board DqSociaalDomein draws the Melding Jeugdwet type pill teal; the case
+	 * Board DqSocialDomain draws the Melding Jeugdwet type pill teal; the case
 	 * type names that hue, or its pill draws neutral.
 	 *
 	 * @return void
@@ -299,7 +299,7 @@ class SocialDomainCaseTypesTest extends TestCase {
 	}//end testTheJeugdwetCaseTypeIsDrawnTeal()
 
 	/**
-	 * Board DqSociaalDomein draws the Jeugdwet main path only (design-system
+	 * Board DqSocialDomain draws the Jeugdwet main path only (design-system
 	 * #678): the extension request and the withdrawal are off it.
 	 *
 	 * @return void

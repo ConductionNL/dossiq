@@ -105,7 +105,7 @@ does not own it.
 
 - **GIVEN** a case type with eight of its ten labels translated into English
 - **WHEN** an admin opens the page
-- **THEN** the English chip SHALL report "8 van 10 velden" and "2 ontbreken", as on board DqZaaktypeOverzicht
+- **THEN** the English chip SHALL report "8 van 10 velden" and "2 ontbreken", as on board DqCaseTypeOverview
 
 #### Scenario: The page offers only the labels the engine holds
 @e2e exclude Frontend widget, covered by tests/vitest/caseTypeTranslations.spec.js, test "offers only the labels OpenRegister holds as translatable".

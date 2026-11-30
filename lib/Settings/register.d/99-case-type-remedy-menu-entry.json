@@ -1,5 +1,5 @@
 {
-  "_note": "How the remedy a case type declares reads in the case's lifecycle menu (DqVolgendeStap, Bezwaar registreren): its id (the manifest maps it to a header action), its label and its description. Read by GET /api/case/{id}/acts as `remedies`. A fragment per ADR-037.",
+  "_note": "How the remedy a case type declares reads in the case's lifecycle menu (DqNextStep, Bezwaar registreren): its id (the manifest maps it to a header action), its label and its description. Read by GET /api/case/{id}/acts as `remedies`. A fragment per ADR-037.",
   "components": {
     "schemas": {
       "caseType": {

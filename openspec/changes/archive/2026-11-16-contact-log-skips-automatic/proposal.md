@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakContact counts four contact moments ("4 vastgelegd", tab Contact 4) while the conversation shows five messages: the receipt the system sent on its own ("Ontvangstbevestiging, automatisch verstuurd") is in the thread, not in the log. Live listed and counted it (r34: 5 against 4), because a contact moment had no way to say it was sent automatically.
+DqCaseContact counts four contact moments ("4 vastgelegd", tab Contact 4) while the conversation shows five messages: the receipt the system sent on its own ("Ontvangstbevestiging, automatisch verstuurd") is in the thread, not in the log. Live listed and counted it (r34: 5 against 4), because a contact moment had no way to say it was sent automatically.
 
 ## What changes
 

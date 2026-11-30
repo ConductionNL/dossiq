@@ -7,7 +7,7 @@
 The case page's tab strip and its sidebar SHALL NOT carry two tabs with the same
 id or the same label in the reader's language. The history of the case is the
 tab in the strip; the sidebar tab over the audit trail SHALL be called
-"Audit trail" ("Audittrail"), as DqZaakHistorie points to it.
+"Audit trail" ("Audittrail"), as DqCaseHistory points to it.
 
 #### Scenario: One Geschiedenis tab
 @e2e exclude {asserted for both structure profiles in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live on the tab list}

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqBeheerinstellingen: AI-assisted processing switched on
+ * Example data for DqAdminSettings: AI-assisted processing switched on
  * with a local Ollama model, and mail linked to cases by case number.
  *
  * @category Test

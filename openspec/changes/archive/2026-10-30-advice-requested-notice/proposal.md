@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaak draws a notice at the top of a case's side column while advice is still asked on the case: "Advies gevraagd aan
+DqCase draws a notice at the top of a case's side column while advice is still asked on the case: "Advies gevraagd aan
 Mobiliteit en verkeer. Antwoord uiterlijk 10 oktober. Afronden kan pas daarna." Live drew nothing: no part of the case
 page said that open advice holds up closing.
 

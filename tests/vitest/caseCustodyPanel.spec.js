@@ -223,7 +223,7 @@ describe('the Custody tab', () => {
 		})
 	})
 
-	it('draws a request as a row: who asks, since when and why (DqZaakArchivering)', async () => {
+	it('draws a request as a row: who asks, since when and why (DqCaseArchiving)', async () => {
 		const wrapper = await mountPanel()
 		const row = wrapper.find('[data-testid="case-custody-request"]')
 		expect(row.find('.case-custody__unit').text()).toBe('sofie asks for this case')
@@ -355,7 +355,7 @@ describe('the records the tab reads', () => {
 	})
 })
 
-describe('the holdings as rows (DqZaakArchivering Bewaring)', () => {
+describe('the holdings as rows (DqCaseArchiving Bewaring)', () => {
 	/**
 	 * Mount the panel on a chain.
 	 *

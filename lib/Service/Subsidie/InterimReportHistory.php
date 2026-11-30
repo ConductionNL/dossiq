@@ -8,9 +8,9 @@
  * the execution its application and the application the case, so the case is
  * three references up; this class walks them.
  *
- * An interim report is a document of the grant (board DqSubsidie lists it
+ * An interim report is a document of the grant (board DqGrant lists it
  * under the case's reports and its evidence), so the entry is the declared
- * `document` kind, the board DqZaakHistorie chip "Documenten": `added` when it
+ * `document` kind, the board DqCaseHistory chip "Documenten": `added` when it
  * is recorded, `reviewed` when it is assessed.
  *
  * IT NEVER THROWS. The report is already stored when this runs; a history line

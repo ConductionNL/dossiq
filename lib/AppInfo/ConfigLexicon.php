@@ -37,7 +37,7 @@ use OCP\Config\ValueType;
  * before: the lexicon ignores keys it does not declare.
  *
  * `search_placeholder` is the words of the top bar's search field on dossiq
- * pages (board DqKop), an English source string the theme (thematiq)
+ * pages (board DqHeader), an English source string the theme (thematiq)
  * translates through dossiq's catalogue. An administrator can still set it.
  *
  * @spec openspec/specs/workplace/spec.md#requirement-dossiq-words-the-search-field

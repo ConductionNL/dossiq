@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for NoticeOfDefaultRows: each notice of default by its case, with
- * the penalty it started and where the money stands (board DqTermijnen,
+ * the penalty it started and where the money stands (board DqDeadlines,
  * "Ingebrekestellingen en dwangsom").
  *
  * @category Tests

@@ -2,8 +2,8 @@
 
 ## Why
 
-Board DqVolgendeStap draws the suspend reason as a one-line field beside the days (40px); live it was a two-line text
-area (68px). Board DqBesluit draws the Woo decision's reasons four lines tall (112px); live it was two (68px).
+Board DqNextStep draws the suspend reason as a one-line field beside the days (40px); live it was a two-line text
+area (68px). Board DqDecision draws the Woo decision's reasons four lines tall (112px); live it was two (68px).
 
 ## What changes
 

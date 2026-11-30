@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Why saving a location was refused, as the banner board DqZaakLocatie draws
+ * Why saving a location was refused, as the banner board DqCaseLocation draws
  * above the buttons: an address the BAG does not know, a BAG check that could
  * not run, or the server's own sentence for anything else.
  *

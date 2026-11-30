@@ -23,8 +23,8 @@ Two gaps stopped a resident's Woo request on `development`:
   carries a `summary` and `audiences`, and no `recordField`, `rowField` or `attachTo`) and that no
   resident page offers yet gets a page of its own: the page id is the action id, the label is the
   action label, `menu: false`, and its only block is the action. The overview carries a `cta` tile
-  to that page after what the resident still has to do, as the `MijnOverzicht` board draws "Wat kan
-  ik regelen", and the form stands on its own page as the `WooVerzoek` board draws it. The rule
+  to that page after what the resident still has to do, as the `MyOverview` board draws "Wat kan
+  ik regelen", and the form stands on its own page as the `WooRequest` board draws it. The rule
   reads the declaration, not a name: today it selects only `startWooVerzoekAlgemeen`.
 - **The Woo request case type names its handling team** (REQ-RSP-002): `handling.defaultGroup` is
   `behandelaars`, the provisioned group the shipped flows assign work to. Case type object 1.4.6,

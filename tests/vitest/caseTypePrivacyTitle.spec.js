@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeOverzicht titles the personal data card "Privacy", as the tab it
+ * DqCaseTypeOverview titles the personal data card "Privacy", as the tab it
  * belongs to. The card keeps every fact it shows.
  */
 
@@ -17,7 +17,7 @@ const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTyp
 const overlay = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
 const nl = read('l10n/nl.json').translations
 
-describe('case type privacy card (DqZaaktypeOverzicht)', () => {
+describe('case type privacy card (DqCaseTypeOverview)', () => {
 	const privacy = applyPageOverlay(full, overlay).config.widgets.find((widget) => widget.id === 'case-type-privacy')
 	const original = full.config.widgets.find((widget) => widget.id === 'case-type-privacy')
 

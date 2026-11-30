@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypeOverzicht, Controle: the case type's Overview tab shows the
+ * Board DqCaseTypeOverview, Controle: the case type's Overview tab shows the
  * warnings publishing would give, read from the publish check, as one warning
  * notice. The board draws it in the side column beside Overview alone.
  *

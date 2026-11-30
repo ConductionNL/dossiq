@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case map says how many places it shows. DqZaak and DqZaakMeer draw
+ * The case map says how many places it shows. DqCase and DqCaseMore draw
  * "1 locatie" at the right end of the "Locaties" title row (the simple
  * profile's card: `headerNote`); the full profile's map keeps it under its
  * title (`headerSubtitle`).

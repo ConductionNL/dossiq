@@ -4,7 +4,7 @@
 
 The case type's Rules tab drew OpenRegister's rule inventory as a five-column table: technical keys
 ("assignedGroupPublicName"), one generic sentence per kind, a flow known only by its uuid, and a table wider than its
-card. Board DqZaaktypeRegels draws "Regels op de zaak" as a titled card of rows: a title, a line saying what the rule
+card. Board DqCaseTypeRules draws "Regels op de zaak" as a titled card of rows: a title, a line saying what the rule
 does, and a pill (Berekend, Aan).
 
 ## What changes

@@ -1,5 +1,5 @@
 {
-	"$comment": "The case DqKlachten draws, beside the example cases other boards name. Status, title and the properties the case type's overviewSections read follow the board. The DqAanbesteding and DqSubsidie board cases ship with their on-request packages (examples/), so the set installs without either package.",
+	"$comment": "The case DqComplaints draws, beside the example cases other boards name. Status, title and the properties the case type's overviewSections read follow the board. The DqTender and DqGrant board cases ship with their on-request packages (examples/), so the set installs without either package.",
 	"objects": [
 		{
 			"key": "board-klacht-melding-openbare-ruimte",

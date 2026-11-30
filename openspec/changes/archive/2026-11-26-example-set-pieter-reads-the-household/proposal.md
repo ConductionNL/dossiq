@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein shows Pieter Jansen, consulent werk en inkomen on the
+Board DqSocialDomain shows Pieter Jansen, consulent werk en inkomen on the
 Oosthaven Jeugdwet case, the card "Andere zaken van dit huishouden" with rows.
 The household endpoint answers only to members of `dossiq-sensitive`, and in
 the Zuiddrecht set that group held only Thomas, so Pieter got a refusal.

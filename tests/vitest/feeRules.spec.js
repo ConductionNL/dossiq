@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The VTH settings' fee table names each shillinq fee rule, its basis and
- * how its amount is worked out (board DqVthInstellingen, Legesregels).
+ * how its amount is worked out (board DqVthSettings, Legesregels).
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-fee-table-names-each-rule-and-its-calculation
  */

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBesluiten Adviezen: the advice requests as rows, each with the
+ * DqCaseDecisions Adviezen: the advice requests as rows, each with the
  * advisor's initials, the subject and advisor, when it was asked and when the
  * answer is due or came in, the status pill, and "Herinneren" on an open
  * request only. "Advies vragen" in the title row, and the line that an open
@@ -20,7 +20,7 @@ const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
 const caseDetail = simple.pages.find((entry) => entry.id === 'CaseDetail')
 const advice = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-advice-requests')
 
-describe('DqZaakBesluiten Adviezen as rows', () => {
+describe('DqCaseDecisions Adviezen as rows', () => {
 	it('is a record list of the case\'s advice requests, drawn as rows with the advisor\'s initials', () => {
 		expect(advice.type).toBe('record-list')
 		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' }, presentation: 'rows', avatar: { text: '{advisor}', size: 32 }, rowRoute: 'AdviceDetail' })

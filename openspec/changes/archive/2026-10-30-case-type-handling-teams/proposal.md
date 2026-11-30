@@ -6,7 +6,7 @@ depends_on: [case-types-in-my-menu]
 # Proposal: case-type-handling-teams
 
 Ruben's decision of 2026-10-09: the picker "Case types in my menu" (board
-`DqPersoonlijkeInstellingen`, design-system#152) offers the case types the
+`DqPersonalSettings`, design-system#152) offers the case types the
 user's team handles cases in, as the board's hint says ("Je ziet de zaaktypen
 waar je team zaken in behandelt."). `case-types-in-my-menu` (dossiq#3530)
 shipped the picker with "the case types you have access to", because dossiq
@@ -32,7 +32,7 @@ needs the whole set, and an administrator needs one place to say it.
   joins `READ_SWITCHES`, so publishing still refuses a switch nothing reads.
 - The case type form (Settings, Case types, General) gains a field
   "Handling teams", a multi-select of Nextcloud groups, the way the board
-  `DqZaaktype` draws it in the case type's details card
+  `DqCaseType` draws it in the case type's details card
   (design-system#177).
 - The picker rule (amended in `case-types-in-my-menu`, REQ-CTN-004): offer
   the current case types the user may see whose handling teams include a
@@ -44,13 +44,13 @@ needs the whole set, and an administrator needs one place to say it.
 
 - **The link is the existing handling block, not a new relation.** A team in
   dossiq's handling code is a Nextcloud group: `handling.defaultGroup`, the
-  handover's `TeamDirectory`, and the board `DqAfdelingen` ("uit
+  handover's `TeamDirectory`, and the board `DqDepartments` ("uit
   Nextcloud-groepen"). Membership is Nextcloud's own (`IGroupManager`), so
   dossiq keeps no second member list. Why not the other two candidates is in
   design.md.
 - **Administered on the case type.** The handling block lives on the case type
   and is versioned with it; a team page would have to write into every case
-  type it names. The board change adds the row to `DqZaaktype`.
+  type it names. The board change adds the row to `DqCaseType`.
 - **No team: fall back to access.** A user in none of the groups any case type
   names (a new employee, an administrator, an instance that has not filled the
   field in) still gets a useful picker rather than an empty one.
@@ -61,6 +61,6 @@ needs the whole set, and an administrator needs one place to say it.
 - `lib/Service/CaseType/CaseTypeHandling.php`, `lib/Service/MenuCaseTypesService.php`,
   `lib/Controller/MenuCaseTypesController.php`, `lib/Controller/ManifestController.php`
 - `src/views/settings/tabs/GeneralTab.vue`, `src/services/nextcloudGroupsApi.js` (new), `l10n/`
-- design-system#177: board `DqZaaktype` gains "Behandelende teams" in its details card.
+- design-system#177: board `DqCaseType` gains "Behandelende teams" in its details card.
 - Spec `case-types`: REQ-CT-44 added. Change `case-types-in-my-menu`:
   REQ-CTN-004 amended.

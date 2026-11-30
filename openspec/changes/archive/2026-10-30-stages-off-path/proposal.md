@@ -2,7 +2,7 @@
 
 ## Why
 
-Ruben (27 Oct): a social-domain case shows the stages strip, main path only, as DqZaak draws it (design-system #678). Jeugdwet's "Verlenging aangevraagd" and "Ingetrokken" are side statuses and the strip drew them.
+Ruben (27 Oct): a social-domain case shows the stages strip, main path only, as DqCase draws it (design-system #678). Jeugdwet's "Verlenging aangevraagd" and "Ingetrokken" are side statuses and the strip drew them.
 
 ## What changes
 

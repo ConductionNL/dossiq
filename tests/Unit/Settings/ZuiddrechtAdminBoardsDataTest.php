@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The settings the admin boards (DqBeheerinstellingen, DqAfdelingen) draw for
+ * The settings the admin boards (DqAdminSettings, DqDepartments) draw for
  * Zuiddrecht: case mail reads INBOX, external advice
  * replies go to the advice desk on the counter site, and Woo en informatie
  * sits under Bedrijfsvoering in the department tree.

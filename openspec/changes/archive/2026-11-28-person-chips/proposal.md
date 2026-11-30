@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws the handler as a 28px initials chip, and board DqContacten draws each person as a 36px grey chip.
+Board DqTasks draws the handler as a 28px initials chip, and board DqContacts draws each person as a 36px grey chip.
 The coordinator decided (24 Oct) that the board look draws chips, with size and tone as configuration
 (nextcloud-vue feat/board-avatar-chip).
 

@@ -112,7 +112,7 @@ describe('Afronden in the lifecycle dialog', () => {
 		vi.clearAllMocks()
 	})
 
-	it('draws every act as a card, a refused one disabled with its reason, and confirms under the act\'s name (DqVolgendeStap)', async () => {
+	it('draws every act as a card, a refused one disabled with its reason, and confirms under the act\'s name (DqNextStep)', async () => {
 		const wrapper = await formFor('finish', RESULTS)
 		const archive = wrapper.vm.choiceOptions.find((option) => option.value.endsWith(':archive'))
 

@@ -1,5 +1,5 @@
 {
-  "_note": "screens-round12-domain-lists, board DqContracten: a contract states where it stands, so the Contracts list can show it and filter on it. Renewing and terminating are decisions taken in decidiq; the status records that one is pending and the outcome comes back onto the contract. Version moves so the schema re-imports on an existing instance. 1.3.0 adds `oneOf` with the same titles as `x-enum-labels`: the Active line and pills name a value by its `oneOf` title (example-set-supplier-contracts).",
+  "_note": "screens-round12-domain-lists, board DqContracts: a contract states where it stands, so the Contracts list can show it and filter on it. Renewing and terminating are decisions taken in decidiq; the status records that one is pending and the outcome comes back onto the contract. Version moves so the schema re-imports on an existing instance. 1.3.0 adds `oneOf` with the same titles as `x-enum-labels`: the Active line and pills name a value by its `oneOf` title (example-set-supplier-contracts).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."

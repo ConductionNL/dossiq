@@ -2,7 +2,7 @@
 
 ## Screen
 
-Board **ThemaOverzicht** on canvas `5NkFW28vZUUij43xzxHg5a` (portaliq renders it; dossiq supplies the data).
+Board **ThemeOverview** on canvas `5NkFW28vZUUij43xzxHg5a` (portaliq renders it; dossiq supplies the data).
 
 | Board element | Dossiq supplies |
 | --- | --- |

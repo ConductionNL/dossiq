@@ -6,6 +6,6 @@
 
 The Termijnen card SHALL list the decision term, then the penalty on a late decision, then the suspension.
 
-#### Scenario: DqZaaktype
+#### Scenario: DqCaseType
 
 - **THEN** the card reads Beslistermijn, Dwangsom bij niet tijdig beslissen, Opschorten

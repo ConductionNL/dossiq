@@ -2,7 +2,7 @@
 
 ## Why
 
-r32 strict verdict on DqOrganisatie: the "Besluitvorming" pill is teal on the board (in the side card and the Zaken card),
+r32 strict verdict on DqOrganisation: the "Besluitvorming" pill is teal on the board (in the side card and the Zaken card),
 and live drew it purple. The status types carry their colour (`colour`: teal, green ...). The pill takes it, so
 "Afgehandeld" is green and "Besluitvorming" teal, with no per-name map and no per-case-type rule.
 

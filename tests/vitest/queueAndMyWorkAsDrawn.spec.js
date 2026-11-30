@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * r34 DqTeamwachtrij and DqAanMijToegewezen, as manifest config.
+ * r34 DqTeamQueue and DqAssignedToMe, as manifest config.
  *
  * - The team queue's list columns are the board's: the wait 60px, the type
  *   172px, the deadline 96px; the title column takes the rest.

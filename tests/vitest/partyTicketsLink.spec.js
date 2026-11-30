@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie head the Tickets card with "Alle 2
+ * Boards DqContact and DqOrganisation head the Tickets card with "Alle 2
  * tickets bekijken", which opens the party's tickets in pipelinq.
  *
  * @spec openspec/changes/archive/2026-11-28-party-tickets-link/specs/party-pages/spec.md#requirement-the-tickets-card-links-to-the-partys-tickets-in-pipelinq

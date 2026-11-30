@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie: the Tickets card lists a party's handled
+ * Boards DqContact and DqOrganisation: the Tickets card lists a party's handled
  * tickets under the open ones, each as "PQ-2026-0402 · Aanvraag · behandelaar
  * Fatma Yildiz", a handled one green with "Klaar <date>".
  *

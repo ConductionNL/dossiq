@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTaken's deadlines: "2 dagen te laat" and "Vandaag" in red with a red
+ * Board DqTasks's deadlines: "2 dagen te laat" and "Vandaag" in red with a red
  * edge on the row, "Morgen" and "Vrijdag 9 okt" in orange, a finished task's
  * deadline as "Klaar op 6 okt" in grey.
  *
@@ -18,7 +18,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const tasks = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Tasks').config
 const nl = read('l10n/nl.json').translations
 
-describe('simple profile task list (DqTaken) deadlines', () => {
+describe('simple profile task list (DqTasks) deadlines', () => {
 	const due = tasks.columns.find((entry) => entry.key === 'dueAt').widgetProps.due
 
 	it('draws today red, the next two days orange, the coming week by name', () => {

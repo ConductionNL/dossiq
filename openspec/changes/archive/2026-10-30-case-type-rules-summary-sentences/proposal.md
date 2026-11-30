@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeOverzicht draws the Overview's Regels card as the case type's own rules: "Als Bouwkosten groter is
+Board DqCaseTypeOverview draws the Overview's Regels card as the case type's own rules: "Als Bouwkosten groter is
 dan € 100.000 / dan taak Toets door constructeur toevoegen" with an Aan pill. Live lists the case schema's rule
 inventory (one row per rule key with its kind), the same for every case type.
 

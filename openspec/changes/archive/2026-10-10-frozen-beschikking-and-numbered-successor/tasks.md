@@ -79,5 +79,5 @@
   text now applies; the successor's own bezwaartermijn starts when it is sent, through the
   ordinary `verzend()` path.
 - [x] 5.3 The case-detail rendering of the chain moves to its own change,
-  `beschikking-chain-on-the-case`: the drawn board `DqZaakBesluiten` shows one beschikking and no
+  `beschikking-chain-on-the-case`: the drawn board `DqCaseDecisions` shows one beschikking and no
   chain, so it waits for a board (decision 162).
