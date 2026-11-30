@@ -3257,6 +3257,29 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Controller/ZrcNestedControllerTest` (2: every `zrc#` and `zrcNested#` route names a public method
         of its controller and every public method is routed, seen red with a route left on `zrc#`; a zaakeigenschap
         runs the Zaken controller's list for the `zaakeigenschappen` resource).
+  - [x] 8zr5 `ZrcController` (three class-level suppressions; 845 lines, 32 methods against phpmd's 25, complexity 63
+        against 50). The create path after its refusals leaves it: the business rules on the body (a refusal the
+        validation error, nothing saved), the inbound mapping, the before-save refusal, the save, the after-save
+        effects, the outbound answer (a join enriched and linked, a zaak with its relevanteAndereZaken), the create
+        notification and the 201. `createValidated()` (now `run()`), `createFromBody()`, `saveCreate()` and
+        `completeCreatedJoin()` move unchanged to `Controller/Support/ZrcCreate` (four constructor parameters: the ZGW
+        service, the request, the controller's `ZrcCreateChecks` and a `ZrcCreateEffects`; it builds its own
+        `ZrcCreateStore` and `ZrcJoinAnswer`, so the controller's `createStore()` and `joinAnswer()` go).
+        `afterCreateSave()` and the DRC link and homing of a created join move to `Controller/Support/ZrcCreateEffects`
+        (`afterSave()`, `linkJoin()`, `relatedOf()`; the controller's related cases, DRC links, status effects and
+        join homing). The controller keeps `create()` (refusals, mapping, the logged 400), `createRefusal()` (the
+        one-line `createScope()` folded in) and builds the path on first use. 845 lines to 683; 25 methods, complexity
+        under 50, so TooManyMethods and ExcessiveClassComplexity are no longer suppressed (phpmd.suppressWarnings 159 to
+        157). CouplingBetweenObjects stays (21 against 13). `composer phpmd` (both rulesets): the same findings as on
+        development. Characterisation, green on the old controller first and unchanged after: the 26 Zrc suites in
+        `tests/Unit/Controller` and `tests/Unit/Controller/Support` (`ZrcWritePathTest`, `ZrcControllerContractTest`,
+        `ZrcControllerCoverageTest`, `ZrcCreateGuardsTest`, `ZrcCreateStoreTest` among them) with the same counts,
+        except `ZrcControllerPartsTest`, whose create store and join answer rows become one create path row plus a test
+        that the path shares the controller's create checks; `ZrcControllerCoverageTest` builds the join answer itself.
+        Own tests: `tests/Unit/Controller/Support/ZrcCreateTest` (4: a refused body answered and nothing saved; a
+        before-save refusal with nothing saved and an after-save refusal after the save; a saved zaak announced and
+        answered 201 with its related zaken; a saved join answers its relation and is linked to the zaak and
+        informatieobject it was sent, seen red with the link dropped) and `ZrcCreateEffectsTest` (3).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,
@@ -3285,3 +3308,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
+        grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
+        concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,
+        and closing it when a write moves the request out of `open`. `raisePortalTask()`, `requestId()`,
+        `portalQuestion()`, `rememberTask()` and the close in `patchRequest()` move unchanged to the new
+        `Support/PortalTaskOfRequest` (`raise()`, `closeIfLeftOpen()`); remembering still goes through the service's own
+        `write()`, handed in as a closure, so a test that doubles `write()` still sees that write. The service builds it
+        in its constructor, so its constructor signature and the container are unchanged; the case reads
+        (`caseTypeOf()`, `caseRowOf()`, `portalSubjectOf()`) stay, because tests double them. Complexity 54 to 47;
+        phpmd: no finding on either file under both rulesets; `@SuppressWarnings(PHPMD.*)` lines unchanged (the finding
+        was not suppressed). Characterisation, green on the old class first (own commit):
+        `AanvullingsverzoekServiceTest::testATaskNotRaisedOrARequestWithoutIdIsNotRemembered` (no task raised, a stored
+        request without an id, no portal wired) beside the existing raise, remember, refused-remember and close tests;
+        the 16 aanvullingsverzoek, Woo clarification, portal answer, pause and term suites (164 tests) unchanged and
+        green after but for one `@uses` line in four files. Own test: `tests/Unit/Service/Support/PortalTaskOfRequestTest`
+        (3), seen red with the id guard dropped.
