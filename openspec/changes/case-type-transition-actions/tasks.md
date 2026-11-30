@@ -7,5 +7,5 @@
 - [x] CaseDetail reads `transitionActionsFrom: @context.caseType.transitionActions`; test `tests/vitest/caseTypeTransitionActions.spec.js`
 - [x] Case page card includes `transitionActions`; test `tests/vitest/caseTypePicksItsTabs.spec.js`
 - [x] The seed check accepts a case type's own transition ids; test `tests/vitest/caseTypeHeaderActionsSeed.spec.js`
-- [ ] Bump `@conduction/nextcloud-vue` to the release that carries nextcloud-vue #2593
+- [x] Bump `@conduction/nextcloud-vue` to the release that carries nextcloud-vue #2593 (2.273.0, #7616)
 - [ ] Live: an eenmanszaak case shows the buttons, a blocked one greyed out, the reason dialog, the claim-first refusal
