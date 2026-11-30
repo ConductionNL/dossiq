@@ -54,7 +54,8 @@ interface PaymentScheduleRaiserInterface {
 	 * @param string            $caseId The case uuid.
 	 * @param DateTimeImmutable $today  The day the advance counts as.
 	 *
-	 * @return array{decisionId: string, instalment: int, label: string, amountCents: int, plannedOn: string, payableId: string}|null The raised instalment, or null when none is open.
+	 * @return array{decisionId: string, instalment: int, label: string, amountCents: int, plannedOn: string, payableId: string}|null
+	 *         The raised instalment, or null when none is open.
 	 *
 	 * @throws \RuntimeException When OpenRegister or the finance app is unavailable, or finance refuses the payout.
 	 *

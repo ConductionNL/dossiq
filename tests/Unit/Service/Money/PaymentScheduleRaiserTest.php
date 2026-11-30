@@ -384,7 +384,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 
 		$this->payouts->expects($this->once())
 			->method('request')
-			->with($this->callback(static fn (array $payout): bool => $payout['amountCents'] === 80000
+			->with($this->callback(callback: static fn (array $payout): bool => $payout['amountCents'] === 80000
 				&& $payout['dueOn'] === '2026-05-01'
 				&& $payout['reference'] === 'BES-d-2-3'
 				&& $payout['correlationId'] === 'd-2'))
@@ -393,7 +393,10 @@ class PaymentScheduleRaiserTest extends TestCase {
 		$raised = $this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
 
 		$this->assertSame(
-			expected: ['decisionId' => 'd-2', 'instalment' => 3, 'label' => 'Next', 'amountCents' => 80000, 'plannedOn' => '2026-08-01', 'payableId' => 'pay-8'],
+			expected: [
+				'decisionId' => 'd-2', 'instalment' => 3, 'label' => 'Next',
+				'amountCents' => 80000, 'plannedOn' => '2026-08-01', 'payableId' => 'pay-8',
+			],
 			actual: $raised
 		);
 		$this->assertSame(expected: 'case-1', actual: $this->objects->findCalls[0]['filters']['caseId']);
@@ -431,7 +434,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 		];
 		$this->payouts->expects($this->never())->method('request');
 
-		$this->assertNull($this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01')));
+		$this->assertNull(actual: $this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01')));
 		$this->assertSame(expected: [], actual: $this->objects->saves);
 	}
 
@@ -446,7 +449,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 
 		try {
 			$this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
-			$this->fail('An unanswered advance must throw.');
+			$this->fail(message: 'An unanswered advance must throw.');
 		} catch (RuntimeException $e) {
 			$this->assertSame(expected: 'No finance app answered the payout.', actual: $e->getMessage());
 		}
@@ -464,7 +467,7 @@ class PaymentScheduleRaiserTest extends TestCase {
 		$settings->method('getObjectService')->willReturn(null);
 		$raiser = new PaymentScheduleRaiser(settings: $settings, payouts: $this->payouts, logger: $this->logger);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
 	}
 }

@@ -130,14 +130,14 @@ class FindingRecorderTest extends TestCase {
 	 * @return FindingRecorder
 	 */
 	private function recorder(): FindingRecorder {
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnMap([['case_schema', '', 'case'], ['case_type_schema', '', 'caseType']]);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-30T09:15:00+00:00'));
 
-		$l10n = $this->createMock(IFactory::class);
+		$l10n = $this->createMock(originalClassName: IFactory::class);
 		$l10n->method('findLanguage')->willReturnCallback(fn (): string => $this->language);
 
 		return new FindingRecorder(settingsService: $settings, timeFactory: $time, l10nFactory: $l10n);
@@ -151,9 +151,9 @@ class FindingRecorderTest extends TestCase {
 	public function testADeclaredVerdictIsStoredAsItsOwnRecordOnTheCase(): void {
 		$stored = $this->recorder()->record(caseId: 'case-1', verdict: ' upheld ', motivation: '  The letter was late. ', recordedBy: 'jan');
 
-		$this->assertCount(1, $this->objects->saves);
+		$this->assertCount(expectedCount: 1, haystack: $this->objects->saves);
 		$this->assertSame(
-			[
+			expected: [
 				'case' => 'case-1',
 				'verdict' => 'upheld',
 				'verdictLabel' => 'Upheld',
@@ -161,12 +161,12 @@ class FindingRecorderTest extends TestCase {
 				'recordedBy' => 'jan',
 				'recordedAt' => '2026-11-30T09:15:00+00:00',
 			],
-			$this->objects->saves[0]['object']
+			actual: $this->objects->saves[0]['object']
 		);
-		$this->assertSame('dossiq', $this->objects->saves[0]['options']->target->register);
-		$this->assertSame(FindingRecorder::SCHEMA, $this->objects->saves[0]['options']->target->schema);
-		$this->assertNull($this->objects->saves[0]['options']->uuid, 'a finding is a new record, never an edit of an earlier one');
-		$this->assertSame('finding-1', $stored['id']);
+		$this->assertSame(expected: 'dossiq', actual: $this->objects->saves[0]['options']->target->register);
+		$this->assertSame(expected: FindingRecorder::SCHEMA, actual: $this->objects->saves[0]['options']->target->schema);
+		$this->assertNull(actual: $this->objects->saves[0]['options']->uuid, message: 'a finding is a new record, never an edit of an earlier one');
+		$this->assertSame(expected: 'finding-1', actual: $stored['id']);
 	}
 
 	/**
@@ -179,8 +179,8 @@ class FindingRecorderTest extends TestCase {
 		$recorder->record(caseId: 'case-1', verdict: 'dismissed', motivation: 'No ground.', recordedBy: 'jan');
 		$recorder->record(caseId: 'case-1', verdict: 'withdrawn', motivation: 'Withdrawn by phone.', recordedBy: 'jan');
 
-		$this->assertSame('Ongegrond', $this->objects->saves[0]['object']['verdictLabel']);
-		$this->assertSame('withdrawn', $this->objects->saves[1]['object']['verdictLabel']);
+		$this->assertSame(expected: 'Ongegrond', actual: $this->objects->saves[0]['object']['verdictLabel']);
+		$this->assertSame(expected: 'withdrawn', actual: $this->objects->saves[1]['object']['verdictLabel']);
 	}
 
 	/**
@@ -191,12 +191,12 @@ class FindingRecorderTest extends TestCase {
 	public function testAnUndeclaredVerdictIsRefused(): void {
 		try {
 			$this->recorder()->record(caseId: 'case-1', verdict: 'partly-upheld', motivation: 'Half of it.', recordedBy: 'jan');
-			$this->fail('An undeclared verdict must be refused.');
+			$this->fail(message: 'An undeclared verdict must be refused.');
 		} catch (InvalidArgumentException $e) {
-			$this->assertSame('Choose one of the verdicts this case type offers.', $e->getMessage());
+			$this->assertSame(expected: 'Choose one of the verdicts this case type offers.', actual: $e->getMessage());
 		}
 
-		$this->assertSame([], $this->objects->saves);
+		$this->assertSame(expected: [], actual: $this->objects->saves);
 	}
 
 	/**
@@ -207,7 +207,7 @@ class FindingRecorderTest extends TestCase {
 	public function testACaseTypeWithoutVerdictsRefusesAFinding(): void {
 		$this->objects->byId['case-2'] = ['id' => 'case-2'];
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 		$this->recorder()->record(caseId: 'case-2', verdict: 'upheld', motivation: 'Upheld.', recordedBy: 'jan');
 	}
 
@@ -217,7 +217,7 @@ class FindingRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyMotivationIsRefused(): void {
-		$this->expectExceptionMessage('Write the motivation for the verdict.');
+		$this->expectExceptionMessage(message: 'Write the motivation for the verdict.');
 		$this->recorder()->record(caseId: 'case-1', verdict: 'upheld', motivation: '   ', recordedBy: 'jan');
 	}
 
@@ -227,7 +227,7 @@ class FindingRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownCaseThrows(): void {
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$this->recorder()->record(caseId: 'missing', verdict: 'upheld', motivation: 'Upheld.', recordedBy: 'jan');
 	}
 
@@ -246,10 +246,17 @@ class FindingRecorderTest extends TestCase {
 		$read = $this->recorder()->findingsFor(caseId: 'case-1');
 
 		$this->assertSame(
-			[['key' => 'upheld', 'label' => 'Gegrond'], ['key' => 'dismissed', 'label' => 'Ongegrond'], ['key' => 'withdrawn', 'label' => 'withdrawn']],
-			$read['verdicts']
+			expected: [
+				['key' => 'upheld', 'label' => 'Gegrond'],
+				['key' => 'dismissed', 'label' => 'Ongegrond'],
+				['key' => 'withdrawn', 'label' => 'withdrawn'],
+			],
+			actual: $read['verdicts']
 		);
-		$this->assertSame(['f-2', 'f-1'], array_column($read['findings'], 'id'));
-		$this->assertSame(['register' => 'dossiq', 'schema' => 'finding', 'filters' => ['case' => 'case-1']], $this->objects->searches[0]);
+		$this->assertSame(expected: ['f-2', 'f-1'], actual: array_column($read['findings'], 'id'));
+		$this->assertSame(
+			expected: ['register' => 'dossiq', 'schema' => 'finding', 'filters' => ['case' => 'case-1']],
+			actual: $this->objects->searches[0]
+		);
 	}
 }

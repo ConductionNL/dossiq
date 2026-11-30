@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Support\CaseRegisterReads;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\L10N\IFactory;
+use Override;
 use RuntimeException;
 
 /**
@@ -80,6 +81,7 @@ class FindingRecorder implements FindingRecorderInterface {
 	 *
 	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
+	#[Override]
 	public function record(string $caseId, string $verdict, string $motivation, string $recordedBy): array {
 		$motivation = trim($motivation);
 		if ($motivation === '') {
@@ -122,6 +124,7 @@ class FindingRecorder implements FindingRecorderInterface {
 	 *
 	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
+	#[Override]
 	public function findingsFor(string $caseId): array {
 		$reads         = new CaseRegisterReads(settingsService: $this->settingsService);
 		$objectService = $reads->objectService();
@@ -129,7 +132,8 @@ class FindingRecorder implements FindingRecorderInterface {
 
 		$verdicts = [];
 		foreach ((array)($caseType['findingVerdicts'] ?? []) as $declared) {
-			$key = is_array($declared) === true ? trim((string)($declared['key'] ?? '')) : '';
+			$declared = (array)$declared;
+			$key      = trim((string)($declared['key'] ?? ''));
 			if ($key !== '') {
 				$verdicts[] = ['key' => $key, 'label' => $this->labelOf(label: $declared['label'] ?? null, fallback: $key)];
 			}
@@ -143,7 +147,7 @@ class FindingRecorder implements FindingRecorderInterface {
 		);
 		usort($findings, static fn (array $left, array $right): int => strcmp((string)($right['recordedAt'] ?? ''), (string)($left['recordedAt'] ?? '')));
 
-		return ['verdicts' => $verdicts, 'findings' => array_values($findings)];
+		return ['verdicts' => $verdicts, 'findings' => $findings];
 	}//end findingsFor()
 
 	/**

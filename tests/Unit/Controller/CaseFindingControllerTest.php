@@ -51,11 +51,16 @@ class CaseFindingControllerTest extends TestCase {
 	/** @var IUser&MockObject */
 	private IUser $user;
 
+	/**
+	 * Build the doubles.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->findings   = $this->createMock(FindingRecorderInterface::class);
-		$this->caseAccess = $this->createMock(CaseAccessGuardInterface::class);
-		$this->request    = $this->createMock(IRequest::class);
-		$this->user       = $this->createMock(IUser::class);
+		$this->findings   = $this->createMock(originalClassName: FindingRecorderInterface::class);
+		$this->caseAccess = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->request    = $this->createMock(originalClassName: IRequest::class);
+		$this->user       = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('jan');
 	}//end setUp()
 
@@ -67,8 +72,13 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return CaseFindingController
 	 */
 	private function controller(bool $signedIn = true): CaseFindingController {
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn ? $this->user : null);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->user;
+		}
+
+		$session->method('getUser')->willReturn($user);
 
 		return new CaseFindingController(
 			appName: 'dossiq',
@@ -91,8 +101,8 @@ class CaseFindingControllerTest extends TestCase {
 
 		$response = $this->controller()->index(caseId: ' case-1 ');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame($read, $response->getData());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: $read, actual: $response->getData());
 	}//end testAReaderGetsTheVerdictsAndFindings()
 
 	/**
@@ -104,8 +114,8 @@ class CaseFindingControllerTest extends TestCase {
 		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
 		$this->findings->expects($this->never())->method('findingsFor');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->index(caseId: 'case-1')->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(signedIn: false)->index(caseId: 'case-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: 'case-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(signedIn: false)->index(caseId: 'case-1')->getStatus());
 	}//end testTheReadIsRefusedToANonReaderAndToNobody()
 
 	/**
@@ -117,7 +127,7 @@ class CaseFindingControllerTest extends TestCase {
 		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
 		$this->findings->method('findingsFor')->willThrowException(new RuntimeException('down'));
 
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->index(caseId: 'case-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $this->controller()->index(caseId: 'case-1')->getStatus());
 	}//end testAFailingReadAnswersUnavailable()
 
 	/**
@@ -135,8 +145,8 @@ class CaseFindingControllerTest extends TestCase {
 
 		$response = $this->controller()->create(caseId: 'case-1');
 
-		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['id' => 'f-1', 'verdict' => 'upheld'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: ['id' => 'f-1', 'verdict' => 'upheld'], actual: $response->getData());
 	}//end testAWorkerRecordsAFindingAsThemselves()
 
 	/**
@@ -148,7 +158,7 @@ class CaseFindingControllerTest extends TestCase {
 		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
 		$this->findings->expects($this->never())->method('record');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->create(caseId: 'case-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
 	}//end testRecordingIsRefusedToSomeoneWhoMayNotChangeTheCase()
 
 	/**
@@ -159,13 +169,13 @@ class CaseFindingControllerTest extends TestCase {
 	public function testARefusedVerdictAnswersBadRequestAndAFailingRegisterUnavailable(): void {
 		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
 		$this->findings->method('record')->willReturnOnConsecutiveCalls(
-			$this->throwException(new InvalidArgumentException('Choose one of the verdicts this case type offers.')),
-			$this->throwException(new RuntimeException('down'))
+			$this->throwException(exception: new InvalidArgumentException('Choose one of the verdicts this case type offers.')),
+			$this->throwException(exception: new RuntimeException('down'))
 		);
 
 		$refused = $this->controller()->create(caseId: 'case-1');
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
-		$this->assertSame('Choose one of the verdicts this case type offers.', $refused->getData()['message']);
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->create(caseId: 'case-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refused->getStatus());
+		$this->assertSame(expected: 'Choose one of the verdicts this case type offers.', actual: $refused->getData()['message']);
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
 	}//end testARefusedVerdictAnswersBadRequestAndAFailingRegisterUnavailable()
 }//end class
