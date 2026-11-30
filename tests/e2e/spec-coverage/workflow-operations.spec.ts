@@ -109,10 +109,13 @@ test.describe('Subsidies are a view of the case list', () => {
 		await expect(page).toHaveURL(/\/cases\?savedView=default(:|%3A)subsidies/, {
 			timeout: 30_000,
 		})
-		// The view titles the page, so the reader still sees which list this is.
+		// The view titles the page, so a reader still learns which list this
+		// is. The index page's header is visually hidden in the board look
+		// (cn-page-header--visually-hidden), so the h1 is asserted present
+		// for a screen reader, not painted.
 		await expect(
 			page.getByRole('heading', { name: /^Subsidies$/i }).first(),
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 		// A subsidie-aanvraag IS a case, so the create control is the case one.
 		await expect(
 			page.getByRole('button', { name: /^(Add (Item|Case)|New case)$/ }).first(),
@@ -157,18 +160,21 @@ test.describe('Features & roadmap page', () => {
 		const errors = trackDossiqErrors(page)
 		await navToRoute(page, '/features-roadmap')
 		await expect(
-			page.getByRole('heading', { name: 'Features' }).first(),
+			page.getByRole('heading', { name: /^Features( and roadmap)?$/ }).first(),
 		).toBeVisible({ timeout: 15000 })
+		// The roadmap toggle is the page's Planned chip now: the features and
+		// the roadmap are one list, narrowed by All / Stable / Beta / Planned.
 		await expect(
-			page.getByRole('button', { name: 'Show roadmap' }),
+			page.getByRole('button', { name: 'Planned', exact: true }),
 		).toBeVisible()
+		// The suggest-a-feature link sits in the page's Actions menu. It is a
+		// link to the forge's feature-request form (nextcloud-vue 2.36.4
+		// removed the in-product suggestion modal, team decision 2026-09-04).
+		await page.locator('main').getByRole('button', { name: 'Actions', exact: true }).click()
 		await expect(
-			// A LINK, not a button. nextcloud-vue 2.36.4 removed the in-product
-			// suggestion modal (team decision 2026-09-04: the forge is where the
-			// conversation happens), and the CTA is an anchor to the forge's
-			// feature-request issue form now. An `<a href>` has role `link`.
-			page.getByRole('link', { name: 'Suggest feature' }),
+			page.getByRole('menuitem', { name: 'Suggest feature' }),
 		).toBeVisible()
+		await page.keyboard.press('Escape')
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 		expect(errors, errors.join('\n')).toEqual([])
 	})
