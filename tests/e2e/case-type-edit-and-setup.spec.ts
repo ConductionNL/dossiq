@@ -203,37 +203,47 @@ test.describe('Case types — the row action menu', () => {
 	})
 })
 
-test.describe('Case types — Edit goes to the detail page, not a modal', () => {
+// EDIT OPENS THE FORM, VIEW OPENS THE PAGE (30 Nov 2026). These two tests
+// asserted that Edit routed to the detail page. nextcloud-vue retired that
+// routing: CnPageRenderer no longer derives `editOpensDetail`, because Edit
+// bound to the row-open navigation did exactly what View does and left the
+// form unreachable from the list (CnPageRenderer, "Opening a record and
+// editing it are different acts"). A page that wants the old routing opts in
+// with `config.editOpensDetail: true`; CaseTypes does not, and its form is
+// the curated two-column one (`formColumns: 2`, `includeFields`: the
+// case-type core plus processingDeadline and validFrom, every one of them
+// also on CaseTypeDetail). The relation lists, statuses and tabs stay on the
+// detail page, which View reaches (tests in the next describe).
+test.describe('Case types — Edit opens the record form, View opens the page', () => {
 	test.setTimeout(120_000)
 
-	// Uncited on purpose: see the note above this describe.
-	test('Edit navigates to the case type detail route', async ({ page }) => {
+	// Uncited on purpose: see the note above the row-menu describe.
+	test('Edit opens the case type form over the index', async ({ page }) => {
 		await gotoCaseTypes(page)
 		const menu = await openFirstRowMenu(page)
 
 		await menu.getByText('Edit', { exact: true }).click()
 
-		await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, {
-			timeout: 20000,
-		})
+		const form = page.getByRole('dialog').filter({ hasText: 'Edit Case type' })
+		await expect(form).toBeVisible({ timeout: 20000 })
+		// The curated form, not the schema's 41 flat properties: Title first,
+		// the term among the fields.
+		await expect(form.getByLabel('Title', { exact: true })).toBeVisible()
+		await expect(form.locator('label[for="cn-form-processingDeadline"]')).toBeVisible()
+		await expect(page).toHaveURL(/\/settings\/case-types$/)
 	})
 
-	// Uncited on purpose: see the note above this describe.
-	test('Edit does not open a dialog over the index', async ({ page }) => {
-		// The decisive half. Navigating AND opening the modal would satisfy the
-		// test above while changing nothing about the defect.
+	// Uncited on purpose: see the note above the row-menu describe.
+	test('Edit and View are different acts: Cancel leaves the index as it was', async ({ page }) => {
 		await gotoCaseTypes(page)
 		const menu = await openFirstRowMenu(page)
 
 		await menu.getByText('Edit', { exact: true }).click()
-		await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, {
-			timeout: 20000,
-		})
-
-		// A dialog may exist on the detail page only if the user asks for it.
-		await expect(
-			page.getByRole('dialog').filter({ hasText: 'Edit Case Type' }),
-		).toHaveCount(0)
+		const form = page.getByRole('dialog').filter({ hasText: 'Edit Case type' })
+		await expect(form).toBeVisible({ timeout: 20000 })
+		await form.getByRole('button', { name: 'Cancel' }).click()
+		await expect(form).toHaveCount(0, { timeout: 10000 })
+		await expect(page).toHaveURL(/\/settings\/case-types$/)
 	})
 })
 
@@ -302,7 +312,13 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 		expect(body.steps).not.toHaveProperty('register-check')
 		expect(body.steps).not.toHaveProperty('load-demo-data')
 		expect(body.steps).toHaveProperty('demo-data')
-		expect(body.steps).toHaveProperty('dwangsom-secret')
+		// first-time-setup "The wizard opens with a welcome, then the example
+		// data": the wizard does not ask for the dwangsom callback secret any
+		// more (admin settings > Financial integration holds it).
+		expect(Object.keys(body.steps).sort()).toEqual(
+			['case-types', 'demo-data', 'done', 'house-style', 'organisation-details', 'welcome'],
+		)
+		expect(body.steps).not.toHaveProperty('dwangsom-secret')
 		for (const id of Object.keys(body.steps)) {
 			expect(typeof body.steps[id].done).toBe('boolean')
 		}
@@ -324,13 +340,14 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 	// fixture question rather than a citation one. Not written here: I have no
 	// instance to watch it fail on, and a branch nobody has seen go red is
 	// what this programme removes.
-	test('a completed wizard does not keep the optional secret step outstanding', async ({
+	test('a completed wizard keeps no secret step outstanding', async ({
 		page,
 	}) => {
-		// The dwangsom callback secret is optional and lives under admin
-		// settings. While the step reported "not done" for as long as the
-		// secret was empty, CnAppRoot reopened the wizard at that step on every
-		// fresh browser profile, because dismissal is only a localStorage key.
+		// The dwangsom callback secret used to be an optional wizard step, and
+		// while it reported "not done" for as long as the secret was empty,
+		// CnAppRoot reopened the wizard at that step on every fresh browser
+		// profile. The step is gone (first-time-setup: the wizard SHALL NOT ask
+		// for it), so a completed wizard reports every step it has as done.
 		// status() records completion as a side effect of the first read, so
 		// the SECOND read is the one that sees a completed wizard.
 		await page.goto('/index.php/apps/dossiq')
@@ -339,10 +356,11 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 		const second = await readSetupStatus(page)
 		expect(second).not.toBeNull()
 
+		expect(second.steps).not.toHaveProperty('dwangsom-secret')
 		if (second.completed === true) {
 			expect(
-				second.steps['dwangsom-secret'].done,
-				'once the required steps are complete the optional secret step is settled',
+				second.steps.welcome.done,
+				'a completed wizard still reports its welcome as done',
 			).toBe(true)
 		} else {
 			// No wizard step is required any more, so this branch should not
@@ -397,17 +415,17 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 		})
 		await expect(page.locator('main')).toBeAttached()
 
-		// The server side of the fix: the optional secret step is settled.
+		// The server side of the fix: there is no secret step left to report.
 		expect(
-			status.steps['dwangsom-secret'].done,
-			'a completed wizard has settled the optional secret step',
-		).toBe(true)
+			status.steps,
+			'the wizard no longer asks for the dwangsom secret',
+		).not.toHaveProperty('dwangsom-secret')
 
 		// The client side: nothing reopens the wizard AT that step. Another
 		// optional step (demo data on a bare instance) may legitimately still
 		// open it, so the assertion is on the step it shows, not on the
-		// dialog alone. `dwangsom-secret` is the only `config-fields` step in
-		// the manifest, so its panel identifies the step without any label.
+		// dialog alone. `dwangsom-secret` was the only `config-fields` step,
+		// so no such panel may come back.
 		const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 		const outstanding = Object.entries(status.steps)
 			.filter(([, s]) => (s as { done: boolean }).done === false)
@@ -656,13 +674,36 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 		// observation you would get if the tour were broken and never opened
 		// at all. The seen-version is readable, so the absence is made to
 		// prove its own reason instead.
-		await page.goto('/index.php/apps/dossiq')
-		await page.evaluate(() => {
+		//
+		// The tour declares `startOn: ["Dashboard"]` (getting-started-tour:
+		// MUST start only from the dashboard), and the app root is My work
+		// (MyWorkHome, route `/`), so the tour is read on /dashboard.
+		await page.goto('/index.php/apps/dossiq/dashboard')
+		// "Has not seen it" also means no tour left half-way: a tour closed
+		// mid-step is stored as paused progress
+		// (`walkthrough_completed_version-progress`, useWalkthrough) and does
+		// not auto-open again, so an earlier run on the same instance left
+		// this test red on every later run. PUT with an empty value deletes
+		// the preference (PreferencesController::setPreference).
+		await page.evaluate(async () => {
 			try {
 				window.localStorage.removeItem('cn-walkthrough-seen:dossiq')
+				for (const key of Object.keys(window.localStorage)) {
+					if (key.startsWith('cn-walkthrough-progress:')) {
+						window.localStorage.removeItem(key)
+					}
+				}
 			} catch {
 				/* blocked storage */
 			}
+			const token = document.head?.dataset?.requesttoken
+				?? (window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken
+				?? ''
+			await fetch('/index.php/apps/dossiq/api/preferences/walkthrough_completed_version-progress', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json', requesttoken: token },
+				body: JSON.stringify({ value: '' }),
+			}).catch(() => null)
 		})
 		await page.reload()
 
@@ -670,7 +711,8 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 			.getByRole('dialog')
 			.filter({ hasText: 'Welcome to Dossiq' })
 		if (await tour.isVisible({ timeout: 20000 }).catch(() => false)) {
-			await expect(tour).toContainText('/ 6')
+			// The counter reads "Step 1 of 6" (board DqRondleiding: "Stap 1 van 6").
+			await expect(tour).toContainText(/\b(?:of|van) 6\b/)
 			return
 		}
 
@@ -726,18 +768,36 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 			timeout: 20000,
 		})
 
-		for (const route of ['Dashboard', 'Cases', 'Tasks', 'CaseTypes']) {
-			// The exact selector from CnWalkthrough.resolveTarget(), keyed on
-			// the ROUTE (not the menu id — the attribute is set from
-			// `item.route`).
+		// Expected entry per stop: the menu label the tour's task names.
+		const stops: Record<string, string> = {
+			Dashboard: 'Dashboard',
+			Cases: 'All cases',
+			Tasks: 'Tasks',
+			CaseTypes: 'Case types',
+		}
+		for (const [route, label] of Object.entries(stops)) {
+			// CnWalkthrough.resolveTarget() keys a nav-item on the ROUTE
+			// (`data-cn-route` is set from `item.route`). Four entries open
+			// `Cases` (Queue, Assigned to me, All cases, Workflow board), so the
+			// route alone is not unique: among them the resolver takes the
+			// entry whose menu id is the ref (nextcloud-vue#2533), here
+			// `cn-nav-entry-Cases`, labelled All cases.
+			const routed = page.locator(`[data-cn-route="${route}"]`)
 			await expect(
-				page.locator(`[data-cn-route="${route}"]`),
+				routed.first(),
 				`no [data-cn-route="${route}"] anchor: the "${route}" stop would be `
 					+ 'silently skipped for every user. Check that CnAppNav renders '
 					+ 'data-cn-route on the SETTINGS menu loop (nextcloud-vue#811) and '
 					+ "that this app's package-lock.json pins a library new enough to "
 					+ 'contain it.',
+			).toBeAttached({ timeout: 10000 })
+			const named = page.locator(`[data-cn-route="${route}"][data-testid="cn-nav-entry-${route}"]`)
+			const anchor = (await routed.count()) > 1 ? named : routed
+			await expect(
+				anchor,
+				`the "${route}" stop cannot tell its entry from the ${await routed.count()} that open the route`,
 			).toHaveCount(1)
+			await expect(anchor).toContainText(label)
 		}
 	})
 })
