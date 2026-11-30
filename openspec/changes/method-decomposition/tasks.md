@@ -2989,7 +2989,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         after: `ZrcControllerCoverageTest` and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,143).
         Own test: `tests/Unit/Controller/Support/ZrcClosedCaseStateTest` (3), seen red with an unreadable resource
         answered as closed but with the forced scope.
-  - [x] 8go `ZrcController` (the same five class-level suppressions). The checks a create passes before its save leave
+  - [x] 8gn `ZrcController` (the same five class-level suppressions; 1,650 lines). Who may read which zaak (zrc-006a,
+        zrc-006b) leaves it: a consumer without restrictions reads everything without a lookup, one without zaken.lezen
+        is denied the zaak and gets an emptied list, otherwise the zaak's vertrouwelijkheidaanduiding against the
+        consumer's maximum decides, a zaak whose check fails (expected or not) is denied (fail-closed), and a list keeps
+        only the zaken the consumer may read, with its count. They move unchanged to `Controller/Support/ZrcCaseReadAccess`
+        (`refusal()`, `filtered()`), built on first use over the controller's ZGW service and request, with the
+        controller's permission denied response handed in, so the answer stays one. The controller no longer names
+        `CaseConfidentiality` or `ObjectFindOptions`. `ZrcCaseListsTest`'s one reflected call of
+        `filterCasesByAuthorisation()` now reaches `filtered()` on the helper, with the same assertions. 1,650 lines to
+        1,532. phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and
+        unchanged after: `ZrcCaseReadAccessTest`, `ZrcCaseListsTest`, `ZrcControllerCoverageTest`, and the
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,154). Own test:
+        `tests/Unit/Controller/Support/ZrcCaseReadAccessTest` (5), seen red with an unexpected read failure allowed.
+  - [x] 8go `ZrcController` (the same five class-level suppressions; 1,532 lines). The checks a create passes before its save leave
         it: the ZGW business rules run knowing whether the zaak is closed (a closed zaak asks for
         zaken.geforceerd-bijwerken, an open one never does), a status that reopens a closed zaak without zaken.heropenen
         is denied (zrc-008c), an eindstatus over documents without indicatieGebruiksrecht is the 400 the status effects
@@ -2999,7 +3012,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         request, status effects and join homing, with the controller's permission denied response handed in. The save,
         the side effects after it and the completed join stay. `ZrcCreateGuardsTest`'s reflected calls of
         `beforeCreateSave()` and `ZrcControllerCoverageTest`'s one of `validateCreate()` now reach the helper, with the
-        same arguments and assertions. phpmd: no new finding under both rulesets. Characterisation, green on the old
+        same arguments and assertions. 1,532 lines to 1,446. phpmd: no new finding under both rulesets. Characterisation, green on the old
         controller first and unchanged after: `ZrcCreateGuardsTest`, `ZrcControllerCoverageTest`,
         `DeelzaakValidateCreateGoldenTest`, and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites. Own test:
         `tests/Unit/Controller/Support/ZrcCreateChecksTest` (4), seen red with the zaken.heropenen check dropped.
