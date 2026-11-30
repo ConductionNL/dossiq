@@ -1,0 +1,209 @@
+{
+    "version": 1,
+    "mappings": {
+        "enkelvoudiginformatieobject": {
+            "zgwResource": "enkelvoudiginformatieobject",
+            "propertyMapping": {
+                "identificatie": "{{ identifier }}",
+                "bronorganisatie": "{{ sourceOrganisation }}",
+                "creatiedatum": "{{ creationDate }}",
+                "titel": "{{ title }}",
+                "vertrouwelijkheidaanduiding": "{{ confidentiality }}",
+                "auteur": "{{ author }}",
+                "status": "{{ status | default(\"\") | zgw_enum(\"status\", _valueMappings) }}",
+                "formaat": "{{ format }}",
+                "taal": "{{ language }}",
+                "bestandsnaam": "{{ fileName }}",
+                "bestandsomvang": "{{ fileSize }}",
+                "inhoud": "{{ _downloadUrl }}",
+                "link": "{{ link }}",
+                "beschrijving": "{{ description }}",
+                "informatieobjecttype": "{{ _baseUrl | replace({\"documenten/v1/enkelvoudiginformatieobjecten\": \"catalogi/v1/informatieobjecttypen\"}) }}/{{ documentType }}",
+                "locked": "{{ locked }}",
+                "registrationDate": "{{ _created }}",
+                "indicatieGebruiksrecht": "{{ usageRightsIndication is same as(true) ? \"true\" : (usageRightsIndication is same as(false) ? \"false\" : \"\") }}"
+            },
+            "reverseMapping": {
+                "identifier": "{{ identificatie }}",
+                "sourceOrganisation": "{{ bronorganisatie }}",
+                "creationDate": "{{ creatiedatum }}",
+                "title": "{{ titel }}",
+                "confidentiality": "{{ vertrouwelijkheidaanduiding }}",
+                "author": "{{ auteur }}",
+                "status": "{{ status | default(\"\") | zgw_enum_reverse(\"status\", _valueMappings) }}",
+                "format": "{{ formaat }}",
+                "language": "{{ taal }}",
+                "fileName": "{{ bestandsnaam }}",
+                "fileSize": "{{ bestandsomvang }}",
+                "link": "{{ link }}",
+                "description": "{{ beschrijving }}",
+                "documentType": "{{ informatieobjecttype | zgw_extract_uuid }}",
+                "usageRightsIndication": "{{ indicatieGebruiksrecht }}"
+            },
+            "valueMapping": {
+                "confidentiality": {
+                    "openbaar": "openbaar",
+                    "beperkt_openbaar": "beperkt_openbaar",
+                    "intern": "intern",
+                    "zaakvertrouwelijk": "zaakvertrouwelijk",
+                    "vertrouwelijk": "vertrouwelijk",
+                    "confidentieel": "confidentieel",
+                    "geheim": "geheim",
+                    "zeer_geheim": "zeer_geheim"
+                },
+                "status": {
+                    "in_bewerking": "in_bewerking",
+                    "for_determination": "ter_vaststelling",
+                    "final": "definitief",
+                    "archived": "gearchiveerd"
+                }
+            },
+            "reverseCast": {
+                "fileSize": "int"
+            },
+            "cast": {
+                "bestandsomvang": "int",
+                "locked": "bool",
+                "indicatieGebruiksrecht": "?bool"
+            },
+            "queryParameterMapping": {
+                "informatieobjecttype": {
+                    "field": "documentType",
+                    "extractUuid": true
+                },
+                "bronorganisatie": {
+                    "field": "sourceOrganisation"
+                }
+            }
+        },
+        "objectinformatieobject": {
+            "zgwResource": "objectinformatieobject",
+            "propertyMapping": {
+                "informatieobject": "{{ document }}",
+                "object": "{{ object }}",
+                "objectType": "{{ objectType | default(\"\") | zgw_enum(\"objectType\", _valueMappings) }}"
+            },
+            "reverseMapping": {
+                "document": "{{ informatieobject }}",
+                "object": "{{ object }}",
+                "objectType": "{{ objectType | default(\"\") | zgw_enum_reverse(\"objectType\", _valueMappings) }}"
+            },
+            "valueMapping": {
+                "objectType": {
+                    "case": "zaak",
+                    "decision": "besluit"
+                }
+            },
+            "queryParameterMapping": {
+                "informatieobject": {
+                    "field": "document"
+                },
+                "object": {
+                    "field": "object"
+                }
+            }
+        },
+        "gebruiksrechten": {
+            "zgwResource": "gebruiksrechten",
+            "propertyMapping": {
+                "informatieobject": "{{ document }}",
+                "startdatum": "{{ startDate }}",
+                "einddatum": "{{ endDate }}",
+                "omschrijvingVoorwaarden": "{{ conditionsDescription }}"
+            },
+            "reverseMapping": {
+                "document": "{{ informatieobject }}",
+                "startDate": "{{ startdatum }}",
+                "endDate": "{{ einddatum }}",
+                "conditionsDescription": "{{ omschrijvingVoorwaarden }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "informatieobject": {
+                    "field": "document"
+                }
+            }
+        },
+        "verzending": {
+            "zgwResource": "verzending",
+            "propertyMapping": {
+                "informatieobject": "{{ document }}",
+                "betrokkene": "{{ involvedParty }}",
+                "aardRelatie": "{{ relationshipType }}",
+                "toelichting": "{{ description }}",
+                "ontvangstdatum": "{{ receiveDate }}",
+                "verzenddatum": "{{ sendDate }}",
+                "contactPersoon": "{{ contactPerson }}",
+                "contactpersoonnaam": "{{ contactPersonName }}"
+            },
+            "reverseMapping": {
+                "document": "{{ informatieobject }}",
+                "involvedParty": "{{ betrokkene }}",
+                "relationshipType": "{{ aardRelatie }}",
+                "description": "{{ toelichting }}",
+                "receiveDate": "{{ ontvangstdatum }}",
+                "sendDate": "{{ verzenddatum }}",
+                "contactPerson": "{{ contactPersoon }}",
+                "contactPersonName": "{{ contactpersoonnaam }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "informatieobject": {
+                    "field": "document"
+                }
+            }
+        },
+        "applicatie": {
+            "zgwResource": "applicatie",
+            "zgwApiVersion": "1",
+            "enabled": true,
+            "fieldMapping": {
+                "clientIds[0]": "name",
+                "label": "description",
+                "uuid": "uuid",
+                "heeftAlleAutorisaties": "authorizationConfiguration.superuser",
+                "autorisaties": "authorizationConfiguration.scopes"
+            }
+        },
+        "kanaal": {
+            "zgwResource": "kanaal",
+            "propertyMapping": {
+                "naam": "{{ name }}",
+                "documentatieLink": "{{ documentationLink }}",
+                "filters": "{{ filters }}"
+            },
+            "cast": {
+                "filters": "jsonToArray"
+            },
+            "reverseMapping": {
+                "name": "{{ naam }}",
+                "documentationLink": "{{ documentatieLink }}",
+                "filters": "{{ filters|json_encode|raw }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": {
+                "naam": {
+                    "field": "name"
+                }
+            }
+        },
+        "abonnement": {
+            "zgwResource": "abonnement",
+            "propertyMapping": {
+                "callbackUrl": "{{ callbackUrl }}",
+                "auth": "{{ auth }}",
+                "kanalen": "{{ kanalen }}"
+            },
+            "cast": {
+                "kanalen": "jsonToArray"
+            },
+            "reverseMapping": {
+                "callbackUrl": "{{ callbackUrl }}",
+                "auth": "{{ auth }}",
+                "kanalen": "{{ kanalen|json_encode|raw }}"
+            },
+            "valueMapping": [],
+            "queryParameterMapping": []
+        }
+    }
+}
