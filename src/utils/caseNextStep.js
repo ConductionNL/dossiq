@@ -4,7 +4,7 @@
  *
  * The step a case moves to next, read from its case type's statuses.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
  */
 
 import { getUserLocale, resolveTranslatable } from './i18nResolver.js'
@@ -15,7 +15,7 @@ import { getUserLocale, resolveTranslatable } from './i18nResolver.js'
  * @param {Array<object>|null} statusTypes The case type's statuses, `{ id, name, order }`, in any order; a name may be language-tagged (`{ nl, en }`).
  * @param {string} currentId The id of the status the case is in.
  * @return {{number: number, name: string}|null} The next step, or null when there is none.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
  */
 export function nextStepOf(statusTypes, currentId) {
 	if (!Array.isArray(statusTypes) || !currentId) {

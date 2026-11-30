@@ -143,6 +143,22 @@ describe('PortalMessageDialog', () => {
 		mockPost.mockResolvedValue({ data: { id: 'msg-9' } })
 	})
 
+	it('a Send pressed before the case read returns waits for it instead of refusing', async () => {
+		let answer
+		mockGet.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		const wrapper = mountDialog()
+
+		wrapper.vm.form.content = 'Sent at once.'
+		const sent = wrapper.vm.send()
+		answer({ data: CASE })
+		await sent
+		await flushPromises()
+
+		expect(wrapper.vm.error).toBe('')
+		expect(mockPost).toHaveBeenCalledTimes(1)
+		expect(mockPost.mock.calls[0][1].recipientRef).toBe(CASE.portalSubject)
+	})
+
 	it('writes a handler_to_citizen message addressed to the case portal subject', async () => {
 		const wrapper = mountDialog()
 		await flushPromises()

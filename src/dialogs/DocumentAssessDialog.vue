@@ -21,7 +21,7 @@
 	document that was refused is still in it. Nothing reads as saved unless
 	the server stored it.
 
-	@spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 -->
 <template>
 	<NcDialog
@@ -305,7 +305,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		classificationOptions() {
 			return this.classifications.map((option) => ({
 				id: String(option?.value ?? ''),
@@ -314,12 +314,12 @@ export default {
 			}))
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		needsGrounds() {
 			return this.classification?.needsGrounds === true
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		allSelected() {
 			return (
 				this.documents.length > 0
@@ -327,7 +327,7 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		canSave() {
 			return (
 				this.busy === false
@@ -346,7 +346,7 @@ export default {
 		 *
 		 * @param {boolean} needed Whether the picked classification needs a ground.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		needsGrounds(needed) {
 			if (needed === true && this.groundsLoaded === false) {
@@ -370,7 +370,7 @@ export default {
 		 *
 		 * @param {string} template The url with `{caseId}`.
 		 * @return {string} The url to call.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		urlOf(template) {
 			return generateUrl(
@@ -386,7 +386,7 @@ export default {
 		 *
 		 * @param {{id: string, title: string}} document The document.
 		 * @return {string} Its title, or a sentence when it has none.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		titleOf(document) {
 			return (
@@ -399,7 +399,7 @@ export default {
 		 * Read the outstanding documents of the case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async load() {
 			this.loading = true
@@ -433,7 +433,7 @@ export default {
 		 * Read the grounds a handler can cite, from the configured schema.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async loadGrounds() {
 			const source = this.grounds || {}
@@ -491,7 +491,7 @@ export default {
 		 * @param {string} id The document.
 		 * @param {boolean} on Whether it is ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		toggle(id, on) {
 			const rest = this.selected.filter((picked) => picked !== id)
@@ -503,7 +503,7 @@ export default {
 		 *
 		 * @param {boolean} on Whether all are ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		toggleAll(on) {
 			this.selected =
@@ -515,7 +515,7 @@ export default {
 		 *
 		 * @param {object} data The server's answer, with `errors`.
 		 * @return {Record<string, string>} Document id to sentence.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		refusalsOf(data) {
 			const fieldOfDocument = this.fields?.document || 'documentRef'
@@ -553,7 +553,7 @@ export default {
 		 * Post the assessment of the selection once, and show what the server said.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async save() {
 			const names = this.assessmentFieldNames()
@@ -576,7 +576,7 @@ export default {
 		 * The field names an assessment is written under.
 		 *
 		 * @return {{document: string, classification: string, grounds: string}} The names.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		assessmentFieldNames() {
 			return {
@@ -591,7 +591,7 @@ export default {
 		 *
 		 * @param {{document: string, classification: string, grounds: string}} names The field names.
 		 * @return {Array<object>} The assessments.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		assessmentsFor(names) {
 			const grounds =
@@ -611,7 +611,7 @@ export default {
 		 *
 		 * @param {Array<object>} assessments The assessments.
 		 * @return {Promise<object|undefined>} What the server answered, also on a refusal.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async postAssessments(assessments) {
 			try {
@@ -631,7 +631,7 @@ export default {
 		 *
 		 * @param {Array<string>} saved The stored document ids.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		markAssessed(saved) {
 			this.stored = [...new Set([...this.stored, ...saved])]
@@ -649,7 +649,7 @@ export default {
 		 * @param {object|undefined} answer What the server answered.
 		 * @param {string} fieldOfDocument The field naming a document.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		keepStored(answer, fieldOfDocument) {
 			const saved = this.savedIdsOf(answer, fieldOfDocument)

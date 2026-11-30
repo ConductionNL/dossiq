@@ -3113,3 +3113,36 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceShowTest` (2), seen red with the decidiq read dropped.
         `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and `tests/Unit/Middleware` (3,274) green after; the full
         suite fails only its inherited tests that need an OpenRegister checkout beside the app.
+  - [x] 8zg3 `ZgwService` (the same four class-level suppressions; 1,812 lines). The delete of one stored object leaves
+        it: the business rules first (a refusal is their validation error with the rule's status), then the store's
+        delete, a failing rule check or delete the store failure answer for `ZGW delete`, and only then the delete
+        notification, whose failure is logged and not answered. `destroy()` moves unchanged to
+        `Service/Zgw/ZgwResourceDestroy` (three constructor parameters: the ZGW service, the write rules and the object
+        service). `checkRules()` and `ruleRefusal()`, shared by create, update and delete, move unchanged to
+        `Service/Zgw/ZgwWriteRules` (`check()`, `refusal()`; the validation error body is still asked of the ZGW
+        service). Both are built on first use. 1,812 lines to 1,793. phpmd: no new finding. Characterisation, green on
+        the old service and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (its nine destroy paths and
+        every create and update path), `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
+        `tests/Unit/Service/Zgw/ZgwResourceDestroyTest` (3: an accepted delete is checked with the store and the
+        existing object, done, announced and a 204; a refusal deletes nothing; a failing delete is the store failure
+        answer and is not announced), seen red with the notification moved before the delete. `tests/Unit/Service/Zgw`,
+        `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files (3,297) green after.
+  - [x] 8zr1 `ZrcController` (the same five class-level suppressions; 1,230 lines). The delete path leaves it: a zaak
+        needs a reachable store and mapping and passes the stored-zaak refusals, then its ObjectInformatieObjecten in
+        DRC, its relations and the object go and the delete is announced (zrc-023); a sub-resource resolves its zaak's
+        closed state (zrc-007), and a deleted ZaakInformatieObject also deletes its ObjectInformatieObject (zrc-005b).
+        `destroySubResource()`, `zioDataBeforeDestroy()`, `syncOioAfterDestroy()`, `destroyCase()`, `removeCase()` and
+        `caseDeleteRefusal()` move unchanged to `Controller/Support/ZrcDestroy` (`destroy()`; four constructor
+        parameters: the ZGW service, the request, the controller's `ZrcDocumentLinkSync` and a `ZrcCaseRemoval`; it
+        builds its own `ZrcClosedCaseState`), built on first use. The zaken.verwijderen check, the first step of both
+        paths (C3, C4), stays in the controller's `destroy()` after the token check through its `scopeDenial()`, so the
+        order of refusals is unchanged; the controller's `caseRemoval()` accessor goes. 1,230 lines to 1,089 (class
+        1,015 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other four). phpmd: no new finding;
+        diff-check green apart from gates 23/66/119/124, which name only other files, as on development.
+        Characterisation, green on the old controller first and unchanged after: `ZrcDestroyCaseTest` (9),
+        `ZrcDestroyCascadeScopeTest` (4, red with the controller's scope check dropped), `ZrcShowDestroyTest` (2),
+        `ZrcControllerCoverageTest` (21). Own test: `tests/Unit/Controller/Support/ZrcDestroyTest` (5: a deleted ZIO
+        deletes its OIO with the closed state passed on, a failed or other delete syncs nothing, no store or mapping
+        answers the service's response, the zaak delete's five steps in order with no scope asked, a refused OIO
+        cleanup or failed object delete stops it), seen red with the 204 check on the OIO sync dropped.
+        `tests/Unit/Controller` (2,785) green after; the full suite fails the same 22 tests as development.

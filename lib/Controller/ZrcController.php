@@ -40,6 +40,7 @@ use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
+use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
@@ -104,11 +105,11 @@ class ZrcController extends ZgwController {
 	private ?ZrcRelatedCases $relatedCases = null;
 
 	/**
-	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 * The delete path of a zaak or a zaak sub-resource, built on first use.
 	 *
-	 * @var ZrcCaseRemoval|null
+	 * @var ZrcDestroy|null
 	 */
-	private ?ZrcCaseRemoval $caseRemoval = null;
+	private ?ZrcDestroy $destroyPath = null;
 
 	/**
 	 * The zaak-closed state of an existing resource, built on first use.
@@ -647,8 +648,10 @@ class ZrcController extends ZgwController {
 	/**
 	 * Delete a resource.
 	 *
-	 * ZRC-specific: resolves zaak-closed from existing data before delegating.
-	 * For zaakinformatieobjecten, syncs ObjectInformatieObject deletion in DRC (zrc-005b).
+	 * Checks the token and the zaken.verwijderen scope, then hands the delete to
+	 * ZrcDestroy: a zaak with its cascade (zrc-023), or a sub-resource with its
+	 * zaak-closed state and, for zaakinformatieobjecten, the
+	 * ObjectInformatieObject in DRC (zrc-005b).
 	 *
 	 * @param string $resource The ZGW resource name
 	 * @param string $uuid The resource UUID
@@ -660,6 +663,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
@@ -668,86 +672,15 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		// Zrc-023: Cascade delete for zaken — scope check is inside destroyZaak (C4).
-		if ($resource === 'zaken') {
-			return $this->destroyCase(uuid: $uuid);
+		// C3, C4: both the zaak and the sub-resource delete need zaken.verwijderen first.
+		$scopeDenial = $this->scopeDenial(scope: 'zaken.verwijderen');
+		if ($scopeDenial !== null) {
+			return $scopeDenial;
 		}
 
-		// C3: Gate sub-resource destroys on zaken.verwijderen scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return $this->permissionDeniedResponse();
-		}
-
-		return $this->destroySubResource(resource: $resource, uuid: $uuid);
+		return $this->destroyPath()->destroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
-	/**
-	 * Delete a sub-resource of a zaak the consumer may delete, and for a
-	 * ZaakInformatieObject also its ObjectInformatieObject in DRC (zrc-005b).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid     The resource UUID
-	 *
-	 * @return JSONResponse
-	 */
-	private function destroySubResource(string $resource, string $uuid): JSONResponse {
-		// Zrc-005b: Before deleting, capture ZIO data for OIO cleanup.
-		$zioData = $this->zioDataBeforeDestroy(resource: $resource, uuid: $uuid);
-
-		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
-
-		$response = $this->zgwService->handleDestroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			null,
-			$caseClosed,
-			$hasGeforceerd
-		);
-
-		// Zrc-005b: If ZIO deletion succeeded, also delete the OIO in DRC.
-		$this->syncOioAfterDestroy(response: $response, zioData: $zioData);
-
-		return $response;
-	}//end destroySubResource()
-
-	/**
-	 * The ZIO data an OIO cleanup needs, read before a ZaakInformatieObject is deleted; null for any other resource.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid     The resource UUID
-	 *
-	 * @return array|null The zaakUrl and ioUrl, or null
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function zioDataBeforeDestroy(string $resource, string $uuid): ?array {
-		if ($resource !== 'zaakinformatieobjecten') {
-			return null;
-		}
-
-		return $this->documentLinks()->getZioDataForOioSync(uuid: $uuid);
-	}//end zioDataBeforeDestroy()
-
-	/**
-	 * Delete the OIO in DRC once its ZaakInformatieObject was deleted (zrc-005b).
-	 *
-	 * @param JSONResponse $response The destroy response
-	 * @param array|null   $zioData  The ZIO data read before the delete, null when there is nothing to clean up
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncOioAfterDestroy(JSONResponse $response, ?array $zioData): void {
-		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $zioData !== null) {
-			$this->documentLinks()->syncDeleteObjectInformatieObject(
-				caseUrl: $zioData['zaakUrl'],
-				ioUrl: $zioData['ioUrl']
-			);
-		}
-	}//end syncOioAfterDestroy()
 
 	/**
 	 * List zaakeigenschappen for a zaak.
@@ -993,85 +926,6 @@ class ZrcController extends ZgwController {
 		return $this->bodyChecks;
 	}//end bodyChecks()
 
-	/**
-	 * Delete a zaak with cascade delete of all sub-resources (zrc-023).
-	 *
-	 * Deletes: statussen, resultaten, rollen, zaakeigenschappen,
-	 * zaakinformatieobjecten (+ OIO sync), zaakobjecten.
-	 *
-	 * @param string $uuid The zaak UUID to delete
-	 *
-	 * @return JSONResponse
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 */
-	private function destroyCase(string $uuid): JSONResponse {
-		$refusal = $this->caseDeleteRefusal(uuid: $uuid);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-
-		$deleteError = $this->removeCase(objectService: $objectService, uuid: $uuid);
-		if ($deleteError !== null) {
-			return $deleteError;
-		}
-
-		return $this->caseRemoval()->caseDestroyed(uuid: $uuid);
-	}//end destroyCase()
-
-	/**
-	 * Sync-delete the zaak's OIOs, drop its relations and delete the zaak.
-	 *
-	 * @param object $objectService The OpenRegister object service
-	 * @param string $uuid The zaak UUID to delete
-	 *
-	 * @return JSONResponse|null The refusal or error, or null when the zaak is deleted
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function removeCase(object $objectService, string $uuid): ?JSONResponse {
-		// Zrc-005b: Before deleting the zaak, sync-delete OIOs in DRC
-		// for any linked ZaakInformatieObjecten.
-		$oioRefusal = $this->documentLinks()->syncDeleteOiosBeforeCaseDelete(uuid: $uuid);
-		if ($oioRefusal !== null) {
-			return $oioRefusal;
-		}
-
-		$this->caseRemoval()->cleanupRelationsOfDeletedCase(uuid: $uuid);
-
-		// Cascade delete of sub-resources (rol, status, resultaat, etc.)
-		// is handled by OpenRegister via onDelete: CASCADE in schema definitions.
-		return $this->caseRemoval()->deleteCaseObject(objectService: $objectService, uuid: $uuid);
-	}//end removeCase()
-
-	/**
-	 * Why this zaak may not be deleted by this consumer, or null (C4).
-	 *
-	 * Needs zaken.verwijderen, a reachable store and mapping, a zaak that
-	 * exists, and zaken.geforceerd-verwijderen when the zaak is archived.
-	 *
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return $this->permissionDeniedResponse();
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
-		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
-		}
-
-		return $this->caseRemoval()->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-	}//end caseDeleteRefusal()
 
 	/**
 	 * The zaak's relevanteAndereZaken, both ways, built on first use.
@@ -1108,24 +962,29 @@ class ZrcController extends ZgwController {
 	}//end documentLinks()
 
 	/**
-	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 * The delete path of a zaak or a zaak sub-resource, built on first use.
 	 *
-	 * @return ZrcCaseRemoval
+	 * @return ZrcDestroy
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function caseRemoval(): ZrcCaseRemoval {
-		if ($this->caseRemoval === null) {
-			$this->caseRemoval = new ZrcCaseRemoval(
+	private function destroyPath(): ZrcDestroy {
+		if ($this->destroyPath === null) {
+			$this->destroyPath = new ZrcDestroy(
 				zgwService: $this->zgwService,
 				request: $this->request,
-				l10n: $this->l10n,
-				caseRelationService: $this->caseRelationService
+				documentLinks: $this->documentLinks(),
+				caseRemoval: new ZrcCaseRemoval(
+					zgwService: $this->zgwService,
+					request: $this->request,
+					l10n: $this->l10n,
+					caseRelationService: $this->caseRelationService
+				)
 			);
 		}
 
-		return $this->caseRemoval;
-	}//end caseRemoval()
+		return $this->destroyPath;
+	}//end destroyPath()
 
 	/**
 	 * The zaak-closed state of an existing resource, built on first use.

@@ -11,8 +11,11 @@ list (active and citable). The action SHALL NOT appear on any other case type, n
 case. No code names the procedure (decision 182): the dialog and the route are generic, and this
 requirement is configuration.
 
-A `Woo assessment` section on the case page, listing every document with its assessment, waits
-for its board (decision 162). Until then the dialog lists what is outstanding.
+A section on dossiq's case page listing every document with its assessment is not built here:
+the per-document assessment of a Woo request is opencatalogi's screen (board
+opencatalogi/OcWooBatch, decision 256), which supersedes the wait for a dossiq board (decision 162).
+dossiq answers the list generic, as data (`GET /api/cases/{id}/document-assessments`,
+document-assessment REQ-DAS-004), and its dialog lists what is outstanding.
 
 #### Scenario: A handler assesses two documents
 - **GIVEN** a Woo case in status "Beoordelen documenten" with three documents, none assessed
