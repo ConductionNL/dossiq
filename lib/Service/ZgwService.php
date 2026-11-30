@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
@@ -71,24 +72,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class ZgwService implements ZgwServiceInterface {
-
-	/**
-	 * The fields an inbound mapping drops when they come back empty, unless the mapping names its own.
-	 *
-	 * @var array<int, string>
-	 */
-	private const INBOUND_NULLABLE = [
-		'endDate',
-		'plannedEndDate',
-		'deadline',
-		'archiveNomination',
-		'archiveActionDate',
-		'paymentIndication',
-		'lastPaymentDate',
-		'communicationChannel',
-		'archiveStatus',
-		'parentCase',
-	];
 
 	/**
 	 * @var array<string, array<string, string>>
@@ -169,6 +152,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ConsumerScopes|null
 	 */
 	private ?ConsumerScopes $consumerScopes = null;
+
+	/**
+	 * The field mapper, built on first use.
+	 *
+	 * @var ZgwFieldMapping|null
+	 */
+	private ?ZgwFieldMapping $fieldMapping = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -485,6 +475,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The mapped Dutch-language object
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function applyOutboundMapping(
 		array $objectData,
@@ -494,86 +485,8 @@ class ZgwService implements ZgwServiceInterface {
 	): array {
 		$outbound = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
-		return $this->mappedToZgw(objectData: $objectData, outbound: $outbound);
+		return $this->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
 	}//end applyOutboundMapping()
-
-	/**
-	 * Map a stored object to its ZGW shape, as applyOutboundMapping() does.
-	 *
-	 * @param array              $objectData The English-language object data
-	 * @param ZgwOutboundMapping $outbound   The mapping entity, configuration and collection URL
-	 *
-	 * @return array The mapped Dutch-language data
-	 */
-	private function mappedToZgw(array $objectData, ZgwOutboundMapping $outbound): array {
-		$input = $this->outboundInput(objectData: $objectData, outbound: $outbound);
-		$mapped = $this->mappingService->executeMapping(
-			mapping: $outbound->mapping,
-			input: $input
-		);
-		$mapped = $this->nullEmptyFields(mapped: $mapped, fields: ($outbound->mappingConfig['nullableFields'] ?? []));
-
-		// Decision 171: the case holds a slug, a zaak answers with a URL.
-		if (($outbound->mappingConfig['zgwResource'] ?? '') === 'zaak') {
-			$mapped = $this->channels()->outbound(case: $input, mapped: $mapped);
-		}
-
-		return $mapped;
-	}//end mappedToZgw()
-
-	/**
-	 * The object as the outbound mapping reads it: the markers it maps from.
-	 *
-	 * @param array              $objectData The English-language object data
-	 * @param ZgwOutboundMapping $outbound   The mapping configuration and collection URL
-	 *
-	 * @return array The object with `_baseUrl`, `_valueMappings`, `_uuid`, `_created`, `_updated` and, for a document, `_downloadUrl`
-	 */
-	private function outboundInput(array $objectData, ZgwOutboundMapping $outbound): array {
-		$objectData['_baseUrl'] = $outbound->baseUrl;
-		$objectData['_valueMappings'] = $outbound->mappingConfig['valueMapping'] ?? [];
-		$objectData = $this->withSelfMarkers(objectData: $objectData);
-
-		if (($outbound->mappingConfig['zgwResource'] ?? '') === 'enkelvoudiginformatieobject' && $objectData['_uuid'] !== '') {
-			$objectData['_downloadUrl'] = $outbound->baseUrl . '/' . $objectData['_uuid'] . '/download';
-		}
-
-		return $objectData;
-	}//end outboundInput()
-
-	/**
-	 * The object with its uuid and its created and updated moments, from the object or its @self.
-	 *
-	 * @param array $objectData The object data
-	 *
-	 * @return array The object with `_uuid`, `_created` and `_updated`
-	 */
-	private function withSelfMarkers(array $objectData): array {
-		$selfMeta = $objectData['@self'] ?? [];
-		$objectData['_uuid'] = $objectData['id'] ?? ($selfMeta['id'] ?? '');
-		$objectData['_created'] = $selfMeta['created'] ?? '';
-		$objectData['_updated'] = $selfMeta['updated'] ?? '';
-
-		return $objectData;
-	}//end withSelfMarkers()
-
-	/**
-	 * The mapped object with these fields null where the mapping left them empty.
-	 *
-	 * @param array             $mapped The mapped data
-	 * @param array<int, mixed> $fields The nullable fields
-	 *
-	 * @return array The mapped data
-	 */
-	private function nullEmptyFields(array $mapped, array $fields): array {
-		foreach ($fields as $field) {
-			if (array_key_exists($field, $mapped) === true && $mapped[$field] === '') {
-				$mapped[$field] = null;
-			}
-		}
-
-		return $mapped;
-	}//end nullEmptyFields()
 
 	/**
 	 * Apply inbound mapping (Dutch to English) to request data.
@@ -585,71 +498,30 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The mapped English-language data
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function applyInboundMapping(
 		array $body,
 		object $mapping,
 		array $mappingConfig,
 	): array {
-		return $this->mappedToEnglish(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
+		return $this->fieldMapping()->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
 	}//end applyInboundMapping()
 
 	/**
-	 * Map a Dutch request body to English, as applyInboundMapping() does.
+	 * The mapper between stored objects and their ZGW shape, built on first use.
 	 *
-	 * @param array             $body    The Dutch-language request body
-	 * @param ZgwInboundMapping $inbound The mapping entity and configuration
+	 * @return ZgwFieldMapping
 	 *
-	 * @return array The mapped English-language data
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function mappedToEnglish(array $body, ZgwInboundMapping $inbound): array {
-		$body['_valueMappings'] = $inbound->mappingConfig['valueMapping'] ?? [];
-		unset($body['_route'], $body['zgwApi'], $body['resource'], $body['uuid']);
-
-		$mapped = $this->mappingService->executeMapping(
-			mapping: $inbound->mapping,
-			input: $body
-		);
-		$mapped = $this->withoutEmptyNullables(mapped: $mapped, mappingConfig: $inbound->mappingConfig);
-
-		// Decision 171: a ZGW communicatiekanaal URL becomes a channel slug
-		// here, at the boundary, so the slug enum never refuses a zaak.
-		if (($inbound->mappingConfig['zgwResource'] ?? '') === 'zaak') {
-			$mapped = $this->channels()->inbound(body: $body, mapped: $mapped);
+	private function fieldMapping(): ZgwFieldMapping {
+		if ($this->fieldMapping === null) {
+			$this->fieldMapping = new ZgwFieldMapping(mappingService: $this->mappingService, channels: ($this->channels ?? null));
 		}
 
-		return $mapped;
-	}//end mappedToEnglish()
-
-	/**
-	 * The mapped data without the nullable or date fields that came back empty.
-	 *
-	 * Removing them prevents OpenRegister from storing "" in date fields
-	 * (which converts to today's date).
-	 *
-	 * @param array $mapped        The mapped data
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array The mapped data
-	 */
-	private function withoutEmptyNullables(array $mapped, array $mappingConfig): array {
-		foreach (($mappingConfig['inboundNullable'] ?? self::INBOUND_NULLABLE) as $key) {
-			if (isset($mapped[$key]) === true && $mapped[$key] === '') {
-				unset($mapped[$key]);
-			}
-		}
-
-		return $mapped;
-	}//end withoutEmptyNullables()
-
-	/**
-	 * The channel mapping, injected or built without an administrator's map.
-	 *
-	 * @return CommunicationChannel
-	 */
-	private function channels(): CommunicationChannel {
-		return ($this->channels ?? new CommunicationChannel());
-	}//end channels()
+		return $this->fieldMapping;
+	}//end fieldMapping()
 
 	/**
 	 * Get the request body, falling back to raw body parsing for malformed JSON.

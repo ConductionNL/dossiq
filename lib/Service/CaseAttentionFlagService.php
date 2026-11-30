@@ -76,6 +76,13 @@ class CaseAttentionFlagService implements CaseAttentionFlagServiceInterface {
 	public const MINIMUM_REASON_LENGTH = 3;
 
 	/**
+	 * The flag fields the case schema declares readOnly, written as the system.
+	 *
+	 * @var array<int, string>
+	 */
+	private const STAMPS = ['needsAttention'];
+
+	/**
 	 * Reads and patches the case, naming this service in its warnings.
 	 *
 	 * @var CaseReadAndPatch
@@ -385,14 +392,33 @@ class CaseAttentionFlagService implements CaseAttentionFlagServiceInterface {
 	 * this one, and saving a whole read-back object would put every other
 	 * property back as it stood a moment ago.
 	 *
+	 * Two writes, in this order. The flag and its history are the caller's own
+	 * write, so OpenRegister decides whether this person may change the case;
+	 * a refusal there stops the act. `needsAttention` is declared readOnly on
+	 * the case schema (the list filter reads it), and OpenRegister refuses a
+	 * changed readOnly value from every caller, administrators included, so
+	 * raising and clearing failed for everybody; that one stamp is written as
+	 * the system, after the caller's write went through.
+	 *
 	 * @param string               $caseId  The case UUID.
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException With code `attention_write_failed`.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-attention-flag-is-raised-and-cleared-with-a-written-reason-req-mrk-01
 	 */
 	private function write(string $caseId, array $changes): void {
-		$this->cases->patch(caseId: $caseId, changes: $changes);
+		$stamps = array_intersect_key($changes, array_flip(self::STAMPS));
+		$own = array_diff_key($changes, $stamps);
+
+		if ($own !== []) {
+			$this->cases->patch(caseId: $caseId, changes: $own);
+		}
+
+		if ($stamps !== []) {
+			$this->cases->patchStamps(caseId: $caseId, stamps: $stamps);
+		}
 	}//end write()
 }//end class
