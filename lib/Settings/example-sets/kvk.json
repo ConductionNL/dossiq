@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline.",
+	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -951,7 +951,6 @@
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
 				"startDate": "{{date:-1}}",
 				"receivedAt": "{{datetime:-1 21:08}}",
@@ -1823,13 +1822,6 @@
 						"name": "Ontvangen"
 					}
 				},
-				"status-in-behandeling": {
-					"schema": "statusType",
-					"where": {
-						"caseType": "{{lookup:caseType}}",
-						"name": "In behandeling"
-					}
-				},
 				"veld-kvkNummer": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -1874,27 +1866,22 @@
 				"title": "Uitschrijving {{cast:groenwerkvof.name}}",
 				"description": "Gerrit en Mila schrijven de vof uit per de dag dat de bv verderging.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-in-behandeling}}",
+				"status": "{{lookup:status-ontvangen}}",
 				"requester": "{{object:bedrijf-groenwerkvof.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkvof.name}}",
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-7}}",
-				"receivedAt": "{{datetime:-7 16:45}}",
-				"currentStatusEnteredAt": "{{datetime:-6 09:20}}",
-				"lastActivityAt": "{{datetime:-6 09:20}}",
+				"startDate": "{{date:-2}}",
+				"receivedAt": "{{datetime:-2 16:45}}",
+				"currentStatusEnteredAt": "{{datetime:-2 16:45}}",
+				"lastActivityAt": "{{datetime:-2 16:45}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-7 16:45}}"
-					},
-					{
-						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-6 09:20}}"
+						"enteredAt": "{{datetime:-2 16:45}}"
 					}
 				],
 				"tags": [
@@ -2314,13 +2301,6 @@
 						"name": "Ontvangen"
 					}
 				},
-				"status-in-behandeling": {
-					"schema": "statusType",
-					"where": {
-						"caseType": "{{lookup:caseType}}",
-						"name": "In behandeling"
-					}
-				},
 				"veld-kvkNummer": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -2379,27 +2359,22 @@
 				"title": "Wijziging functionaris {{cast:buurtkracht.name}}",
 				"description": "Oud-voorzitter Joris Meulenbelt geeft het nieuwe bestuur van de stichting op.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-in-behandeling}}",
+				"status": "{{lookup:status-ontvangen}}",
 				"requester": "{{object:persoon-joris.id}}",
 				"initiatorType": "person",
 				"initiatorDisplayName": "{{cast:joris.displayName}}",
 				"intakeChannel": "post",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-11}}",
-				"receivedAt": "{{datetime:-11 11:05}}",
-				"currentStatusEnteredAt": "{{datetime:-10 09:30}}",
-				"lastActivityAt": "{{datetime:-10 09:30}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 11:05}}",
+				"currentStatusEnteredAt": "{{datetime:-1 11:05}}",
+				"lastActivityAt": "{{datetime:-1 11:05}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-11 11:05}}"
-					},
-					{
-						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-10 09:30}}"
+						"enteredAt": "{{datetime:-1 11:05}}"
 					}
 				],
 				"tags": [
