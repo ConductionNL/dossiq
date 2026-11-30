@@ -10,6 +10,6 @@ The case rows on the contact and organisation pages SHALL end their meta line wi
 
 - **THEN** a row reads "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen"
 
-#### Scenario: DqOrganisatie open case side card
+#### Scenario: DqOrganisation open case side card
 
 - **THEN** the row reads "2026-4833 · behandelaar Mehmet Yıldız"

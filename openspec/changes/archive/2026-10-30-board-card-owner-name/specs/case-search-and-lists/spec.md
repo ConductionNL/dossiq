@@ -12,7 +12,7 @@
 
 The Cases board view SHALL draw a card's owner as the handler's display name and its initials.
 
-#### Scenario: DqWerkbord
+#### Scenario: DqWorkBoard
 
 - GIVEN a case assigned to pieter (Pieter Jansen)
 - THEN its card shows the owner "PJ", titled "Pieter Jansen"

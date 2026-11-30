@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Archiving from the lifecycle menu offers to tell the requester, as the case
- * page's Archive this case dialog does (board DqArchiveren: "Sanne de Vries
+ * page's Archive this case dialog does (board DqArchive: "Sanne de Vries
  * laten weten dat de zaak is afgehandeld", ticked), posts the choice as
  * `notifyRequester`, and says afterwards whether the requester was told.
  *

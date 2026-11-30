@@ -256,7 +256,7 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	}//end testCaseTypeFilterByIdentifierCoversEveryVersion()
 
 	/**
-	 * One day is singular: "1 day late", not "1 days late" (DqDoorlooptijd
+	 * One day is singular: "1 day late", not "1 days late" (DqLeadTime
 	 * Wettelijke Woo-termijnen read "1 dagen te laat").
 	 *
 	 * @return void

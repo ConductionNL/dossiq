@@ -50,7 +50,7 @@ const overrides = [
 
 describe('party sources', () => {
 	it('declares the party widget on every requester and represented party', () => {
-		// The second representedParty is the simple profile's Partij toevoegen form (DqZaakBetrokkenen).
+		// The second representedParty is the simple profile's Partij toevoegen form (DqCaseParties).
 		// The participants are the Add party form's (page action and the simple profile's copy, REQ-ROLE-008).
 		expect(overrides.map((o) => o.field).sort()).toEqual([
 			'participant',
@@ -72,7 +72,7 @@ describe('party sources', () => {
 		}
 	})
 
-	it('lets the new-case dialogs pick the kind of requester first, with the board\'s result lines (DqNieuweZaak)', () => {
+	it('lets the new-case dialogs pick the kind of requester first, with the board\'s result lines (DqNewCase)', () => {
 		const switched = overrides.filter((o) => o.override.kindSwitch)
 		expect(switched).toHaveLength(6)
 		for (const { field, override } of switched) {

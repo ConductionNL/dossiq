@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerGeavanceerd: the path note says what the Geavanceerd tab holds, as
+ * DqAdminAdvanced: the path note says what the Geavanceerd tab holds, as
  * the board draws it, so it fits on the path's line beside the header buttons.
  *
  * @spec openspec/specs/admin-settings/spec.md

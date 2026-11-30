@@ -94,7 +94,7 @@ interface CaseTermsServiceInterface {
 	 * @param DateTimeImmutable|null $now The moment to judge against (default now).
 	 *
 	 * @return array{case: string, terms: array<int, array<string, mixed>>,
-	 *               progress: array<string, mixed>}
+	 *               progress: array<string, mixed>, rule: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */

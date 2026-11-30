@@ -26,7 +26,7 @@ first and seen red. Build every OpenRegister double from the real class signatur
   record or change it; a history tab that reads the plan's OpenRegister audit trail (REQ-WRC-001).
   - vitest `src/dialogs/__tests__/WooSearchPlanDialog.spec.js` `testCustodiansSystemsPeriodAndTermsAreRequired`.
   - Live check after merge: change the plan once, read `/audit-trails` for it, record the entry.
-  - done: header action `woo-search-plan` opens `src/dialogs/WooSearchPlanDialog.vue` with the plan and its audit-trail history (the plan's place on the case page is the dialog, as board DqZaakDialogen draws it); `tests/vitest/wooSearchPlanDialog.spec.js`. Live audit-trail check owed (live pass, decision 139).
+  - done: header action `woo-search-plan` opens `src/dialogs/WooSearchPlanDialog.vue` with the plan and its audit-trail history (the plan's place on the case page is the dialog, as board DqCaseDialogs draws it); `tests/vitest/wooSearchPlanDialog.spec.js`. Live audit-trail check owed (live pass, decision 139).
 
 ## 2. Custodian and system on each document
 

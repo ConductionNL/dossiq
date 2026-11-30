@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqWerkbord: a card's owner reads as the handler's name, "PJ" for Pieter
+ * DqWorkBoard: a card's owner reads as the handler's name, "PJ" for Pieter
  * Jansen; :8080 drew "P" from the user id "pieter" (r29). The board card reads
  * the assignee through nextcloud-vue's built-in userName formatter.
  *

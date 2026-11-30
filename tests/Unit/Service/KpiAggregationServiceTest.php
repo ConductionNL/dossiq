@@ -282,7 +282,7 @@ final class KpiAggregationServiceTest extends TestCase {
 		$this->assertSame(
 			expected: 'Woo-verzoek, deadline in 4 days',
 			actual: $kpis['queueOldestNote'],
-			message: 'DqTeamwachtrij: the oldest case\'s type and the days to its deadline.'
+			message: 'DqTeamQueue: the oldest case\'s type and the days to its deadline.'
 		);
 		$this->assertSame(
 			[

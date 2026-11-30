@@ -694,7 +694,7 @@ document-assessment REQ-DAS-004), and its dialog lists what is outstanding.
 ### Requirement: The Woo term is extended from the case page (REQ-WCS-002)
 
 Amended per decision 182: extending a term is the generic Extend term act of the Next step dialog
-(board DqVolgendeStap), and its limit and its notice live in `specs/term-extension-limit/spec.md`
+(board DqNextStep), and its limit and its notice live in `specs/term-extension-limit/spec.md`
 (REQ-TEL-001, REQ-TEL-002). There is no Woo-specific dialog and no `woo-extend` action. This
 requirement is the configuration that makes the generic act serve the Wet open overheid (Woo).
 

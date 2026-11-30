@@ -2,7 +2,7 @@
 
 ## Why
 
-Ruben decided on 24 October: build the per-document access exception the board draws. DqDocumentenBeheer's
+Ruben decided on 24 October: build the per-document access exception the board draws. DqManageDocuments's
 "Who can see this" card shows, for one document, the default ("Everyone on the case"), an exception ("Only Pieter
 Jansen and the Woo team") and a reason ("Commercially sensitive prices"), with a "Change exception" button. Today a
 document carries only a confidentiality level, which compares a clearance and says nothing about named people.

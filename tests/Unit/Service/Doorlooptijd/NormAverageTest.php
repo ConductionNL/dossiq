@@ -51,7 +51,7 @@ class NormAverageTest extends TestCase {
 
 	/**
 	 * The average term of the cases closed in the last twelve months
-	 * (DqDoorlooptijd "norm 28 dagen"); open, older and termless cases do
+	 * (DqLeadTime "norm 28 dagen"); open, older and termless cases do
 	 * not count.
 	 *
 	 * @return void

@@ -165,7 +165,7 @@ export default {
 		/**
 		 * The widget content. `mode: "summary"` draws one row per language
 		 * (its labels and a Complete or missing pill) instead of the editor,
-		 * for the Overview tab (DqZaaktypeOverzicht Vertalingen).
+		 * for the Overview tab (DqCaseTypeOverview Vertalingen).
 		 */
 		content: {
 			type: Object,

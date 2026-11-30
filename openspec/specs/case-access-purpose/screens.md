@@ -1,5 +1,5 @@
 # Screens
 
-- dossiq/DqZaakDoel waarom open je deze zaak https://identity.conduction.nl/screens/board?id=dossiq/DqZaakDoel
+- dossiq/DqCasePurpose waarom open je deze zaak https://identity.conduction.nl/screens/board?id=dossiq/DqCasePurpose
 
 Components: CnAppNav, CnConfirmDialog

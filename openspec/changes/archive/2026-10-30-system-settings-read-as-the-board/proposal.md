@@ -2,7 +2,7 @@
 
 ## Why
 
-The Systeem tab of the admin settings (board DqBeheerinstellingen) describes its cards in developer words ("Shared
+The Systeem tab of the admin settings (board DqAdminSettings) describes its cards in developer words ("Shared
 functional mailbox ingest (IMAP) and transport", "Adviesaanvragen: advisory body registry, mandatory-gate config, n8n
 webhook contracts") and shows every field at once, where the board writes one plain line per card and draws the few
 fields an administrator sets.

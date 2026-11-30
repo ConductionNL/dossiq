@@ -82,7 +82,7 @@ class ThroughputSummaryTest extends TestCase {
 
 	/**
 	 * A year grouped per quarter: the window stays twelve months, the
-	 * averages are per quarter (board DqDoorlooptijd "Kwartaal").
+	 * averages are per quarter (board DqLeadTime "Kwartaal").
 	 *
 	 * @return void
 	 */

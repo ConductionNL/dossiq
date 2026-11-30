@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Example data for the dossiq case type boards (DqZaaktype, DqZaaktypeOverzicht,
- * DqZaaktypeVelden, DqZaaktypeStatussen, DqZaaktypeRegels): versions 4 and 5 of
+ * Example data for the dossiq case type boards (DqCaseType, DqCaseTypeOverview,
+ * DqCaseTypeFields, DqCaseTypeStatuses, DqCaseTypeRules): versions 4 and 5 of
  * Omgevingsvergunning regulier carry their statuses, tasks, variants, messages,
  * rights, rules and privacy facts.
  *

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A move in the lifecycle menu says where it goes, as board DqVolgendeStap
+ * A move in the lifecycle menu says where it goes, as board DqNextStep
  * draws it: "Naar Besluit". A move whose label is just its status's name
  * reads "To {status}"; a move an administrator gave a label of its own keeps
  * that label. Nothing here names a procedure: the status name is data.

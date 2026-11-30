@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeVelden draws the Fields tab of a case type as two cards: Velden (the fields editor) and "Wie wat ziet
+Board DqCaseTypeFields draws the Fields tab of a case type as two cards: Velden (the fields editor) and "Wie wat ziet
 en invult" (the field rights), with the choice list and the parent type beside them. The live tab also stacked the case
 type form (Zaaktype), the raw terms (Termijnen) and the case list columns (Kolommen in de zakenlijst) under them, three
 cards the board does not draw (COMPDIFF r24: "extra on live").

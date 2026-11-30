@@ -2,7 +2,7 @@
 
 ## Summary
 
-DqVthInstellingen draws "Activiteiten uit het Omgevingsloket" with four columns, DSO-activiteit / Wordt zaaktype / Variant / Laatst ontvangen, and a row per activity no mapping links yet, its case type cell in red: "Nog niet gekoppeld: 1 aanvraag wacht". Dossiq read integriq's `dso_activity_mapping` rows directly and showed Note and Active; the case type cell would have rendered each case type entry as JSON.
+DqVthSettings draws "Activiteiten uit het Omgevingsloket" with four columns, DSO-activiteit / Wordt zaaktype / Variant / Laatst ontvangen, and a row per activity no mapping links yet, its case type cell in red: "Nog niet gekoppeld: 1 aanvraag wacht". Dossiq read integriq's `dso_activity_mapping` rows directly and showed Note and Active; the case type cell would have rendered each case type entry as JSON.
 
 The table now reads integriq's admin overview (`GET /apps/integriq/api/admin/dso-activities`, integriq PR #2731): the rows with `lastReceivedAt`, then the unmapped activities. Two cell formatters name the case types (or how many requests wait) and the variants; `lastReceivedAt` uses the library's `relativeDate`. The note stays as the activity's second line and a switched-off row gets an "Inactief" pill, so nothing the table showed is lost.
 

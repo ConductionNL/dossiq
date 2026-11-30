@@ -55,7 +55,7 @@ Every dialog lives in its own file under `src/dialogs/` (hydra gate modal-isolat
     `testItShowsThatTheRequesterWasNotTold`, `testA409IsShownAsTheServerSaysIt`.
   - **fails today**: `WooScreensManifestTest::testTheExtendActionIsHiddenAfterOneExtension`.
   - Built: generic per decision 182, not as written. No `WooExtendDialog` and no `woo-extend` action. The
-    Extend term act of `CaseLifecycleMenuDialog` (board DqVolgendeStap) got a case type limit
+    Extend term act of `CaseLifecycleMenuDialog` (board DqNextStep) got a case type limit
     (`caseType.maxExtensions`, REQ-TEL-001) and says whether the requester was told (REQ-TEL-002). The
     Woo case type states `maxExtensions` 1. Tests: `CaseLifecycleServiceTest`,
     `CaseTypeReaderExtensionLimitTest`, `CaseLifecycleControllerTest`, `CaseBulkActionsTest`, vitest

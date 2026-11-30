@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakDocumenten draws the cited ground under a partly or not public verdict
+ * DqCaseDocuments draws the cited ground under a partly or not public verdict
  * ("Deels openbaar" over "grond 5.1.2.e"). The Assessment column of the case
  * files declares it as a nextcloud-vue column `subline` over the dossier
  * listing's `reviewGrounds`, so a verdict without a cited ground draws the

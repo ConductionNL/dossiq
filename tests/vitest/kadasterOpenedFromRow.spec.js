@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqInstellingen: the Koppelingen table lists Kadaster (BRK) en WOZ, and its
+ * DqSettings: the Koppelingen table lists Kadaster (BRK) en WOZ, and its
  * settings card shows under the table once that row is followed, as
  * "Kadaster (BRK) en WOZ instellen", "Geopend vanuit de rij Kadaster (BRK) en
  * WOZ". A row's link opens its card on the same page, and a connection

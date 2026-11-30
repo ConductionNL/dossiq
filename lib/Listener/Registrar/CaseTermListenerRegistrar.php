@@ -32,12 +32,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
+use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the listeners that write the statutory term's deadline and the applicant's term note.
+ * Registers the listeners that write the anchored deadline, the statutory term's deadline and the applicant's term note.
  *
  * @spec openspec/specs/termijn-binding/spec.md
  */
@@ -50,9 +52,20 @@ class CaseTermListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
+		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
+		// the case, so a new case gets its window and a changed date moves it.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: CaseAnchoredDeadlineListener::class,
+				priority: CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY
+			);
+		}
+
 		// UPDATE ONLY. No term exists before the case does; the bind that
 		// follows the create writes the date back through the mirror.
 		$context->registerEventListener(

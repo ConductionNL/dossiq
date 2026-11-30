@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd: the Objecten card offers "Object koppelen", the case
+ * DqCaseRelated: the Objecten card offers "Object koppelen", the case
  * page's own Link object form, instead of the list's generic Add.
  */
 

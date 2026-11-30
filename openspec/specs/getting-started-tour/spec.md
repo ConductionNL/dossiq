@@ -16,7 +16,7 @@ foldout, the task SHALL say to open Advanced first.
 
 - **GIVEN** the simple menu structure, where "Cases" is a caption and the item is "All cases"
 - **WHEN** the tour reaches the cases step
-- **THEN** the task reads "Klik op Alle zaken in het menu" (en "Click All cases in the menu"), as board DqRondleiding draws it
+- **THEN** the task reads "Klik op Alle zaken in het menu" (en "Click All cases in the menu"), as board DqTour draws it
 
 #### Scenario: The case types step
 
@@ -52,7 +52,7 @@ SHALL describe the list it points at as that list describes itself.
 - **WHEN** the tour reaches the cases step
 - **THEN** its text says open cases in your teams, and not every case, open and closed
 
-### Requirement: The tour has the six steps of board DqRondleiding
+### Requirement: The tour has the six steps of board DqTour
 
 The `dossiq:getting-started` tour SHALL have six steps in this order: Welkom bij
 Dossiq, Dashboard, Alle zaken, Taken, Zaaktypen and Dashboard. Steps 2 to 6 SHALL

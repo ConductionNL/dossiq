@@ -10,7 +10,7 @@ What dossiq does for task list. The requirements were first written by the chang
 The task list SHALL draw Taak at 150px, Onderwerp at 168px, Status at 185px, Prioriteit at 133px and Deadline at 133px.
 The handler column SHALL take the rest.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **THEN** "Prioriteit" starts 563px after the title column, as on the board
 
@@ -19,7 +19,7 @@ The handler column SHALL take the rest.
 The Tasks list SHALL show a task's state in the words the task page's state pill uses, and SHALL colour it by the
 state, not by the shown words: ready to claim blue, in execution purple, completed green, terminated red.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** an active task in the Tasks list, in Dutch
 - **THEN** its Status pill reads "In uitvoering" in purple, as the pill on its task page
@@ -29,7 +29,7 @@ state, not by the shown words: ready to claim blue, in execution purple, complet
 The Tasks list SHALL open sorted on the deadline, soonest first, and SHALL let the reader sort it by deadline or by
 priority from the column headers, over the whole inbox rather than the page on screen.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** the Tasks list
 - **THEN** the overdue task comes first and the Deadline header shows an ascending sort
@@ -39,7 +39,7 @@ priority from the column headers, over the whole inbox rather than the page on s
 The Tasks list SHALL show, for a task nobody holds, the team it is offered to in the Behandelaar column, as
 "<team>, niet geclaimd" with the team's initials.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** an unclaimed task offered to the group "Team Woo"
 - **THEN** its Behandelaar cell reads "TW  Team Woo, niet geclaimd"
@@ -49,7 +49,7 @@ The Tasks list SHALL show, for a task nobody holds, the team it is offered to in
 The Tasks list SHALL show the subject of a dossiq task as a link to that case's page, with the case number on a
 muted line under it. A task of another app SHALL show its subject as text.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** the task "Hoorzitting inplannen" on case 2026-0074 "Bezwaar parkeerboete Havenstraat"
 - **THEN** its Subject cell links "Bezwaar parkeerboete Havenstraat" to the case page, with "2026-0074" under it
@@ -59,7 +59,7 @@ muted line under it. A task of another app SHALL show its subject as text.
 The Tasks list SHALL show a task's title and its subject in full, wrapping over lines within their columns, rather
 than cutting them with an ellipsis.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** a task "Bezwaarschrift aanvullen bij de indiener" in the Tasks list
 - **THEN** its title reads in full over three lines
@@ -70,7 +70,7 @@ The Tasks list SHALL draw an open task's deadline in red when it is past or toda
 orange when it is tomorrow or the day after; by weekday and date within the coming week; and as the short date after
 that. A finished task's deadline SHALL read "Klaar op <date>" in grey, without the edge.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** today is Wednesday 7 October
 - **THEN** an open task due on the 9th reads "Vrijdag 9 okt" in orange, and a task finished with deadline the 6th
@@ -81,7 +81,7 @@ that. A finished task's deadline SHALL read "Klaar op <date>" in grey, without t
 The task list's Subject, Status, Priority and Deadline columns SHALL filter on the task inbox's search fields
 (`objectUuid`, `state`, `priority`, `dueAt`), so their headers carry a funnel that writes the sidebar's filter.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** the task list with the month's deadline filter
 - **THEN** Onderwerp, Status, Prioriteit and Deadline carry a funnel, the Deadline one active

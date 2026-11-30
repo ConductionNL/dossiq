@@ -2,8 +2,8 @@
 
 ## Why
 
-Board DqZaaktype draws the side card Historie with rows 10px above and below ("Versie 4 gepubliceerd" over "Lars de
-Koning · 2 okt", 56px). The board look pads a stacked history row 12px, as DqTaak draws it, so r34 read the row h 56 > 60.
+Board DqCaseType draws the side card Historie with rows 10px above and below ("Versie 4 gepubliceerd" over "Lars de
+Koning · 2 okt", 56px). The board look pads a stacked history row 12px, as DqTask draws it, so r34 read the row h 56 > 60.
 
 ## What changes
 

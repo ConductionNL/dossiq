@@ -22,4 +22,4 @@ requirement that says so.
 
 ## Impact
 
-- Spec only. Board DqInstellingenAlgemeen already draws the texts.
+- Spec only. Board DqSettingsGeneral already draws the texts.

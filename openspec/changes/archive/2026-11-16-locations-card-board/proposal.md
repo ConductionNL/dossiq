@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqZaak and DqZaakMeer draw the "Locaties" card with a short map (about
+Boards DqCase and DqCaseMore draw the "Locaties" card with a short map (about
 120px) carrying zoom (+, -) and fit-all buttons in its corner, the location's
 address under it and "1 locatie" in the title row. Live drew a 260px map with
 no buttons (r24/location-maps-preview had taken them all off), which pushed the

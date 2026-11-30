@@ -14,7 +14,7 @@ and the parent type beside Fields. The Overview body SHALL NOT show the publish 
 #### Scenario: Overview
 
 - **GIVEN** a case type page on Overview
-- **THEN** the side column shows Versions and Check, as on board DqZaaktypeOverzicht
+- **THEN** the side column shows Versions and Check, as on board DqCaseTypeOverview
 
 #### Scenario: Fields
 

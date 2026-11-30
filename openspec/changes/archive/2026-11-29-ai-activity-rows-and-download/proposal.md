@@ -2,7 +2,7 @@
 
 ## Why
 
-On the AI oversight tab, "Wat de assistent op deze zaak deed" reads hermiq's records about the case through hermiq's subject route (`endpointSource`). The library list only read OpenRegister, so the card always showed its empty state; its card also offered an Actions menu with an Add for records the list does not own. The board draws "Downloaden" with the line "Downloaden mag alleen wie de rol AI-toezicht heeft." (COMPDIFF DqZaakAssistent, 23 Oct).
+On the AI oversight tab, "Wat de assistent op deze zaak deed" reads hermiq's records about the case through hermiq's subject route (`endpointSource`). The library list only read OpenRegister, so the card always showed its empty state; its card also offered an Actions menu with an Add for records the list does not own. The board draws "Downloaden" with the line "Downloaden mag alleen wie de rol AI-toezicht heeft." (COMPDIFF DqCaseAssistant, 23 Oct).
 
 ## What changes
 

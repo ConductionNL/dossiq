@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for IqGesynchroniseerdVan: a melding that reaches dossiq from
+ * Example data for IqSynchronisedFrom: a melding that reaches dossiq from
  * another case system through an Integriq synchronization. integriq's
  * fragment finds this case by its title and writes the synchronization
  * contract that points at it, so the case's "Gesynchroniseerd van" tab has

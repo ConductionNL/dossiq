@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The blueprint card's facts as DqZaaktypeStatussen draws them: a label
+ * The blueprint card's facts as DqCaseTypeStatuses draws them: a label
  * column as wide as its longest label, left aligned, 8px 16px apart, values
  * at 500, straight on the card's own inset. jsdom draws no layout, so the
  * rules are read from the component's style block.
@@ -26,7 +26,7 @@ function rule(selector) {
 	return m ? m[1] : ''
 }
 
-describe('the blueprint summary card against DqZaaktypeStatussen', () => {
+describe('the blueprint summary card against DqCaseTypeStatuses', () => {
 	it('lays the facts out as the board: label column to content, left aligned, values at 500', () => {
 		expect(rule('.case-type-blueprint__summary')).toContain('grid-template-columns: max-content 1fr;')
 		expect(rule('.case-type-blueprint__summary')).toContain('gap: 8px 16px;')

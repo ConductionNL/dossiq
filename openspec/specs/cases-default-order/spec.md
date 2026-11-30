@@ -10,7 +10,7 @@ The cases list is in the order it says it is in: when it opens, it is sorted by 
 The Cases page SHALL declare `defaultOrder: "deadline"`, a column it shows, so the list opens ordered by deadline and
 the Deadline header carries `aria-sort="ascending"`.
 
-#### Scenario: DqZaken
+#### Scenario: DqCases
 
 - **GIVEN** the cases list opened without an order in the address
 - **THEN** the rows are ordered by deadline, earliest first, and the Deadline ("Termijn") header is marked sorted

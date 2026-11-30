@@ -94,7 +94,7 @@ test.describe('The simple structure', () => {
 
 	// @e2e openspec/specs/nav-dedup-and-grouping/spec.md#a-case-handler-opens-dossiq-on-a-new-instance
 	// Two captions since d5252bdbd: the first group (Dashboard, My work, Team
-	// queue) has no caption, as on DqZijbalk, and Cases and Relations keep
+	// queue) has no caption, as on DqSidebar, and Cases and Relations keep
 	// theirs. The StartCaption this asserted is the one that commit removed.
 	test('the menu shows nine entries, the first group bare and two under a caption', async ({
 		page,

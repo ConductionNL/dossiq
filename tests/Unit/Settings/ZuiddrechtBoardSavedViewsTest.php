@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqFilterBeheren and DqFilterInMenu: Pieter Jansen's three
+ * Example data for DqManageFilters and DqFilterInMenu: Pieter Jansen's three
  * own views and the view a colleague shared with him.
  *
  * @category Test

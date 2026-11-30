@@ -4,7 +4,7 @@
  * Dossiq PublicationDateRule.
  *
  * The day a decision's public notice is published, by the rule the VTH tab
- * sets (board DqVthInstellingen, "Bekendmakingen"): on the decision date, or
+ * sets (board DqVthSettings, "Bekendmakingen"): on the decision date, or
  * on the first Wednesday from it.
  *
  * @category Service

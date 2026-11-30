@@ -103,7 +103,7 @@ export function priorityLabel(priority) {
  * The badge tone of a priority that asks for attention, or '' for one that
  * does not.
  *
- * DqTaak draws a "Hoog" pill beside the state of a high-priority task. Low and
+ * DqTask draws a "Hoog" pill beside the state of a high-priority task. Low and
  * normal draw no pill: every task has a priority, and a pill on all of them
  * says nothing. The full priority stays in the task card either way.
  *

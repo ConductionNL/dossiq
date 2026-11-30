@@ -434,7 +434,7 @@ class DwellTimeAnalyzerTest extends TestCase {
 	/**
 	 * A status name is translatable, so a row read through searchObjects()
 	 * carries it as a language map. The stats read it as text rather than
-	 * falling back to the raw status id (DqProcesanalyse, "fase 3c0f…b007").
+	 * falling back to the raw status id (DqProcessAnalysis, "fase 3c0f…b007").
 	 *
 	 * @return void
 	 *

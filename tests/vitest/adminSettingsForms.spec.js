@@ -218,7 +218,7 @@ describe('the background service account', () => {
 		expect(tag).toContain('Background jobs now save as {userId}.')
 	})
 
-	it('puts Use this account beside the user name, as DqBeheerinstellingen draws it', () => {
+	it('puts Use this account beside the user name, as DqAdminSettings draws it', () => {
 		const section = adminRoot.slice(adminRoot.indexOf('id="section-background-service-account"'))
 		expect(section.slice(0, section.indexOf('/>'))).toContain(':saveInline="true"')
 	})
@@ -319,7 +319,7 @@ describe('the shared mailbox', () => {
 	})
 
 	it('shows the board\'s six fields first and the rest behind Advanced, without losing one', () => {
-		// DqBeheerinstellingen Zaak-e-mail: account, folder, interval, batch
+		// DqAdminSettings Zaak-e-mail: account, folder, interval, batch
 		// size, the case type for unclaimed mail and the case-number switch.
 		const inputs = fields.filter((field) => field.type !== 'status')
 		expect(inputs.filter((field) => !field.advanced).map((field) => field.key)).toEqual([

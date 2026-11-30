@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakHistorie: under the case history, beside the event count, "Volledige
+ * DqCaseHistory: under the case history, beside the event count, "Volledige
  * audit trail in de zijbalk" opens the sidebar's audit trail. The timeline
  * widget asks for that link with `auditTrailLink`.
  */
@@ -39,7 +39,7 @@ function findWidget(node, id) {
 	return null
 }
 
-describe('DqZaakHistorie audit trail link', () => {
+describe('DqCaseHistory audit trail link', () => {
 	it('the case history asks for the link to the sidebar audit trail', () => {
 		const timeline = findWidget(manifest, 'case-timeline-panel')
 		expect(timeline?.type).toBe('timeline')

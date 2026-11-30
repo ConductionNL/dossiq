@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The boards draw a sort button and a column filter in the heads of the
- * settings tables (DqInstellingen: connections; DqVthInstellingen: intake
- * activities, fee rules) and of the case's contact moments (DqZaakContact).
+ * settings tables (DqSettings: connections; DqVthSettings: intake
+ * activities, fee rules) and of the case's contact moments (DqCaseContact).
  * The tables ask the library for them (nextcloud-vue table-widget-header-controls).
  *
- * @spec exclude board layout: DqInstellingen, DqVthInstellingen and DqZaakContact are the specification
+ * @spec exclude board layout: DqSettings, DqVthSettings and DqCaseContact are the specification
  */
 
 import fs from 'fs'
@@ -38,7 +38,7 @@ describe('settings tables', () => {
 	})
 })
 
-describe('DqZaakContact', () => {
+describe('DqCaseContact', () => {
 	it('lets the contact moments sort and filter from their heads', () => {
 		const page = manifest.pages.find((p) => p.id === 'CaseDetail')
 		const panel = page.config.widgets.find((w) => w.id === 'case-communication-panel')

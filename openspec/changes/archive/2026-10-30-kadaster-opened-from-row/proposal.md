@@ -2,7 +2,7 @@
 
 ## Why
 
-DqInstellingen lists Kadaster (BRK) en WOZ in the Koppelingen table ("Uit" while its source is "Geen") and shows its
+DqSettings lists Kadaster (BRK) en WOZ in the Koppelingen table ("Uit" while its source is "Geen") and shows its
 settings card under the table only once that row is opened: "Kadaster (BRK) en WOZ instellen", "Geopend vanuit de rij
 Kadaster (BRK) en WOZ". Live has no Kadaster row and draws the card always.
 

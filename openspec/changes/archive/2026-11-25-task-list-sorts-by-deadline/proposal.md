@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken opens "gesorteerd op deadline" with the Deadline header sorted ascending, the soonest deadline first,
+Board DqTasks opens "gesorteerd op deadline" with the Deadline header sorted ascending, the soonest deadline first,
 and draws sortable headers. The inbox came back latest deadline first, and no header sorted.
 
 ## What changes

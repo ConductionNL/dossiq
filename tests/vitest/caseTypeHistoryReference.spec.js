@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype's Historie card ends in "Kenmerk ZT-OMV-REG": the case type's
+ * DqCaseType's Historie card ends in "Kenmerk ZT-OMV-REG": the case type's
  * identifier under the trail. Its rows are compact (56px a two-line row).
  *
  * @spec openspec/specs/case-types/spec.md
@@ -32,7 +32,7 @@ describe('the case type Historie card', () => {
 		expect(history.content.excludeActions).toEqual(['read'])
 	})
 
-	it('draws compact stacked rows, 10px above and below, as DqZaaktype does', () => {
+	it('draws compact stacked rows, 10px above and below, as DqCaseType does', () => {
 		expect(history.content.layout).toBe('stacked')
 		expect(history.content.density).toBe('compact')
 	})

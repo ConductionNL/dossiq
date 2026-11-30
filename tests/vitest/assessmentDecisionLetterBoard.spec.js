@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBesluit (r32 verdicts): the letter card is 10px 14px in with 8px corners,
+ * DqDecision (r32 verdicts): the letter card is 10px 14px in with 8px corners,
  * its mark a 32px tile on the success tint, its title on the normal line; a
  * ground chip is 4px 10px on the normal line (23px).
  */
@@ -23,7 +23,7 @@ function block(name) {
 	return at === -1 ? '' : sfc.slice(at, sfc.indexOf('}', at))
 }
 
-describe('the decide dialog letter as DqBesluit draws it', () => {
+describe('the decide dialog letter as DqDecision draws it', () => {
 	it('draws the card 10px 14px in with 8px corners', () => {
 		expect(block('__letter')).toContain('padding: 10px 14px')
 		expect(block('__letter')).toContain('border-radius: 8px')

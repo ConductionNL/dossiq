@@ -3,7 +3,7 @@
 ### Requirement: The Cases list filters from its column headers (REQ-CSL-07)
 
 The Cases list in the simple structure SHALL show a filter funnel in the
-header of each of its columns, as the DqZaken board draws them on Zaak, Type,
+header of each of its columns, as the DqCases board draws them on Zaak, Type,
 Status, Behandelaar and Termijn. A header filter SHALL write into the same
 active filters as the filter panel, so the list, its count and the panel
 agree.

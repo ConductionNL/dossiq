@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A view on the reader's own cases reads "Mijn zaken" in its summary
- * (board DqPersoonlijkeInstellingen), through nc-vue's filterLabels
+ * (board DqPersonalSettings), through nc-vue's filterLabels
  * `valuesAlone`.
  *
  * @spec openspec/specs/case-management/spec.md#requirement-a-view-on-my-own-cases-reads-mijn-zaken

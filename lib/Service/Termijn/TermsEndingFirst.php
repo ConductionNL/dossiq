@@ -5,7 +5,7 @@
  *
  * The running statutory terms that end first, each named by its case, with
  * the share of the term that has passed and the days left (board
- * DqTermijnen, "Verloopt het eerst").
+ * DqDeadlines, "Verloopt het eerst").
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Termijn

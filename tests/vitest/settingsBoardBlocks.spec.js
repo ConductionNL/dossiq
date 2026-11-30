@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The blocks the settings boards draw on the admin tabs: the search index run
- * and rows (DqInstellingen, DqBeheerGeavanceerd), the apps dossiq needs, the
+ * and rows (DqSettings, DqAdminAdvanced), the apps dossiq needs, the
  * term table, queue urgency and Woo refusal grounds on Integrations, the time
- * zone, date format and beta switch on General (DqInstellingenAlgemeen), the
- * advice and public notice cards three abreast on VTH (DqVthInstellingen), and
- * the setup wizard's first step named Welcome (DqInstellen).
+ * zone, date format and beta switch on General (DqSettingsGeneral), the
+ * advice and public notice cards three abreast on VTH (DqVthSettings), and
+ * the setup wizard's first step named Welcome (DqSetup).
  *
  * @spec openspec/specs/admin-settings/spec.md
  */

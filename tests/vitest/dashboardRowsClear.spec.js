@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The rows the boards draw under the cards above them start below the lowest
- * of those cards (nextcloud-vue layout `clear`): DqMijnWerk "Zaken die u volgt"
- * and "Mijn archiefbeoordelingen" under My tasks and Recent activity, DqMijnTeam
+ * of those cards (nextcloud-vue layout `clear`): DqMyWork "Zaken die u volgt"
+ * and "Mijn archiefbeoordelingen" under My tasks and Recent activity, DqMyTeam
  * "Zaken per status" and "Zaken per type" under the taller of the two cards
  * above. Without it each rose under its own column (r34 -189.8 / -23.8 / -28).
  *

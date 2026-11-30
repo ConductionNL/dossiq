@@ -4,7 +4,7 @@
  * Dossiq Catalogue Controller
  *
  * GET /api/catalogue/object-types: the object types the catalogue page
- * (board DqCatalogus) lists, which are the schemas in dossiq's own register.
+ * (board DqCatalogue) lists, which are the schemas in dossiq's own register.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

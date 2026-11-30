@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The departments page draws what DqAfdelingen draws: the members as one
+ * The departments page draws what DqDepartments draws: the members as one
  * table, without a view switch, and the groups pane without a heading of
  * its own.
  */
@@ -58,11 +58,11 @@ describe('the departments page', () => {
 		expect(page.config.folderSidebar.title).toBeUndefined()
 	})
 
-	it('downloads the staff list from the header, as board DqAfdelingen draws it', () => {
+	it('downloads the staff list from the header, as board DqDepartments draws it', () => {
 		expect(page.config.headerButtons).toEqual([{ action: 'export', label: 'Download', icon: 'TrayArrowDown' }])
 	})
 
-	it('keeps the Acties menu above the search beside the header button, as board DqAfdelingen draws it', () => {
+	it('keeps the Acties menu above the search beside the header button, as board DqDepartments draws it', () => {
 		// nextcloud-vue index-actions-menu-with-header-buttons: header buttons
 		// took the menu out of the toolbar unless the page keeps it.
 		expect(page.config.showActionsMenu).toBe(true)

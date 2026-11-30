@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd: the planned follow-ups stand under "Gepland vervolg",
+ * DqCaseRelated: the planned follow-ups stand under "Gepland vervolg",
  * and "Vervolg plannen" is a tonal pill at the end of that heading, not a
  * button under the card. The record list draws it from footerAction.group
  * and footerAction.variant.
@@ -41,7 +41,7 @@ function findWidget(node, id) {
 	return null
 }
 
-describe('DqZaakGerelateerd planned follow-up action', () => {
+describe('DqCaseRelated planned follow-up action', () => {
 	const card = findWidget(layout, 'case-related-cases-card')
 
 	it('ends the planned group heading as a tonal pill', () => {

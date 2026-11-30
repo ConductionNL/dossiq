@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The decision types of Omgevingsvergunning regulier v4, as DqZaaktypeStatussen
+ * The decision types of Omgevingsvergunning regulier v4, as DqCaseTypeStatuses
  * draws them: a granted permit is published, a refusal is not.
  *
  * @category Test

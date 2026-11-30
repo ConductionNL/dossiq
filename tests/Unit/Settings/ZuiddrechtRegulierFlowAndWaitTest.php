@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqFlow and DqMijnWerk: the regular permit's case-type flow
+ * Example data for DqFlow and DqMyWork: the regular permit's case-type flow
  * as an editable draft, and the Woo request that waits on its requester.
  *
  * @category Test

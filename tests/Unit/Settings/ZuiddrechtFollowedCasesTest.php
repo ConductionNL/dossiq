@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqMijnWerk: the cases Pieter follows.
+ * Example data for DqMyWork: the cases Pieter follows.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

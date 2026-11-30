@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case's stages strip leaves a side status (offPath) off unless the case
- * is in it, as boards DqZaak and DqSociaalDomein draw the main path only.
+ * is in it, as boards DqCase and DqSocialDomain draw the main path only.
  *
  * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-marks-its-side-statuses
  */

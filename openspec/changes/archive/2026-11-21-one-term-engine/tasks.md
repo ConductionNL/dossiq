@@ -1,6 +1,6 @@
 # Tasks: one-term-engine
 
-Ruben's decision of 2026-10-09 (screen dossiq/DqMijnWerk). Kind: code. Each
+Ruben's decision of 2026-10-09 (screen dossiq/DqMyWork). Kind: code. Each
 group lands on `development` as its own PR.
 
 ## 1. Engine, write-back and the start at receipt (PR 1)
@@ -75,6 +75,6 @@ group lands on `development` as its own PR.
   - Done 21 Nov: the PRs of groups 1 to 4 merged on `development`; the archive
     PR ran `composer check:strict` (the same PHPUnit failures as `development`),
     `npm run lint` and `npm run test:l10n` once.
-- [x] 5.2 Boards (fixed in ConductionNL/design-system#172): DqMijnWerk's week strip draws the term ending today as late,
-  and DqTermijnen's "Verlopen" tile says "Beslis vandaag of verdaag". Reported
+- [x] 5.2 Boards (fixed in ConductionNL/design-system#172): DqMyWork's week strip draws the term ending today as late,
+  and DqDeadlines's "Verlopen" tile says "Beslis vandaag of verdaag". Reported
   to the design-system owner; not edited here. Done in design-system#172.

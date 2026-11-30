@@ -106,7 +106,7 @@ class ComplaintCaseTypeTest extends TestCase {
 	}//end caseType()
 
 	/**
-	 * The statuses follow the steps of board DqKlachten, in order, ending in the one final status.
+	 * The statuses follow the steps of board DqComplaints, in order, ending in the one final status.
 	 *
 	 * @return void
 	 */

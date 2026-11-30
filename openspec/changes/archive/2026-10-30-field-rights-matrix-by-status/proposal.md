@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeVelden draws "Wie wat ziet en invult, per rol en status": a matrix of fields by role and status with
+Board DqCaseTypeFields draws "Wie wat ziet en invult, per rol en status": a matrix of fields by role and status with
 Verplicht, Bewerken, Alleen lezen and Verborgen. Live lists the stored field rules ("per groep en status"), and a
 field rule cannot be limited to statuses at all.
 

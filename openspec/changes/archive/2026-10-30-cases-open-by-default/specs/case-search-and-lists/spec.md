@@ -16,12 +16,12 @@ opened. A reader in no team SHALL get no team filter. When the address carries f
 views SHALL still hide closed cases (`heldDefaultFilters: ["isFinalStatus"]`) unless the address names `isFinalStatus`
 itself (Ruben, 29 October).
 
-#### Scenario: DqZaken
+#### Scenario: DqCases
 
 - GIVEN /apps/dossiq/cases opened from the menu
 - THEN no closed case and no other team's case is listed, and the Active line reads "Status: lopend" and "Team: Woo en informatie"
 
-#### Scenario: DqWerkbord from a link with its own filters
+#### Scenario: DqWorkBoard from a link with its own filters
 
 - GIVEN the Cases board opened from a link that names a case type and a team
 - THEN no closed case is listed, and no "Elders" column holds one

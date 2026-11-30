@@ -33,7 +33,9 @@ use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -50,30 +52,51 @@ class PackageController extends Controller {
 	 * @param IRequest         $request     The request.
 	 * @param PackageInstallerInterface $installer   Installs and lists the packages.
 	 * @param IUserSession     $userSession The session, for the body-side guard.
+	 * @param IGroupManager    $groupManager Tells an administrator from another user.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PackageInstallerInterface $installer,
 		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
-	 * Every shipped package, with its version, install mode and the version installed here.
+	 * Every shipped package. An administrator gets its version, install mode
+	 * and the version installed here; any other user gets only what names it
+	 * (id, title, summary, version), so an overview can head its sections.
+	 *
+	 * Who the caller is is decided before the catalogue is read.
 	 *
 	 * @return JSONResponse `{ results: [...] }`.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/changes/case-types-by-package/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
 	 */
-	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[NoAdminRequired]
 	public function index(): JSONResponse {
 		$refusal = $this->requireUser();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return new JSONResponse(['results' => $this->installer->catalogue()]);
+		$user = $this->userSession->getUser();
+		if ($this->groupManager->isAdmin($user->getUID()) === true) {
+			return new JSONResponse(['results' => $this->installer->catalogue()]);
+		}
+
+		$names = [];
+		foreach ($this->installer->catalogue() as $package) {
+			$names[] = [
+				'id'      => (string) ($package['id'] ?? ''),
+				'title'   => (string) ($package['title'] ?? ''),
+				'summary' => (string) ($package['summary'] ?? ''),
+				'version' => (string) ($package['version'] ?? ''),
+			];
+		}
+
+		return new JSONResponse(['results' => $names]);
 	}//end index()
 
 	/**

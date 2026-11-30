@@ -2,7 +2,7 @@
 
 ## Why
 
-The DqDoorlooptijd board draws "Downloaden" in the header. The page had no way to take its figures along.
+The DqLeadTime board draws "Downloaden" in the header. The page had no way to take its figures along.
 
 ## What changes
 

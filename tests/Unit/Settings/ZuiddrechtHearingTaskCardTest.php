@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqTaak: the hearing task's "Taak" card lists its facts
+ * Example data for DqTask: the hearing task's "Taak" card lists its facts
  * (handler, team, deadline, expiry, priority, requester, created) and no
  * description, as the board draws it.
  *

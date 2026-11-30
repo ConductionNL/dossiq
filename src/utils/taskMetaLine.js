@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The line after the crumbs on the task page (DqTaak): "bij zaak 2026-0074,
+// The line after the crumbs on the task page (DqTask): "bij zaak 2026-0074,
 // deadline vandaag". It says which case the task is on and when it is due, in
 // words, so a handler reads the urgency without doing the date sum.
 //

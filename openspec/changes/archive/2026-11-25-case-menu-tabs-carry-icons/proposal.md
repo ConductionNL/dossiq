@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaakMeer draws the case tabs that sit in the "Acties" menu with an icon
+Board DqCaseMore draws the case tabs that sit in the "Acties" menu with an icon
 in front of each (Notities, Betrokkenen, E-mail, Besluiten, Gerelateerd,
 Bewaring, Archivering, Kennis). The case tabs declared no icons, so the menu
 showed a column of blank icon space.

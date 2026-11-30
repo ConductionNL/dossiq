@@ -4,7 +4,7 @@
 
 You find a person by name, number or place. The manifest page `Contacts`
 (route `/contacts`, type `index`, register `dossiq`, schema `brpPerson`)
-SHALL follow board DqContacten: a count line naming the BRP as the source, an
+SHALL follow board DqContacts: a count line naming the BRP as the source, an
 Add person button, the quick filters All and With data protection
 (`indicatieGeheim`), and the columns Name (initials, with street, number and
 city under it), BSN, Place of residence and Description. The BSN SHALL show
@@ -14,7 +14,7 @@ contact page, where showing it is logged. The view action of a row SHALL open
 SHALL NOT carry a `folderSidebar`.
 
 #### Scenario: The BSN is masked in the list
-@e2e exclude measured against board DqContacten by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against board DqContacts by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a seeded `brpPerson` row with BSN 123457609
 - **WHEN** you open Contacts

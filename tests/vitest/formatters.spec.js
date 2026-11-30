@@ -124,7 +124,7 @@ describe('the case type list formatters', () => {
 		expect(formatters.processingTime('', { extensionPeriod: 'P14D' })).toBe('')
 	})
 
-	it('processingTime writes whole weeks as weeks, and the extension in the same unit as a bare number (DqZaaktypen)', () => {
+	it('processingTime writes whole weeks as weeks, and the extension in the same unit as a bare number (DqCaseTypes)', () => {
 		expect(formatters.processingTime('P28D', { extensionPeriod: 'P14D' })).toBe('4 weeks, +2')
 		expect(formatters.processingTime('P1M', { extensionPeriod: 'P2M' })).toBe('1 month, +2')
 		expect(formatters.processingTime('P13W')).toBe('13 weeks')
@@ -147,7 +147,7 @@ describe('the case type list formatters', () => {
 		expect(formatters.versionLabel(null)).toBe('')
 	})
 
-	it('caseTypeCount writes a number of case types as a phrase and nothing when unknown (DqCatalogus "3 zaaktypen")', () => {
+	it('caseTypeCount writes a number of case types as a phrase and nothing when unknown (DqCatalogue "3 zaaktypen")', () => {
 		expect(formatters.caseTypeCount(1)).toBe('%n case type')
 		expect(formatters.caseTypeCount(3)).toBe('%n case types')
 		expect(formatters.caseTypeCount(0)).toBe('%n case types')

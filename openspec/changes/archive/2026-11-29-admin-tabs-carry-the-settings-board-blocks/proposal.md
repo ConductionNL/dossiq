@@ -19,4 +19,4 @@ The side-state panels the boards draw at their foot (Zonder Integriq, Inkomende 
 
 ## Boards
 
-DqInstellingen, DqBeheerGeavanceerd, DqInstellingenAlgemeen, DqVthInstellingen, DqInstellen, DqZaaktypen.
+DqSettings, DqAdminAdvanced, DqSettingsGeneral, DqVthSettings, DqSetup, DqCaseTypes.

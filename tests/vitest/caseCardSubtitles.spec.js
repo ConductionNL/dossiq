@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd and DqZaakTaken draw a muted line under the titles of
+ * DqCaseRelated and DqCaseTasks draw a muted line under the titles of
  * Deelzaken, Objecten and Incidenten; the card's subtitle carries it.
  */
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqDoorlooptijd draws Maand, Kwartaal and Jaar beside "Januari tot en met september 2026": the average per month
+Board DqLeadTime draws Maand, Kwartaal and Jaar beside "Januari tot en met september 2026": the average per month
 over the year, grouped per month by default. The page read the switch as a window (one month, three months, a year),
 so opening on Maand drew a single point (Ruben, 21 Oct: group per month, the window stays a year).
 

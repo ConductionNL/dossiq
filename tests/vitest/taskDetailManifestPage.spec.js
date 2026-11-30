@@ -47,7 +47,7 @@ describe('the TaskDetail manifest page', () => {
 		expect(config.statusPill).toMatchObject({ field: 'priority', values: ['high', 'urgent'], colorMap: { high: 'warning', urgent: 'error' } })
 	})
 
-	it('has a breadcrumb back to Tasks and its case and deadline beside it (DqTaak "bij zaak 2026-0074, deadline vandaag")', () => {
+	it('has a breadcrumb back to Tasks and its case and deadline beside it (DqTask "bij zaak 2026-0074, deadline vandaag")', () => {
 		expect(config.breadcrumb).toMatchObject({ label: 'Tasks', route: 'Tasks' })
 		expect(config.headerMeta).toBe('at case {subject.identifier}, deadline {dueAt|relative}')
 		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
@@ -69,14 +69,14 @@ describe('the TaskDetail manifest page', () => {
 			{ label: 'Overview', widgetIds: ['task-checklist', 'task-question', 'task-appointments', 'task-notes'] },
 			{ label: 'Task history', widgetId: 'task-history' },
 		])
-		// Board DqTaak draws no description card: the description is the first line of the side Task card.
+		// Board DqTask draws no description card: the description is the first line of the side Task card.
 		expect(widget('task-description')).toBeUndefined()
 		expect(config.sideColumn.find((entry) => entry.id === 'side-task').content.fields[0]).toEqual({ key: 'description', as: 'text', path: 'description' })
 		expect(widget('task-checklist')).toMatchObject({ type: 'checklist', content: { path: 'checklist' } })
 		// The leaves are the library cards on the task's engine endpoints
 		// (`source: flow-task`), with dossiq's empty lines kept.
 		expect(widget('task-appointments')).toMatchObject({ type: 'events', content: { source: { kind: 'flow-task' }, emptyText: 'Nobody has booked an appointment on this task' } })
-		// The add form sits behind "Add note" in the card header, as DqTaak draws it.
+		// The add form sits behind "Add note" in the card header, as DqTask draws it.
 		expect(widget('task-notes')).toMatchObject({ type: 'integration', integrationId: 'notes', props: { source: { kind: 'flow-task', id: '@objectId' }, composer: 'button' } })
 		expect(widget('task-history')).toMatchObject({ type: 'audit-trail', content: { source: { kind: 'flow-task' }, emptyText: 'Nothing has happened to this task yet' } })
 	})
@@ -86,11 +86,11 @@ describe('the TaskDetail manifest page', () => {
 		expect(widget('side-task').content.fields.map((field) => field.path)).toEqual([
 			'description', 'assignee', 'candidateGroups', 'dueAt', 'expiresAt', 'priority', 'requester', 'created',
 		])
-		// Board DqTaak "Team: Woo en informatie": the groups by display name, not by id.
+		// Board DqTask "Team: Woo en informatie": the groups by display name, not by id.
 		expect(widget('side-task').content.fields.find((field) => field.key === 'team')).toMatchObject({ format: 'list', itemFormat: 'group' })
 		expect(widget('side-case')).toMatchObject({ type: 'facts', visibleWhen: { field: 'objectUuid', op: 'notEmpty' } })
 		expect(widget('side-case').content.link.route).toEqual({ name: 'CaseDetail', params: { id: '@object.objectUuid' } })
-		// Board DqTaak "Wat deze taak tegenhoudt": the step the case moves to
+		// Board DqTask "Wat deze taak tegenhoudt": the step the case moves to
 		// once this task is done (the case type's next status, server side) and
 		// since when the flow has waited on it.
 		expect(widget('side-waiting')).toMatchObject({
@@ -116,7 +116,7 @@ describe('the TaskDetail manifest page', () => {
 		}
 	})
 
-	it('asks the question of the flow only on a task whose step declares a form (DqTaak)', () => {
+	it('asks the question of the flow only on a task whose step declares a form (DqTask)', () => {
 		const question = page.config.widgets.find((w) => w.id === 'task-question')
 		expect(question).toMatchObject({ type: 'task-form', title: 'Question from the flow', visibleWhen: { field: 'form.kind', op: 'notEmpty' } })
 		expect(page.config.widgets[0].content.tabs[0].widgetIds.slice(0, 2)).toEqual(['task-checklist', 'task-question'])

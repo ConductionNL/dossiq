@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Add location dialog as the board draws it (DqZaakLocatie): the 560 wide
+ * The Add location dialog as the board draws it (DqCaseLocation): the 560 wide
  * width, the address field named once by its own label, the map beside a
  * 170px layer list, and BAG and cadastre cards with a 17px title over 14px
  * rows 8px apart. Read from the component.

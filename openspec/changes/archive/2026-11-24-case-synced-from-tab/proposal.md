@@ -2,7 +2,7 @@
 
 ## Why
 
-Board `integriq/IqGesynchroniseerdVan` draws a "Synced from" tab on a dossiq case: the source system via Integriq, the record there, the last synchronization, who owns the fields, and the latest log entries for this record. integriq now answers this per record (`GET /apps/integriq/api/provenance`, integriq change `record-provenance-tab`). dossiq only has to show it.
+Board `integriq/IqSynchronisedFrom` draws a "Synced from" tab on a dossiq case: the source system via Integriq, the record there, the last synchronization, who owns the fields, and the latest log entries for this record. integriq now answers this per record (`GET /apps/integriq/api/provenance`, integriq change `record-provenance-tab`). dossiq only has to show it.
 
 ## What changes
 

@@ -4,7 +4,7 @@
  * An offered move names the status it leads to.
  *
  * The lifecycle menu labels a move by where it goes ("Naar Besluit", board
- * DqVolgendeStap). The move's own label is what an administrator wrote, and on
+ * DqNextStep). The move's own label is what an administrator wrote, and on
  * every shipped template it IS the status name, so the menu cannot tell the
  * two apart without the name beside it.
  *

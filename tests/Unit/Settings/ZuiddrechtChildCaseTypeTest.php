@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaaktype, DqZaaktypeOverzicht and DqZaaktypeVelden:
+ * Example data for DqCaseType, DqCaseTypeOverview and DqCaseTypeFields:
  * the case type "Omgevingsvergunning regulier", a draft fifth version that
  * derives from Omgevingsvergunning and adds one field of its own.
  *

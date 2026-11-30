@@ -3,7 +3,7 @@
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "screens-round12-field-inspection",
-		"board": "DqInspectie",
+		"board": "DqInspection",
 		"why": "What an inspector sees on the phone, shown as three device frames over records the register already has: today's field inspections (fieldInspection), the checklist run in execution (inspectionChecklistRun) and the device's outbox (syncQueue). The frames are nextcloud-vue's device-frames widget (L32, nextcloud-vue #1733); until that release the page shows only its header, since the three lists are placed through the frames. The middle frame is the checklist-run widget over the reader's run in execution, writing answers and photos into that run."
 	},
 	"pages": [
@@ -108,7 +108,7 @@
 						"id": "inspection-outbox-offline-note",
 						"type": "banner",
 						"title": "Waiting for a connection",
-						"_note": "DqInspectie outbox frame: while the device is offline, how many changes wait in the outbox (the same statuses the list shows). Shown only offline (banner connection, nextcloud-vue feat/banner-when-offline); the count is read when the page opens.",
+						"_note": "DqInspection outbox frame: while the device is offline, how many changes wait in the outbox (the same statuses the list shows). Shown only offline (banner connection, nextcloud-vue feat/banner-when-offline); the count is read when the page opens.",
 						"content": {
 							"variant": "warning",
 							"connection": "offline",
@@ -139,7 +139,7 @@
 						"id": "checklist-run",
 						"type": "checklist-run",
 						"title": "Checklist",
-						"_note": "DqInspectie middle frame: the reader's checklist run in execution, question by question with photos and the place each answer was given (`gpsAtAnswer`, nextcloud-vue #2070), answers written into the run's responses (nextcloud-vue #1764/#1766).",
+						"_note": "DqInspection middle frame: the reader's checklist run in execution, question by question with photos and the place each answer was given (`gpsAtAnswer`, nextcloud-vue #2070), answers written into the run's responses (nextcloud-vue #1764/#1766).",
 						"content": {
 							"record": {
 								"register": "dossiq",
@@ -254,7 +254,7 @@
 						"id": "inspection-conflict",
 						"type": "conflict-resolve",
 						"title": "Sync conflict",
-						"_note": "DqInspectie sync frame, under the outbox: an open conflict record with the text on this device and the text at the office for each field both sides changed, and one button per text (nextcloud-vue CnConflictResolveCard). Choosing posts to SIG's resolve endpoint (openspec change inspection-conflict-card); the buttons stay off until dossiq announces the capability conflictResolution.",
+						"_note": "DqInspection sync frame, under the outbox: an open conflict record with the text on this device and the text at the office for each field both sides changed, and one button per text (nextcloud-vue CnConflictResolveCard). Choosing posts to SIG's resolve endpoint (openspec change inspection-conflict-card); the buttons stay off until dossiq announces the capability conflictResolution.",
 						"content": {
 							"source": {
 								"register": "dossiq",

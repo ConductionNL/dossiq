@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBetrokkenen "Toegang" on the simple People tab: the case's access
+ * DqCaseParties "Toegang" on the simple People tab: the case's access
  * links as rows ("Link voor Sanne de Vries", 32px initials, what the holder
  * may do, "Verloopt 15 nov"), a revoke icon button on a live link, and
  * "Delen" opening the sidebar Sharing tab, which keeps the whole share flow.

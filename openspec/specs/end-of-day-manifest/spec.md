@@ -39,7 +39,7 @@ row's own case or task, humaniq's hours leaf per row (none without humaniq, a se
 leaf is not), a "ready to record" figure of typed notes kept in the browser, one button that records all, the recorded
 list, the reader's figures, "Morgen eerst" when something is due, how it works, and a breadcrumb to My work with
 today's date. It SHALL have no time field of its own. Its labels follow board
-DqDagAfsluiten: "Nog open van vandaag", "Vandaag vastgelegd" and "Morgen eerst" (en "Still open
+DqCloseDay: "Nog open van vandaag", "Vandaag vastgelegd" and "Morgen eerst" (en "Still open
 from today", "Recorded today" and "First thing tomorrow").
 
 #### Scenario: Close out the day

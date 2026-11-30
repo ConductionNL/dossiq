@@ -2,7 +2,7 @@
 
 ## Why
 
-The team queue's "Wacht het langst" tile (DqTeamwachtrij) says under its number which case that is and how close its
+The team queue's "Wacht het langst" tile (DqTeamQueue) says under its number which case that is and how close its
 deadline is, in red: "Woo-verzoek, termijn over 4 dagen". Live says "de oudste zaak in de wachtrij" whatever the case.
 
 ## What changes

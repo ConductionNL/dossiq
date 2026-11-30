@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The tasks list opens on this month's deadlines, as board DqTaken draws it:
+ * The tasks list opens on this month's deadlines, as board DqTasks draws it:
  * "Deadline: 1 tot en met 31 oktober", a chip the reader can remove.
  *
  * @spec openspec/specs/task-management/spec.md

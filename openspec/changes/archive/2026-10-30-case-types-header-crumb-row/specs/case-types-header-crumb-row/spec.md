@@ -19,4 +19,4 @@ The simple profile's `CaseTypes` page SHALL NOT set `countSubtitle`, and its `he
 #### Scenario: Case types header
 
 - **GIVEN** the Case types list in the simple profile
-- **THEN** "Instellingen / Zaaktypen · 54 zaaktypen" stands straight under the title, as on board DqZaaktypen
+- **THEN** "Instellingen / Zaaktypen · 54 zaaktypen" stands straight under the title, as on board DqCaseTypes

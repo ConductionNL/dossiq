@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqDashboard and DqMijnTeam "Vastgelopen zaken": of the
+ * Example data for DqDashboard and DqMyTeam "Vastgelopen zaken": of the
  * set's open cases, only Kapvergunning essen Parkweg has been idle for more
  * than a week.
  *

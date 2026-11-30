@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The confirm button of an act opened from the lifecycle menu carries the
- * act's own icon, the one its card shows (board DqVolgendeStap draws
+ * act's own icon, the one its card shows (board DqNextStep draws
  * "Opschorten" with the pause icon). An act with its own confirm icon, such
  * as Archiveren, keeps that one.
  *

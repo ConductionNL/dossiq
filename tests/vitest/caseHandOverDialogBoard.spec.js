@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case page's Hand to another team dialog (`case-hand-over`, a
- * CnAssignDialog) against board DqOverdragen: the eyebrow names the case
+ * CnAssignDialog) against board DqHandOver: the eyebrow names the case
  * number, as every other case dialog's eyebrow does ("Overdragen · 2026-0082").
  *
  * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
@@ -37,7 +37,7 @@ function actionsWithId(node, id, found = []) {
 	return found
 }
 
-describe('the Hand to another team dialog against board DqOverdragen', () => {
+describe('the Hand to another team dialog against board DqHandOver', () => {
 	it('offers only teams that exist, never what was typed', () => {
 		for (const action of actionsWithId(manifest, 'case-hand-over')) {
 			expect(action.props.config.assignee.allowTyped).toBeUndefined()
@@ -45,7 +45,7 @@ describe('the Hand to another team dialog against board DqOverdragen', () => {
 		}
 	})
 
-	it('lines each team with the organisation role that names its group (DqOverdragen "6 leden · ...")', () => {
+	it('lines each team with the organisation role that names its group (DqHandOver "6 leden · ...")', () => {
 		for (const action of actionsWithId(manifest, 'case-hand-over')) {
 			expect(action.props.config.assignee.describe).toEqual({ register: 'dossiq', schema: 'organisatieRol', only: true })
 		}

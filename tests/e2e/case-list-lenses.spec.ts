@@ -185,7 +185,7 @@ async function visit(page: Page, url: string): Promise<void> {
 /**
  * Opens the Tasks index with every task in reach.
  *
- * Board DqTaken opens the list on this month's deadlines, as a removable
+ * Board DqTasks opens the list on this month's deadlines, as a removable
  * "Due by" chip (`defaultFilters.dueAt`). That window drops every task
  * without a deadline, and near a month's end it drops the ones due in the
  * coming days too. The lens tests are about the chips, so the default window

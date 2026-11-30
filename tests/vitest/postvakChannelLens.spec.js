@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 /**
  * The postvak narrows by channel on the server, and its default lens is every
- * channel, named on the Active line (board DqPostvak, "Kanaal: alle"). The
+ * channel, named on the Active line (board DqInbox, "Kanaal: alle"). The
  * board filters the channel through the Filter panel and draws no picker after
  * the search (`picker: false`, nc-vue feat/r25-source-facet-picker-off).
  *
@@ -32,7 +32,7 @@ describe('Postvak channel filter', () => {
 		}
 	})
 
-	it('filters the channel in the side panel only, with no picker after the search (DqPostvak)', () => {
+	it('filters the channel in the side panel only, with no picker after the search (DqInbox)', () => {
 		const [facet] = page.config.sourceConfig.facets
 		expect(facet.picker).toBe(false)
 		expect(page.config.sidebar.fields[facet.field]).toBeTruthy()

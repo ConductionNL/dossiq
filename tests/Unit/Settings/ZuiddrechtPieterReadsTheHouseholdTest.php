@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqSociaalDomein: Pieter Jansen is in the group that may
+ * Example data for DqSocialDomain: Pieter Jansen is in the group that may
  * read a social domain household.
  *
  * @category Test

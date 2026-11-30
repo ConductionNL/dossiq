@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqCatalogus draws, under each object type, the schema and how many objects it holds
+Board DqCatalogue draws, under each object type, the schema and how many objects it holds
 ("Bomenregister · 4.212 objecten"). The catalogue showed the schema title only.
 
 ## What changes

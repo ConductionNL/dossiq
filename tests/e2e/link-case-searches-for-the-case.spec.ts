@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakGerelateerd "Zaak koppelen": the Related tab offers Link case,
+ * Board DqCaseRelated "Zaak koppelen": the Related tab offers Link case,
  * a CnActionDialog whose case field is a search over dossiq/case. Typing part
  * of a case's title finds it; the case being linked FROM is never offered
  * (`excludeSelf`), and the relation type is one of the five the relations API
@@ -47,7 +47,7 @@ const cases: Record<string, string> = {}
  */
 async function openRelatedTab(page: Page, caseId: string) {
 	await page.goto(`/index.php/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
-	// REQ-CDV-16 (boards DqZaak, DqZaakMeer): five tabs on the strip, Related
+	// REQ-CDV-16 (boards DqCase, DqCaseMore): five tabs on the strip, Related
 	// under More; openCaseTab takes the More menu when the tab is not shown.
 	await openCaseTab(page, /^(Related|Gerelateerd)/)
 	return caseStrip(page).locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqMijnTeam: the second tile reads Te laat, as on the Dashboard, and
+ * Board DqMyTeam: the second tile reads Te laat, as on the Dashboard, and
  * the two bar lists carry their titles, Zaken per status and Zaken per type.
  *
  * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md

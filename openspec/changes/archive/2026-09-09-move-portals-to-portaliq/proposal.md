@@ -17,7 +17,7 @@ The four retired surfaces and their new audiences:
 | Retired in-app surface | Nav id | New Portaliq audience |
 | --- | --- | --- |
 | Supplier portal (`/leverancier`) | `LeverancierDashboard` | `supplier` (already shipped) |
-| My municipality (`/portaal/mijn-zaken`) | `MijnZaken` | `citizen` (NEW) |
+| My municipality (`/portaal/mijn-zaken`) | `MyCases` | `citizen` (NEW) |
 | Notification preferences (`/portaal/notificaties`) | `MijnNotificaties` | citizen berichtenbox inbox (NEW) |
 | Field inspections (`/inspecties`) | `Inspecties` | `inspector` (NEW) |
 

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The cases list says per view what it shows under its title: the table
- * "8 van 48 lopende zaken in uw teams · gesorteerd op termijn" (DqZaken), the
- * board view "· bordweergave per status" (DqWerkbord), the map only the count,
- * before the library adds "· 5 met een adres op de kaart" (DqZakenKaart).
+ * "8 van 48 lopende zaken in uw teams · gesorteerd op termijn" (DqCases), the
+ * board view "· bordweergave per status" (DqWorkBoard), the map only the count,
+ * before the library adds "· 5 met een adres op de kaart" (DqCasesMap).
  * Needs nextcloud-vue `countTextByView` (count-text-per-view).
  *
  * @spec openspec/specs/case-management/spec.md

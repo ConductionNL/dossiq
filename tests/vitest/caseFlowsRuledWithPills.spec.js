@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case page's Flows card as DqZaak draws it: the runs only, ruled, each
+ * The case page's Flows card as DqCase draws it: the runs only, ruled, each
  * with its trigger in words, a status pill and when it started (nextcloud-vue
  * CnFlowRunsWidget statusPill); and its Werkinstructie card, the page's title
  * and where it lives. Read from the layout and the catalogue.
@@ -60,7 +60,7 @@ describe('the case Flows card', () => {
 })
 
 describe('the Werkinstructie card', () => {
-	it('names the page, where it lives and where more pages are (DqZaak), from the case type', () => {
+	it('names the page, where it lives and where more pages are (DqCase), from the case type', () => {
 		const text = JSON.stringify(layout)
 		expect(text).toContain('"label":"{knowledgeBasePage:last-segment}"')
 		const note = 'From Collectives, team {knowledgeBasePage:first-segment}. More pages under More, Knowledge.'

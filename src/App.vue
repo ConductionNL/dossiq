@@ -216,7 +216,7 @@ export default {
 	computed: {
 		/**
 		 * The user settings dialog's sections, in order: the library's Views in
-		 * my menu first (board DqPersoonlijkeInstellingen), the app's own, then
+		 * my menu first (board DqPersonalSettings), the app's own, then
 		 * the library's credentials, guided tour and integrations.
 		 *
 		 * @return {Array<string>} The section keys CnAppRoot draws.

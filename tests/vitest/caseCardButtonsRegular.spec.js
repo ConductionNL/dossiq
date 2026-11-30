@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case page draws the labelled buttons in its cards' title rows at the
- * 40px control height (DqZaakContact "Live gesprek", DqZaakHistorie), where
+ * 40px control height (DqCaseContact "Live gesprek", DqCaseHistory), where
  * the setting and case-type pages keep the compact 34px.
  */
 

@@ -29,7 +29,7 @@ use OCP\IL10N;
 use Throwable;
 
 /**
- * Board DqTaak "Wat deze taak tegenhoudt": "De zaak gaat pas naar Beslissing
+ * Board DqTask "Wat deze taak tegenhoudt": "De zaak gaat pas naar Beslissing
  * op bezwaar als deze taak klaar is." The next status is the one after the
  * case's current status in its case type's order, the same rule as the case
  * page's next step (src/utils/caseNextStep.js). The case and the statuses are

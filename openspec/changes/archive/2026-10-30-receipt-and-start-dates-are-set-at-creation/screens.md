@@ -1,4 +1,4 @@
 # Screens
 
-- DqNieuweZaak https://identity.conduction.nl/screens/board?id=dossiq/DqNieuweZaak
-- DqZaak https://identity.conduction.nl/screens/board?id=dossiq/DqZaak
+- DqNewCase https://identity.conduction.nl/screens/board?id=dossiq/DqNewCase
+- DqCase https://identity.conduction.nl/screens/board?id=dossiq/DqCase

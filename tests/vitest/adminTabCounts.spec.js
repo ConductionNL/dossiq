@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin page's Integrations and Map layers tabs carry how many there are
- * (board DqInstellingenAlgemeen), read from OpenRegister's list totals; a list
+ * (board DqSettingsGeneral), read from OpenRegister's list totals; a list
  * that cannot be read leaves its tab without a number.
  */
 

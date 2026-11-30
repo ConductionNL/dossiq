@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZakenSorteren: the cards view of the case list draws each case as the
+ * DqCasesSort: the cards view of the case list draws each case as the
  * record layout: the status pill on top, the title, the number and case type,
  * and a footer with the handler and the deadline.
  *
@@ -24,7 +24,7 @@ const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
 
-describe('the case cards in the simple profile (DqZakenSorteren)', () => {
+describe('the case cards in the simple profile (DqCasesSort)', () => {
 	const built = buildProfiledManifest(buildManifest, manifest, fragments, readJson('src', 'menu-layout.simple.json'))
 	const config = built.pages.find((page) => page.id === 'Cases').config
 	const layout = config.cardLayout

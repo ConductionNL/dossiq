@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The Link to case dialog over the inbox (board DqKoppelAanZaak): the case the
+ * The Link to case dialog over the inbox (board DqLinkToCase): the case the
  * subject names is the chosen proposal, the button names its number, linking
  * to it gives the proposal as the reason and carries the two choices, and
  * linking to another case asks why before it may go.

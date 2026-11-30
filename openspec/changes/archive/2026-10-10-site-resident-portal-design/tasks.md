@@ -36,7 +36,7 @@ lane in portaliq#1110: `site-mijn-omgeving-components` (blocks `tasks`, `inbox`,
       applicant.~~ **Dropped from this change (Ruben, 10 Oct, decision 170, Q-dossiq-L2-2).** There
       was no ask form to carry the sentence. It is now its own change,
       `handler-asks-the-applicant-for-missing-information` (REQ-AVR-05), whose board
-      `DqAanvullingVragen` is on the design backlog.
+      `DqRequestAdditionalInfo` is on the design backlog.
 - [x] 1.3 Collection `vragenAanU` (design D1), with `defaultFilters: {state: open}` (design D4).
   - unit: `PortalContributionProviderTest::testTheQuestionsToTheResidentAreScopedAndMinimal`
     asserts the scope, the projection, the six internal fields it leaves out and the filter;

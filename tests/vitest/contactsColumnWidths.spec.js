@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqContacten sizes its columns: Naam 250px (room for "Kerkplein 3,
+ * Board DqContacts sizes its columns: Naam 250px (room for "Kerkplein 3,
  * Zuiddrecht" under the name), BSN 211px, Woonplaats 157px, Omschrijving the
  * rest; Omschrijving sorts.
  *
@@ -18,7 +18,7 @@ const contacts = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json')
 	.pages.find((page) => page.id === 'Contacts' && page.config.schema === 'brpPerson').config
 const column = (key) => contacts.columns.find((entry) => entry.key === key)
 
-describe('contacts list columns (DqContacten)', () => {
+describe('contacts list columns (DqContacts)', () => {
 	it('gives each column the board\'s width and leaves the rest to the description', () => {
 		expect(column('displayName').width).toBe('250px')
 		expect(column('citizenServiceNumber').width).toBe('211px')

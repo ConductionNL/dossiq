@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqKop draws the top bar's search field on a dossiq page as "Zoek zaken, documenten of contacten". Thematiq
+Board DqHeader draws the top bar's search field on a dossiq page as "Zoek zaken, documenten of contacten". Thematiq
 (ConductionNL/thematiq#1398) now shows an app's own `search_placeholder` app config value there, translated through the
 app's catalogue.
 

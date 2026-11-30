@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZakenKaart: the open cases the map draws stand in
+ * Example data for DqCasesMap: the open cases the map draws stand in
  * Zuiddrecht, not at a test coordinate.
  *
  * @category Test

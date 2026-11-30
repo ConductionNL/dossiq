@@ -741,7 +741,7 @@ the grouped ParticipantsSection is replaced by the declarative list.
 
 - **GIVEN** a case with two linked parties, an applicant and a representative (Gemachtigde) who acts for the applicant until a date
 - **WHEN** you open the case page and pick the Parties tab
-- **THEN** the Roles card SHALL show both parties by name under their role, the representative ending its row with when the authorisation ends (board DqZaakBetrokkenen "Rollen")
+- **THEN** the Roles card SHALL show both parties by name under their role, the representative ending its row with when the authorisation ends (board DqCaseParties "Rollen")
 - **AND** a party linked to another case SHALL NOT appear
 - **AND** the tab SHALL be reachable by its id `case-roles` without scrolling past Data
 

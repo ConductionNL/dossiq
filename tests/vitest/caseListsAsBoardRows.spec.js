@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakTaken draws "Wat hierna komt" and "Incidenten" as rows under a rule
+ * DqCaseTasks draws "Wat hierna komt" and "Incidenten" as rows under a rule
  * (r26c: header.separator 1 vs 0, the planned actions as a table): the
  * planned actions as rows with a calendar tile, the owner and the date at
  * the end, and "{total} gepland" in the title row.

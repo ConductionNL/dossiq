@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqFilterDelen: Pieter's saved view "Wacht op inwoner" is
+ * Example data for DqShareFilter: Pieter's saved view "Wacht op inwoner" is
  * already shared, with the group Woo en informatie (may use) and with Anouk
  * Bakker (may update), as the board's "Gedeeld met" list draws it.
  *

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqBeheerGeavanceerd draws the "Beslistabellen (DMN)" card's text as
+ * Board DqAdminAdvanced draws the "Beslistabellen (DMN)" card's text as
  * the card's body, 15px at 1.5 in the main ink under the title, not as the
  * 14px muted description the other cards carry.
  *
@@ -25,7 +25,7 @@ function dmnSection() {
 	return admin.slice(start, end)
 }
 
-describe('the Beslistabellen (DMN) card (DqBeheerGeavanceerd)', () => {
+describe('the Beslistabellen (DMN) card (DqAdminAdvanced)', () => {
 	it('carries its text in the body, not as the description', () => {
 		const section = dmnSection()
 		expect(section).not.toContain(':description=')

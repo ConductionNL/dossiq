@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakDialogen "Flow starten": the Woo case type lists
+ * Example data for DqCaseDialogs "Flow starten": the Woo case type lists
  * three flows a handler may start, which the set declares.
  *
  * @category Test

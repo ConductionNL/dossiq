@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Example data for three boards: the jeugdwet example case as DqSociaalDomein
- * draws it, the saved search with its count alert on DqZoekresultaten, and the
+ * Example data for three boards: the jeugdwet example case as DqSocialDomain
+ * draws it, the saved search with its count alert on DqSearchResults, and the
  * portal resident's contact record on DqContact.
  *
  * @category Test
@@ -50,7 +50,7 @@ class ZuiddrechtSocialSearchContactTest extends TestCase {
 	}//end settings()
 
 	/**
-	 * DqSociaalDomein: the legal basis, who reported, the regisseur and a deadline about five weeks after receipt.
+	 * DqSocialDomain: the legal basis, who reported, the regisseur and a deadline about five weeks after receipt.
 	 *
 	 * @return void
 	 */
@@ -71,7 +71,7 @@ class ZuiddrechtSocialSearchContactTest extends TestCase {
 	}//end testTheJeugdwetCaseCarriesWhatTheBoardDraws()
 
 	/**
-	 * DqZoekresultaten: a public saved search for "Lindelaan" on the search page with the count alert at 12,
+	 * DqSearchResults: a public saved search for "Lindelaan" on the search page with the count alert at 12,
  * telling its owner, the one recipient a saver may name without being an administrator. Pieter owns it: the
 	 * board's reader turns its alert on and off, and only the owner may.
 	 *
@@ -83,7 +83,7 @@ class ZuiddrechtSocialSearchContactTest extends TestCase {
 		$this->assertArrayHasKey(key: 'zoek-lindelaan', array: $views);
 		$view = $views['zoek-lindelaan'];
 		$this->assertSame(expected: 'Lindelaan', actual: $view['query']['search']);
-		// DqZoekresultaten's saved-search card names it as the board does.
+		// DqSearchResults's saved-search card names it as the board does.
 		$this->assertSame(expected: 'Lighting reports', actual: $view['name']);
 		$this->assertSame(expected: 'source:search', actual: $view['query']['scope']);
 		$this->assertSame(expected: 'gte', actual: $view['alert']['operator']);

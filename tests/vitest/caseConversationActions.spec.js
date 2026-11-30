@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact draws "Gesprek starten" and "Groot incident melden" in the
+ * DqCaseContact draws "Gesprek starten" and "Groot incident melden" in the
  * live conversation card's title row. Both buttons run the one start and the
  * one declaration the live-conversation panel runs (utils/caseConversation.js),
  * registered as handlers the card header dispatches; the panel then leaves

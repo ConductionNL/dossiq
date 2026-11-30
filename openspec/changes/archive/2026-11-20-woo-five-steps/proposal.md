@@ -2,7 +2,7 @@
 
 ## Why
 
-Every dossiq case board draws a Woo request in five steps: Ontvangen, In behandeling, Besluit, Publiceren, Afgehandeld (DqZaak and all its tab and dialog boards, DqMijnWerk's stage chart, DqWerkbord's columns). The seeded Woo case type has eight. Changing its statuses in place would move the status of every running case, so the five steps come as a second version of the case type, and running cases keep theirs.
+Every dossiq case board draws a Woo request in five steps: Ontvangen, In behandeling, Besluit, Publiceren, Afgehandeld (DqCase and all its tab and dialog boards, DqMyWork's stage chart, DqWorkBoard's columns). The seeded Woo case type has eight. Changing its statuses in place would move the status of every running case, so the five steps come as a second version of the case type, and running cases keep theirs.
 
 A second version touches more than configuration: a portal request is filed on the first version's fixed uuid, the Woo-only clarification checks that uuid, and the "Woo requests" view, quick filter and six Woo-only actions filter on it. A case on the new version would not be a Woo request to any of them.
 

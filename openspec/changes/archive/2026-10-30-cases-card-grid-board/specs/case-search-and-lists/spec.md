@@ -13,7 +13,7 @@
 In the board look dossiq's index pages SHALL set the card track minimum to 232px, so the case cards fit three beside the
 open side panel and four at full width.
 
-#### Scenario: DqZakenSorteren
+#### Scenario: DqCasesSort
 
 - GIVEN the Cases cards with the side panel open
 - THEN three cards of about 240px stand in a row

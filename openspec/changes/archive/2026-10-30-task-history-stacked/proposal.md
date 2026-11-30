@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak's Historie card reads "Taak opgepakt door Pieter Jansen" with "6 okt 09:05" under it. Live drew the
+Board DqTask's Historie card reads "Taak opgepakt door Pieter Jansen" with "6 okt 09:05" under it. Live drew the
 date to the right of the action and the user id under it.
 
 ## What changes

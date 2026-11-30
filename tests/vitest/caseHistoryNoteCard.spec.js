@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakHistorie: "Notitie toevoegen" is a card of its own under the
+ * Board DqCaseHistory: "Notitie toevoegen" is a card of its own under the
  * history card, and the history card keeps Add note without a form.
  *
  * @spec openspec/changes/archive/2026-11-28-history-note-card/specs/case-page/spec.md
@@ -21,7 +21,7 @@ const simple = buildProfiledManifest(buildManifest, readJson('src', 'manifest.js
 const widget = (id) => simple.widgets.find((entry) => entry.id === id)
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('DqZaakHistorie note card', () => {
+describe('DqCaseHistory note card', () => {
 	it('stacks the note card under the history card in the history tab', () => {
 		const tab = widget('case-panels').content.tabs.find((entry) => entry.label === 'History')
 		expect(tab.widgetIds).toEqual(['case-timeline-panel', 'case-note-card'])

@@ -50,7 +50,7 @@ const column = (key) => widget.props.columns.find((entry) => entry.key === key)
 describe('the case files list carries direction and keywords', () => {
 	it('declares direction and keywords as hidden row columns', () => {
 		// Direction is on by default on a case type that reviews its documents
-		// (REQ-ZAK-COL-01, board DqZaakDocumenten); keywords is always ticked on.
+		// (REQ-ZAK-COL-01, board DqCaseDocuments); keywords is always ticked on.
 		expect(column('direction')).toMatchObject({
 			source: 'row',
 			property: 'direction',

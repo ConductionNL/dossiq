@@ -16,9 +16,9 @@ column "Deadline", and the case type list SHALL show the search placeholder "Zoe
 #### Scenario: Task list in Dutch
 
 - **GIVEN** the task list in the simple profile, in Dutch
-- **THEN** the search field reads "Zoek op taak of zaaknummer" and the due column "Deadline", as on board DqTaken
+- **THEN** the search field reads "Zoek op taak of zaaknummer" and the due column "Deadline", as on board DqTasks
 
 #### Scenario: Case type list in Dutch
 
 - **GIVEN** the case type list in the simple profile, in Dutch
-- **THEN** the search field reads "Zoek een zaaktype", as on board DqZaaktypen
+- **THEN** the search field reads "Zoek een zaaktype", as on board DqCaseTypes

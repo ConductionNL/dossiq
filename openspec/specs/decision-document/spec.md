@@ -67,7 +67,7 @@ decision of a kind with a series and without a number SHALL take the series' nex
 (REQ-NDS-001); a decision that already has one SHALL keep it.
 
 #### Scenario: Signing without a signature is refused
-@e2e exclude No e2e test drives it yet; board DqZaakBesluiten draws the refusal.
+@e2e exclude No e2e test drives it yet; board DqCaseDecisions draws the refusal.
 
 - **GIVEN** an approved decision of a signed kind that carries no signature
 - **WHEN** it is marked as signed

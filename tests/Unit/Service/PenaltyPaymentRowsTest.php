@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for PenaltyPaymentRows: the forfeited penalty payments of a
- * year, each named by its case (board DqTermijnen, "Jaarlijkse dwangsomaudit").
+ * year, each named by its case (board DqDeadlines, "Jaarlijkse dwangsomaudit").
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service

@@ -1,7 +1,7 @@
 # The case's incidents as rows
 
 ## Why
-Board DqZaakTaken draws "Incidenten" as rows: the description, then when it happened, who reported it and who owns
+Board DqCaseTasks draws "Incidenten" as rows: the description, then when it happened, who reported it and who owns
 it, and the state pill, with a separator under the title. r25b (24 Oct) measured a table there instead.
 
 ## What changes

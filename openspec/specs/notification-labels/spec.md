@@ -45,4 +45,4 @@ and a Dutch entry.
 
 - **GIVEN** the getting-started tour at step 3
 - **WHEN** the popover opens
-- **THEN** it shows the title "Alle zaken" (en "All cases") and a screen reader hears "Stap 3 van 6: Alle zaken", as board DqRondleiding draws "Stap 3 van 6"
+- **THEN** it shows the title "Alle zaken" (en "All cases") and a screen reader hears "Stap 3 van 6: Alle zaken", as board DqTour draws "Stap 3 van 6"

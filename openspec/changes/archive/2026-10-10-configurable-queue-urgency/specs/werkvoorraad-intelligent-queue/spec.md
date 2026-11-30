@@ -154,7 +154,7 @@ deadline.
 ### Requirement: Urgency Chip on Cards [MVP]
 
 Each My Work card MUST show a pill for its deadline tier, sourced from
-`GET /api/work-queue`, labelled as on the board `dossiq/DqAanMijToegewezen`:
+`GET /api/work-queue`, labelled as on the board `dossiq/DqAssignedToMe`:
 `overdue` reads "Te laat" (English source "Late") and `critical` reads
 "Kritiek" ("Critical"), both in the error tint; `warning` reads "Bijna"
 ("Soon") in the warning tint; and `normal` reads "Normaal" ("Normal") in a

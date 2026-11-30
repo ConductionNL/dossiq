@@ -10,7 +10,7 @@ What dossiq does for notices table reads its schema. The requirements were first
 The Termijnbewaking page's notices-of-default `table` widget SHALL carry `register`, `schema`, `filter` and `limit` on its
 content.
 
-#### Scenario: DqTermijnen
+#### Scenario: DqDeadlines
 
 - **GIVEN** three stored notices of default
 - **THEN** "Ingebrekestellingen en dwangsom" lists them

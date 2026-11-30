@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * r30 DqBeheerGeavanceerd: Tenant-onboarding's field and Refresh stack at the
+ * r30 DqAdminAdvanced: Tenant-onboarding's field and Refresh stack at the
  * content edge, "Wat dossiq meelevert" picks with a settings field and no
  * second intro, and a prerequisite's "Aanwezig" keeps its green.
  *

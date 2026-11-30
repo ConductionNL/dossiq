@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakBetrokkenen "Rollen": a party that acts for another ends its row
+ * Board DqCaseParties "Rollen": a party that acts for another ends its row
  * with "Machtiging tot 31 dec", the end of its link.
  *
  * @spec openspec/changes/case-roles-representation-end/specs/case-roles-representation-end/spec.md#requirement-a-representative-on-a-case-shows-when-the-representation-ends

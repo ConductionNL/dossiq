@@ -13,7 +13,7 @@
 The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"

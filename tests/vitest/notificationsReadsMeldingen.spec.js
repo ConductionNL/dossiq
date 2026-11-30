@@ -3,7 +3,7 @@
 
 /**
  * The notification section of the personal settings reads "Meldingen" in
- * Dutch, as board DqPersoonlijkeInstellingen draws it.
+ * Dutch, as board DqPersonalSettings draws it.
  *
  * @spec openspec/specs/personal-settings-surface/spec.md
  */

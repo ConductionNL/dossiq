@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Doorlooptijd case type choice is a declarative page filter on the
- * description line (DqDoorlooptijd "alle zaaktypen"), not a bespoke select in
+ * description line (DqLeadTime "alle zaaktypen"), not a bespoke select in
  * the header's action slot. It still offers only the case types that declare
  * a processing deadline, writes `caseType` into the workspace the widgets
  * read, and clears back to every case type.

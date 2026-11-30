@@ -2,9 +2,9 @@
 
 /**
  * Example data for three boards: Pieter's field inspections today
- * (DqInspectie), his task with a checklist and a high priority (DqTaak) and
+ * (DqInspection), his task with a checklist and a high priority (DqTask) and
  * the calls and the desk visit on Henk Bakker's parking permit case
- * (DqZaakContact).
+ * (DqCaseContact).
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -62,7 +62,7 @@ class ZuiddrechtFieldTaskContactTest extends TestCase {
 	}//end objects()
 
 	/**
-	 * DqInspectie: four inspections for Pieter today, one done, one under way, two planned, each on a case of the set.
+	 * DqInspection: four inspections for Pieter today, one done, one under way, two planned, each on a case of the set.
 	 *
 	 * @return void
 	 */
@@ -84,7 +84,7 @@ class ZuiddrechtFieldTaskContactTest extends TestCase {
 	}//end testPieterHasFourInspectionsToday()
 
 	/**
-	 * DqTaak: Pieter's task in execution, priority high, with a checklist of four items of which two are done.
+	 * DqTask: Pieter's task in execution, priority high, with a checklist of four items of which two are done.
 	 *
 	 * @return void
 	 */
@@ -106,7 +106,7 @@ class ZuiddrechtFieldTaskContactTest extends TestCase {
 	}//end testPieterHasATaskWithItsChecklist()
 
 	/**
-	 * DqZaakContact: four contact moments on Henk's parking permit case, over more than one channel, each naming the resident and the employee.
+	 * DqCaseContact: four contact moments on Henk's parking permit case, over more than one channel, each naming the resident and the employee.
 	 *
 	 * @return void
 	 */

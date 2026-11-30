@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The team workload on My work is a strip of name chips (board DqAanMijToegewezen):
+ * The team workload on My work is a strip of name chips (board DqAssignedToMe):
  * the reader's own chip first and active, each with its open-case count, and a
  * chosen name hands its user id to the page.
  *

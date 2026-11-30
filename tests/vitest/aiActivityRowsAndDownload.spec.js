@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakAssistent "Wat de assistent op deze zaak deed": hermiq's records
+ * DqCaseAssistant "Wat de assistent op deze zaak deed": hermiq's records
  * about the case, read through its subject route, downloadable for the AI
  * oversight role only, and no Add (the list owns no records).
  */

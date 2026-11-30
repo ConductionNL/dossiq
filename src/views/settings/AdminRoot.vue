@@ -1481,10 +1481,13 @@ export default {
 
 		/**
 		 * The organisation's working calendar in OpenRegister: the default
-		 * calendar dossiq's terms count on (`nl-national`).
+		 * calendar dossiq's terms count on (`nl-national`, OpenRegister's
+		 * `WorkingCalendar::DEFAULT_SLUG`), so a closure day added here is
+		 * skipped by the next term (REQ-CRS-20).
 		 *
 		 * @return {object} The widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
 		 */
 		workingCalendarContent() {
 			return {
@@ -1497,7 +1500,7 @@ export default {
 				// The section's title row draws Add day.
 				addButton: false,
 
-				// DqInstellingenAlgemeen says what the red days mean under
+				// DqSettingsGeneral says what the red days mean under
 				// the calendar, not under the card title.
 				footnote: this.t(
 					'dossiq',
@@ -1507,7 +1510,7 @@ export default {
 		},
 
 		/**
-		 * The active enforcement matrix as facts (DqVthInstellingen
+		 * The active enforcement matrix as facts (DqVthSettings
 		 * Handhavingsstrategie): its name, version and last change.
 		 *
 		 * @return {object} The facts widget content.
@@ -1806,7 +1809,7 @@ export default {
 }
 
 /* A card whose text is its body, drawn as body text 16px under the title
-   (DqBeheerGeavanceerd "Beslistabellen (DMN)"); the card's gap is 14px. */
+   (DqAdminAdvanced "Beslistabellen (DMN)"); the card's gap is 14px. */
 .dq-settings-body-text {
 	margin: 2px 0 0;
 	font-size: 15px;

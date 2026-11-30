@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqInstellingen "Kadaster (BRK) en WOZ instellen": a source select always
+ * DqSettings "Kadaster (BRK) en WOZ instellen": a source select always
  * holds a source ("Geen: er gaan geen aanvragen naar buiten" is one), so it
  * draws no clear button (CnSettingsField clears only a field that is not required).
  *

@@ -10,7 +10,7 @@ the Bids card only for "Inkoop en leveranciers". Each card SHALL list only
 records that name this case.
 
 #### Scenario: A permit case shows no objection cards
-@e2e exclude measured against boards DqBezwaar and DqZaak by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against boards DqBezwaar and DqCase by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a case whose case type category is Vergunningen
 - **WHEN** you open the case

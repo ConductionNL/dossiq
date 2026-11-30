@@ -1,7 +1,7 @@
 <?php
 
 /**
- * A planned item starts at the next working day at 10:00 (DqUwWachtrij).
+ * A planned item starts at the next working day at 10:00 (DqYourQueue).
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Queue

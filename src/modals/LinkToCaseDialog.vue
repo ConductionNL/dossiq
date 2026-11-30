@@ -173,7 +173,7 @@ export function caseRow(row) {
 }
 
 /**
- * Link a message from the inbox to a case (board DqKoppelAanZaak).
+ * Link a message from the inbox to a case (board DqLinkToCase).
  *
  * Opened from an inbox row with the row as `object`: the message with its
  * text and attachments, the case its subject names as the chosen proposal, a

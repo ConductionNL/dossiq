@@ -45,7 +45,7 @@ describe('the processing-time period switch', () => {
 		}
 	})
 
-	it('draws no widget Actions menu, as board DqDoorlooptijd', () => {
+	it('draws no widget Actions menu, as board DqLeadTime', () => {
 		expect(page.config.showWidgetActions).toBe(false)
 	})
 })

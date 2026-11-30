@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqVthInstellingen ends the Handhavingsstrategie card with a text link
+ * DqVthSettings ends the Handhavingsstrategie card with a text link
  * under the facts, flush with them. The earlier matrix versions open from
  * such a link, not from a padded tertiary button standing in from the edge.
  *

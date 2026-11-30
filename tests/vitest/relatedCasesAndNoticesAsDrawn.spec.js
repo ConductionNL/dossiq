@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd and DqTermijnen as drawn: the related-case groups headed by
+ * DqCaseRelated and DqDeadlines as drawn: the related-case groups headed by
  * what the other case is to this one ("Onderwerp van deze zaak", "Wacht op")
  * whatever label the relation type reads, the planned rows' wording and
  * two-letter initials, and the notices table's case as a link.

@@ -23,7 +23,7 @@ the dashboard page type, not re-implemented inside a slot component.
 #### Scenario: A dashboard page renders exactly one page heading
 
 - **GIVEN** a user opens any of the three analytics dashboards
-- **THEN** the page renders exactly one page heading (`<h1>`), supplied by the page type, as on board DqProcesanalyse
+- **THEN** the page renders exactly one page heading (`<h1>`), supplied by the page type, as on board DqProcessAnalysis
 - **AND** each widget carries its own `<h2>` widget title
 - **AND** no widget slot component renders its own page-level heading or subtitle
 

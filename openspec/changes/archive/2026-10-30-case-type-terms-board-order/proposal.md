@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype draws the Termijnen card as Beslistermijn, Dwangsom bij niet tijdig beslissen, Opschorten. Live
+Board DqCaseType draws the Termijnen card as Beslistermijn, Dwangsom bij niet tijdig beslissen, Opschorten. Live
 shows the penalty after the suspension.
 
 ## What changes

@@ -2,7 +2,7 @@
 
 ## Why
 
-r29 (25 Oct): DqWerkbord's card owners read "P" (the initial of the user id "pieter"); the board draws "PJ" for Pieter Jansen.
+r29 (25 Oct): DqWorkBoard's card owners read "P" (the initial of the user id "pieter"); the board draws "PJ" for Pieter Jansen.
 
 ## What changes
 

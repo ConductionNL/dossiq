@@ -5,7 +5,7 @@
  *
  * The case type flow page opened directly: it draws the workflow only after
  * the object stores are registered, so the versions request is not refused
- * as "not registered" and read as "No workflow defined" (DqZaaktypeFlow).
+ * as "not registered" and read as "No workflow defined" (DqCaseTypeFlow).
  *
  * @spec openspec/specs/case-types/spec.md#requirement-the-case-type-flow-page-loads-its-workflow-when-opened-directly
  */

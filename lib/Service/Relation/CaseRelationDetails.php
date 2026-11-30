@@ -4,7 +4,7 @@
  * What a related case is, for the row that lists it.
  *
  * The relation rows carry the other case's id and title. Board
- * DqZaakGerelateerd draws each related case with its number, its case type,
+ * DqCaseRelated draws each related case with its number, its case type,
  * its status and its handler, so this adds those, read from the case and its
  * case type. A case the reader may not open keeps the row as it was: its
  * title, and nothing more. A row without a title is left out.

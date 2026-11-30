@@ -194,7 +194,7 @@ describe('parentTitleOf', () => {
 	})
 })
 
-describe('blueprintSummary (DqZaaktypeStatussen "Statussen, resultaten en kenmerken")', () => {
+describe('blueprintSummary (DqCaseTypeStatuses "Statussen, resultaten en kenmerken")', () => {
 	it('counts statuses with their final ones, results, and attributes with the inherited ones and their parent', () => {
 		const summary = blueprintSummary({
 			statusTypes: [{ name: 'Ontvangen' }, { name: 'Verleend', isFinal: true }, { name: 'Geweigerd', isFinal: true }],

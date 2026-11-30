@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws a deadline in its urgency: "2 dagen te laat" and "Vandaag" in red with a red edge on the row,
+Board DqTasks draws a deadline in its urgency: "2 dagen te laat" and "Vandaag" in red with a red edge on the row,
 "Morgen" and "Vrijdag 9 okt" in orange, "14 okt" plain, and a finished task's deadline as "Klaar op 6 okt" in grey.
 The list drew overdue red and every other date plain, without a row edge.
 
