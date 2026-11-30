@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\SettingsService;
@@ -128,7 +129,8 @@ class PortalCaseDocumentsTest extends TestCase {
 			$this->asSystem = false;
 			return $result;
 		});
-		$objects->method('searchObjectsBySlug')->willReturnCallback(function (string $register, string $schema, array $filters) {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(function (RegisterSchemaSlugs $target, array $filters) {
+			[$register, $schema] = [$target->register, $target->schema];
 			$this->assertTrue($this->asSystem, 'the portal read runs as the system');
 			$this->assertSame('dossiq', $register);
 			return $this->rows[$schema] ?? [];

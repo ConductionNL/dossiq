@@ -34,21 +34,22 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
-use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
+use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
+use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
+use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
+use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
+use OCA\Dossiq\Controller\Support\ZrcUpdate;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
-use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Support\MapsZgwRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -64,7 +65,6 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -104,18 +104,18 @@ class ZrcController extends ZgwController {
 	private ?ZrcRelatedCases $relatedCases = null;
 
 	/**
-	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 * The delete path of a zaak or a zaak sub-resource, built on first use.
 	 *
-	 * @var ZrcCaseRemoval|null
+	 * @var ZrcDestroy|null
 	 */
-	private ?ZrcCaseRemoval $caseRemoval = null;
+	private ?ZrcDestroy $destroyPath = null;
 
 	/**
-	 * The zaak-closed state of an existing resource, built on first use.
+	 * The update and patch path after its refusals, built on first use.
 	 *
-	 * @var ZrcClosedCaseState|null
+	 * @var ZrcUpdate|null
 	 */
-	private ?ZrcClosedCaseState $closedState = null;
+	private ?ZrcUpdate $updatePath = null;
 
 	/**
 	 * Who may read which zaak, built on first use.
@@ -123,6 +123,27 @@ class ZrcController extends ZgwController {
 	 * @var ZrcCaseReadAccess|null
 	 */
 	private ?ZrcCaseReadAccess $caseReadAccess = null;
+
+	/**
+	 * The checks a create passes before its save, built on first use.
+	 *
+	 * @var ZrcCreateChecks|null
+	 */
+	private ?ZrcCreateChecks $createChecks = null;
+
+	/**
+	 * The store side of a create, built on first use.
+	 *
+	 * @var ZrcCreateStore|null
+	 */
+	private ?ZrcCreateStore $createStore = null;
+
+	/**
+	 * The answer of a zaak-document join, built on first use.
+	 *
+	 * @var ZrcJoinAnswer|null
+	 */
+	private ?ZrcJoinAnswer $joinAnswer = null;
 
 	/**
 	 * Constructor.
@@ -171,6 +192,8 @@ class ZrcController extends ZgwController {
 	 * @param string $resource The ZGW resource name.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function listOf(string $resource): JSONResponse {
 		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
@@ -179,7 +202,7 @@ class ZrcController extends ZgwController {
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
 			$response = $this->caseReadAccess()->filtered(response: $response);
 			// Related-case-linking: populate relevanteAndereZaken per result.
-			$response = $this->enrichCasesListRelevanteAndereCases(response: $response);
+			$response = $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -244,7 +267,7 @@ class ZrcController extends ZgwController {
 	 */
 	private function createValidated(string $resource, array $mappingConfig): JSONResponse {
 		$originalBody = $this->zgwService->getRequestBody($this->request);
-		$ruleResult = $this->validateCreate(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
+		$ruleResult = $this->createChecks()->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->buildValidationError($ruleResult),
@@ -265,6 +288,8 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createFromBody(ZrcCreateRun $create): JSONResponse {
 		$saved = $this->saveCreate(create: $create);
@@ -275,7 +300,7 @@ class ZrcController extends ZgwController {
 		[$objectData, $objectUuid] = $saved;
 
 		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $create->resource);
-		$mapped = $this->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
+		$mapped = $this->createStore()->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
 		if ($create->resource === 'zaakinformatieobjecten') {
 			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);
 		}
@@ -299,16 +324,18 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse|array{0: array, 1: mixed} The refusal of a side effect, or the saved object data and its uuid.
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
-		$englishData = $this->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
+		$englishData = $this->createStore()->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
 
-		$beforeSave = $this->beforeCreateSave(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
+		$beforeSave = $this->createChecks()->saveRefusal(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
 		if ($beforeSave !== null) {
 			return $beforeSave;
 		}
 
-		[$objectData, $objectUuid] = $this->saveCreatedObject(englishData: $englishData, mappingConfig: $create->mappingConfig);
+		[$objectData, $objectUuid] = $this->createStore()->saveCreatedObject(englishData: $englishData, mappingConfig: $create->mappingConfig);
 
 		$afterSave = $this->afterCreateSave(create: $create, objectUuid: (string)$objectUuid, objectData: $objectData);
 		if ($afterSave !== null) {
@@ -317,63 +344,6 @@ class ZrcController extends ZgwController {
 
 		return [$objectData, $objectUuid];
 	}//end saveCreate()
-
-	/**
-	 * The enriched body mapped to the English object.
-	 *
-	 * @param array $body The enriched body.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array The mapped object.
-	 */
-	private function inboundCreateData(array $body, array $mappingConfig): array {
-		return $this->zgwService->applyInboundMapping(
-			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig
-		);
-	}//end inboundCreateData()
-
-	/**
-	 * Save a new object and read back its data and uuid.
-	 *
-	 * @param array $englishData The mapped object.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array{0: array, 1: mixed} The saved object data and its uuid.
-	 */
-	private function saveCreatedObject(array $englishData, array $mappingConfig): array {
-		$objectData = $this->objectToArray(
-			row: $this->zgwService->getObjectService()->saveObject(
-				object: $englishData,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: $mappingConfig['sourceRegister'],
-						schema: $mappingConfig['sourceSchema']
-					))
-			)
-		);
-		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
-
-		return [$objectData, $objectUuid];
-	}//end saveCreatedObject()
-
-	/**
-	 * Map a created object back to its ZGW shape.
-	 *
-	 * @param array $objectData The saved object.
-	 * @param array $mappingConfig The resource mapping.
-	 * @param string $baseUrl The collection URL.
-	 *
-	 * @return array The ZGW resource.
-	 */
-	private function mapCreatedOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
-			objectData: $objectData,
-			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig,
-			baseUrl: $baseUrl
-		);
-	}//end mapCreatedOut()
 
 	/**
 	 * Why this consumer may not create this resource now, or null.
@@ -419,107 +389,6 @@ class ZrcController extends ZgwController {
 	}//end createScope()
 
 	/**
-	 * Run the ZGW business rules for a create, knowing whether the zaak is closed.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param array $body The body as received.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array The rules result: valid, status, enrichedBody, errors.
-	 */
-	private function validateCreate(string $resource, array $body, array $mappingConfig): array {
-		// ZRC-specific: resolve zaak closed from body before validation.
-		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
-		$hasGeforceerd = true;
-		if ($caseClosed === true) {
-			$hasGeforceerd = $this->zgwService->consumerHasScope(
-				$this->request,
-				'zrc',
-				'zaken.geforceerd-bijwerken'
-			);
-		}
-
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $resource,
-			action: 'create',
-			body: $body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $mappingConfig,
-			caseClosed: $caseClosed,
-			hasGeforceerd: $hasGeforceerd
-		);
-	}//end validateCreate()
-
-	/**
-	 * The checks that run after the rules and before the save.
-	 *
-	 * A status that reopens a closed zaak needs zaken.heropenen (zrc-008c); an
-	 * eindstatus needs every linked document to carry indicatieGebruiksrecht
-	 * (zrc-007q); a join needs a case with a folder.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param array $originalBody The body as received.
-	 * @param array $body The body after the rules ran.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function beforeCreateSave(string $resource, array $originalBody, array $body): ?JSONResponse {
-		if ($resource === 'statussen') {
-			return $this->statusSaveRefusal(originalBody: $originalBody);
-		}
-
-		if ($resource === 'zaakinformatieobjecten') {
-			return $this->joinSaveRefusal(originalBody: $originalBody, body: $body);
-		}
-
-		return null;
-	}//end beforeCreateSave()
-
-	/**
-	 * Why a status may not be saved: a reopen without zaken.heropenen (zrc-008c), or an
-	 * eindstatus over documents without indicatieGebruiksrecht (zrc-007q); else null.
-	 *
-	 * @param array $originalBody The body as received.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function statusSaveRefusal(array $originalBody): ?JSONResponse {
-		if ($this->statusEffects->isReopenAttempt(body: $originalBody) === true
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.heropenen') === false
-		) {
-			return $this->permissionDeniedResponse();
-		}
-
-		$gebruiksrechtError = $this->statusEffects->unsetUsageRightsRefusal(body: $originalBody);
-		if ($gebruiksrechtError !== null) {
-			return new JSONResponse(data: $gebruiksrechtError, statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		return null;
-	}//end statusSaveRefusal()
-
-	/**
-	 * Why a join may not be saved, or null.
-	 *
-	 * Documents live on the case: a join names the case whose folder the
-	 * document's file moves into, so a case without a folder refuses it.
-	 *
-	 * @param array $originalBody The body as received.
-	 * @param array $body         The body after the rules ran.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function joinSaveRefusal(array $originalBody, array $body): ?JSONResponse {
-		$refusal = $this->joinHoming->refusal(caseUrl: $this->joinCaseUrl(originalBody: $originalBody, body: $body));
-		if ($refusal !== null) {
-			return new JSONResponse(data: ['detail' => $refusal], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
-		}
-
-		return null;
-	}//end joinSaveRefusal()
-
-	/**
 	 * The side effects of a saved create: related zaken, status and result effects.
 	 *
 	 * @param ZrcCreateRun $create     The resource and the body as received.
@@ -527,12 +396,14 @@ class ZrcController extends ZgwController {
 	 * @param array        $objectData The saved object.
 	 *
 	 * @return JSONResponse|null A refusal of the related zaken, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function afterCreateSave(ZrcCreateRun $create, string $objectUuid, array $objectData): ?JSONResponse {
 		// Related-case-linking: a relation URL that does not resolve to a local
 		// case is rejected with the standard ZGW validation error shape.
 		if ($create->resource === 'zaken') {
-			return $this->applyInboundRelevanteAndereCases(caseUuid: $objectUuid, body: $create->originalBody);
+			return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $objectUuid, body: $create->originalBody);
 		}
 
 		if ($create->resource === 'statussen') {
@@ -554,31 +425,21 @@ class ZrcController extends ZgwController {
 	 * @param ZrcCreateRun $create The body as received and the body after the rules ran.
 	 *
 	 * @return array The enriched answer.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
-		$mapped = $this->enrichZioResponse(mapped: $mapped, body: $create->body);
+		$mapped = $this->joinAnswer()->enrichZioResponse(mapped: $mapped, body: $create->body);
 
-		$caseUrl = $this->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
+		$caseUrl = $this->createChecks()->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
 		$ioUrl = $create->originalBody['informatieobject'] ?? ($create->body['informatieobject'] ?? '');
-		$this->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
+		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 
 		// Documents live on the case: the first join moves the file into the case.
 		$this->joinHoming->home(caseUrl: $caseUrl, informatieobjectUrl: (string)$ioUrl);
 
 		return $mapped;
 	}//end completeCreatedJoin()
-
-	/**
-	 * The case a zaakinformatieobject body names, as the ZGW client wrote it.
-	 *
-	 * @param array<string, mixed> $originalBody The body as received.
-	 * @param array<string, mixed> $body The body after the rules ran.
-	 *
-	 * @return string The zaak URL or uuid, '' when absent.
-	 */
-	private function joinCaseUrl(array $originalBody, array $body): string {
-		return (string)($originalBody['zaak'] ?? ($originalBody['case'] ?? ($body['zaak'] ?? ($body['case'] ?? ''))));
-	}//end joinCaseUrl()
 
 	/**
 	 * Show a specific resource.
@@ -595,6 +456,8 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $resource, string $uuid): JSONResponse {
@@ -607,7 +470,7 @@ class ZrcController extends ZgwController {
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
-			$response = $this->enrichCaseRelevanteAndereCases(response: $response);
+			$response = $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -658,23 +521,24 @@ class ZrcController extends ZgwController {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
 		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
 
-		$refusal = $this->updateRefusal(resource: $resource, isPatch: false);
+		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
+		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
 	}//end update()
 
 	/**
 	 * Why an update or patch may not go ahead: no valid token, no zrc.bijwerken scope, or a bad zaak body.
 	 *
 	 * @param string $resource The ZGW resource name
-	 * @param bool $isPatch Whether this is a partial update
 	 *
 	 * @return JSONResponse|null The refusal, or null when the update may go on
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function updateRefusal(string $resource, bool $isPatch): ?JSONResponse {
+	private function updateRefusal(string $resource): ?JSONResponse {
 		$authError = $this->requireValidJwt();
 		if ($authError !== null) {
 			return $authError;
@@ -685,44 +549,15 @@ class ZrcController extends ZgwController {
 			return $this->permissionDeniedResponse();
 		}
 
-		return $this->caseBodyRefusal(resource: $resource, isPatch: $isPatch);
-	}//end updateRefusal()
-
-	/**
-	 * Pre-validate a zaak body before the existing object is read.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param bool $isPatch Whether this is a partial update
-	 *
-	 * @return JSONResponse|null The validation error, or null
-	 */
-	private function caseBodyRefusal(string $resource, bool $isPatch): ?JSONResponse {
 		// Zrc-010/zrc-015: Pre-validate body fields that don't require
 		// the existing object, so validation errors are returned even
 		// when the OpenRegister find() call fails transiently.
 		if ($resource === 'zaken') {
-			return $this->preValidateCaseBody(isPatch: $isPatch);
+			return $this->bodyChecks()->bodyRefusal();
 		}
 
 		return null;
-	}//end caseBodyRefusal()
-
-	/**
-	 * Run a full or partial update through the shared handler with the zaak-closed state resolved.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $isPatch Whether this is a partial update
-	 *
-	 * @return JSONResponse
-	 */
-	private function applyUpdate(string $resource, string $uuid, bool $isPatch): JSONResponse {
-		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
-
-		$response = $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, $isPatch, null, $caseClosed, $hasGeforceerd);
-
-		return $this->enrichUpdated(resource: $resource, uuid: $uuid, response: $response);
-	}//end applyUpdate()
+	}//end updateRefusal()
 
 	/**
 	 * Partial update a resource.
@@ -745,56 +580,21 @@ class ZrcController extends ZgwController {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
 		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
 
-		$refusal = $this->updateRefusal(resource: $resource, isPatch: true);
+		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
+		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
 	}//end patch()
-
-	/**
-	 * The ZRC work after a successful update or patch (zrc-004b/c, related zaken).
-	 *
-	 * A join answers with its immutable aardRelatieWeergave; a zaak routes its
-	 * inbound relevanteAndereZaken through the guarded relation service and
-	 * re-emits them.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The resource.
-	 * @param JSONResponse $response The shared handler's answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function enrichUpdated(string $resource, string $uuid, JSONResponse $response): JSONResponse {
-		if ($response->getStatus() !== Http::STATUS_OK) {
-			return $response;
-		}
-
-		if ($resource === 'zaakinformatieobjecten') {
-			return $this->enrichZioJsonResponse(response: $response);
-		}
-
-		if ($resource === 'zaken') {
-			$relError = $this->applyInboundRelevanteAndereCases(
-				caseUuid: $uuid,
-				body: $this->zgwService->getRequestBody($this->request)
-			);
-			if ($relError !== null) {
-				return $relError;
-			}
-
-			return $this->enrichCaseRelevanteAndereCases(response: $response);
-		}
-
-		return $response;
-	}//end enrichUpdated()
 
 	/**
 	 * Delete a resource.
 	 *
-	 * ZRC-specific: resolves zaak-closed from existing data before delegating.
-	 * For zaakinformatieobjecten, syncs ObjectInformatieObject deletion in DRC (zrc-005b).
+	 * Checks the token and the zaken.verwijderen scope, then hands the delete to
+	 * ZrcDestroy: a zaak with its cascade (zrc-023), or a sub-resource with its
+	 * zaak-closed state and, for zaakinformatieobjecten, the
+	 * ObjectInformatieObject in DRC (zrc-005b).
 	 *
 	 * @param string $resource The ZGW resource name
 	 * @param string $uuid The resource UUID
@@ -806,6 +606,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
@@ -814,82 +615,15 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		// Zrc-023: Cascade delete for zaken — scope check is inside destroyZaak (C4).
-		if ($resource === 'zaken') {
-			return $this->destroyCase(uuid: $uuid);
+		// C3, C4: both the zaak and the sub-resource delete need zaken.verwijderen first.
+		$scopeDenial = $this->scopeDenial(scope: 'zaken.verwijderen');
+		if ($scopeDenial !== null) {
+			return $scopeDenial;
 		}
 
-		// C3: Gate sub-resource destroys on zaken.verwijderen scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return $this->permissionDeniedResponse();
-		}
-
-		return $this->destroySubResource(resource: $resource, uuid: $uuid);
+		return $this->destroyPath()->destroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
-	/**
-	 * Delete a sub-resource of a zaak the consumer may delete, and for a
-	 * ZaakInformatieObject also its ObjectInformatieObject in DRC (zrc-005b).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid     The resource UUID
-	 *
-	 * @return JSONResponse
-	 */
-	private function destroySubResource(string $resource, string $uuid): JSONResponse {
-		// Zrc-005b: Before deleting, capture ZIO data for OIO cleanup.
-		$zioData = $this->zioDataBeforeDestroy(resource: $resource, uuid: $uuid);
-
-		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
-
-		$response = $this->zgwService->handleDestroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			null,
-			$caseClosed,
-			$hasGeforceerd
-		);
-
-		// Zrc-005b: If ZIO deletion succeeded, also delete the OIO in DRC.
-		$this->syncOioAfterDestroy(response: $response, zioData: $zioData);
-
-		return $response;
-	}//end destroySubResource()
-
-	/**
-	 * The ZIO data an OIO cleanup needs, read before a ZaakInformatieObject is deleted; null for any other resource.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid     The resource UUID
-	 *
-	 * @return array|null The zaakUrl and ioUrl, or null
-	 */
-	private function zioDataBeforeDestroy(string $resource, string $uuid): ?array {
-		if ($resource !== 'zaakinformatieobjecten') {
-			return null;
-		}
-
-		return $this->getZioDataForOioSync(uuid: $uuid);
-	}//end zioDataBeforeDestroy()
-
-	/**
-	 * Delete the OIO in DRC once its ZaakInformatieObject was deleted (zrc-005b).
-	 *
-	 * @param JSONResponse $response The destroy response
-	 * @param array|null   $zioData  The ZIO data read before the delete, null when there is nothing to clean up
-	 *
-	 * @return void
-	 */
-	private function syncOioAfterDestroy(JSONResponse $response, ?array $zioData): void {
-		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $zioData !== null) {
-			$this->syncDeleteObjectInformatieObject(
-				caseUrl: $zioData['zaakUrl'],
-				ioUrl: $zioData['ioUrl']
-			);
-		}
-	}//end syncOioAfterDestroy()
 
 	/**
 	 * List zaakeigenschappen for a zaak.
@@ -1027,6 +761,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
@@ -1035,19 +770,7 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
-		if ($mappingConfig === null) {
-			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
-			zaakUuid: $zaakUuid,
-			mappingConfig: $mappingConfig
-		);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 
 	/**
@@ -1132,26 +855,6 @@ class ZrcController extends ZgwController {
 	}//end permissionDeniedResponse()
 
 	/**
-	 * Pre-validate a zaak body before handleUpdate/handleCreate (zrc-010, zrc-015).
-	 *
-	 * This ensures validation errors are returned with proper invalidParams
-	 * even when OpenRegister's find() call fails transiently.
-	 *
-	 * @param bool $isPatch Whether this is a PATCH operation
-	 *
-	 * @return JSONResponse|null A 400 response if validation fails, null if valid
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $isPatch reserved for partial-update validation
-	 *
-	 * @psalm-suppress UnusedParam — $isPatch reserved for partial-update validation
-	 */
-	private function preValidateCaseBody(bool $isPatch): ?JSONResponse {
-		return $this->bodyChecks()->bodyRefusal();
-	}//end preValidateCaseBody()
-
-	/**
 	 * The zaak body checks, built on first use.
 	 *
 	 * @return ZrcCaseBodyChecks
@@ -1159,231 +862,8 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function bodyChecks(): ZrcCaseBodyChecks {
-		if ($this->bodyChecks === null) {
-			$this->bodyChecks = new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-		}
-
-		return $this->bodyChecks;
+		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end bodyChecks()
-
-	/**
-	 * Delete a zaak with cascade delete of all sub-resources (zrc-023).
-	 *
-	 * Deletes: statussen, resultaten, rollen, zaakeigenschappen,
-	 * zaakinformatieobjecten (+ OIO sync), zaakobjecten.
-	 *
-	 * @param string $uuid The zaak UUID to delete
-	 *
-	 * @return JSONResponse
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 */
-	private function destroyCase(string $uuid): JSONResponse {
-		$refusal = $this->caseDeleteRefusal(uuid: $uuid);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-
-		$deleteError = $this->removeCase(objectService: $objectService, uuid: $uuid);
-		if ($deleteError !== null) {
-			return $deleteError;
-		}
-
-		return $this->caseRemoval()->caseDestroyed(uuid: $uuid);
-	}//end destroyCase()
-
-	/**
-	 * Sync-delete the zaak's OIOs, drop its relations and delete the zaak.
-	 *
-	 * @param object $objectService The OpenRegister object service
-	 * @param string $uuid The zaak UUID to delete
-	 *
-	 * @return JSONResponse|null The refusal or error, or null when the zaak is deleted
-	 */
-	private function removeCase(object $objectService, string $uuid): ?JSONResponse {
-		// Zrc-005b: Before deleting the zaak, sync-delete OIOs in DRC
-		// for any linked ZaakInformatieObjecten.
-		$oioRefusal = $this->syncDeleteOiosBeforeCaseDelete(uuid: $uuid);
-		if ($oioRefusal !== null) {
-			return $oioRefusal;
-		}
-
-		$this->caseRemoval()->cleanupRelationsOfDeletedCase(uuid: $uuid);
-
-		// Cascade delete of sub-resources (rol, status, resultaat, etc.)
-		// is handled by OpenRegister via onDelete: CASCADE in schema definitions.
-		return $this->caseRemoval()->deleteCaseObject(objectService: $objectService, uuid: $uuid);
-	}//end removeCase()
-
-	/**
-	 * Delete the OIOs in DRC of a zaak's ZaakInformatieObjecten before the zaak goes (zrc-005b).
-	 *
-	 * This cross-component side-effect cannot be handled by OpenRegister's
-	 * cascade delete. A ZIO mapping that is configured but cannot be searched
-	 * refuses the delete instead of leaving the OIOs behind.
-	 *
-	 * @param string $uuid The zaak UUID
-	 *
-	 * @return JSONResponse|null The refusal, or null when the delete may go on
-	 */
-	private function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
-		$zioScope = $this->documentLinks()->searchScopeOf(mappingConfig: $zioConfig);
-		if ($zioConfig !== null && $zioScope === null) {
-			return $this->unsearchableZioRefusal(uuid: $uuid);
-		}
-
-		if ($zioScope !== null) {
-			$this->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
-		}
-
-		return null;
-	}//end syncDeleteOiosBeforeCaseDelete()
-
-	/**
-	 * Why this zaak may not be deleted by this consumer, or null (C4).
-	 *
-	 * Needs zaken.verwijderen, a reachable store and mapping, a zaak that
-	 * exists, and zaken.geforceerd-verwijderen when the zaak is archived.
-	 *
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return $this->permissionDeniedResponse();
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
-		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
-		}
-
-		return $this->caseRemoval()->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-	}//end caseDeleteRefusal()
-
-	/**
-	 * Refuse the delete when the OIO cascade cannot even look (zrc-023).
-	 *
-	 * 🔴 DO NOT DESTROY THE ZAAK WHEN THE CASCADE CANNOT EVEN LOOK. A
-	 * zaakinformatieobject mapping whose register or schema OpenRegister
-	 * cannot resolve answers the paged search with an empty first page and no
-	 * error ({@see ZgwSearchScope}), so the cascade would run zero times, the
-	 * zaak would be destroyed and every OIO in DRC that pointed at it would
-	 * survive as an orphan. Refusing the delete is recoverable; the orphans
-	 * are not.
-	 *
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse The 409.
-	 */
-	private function unsearchableZioRefusal(string $uuid): JSONResponse {
-		$this->zgwService->getLogger()->error(
-			'zrc-023: refusing to delete zaak ' . $uuid
-			. ': the zaakinformatieobject mapping has no searchable register/schema, '
-			. 'so linked OIOs in DRC cannot be sync-deleted'
-		);
-
-		return new JSONResponse(
-			data: [
-				'detail' => $this->l10n->t(
-					'This case cannot be deleted yet. Its zaakinformatieobject mapping has no '
-					. 'usable register and schema. Without that, the linked documents cannot be unlinked.'
-				),
-				'code' => 'zaakinformatieobject-mapping-unsearchable',
-			],
-			statusCode: Http::STATUS_CONFLICT
-		);
-	}//end unsearchableZioRefusal()
-
-
-	/**
-	 * Enrich a ZaakInformatieObject outbound-mapped array with aardRelatieWeergave and registratiedatum.
-	 *
-	 * @param array $mapped The outbound-mapped data
-	 * @param array $body The enriched request body (from business rules)
-	 *
-	 * @return array The enriched mapped data
-	 */
-	private function enrichZioResponse(array $mapped, array $body): array {
-		// Zrc-004a: aardRelatieWeergave is always "Hoort bij, omgekeerd: kent".
-		$mapped['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
-
-		// Zrc-004a: registratiedatum from the enriched body (set by business rules).
-		if (isset($body['registrationDate']) === true
-			&& isset($mapped['registratiedatum']) === false
-		) {
-			$mapped['registratiedatum'] = $body['registrationDate'];
-		}
-
-		return $mapped;
-	}//end enrichZioResponse()
-
-	/**
-	 * Enrich a ZaakInformatieObject JSONResponse with aardRelatieWeergave (zrc-004b/c).
-	 *
-	 * Used for update/patch responses where we intercept the JSONResponse from handleUpdate.
-	 *
-	 * @param JSONResponse $response The response to enrich
-	 *
-	 * @return JSONResponse The enriched response
-	 */
-	private function enrichZioJsonResponse(JSONResponse $response): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === true) {
-			$data['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
-			$response->setData($data);
-		}
-
-		return $response;
-	}//end enrichZioJsonResponse()
-
-	/**
-	 * Set relevanteAndereZaken on a single-zaak (show/update/patch) response.
-	 *
-	 * @param JSONResponse $response The zaak response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function enrichCaseRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		return $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
-	}//end enrichCaseRelevanteAndereCases()
-
-	/**
-	 * Set relevanteAndereZaken on every result of a zaken list response.
-	 *
-	 * @param JSONResponse $response The zaken list response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function enrichCasesListRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		return $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
-	}//end enrichCasesListRelevanteAndereCases()
-
-	/**
-	 * Route an inbound relevanteAndereZaken array on a zaak write through the guarded relation service.
-	 *
-	 * @param string               $caseUuid The local UUID of the written zaak.
-	 * @param array<string, mixed> $body     The original (Dutch) request body.
-	 *
-	 * @return JSONResponse|null A 400 validation error, or null on success.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function applyInboundRelevanteAndereCases(string $caseUuid, array $body): ?JSONResponse {
-		return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $caseUuid, body: $body);
-	}//end applyInboundRelevanteAndereCases()
 
 	/**
 	 * The zaak's relevanteAndereZaken, both ways, built on first use.
@@ -1393,71 +873,12 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function relatedCases(): ZrcRelatedCases {
-		if ($this->relatedCases === null) {
-			$this->relatedCases = new ZrcRelatedCases(
-				caseRelationService: $this->caseRelationService,
-				zgwService: $this->zgwService,
-				request: $this->request
-			);
-		}
-
-		return $this->relatedCases;
+		return $this->relatedCases ??= new ZrcRelatedCases(
+			caseRelationService: $this->caseRelationService,
+			zgwService: $this->zgwService,
+			request: $this->request
+		);
 	}//end relatedCases()
-
-	/**
-	 * Create the zaak's ObjectInformatieObject in the DRC for a new ZaakInformatieObject (zrc-005a).
-	 *
-	 * @param string $caseUrl The zaak URL
-	 * @param string $ioUrl The informatieobject URL
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncCreateObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-	}//end syncCreateObjectInformatieObject()
-
-	/**
-	 * The zaak and informatieobject URLs a ZaakInformatieObject links, read before it is deleted.
-	 *
-	 * @param string $uuid The ZaakInformatieObject UUID
-	 *
-	 * @return array|null The zaakUrl and ioUrl, or null if not found
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function getZioDataForOioSync(string $uuid): ?array {
-		return $this->documentLinks()->getZioDataForOioSync(uuid: $uuid);
-	}//end getZioDataForOioSync()
-
-	/**
-	 * Delete the ObjectInformatieObject in DRC when a ZaakInformatieObject is deleted (zrc-005b).
-	 *
-	 * @param string $caseUrl The zaak URL
-	 * @param string $ioUrl The informatieobject URL
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncDeleteObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$this->documentLinks()->syncDeleteObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-	}//end syncDeleteObjectInformatieObject()
-
-	/**
-	 * Delete the DRC OIO of every ZaakInformatieObject of a zaak, page by page (zrc-023).
-	 *
-	 * @param string                                  $uuid     The zaak.
-	 * @param ZgwSearchScope $zioScope The searchable ZIO scope.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
-		$this->documentLinks()->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
-	}//end syncDeleteOiosOfCase()
 
 	/**
 	 * The DRC document links of this request's zaken, built on first use.
@@ -1467,47 +888,40 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function documentLinks(): ZrcDocumentLinkSync {
-		if ($this->documentLinks === null) {
-			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request);
-		}
-
-		return $this->documentLinks;
+		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end documentLinks()
 
 	/**
-	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 * The update and patch path after its refusals, built on first use.
 	 *
-	 * @return ZrcCaseRemoval
+	 * @return ZrcUpdate
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function caseRemoval(): ZrcCaseRemoval {
-		if ($this->caseRemoval === null) {
-			$this->caseRemoval = new ZrcCaseRemoval(
+	private function updatePath(): ZrcUpdate {
+		return $this->updatePath ??= new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
+	}//end updatePath()
+
+	/**
+	 * The delete path of a zaak or a zaak sub-resource, built on first use.
+	 *
+	 * @return ZrcDestroy
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function destroyPath(): ZrcDestroy {
+		return $this->destroyPath ??= new ZrcDestroy(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			documentLinks: $this->documentLinks(),
+			caseRemoval: new ZrcCaseRemoval(
 				zgwService: $this->zgwService,
 				request: $this->request,
 				l10n: $this->l10n,
 				caseRelationService: $this->caseRelationService
-			);
-		}
-
-		return $this->caseRemoval;
-	}//end caseRemoval()
-
-	/**
-	 * The zaak-closed state of an existing resource, built on first use.
-	 *
-	 * @return ZrcClosedCaseState
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function closedState(): ZrcClosedCaseState {
-		if ($this->closedState === null) {
-			$this->closedState = new ZrcClosedCaseState(zgwService: $this->zgwService, request: $this->request);
-		}
-
-		return $this->closedState;
-	}//end closedState()
+			)
+		);
+	}//end destroyPath()
 
 	/**
 	 * Who may read which zaak (zrc-006a, zrc-006b), built on first use.
@@ -1517,14 +931,65 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function caseReadAccess(): ZrcCaseReadAccess {
-		if ($this->caseReadAccess === null) {
-			$this->caseReadAccess = new ZrcCaseReadAccess(
-				zgwService: $this->zgwService,
-				request: $this->request,
-				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
-			);
+		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+		);
+	}//end caseReadAccess()
+
+	/**
+	 * The rules run of a create and its refusals before the save, built on first use.
+	 *
+	 * @return ZrcCreateChecks
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function createChecks(): ZrcCreateChecks {
+		return $this->createChecks ??= new ZrcCreateChecks(
+			zgwService: $this->zgwService,
+			statusEffects: $this->statusEffects,
+			joinHoming: $this->joinHoming,
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+		);
+	}//end createChecks()
+
+	/**
+	 * The store side of a create, built on first use.
+	 *
+	 * @return ZrcCreateStore
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function createStore(): ZrcCreateStore {
+		return $this->createStore ??= new ZrcCreateStore(zgwService: $this->zgwService);
+	}//end createStore()
+
+	/**
+	 * The answer of a zaak-document join, built on first use.
+	 *
+	 * @return ZrcJoinAnswer
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function joinAnswer(): ZrcJoinAnswer {
+		return $this->joinAnswer ??= new ZrcJoinAnswer();
+	}//end joinAnswer()
+
+	/**
+	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
+	 *
+	 * @param string $scope The ZRC scope.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function scopeDenial(string $scope): ?JSONResponse {
+		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $scope) === false) {
+			return $this->permissionDeniedResponse();
 		}
 
-		return $this->caseReadAccess;
-	}//end caseReadAccess()
+		return null;
+	}//end scopeDenial()
 }//end class

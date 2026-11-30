@@ -9,14 +9,17 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
+use OCA\Dossiq\Service\CaseDefinition\PackageAdminTab;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageDirectory;
+use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\Starter\StarterStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +80,16 @@ class PackageAdminTabsTest extends TestCase {
 		$store->method('rows')->willReturnCallback(
 			function (string $configKey, array $filters) use ($ledger): ?array {
 				$this->assertSame('shipped_origin_schema', $configKey);
-				return $ledger[$filters['set']] ?? [];
+				$rows = [];
+				foreach ((array)$filters['set'] as $set) {
+					if (array_key_exists($set, $ledger) === true && $ledger[$set] === null) {
+						return null;
+					}
+
+					$rows = array_merge($rows, ($ledger[$set] ?? []));
+				}
+
+				return $rows;
 			}
 		);
 		$store->method('row')->willReturnCallback(
@@ -163,6 +175,69 @@ class PackageAdminTabsTest extends TestCase {
 
 		$this->assertSame([], $this->tabs($store)->installed());
 	}//end testAPackageWithoutATabIsNeverAskedAbout()
+
+	/**
+	 * Every package that declares a tab is read from the ledger in one request,
+	 * rows of a package without a tab are ignored, and the slugs are read once.
+	 *
+	 * @return void
+	 */
+	public function testEveryDeclaredPackageIsReadFromTheLedgerInOneRequest(): void {
+		$this->package(id: 'vth', manifest: ['adminTab' => ['title' => 'VTH', 'lists' => ['caseTypes']]]);
+		$this->package(id: 'subsidie', manifest: ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
+		$this->package(id: 'woo', manifest: ['title' => 'Woo']);
+		$store = $this->createMock(originalClassName: StarterStore::class);
+		$store->expects($this->once())->method('rows')
+			->with(
+				'shipped_origin_schema',
+				$this->callback(callback: static fn (array $filters): bool => $filters['set'] === ['subsidie', 'vth'] && $filters['_limit'] === 1000)
+			)
+			->willReturn(
+				[
+					['set' => 'vth', 'setVersion' => '1.4.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-1'],
+					['set' => 'subsidie', 'setVersion' => '1.10.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-2'],
+					['set' => 'woo', 'setVersion' => '2.0.0', 'targetSchema' => 'caseType', 'targetObject' => 'ct-3'],
+				]
+			);
+		$slugReads = 0;
+		$store->method('schemaIdOf')->willReturnCallback(
+			static function () use (&$slugReads): string {
+				$slugReads++;
+				return '';
+			}
+		);
+		$store->method('row')->willReturn(null);
+
+		$tabs = $this->tabs(store: $store)->installed();
+
+		$this->assertSame(expected: ['subsidie', 'vth'], actual: array_column($tabs, 'id'));
+		$this->assertSame(expected: ['1.10.0', '1.4.0'], actual: array_column($tabs, 'version'));
+		$this->assertSame(expected: [['id' => 'ct-2', 'title' => '', 'status' => '']], actual: $tabs[0]['lists']['caseTypes']);
+		$this->assertSame(expected: [['id' => 'ct-1', 'title' => '', 'status' => '']], actual: $tabs[1]['lists']['caseTypes']);
+		$this->assertSame(
+			expected: $this->slugReadsForOnePass(),
+			actual: $slugReads,
+			message: 'the schema slugs are read once, not once per tab'
+		);
+	}//end testEveryDeclaredPackageIsReadFromTheLedgerInOneRequest()
+
+	/**
+	 * How many schema ids one slug pass reads: every list slug that has a config key.
+	 *
+	 * @return int
+	 */
+	private function slugReadsForOnePass(): int {
+		$reads = 0;
+		foreach (PackageAdminTab::LISTS as $slugs) {
+			foreach ($slugs as $slug) {
+				if ((SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '') !== '') {
+					$reads++;
+				}
+			}
+		}
+
+		return $reads;
+	}//end slugReadsForOnePass()
 
 	public function testAnItemThisAppDoesNotStoreKeepsItsIdWithoutATitle(): void {
 		$this->package('vth', ['adminTab' => ['title' => 'VTH', 'lists' => ['feeRules']]]);

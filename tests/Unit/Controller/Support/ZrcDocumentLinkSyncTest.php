@@ -30,6 +30,8 @@ use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCP\AppFramework\Http;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -174,7 +176,10 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		$this->zgw->method('buildBaseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
-		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class));
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n);
 	}//end sync()
 
 	/**
@@ -274,4 +279,52 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		$this->assertSame(expected: [['find', 'zio-1'], ['find', 'zio-2']], actual: $finds);
 		$this->assertSame(expected: [], actual: $this->logged);
 	}//end testADeletedZaakRemovesTheLinkOfEachZio()
+
+	/**
+	 * A zaak delete over a ZIO mapping that cannot be searched is refused with a 409 and searches nothing (zrc-023).
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAZaakDeleteOverAnUnsearchableZioMappingIsRefused(): void {
+		$sync = $this->sync(mappings: ['zaakinformatieobject' => ['sourceRegister' => 'slug', 'sourceSchema' => '34']]);
+
+		$refusal = $sync->syncDeleteOiosBeforeCaseDelete(uuid: 'case-1');
+
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'zaakinformatieobject-mapping-unsearchable', actual: $refusal->getData()['code']);
+		$this->assertStringStartsWith(prefix: 'This case cannot be deleted yet.', string: $refusal->getData()['detail']);
+		$this->assertSame(expected: [], actual: $this->calls);
+		$this->assertSame(
+			expected: [
+				'error: zrc-023: refusing to delete zaak case-1: the zaakinformatieobject mapping has no searchable '
+				. 'register/schema, so linked OIOs in DRC cannot be sync-deleted',
+			],
+			actual: $this->logged
+		);
+	}//end testAZaakDeleteOverAnUnsearchableZioMappingIsRefused()
+
+	/**
+	 * Without a ZIO mapping a zaak delete goes on with nothing to clean up; with a searchable one it pages its ZIOs first.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAZaakDeleteGoesOnAfterItsZioLinksAreCleanedUp(): void {
+		$this->assertNull(actual: $this->sync(mappings: [])->syncDeleteOiosBeforeCaseDelete(uuid: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->calls);
+
+		$sync = $this->sync(mappings: ['zaakinformatieobject' => ['sourceRegister' => '12', 'sourceSchema' => '34']]);
+		$this->pages = [[]];
+
+		$this->assertNull(actual: $sync->syncDeleteOiosBeforeCaseDelete(uuid: 'case-1'));
+		$this->assertSame(expected: 'search', actual: $this->calls[0][0]);
+		$this->assertSame(expected: ['case' => 'case-1', '_limit' => 100, '_page' => 1], actual: $this->calls[0][1]['params']);
+		$this->assertSame(expected: 12, actual: $this->calls[0][1]['register']);
+		$this->assertSame(expected: 34, actual: $this->calls[0][1]['schema']);
+		$this->assertSame(expected: [], actual: $this->logged);
+	}//end testAZaakDeleteGoesOnAfterItsZioLinksAreCleanedUp()
 }//end class

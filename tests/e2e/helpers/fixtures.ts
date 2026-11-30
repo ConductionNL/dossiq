@@ -533,6 +533,26 @@ async function stillResolves(
 }
 
 /**
+ * Whether OpenRegister refused purging the trash because the recovery window
+ * is open. Once it has, every later purge in this worker is refused the same
+ * way (the window is a register setting, not a per-row one), so the sweep
+ * stops asking: on a sixty-document teardown (woo-recall) the doomed call was
+ * a third of the requests, at about 1.7 s each on a php -S stack (live,
+ * 30 Nov 2026). The object delete and the read-back still run per row.
+ */
+let trashPurgeRefused = false
+
+/**
+ * @param res A trash purge response.
+ * @return True on 409 DESTRUCTION_REFUSED / recovery-window-open.
+ */
+async function refusesForRecoveryWindow(res: { status(): number, json(): Promise<any> }): Promise<boolean> {
+	if (res.status() !== 409) return false
+	const body = await res.json().catch(() => ({}))
+	return body?.rule === 'recovery-window-open'
+}
+
+/**
  * The HTTP half of `purgeObject`: delete, then destroy the trashed row.
  *
  * Returns `true` only when a re-read says the object is gone. A `403` on the
@@ -578,9 +598,12 @@ async function httpPurge(
 		await remove()
 	}
 
-	await api
-		.delete(`${TRASH_BASE}/${id}`, { headers: writeHeaders(token) })
-		.catch(() => undefined)
+	if (trashPurgeRefused === false) {
+		const purged = await api
+			.delete(`${TRASH_BASE}/${id}`, { headers: writeHeaders(token) })
+			.catch(() => null)
+		trashPurgeRefused = purged !== null && await refusesForRecoveryWindow(purged)
+	}
 
 	return (await stillResolves(api, schema, id)) === false
 }
@@ -1470,8 +1493,12 @@ export async function cleanupRunObjects(
 	// case, which `sweepPrefix` now spends once per schema. Each phase is a
 	// named `teardown:` step, so a teardown that still runs out says which
 	// schema it was on.
+	//
+	// RAISE ONLY. A hook that already holds a longer budget keeps it: woo-recall
+	// gives its sixty-document teardown ten minutes, and resetting that to 120 s
+	// here cut the sweep off mid-way (live, 30 Nov 2026).
 	try {
-		test.setTimeout(120_000)
+		test.setTimeout(Math.max(test.info().timeout, 120_000))
 	} catch {
 		// Called outside a running test/hook. Nothing to extend; carry on.
 	}

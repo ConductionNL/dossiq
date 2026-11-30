@@ -49,6 +49,8 @@ const DOSSIQ_API = '/index.php/apps/dossiq/api'
 const APPROVAL_LABEL = `${RUN_PREFIX} goedkeuring teamleider`
 const DECIDIQ_ABSENT =
 	'decidiq is not enabled on this instance, so no approval can be walked. The refusal scenarios above still ran.'
+const PORTALIQ_ABSENT =
+	'portaliq is not enabled on this instance, so the applicant has no portal inbox: the case schema keeps no e-mail address, and the notice is refused with "no address for the requester". The close itself is asserted in the scenario above.'
 
 /** Server-made rows this spec leaves behind and removes itself. */
 const serverMade: Array<[string, string]> = []
@@ -398,6 +400,7 @@ test.describe('decision outcomes on the case', () => {
 	test('the applicant is told through the declared moment', async ({
 		request,
 	}) => {
+		test.skip(!(await appEnabled(request, 'portaliq')), PORTALIQ_ABSENT)
 		const token = await getRequestToken(request)
 		const { caseId } = await intakeCase(request, token)
 

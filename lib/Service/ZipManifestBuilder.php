@@ -31,8 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCP\Files\File;
-use OCP\Files\IRootFolder;
+use OCA\Dossiq\Service\Support\OwnedFileFinder;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -73,13 +72,13 @@ class ZipManifestBuilder {
 	 * @param ZgwDocumentService $documentService Binary file storage service.
 	 * @param InformatieobjectAccessGuard $accessGuard Confidentiality guard.
 	 * @param LoggerInterface $logger Logger.
-	 * @param IRootFolder|null               $rootFolder Reads a case document's file by id.
+	 * @param OwnedFileFinder|null           $files      Reads a case document's file by id, through its owner's folder.
 	 */
 	public function __construct(
 		private readonly ZgwDocumentService $documentService,
 		private readonly InformatieobjectAccessGuard $accessGuard,
 		private readonly LoggerInterface $logger,
-		private readonly ?IRootFolder $rootFolder = null,
+		private readonly ?OwnedFileFinder $files = null,
 	) {
 	}//end __construct()
 
@@ -250,12 +249,9 @@ class ZipManifestBuilder {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function contentOf(array $doc, string $infoId, string $fileName): string {
-		$fileId = (int)($doc['fileId'] ?? 0);
-		if ($fileId > 0 && $this->rootFolder !== null) {
-			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if ($node instanceof File === true) {
-				return $node->getContent();
-			}
+		$node = $this->files?->byId(fileId: (int)($doc['fileId'] ?? 0));
+		if ($node !== null) {
+			return $node->getContent();
 		}
 
 		return $this->documentService->getContent(uuid: $infoId, fileName: $fileName);

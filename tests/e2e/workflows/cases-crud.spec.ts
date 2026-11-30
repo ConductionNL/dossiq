@@ -77,7 +77,7 @@ test.describe('Cases — full CRUD with persistence', () => {
 	async function openCasesList(page: Page): Promise<void> {
 		await navTo(page, /^(All cases|Alle zaken)$/)
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toBeVisible({ timeout: 15000 })
 		// The CnIndexPage fires GET …/objects/dossiq/case on mount; give the
 		// table a moment to render the fetched rows before asserting.
@@ -360,7 +360,7 @@ test.describe('Cases — full CRUD with persistence', () => {
 	}) => {
 		await openCasesList(page)
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }).click()
+		await page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }).click()
 
 		// UNPARKED, AND THE CONDITION IT STOOD DOWN ON COULD NEVER BECOME TRUE.
 		// `test.fixme(!isCustom, …)` waited for `.case-create-dialog` to

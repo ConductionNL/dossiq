@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
  * dispatched for the decider themselves or for an administrator, who always
  * may, and never under `open` ownership.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 
@@ -68,7 +68,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *                                        schema, objectUuid and fileId.
 	 * @param bool                  $allowed  OpenRegister's own answer from the policy.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		private readonly Decision $decision,
@@ -84,10 +84,12 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 * The decision someone wants to change.
 	 *
 	 * @return Decision The decision.
+	 *         OpenRegister main declares DecisionInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
-	public function getDecision(): Decision {
+	public function getDecision() {
 		return $this->decision;
 	}//end getDecision()
 
@@ -99,7 +101,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function allow(): void {
 		if ($this->refused === true) {
@@ -117,7 +119,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function refuse(string $reason): void {
 		$this->refused = true;
@@ -130,7 +132,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return bool True when the change may go through.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function isAllowed(): bool {
 		return $this->allowed;
@@ -141,7 +143,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getReason(): ?string {
 		return $this->reason;

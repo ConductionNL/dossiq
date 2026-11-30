@@ -150,6 +150,29 @@ class ZrcCreateGuardsTest extends TestCase {
 	}//end call()
 
 	/**
+	 * The zaak body refusal, asked of the body checks the controller builds (method-decomposition 8gu).
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function bodyRefusal(): ?JSONResponse {
+		$controller = $this->controller();
+		return (new \ReflectionMethod($controller, 'bodyChecks'))->invoke($controller)->bodyRefusal();
+	}//end bodyRefusal()
+
+	/**
+	 * The before-save refusal, asked of the controller's create checks.
+	 *
+	 * @param array $args The resource, the body as received and the body after the rules.
+	 *
+	 * @return mixed
+	 */
+	private function saveRefusal(array $args): mixed {
+		$controller = $this->controller();
+		$checks = (new \ReflectionMethod($controller, 'createChecks'))->invoke($controller);
+		return $checks->saveRefusal(...$args);
+	}//end saveRefusal()
+
+	/**
 	 * A create is refused for a bad token, a missing scope or an unreachable store, in that order; otherwise allowed.
 	 *
 	 * @return void
@@ -184,26 +207,26 @@ class ZrcCreateGuardsTest extends TestCase {
 	 */
 	public function testTheChecksBeforeTheSave(): void {
 		$args = ['resource' => 'statussen', 'originalBody' => ['a' => 1], 'body' => []];
-		$this->assertNull($this->call('beforeCreateSave', $args));
+		$this->assertNull(actual: $this->saveRefusal(args: $args));
 
 		$this->status['reopen'] = true;
-		$this->assertNull($this->call('beforeCreateSave', $args));
+		$this->assertNull(actual: $this->saveRefusal(args: $args));
 		$this->scopes['zaken.heropenen'] = false;
-		$this->assertSame(403, $this->call('beforeCreateSave', $args)->getStatus());
+		$this->assertSame(expected: 403, actual: $this->saveRefusal(args: $args)->getStatus());
 
 		$this->status['reopen'] = false;
 		$this->status['usage'] = ['detail' => 'usage rights'];
-		$refusal = $this->call('beforeCreateSave', $args);
+		$refusal = $this->saveRefusal(args: $args);
 		$this->assertSame(400, $refusal->getStatus());
 		$this->assertSame(['detail' => 'usage rights'], $refusal->getData());
 
 		$this->homing = 'no folder';
-		$this->assertNull($this->call('beforeCreateSave', ['resource' => 'rollen', 'originalBody' => [], 'body' => []]));
-		$join = $this->call('beforeCreateSave', ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]);
+		$this->assertNull(actual: $this->saveRefusal(args: ['resource' => 'rollen', 'originalBody' => [], 'body' => []]));
+		$join = $this->saveRefusal(args: ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]);
 		$this->assertSame(422, $join->getStatus());
 		$this->assertSame(['detail' => 'no folder'], $join->getData());
 		$this->homing = null;
-		$this->assertNull($this->call('beforeCreateSave', ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]));
+		$this->assertNull(actual: $this->saveRefusal(args: ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]));
 	}//end testTheChecksBeforeTheSave()
 
 	/**
@@ -222,27 +245,27 @@ class ZrcCreateGuardsTest extends TestCase {
 			[],
 		] as $body) {
 			$this->body = $body;
-			$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+			$this->assertNull(actual: $this->bodyRefusal());
 		}
 
 		$this->assertSame([], $this->debug);
 
 		$this->store = null;
 		$this->body = ['productenOfDiensten' => ['p'], 'caseType' => 'https://ztc/zaaktypen/aaaaaaaa-1111-2222-3333-444444444444'];
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => true]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame([], $this->debug);
 
 		$this->body = new \RuntimeException('no body');
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame(['preValidateZaakBody: no body'], $this->debug);
 
 		$this->debug = [];
 		$this->store = new \stdClass();
 		$this->body = ['productenOfDiensten' => ['p'], 'caseType' => 'https://ztc/zaaktypen/aaaaaaaa-1111-2222-3333-444444444444'];
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame(['preValidateZaakBody: products check reached'], $this->debug);
 
 		$this->body = ['communicatiekanaal' => 'not a url'];
-		$this->assertSame('bad-url', $this->call('preValidateCaseBody', ['isPatch' => false])->getData()['invalidParams'][0]['code']);
+		$this->assertSame(expected: 'bad-url', actual: $this->bodyRefusal()->getData()['invalidParams'][0]['code']);
 	}//end testThePreValidationReachesTheProductsCheckOnlyWhenItCan()
 }//end class
