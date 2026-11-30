@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -167,6 +168,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwResourceList|null
 	 */
 	private ?ZgwResourceList $resourceList = null;
+
+	/**
+	 * The reader of one object of a resource, built on first use.
+	 *
+	 * @var ZgwResourceShow|null
+	 */
+	private ?ZgwResourceShow $resourceShow = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -1170,95 +1178,29 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		$object = $this->findShown(route: $route, mappingConfig: $mappingConfig);
-		if ($object instanceof JSONResponse) {
-			return $object;
-		}
-
-		return $this->showMappedOrNotFound(route: $route, mappingConfig: $mappingConfig, object: $object);
-	}//end showRoute()
-
-	/**
-	 * The stored object a show reads, or the answer when it cannot be read or does not exist.
-	 *
-	 * @param ResourceRoute $route         The route, with the object id.
-	 * @param array         $mappingConfig The mapping configuration
-	 *
-	 * @return mixed The stored object, or the store failure or 404 answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function findShown(ResourceRoute $route, array $mappingConfig): mixed {
 		try {
-			$object = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
-			$object ??= $this->objectService->find(
-				id: $route->uuid,
-				options: new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
+			$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
-		if ($object === null) {
-			return $this->notFoundResponse();
-		}
-
-		return $object;
-	}//end findShown()
+		return $this->resourceShow()->show(route: $route, mappingConfig: $mappingConfig, records: $records);
+	}//end showRoute()
 
 	/**
-	 * Map a stored object outbound, answering 404 when mapping fails.
+	 * The reader of one object of a resource, built on first use.
 	 *
-	 * @param ResourceRoute $route         The route.
-	 * @param array         $mappingConfig The mapping configuration
-	 * @param mixed         $object        The stored object
+	 * @return ZgwResourceShow
 	 *
-	 * @return JSONResponse The mapped object, or the 404 answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function showMappedOrNotFound(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		try {
-			return $this->showMapped(route: $route, mappingConfig: $mappingConfig, object: $object);
-		} catch (\Throwable $e) {
-			$this->logger->error('ZGW show error: ' . $e->getMessage(), ['exception' => $e]);
-			return new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}//end try
-	}//end showMappedOrNotFound()
-
-	/**
-	 * Map one stored object outbound.
-	 *
-	 * @param ResourceRoute $route The request, API group and resource
-	 * @param array $mappingConfig The mapping configuration
-	 * @param mixed $object The stored object
-	 *
-	 * @return JSONResponse The mapped object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-
-		$objectData = $object;
-		if (is_array($object) === false) {
-			$objectData = $object->jsonSerialize();
+	private function resourceShow(): ZgwResourceShow {
+		if ($this->resourceShow === null) {
+			$this->resourceShow = new ZgwResourceShow(zgw: $this, objectService: $this->objectService, logger: $this->logger);
 		}
 
-		return new JSONResponse(
-			data: $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
-			)
-		);
-	}//end showMapped()
+		return $this->resourceShow;
+	}//end resourceShow()
 
 	/**
 	 * Generic update (PUT/PATCH) operation for a ZGW resource.
