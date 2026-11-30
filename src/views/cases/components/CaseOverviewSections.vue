@@ -126,6 +126,13 @@ export default {
 		 */
 		recordKey: {
 			immediate: true,
+			/**
+			 * Read the records again for the new case or sections.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+			 */
 			handler() {
 				this.loadRecords()
 			},

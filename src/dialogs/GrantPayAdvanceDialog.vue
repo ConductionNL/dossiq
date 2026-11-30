@@ -126,6 +126,8 @@ export default {
 		 *
 		 * @param {string} [tail] What follows the schedule's path.
 		 * @return {string}
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		url(tail = '') {
 			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/payment-schedule${tail}`)

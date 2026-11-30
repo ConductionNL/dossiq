@@ -125,6 +125,8 @@ export default {
 		 * The case's findings route.
 		 *
 		 * @return {string}
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		url() {
 			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/findings`)
