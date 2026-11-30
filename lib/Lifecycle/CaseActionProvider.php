@@ -166,6 +166,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 	 *                                    read, or the transition engine fails.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function availableActions(array $object, string $userId): array {
 		$caseId = $this->requiredCaseId(object: $object);
@@ -203,7 +204,12 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 		// rather than hidden, for the same reason and with the same shape: the
 		// sentence names the rule, so the handler goes to the payment panel
 		// instead of to the rights matrix.
-		return $this->actions->honourPaymentRule(actions: $actions, object: $object, caseId: $caseId);
+		$actions = $this->actions->honourPaymentRule(actions: $actions, object: $object, caseId: $caseId);
+
+		// A reader who is not the case's handler (a team member on an
+		// unclaimed case): every move blocked with "claim it first". Last, so
+		// its sentence is the one shown: nothing else can be done before it.
+		return $this->actions->honourClaim(actions: $actions, object: $object, caseId: $caseId, userId: $caller);
 	}//end availableActions()
 
 	/**
