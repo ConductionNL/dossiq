@@ -105,6 +105,25 @@ class BezwaarPackageHearingSessionTest extends TestCase {
 	}//end testTheBezwaarHearingIsADeclaredSession()
 
 	/**
+	 * The register writes the Bezwaar case type first, on enable, and the package keeps
+	 * that row; so the register row declares the same hearing as the package.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterRowDeclaresTheSameHearing(): void {
+		$fragment = json_decode((string)file_get_contents(self::PACKAGE . '../../register.d/84-woo-bezwaar-case-type.json'), true);
+		$row = null;
+		foreach ($fragment['components']['objects'] as $object) {
+			if (($object['id'] ?? '') === $this->caseType(title: 'Bezwaar')['id']) {
+				$row = $object;
+			}
+		}
+
+		self::assertIsArray(actual: $row, message: 'The register no longer seeds the Bezwaar case type.');
+		self::assertSame(expected: $this->caseType(title: 'Bezwaar')['sessions'], actual: $row['sessions'] ?? null);
+	}//end testTheRegisterRowDeclaresTheSameHearing()
+
+	/**
 	 * The Beroep case type holds no hearing of its own: the court hears an appeal.
 	 *
 	 * @return void
