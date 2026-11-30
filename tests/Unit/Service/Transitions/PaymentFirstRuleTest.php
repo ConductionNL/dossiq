@@ -51,18 +51,25 @@ class PaymentFirstRuleTest extends TestCase {
 	 * @return PaymentFirstRule
 	 */
 	private function rule(?bool $required, array $state, bool $expectRead=true): PaymentFirstRule {
-		$caseTypes = $this->createMock(CaseTypeReaderInterface::class);
-		$caseTypes->method('paymentRule')->with('type-1')->willReturn(
-			$required === null ? null : ['paymentRequiredBeforeHandling' => $required]
-		);
+		$declared = null;
+		if ($required !== null) {
+			$declared = ['paymentRequiredBeforeHandling' => $required];
+		}
 
-		$payments = $this->createMock(CasePaymentReaderInterface::class);
-		$payments->expects($expectRead === true ? $this->atMost(1) : $this->never())
-			->method('stateOf')->with('case-1')->willReturn($state);
+		$caseTypes = $this->createMock(originalClassName: CaseTypeReaderInterface::class);
+		$caseTypes->method('paymentRule')->with('type-1')->willReturn($declared);
+
+		$reads = $this->never();
+		if ($expectRead === true) {
+			$reads = $this->atMost(allowedInvocations: 1);
+		}
+
+		$payments = $this->createMock(originalClassName: CasePaymentReaderInterface::class);
+		$payments->expects($reads)->method('stateOf')->with('case-1')->willReturn($state);
 
 		return new PaymentFirstRule(
 			caseTypes: $caseTypes,
-			unpaidCases: new UnpaidCaseGate(new CasePaymentState()),
+			unpaidCases: new UnpaidCaseGate(states: new CasePaymentState()),
 			payments: $payments,
 		);
 	}//end rule()
@@ -77,10 +84,10 @@ class PaymentFirstRuleTest extends TestCase {
 
 		try {
 			$rule->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
-			$this->fail('an unpaid case moved on');
+			$this->fail(message: 'an unpaid case moved on');
 		} catch (RefusedException $e) {
-			$this->assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
-			$this->assertStringContainsString('settled first', $e->getSentence());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $e->getStatus());
+			$this->assertStringContainsString(needle: 'settled first', haystack: $e->getSentence());
 		}
 	}//end testAnOutstandingPaymentIsRefusedNamingTheRule()
 
@@ -90,7 +97,7 @@ class PaymentFirstRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExtendedCaseTypeIsReadToo(): void {
-		$this->expectException(RefusedException::class);
+		$this->expectException(exception: RefusedException::class);
 
 		$this->rule(required: true, state: ['paymentState' => 'outstanding'])
 			->assertSettled(case: ['caseType' => ['id' => 'type-1']], caseId: 'case-1');
@@ -104,7 +111,7 @@ class PaymentFirstRuleTest extends TestCase {
 	public function testAPaidCaseProceeds(): void {
 		$this->rule(required: true, state: ['paymentState' => 'paid'])
 			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAPaidCaseProceeds()
 
 	/**
@@ -117,6 +124,6 @@ class PaymentFirstRuleTest extends TestCase {
 			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
 		$this->rule(required: null, state: [], expectRead: false)
 			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
-		$this->addToAssertionCount(2);
+		$this->addToAssertionCount(count: 2);
 	}//end testNoRuleAsksNothing()
 }//end class
