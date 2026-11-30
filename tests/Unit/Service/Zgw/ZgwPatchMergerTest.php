@@ -125,6 +125,33 @@ class ZgwPatchMergerTest extends TestCase {
 	}//end testStoredArraysComeBackExceptJsonStringFields()
 
 	/**
+	 * A zaak PATCH keeps the case schema's JSON-encoded string properties strings, mapped or not.
+	 *
+	 * OpenRegister reads case.relatedCases back decoded; written back as an array it refused every
+	 * PATCH of a zaak with a related zaak ("relatedCases should be type string or null").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings(): void {
+		$merged = (new ZgwPatchMerger())->merge(
+			existingData: [
+				'title'        => 'Oud',
+				'relatedCases' => [['caseId' => 'b', 'aardRelatie' => 'vervolg']],
+				'tags'         => ['x'],
+			],
+			body: ['omschrijving' => 'Nieuw'],
+			englishData: ['title' => 'Nieuw'],
+			mappingConfig: ['zgwResource' => 'zaak', 'reverseMapping' => ['title' => '{{ omschrijving }}']]
+		);
+
+		$this->assertSame('Nieuw', $merged['title']);
+		$this->assertSame(json_encode([['caseId' => 'b', 'aardRelatie' => 'vervolg']]), $merged['relatedCases']);
+		$this->assertSame(['x'], $merged['tags'], 'a real array property still comes back as an array');
+	}//end testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings()
+
+	/**
 	 * A stored array patched with a value that is not JSON keeps the patched value.
 	 *
 	 * @return void

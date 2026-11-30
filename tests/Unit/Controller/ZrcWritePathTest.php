@@ -187,7 +187,7 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaken');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['out' => 'new-1'], $response->getData());
+		$this->assertSame(['out' => 'new-1', 'relevanteAndereZaken' => []], $response->getData(), 'a created zaak answers its relevanteAndereZaken, empty here');
 		$this->assertSame(['create https://nc/zaken/api/v1/x/new-1'], $this->calls);
 	}
 
