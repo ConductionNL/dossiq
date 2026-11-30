@@ -2785,6 +2785,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `AcknowledgementDispatchJobServiceAccountTest`. Own test: `EmailNoticeChannelTest` (4: no address is no
         channel, the case's address when the caller holds none, the caller's first and a duplicate said, a refusal
         with its reason).
+  - [x] 8gi `Listener/Registrar/ObjectListenerRegistrar` (1, suppressed: CouplingBetweenObjects 30 against 13, not
+        the fourteen its reason said: each `::class` it names counts, the twelve subsystem registrars among them). It
+        keeps the listeners of no one subsystem (e-mail template versions, the submission closing date, map layer
+        hosts, tenant memberships) and calls three registrars of its own, in the order everything was always bound
+        in: `CacheInvalidationListenerRegistrar` (KPI caches, dependent terms, role resolution),
+        `DeleteGuardListenerRegistrar` (the case, Woo refusal ground and case type delete guards, on the delete and the
+        move away) and `SubsystemListenerRegistrars` (the twelve per-subsystem registrars), method bodies unchanged.
+        Coupling 30 to 12 (the subsystem class is at 13). phpmd: zero findings on the four files under both rulesets;
+        the suppression is gone and `.debt-baseline.json` goes 164 to 162 (with 8gg and 8gh). Characterisation, green
+        on the single class first: the new `tests/Unit/AppInfo/ObjectListenerRegistrationOrderTest` compares every
+        call the registrar makes on the context (101 `registerEventListener` calls, event, listener and priority, in
+        order) with `tests/fixtures/registrations/object-listener-registrar.json`, captured from the single class;
+        swapping two of the new registrars turns it red (checked). `tests/Unit/AppInfo` (244 tests) and
+        `CaseFolderNodeListenerTest` green before and after; `CaseAccessListenerRegistrarTest::testTheAppRegistrarCallsIt`
+        now reads the call from `SubsystemListenerRegistrars`, where it moved.
   - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
         `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
         `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the

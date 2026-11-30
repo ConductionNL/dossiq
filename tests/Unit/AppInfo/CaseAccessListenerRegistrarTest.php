@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar;
-use OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars;
 use OCA\Dossiq\Listener\CaseDecisionAccessListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
 use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
@@ -57,7 +57,7 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 	}//end testTheGuardHearsTheUpdateBeforeAndAfterTheSave()
 
 	public function testTheAppRegistrarCallsIt(): void {
-		$source = (string)file_get_contents((new \ReflectionClass(ObjectListenerRegistrar::class))->getFileName());
+		$source = (string)file_get_contents((new \ReflectionClass(SubsystemListenerRegistrars::class))->getFileName());
 
 		self::assertStringContainsString('(new CaseAccessListenerRegistrar())->register(context: $context);', $source);
 	}//end testTheAppRegistrarCallsIt()
