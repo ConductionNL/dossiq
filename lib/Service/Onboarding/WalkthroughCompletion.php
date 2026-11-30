@@ -92,4 +92,43 @@ class WalkthroughCompletion implements WalkthroughCompletionInterface {
 
 		return $value !== '';
 	}//end seen()
+
+	/**
+	 * The two walkthrough preferences nextcloud-vue's shell reads on every page.
+	 *
+	 * `{seen, progress}`: the stored values of this key and of this key plus
+	 * `-progress`, each null when unset, exactly what `GET
+	 * /api/preferences/{key}` answers for them (the same `pref_` user values).
+	 * Carried as initial state, the shell asks neither. Null with no user, so
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/first-load-onboarding/spec.md
+	 */
+	public function preferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$read = function (string $key) use ($user): ?string {
+			$value = $this->config->getUserValue(
+				userId: $user->getUID(),
+				appName: AppIdentity::APP_ID,
+				key: 'pref_'.$key,
+				default: ''
+			);
+			if ($value === '') {
+				return null;
+			}
+
+			return $value;
+		};
+
+		return [
+			'seen'     => $read(self::PREFERENCE_KEY),
+			'progress' => $read(self::PREFERENCE_KEY.'-progress'),
+		];
+	}//end preferences()
 }//end class
