@@ -918,13 +918,23 @@ test.describe('Case detail — the Parties tab', () => {
 			const editor = core.locator('.cn-object-data-widget__editor')
 			await expect(editor).toBeVisible({ timeout: 15_000 })
 
-			// The team is a Nextcloud group id. nextcloud-vue's inline editor
-			// has no group picker yet (the create and edit dialogs do), so the
-			// Data panel edits the id as text and Enter commits it. What was
-			// STORED and what the index shows are asserted below either way.
-			const input = editor.locator('input').first()
-			await input.fill(teamId)
-			await input.press('Enter')
+			// The team is a Nextcloud group, and the inline editor is a group
+			// picker (a searchable select, run live 30 Nov 2026; it used to be a
+			// text field for the id). Typing the id and pressing Enter picks
+			// whichever group the search lists first, so the test searches the
+			// team's name, picks that option, and saves. What was STORED and
+			// what the index shows are asserted below.
+			const picker = editor.getByRole('combobox').first()
+			await picker.click()
+			await picker.fill(teamName)
+			// The option's text is the group's display name (drawn shortened
+			// with an ellipsis), so it is found by its text, not its role name.
+			await page.locator('.vs__dropdown-option').filter({ hasText: teamName }).first().click({ timeout: 15_000 })
+			// Picking an option commits it and closes the editor; a build that
+			// keeps the editor open needs its Save. Either way the stored value
+			// below is the check, so a Save that is already gone is no failure.
+			const save = editor.getByRole('button', { name: 'Save' })
+			await save.click({ timeout: 3_000 }).catch(() => undefined)
 
 			// The stored reference, not the rendered label.
 			await expect
