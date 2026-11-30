@@ -198,7 +198,7 @@ class InstallShippedPackages implements IRepairStep {
 		$this->withSystemIdentity(
 			objectService: $this->settings->getObjectService(),
 			work: function () use (&$result): void {
-				$result = $this->settings->loadConfiguration();
+				$result = $this->settings->loadConfiguration(force: false);
 			}
 		);
 
