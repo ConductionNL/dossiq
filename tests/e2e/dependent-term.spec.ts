@@ -22,9 +22,9 @@
 import { expect, test } from '@playwright/test'
 import { openCaseTab } from './helpers/case-panels.ts'
 import {
+	adoptableCaseTypes,
 	cleanupRunObjects,
 	createObject,
-	ensureCaseType,
 	getRequestToken,
 	listFlowTasks,
 	objectId,
@@ -34,6 +34,20 @@ import {
 	showObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
+
+/**
+ * The days an ISO 8601 period of days or weeks spans (`P14D`, `P6W`).
+ *
+ * @param period The period.
+ * @return The days, 0 for anything else.
+ */
+function isoDays(period: string): number {
+	const match = /^P(\d+)([DW])$/.exec(period)
+	if (match === null) {
+		return 0
+	}
+	return Number(match[1]) * (match[2] === 'W' ? 7 : 1)
+}
 
 let caseTypeId = ''
 
@@ -49,7 +63,15 @@ test.describe('A dependent term follows its predecessor', () => {
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		caseTypeId = (await ensureCaseType(api, token)).id
+		// A published type that lets a term move by the 14 days this spec
+		// moves it. The first adoptable type is whatever the instance lists
+		// first, and on a rig where that one declares no extension every
+		// extend answered 400 extension_not_allowed (live, 30 Nov).
+		const extendable = (await adoptableCaseTypes(api)).find(
+			(row: any) => row.extensionAllowed === true && isoDays(String(row.extensionPeriod ?? '')) >= 14,
+		)
+		expect(extendable, 'the instance must ship a published case type that allows a 14-day extension').toBeTruthy()
+		caseTypeId = objectId(extendable)
 
 		const seed = async (key: string) => {
 			const row = await seedCase(api, token, {

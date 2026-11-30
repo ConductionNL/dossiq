@@ -192,6 +192,8 @@ class ZrcController extends ZgwController {
 	 * @param string $resource The ZGW resource name.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function listOf(string $resource): JSONResponse {
 		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
@@ -200,7 +202,7 @@ class ZrcController extends ZgwController {
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
 			$response = $this->caseReadAccess()->filtered(response: $response);
 			// Related-case-linking: populate relevanteAndereZaken per result.
-			$response = $this->enrichCasesListRelevanteAndereCases(response: $response);
+			$response = $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -394,12 +396,14 @@ class ZrcController extends ZgwController {
 	 * @param array        $objectData The saved object.
 	 *
 	 * @return JSONResponse|null A refusal of the related zaken, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function afterCreateSave(ZrcCreateRun $create, string $objectUuid, array $objectData): ?JSONResponse {
 		// Related-case-linking: a relation URL that does not resolve to a local
 		// case is rejected with the standard ZGW validation error shape.
 		if ($create->resource === 'zaken') {
-			return $this->applyInboundRelevanteAndereCases(caseUuid: $objectUuid, body: $create->originalBody);
+			return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $objectUuid, body: $create->originalBody);
 		}
 
 		if ($create->resource === 'statussen') {
@@ -429,7 +433,7 @@ class ZrcController extends ZgwController {
 
 		$caseUrl = $this->createChecks()->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
 		$ioUrl = $create->originalBody['informatieobject'] ?? ($create->body['informatieobject'] ?? '');
-		$this->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
+		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 
 		// Documents live on the case: the first join moves the file into the case.
 		$this->joinHoming->home(caseUrl: $caseUrl, informatieobjectUrl: (string)$ioUrl);
@@ -452,6 +456,8 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $resource, string $uuid): JSONResponse {
@@ -464,7 +470,7 @@ class ZrcController extends ZgwController {
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
-			$response = $this->enrichCaseRelevanteAndereCases(response: $response);
+			$response = $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -635,7 +641,7 @@ class ZrcController extends ZgwController {
 		}
 
 		if ($resource === 'zaken') {
-			$relError = $this->applyInboundRelevanteAndereCases(
+			$relError = $this->relatedCases()->applyInboundRelevanteAndereCases(
 				caseUuid: $uuid,
 				body: $this->zgwService->getRequestBody($this->request)
 			);
@@ -643,7 +649,7 @@ class ZrcController extends ZgwController {
 				return $relError;
 			}
 
-			return $this->enrichCaseRelevanteAndereCases(response: $response);
+			return $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -724,13 +730,15 @@ class ZrcController extends ZgwController {
 	 * @param string $uuid     The resource UUID
 	 *
 	 * @return array|null The zaakUrl and ioUrl, or null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function zioDataBeforeDestroy(string $resource, string $uuid): ?array {
 		if ($resource !== 'zaakinformatieobjecten') {
 			return null;
 		}
 
-		return $this->getZioDataForOioSync(uuid: $uuid);
+		return $this->documentLinks()->getZioDataForOioSync(uuid: $uuid);
 	}//end zioDataBeforeDestroy()
 
 	/**
@@ -740,10 +748,12 @@ class ZrcController extends ZgwController {
 	 * @param array|null   $zioData  The ZIO data read before the delete, null when there is nothing to clean up
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function syncOioAfterDestroy(JSONResponse $response, ?array $zioData): void {
 		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $zioData !== null) {
-			$this->syncDeleteObjectInformatieObject(
+			$this->documentLinks()->syncDeleteObjectInformatieObject(
 				caseUrl: $zioData['zaakUrl'],
 				ioUrl: $zioData['ioUrl']
 			);
@@ -1095,46 +1105,6 @@ class ZrcController extends ZgwController {
 	}//end caseDeleteRefusal()
 
 	/**
-	 * Set relevanteAndereZaken on a single-zaak (show/update/patch) response.
-	 *
-	 * @param JSONResponse $response The zaak response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function enrichCaseRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		return $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
-	}//end enrichCaseRelevanteAndereCases()
-
-	/**
-	 * Set relevanteAndereZaken on every result of a zaken list response.
-	 *
-	 * @param JSONResponse $response The zaken list response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function enrichCasesListRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		return $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
-	}//end enrichCasesListRelevanteAndereCases()
-
-	/**
-	 * Route an inbound relevanteAndereZaken array on a zaak write through the guarded relation service.
-	 *
-	 * @param string               $caseUuid The local UUID of the written zaak.
-	 * @param array<string, mixed> $body     The original (Dutch) request body.
-	 *
-	 * @return JSONResponse|null A 400 validation error, or null on success.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function applyInboundRelevanteAndereCases(string $caseUuid, array $body): ?JSONResponse {
-		return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $caseUuid, body: $body);
-	}//end applyInboundRelevanteAndereCases()
-
-	/**
 	 * The zaak's relevanteAndereZaken, both ways, built on first use.
 	 *
 	 * @return ZrcRelatedCases
@@ -1152,47 +1122,6 @@ class ZrcController extends ZgwController {
 
 		return $this->relatedCases;
 	}//end relatedCases()
-
-	/**
-	 * Create the zaak's ObjectInformatieObject in the DRC for a new ZaakInformatieObject (zrc-005a).
-	 *
-	 * @param string $caseUrl The zaak URL
-	 * @param string $ioUrl The informatieobject URL
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncCreateObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-	}//end syncCreateObjectInformatieObject()
-
-	/**
-	 * The zaak and informatieobject URLs a ZaakInformatieObject links, read before it is deleted.
-	 *
-	 * @param string $uuid The ZaakInformatieObject UUID
-	 *
-	 * @return array|null The zaakUrl and ioUrl, or null if not found
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function getZioDataForOioSync(string $uuid): ?array {
-		return $this->documentLinks()->getZioDataForOioSync(uuid: $uuid);
-	}//end getZioDataForOioSync()
-
-	/**
-	 * Delete the ObjectInformatieObject in DRC when a ZaakInformatieObject is deleted (zrc-005b).
-	 *
-	 * @param string $caseUrl The zaak URL
-	 * @param string $ioUrl The informatieobject URL
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncDeleteObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$this->documentLinks()->syncDeleteObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-	}//end syncDeleteObjectInformatieObject()
 
 	/**
 	 * The DRC document links of this request's zaken, built on first use.
