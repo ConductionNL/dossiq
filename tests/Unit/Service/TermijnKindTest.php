@@ -123,7 +123,7 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstanceWithNoKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, TermKind::ofInstance(['case' => 'c1']));
+		self::assertSame(TermKind::STATUTORY, (new TermKind())->ofInstance(['case' => 'c1']));
 	}//end testAnInstanceWithNoKindReadsAsStatutory()
 
 	/**
@@ -133,8 +133,8 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, TermKind::ofInstance(['kind' => 'something-else']));
-		self::assertFalse(TermKind::isKnown('something-else'));
+		self::assertSame(TermKind::STATUTORY, (new TermKind())->ofInstance(['kind' => 'something-else']));
+		self::assertFalse((new TermKind())->isKnown('something-else'));
 	}//end testAnUnknownKindReadsAsStatutory()
 
 	/**
@@ -199,11 +199,26 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheStatutoryTermIsCitizenVisible(): void {
-		self::assertTrue(TermKind::isCitizenVisible(TermKind::STATUTORY));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::PLANNED));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::INTERNAL));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::PHASE));
+		self::assertTrue((new TermKind())->isCitizenVisible(TermKind::STATUTORY));
+		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::PLANNED));
+		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::INTERNAL));
+		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::PHASE));
 	}//end testOnlyTheStatutoryTermIsCitizenVisible()
+
+	/**
+	 * The citizen read through an instance keeps the rule: an unknown kind reads
+	 * as statutory and is shown, the team's own clocks are not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAnUnknownKindIsShownToTheCitizenAsStatutory(): void {
+		self::assertSame(
+			[['kind' => 'nonsense']],
+			(new TermKind())->citizenVisible([['kind' => TermKind::PHASE], ['kind' => 'nonsense'], ['kind' => TermKind::INTERNAL]])
+		);
+	}//end testAnUnknownKindIsShownToTheCitizenAsStatutory()
 
 	/**
 	 * The citizen read drops the other three kinds rather than labelling them.

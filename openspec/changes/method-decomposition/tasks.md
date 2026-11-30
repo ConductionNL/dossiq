@@ -3392,3 +3392,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `FilledValueTest`, `JsonPreferenceTest`, `CanonicalValueTest`, `StatusPublicLabelsTest` (now through an
         instance) and the suites of the callers (48 files, 317 tests). `StatelessReadersTest` now also holds these four
         to no static method.
+  - [x] 8gw `TermKind`'s readings are instances, as in 8fg and 8gv: `isKnown()`, `ofInstance()`, `isCitizenVisible()`
+        and `citizenVisible()` are instance methods on the stateless vocabulary (its constants stay, and its private
+        constructor went). Their callers (`TermsEndingFirst::isRunningStatutory()`, `PhaseTermService::isRunningPhase()`
+        and `spentPerPhase()`, `InformationRequestService::runningTermFor()` and `suspendedTermFor()`,
+        `CaseTermsService::bindStatutory()`, `bindLeadTime()`, `termsForCase()` and `citizenTermsFor()`,
+        `OneStatutoryTermPerCaseListener::handle()` and `takenOver()`, `CasePhaseTermListener::alreadyClocked()`) call
+        them as `(new TermKind())->...`, so the six class-level StaticAccess suppressions that named TermKind are
+        removed. `CaseTermsService` also reached `TermDefinitions::plannedClock()` statically under that class-level
+        suppression; `TermDefinitions` has collaborators, so that one suppression moved onto `bindPlanned()`, the one
+        method that calls it (`@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 139; `.debt-baseline.json` 143 to 139).
+        No behaviour changes. phpmd: no finding on the seven files under `phpmd.xml` (with `--strict`, only the
+        narrowed `bindPlanned()` one). Characterisation, green before and after: the 55 suites that name TermKind or
+        one of the six callers (369 tests, among them `TermijnKindTest`, `RemedyTermBindingTest`, `PhaseTermTest`,
+        `TermsEndingFirstTest`, `OneStatutoryTermPerCaseListenerTest`, `CasePhaseTermListenerTest`).
+        `StatelessReadersTest` now also holds TermKind to no static method, and `TermijnKindTest` pins the citizen read
+        through an instance (an unknown kind shows as statutory, a phase and an internal target do not).

@@ -58,11 +58,6 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/termijn-binding/spec.md
  * @spec openspec/specs/termijn-reporting/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: four
- * constants and four pure predicates over an array, with no state, no I/O and
- * nothing to inject. Making it an instance would add a constructor dependency
- * to every class that names a kind, to hide a `::` behind a `->`.
  */
 class CaseTermsService implements CaseTermsServiceInterface {
 	/**
@@ -143,6 +138,10 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @param CaseTermBinding $binding The case's clocks.
 	 *
 	 * @return array<string, mixed>|null The instance, or null when neither declares one.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `TermDefinitions::plannedClock()` is a pure function of the two values
+	 *  handed to it, on a class whose collaborators this service does not hold (narrowed from the class-level
+	 *  suppression in method-decomposition 8gw, where the TermKind readings became instance calls).
 	 */
 	private function bindPlanned(CaseTermBinding $binding): ?array {
 		$plannedExtra = [];
@@ -200,6 +199,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<string, mixed>|null The instance, or null when no fixed date is declared.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function bindStatutory(CaseTermBinding $binding): ?array {
 		$fixed = (string)$binding->declared['fixedEndDate'];
@@ -210,7 +210,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 		$end = $this->sources->timers->rollTermEndFor(date: new DateTimeImmutable($fixed))->format('Y-m-d');
 		$existing = $this->sources->termService->getTermijnInstanceForZaak(caseId: $binding->caseId);
 
-		if ($existing !== null && TermKind::ofInstance($existing) === TermKind::STATUTORY) {
+		if ($existing !== null && (new TermKind())->ofInstance($existing) === TermKind::STATUTORY) {
 			return $this->restateStatutoryEnd(existing: $existing, end: $end);
 		}
 
@@ -294,6 +294,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<string, mixed>|null The instance, or null when nothing is declared.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function bindLeadTime(
 		string $caseId,
@@ -303,7 +304,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 		array $extra = [],
 		string $mode = WorkingDayRoll::MODE_CALENDAR_DAYS,
 	): ?array {
-		if ($days <= 0 || TermKind::isKnown($kind) === false) {
+		if ($days <= 0 || (new TermKind())->isKnown($kind) === false) {
 			return null;
 		}
 
@@ -358,13 +359,14 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 *               pauseReason: string, pauseWaitingOn: string, chasesSent: int}>
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function termsForCase(string $caseId, ?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(0, 0);
 
 		$terms = [];
 		foreach ($this->sources->termService->instancesForCase(caseId: $caseId) as $row) {
-			$kind = TermKind::ofInstance($row);
+			$kind = (new TermKind())->ofInstance($row);
 			$end = (string)($row['endDateCurrent'] ?? ($row['endDateCalculated'] ?? ''));
 			$daysLeft = $this->daysLeft(end: $end, today: $today);
 
@@ -378,7 +380,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 				'plannedStartDate' => (string)($row['plannedStartDate'] ?? ''),
 				'daysLeft' => $daysLeft,
 				'overdue' => ($end !== '' && $daysLeft < 0 && $this->isRunning(row: $row) === true),
-				'citizenVisible' => TermKind::isCitizenVisible($kind),
+				'citizenVisible' => (new TermKind())->isCitizenVisible($kind),
 				// A suspended clock reads differently from a stopped one: the
 				// panel has to say WHY it stopped and what has been tried since,
 				// or a handler looking at a case that has sat still for nine
@@ -549,9 +551,10 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<int, array<string, mixed>> The statutory term, and nothing else.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function citizenTermsFor(string $caseId, ?DateTimeImmutable $now = null): array {
-		return TermKind::citizenVisible($this->termsForCase(caseId: $caseId, now: $now));
+		return (new TermKind())->citizenVisible($this->termsForCase(caseId: $caseId, now: $now));
 	}//end citizenTermsFor()
 
 	/**

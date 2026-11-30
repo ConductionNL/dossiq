@@ -45,9 +45,6 @@ use Throwable;
 /**
  * Withdraws the statutory term a newly written one takes over from.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: the four
- *                                       kinds and the reading of an absent one.
- *
  * @spec openspec/specs/termijn-binding/spec.md
  *
  * @template-implements IEventListener<Event>
@@ -87,6 +84,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$entity = $this->createdTermInstance(event: $event);
@@ -96,7 +94,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 
 		$written = (array)$entity->getObject();
 		$caseId  = $this->referenced(value: ($written['case'] ?? ''));
-		if ($caseId === '' || TermKind::ofInstance(instance: $written) !== TermKind::STATUTORY) {
+		if ($caseId === '' || (new TermKind())->ofInstance(instance: $written) !== TermKind::STATUTORY) {
 			return;
 		}
 
@@ -160,11 +158,13 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @param string               $writtenId The new term's id.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function takenOver(array $other, string $id, string $writtenId): bool {
 		return $id !== ''
 			&& $id !== $writtenId
-			&& TermKind::ofInstance(instance: $other) === TermKind::STATUTORY
+			&& (new TermKind())->ofInstance(instance: $other) === TermKind::STATUTORY
 			&& in_array((string)($other['status'] ?? ''), self::RUNNING, true) === true;
 	}//end takenOver()
 
