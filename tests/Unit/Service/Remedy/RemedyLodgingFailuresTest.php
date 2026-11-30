@@ -22,16 +22,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Remedy;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The failure and edge paths of a lodging.
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 class RemedyLodgingFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
-	private BezwaarCreationHook $hook;
+	private RoleLinkServiceInterface $links;
 
 	private LoggerInterface $logger;
 
@@ -57,10 +57,11 @@ class RemedyLodgingFailuresTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => $termDays, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']);
 
-		$this->hook   = $this->createMock(BezwaarCreationHook::class);
+		$this->links   = $this->createMock(RoleLinkServiceInterface::class);
+		$this->links->method('roleTo')->willReturn('contests');
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new RemedyLodging(settingsService: $settings, caseRemedy: $remedy, objections: $this->hook, logger: $this->logger, dates: $this->caseDates());
+		return new RemedyLodging(settingsService: $settings, caseRemedy: $remedy, links: $this->links, logger: $this->logger, dates: $this->caseDates());
 	}
 
 	private function objects(): RemedyObjectServiceDouble {
@@ -101,7 +102,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 		};
 		$objects->decisions = $this->objects()->decisions;
 		$lodging            = $this->lodging($objects);
-		$this->hook->expects($this->never())->method('onBezwaarCreated');
+		$this->links->expects($this->never())->method('link');
 
 		$this->expectExceptionObject(new RuntimeException('The remedy case could not be opened'));
 		$lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'x']);
@@ -118,7 +119,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 		};
 		$objects->decisions = $this->objects()->decisions;
 		$lodging            = $this->lodging($objects);
-		$this->hook->method('onBezwaarCreated')->willThrowException(new RuntimeException('objection refused'));
+		$this->links->method('link')->willThrowException(new RuntimeException('objection refused'));
 		$this->logger->expects($this->once())->method('error')->with(
 			'A remedy case whose objection failed could not be deleted again',
 			['app' => 'dossiq', 'caseId' => 'bezwaar-1', 'error' => 'locked']
@@ -130,9 +131,9 @@ class RemedyLodgingFailuresTest extends TestCase {
 
 	public function testARemedyWithoutATermIsAlwaysTimely(): void {
 		$lodging = $this->lodging($this->objects(), termDays: 0);
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-1', 'decision-1', $this->callback(static fn (array $p): bool => $p['isTimely'] === true))
-			->willReturn(['id' => 'objection-1']);
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['isTimely'] === true))
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$this->assertTrue($lodging->lodge('woo-1', ['receivedDate' => '2030-01-01', 'receivedChannel' => 'brief', 'grounds' => 'x'])['isTimely']);
 	}

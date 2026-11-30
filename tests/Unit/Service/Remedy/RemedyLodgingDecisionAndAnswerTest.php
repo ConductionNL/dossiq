@@ -22,17 +22,17 @@ namespace OCA\Dossiq\Tests\Unit\Service\Remedy;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The newest decision, the first date it was made known on, a disabled remedy, and the answer's fallbacks.
@@ -45,9 +45,9 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	/**
-	 * @var BezwaarCreationHook&MockObject
+	 * @var RoleLinkServiceInterface&MockObject
 	 */
-	private BezwaarCreationHook $hook;
+	private RoleLinkServiceInterface $links;
 
 	/**
 	 * Build the service around the given object service and remedy declaration.
@@ -70,12 +70,13 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			$remedy + ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']
 		);
 
-		$this->hook = $this->createMock(BezwaarCreationHook::class);
+		$this->links = $this->createMock(RoleLinkServiceInterface::class);
+		$this->links->method('roleTo')->willReturn('contests');
 
 		return new RemedyLodging(
 			settingsService: $settings,
 			caseRemedy: $caseRemedy,
-			objections: $this->hook,
+			links: $this->links,
 			logger: $this->createMock(LoggerInterface::class),
 			dates: ($dates ?? $this->caseDates()),
 		);
@@ -95,9 +96,9 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			['id' => 'decision-oldest', 'decisionDate' => '2026-01-15'],
 		];
 		$lodging = $this->lodging(objects: $objects);
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-1', 'decision-newest', $this->anything())
-			->willReturn(['id' => 'objection-1']);
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-1', 'contests', 'decision-newest', $this->anything())
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$lodging->lodge('woo-1', ['receivedDate' => '2026-11-10', 'receivedChannel' => 'form', 'grounds' => 'x']);
 	}//end testTheNewestDecisionIsTheContestedOne()
@@ -111,7 +112,7 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 		$objects            = new RemedyObjectServiceDouble();
 		$objects->decisions = [['id' => 'decision-1', 'decisionDate' => '2026-10-30']];
 		$lodging            = $this->lodging(objects: $objects, remedy: ['enabled' => false]);
-		$this->hook->expects($this->never())->method('onBezwaarCreated');
+		$this->links->expects($this->never())->method('link');
 
 		try {
 			$lodging->lodge('woo-1', ['receivedChannel' => 'brief', 'grounds' => 'x']);
@@ -166,9 +167,9 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 		$objects->decisions = [['id' => 'decision-1', 'decisionDate' => $dates->today()->modify('-3 days')->format('Y-m-d')]];
 		$lodging            = $this->lodging(objects: $objects, dates: $dates);
 		$today              = $dates->today()->format('Y-m-d');
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-1', 'decision-1', $this->callback(static fn (array $p): bool => $p['receivedDate'] === $today && $p['isTimely'] === true))
-			->willReturn(['id' => 'objection-1']);
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['receivedDate'] === $today && $p['isTimely'] === true))
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedChannel' => 'balie', 'grounds' => 'x']);
 
@@ -215,9 +216,9 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 		};
 		$objects->decisions = [['id' => 'decision-1', 'decisionDate' => '2026-10-30']];
 		$lodging            = $this->lodging(objects: $objects, remedy: ['kind' => 'beroep']);
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
-			->with('bezwaar-uuid', 'decision-1', $this->anything())
-			->willReturn(['uuid' => 'objection-uuid']);
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-uuid', 'contests', 'decision-1', $this->anything())
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['uuid' => 'objection-uuid']]);
 
 		$answer = $lodging->lodge('woo-7', ['receivedDate' => '2026-11-03', 'receivedChannel' => 'email', 'grounds' => 'x']);
 
@@ -234,13 +235,14 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 		$objects            = new RemedyObjectServiceDouble();
 		$objects->decisions = [['id' => 'decision-1', 'publicationDate' => '2026-11-02']];
 		$lodging            = $this->lodging(objects: $objects);
-		$this->hook->expects($this->once())->method('onBezwaarCreated')
+		$this->links->expects($this->once())->method('link')
 			->with(
 				'bezwaar-1',
+				'contests',
 				'decision-1',
 				$this->callback(static fn (array $p): bool => $p['isTimely'] === false && $p['receivedDate'] === '2027-03-01' && $p['grounds'] === 'x')
 			)
-			->willReturn([]);
+			->willReturn(['linkedCase' => 'woo-1', 'record' => []]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2027-03-01', 'isTimely' => true, 'receivedChannel' => 'brief', 'grounds' => 'x']);
 

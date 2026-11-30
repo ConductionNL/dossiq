@@ -40,6 +40,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\CaseRegisterReads;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -105,6 +106,36 @@ class RoleLinkService implements RoleLinkServiceInterface {
 
 		return ['roles' => $answer, 'missing' => $missing];
 	}//end rolesFor()
+
+	/**
+	 * The role a case's case type declares to link it to an object of this schema
+	 * with a record of its own, such as the role a remedy case contests a decision by.
+	 *
+	 * @param string $caseId       The case uuid.
+	 * @param string $targetSchema The settings key of the target schema, such as `decision_schema`.
+	 *
+	 * @return string|null The role, or null when the case type declares none.
+	 *
+	 * @throws RuntimeException When the case or its case type cannot be read.
+	 *
+	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
+	 */
+	public function roleTo(string $caseId, string $targetSchema): ?string {
+		$location = new RoleLinkRegister(
+			objectService: $this->reads()->objectService(),
+			register: $this->settingsService->getConfigValue(key: 'register'),
+		);
+		foreach ($this->definitionsFor(location: $location, caseId: $caseId) as $definition) {
+			if ($definition->target === RoleLinkDefinition::TARGET_OBJECT
+				&& $definition->targetSchema === $targetSchema
+				&& $definition->opensRecord() === true
+			) {
+				return $definition->role;
+			}
+		}
+
+		return null;
+	}//end roleTo()
 
 	/**
 	 * Link a case with a role to the target the caller names.
@@ -258,9 +289,10 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	/**
 	 * Write the record the role opens, when it opens one.
 	 *
-	 * Caller fields first, then the case, the target and the actor the server
-	 * resolved, so a caller can never point the record elsewhere nor name who
-	 * registered it. Linking twice answers the record already there.
+	 * Caller fields first (without an id, a uuid, `@self` or a status), then the
+	 * case, the target and the actor the server resolved, so a caller can never
+	 * point the record elsewhere nor name who registered it. Linking twice answers
+	 * the record already there.
 	 *
 	 * @param RoleLinkScope   $scope   The object service and register, and the role.
 	 * @param RoleLinkRequest $request The linked case, the target and the caller fields.
@@ -268,6 +300,8 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @return array<string, mixed>|null The record, or null when the role opens none.
 	 *
 	 * @throws RuntimeException When the record schema is not configured.
+	 *
+	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function openRecord(RoleLinkScope $scope, RoleLinkRequest $request): ?array {
 		$definition = $scope->definition;
@@ -294,7 +328,9 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			return $existing[0];
 		}
 
-		$record = $request->payload;
+		// The caller's fields, without an id or a status: the record is new and
+		// starts in its schema's initial status.
+		$record = array_diff_key($request->payload, CallerIdentity::KEYS + ['status' => true]);
 		$record[$definition->recordCaseField]   = $caseId;
 		$record[$definition->recordTargetField] = $targetId;
 		if ($definition->recordActorField !== null) {

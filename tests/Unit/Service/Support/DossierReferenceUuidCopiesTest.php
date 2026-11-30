@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\DossierCompiler;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -36,7 +35,6 @@ use stdClass;
 /**
  * Both copies read the same uuid from the same reference.
  *
- * @covers \OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook
  * @covers \OCA\Dossiq\Service\DossierCompiler
  *
  * @spec openspec/specs/case-management/spec.md
@@ -65,7 +63,7 @@ class DossierReferenceUuidCopiesTest extends TestCase {
 			'an object' => [new stdClass(), ''],
 		];
 		$cases = [];
-		foreach ([BezwaarCreationHook::class, DossierCompiler::class] as $class) {
+		foreach ([DossierCompiler::class] as $class) {
 			foreach ($references as $label => [$value, $expected]) {
 				$cases[$class . ' ' . $label] = [$class, $value, $expected];
 			}
