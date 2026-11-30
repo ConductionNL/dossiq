@@ -70,6 +70,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'RewriteRenamedLayoutIds' => 'rewrites renamed ids in stored buildiq arrangements; a fresh install has none',
 		'MigratePayoutRowsToFinance' => 'hands the payout rows dossiq kept to the finance app; a fresh install has none',
 		'MoveTenantQuotaLimitsOntoOrganisation' => 'rewrites existing tenant quota rows; a fresh install has none',
+		'ReportTemplatesConnection' => 'reports the templates row on rows integriq made before; a fresh install reports it from the AppEnableEvent that creates the row',
 		'RestoreDeclaredBackgroundJobs' => 'puts back declared jobs cron dropped; a fresh install lists every declared job itself',
 		'RecolourShippedStatusTypes' => 'recolours status rows an earlier version seeded; a fresh install seeds them in their board colour',
 		'RenameDutchDeadlineColumns' => 'renames columns over existing rows',
