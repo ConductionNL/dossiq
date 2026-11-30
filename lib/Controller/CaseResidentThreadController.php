@@ -5,14 +5,10 @@
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://conduction.nl
- *
- * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
+ * @spec     openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,7 +19,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -31,7 +26,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Answers the conversation with the resident on one case, for a reader of the case only.
@@ -43,18 +37,14 @@ class CaseResidentThreadController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                 $request         The request.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case access check.
-	 * @param IUserSession             $userSession     The session.
-	 * @param CaseResidentThread       $thread          The thread reader.
-	 * @param IL10N                    $l10n            The translations.
+	 * @param IRequest           $request The request.
+	 * @param CaseResidentThread $thread  The thread, read for the signed-in reader.
+	 * @param IL10N              $l10n    The translations.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
-		private readonly IUserSession $userSession,
 		private readonly CaseResidentThread $thread,
 		private readonly IL10N $l10n,
 	) {
@@ -62,7 +52,7 @@ class CaseResidentThreadController extends Controller {
 	}//end __construct()
 
 	/**
-	 * The contact moments and portal messages of the case: `{results: [...]}`.
+	 * The contact moments and portal messages of the case: `{results: [...]}`, or 403.
 	 *
 	 * @param string $id The case UUID.
 	 *
@@ -72,18 +62,14 @@ class CaseResidentThreadController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		$rows = $this->thread->forReader(caseId: $id);
+		if ($rows === null) {
 			return new JSONResponse(
 				['error' => 'no-case-access', 'message' => $this->l10n->t('You do not have access to this case')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
 
-		return new JSONResponse(['results' => $this->thread->forCase(caseId: $id)]);
+		return new JSONResponse(['results' => $rows]);
 	}//end index()
 }//end class

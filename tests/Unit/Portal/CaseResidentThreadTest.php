@@ -20,8 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Portal\CaseResidentThread;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * REQ-PORTAL-RT-01: a resident's portal reply is listed on the case's Contact tab.
@@ -112,4 +117,26 @@ class CaseResidentThreadTest extends TestCase {
 		$this->assertSame(expected: 'outbound', actual: $entries[0]['direction']);
 		$this->assertSame(expected: 'behandelaar', actual: $entries[0]['kccEmployeeId']);
 	}//end testAHandlerMessageNotLoggedIsOutboundByItsSender()
+
+	/**
+	 * Nobody gets a thread for a case they may not read, and nothing is read for them.
+	 *
+	 * @return void
+	 */
+	public function testACallerWhoMayNotReadTheCaseGetsNoThread(): void {
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+		$settings->expects($this->never())->method(constraint: 'getObjectService');
+
+		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$guard->expects($this->any())->method(constraint: 'hasCaseReadAccess')->willReturn(value: false);
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$reader = $this->createMock(originalClassName: IUser::class);
+		$session->expects($this->any())->method(constraint: 'getUser')->willReturnOnConsecutiveCalls(null, $reader);
+
+		$thread = new CaseResidentThread(settingsService: $settings, caseAccessGuard: $guard, userSession: $session, logger: new NullLogger());
+
+		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
+		$this->assertNull(actual: $thread->forReader(caseId: 'case-1'));
+	}//end testACallerWhoMayNotReadTheCaseGetsNoThread()
 }//end class

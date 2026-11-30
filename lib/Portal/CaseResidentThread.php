@@ -5,25 +5,23 @@
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
+ * @spec     openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @link https://conduction.nl
- *
- * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -46,23 +44,16 @@ use Throwable;
  * sends as an outbound webformulier contact moment at the message's own
  * `sentAt`; such a handler message is then shown as that contact moment only.
  *
- * WHO MAY READ. The controller checks the caller may read the case. Contact
- * moments are read as the caller, as the widget read them before. The case's
- * portal messages are read as the system for this one case: a resident's
- * message is written through the portal, where the handler's own RBAC scope
- * does not reach, and every row is checked against the case id.
+ * WHO MAY READ. Only a signed-in user who may read the case gets a thread.
+ * Contact moments are then read as that user, as the widget read them before.
+ * The case's portal messages are read as the system for this one case: a
+ * resident's message is written through the portal, where the handler's own
+ * RBAC scope does not reach, and every row is checked against the case id.
  *
  * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
  */
 class CaseResidentThread {
 	use SearchesObjects;
-
-	/**
-	 * The most rows read per kind.
-	 *
-	 * @var integer
-	 */
-	private const LIMIT = 200;
 
 	/**
 	 * The channel a portal message travels through, in the contact moment's words.
@@ -75,35 +66,41 @@ class CaseResidentThread {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register and schemas.
-	 * @param LoggerInterface          $logger          Logger.
+	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case read check.
+	 * @param IUserSession             $userSession     Who is asking.
+	 * @param LoggerInterface          $logger          Where an unreadable store is reported.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
+		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * The thread of one case, in the order the stores answered (the widget sorts by time).
+	 * The thread of one case for the signed-in reader, or null when they may not read the case.
 	 *
-	 * @param string $caseId The case, already proven readable by the caller.
+	 * @param string $caseId The case.
 	 *
-	 * @return array<int, array<string, mixed>> The contact moments as stored, then the portal messages in their words.
+	 * @return array<int, array<string, mixed>>|null The contact moments as stored, then the portal messages in their words.
 	 *
 	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
 	 */
-	public function forCase(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		if (trim($caseId) === '' || $objectService === null || $register === '') {
-			return [];
+	public function forReader(string $caseId): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null || $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+			return null;
 		}
 
-		$moments = $this->contactMoments(objectService: $objectService, register: $register, caseId: $caseId);
-		$messages = $this->portalMessages(scope: new PortalCaseScope(objectService: $objectService, register: $register, caseId: $caseId));
+		$moments = $this->rowsOf(schemaKey: 'contactmoment_schema', filters: ['case' => $caseId], asSystem: false);
+		$messages = array_filter(
+			$this->rowsOf(schemaKey: 'portaal_bericht_schema', filters: ['caseId' => $caseId], asSystem: true),
+			static fn (array $row): bool => ($row['caseId'] ?? null) === $caseId
+		);
 
-		return array_merge($moments, self::messagesNotLogged(messages: $messages, moments: $moments));
-	}//end forCase()
+		return array_merge($moments, self::messagesNotLogged(messages: array_values($messages), moments: $moments));
+	}//end forReader()
 
 	/**
 	 * The portal messages not already shown as a logged contact moment, in the contact moment's words.
@@ -123,10 +120,11 @@ class CaseResidentThread {
 			}
 		}
 
+		$logged = array_filter($logged);
 		$entries = [];
 		foreach ($messages as $message) {
 			$outbound = (($message['direction'] ?? '') === 'handler_to_citizen');
-			if ($outbound === true && in_array(self::instant(value: $message['sentAt'] ?? null), array_filter($logged), true) === true) {
+			if ($outbound === true && in_array(self::instant(value: $message['sentAt'] ?? null), $logged, true) === true) {
 				continue;
 			}
 
@@ -146,11 +144,9 @@ class CaseResidentThread {
 	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	public static function asMoment(array $message): array {
-		$outbound = (($message['direction'] ?? '') === 'handler_to_citizen');
-		$attachments = array_filter((array)($message['attachments'] ?? []), 'is_string');
 		$direction = 'inbound';
 		$employee = '';
-		if ($outbound === true) {
+		if (($message['direction'] ?? '') === 'handler_to_citizen') {
 			$direction = 'outbound';
 			$employee = (string)($message['senderRef'] ?? '');
 		}
@@ -163,7 +159,7 @@ class CaseResidentThread {
 			'startTime' => (string)($message['sentAt'] ?? ($message['@self']['created'] ?? '')),
 			'message' => (string)($message['content'] ?? ''),
 			'subject' => (string)($message['subject'] ?? ''),
-			'attachmentCount' => count($attachments),
+			'attachmentCount' => count(array_filter((array)($message['attachments'] ?? []), 'is_string')),
 			'callerIdentification' => (string)($message['senderName'] ?? ''),
 			'kccEmployeeId' => $employee,
 			'readByRecipientAt' => ($message['readByRecipientAt'] ?? null),
@@ -178,11 +174,11 @@ class CaseResidentThread {
 	 * @return int|null The unix time, or null when it is no date.
 	 */
 	private static function instant(mixed $value): ?int {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
+		$time = false;
+		if (is_string($value) === true && trim($value) !== '') {
+			$time = strtotime($value);
 		}
 
-		$time = strtotime($value);
 		if ($time === false) {
 			return null;
 		}
@@ -191,58 +187,32 @@ class CaseResidentThread {
 	}//end instant()
 
 	/**
-	 * The contact moments on the case, read as the caller.
+	 * The rows of one configured schema in the app's register; none when the store cannot answer.
 	 *
-	 * @param object $objectService The OpenRegister object service.
-	 * @param string $register      The register.
-	 * @param string $caseId        The case.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function contactMoments(object $objectService, string $register, string $caseId): array {
-		$schema = $this->settingsService->getConfigValue('contactmoment_schema');
-		if ($schema === '') {
-			return [];
-		}
-
-		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['case' => $caseId, '_limit' => self::LIMIT]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq: the contact moments of a case could not be read', ['reason' => $e->getMessage()]);
-			return [];
-		}
-	}//end contactMoments()
-
-	/**
-	 * The portal messages stored against the case, read as the system for this case only.
-	 *
-	 * @param PortalCaseScope $scope The object service, register and case.
+	 * @param string               $schemaKey The setting that names the schema.
+	 * @param array<string, mixed> $filters   The object-field filters.
+	 * @param bool                 $asSystem  Whether to read past the caller's scope.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function portalMessages(PortalCaseScope $scope): array {
-		$schema = $this->settingsService->getConfigValue('portaal_bericht_schema');
-		if ($schema === '') {
+	private function rowsOf(string $schemaKey, array $filters, bool $asSystem): array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue($schemaKey);
+		if ($objectService === null || $register === '' || $schema === '') {
 			return [];
 		}
 
+		$filters['_limit'] = 200;
 		try {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $scope->objectService,
-				register: $scope->register,
-				schema: $schema,
-				filters: ['caseId' => $scope->caseId, '_limit' => self::LIMIT]
-			);
+			if ($asSystem === true) {
+				return $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+			}
+
+			return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq: the portal messages of a case could not be read', ['reason' => $e->getMessage()]);
+			$this->logger->warning('Dossiq: the resident thread could not read '.$schemaKey, ['reason' => $e->getMessage()]);
 			return [];
 		}
-
-		return array_values(array_filter($rows, static fn (array $row): bool => ($row['caseId'] ?? null) === $scope->caseId));
-	}//end portalMessages()
+	}//end rowsOf()
 }//end class
