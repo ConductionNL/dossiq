@@ -75,6 +75,8 @@
             "type": "string",
             "format": "date",
             "readOnly": true,
+            "matchType": "range",
+            "inputControl": "date-range",
             "visible": false,
             "title": "Term signal from",
             "description": "The day the case enters the last quarter of its term, written by the termSignalFrom calculation. Declared as a property so OpenRegister gives the materialised value a column: a materialised calculation without a property has no column to land in, so the Deadline signals filter (termSignalFrom lte today) matched nothing on every case."
