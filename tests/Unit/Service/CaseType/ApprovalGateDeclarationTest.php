@@ -41,7 +41,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	public function testDeclaredOnKeepsEnabledRowsWithAnAct(): void {
 		$caseType = [
 			ApprovalGateDeclaration::DECLARATION => [
-				['act' => ' close ', 'decisionType' => ' dt-close ', 'label' => ' Sluiten '],
+				['act' => ' close ', 'decisionType' => ' dt-close ', 'label' => ' Sluiten ', 'governanceBody' => ' body-ops-1 '],
 				['act' => 'reopen', 'decisionType' => 'dt-reopen'],
 				['act' => '   ', 'decisionType' => 'dt-blank'],
 				['act' => 'archive', 'decisionType' => 'dt-archive', 'enabled' => false],
@@ -52,9 +52,9 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['act' => 'close', 'decisionType' => 'dt-close', 'label' => 'Sluiten'],
-				['act' => 'reopen', 'decisionType' => 'dt-reopen', 'label' => 'dt-reopen'],
-				['act' => 'extend', 'decisionType' => 'dt-extend', 'label' => 'dt-extend'],
+				['act' => 'close', 'decisionType' => 'dt-close', 'label' => 'Sluiten', 'governanceBody' => 'body-ops-1'],
+				['act' => 'reopen', 'decisionType' => 'dt-reopen', 'label' => 'dt-reopen', 'governanceBody' => ''],
+				['act' => 'extend', 'decisionType' => 'dt-extend', 'label' => 'dt-extend', 'governanceBody' => ''],
 			],
 			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
 		);
@@ -69,7 +69,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 		$caseType = [ApprovalGateDeclaration::DECLARATION => '[{"act":"close","decisionType":"dt-1","label":"Close"}]'];
 
 		$this->assertSame(
-			expected: [['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'Close']],
+			expected: [['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'Close', 'governanceBody' => '']],
 			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
 		);
 	}//end testDeclaredOnReadsAJsonString()

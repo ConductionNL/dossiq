@@ -79,6 +79,36 @@ function headers(token: string): Record<string, string> {
 	return { requesttoken: token, 'Content-Type': 'application/json' }
 }
 
+/** decidiq's governance bodies, in OpenRegister. */
+const GOVERNANCE_BODIES = '/index.php/apps/openregister/api/objects/decidiq/governance-body'
+
+/** The operations-domain body this run's gates name; '' until made, or without decidiq. */
+let operationsBody = ''
+
+/**
+ * The governance body the gates of this run name: one body in the operations
+ * domain, where a decision may be decided without a vote or a chair. A gate
+ * approval is decided under its body's domain; raised without one, decidiq
+ * files it under the restricted domain where nothing can be decided
+ * (decision 30 Nov 2026, option a: the e2e seeds an operations-domain body).
+ *
+ * @param request Authenticated request context.
+ * @param token   CSRF request-token.
+ * @return The body's id, or '' when decidiq is not installed.
+ */
+async function operationsBodyId(request: APIRequestContext, token: string): Promise<string> {
+	if (operationsBody !== '' || !(await appEnabled(request, 'decidiq'))) {
+		return operationsBody
+	}
+	const res = await request.post(GOVERNANCE_BODIES, {
+		headers: { ...headers(token), 'OCS-APIRequest': 'true' },
+		data: { name: `${RUN_PREFIX} Teamleiders`, bodyType: 'operational', domain: 'operations' },
+	})
+	expect(res.ok(), `governance body -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	operationsBody = objectId(await res.json())
+	return operationsBody
+}
+
 test.describe('decision outcomes on the case', () => {
 	test.describe.configure({ mode: 'serial' })
 
@@ -88,6 +118,11 @@ test.describe('decision outcomes on the case', () => {
 			await tryDeleteObject(request, token, schema, id)
 		}
 		await cleanupRunObjects(request, token)
+		if (operationsBody !== '') {
+			await request.delete(`${GOVERNANCE_BODIES}/${operationsBody}`, {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			})
+		}
 	})
 
 	/**
@@ -97,7 +132,11 @@ test.describe('decision outcomes on the case', () => {
 	 * @param token   CSRF request-token.
 	 * @return The machine and a case in its first status.
 	 */
-	async function gatedCase(request: APIRequestContext, token: string) {
+	async function gatedCase(
+		request: APIRequestContext,
+		token: string,
+		governanceBody?: string,
+	) {
 		const machine = await seedStateMachine(request, token)
 		await updateObject(request, token, 'caseType', machine.caseTypeId, {
 			approvalGates: [
@@ -109,6 +148,7 @@ test.describe('decision outcomes on the case', () => {
 					// answers 503 'could not reach the approval service'.
 					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
+					governanceBody: governanceBody ?? (await operationsBodyId(request, token)),
 				},
 			],
 		})
@@ -211,6 +251,22 @@ test.describe('decision outcomes on the case', () => {
 	})
 
 	// @spec openspec/specs/besluitvorming-leaf/spec.md#an-approved-case-proceeds
+	// @spec openspec/specs/besluitvorming-leaf/spec.md#a-gate-that-names-no-governance-body-is-refused
+	test('a gate that names no governance body is refused, and the refusal names the body', async ({
+		request,
+	}) => {
+		const token = await getRequestToken(request)
+		const { caseId } = await gatedCase(request, token, '')
+
+		const raised = await request.post(`${DOSSIQ_API}/case/${caseId}/approvals/t1`, {
+			headers: headers(token),
+		})
+		expect(raised.status(), await raised.text()).toBe(422)
+		const body = await raised.json()
+		expect(JSON.stringify(body)).toContain('approval-governance-body-missing')
+		expect(JSON.stringify(body)).toContain('governance body')
+	})
+
 	test('an approval decidiq reports as granted lets the besluit through', async ({
 		request,
 	}) => {
