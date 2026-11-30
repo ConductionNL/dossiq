@@ -26,7 +26,8 @@ const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).
 function sectionsOf(tab) {
 	const at = admin.indexOf(`<template #tab-${tab}>`)
 	const end = admin.indexOf('\n\t\t</template>', at)
-	return [...admin.slice(at, end).matchAll(/\n\t\t\t\tid="(section-[\w-]+)"/g)].map((m) => m[1])
+	// A section low on the tab may sit one level deeper, inside WhenNearView.
+	return [...admin.slice(at, end).matchAll(/\n\t\t\t\tid="(section-[\w-]+)"|<WhenNearView[^>]*>\n\t\t\t\t<\w+\n\t\t\t\t\tid="(section-[\w-]+)"/g)].map((m) => m[1] ?? m[2])
 }
 
 const ADVANCED = [

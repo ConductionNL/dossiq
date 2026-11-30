@@ -1,0 +1,12 @@
+{
+  "id": "93195665-8983-5bf1-9e21-ab78cb44d591",
+  "title": "LEI aanvragen of verlengen",
+  "description": "Aanvragen, betalen, controleren, uitgeven.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\": \"1a45d0f1-8323-5fa9-b459-1398ef628c37\", \"title\": \"Bestelling registreren\", \"order\": 1, \"isRequired\": true, \"description\": \"Leg vast wat er is besteld en voor welke onderneming.\", \"status\": \"1da2b087-ed16-5dad-bd0d-5d99bef7e1d8\"}, {\"id\": \"071c9dbc-1bd8-5576-a194-0927d034d905\", \"title\": \"Betaling controleren\", \"order\": 2, \"isRequired\": true, \"description\": \"Controleer de betaling en lever het product.\", \"status\": \"612ff204-7d10-55d3-9ed8-8966cb4cade2\"}]",
+  "transitions": "[{\"id\": \"21e76b47-b7a2-5332-a7e3-303aa7b66540\", \"label\": {\"nl\": \"Betaling ontvangen\", \"en\": \"Payment received\"}, \"guards\": [{\"type\": \"requiredField\", \"field\": \"datumBetaling\"}], \"fromStatus\": \"1da2b087-ed16-5dad-bd0d-5d99bef7e1d8\", \"toStatus\": \"612ff204-7d10-55d3-9ed8-8966cb4cade2\", \"automaticActions\": []}, {\"id\": \"3a171b84-e748-517d-b5ae-e19ae3059375\", \"label\": {\"nl\": \"LEI uitgeven\", \"en\": \"Issue the LEI\"}, \"guards\": [{\"type\": \"requiredField\", \"field\": \"leiCode\"}, {\"type\": \"requiredField\", \"field\": \"verlengdatum\"}], \"fromStatus\": \"612ff204-7d10-55d3-9ed8-8966cb4cade2\", \"toStatus\": \"307f5fc3-83d4-53f4-9eec-81676cd04b49\", \"automaticActions\": [{\"type\": \"notify\", \"roleName\": \"Bestuurder\", \"message\": \"Uw LEI is uitgegeven. Verleng die voor de verlengdatum.\"}]}, {\"id\": \"2b3900cc-2719-5d5a-8227-60828928e4ad\", \"label\": {\"nl\": \"Aanvraag annuleren\", \"en\": \"Cancel the application\"}, \"guards\": [], \"fromStatus\": \"1da2b087-ed16-5dad-bd0d-5d99bef7e1d8\", \"toStatus\": \"a1974c92-e43a-57a9-87ba-fb80ca3526b9\", \"automaticActions\": []}]",
+  "caseType": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
+  "lifecycleStatus": "published"
+}

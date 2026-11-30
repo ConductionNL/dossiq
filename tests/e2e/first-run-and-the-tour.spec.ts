@@ -161,6 +161,8 @@ test.describe('the first run names the minimum', () => {
 
 		await page.goto(mail.screen)
 		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
+		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
 		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
 	})
 

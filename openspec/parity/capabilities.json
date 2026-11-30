@@ -13011,7 +13011,7 @@
 					"openspec/specs/deelzaak-support :: Parent case breadcrumb navigation",
 					"openspec/specs/related-case-linking :: Peer relations MUST be bidirectionally consistent"
 				],
-				"plan": "openspec/changes/linked-case-with-a-role"
+				"plan": "openspec/changes/archive/2026-11-30-linked-case-with-a-role"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/CaseDetailView.vue:225,257 Opret undersag opens CreateSubCaseDialog and the Sagshierarki tab renders CaseHierarchyTab; CaseEntity parentCaseId. Hierarchy only, no sideways related-case link | round 2 drive: procest/opencase/round2/pages/CaseDetail-CaseHierarchy.md:5 \"Tree of parent and sub-cases.\"",
@@ -13746,7 +13746,7 @@
 					"openregister:openspec/changes/relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides",
 					"openspec/specs/related-case-linking :: A case link says what it is called from each side (REQ-RCL-12)"
 				],
-				"plan": "openspec/changes/linked-case-with-a-role"
+				"plan": "openspec/changes/archive/2026-11-30-linked-case-with-a-role"
 			},
 			"evidence": {
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/zaken/constants.py:99-111 aard_relatie vervolg, onderwerp, bijdrage on RelevanteZaakRelatie (models/zaken.py:715-760), one-sided; hoofdzaak and deelzaken are the only paired link",
