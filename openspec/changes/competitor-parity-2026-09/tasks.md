@@ -83,6 +83,14 @@ named change is archived.
   missing-value chip in the facet sidebar waits on
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
+- [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
+  over 30 Nov 2026 by integriq; the facade is built, verified live and
+  archived there): declare the `caseObject` types as objecttypes in
+  `lib/Settings/objecttypes.json` (a list under `objecttypes`, each entry
+  with `uuid`, `name`, `register`, `schema` and `versions`; integriq reads
+  the file of every enabled app on each request, see integriq
+  `docs/features/objecten-api.md`), then delete the controller that answers
+  the Objecten API today
 - [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
