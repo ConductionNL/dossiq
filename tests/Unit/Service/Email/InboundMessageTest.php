@@ -70,7 +70,7 @@ class InboundMessageTest extends TestCase {
 
 	public function testTheSenderAddressIsTheBracketedPartLowerCased(): void {
 		self::assertSame('jan@example.com', (new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, from: '"Jan, de Vries" <Jan@Example.COM>'))->senderAddress());
-		self::assertSame('jan@example.com', (new MailAddress())->bare(value: '  JAN@example.com '));
+		self::assertSame(expected: 'jan@example.com', actual: (new MailAddress())->bare(value: '  JAN@example.com '));
 	}//end testTheSenderAddressIsTheBracketedPartLowerCased()
 
 	public function testReferencedIdsComeFromInReplyToAndReferencesDeduplicated(): void {
