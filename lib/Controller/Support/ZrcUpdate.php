@@ -31,9 +31,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCP\IRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * Updates a ZRC resource whose refusals the controller already checked, and enriches the answer.

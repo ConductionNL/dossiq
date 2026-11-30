@@ -3154,7 +3154,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         constructor parameters: the ZGW service, the request and the controller's `ZrcRelatedCases`; it builds its own
         `ZrcClosedCaseState` and `ZrcJoinAnswer`), built on first use. The controller keeps `update()`, `patch()` and
         `updateRefusal()` (token, zaken.bijwerken, the zaak body checks); its `closedState()` accessor goes, as nothing
-        else in it reads the closed state since 8zr1. 1,089 lines to 1,033: the class is under phpmd's 1,000, so its
+        else in it reads the closed state since 8zr1. 1,089 lines to 1,032: the class is under phpmd's 1,000, so its
         ExcessiveClassLength suppression goes (four left: CouplingBetweenObjects 23, ExcessiveClassComplexity 80,
         TooManyMethods 39, TooManyPublicMethods 17). phpmd: no new finding. Characterisation, green on the old
         controller first and unchanged after: `ZrcWritePathTest`, `ZrcControllerContractTest` (10),

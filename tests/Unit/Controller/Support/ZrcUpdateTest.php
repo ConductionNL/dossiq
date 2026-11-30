@@ -122,7 +122,7 @@ final class ZrcUpdateTest extends TestCase {
 		$refused = new JSONResponse(data: ['code' => 'invalid'], statusCode: Http::STATUS_BAD_REQUEST);
 		$this->zgw->method('handleUpdate')->willReturn($stored);
 		$this->zgw->method('getRequestBody')->willReturn(['relevanteAndereZaken' => []]);
-		$this->related->expects($this->exactly(2))->method('applyInboundRelevanteAndereCases')
+		$this->related->expects($this->exactly(count: 2))->method('applyInboundRelevanteAndereCases')
 			->with('z-1', ['relevanteAndereZaken' => []])
 			->willReturnOnConsecutiveCalls(null, $refused);
 		$this->related->expects($this->once())->method('enrichCaseRelevanteAndereCases')->with($stored)->willReturn($enriched);
