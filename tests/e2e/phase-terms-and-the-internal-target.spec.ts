@@ -36,6 +36,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import { navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** dossiq's own term endpoints, addressed by case. */
@@ -81,6 +82,20 @@ async function seedDeclaringType(
 		...extra,
 	})
 	const caseTypeId = objectId(caseType)
+
+	// The statutory clock is bound from a deadlineDefinition keyed on the case
+	// type SLUG; `processingDeadline` alone binds none ("no active
+	// TermijnDefinitie for case type ..."). A fixed-date type binds its own
+	// statutory term from `processingDeadlineDate` (REQ-TERM-064), so it gets
+	// no definition.
+	if (extra.processingDeadlineDate === undefined) {
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: `${RUN_PREFIX.toLowerCase()}-terms-${suffix}`,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: STATUTORY_DAYS,
+		})
+	}
 
 	const phase = await createObject(api, token, 'statusType', {
 		name: `${RUN_PREFIX} Ontvankelijkheidstoets`,
@@ -142,7 +157,11 @@ test.describe('The four clocks on a case', () => {
 		// The case page draws them apart.
 		const errors = trackDossiqErrors(page)
 		await navToRoute(page, `/cases/${caseId}`)
-		await page.getByRole('tab', { name: /terms|termijnen/i }).click()
+		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
+		// from the header's More menu.
+		await (await openCaseSidebar(page))
+			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
+			.click()
 		await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible(
 			PAGE_LOAD,
 		)
@@ -216,7 +235,11 @@ test.describe('The four clocks on a case', () => {
 
 		const errors = trackDossiqErrors(page)
 		await navToRoute(page, `/cases/${caseId}`)
-		await page.getByRole('tab', { name: /terms|termijnen/i }).click()
+		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
+		// from the header's More menu.
+		await (await openCaseSidebar(page))
+			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
+			.click()
 		await expect(page.getByTestId('case-terms-row-phase')).toHaveAttribute(
 			'data-tone',
 			'overdue',
@@ -299,9 +322,14 @@ test.describe('The four clocks on a case', () => {
 		request,
 	}) => {
 		const token = await getRequestToken(request)
-		const closesOn = new Date(Date.now() + 90 * 86_400_000)
-			.toISOString()
-			.slice(0, 10)
+		// A WORKING day: a statutory end on a Saturday or Sunday is rolled to
+		// the Monday (every-term-on-the-working-calendar), and that is not what
+		// this scenario is about. Ninety days out keeps clear of Christmas.
+		const closing = new Date(Date.now() + 90 * 86_400_000)
+		while ([0, 6].includes(closing.getUTCDay())) {
+			closing.setUTCDate(closing.getUTCDate() + 1)
+		}
+		const closesOn = closing.toISOString().slice(0, 10)
 		const { caseTypeId } = await seedDeclaringType(request, token, {
 			processingDeadlineDate: closesOn,
 		})
@@ -508,7 +536,11 @@ test.describe('The four clocks on a case', () => {
 
 		const errors = trackDossiqErrors(page)
 		await navToRoute(page, `/cases/${caseId}`)
-		await page.getByRole('tab', { name: /terms|termijnen/i }).click()
+		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
+		// from the header's More menu.
+		await (await openCaseSidebar(page))
+			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
+			.click()
 		await expect(page.getByTestId('case-terms-tab')).toBeVisible(PAGE_LOAD)
 		await expect(
 			page.getByTestId('case-terms-unreadable'),
