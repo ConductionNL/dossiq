@@ -184,6 +184,9 @@ final class BrcDecisionDeletion {
 	 *
 	 * @throws \Throwable When the search or a delete fails.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
+	 * constructor (its constructor is private), as in BrcCrossRegisterSync.
+	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function deleteDocumentLinks(object $objectService, string $uuid): void {

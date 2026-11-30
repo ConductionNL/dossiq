@@ -768,7 +768,12 @@ final class BrcControllerTest extends TestCase {
 	 */
 	public function testTheEnrichedBodyIsWhatIsStored(): void {
 		$this->body       = ['besluit' => 'sent'];
-		$this->ruleResult = ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => ['besluit' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1]];
+		$this->ruleResult = [
+			'valid' => true,
+			'status' => 200,
+			'detail' => '',
+			'enrichedBody' => ['besluit' => 'd-url', 'informatieobject' => 'io-url', 'extra' => 1],
+		];
 
 		$this->controller()->create('besluitinformatieobjecten');
 
@@ -946,7 +951,10 @@ final class BrcControllerTest extends TestCase {
 			$this->store->callsOf('search')
 		);
 		// The fake store answers every search with the same rows: one besluitinformatieobject, then one objectinformatieobject.
-		$this->assertSame([['oio-1', false, false], ['oio-1', false, false], [self::BESLUIT, true, true]], $this->store->callsOf('deleteObject'));
+		$this->assertSame(
+			expected: [['oio-1', false, false], ['oio-1', false, false], [self::BESLUIT, true, true]],
+			actual: $this->store->callsOf(method: 'deleteObject')
+		);
 		$this->assertSame([['besluiten', 'besluiten', self::BASE . 'besluiten/' . self::BESLUIT, 'destroy']], $this->notifications);
 	}//end testADeletedBesluitTakesItsDocumentMirrorsAlong()
 

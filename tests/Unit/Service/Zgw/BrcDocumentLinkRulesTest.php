@@ -130,7 +130,13 @@ class BrcDocumentLinkRulesTest extends TestCase {
 		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$records->method('readsBeside')->willReturn(true);
 		$records->method('find')->willReturnCallback(
-			static fn (string $uuid): ?array => ($uuid === self::BESLUIT) ? ['decisionType' => 'https://ztc.example.com/besluittypen/' . self::TYPE] : null
+			static function (string $uuid): ?array {
+				if ($uuid !== self::BESLUIT) {
+					return null;
+				}
+
+				return ['decisionType' => 'https://ztc.example.com/besluittypen/' . self::TYPE];
+			}
 		);
 
 		$rules = $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $world);
