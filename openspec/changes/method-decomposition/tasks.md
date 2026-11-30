@@ -2834,7 +2834,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         red with `endDate` dropped from the default nullables. `tests/Unit/Service/Zgw` (378), `tests/Unit/Middleware`
         (89), `tests/Unit/Controller` (2,738) and the `Zgw*` service suites (601) green after; `tests/Unit/Architecture`
         and `tests/Unit/Support` fail only their inherited 1 and 13.
-  - [x] 8gb `ZrcController` (4 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+  - [x] 8gb `ZrcController` (5 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
         TooManyPublicMethods, plus CouplingBetweenObjects; 2,554 lines). Keeping the DRC's ObjectInformatieObjecten in
         step with a zaak's ZaakInformatieObjecten leaves it: the create on a new ZIO (zrc-005a), the delete on a
         deleted ZIO and on every ZIO of a deleted zaak, paged by 100 (zrc-005b, zrc-023), the ZIO read that names the
