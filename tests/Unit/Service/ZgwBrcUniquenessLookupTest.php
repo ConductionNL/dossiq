@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,10 +58,15 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $answer        The search result, or null to throw.
 	 * @param array<string, mixed>      $mappingConfig The mapping config.
+	 * @param DecidiqBesluitRecords|null $records      The besluiten decidiq holds.
 	 *
 	 * @return ZgwBrcRulesService
 	 */
-	private function rules(?array $answer, array $mappingConfig = ['sourceRegister' => '1', 'sourceSchema' => '2']): ZgwBrcRulesService {
+	private function rules(
+		?array $answer,
+		array $mappingConfig = ['sourceRegister' => '1', 'sourceSchema' => '2'],
+		?DecidiqBesluitRecords $records = null
+	): ZgwBrcRulesService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('schema-x');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -69,7 +75,7 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 				$this->warnings[] = $message;
 			}
 		);
-		$service = new ZgwBrcRulesService(logger: $logger, settingsService: $settings, fieldValidator: new FieldValidator());
+		$service = new ZgwBrcRulesService(logger: $logger, settingsService: $settings, fieldValidator: new FieldValidator(), besluitRecords: $records);
 
 		$store = new class ($answer, $this->asked) {
 			/**
@@ -164,6 +170,36 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 		);
 		self::assertTrue($free['valid']);
 	}//end testTheResultsAreCountedWithoutATotal()
+
+	/**
+	 * An identificatie decidiq already holds is taken too (REQ-BRC-022/023), asked under the same
+	 * names; with the mapping on decidiq's schema it is counted once, from the mapped store.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @return void
+	 */
+	public function testAnIdentificatieDecidiqHoldsIsTaken(): void {
+		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records->method('available')->willReturn(true);
+		$records->method('isDecidiqSchema')->willReturnCallback(static fn (string $schema): bool => $schema === 'decidiq-schema');
+		$records->method('page')->willReturnCallback(
+			static fn (array $filters, int $offset, int $limit): array => [
+				'results' => [],
+				'total' => ($filters === ['title' => 'B-1', 'responsibleOrganisation' => '123456789'] && $limit === 0) ? 1 : 0,
+			]
+		);
+		$body = ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789'];
+
+		$taken = $this->rules(['total' => 0], records: $records)->rulesBesluitenCreate(body: $body);
+		$oneStore = $this->rules(['total' => 0], ['sourceRegister' => '1', 'sourceSchema' => 'decidiq-schema'], $records)->rulesBesluitenCreate(body: $body);
+		$free = $this->rules(['total' => 0], records: $records)->rulesBesluitenCreate(body: ['identificatie' => 'B-9']);
+
+		self::assertFalse($taken['valid']);
+		self::assertSame('identificatie-niet-uniek', $taken['invalidParams'][0]['code']);
+		self::assertTrue($oneStore['valid']);
+		self::assertTrue($free['valid']);
+	}//end testAnIdentificatieDecidiqHoldsIsTaken()
 
 	/**
 	 * No register or schema in the mapping asks nothing.

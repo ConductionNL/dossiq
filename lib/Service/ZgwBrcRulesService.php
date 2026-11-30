@@ -63,6 +63,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
 use OCA\Dossiq\Service\Zgw\BrcImmutabilityRules;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ReadsLinkedObjects;
 use Psr\Log\LoggerInterface;
 
@@ -103,8 +104,16 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 * @param LoggerInterface $logger The logger.
 	 * @param SettingsService $settingsService The settings service.
 	 * @param FieldValidator $fieldValidator The field validator.
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, counted by brc-002 too.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function __construct(LoggerInterface $logger, SettingsService $settingsService, FieldValidator $fieldValidator) {
+	public function __construct(
+		LoggerInterface $logger,
+		SettingsService $settingsService,
+		FieldValidator $fieldValidator,
+		private readonly ?DecidiqBesluitRecords $besluitRecords=null,
+	) {
 		parent::__construct(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->immutability = new BrcImmutabilityRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->documentLinks = new BrcDocumentLinkRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
@@ -289,6 +298,8 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 * @param array<string, string> $searchParams The search parameters.
 	 *
 	 * @return int The total, or the count of the results when no total is given.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function countDecisionsMatching(array $searchParams): int {
 		$query = $this->objectService->buildSearchQuery(
@@ -298,8 +309,34 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 		);
 		$result = $this->objectService->searchObjectsPaginated(query: $query);
 
-		return $result['total'] ?? count($result['results'] ?? []);
+		return ($result['total'] ?? count($result['results'] ?? [])) + $this->countInDecidiq(searchParams: $searchParams);
 	}//end countDecisionsMatching()
+
+	/**
+	 * How many besluiten decidiq holds that match a search.
+	 *
+	 * A new besluit is written to decidiq (REQ-BRC-022), so an identificatie it
+	 * already holds is taken. Without decidiq, or when the mapping already
+	 * points at decidiq's schema (one store, counted above), this is 0.
+	 *
+	 * @param array<string, string> $searchParams The search parameters, in the mapped schema's names.
+	 *
+	 * @return int The count
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function countInDecidiq(array $searchParams): int {
+		$records = $this->besluitRecords;
+		if ($records === null || $records->available() === false) {
+			return 0;
+		}
+
+		if ($records->isDecidiqSchema(schema: (string)($this->mappingConfig['sourceSchema'] ?? '')) === true) {
+			return 0;
+		}
+
+		return $records->page(filters: $searchParams, offset: 0, limit: 0)['total'];
+	}//end countInDecidiq()
 
 	/**
 	 * Brc-002: the refusal for an identificatie that is already taken.

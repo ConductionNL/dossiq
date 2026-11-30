@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -99,6 +100,62 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		);
 		$this->assertSame(expected: ['params' => ['case' => 'zaak-1'], 'register' => 'r', 'schema' => 'b'], actual: $store->asked);
 	}//end testTheZaaksBesluitenAreMappedWithTheirUrl()
+
+	/**
+	 * The besluiten decidiq holds for the zaak come first, and a local besluit migrated
+	 * into decidiq is listed once, from decidiq.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @return void
+	 */
+	public function testTheBesluitenDecidiqHoldsAreListedFirstAndOnce(): void {
+		$store = new class {
+			/**
+			 * The search query.
+			 *
+			 * @param array  $requestParams The filter.
+			 * @param string $register      The register.
+			 * @param string $schema        The schema.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function buildSearchQuery(array $requestParams, string $register, string $schema): array {
+				return [];
+			}//end buildSearchQuery()
+
+			/**
+			 * Two local besluiten, the first migrated into decidiq.
+			 *
+			 * @param array $query The query.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function searchObjectsPaginated(array $query): array {
+				return ['results' => [['uuid' => 'migrated'], ['uuid' => 'b-2']]];
+			}//end searchObjectsPaginated()
+		};
+
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('available')->willReturn(true);
+		$records->method('isDecidiqSchema')->willReturn(false);
+		$records->expects($this->once())->method('page')->with(['case' => 'zaak-1'], 0, 500)
+			->willReturn(['results' => [['uuid' => 'd-1']], 'total' => 1]);
+		$records->method('migratedSources')->willReturn(['migrated']);
+
+		$zgw = $this->zgw(store: $store);
+		$zgw->method('applyOutboundMapping')->willReturnCallback(
+			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		);
+
+		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), records: $records))
+			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
+
+		$this->assertSame(
+			expected: [['url' => 'https://nc/besluiten/d-1'], ['url' => 'https://nc/besluiten/b-2']],
+			actual: $response->getData()
+		);
+	}//end testTheBesluitenDecidiqHoldsAreListedFirstAndOnce()
 
 	/**
 	 * A read that fails answers a 500 that does not carry the failure's message.

@@ -31,6 +31,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
@@ -162,6 +163,58 @@ final class BrcDecisionDeletionTest extends TestCase {
 			actual: array_slice($validated[0], 0, 5)
 		);
 	}//end testAnAllowedBesluitTakesItsOiosAlong()
+
+	/**
+	 * A besluit decidiq holds is found there, checked by the rules and deleted by its UUID,
+	 * without looking in the mapped schema; one decidiq does not hold is looked up locally.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @return void
+	 */
+	public function testABesluitDecidiqHoldsIsDeletedFromDecidiq(): void {
+		$validated = [];
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('available')->willReturn(true);
+		$records->method('isDecidiqSchema')->willReturn(false);
+		$records->method('find')->willReturnCallback(
+			static fn (string $uuid): ?array => $uuid === 'b-d' ? ['uuid' => 'b-d', 'title' => 'B-D'] : null
+		);
+		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$deletion = new BrcDecisionDeletion(zgwService: $this->zgw(ruleResult: ['valid' => true], validated: $validated), sync: $sync, records: $records);
+		$request = $this->createMock(originalClassName: IRequest::class);
+
+		$held = $this->store(found: null);
+		$this->assertNull(actual: $deletion->delete(objectService: $held, mappingConfig: self::MAPPING, uuid: 'b-d', request: $request));
+		$this->assertSame(expected: [['delete', 'b-d']], actual: $held->calls);
+		$this->assertSame(expected: ['uuid' => 'b-d', 'title' => 'B-D'], actual: $validated[0][4]);
+
+		$local = $this->store(found: ['id' => 'b-1']);
+		$this->assertNull(actual: $deletion->delete(objectService: $local, mappingConfig: self::MAPPING, uuid: 'b-1', request: $request));
+		$this->assertSame(expected: [['find', 'b-1', '7', '71'], ['delete', 'b-1']], actual: $local->calls);
+	}//end testABesluitDecidiqHoldsIsDeletedFromDecidiq()
+
+	/**
+	 * When the mapping already points at decidiq's schema there is one store, read as mapped.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @return void
+	 */
+	public function testAMappingOnDecidiqsSchemaIsReadAsMapped(): void {
+		$validated = [];
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('available')->willReturn(true);
+		$records->method('isDecidiqSchema')->willReturn(true);
+		$records->expects($this->never())->method('find');
+		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
+		$deletion = new BrcDecisionDeletion(zgwService: $this->zgw(ruleResult: ['valid' => true], validated: $validated), sync: $sync, records: $records);
+
+		$store = $this->store(found: ['id' => 'b-1']);
+		$deletion->delete(objectService: $store, mappingConfig: self::MAPPING, uuid: 'b-1', request: $this->createMock(originalClassName: IRequest::class));
+
+		$this->assertSame(expected: [['find', 'b-1', '7', '71'], ['delete', 'b-1']], actual: $store->calls);
+	}//end testAMappingOnDecidiqsSchemaIsReadAsMapped()
 
 	/**
 	 * Destroy rules that refuse answer their validation error, and nothing is deleted.

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BrcController;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -387,15 +388,17 @@ final class BrcControllerTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
+	 * @param DecidiqBesluitRecords|null $records The besluiten decidiq holds.
+	 *
 	 * @return BrcController
 	 */
-	private function controller(): BrcController {
+	private function controller(?DecidiqBesluitRecords $records = null): BrcController {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key): string => (['case_decision_schema' => $this->caseDecisionSchema][$key] ?? '')
 		);
 
-		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings);
+		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings, besluitRecords: $records);
 	}//end controller()
 
 	/**
@@ -539,6 +542,32 @@ final class BrcControllerTest extends TestCase {
 		$this->store = null;
 		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', 'u-9')->getData());
 	}//end testTheAuditTrailNeedsItsResource()
+
+	/**
+	 * A besluit only decidiq holds has its audit trail read (REQ-BRC-023); one neither store holds,
+	 * or one decidiq cannot be asked about, stays a 404.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @return void
+	 */
+	public function testTheAuditTrailOfABesluitDecidiqHolds(): void {
+		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records->method('find')->willReturnCallback(
+			static function (string $uuid): ?array {
+				if ($uuid === 'down') {
+					throw new \RuntimeException('decidiq down');
+				}
+
+				return $uuid === self::BESLUIT ? ['uuid' => $uuid] : null;
+			}
+		);
+
+		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller($records)->audittrailIndex('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(404, $this->controller($records)->audittrailIndex('besluiten', 'u-9')->getStatus());
+		$this->assertSame(404, $this->controller($records)->audittrailIndex('besluiten', 'down')->getStatus());
+		$this->assertSame([['handleAudittrailIndex', ['besluiten', 'besluiten', self::BESLUIT]]], $this->handled);
+	}//end testTheAuditTrailOfABesluitDecidiqHolds()
 
 	/**
 	 * Brc-006: a created besluit that names a zaak gets its zaakbesluit in the Zaken register.

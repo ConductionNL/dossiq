@@ -38,6 +38,7 @@ use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
@@ -154,6 +155,7 @@ class ZrcController extends ZgwController {
 	 * @param CaseRelationServiceInterface $caseRelationService Typed peer-relation service
 	 * @param ZrcStatusEffectsInterface $statusEffects What a new status or resultaat does to its zaak
 	 * @param DocumentJoinHomingInterface $joinHoming Refuses a join to a case without a folder, and moves the file into it
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, listed with a zaak's own (REQ-BRC-023)
 	 */
 	public function __construct(
 		IRequest $request,
@@ -162,6 +164,7 @@ class ZrcController extends ZgwController {
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
+		private readonly ?DecidiqBesluitRecords $besluitRecords=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -894,7 +897,7 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request, records: $this->besluitRecords))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 
 	/**
