@@ -180,8 +180,10 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ### Single-Suppression Files (Coupling Reduction)
 
-- [ ] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
-- [ ] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+- [x] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
+  - Premise gone, measured 2026-11-30 on development: `ZgwMappingService` is 242 lines with no PHPMD suppression and no transformation logic left (it stores and reads mapping configs; the mapping data moved to `lib/Settings/zgw_mappings/` under 043). PHPMD reports nothing for it, so there is nothing for a `MappingTransformService` to take.
+- [x] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+  - Premise gone, measured 2026-11-30 on development: `ZgwDocumentService` (457 lines), `NotificatieService` (441) and `ZgwAuthMiddleware` (433) carry no CouplingBetweenObjects suppression (the middleware keeps two UnusedFormalParameter ones the Middleware interface forces), and PHPMD with `phpmd.xml` reports nothing for any of them. No lazy loading needed.
 
 ### Verification Tasks (Priority 2)
 
