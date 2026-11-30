@@ -19,7 +19,8 @@
  * The scenarios say what is true of EVERY row, and a rendered table shows
  * twenty of them at most. So the tests below take the list response the page
  * fetched and assert over all of it: no assignee, `isFinalStatus` false, and
- * after a sidebar pick, the chosen case type. Reading the screen instead is
+ * after a case-type chip pick, the chosen case type, and the drawn rows are
+ * rows of that answer. Reading the screen instead is
  * what let the deep-link test pass while asserting nothing about the filter.
  *
  * MUTATION POINTS, NOT YET RUN. The mutation runs were refused by the
@@ -28,7 +29,7 @@
  *
  *  - drop `"assignee": "IS NULL"` from `config.filter`. Expected red: `every
  *    row on /queue must be an open case with no assignee`.
- *  - change `config.folderSidebar.filterField` from `caseType` to anything
+ *  - change the team-queue view's `quickFiltersFrom` field from `caseType` to anything
  *    else. Expected red: `picking a case type must narrow the queue to that
  *    case type`.
  */
@@ -426,5 +427,21 @@ test.describe('Queue', () => {
 			narrowed.total,
 			'narrowing to one case type cannot widen the result set',
 		).toBeLessThanOrEqual(unfiltered.total)
+
+		// The answer is only half of the scenario: the handler reads the screen.
+		// The seeded waiting case of this type is drawn, and every row drawn is
+		// a row of the narrowed answer, so a stale or unfiltered render (the
+		// request sent, the old rows kept) is red.
+		const rows = page.locator(MAIN_ROWS)
+		await expect(
+			rows.filter({ hasText: WAITING_TITLE }),
+			'the waiting case of the picked type is drawn after the pick',
+		).toHaveCount(1, { timeout: 30_000 })
+		const answered = narrowed.results.map((row: any) => String(row.title))
+		const drawn = await rows.allInnerTexts()
+		expect(
+			drawn.filter((text) => answered.some((title: string) => text.includes(title)) === false),
+			'every row drawn after the pick is a row of the narrowed answer',
+		).toEqual([])
 	})
 })

@@ -101,6 +101,19 @@ class ZgwRuleLookups {
 	}//end register()
 
 	/**
+	 * The schema a settings key names, as the settings hold it, or '' without one.
+	 *
+	 * @param string $schemaKey The settings key of the schema (e.g. 'zaaktype_schema').
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 */
+	public function schemaOf(string $schemaKey): mixed {
+		return $this->settingsService->getConfigValue(key: $schemaKey);
+	}//end schemaOf()
+
+	/**
 	 * Find an object UUID by a field value (omschrijving/identificatie).
 	 *
 	 * @param string $register The OpenRegister register ID
@@ -298,7 +311,7 @@ class ZgwRuleLookups {
 		}
 
 		$register = $this->mappingConfig['sourceRegister'] ?? '';
-		$schema = $this->settingsService->getConfigValue(key: $schemaKey);
+		$schema = $this->schemaOf(schemaKey: $schemaKey);
 
 		if (empty($register) === true || empty($schema) === true) {
 			return null;
