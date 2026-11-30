@@ -110,7 +110,7 @@ test.describe('Cases page', () => {
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
@@ -139,7 +139,7 @@ test.describe('Cases page', () => {
 		// CnIndexPage labels the create button "Add <SchemaTitle>" when the
 		// schema title resolves, "Add Item" otherwise — match either.
 		await page
-			.getByRole('button', { name: /^Add (Item|Case|Task)$/ })
+			.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ })
 			.click({ timeout: 30_000 })
 		// The dialog ROOT, not the phase div carrying the testid: NcDialog puts
 		// its buttons in a footer slot beside that div, so a locator scoped to
@@ -163,7 +163,7 @@ test.describe('Cases page', () => {
 
 	test('sidebar has search and filter controls', async ({ page }) => {
 		await navTo(page, /^(All cases|Alle zaken)$/)
-		await page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }).click()
+		await page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }).click()
 		await page.getByRole('button', { name: 'Cancel' }).click()
 		// Sidebar should have filter comboboxes
 		const sidebar = page.locator('[role="complementary"], .app-sidebar')
@@ -324,7 +324,7 @@ test.describe('Tasks page', () => {
 		// zero-size chrome that is still in the accessibility tree, so
 		// "invisible" would pass against a button that is merely collapsed.
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
