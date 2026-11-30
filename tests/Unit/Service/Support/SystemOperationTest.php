@@ -97,7 +97,7 @@ class SystemOperationTest extends TestCase {
 
 			try {
 				(new SystemOperation())->run($fail);
-				self::fail('the failure must reach the caller');
+				self::fail(message: 'the failure must reach the caller');
 			} catch (RuntimeException $e) {
 				self::assertSame(expected: 'refused', actual: $e->getMessage());
 			}

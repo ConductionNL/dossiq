@@ -3331,11 +3331,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         second copy of the same class_exists-then-run under one. Both now run their write through the new
         `Support/SystemOperation::run()`, the one place dossiq calls the static entry point (its suppression moved there
         from DataSubjectRequestCase). The reconciler still catches and logs a failed write and answers 0; the helper
-        catches nothing. BooleanArgumentFlag (3): the `= false` defaults on `$isPrivileged` (`CallbackServiceInterface`
-        and `Kcc/CallbackService` `cancel()`/`list()`) and on `$wooCase` (`FilinqRedactionClient::anonymize()`) are gone,
-        so a caller says which it is; the controller and `Redaction/FilinqRedaction` already did, the tests now pass
-        `false` where they relied on the default. CallbackService's class-level BooleanArgumentFlag suppression went
-        with its defaults. Suppressions: 2 to 1. phpmd: zero findings on the six files under both rulesets.
+        catches nothing. BooleanArgumentFlag (3): the `= false` default on `$wooCase`
+        (`FilinqRedactionClient::anonymize()`) is gone, so a caller says which it is; `Redaction/FilinqRedaction` already
+        did, the tests now pass `false` where they relied on the default. The two `$isPrivileged` flags on
+        `CallbackServiceInterface`/`Kcc/CallbackService` `cancel()`/`list()` left development meanwhile through the
+        `KccCaller` value (taken as development has it when this slice merged). Suppressions: 2 to 1. phpmd: zero
+        findings on the four touched lib files under both rulesets.
         Characterisation, green on the old code first and unchanged after but for the named flag:
         `DataSubjectRequestPlatformFieldsTest` (inside and outside the context), `SchemaAnnotationReconcilerTest` and
         `...ShapesTest`, `FilinqRedactionClientTest`, `tests/Unit/Service/Redaction` (65), `tests/Unit/Service/Kcc`
