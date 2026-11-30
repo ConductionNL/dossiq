@@ -220,10 +220,10 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testTheReadersLanguageWinsOverDutch(): void {
 		$map = ['de' => 'Eingang', 'nl' => 'Ontvangen', 'en' => 'Received'];
 
-		self::assertSame('Received', (new StatusPublicLabels())->textOf(value: $map, language: 'en'));
-		self::assertSame('Received', (new StatusPublicLabels())->textOf(value: $map, language: 'en_GB'));
-		self::assertSame('Ontvangen', (new StatusPublicLabels())->textOf(value: $map, language: 'fr'));
-		self::assertSame('Ontvangen', (new StatusPublicLabels())->textOf(value: $map));
-		self::assertSame('Eingang', (new StatusPublicLabels())->textOf(value: ['de' => 'Eingang', 'en' => ' '], language: 'en'));
+		self::assertSame(expected: 'Received', actual: (new StatusPublicLabels())->textOf(value: $map, language: 'en'));
+		self::assertSame(expected: 'Received', actual: (new StatusPublicLabels())->textOf(value: $map, language: 'en_GB'));
+		self::assertSame(expected: 'Ontvangen', actual: (new StatusPublicLabels())->textOf(value: $map, language: 'fr'));
+		self::assertSame(expected: 'Ontvangen', actual: (new StatusPublicLabels())->textOf(value: $map));
+		self::assertSame(expected: 'Eingang', actual: (new StatusPublicLabels())->textOf(value: ['de' => 'Eingang', 'en' => ' '], language: 'en'));
 	}//end testTheReadersLanguageWinsOverDutch()
 }//end class

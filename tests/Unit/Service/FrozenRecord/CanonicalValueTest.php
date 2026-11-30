@@ -25,10 +25,10 @@ use PHPUnit\Framework\TestCase;
 class CanonicalValueTest extends TestCase {
 
 	public function testScalarsPassThroughUntouched(): void {
-		self::assertSame('x', (new CanonicalValue())->formOf(value: 'x'));
-		self::assertSame(3, (new CanonicalValue())->formOf(value: 3));
-		self::assertNull((new CanonicalValue())->formOf(value: null));
-		self::assertFalse((new CanonicalValue())->formOf(value: false));
+		self::assertSame(expected: 'x', actual: (new CanonicalValue())->formOf(value: 'x'));
+		self::assertSame(expected: 3, actual: (new CanonicalValue())->formOf(value: 3));
+		self::assertNull(actual: (new CanonicalValue())->formOf(value: null));
+		self::assertFalse(condition: (new CanonicalValue())->formOf(value: false));
 	}//end testScalarsPassThroughUntouched()
 
 	public function testMapsAreSortedByKeyAtEveryDepthAndListsKeepTheirOrder(): void {

@@ -25,15 +25,15 @@ class FilledValueTest extends TestCase {
 	 * @return void
 	 */
 	public function testWhatCountsAsFilled(): void {
-		$this->assertFalse((new FilledValue())->isFilled(value: ''));
-		$this->assertFalse((new FilledValue())->isFilled(value: "  \t\n"));
-		$this->assertFalse((new FilledValue())->isFilled(value: []));
+		$this->assertFalse(condition: (new FilledValue())->isFilled(value: ''));
+		$this->assertFalse(condition: (new FilledValue())->isFilled(value: "  \t\n"));
+		$this->assertFalse(condition: (new FilledValue())->isFilled(value: []));
 
-		$this->assertTrue((new FilledValue())->isFilled(value: ' x '));
-		$this->assertTrue((new FilledValue())->isFilled(value: '0'));
-		$this->assertTrue((new FilledValue())->isFilled(value: ['']));
-		$this->assertTrue((new FilledValue())->isFilled(value: 0));
-		$this->assertTrue((new FilledValue())->isFilled(value: false));
-		$this->assertTrue((new FilledValue())->isFilled(value: null));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: ' x '));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: '0'));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: ['']));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: 0));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: false));
+		$this->assertTrue(condition: (new FilledValue())->isFilled(value: null));
 	}//end testWhatCountsAsFilled()
 }//end class
