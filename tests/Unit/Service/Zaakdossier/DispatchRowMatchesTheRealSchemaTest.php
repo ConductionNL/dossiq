@@ -71,9 +71,9 @@ final class DispatchRowMatchesTheRealSchemaTest extends TestCase {
 	public function testTheRowTheWriterSavesFitsTheSchema(string $role): void {
 		$row = (new Dispatch(caseId: self::CASE_ID, documentId: self::DOCUMENT_ID, party: self::PARTY_ID, role: $role))->row(today: '2026-11-30');
 
-		$this->assertSame(self::DOCUMENT_ID, $row['document']);
-		$this->assertSame(self::PARTY_ID, $row['involvedParty']);
-		$this->assertSame([], (new RealSchemaValidator())->errors(slug: 'dispatch', payload: $row));
+		$this->assertSame(expected: self::DOCUMENT_ID, actual: $row['document']);
+		$this->assertSame(expected: self::PARTY_ID, actual: $row['involvedParty']);
+		$this->assertSame(expected: [], actual: (new RealSchemaValidator())->errors(slug: 'dispatch', payload: $row));
 	}//end testTheRowTheWriterSavesFitsTheSchema()
 
 	/**
@@ -89,7 +89,7 @@ final class DispatchRowMatchesTheRealSchemaTest extends TestCase {
 			'sendDate' => '2026-11-30',
 		];
 
-		$this->assertSame([], (new RealSchemaValidator())->errors(slug: 'dispatch', payload: $row));
+		$this->assertSame(expected: [], actual: (new RealSchemaValidator())->errors(slug: 'dispatch', payload: $row));
 	}//end testAZgwVerzendingByUrlStillFits()
 
 	/**
@@ -103,6 +103,6 @@ final class DispatchRowMatchesTheRealSchemaTest extends TestCase {
 			payload: ['involvedParty' => self::PARTY_ID, 'relationshipType' => DocumentCorrespondents::ROLE_SENDER]
 		);
 
-		$this->assertNotSame([], $errors);
+		$this->assertNotSame(expected: [], actual: $errors);
 	}//end testADispatchWithoutADocumentIsRefused()
 }//end class
