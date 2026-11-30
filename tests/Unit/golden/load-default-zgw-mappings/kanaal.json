@@ -21,7 +21,7 @@
     },
     "valueMapping": [],
     "queryParameterMapping": {
-        "name": {
+        "naam": {
             "field": "name"
         }
     }

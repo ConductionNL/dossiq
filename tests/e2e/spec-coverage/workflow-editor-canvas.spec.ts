@@ -99,7 +99,9 @@ async function statusTypesOf(caseTypeId: string): Promise<any[]> {
  * @return The `.workflow-editor` root of the seeded type's canvas.
  */
 async function openSeededWorkflowTab(page: Page): Promise<Locator> {
-	await openCaseTypeTab(page, machine.caseTypeTitle, /^(Phases and tasks|Fasen en taken)/)
+	// The canvas is the case type page's "Workflow" card (manifest widget
+	// case-type-workflow-editor); "Phases and tasks" was its earlier label.
+	await openCaseTypeTab(page, machine.caseTypeTitle, /^(Workflow|Phases and tasks|Fasen en taken)/)
 	const editor = page.locator('.workflow-editor')
 	await expect(editor).toBeVisible({ timeout: 60_000 })
 	return editor

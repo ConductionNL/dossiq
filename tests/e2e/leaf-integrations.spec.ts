@@ -91,12 +91,14 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	test.setTimeout(120_000)
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-import-accepts-the-templates
-	test('the two create-from-email templates survived the import', async ({
+	test('the create-from-email template survived the import', async ({
 		request,
 	}) => {
 		const schemas = await storedSchemas(request)
 
-		for (const slug of ['case', 'mailIntakeEntry']) {
+		// The work queue is a block on the case, not a schema of its own: the
+		// intake log (mailIntakeEntry) is no longer offered (Ruben, 24 Nov).
+		for (const slug of ['case']) {
 			const template = schemas[slug]?.configuration?.mailObjectTemplate
 			expect(
 				template,
@@ -117,7 +119,7 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-case-button-appears-in-the-mail-sidebar
-	test('only the case and the work queue are offered as create targets', async ({
+	test('only the case is offered as a create target', async ({
 		request,
 	}) => {
 		const schemas = await storedSchemas(request)
@@ -136,7 +138,7 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 			.map(([slug]) => slug)
 			.sort()
 
-		expect(offered).toEqual(['case', 'mailIntakeEntry'])
+		expect(offered).toEqual(['case'])
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-a-conversation-can-be-linked-to-a-case

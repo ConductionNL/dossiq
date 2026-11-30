@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -167,6 +168,8 @@ class ZrcCoverageStore {
  * Branch coverage tests for ZrcController.
  *
  * @covers \OCA\Dossiq\Controller\ZrcController
+ * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
+ * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
@@ -251,6 +254,22 @@ class ZrcControllerCoverageTest extends TestCase {
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
 		);
 	}//end controller()
+
+	/**
+	 * The zrc-015 product check, on the body checks the controller builds (method-decomposition 8ge).
+	 *
+	 * @param array<string, mixed> $args Named arguments.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function productsRefusalOf(array $args): ?JSONResponse {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $params = []): string => vsprintf($text, $params)
+		);
+
+		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n))->preValidateProductenOfDiensten(...$args);
+	}//end productsRefusalOf()
 
 	/**
 	 * Call a private method on a fresh controller.
@@ -373,12 +392,12 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testEnrichZioResponse(): void {
 		$this->assertSame(
-			expected: ['natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent', 'registrationDate' => '2026-01-01'],
+			expected: ['aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent', 'registratiedatum' => '2026-01-01'],
 			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => [], 'body' => ['registrationDate' => '2026-01-01']])
 		);
 		$this->assertSame(
-			expected: ['registrationDate' => 'kept', 'natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent'],
-			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registrationDate' => 'kept'], 'body' => ['registrationDate' => 'other']])
+			expected: ['registratiedatum' => 'kept', 'aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent'],
+			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registratiedatum' => 'kept'], 'body' => ['registrationDate' => 'other']])
 		);
 	}//end testEnrichZioResponse()
 
@@ -404,7 +423,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testProductNotListedOnZaaktypeIsRefused(): void {
 		$this->zaaktype(zaaktype: ['productsOrServices' => ['https://p/1']]);
 
-		$response = $this->call(method: 'preValidateProductenOfDiensten', args: [
+		$response = $this->productsRefusalOf(args: [
 			'producten' => ['https://p/1', 'https://p/9'],
 			'caseTypeUrl' => 'https://x/zaaktypen/' . self::ZT_UUID,
 		]);
@@ -425,7 +444,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testListedProductsPassIncludingJsonList(): void {
 		$this->zaaktype(zaaktype: ['productenOfDiensten' => json_encode(['https://p/1', 'https://p/2'])]);
 
-		$this->assertNull(actual: $this->call(method: 'preValidateProductenOfDiensten', args: [
+		$this->assertNull(actual: $this->productsRefusalOf(args: [
 			'producten' => ['https://p/2'],
 			'caseTypeUrl' => 'https://x/zaaktypen/' . self::ZT_UUID,
 		]));
@@ -439,7 +458,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testZaaktypeWithoutProductListAllowsAnything(): void {
 		$this->zaaktype(zaaktype: ['productsAndServices' => []]);
 
-		$this->assertNull(actual: $this->call(method: 'preValidateProductenOfDiensten', args: [
+		$this->assertNull(actual: $this->productsRefusalOf(args: [
 			'producten' => ['https://p/anything'],
 			'caseTypeUrl' => 'https://x/zaaktypen/' . self::ZT_UUID,
 		]));
@@ -453,11 +472,11 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testUnresolvableZaaktypeSkipsTheCheck(): void {
 		$this->zaaktype(zaaktype: new \RuntimeException(message: 'gone'));
 		$args = ['producten' => ['https://p/1'], 'caseTypeUrl' => 'https://x/zaaktypen/' . self::ZT_UUID];
-		$this->assertNull(actual: $this->call(method: 'preValidateProductenOfDiensten', args: $args));
+		$this->assertNull(actual: $this->productsRefusalOf(args: $args));
 		$this->assertCount(expectedCount: 1, haystack: $this->store->finds);
 
 		$this->assertNull(
-			actual: $this->call(method: 'preValidateProductenOfDiensten', args: ['producten' => ['p'], 'caseTypeUrl' => 'https://x/zaaktypen/none'])
+			actual: $this->productsRefusalOf(args: ['producten' => ['p'], 'caseTypeUrl' => 'https://x/zaaktypen/none'])
 		);
 		$this->assertCount(expectedCount: 1, haystack: $this->store->finds);
 	}//end testUnresolvableZaaktypeSkipsTheCheck()
@@ -470,7 +489,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testNoZaaktypeMappingSkipsTheCheck(): void {
 		$this->mappings->expects($this->once())->method('getMapping')->with('caseType')->willReturn(null);
 
-		$this->assertNull(actual: $this->call(method: 'preValidateProductenOfDiensten', args: [
+		$this->assertNull(actual: $this->productsRefusalOf(args: [
 			'producten' => ['https://p/1'],
 			'caseTypeUrl' => 'https://x/zaaktypen/' . self::ZT_UUID,
 		]));

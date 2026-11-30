@@ -201,23 +201,68 @@ test.describe('A term is more than one number on one case type', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
+		// `case.status` is a statusType uuid and TermStatusClock compares it to
+		// `runsInStatuses` as given, so both name real statuses by uuid (the
+		// names this test used were never statuses at all).
+		//
+		// A THROWAWAY CASE TYPE, not the adopted one: the adopted type ships
+		// its own statutory definition (omgevingsvergunning: Ow 16.64), which
+		// declares no running statuses and is the one the clock reads, so a
+		// declaration made on this run's definition never reached it.
+		const suffix = Math.floor(Math.random() * 1e6)
+		const slug = `${RUN_PREFIX.toLowerCase()}-klok-${suffix}`
+		const clockType = objectId(
+			await createObject(api, token, 'caseType', {
+				title: `${RUN_PREFIX} Klok ${suffix}`,
+				identifier: slug,
+				description: 'Throwaway caseType for the status-clock e2e.',
+				processingDeadline: 'P56D',
+				isDraft: false,
+			}),
+		)
+		const status = async (name: string, order: number) =>
+			objectId(
+				await createObject(api, token, 'statusType', {
+					name: `${RUN_PREFIX} ${name}`,
+					caseType: clockType,
+					order,
+					isFinal: false,
+				}),
+			)
+		await status('Ontvangen', 1)
+		const running = await status('In behandeling', 2)
+		const outside = await status('Bij adviseur', 3)
+
 		// The term declares where its clock runs. Only that declaration turns a
 		// status move into a suspension; without it the clock ran everywhere.
-		await updateObject(api, token, 'deadlineDefinition', definitions.general, {
-			runsInStatuses: [`${RUN_PREFIX}-in-behandeling`],
+		await createObject(api, token, 'deadlineDefinition', {
+			caseType: slug,
+			legalBasis: 'Awb 4:13',
+			validFrom: '2026-01-01',
+			standardDurationDays: 56,
+			runsInStatuses: [running],
 		})
 
 		const row = await seedCase(api, token, {
 			title: `${RUN_PREFIX} klok`,
-			caseType: caseTypeId,
-			status: `${RUN_PREFIX}-in-behandeling`,
+			caseType: clockType,
+			status: running,
 			startDate: new Date().toISOString().slice(0, 10),
 		})
 		cases.clock = objectId(row)
 
-		await updateObject(api, token, 'case', cases.clock, {
-			status: `${RUN_PREFIX}-bij-adviseur`,
-		})
+		const moveTo = async (status: string) => {
+			const moved = await api.patch(
+				`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.clock}`,
+				{
+					headers: { requesttoken: token, 'Content-Type': 'application/json' },
+					data: { status },
+				},
+			)
+			expect(moved.ok(), `move to ${status} -> ${moved.status()} ${await moved.text()}`).toBeTruthy()
+		}
+
+		await moveTo(outside)
 
 		const stopped = async () => {
 			const rows = await api.get(
@@ -235,9 +280,7 @@ test.describe('A term is more than one number on one case type', () => {
 			.toBe(true)
 
 		// And coming back starts it again.
-		await updateObject(api, token, 'case', cases.clock, {
-			status: `${RUN_PREFIX}-in-behandeling`,
-		})
+		await moveTo(running)
 
 		await expect
 			.poll(stopped, {

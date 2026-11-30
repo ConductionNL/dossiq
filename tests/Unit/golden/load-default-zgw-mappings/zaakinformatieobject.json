@@ -11,7 +11,7 @@
         "informatieobject": "{{ document }}",
         "titel": "{{ title }}",
         "beschrijving": "{{ description }}",
-        "registrationDate": "{{ registrationDate }}"
+        "registratiedatum": "{{ registrationDate }}"
     },
     "reverseMapping": {
         "case": "{{ zaak | zgw_extract_uuid }}",
