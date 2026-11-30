@@ -18,9 +18,9 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 
 const tabs = config.widgets.find((widget) => widget.id === 'contact-panels').content.tabs
 
 describe('DqOrganisatie tab strip', () => {
-	it('draws the board\'s six tabs in the strip, contact persons after contact moments', () => {
+	it('draws the board\'s tabs in the strip: the register tabs after the overview, contact persons after contact moments', () => {
 		expect(tabs.filter((tab) => tab.overflow !== true).map((tab) => tab.widgetId ?? 'overview'))
-			.toEqual(['overview', 'contact-cases', 'contact-moments', 'org-contact-persons', 'contact-documents', 'contact-history'])
+			.toEqual(['overview', 'org-establishments', 'org-officers', 'org-beneficial-owners', 'contact-cases', 'contact-moments', 'org-contact-persons', 'contact-documents', 'contact-history'])
 		expect(tabs.find((tab) => tab.widgetId === 'org-contact-persons').countFrom).toBeDefined()
 	})
 

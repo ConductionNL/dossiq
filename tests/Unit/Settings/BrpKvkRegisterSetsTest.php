@@ -139,6 +139,49 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testKvkCompanyDeclaresItsParentForThePartyTree()
 
 	/**
+	 * A KvK company carries OpenRegister's registered-organisation party
+	 * profile (openregister organisation-register-profile): it declares the
+	 * profile and every profile property under the profile's name and type, so
+	 * the shared organisation page reads the same paths in dossiq and pipelinq.
+	 * None is required, so the change is additive.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyCarriesTheRegisteredOrganisationProfile(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('registered-organisation', ($company['configuration']['x-openregister-party']['profile'] ?? null));
+		$expected = [
+			'legalStatus'          => 'string',
+			'statutoryName'        => 'string',
+			'statutorySeat'        => 'string',
+			'incorporatedOn'       => 'string',
+			'registeredOn'         => 'string',
+			'deregisteredOn'       => 'string',
+			'financialYearEnd'     => 'string',
+			'employees'            => 'integer',
+			'activityCodes'        => 'array',
+			'establishments'       => 'array',
+			'officers'             => 'array',
+			'beneficialOwners'     => 'array',
+			'relatedOrganisations' => 'array',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame($type, ($company['properties'][$name]['type'] ?? null), $name);
+		}
+
+		$officer = $company['properties']['officers']['items']['properties'];
+		$this->assertSame(['name', 'partyRef', 'role', 'authority', 'since', 'until', 'birthDate', 'residence'], array_keys($officer));
+		$this->assertSame('date', $officer['since']['format']);
+		$owner = $company['properties']['beneficialOwners']['items']['properties'];
+		$this->assertArrayHasKey('natureOfInterest', $owner);
+		$this->assertArrayHasKey('interestBand', $owner);
+		$this->assertSame('boolean', $company['properties']['establishments']['items']['properties']['main']['type']);
+		$this->assertSame(['kvkNumber', 'tradeName'], $company['required']);
+
+	}//end testKvkCompanyCarriesTheRegisteredOrganisationProfile()
+
+	/**
 	 * Ten personen-mock personas are seeded, every BSN passes the
 	 * 11-proef (so OR's bsn format can never reject the import), and
 	 * every row carries the fictitious-fixture provenance description.

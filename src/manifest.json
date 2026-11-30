@@ -17142,6 +17142,196 @@
 					}
 				],
 				"widgets": [
+						{
+							"id": "org-key-facts",
+							"type": "facts",
+							"title": "Key facts",
+							"icon": "OfficeBuildingOutline",
+							"content": {
+								"columns": 2,
+								"fields": [
+									{
+										"path": "kvkNumber",
+										"label": "KvK number"
+									},
+									{
+										"path": "legalForm",
+										"label": "Legal form"
+									},
+									{
+										"path": "statutoryName",
+										"label": "Statutory name"
+									},
+									{
+										"path": "statutorySeat",
+										"label": "Statutory seat"
+									},
+									{
+										"path": "incorporatedOn",
+										"label": "Incorporated on",
+										"format": "longdate"
+									},
+									{
+										"path": "registeredOn",
+										"label": "Registered on",
+										"format": "longdate"
+									},
+									{
+										"path": "deregisteredOn",
+										"label": "Deregistered on",
+										"format": "longdate"
+									},
+									{
+										"path": "activityCodes",
+										"label": "Activities",
+										"itemTemplate": "{code} {description}"
+									},
+									{
+										"path": "employees",
+										"label": "Employees"
+									},
+									{
+										"path": "financialYearEnd",
+										"label": "Financial year ends"
+									}
+								]
+							},
+							"_note": "Board kvk/DqOnderneming Kerngegevens over the registered-organisation profile; same card as nextcloud-vue cn:organisation-detail."
+						},
+						{
+							"id": "org-establishments",
+							"type": "field-list",
+							"title": "Establishments",
+							"icon": "StoreOutline",
+							"content": {
+								"field": "establishments",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "identifier",
+										"header": "Establishment number",
+										"code": true
+									},
+									{
+										"path": "name",
+										"header": "Name"
+									},
+									{
+										"header": "Visiting address",
+										"template": [
+											"{address.street} {address.houseNumber}, {address.postcode} {address.place}",
+											"{address.street} {address.houseNumber}, {address.place}",
+											"{address.place}"
+										]
+									},
+									{
+										"path": "main",
+										"header": "Kind",
+										"map": {
+											"true": "Main establishment",
+											"false": "Branch"
+										}
+									},
+									{
+										"path": "employees",
+										"header": "People"
+									}
+								],
+								"emptyText": "No establishments registered"
+							}
+						},
+						{
+							"id": "org-officers",
+							"type": "field-list",
+							"title": "Officers",
+							"icon": "AccountTieOutline",
+							"content": {
+								"field": "officers",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "name",
+										"header": "Name",
+										"strong": true
+									},
+									{
+										"path": "role",
+										"header": "Role"
+									},
+									{
+										"path": "authority",
+										"header": "Authority"
+									},
+									{
+										"path": "since",
+										"header": "In office since",
+										"format": "date-long"
+									}
+								],
+								"emptyText": "No officers registered"
+							}
+						},
+						{
+							"id": "org-beneficial-owners",
+							"type": "field-list",
+							"title": "Beneficial owners",
+							"icon": "ShieldAccountOutline",
+							"subtitle": "Restricted: only shown to staff allowed to read it",
+							"visibleWhen": {
+								"field": "beneficialOwners",
+								"op": "notEmpty"
+							},
+							"content": {
+								"field": "beneficialOwners",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "name",
+										"header": "Name",
+										"strong": true
+									},
+									{
+										"path": "natureOfInterest",
+										"header": "Nature of interest"
+									},
+									{
+										"path": "interestBand",
+										"header": "Size"
+									},
+									{
+										"path": "since",
+										"header": "Since",
+										"format": "date-long"
+									}
+								],
+								"emptyText": "No beneficial owners registered"
+							}
+						},
+						{
+							"id": "org-related",
+							"type": "field-list",
+							"title": "Related organisations",
+							"icon": "Link",
+							"visibleWhen": {
+								"field": "relatedOrganisations",
+								"op": "notEmpty"
+							},
+							"content": {
+								"field": "relatedOrganisations",
+								"readOnly": true,
+								"row": {
+									"title": "name",
+									"meta": [
+										"identifier",
+										"relation",
+										"note"
+									]
+								}
+							}
+						},
 					{
 						"id": "contact-card",
 						"type": "facts",
@@ -17558,9 +17748,28 @@
 										"contact-open-cases",
 										"contact-open-tickets",
 										"org-contact-persons",
-										"contact-latest-moments"
+										"contact-latest-moments",
+										"org-key-facts",
+										"org-establishments",
+										"org-officers",
+										"org-beneficial-owners"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "org-establishments",
+									"label": "Establishments",
+									"countField": "establishments"
+								},
+								{
+									"widgetId": "org-officers",
+									"label": "Officers",
+									"countField": "officers"
+								},
+								{
+									"widgetId": "org-beneficial-owners",
+									"label": "Beneficial owners",
+									"countField": "beneficialOwners"
 								},
 								{
 									"widgetId": "contact-cases",
@@ -17861,6 +18070,7 @@
 							"emptyText": "No open tickets"
 						}
 					},
+					"org-related",
 					{
 						"id": "side-history",
 						"type": "facts",

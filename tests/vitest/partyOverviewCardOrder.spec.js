@@ -18,7 +18,7 @@ const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), '
 describe('OrganisationDetail contact persons', () => {
 	it('sits between the tickets and the latest contact moments, as DqOrganisatie draws', () => {
 		const overview = pages.find((page) => page.id === 'OrganisationDetail').config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
-		expect(overview.widgetIds.slice(2)).toEqual(['contact-open-tickets', 'org-contact-persons', 'contact-latest-moments'])
+		expect(overview.widgetIds.slice(2, 5)).toEqual(['contact-open-tickets', 'org-contact-persons', 'contact-latest-moments'])
 	})
 })
 
@@ -35,6 +35,6 @@ describe.each(['ContactDetail', 'OrganisationDetail'])('%s overview', (id) => {
 	it('puts the tickets before the latest contact moments', () => {
 		const config = pages.find((page) => page.id === id).config
 		const overview = config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
-		expect(overview.widgetIds.filter((widgetId) => widgetId !== 'org-contact-persons')).toEqual(['contact-card', 'contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])
+		expect(overview.widgetIds.filter((widgetId) => !widgetId.startsWith('org-'))).toEqual(['contact-card', 'contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])
 	})
 })
