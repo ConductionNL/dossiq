@@ -3098,3 +3098,18 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (2), seen red with the page-size ceiling raised to 200. `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and
         `tests/Unit/Middleware` (3,253) green after; the full suite fails only its 13 inherited tests that need an
         OpenRegister checkout beside the app.
+  - [x] 8zg2 `ZgwService` (the same four class-level suppressions; 1,870 lines). One object of a resource leaves it: the
+        read from decidiq first when the route reads both besluit stores (REQ-BRC-023), else from the mapping's register
+        and schema; a failing read is the store failure answer for `ZGW show` of that object, nothing stored the 404,
+        and a mapping that fails a 404 with `ZGW show error: …` logged. `findShown()`, `showMappedOrNotFound()` and
+        `showMapped()` move unchanged to `Service/Zgw/ZgwResourceShow` (`show()`; three constructor parameters: the
+        ZGW service, the object service and the logger), built on first use. The failure answers, base URL and
+        outbound mapping are still asked of the ZGW service. `showRoute()` keeps the mapping refusal and resolves the
+        decidiq records inside its own try, so a failing records lookup is still the store failure answer it was.
+        1,870 lines to 1,812. phpmd: no new finding under both rulesets. Characterisation, written first and green on
+        the old service, unchanged after: `tests/Unit/Service/ZgwServiceShowTest` (3: a serialised row read in the
+        mapping's register and schema and mapped with the base URL, nothing stored is the 404 and a failing read the
+        store failure answer, a failing mapping is a 404 with the error logged) and `ZgwServiceBesluitBothStoresTest`
+        (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceShowTest` (2), seen red with the decidiq read dropped.
+        `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and `tests/Unit/Middleware` (3,274) green after; the full
+        suite fails only its inherited tests that need an OpenRegister checkout beside the app.
