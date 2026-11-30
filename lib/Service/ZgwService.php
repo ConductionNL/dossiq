@@ -44,14 +44,12 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
-use OCA\Dossiq\Service\Zgw\ZgwCreateStore;
-use OCA\Dossiq\Service\Zgw\ZgwResourceCreate;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
-use OCA\Dossiq\Service\Zgw\ZgwResourceUpdate;
-use OCA\Dossiq\Service\Zgw\ZgwUpdateStore;
+use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
+use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
@@ -974,7 +972,7 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		return $this->resourceCreate()->create(
+		return $this->resourceWrite()->create(
 			draft: new ResourceWrite(route: $route, mapping: $mappingConfig),
 			flags: new RuleFlags(action: 'create', parentCaseTypeDraft: $parentCaseTypeDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer),
 			decidiq: fn (): ?DecidiqDecisionStore => $this->besluitStoreFor(route: $route)
@@ -1017,19 +1015,20 @@ class ZgwService implements ZgwServiceInterface {
 	}//end writeRules()
 
 	/**
-	 * The create of one object, built on first use.
+	 * The create and update of one object, built on first use.
 	 *
-	 * @return ZgwResourceCreate
+	 * @return ZgwResourceWrite
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function resourceCreate(): ZgwResourceCreate {
-		return ($this->writeParts['create'] ??= new ZgwResourceCreate(
+	private function resourceWrite(): ZgwResourceWrite {
+		return ($this->writeParts['write'] ??= new ZgwResourceWrite(
 			zgw: $this,
 			rules: $this->writeRules(),
-			store: new ZgwCreateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
+			mapping: $this->writeMapping(),
+			store: new ZgwWriteStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
 		));
-	}//end resourceCreate()
+	}//end resourceWrite()
 
 	/**
 	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
@@ -1168,7 +1167,7 @@ class ZgwService implements ZgwServiceInterface {
 
 		$records = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
 
-		return $this->resourceUpdate()->update(draft: $draft, flags: $flags, records: $records);
+		return $this->resourceWrite()->update(draft: $draft, flags: $flags, records: $records);
 	}//end updateRoute()
 
 	/**
@@ -1192,22 +1191,6 @@ class ZgwService implements ZgwServiceInterface {
 
 		return new ResourceWrite(route: $route, mapping: $mappingConfig, existing: $existingData);
 	}//end existingWrite()
-
-	/**
-	 * The update of one stored object, built on first use.
-	 *
-	 * @return ZgwResourceUpdate
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function resourceUpdate(): ZgwResourceUpdate {
-		return ($this->writeParts['update'] ??= new ZgwResourceUpdate(
-			zgw: $this,
-			rules: $this->writeRules(),
-			mapping: $this->writeMapping(),
-			store: new ZgwUpdateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
-		));
-	}//end resourceUpdate()
 
 	/**
 	 * The inbound and outbound mapping of a write, built on first use.

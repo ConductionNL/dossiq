@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The store of a validated ZGW create: decidiq or the mapped schema, then the notification and the outbound answer.
+ * The store of a validated ZGW create or update: decidiq or the mapped schema, then the notification and the answer.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Zgw
@@ -25,23 +25,23 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
- * Maps a validated create inbound, stores it and answers it.
+ * Stores a validated create or update and answers it.
  *
  * A new besluit goes to decidiq when decidiq carries it (REQ-BRC-022), failing
- * closed with a 503 (REQ-PDCD-002); everything else is saved in the mapping's
- * register and schema, without the keys that name a stored object. The create
- * is announced through the ZGW service and answered outbound with a 201.
+ * closed with a 503 (REQ-PDCD-002), and an update of a besluit decidiq holds is
+ * stored there (REQ-BRC-023). Everything else is saved in the mapping's
+ * register and schema; a create without the keys that name a stored object.
+ * The write is announced through the ZGW service and answered outbound.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class ZgwCreateStore {
+class ZgwWriteStore {
 
 	/**
 	 * Constructor.
@@ -70,27 +70,24 @@ class ZgwCreateStore {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function store(ResourceWrite $write, array $ruleResult, \Closure $decidiq): JSONResponse {
-		// Map to English; direct OpenRegister fields (array fields like documentTypes/caseTypes
-		// that Twig cannot handle) bypass the inbound mapping.
-		$englishData = $this->mapping->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping)['data'];
+	public function storeCreated(ResourceWrite $write, array $ruleResult, \Closure $decidiq): JSONResponse {
+		$englishData = $this->mapping->createdData(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping);
 
 		$besluitStore = $decidiq();
 		if ($besluitStore !== null) {
-			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: array_diff_key($englishData, CallerIdentity::KEYS));
+			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: $englishData);
 		}
 
-		// `_directFields` reach the payload unmapped, so a create drops the keys that name a stored object.
 		$object = $this->objectService->saveObject(
-			object: array_diff_key($englishData, CallerIdentity::KEYS),
+			object: $englishData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(
 					register: $write->mapping['sourceRegister'],
 					schema: $write->mapping['sourceSchema']
 				))
 		);
 
-		return $this->answer(write: $write, object: $object);
-	}//end store()
+		return $this->createdAnswer(write: $write, object: $object);
+	}//end storeCreated()
 
 	/**
 	 * Store a new besluit in decidiq through the decision seam and answer it outbound.
@@ -119,7 +116,7 @@ class ZgwCreateStore {
 			);
 		}
 
-		return $this->answer(write: $write, object: $object);
+		return $this->createdAnswer(write: $write, object: $object);
 	}//end storeInDecidiq()
 
 	/**
@@ -132,7 +129,7 @@ class ZgwCreateStore {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function answer(ResourceWrite $write, mixed $object): JSONResponse {
+	private function createdAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
 		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
 		$objectUuid = $outbound['objectData']['id'] ?? ($outbound['objectData']['@self']['id'] ?? '');
@@ -144,5 +141,60 @@ class ZgwCreateStore {
 		);
 
 		return new JSONResponse(data: $outbound['mapped'], statusCode: Http::STATUS_CREATED);
-	}//end answer()
+	}//end createdAnswer()
+
+	/**
+	 * Store the data of a validated update.
+	 *
+	 * @param ResourceWrite              $write   The write on the stored object.
+	 * @param array                      $data    The English data to save
+	 * @param DecidiqBesluitRecords|null $records decidiq's besluiten when this route reads both stores, else null
+	 *
+	 * @return JSONResponse The updated object
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function storeUpdated(ResourceWrite $write, array $data, ?DecidiqBesluitRecords $records): JSONResponse {
+		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
+			// The besluit is held in decidiq (REQ-BRC-023): the correction is stored there.
+			return $this->updatedAnswer(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
+		}
+
+		$object = $this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(
+						register: $write->mapping['sourceRegister'],
+						schema: $write->mapping['sourceSchema']
+					),
+				uuid: $write->route->uuid
+			)
+		);
+
+		return $this->updatedAnswer(write: $write, object: $object);
+	}//end storeUpdated()
+
+	/**
+	 * Announce an updated object and answer it outbound.
+	 *
+	 * @param ResourceWrite $write  The write on the stored object.
+	 * @param mixed         $object The stored object
+	 *
+	 * @return JSONResponse The updated object
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function updatedAnswer(ResourceWrite $write, mixed $object): JSONResponse {
+		$route = $write->route;
+		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
+		$this->zgw->publishNotification(
+			zgwApi: $route->api,
+			resource: $route->resource,
+			resourceUrl: $outbound['baseUrl'] . '/' . $route->uuid,
+			action: 'update'
+		);
+
+		return new JSONResponse(data: $outbound['mapped']);
+	}//end updatedAnswer()
 }//end class

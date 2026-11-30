@@ -3172,18 +3172,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (3,301) green after.
   - [x] 8zg5 `ZgwService` (the same four class-level suppressions; 1,641 lines). The create of one object leaves it:
         the body read, the business rules asked (a refusal is their validation error), the accepted body mapped
-        inbound; a new besluit goes to decidiq when decidiq carries it (REQ-BRC-022), a refused delegation a 503 with
-        nothing stored (REQ-PDCD-002); everything else saved in the mapping's register and schema without the keys
-        that name a stored object; announced and answered outbound with a 201; any failure logged as
-        `ZGW create error: …` and answered 400. `create()` moves unchanged to `Service/Zgw/ZgwResourceCreate`;
-        `storeCreated()`, `storeInDecidiq()` and `createdResponse()` to `Service/Zgw/ZgwCreateStore` (`store()`,
-        `storeInDecidiq()`, `answer()`), each taking the ZGW service as `ZgwServiceInterface` with its logger. The
+        inbound without the keys that name a stored object; a new besluit goes to decidiq when decidiq carries it
+        (REQ-BRC-022), a refused delegation a 503 with nothing stored (REQ-PDCD-002); everything else saved in the
+        mapping's register and schema; announced and answered outbound with a 201; any failure logged as
+        `ZGW create error: …` and answered 400. The create and the update (8zg4) now share one class each, so the
+        maintainability gate finds no duplicated fragment between them: `create()` and 8zg4's `update()` live in
+        `Service/Zgw/ZgwResourceWrite` (one shared step reads the body and asks the rules); `storeCreated()`,
+        `storeInDecidiq()`, `createdResponse()` and 8zg4's store and answer live in `Service/Zgw/ZgwWriteStore`;
+        the update's data build (`updatedData()`) and the create's (`createdData()`: the inbound mapping and the
+        dropped keys) live in `Service/Zgw/ZgwWriteMapping`. `ZgwResourceUpdate` and `ZgwUpdateStore` are gone. The
         decidiq store lookup is handed over as a closure and still asked when the object is stored, inside the
-        create's failure handling, as before. Both are built on first use in the service's cache of write parts.
-        1,641 lines to 1,551. phpmd: no new finding under both rulesets. Characterisation, green on the old service and
-        unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every create path),
-        `ZgwServiceDecisionToDecidiqTest` and `ZgwServiceStoreFailureTest`. Own test:
-        `tests/Unit/Service/Zgw/ZgwResourceCreateTest` (4: an accepted create mapped without `uuid`, saved, announced
-        and a 201 with the decidiq lookup asked once; a new besluit written to decidiq and a refused delegation a 503
-        with nothing announced; a refusal never asks decidiq; a failure logged and a 400), seen red with the stored
-        object's keys no longer dropped.
+        create's failure handling, as before. 1,641 lines to 1,534. phpmd: no new finding under both rulesets (every
+        class at or under the coupling limit). Characterisation, green on the old service and unchanged after:
+        `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every create, update and patch path),
+        `ZgwServiceDecisionToDecidiqTest`, `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own
+        test: `tests/Unit/Service/Zgw/ZgwResourceWriteTest` (8; it replaces `ZgwResourceUpdateTest`: an accepted
+        create mapped without `uuid`, saved, announced and a 201 with the decidiq lookup asked once; a new besluit
+        written to decidiq and a refused delegation a 503 with nothing announced; a refused create never asks
+        decidiq; a failing create logged and a 400; and 8zg4's four update cases, an update keeping its direct
+        fields as sent), seen red with the stored object's keys no longer dropped.
