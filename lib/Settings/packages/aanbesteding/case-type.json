@@ -21,6 +21,7 @@
     "primaryAction": "award-propose",
     "sideCards": [
       "case-tile-deadline",
+      "side-social-people",
       "case-banner-stack"
     ],
     "overviewCards": [

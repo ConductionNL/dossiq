@@ -177,4 +177,29 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 		$this->assertSame(expected: 'relative-price', actual: $answers['scoringFormula']);
 		$this->assertSame(expected: '10', actual: $answers['maxPoints']);
 	}//end testTheTenderNamesTheBoardsFormula()
+
+	/**
+	 * The board's Wie: the buyer who handles the tender and three evaluators, in the package's own role types,
+	 * and the tender's side column lists the Who card.
+	 *
+	 * @return void
+	 */
+	public function testTheBoardsPeopleAreOnTheTender(): void {
+		$caseType  = self::json(path: 'case-type.json');
+		$roleTypes = array_column(array: $caseType['roleTypes'], column_key: 'name', index_key: 'id');
+		$people    = self::json(path: 'examples/62-board-people.json');
+
+		$this->assertSame(expected: 'role_schema', actual: $people['schema']);
+		$this->assertSame(
+			expected: ['Pieter Jansen', 'Sanne Mulder', 'Joris Vink', 'Anneke Koster'],
+			actual: array_column(array: $people['rows'], column_key: 'name')
+		);
+		foreach ($people['rows'] as $person) {
+			$this->assertSame(expected: self::tender()['id'], actual: $person['case']);
+			$this->assertArrayHasKey(key: $person['roleType'], array: $roleTypes);
+			$this->assertNotSame(expected: '', actual: $person['participant']);
+		}
+
+		$this->assertContains(needle: 'side-social-people', haystack: $caseType['caseType']['sideCards']);
+	}//end testTheBoardsPeopleAreOnTheTender()
 }//end class

@@ -28,16 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Listener\BeroepEscalationListener;
 use OCA\Dossiq\Service\CaseDefinition\PackageSettingRules;
 use OCA\Dossiq\Service\Relation\LinkMarkerRule;
 use OCA\Dossiq\Service\Relation\LinkMarkerRuleReader;
 use OCA\Dossiq\Service\Relation\RoleLinkDefinition;
-use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
-use ReflectionMethod;
 
 /**
  * Tests for the bezwaar-beroep link configuration.
@@ -149,45 +145,45 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 	}
 
 	/**
-	 * Beroep and bezwaar states the two implementations are compared on.
+	 * Beroep and bezwaar states, and whether the bezwaar is dwingend. The
+	 * expectations are what the retired BeroepEscalationListener decided on
+	 * each state, recorded before it was removed (linked-case-with-a-role 2.2).
 	 *
-	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}>
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>, 2: bool}>
 	 */
 	public static function states(): array {
 		$beroep = ['sourceObjection' => 'bz-1', 'contestedDecision' => 'd-1', 'appellantFilingDate' => '2026-03-01', 'filingDeadline' => '2026-03-10'];
 		$handled = ['status' => 'Handled'];
 
 		return [
-			'in time, bezwaar handled' => [$beroep, $handled],
-			'filed on the deadline' => [['appellantFilingDate' => '2026-03-10'] + $beroep, $handled],
-			'filed late' => [['appellantFilingDate' => '2026-03-11'] + $beroep, $handled],
-			'no deadline yet' => [['filingDeadline' => ''] + $beroep, $handled],
-			'no filing date' => [['appellantFilingDate' => ''] + $beroep, $handled],
-			'bezwaar still open' => [$beroep, ['status' => 'In behandeling']],
-			'bezwaar inadmissible' => [$beroep, ['status' => 'Inadmissible']],
-			'bezwaar withdrawn' => [$beroep, ['status' => 'Withdrawn']],
-			'no contested decision' => [['contestedDecision' => ''] + $beroep, $handled],
-			'judgment pending' => [['judgmentOutcome' => ''] + $beroep, $handled],
-			'judgment upheld' => [['judgmentOutcome' => 'upheld'] + $beroep, $handled],
-			'settled' => [['judgmentOutcome' => 'schikking'] + $beroep, $handled],
-			'other outcome' => [['judgmentOutcome' => 'partially'] + $beroep, $handled],
+			'in time, bezwaar handled' => [$beroep, $handled, true],
+			'filed on the deadline' => [['appellantFilingDate' => '2026-03-10'] + $beroep, $handled, true],
+			'filed late' => [['appellantFilingDate' => '2026-03-11'] + $beroep, $handled, false],
+			'no deadline yet' => [['filingDeadline' => ''] + $beroep, $handled, true],
+			'no filing date' => [['appellantFilingDate' => ''] + $beroep, $handled, false],
+			'bezwaar still open' => [$beroep, ['status' => 'In behandeling'], false],
+			'bezwaar inadmissible' => [$beroep, ['status' => 'Inadmissible'], true],
+			'bezwaar withdrawn' => [$beroep, ['status' => 'Withdrawn'], true],
+			'no contested decision' => [['contestedDecision' => ''] + $beroep, $handled, false],
+			'judgment pending' => [['judgmentOutcome' => ''] + $beroep, $handled, true],
+			'judgment upheld' => [['judgmentOutcome' => 'upheld'] + $beroep, $handled, false],
+			'settled' => [['judgmentOutcome' => 'schikking'] + $beroep, $handled, false],
+			'other outcome' => [['judgmentOutcome' => 'partially'] + $beroep, $handled, true],
 		];
 	}
 
 	/**
-	 * The configured rule decides as the listener it replaces.
+	 * The configured rule decides as the listener it replaced.
 	 *
-	 * @param array<string, mixed> $beroep  The beroep.
-	 * @param array<string, mixed> $bezwaar The bezwaar it points at.
+	 * @param array<string, mixed> $beroep   The beroep.
+	 * @param array<string, mixed> $bezwaar  The bezwaar it points at.
+	 * @param bool                 $dwingend Whether the bezwaar is dwingend.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('states')]
-	public function testTheMarkerRuleDecidesAsTheListener(array $beroep, array $bezwaar): void {
-		$listener = new BeroepEscalationListener($this->createMock(SettingsService::class), new NullLogger());
-		$legacy = (new ReflectionMethod($listener, 'shouldFlagDwingend'))->invoke($listener, $beroep, $bezwaar);
-
-		$this->assertSame($legacy, self::markerRule()->holds(source: $beroep, target: $bezwaar));
+	public function testTheMarkerRuleDecidesAsTheListener(array $beroep, array $bezwaar, bool $dwingend): void {
+		$this->assertSame(expected: $dwingend, actual: self::markerRule()->holds(source: $beroep, target: $bezwaar));
 	}
 
 	/**
