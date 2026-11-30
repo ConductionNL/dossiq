@@ -874,6 +874,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
@@ -882,19 +883,7 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
-		if ($mappingConfig === null) {
-			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
-			zaakUuid: $zaakUuid,
-			mappingConfig: $mappingConfig
-		);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 
 	/**
