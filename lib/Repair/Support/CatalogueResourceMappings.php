@@ -90,17 +90,17 @@ final class CatalogueResourceMappings {
 			'catalogus' => '{{ _baseUrl | replace({"catalogi/v1/zaaktypen": "catalogi/v1/catalogussen"}) }}/{{ catalogus }}',
 			'doel' => '{{ purpose }}',
 			'aanleiding' => '{{ trigger }}',
-			'subject' => '{{ subject }}',
+			'onderwerp' => '{{ subject }}',
 			'doorlooptijd' => '{{ processingDeadline }}',
 			'vertrouwelijkheidaanduiding' => '{{ confidentiality }}',
 			'concept' => '{{ isDraft }}',
-			'startValidity' => '{{ validFrom }}',
-			'endValidity' => '{{ validUntil }}',
+			'beginGeldigheid' => '{{ validFrom }}',
+			'eindeGeldigheid' => '{{ validUntil }}',
 			'handelingInitiator' => '{{ origin }}',
 			'indicatieInternOfExtern' => '{{ internalOrExternal }}',
 			'handelingBehandelaar' => '{{ handlerAction }}',
 			'opschortingEnAanhoudingMogelijk' => '{{ suspensionAllowed }}',
-			'extensionPossible' => '{{ extensionAllowed }}',
+			'verlengingMogelijk' => '{{ extensionAllowed }}',
 			'verlengingstermijn' => '{{ extensionPeriod }}',
 			'publicatieIndicatie' => '{{ publicationRequired }}',
 			// Encoded here and decoded by the `cast` below, because Twig renders
@@ -111,7 +111,7 @@ final class CatalogueResourceMappings {
 			'productenOfDiensten' => '{{ productsOrServices | json_encode }}',
 			'selectielijstDossiqype' => '{{ selectionListProcessType }}',
 			'referentieproces' => '{{ referenceProcess | json_encode }}',
-			'responsible' => '{{ responsible }}',
+			'verantwoordelijke' => '{{ responsible }}',
 			'gerelateerdeZaaktypen' => '{{ relatedCaseTypes | json_encode }}',
 			'besluittypen' => 'decisionTypes',
 			'informatieobjecttypen' => '[]',
@@ -186,8 +186,8 @@ final class CatalogueResourceMappings {
 		'propertyMapping' => [
 			'omschrijving' => '{{ name }}',
 			'omschrijvingGeneriek' => '{{ description }}',
-			'caseType' => '{{ _baseUrl | replace({"catalogi/v1/statustypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
-			'sequenceNumber' => '{{ order }}',
+			'zaaktype' => '{{ _baseUrl | replace({"catalogi/v1/statustypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'volgnummer' => '{{ order }}',
 			'isEindstatus' => '{{ isFinal }}',
 			// What the applicant reads, which ZTC has carried since 1.0 and
 			// this mapping did not. `default(name)` is the same fallback
@@ -231,8 +231,8 @@ final class CatalogueResourceMappings {
 		'propertyMapping' => [
 			'omschrijving' => '{{ name }}',
 			'omschrijvingGeneriek' => '{{ genericDescription }}',
-			'notes' => '{{ description }}',
-			'caseType' => '{{ _baseUrl | replace({"catalogi/v1/resultaattypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'toelichting' => '{{ description }}',
+			'zaaktype' => '{{ _baseUrl | replace({"catalogi/v1/resultaattypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
 			'archiefnominatie' => '{{ archivalAction }}',
 			'archiefactietermijn' => '{{ archivalPeriod }}',
 			'brondatumArchiefprocedure' => '{{ sourceDateArchiveProcedure | json_encode }}',
@@ -278,7 +278,7 @@ final class CatalogueResourceMappings {
 		'propertyMapping' => [
 			'omschrijving' => '{{ name }}',
 			'omschrijvingGeneriek' => '{{ description }}',
-			'caseType' => '{{ _baseUrl | replace({"catalogi/v1/roltypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'zaaktype' => '{{ _baseUrl | replace({"catalogi/v1/roltypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
 		],
 		'reverseMapping' => [
 			'name' => '{{ omschrijving }}',
@@ -297,10 +297,10 @@ final class CatalogueResourceMappings {
 	public const ATTRIBUTE = [
 		'zgwResource' => 'eigenschap',
 		'propertyMapping' => [
-			'name' => '{{ name }}',
+			'naam' => '{{ name }}',
 			'definitie' => '{{ definition }}',
-			'notes' => '{{ description }}',
-			'caseType' => '{{ _baseUrl | replace({"catalogi/v1/eigenschappen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'toelichting' => '{{ description }}',
+			'zaaktype' => '{{ _baseUrl | replace({"catalogi/v1/eigenschappen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
 			'specificatie' => '{{ {formaat: propertyType ?: "tekst"} | json_encode }}',
 		],
 		'reverseMapping' => [
@@ -322,14 +322,14 @@ final class CatalogueResourceMappings {
 		'zgwResource' => 'besluittype',
 		'propertyMapping' => [
 			'omschrijving' => '{{ name }}',
-			'notes' => '{{ description }}',
+			'toelichting' => '{{ description }}',
 			'catalogus' => '{{ _baseUrl | replace({"catalogi/v1/besluittypen": "catalogi/v1/catalogussen"}) }}/{{ catalogus }}',
 			'zaaktypen' => 'caseTypes',
 			'concept' => '{{ isDraft }}',
 			'publicatieIndicatie' => '{{ publicationRequired }}',
 			'informatieobjecttypen' => 'documentTypes',
-			'startValidity' => '{{ validFrom }}',
-			'endValidity' => '{{ validUntil }}',
+			'beginGeldigheid' => '{{ validFrom }}',
+			'eindeGeldigheid' => '{{ validUntil }}',
 		],
 		'reverseMapping' => [
 			'name' => '{{ omschrijving }}',
@@ -375,13 +375,13 @@ final class CatalogueResourceMappings {
 		'zgwResource' => 'informatieobjecttype',
 		'propertyMapping' => [
 			'omschrijving' => '{{ name }}',
-			'notes' => '{{ description }}',
+			'toelichting' => '{{ description }}',
 			'catalogus' => '{{ _baseUrl | replace({"catalogi/v1/informatieobjecttypen": "catalogi/v1/catalogussen"}) }}/{{ catalogus }}',
 			'concept' => '{{ isDraft }}',
 			'vertrouwelijkheidaanduiding' => '{{ confidentiality }}',
 			'informatieobjectcategorie' => '{{ category }}',
-			'startValidity' => '{{ validFrom }}',
-			'endValidity' => '{{ validUntil }}',
+			'beginGeldigheid' => '{{ validFrom }}',
+			'eindeGeldigheid' => '{{ validUntil }}',
 			'verplicht' => '{{ isRequired }}',
 		],
 		'reverseMapping' => [
@@ -420,7 +420,7 @@ final class CatalogueResourceMappings {
 	public const CASE_TYPE_INFORMATIEOBJECTTYPE = [
 		'zgwResource' => 'zaaktypeinformatieobjecttype',
 		'propertyMapping' => [
-			'caseType' => '{{ _baseUrl | replace({"catalogi/v1/zaaktype-informatieobjecttypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'zaaktype' => '{{ _baseUrl | replace({"catalogi/v1/zaaktype-informatieobjecttypen": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
 			'informatieobjecttype' => '{{ _baseUrl | replace({"catalogi/v1/zaaktype-informatieobjecttypen": '
 				. '"catalogi/v1/informatieobjecttypen"}) }}/{{ informatieobjecttype }}',
 			// Same inversion as `richting` below: the ZGW field is
@@ -460,7 +460,7 @@ final class CatalogueResourceMappings {
 			],
 		],
 		'queryParameterMapping' => [
-			'caseType' => [
+			'zaaktype' => [
 				'field' => 'caseType',
 				'extractUuid' => true,
 			],

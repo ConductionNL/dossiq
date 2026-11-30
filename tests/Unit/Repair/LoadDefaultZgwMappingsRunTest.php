@@ -235,6 +235,38 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	}//end testAThrowingSeedDoesNotAbortTheStep()
 
 	/**
+	 * A mapping stored before the ZGW names were restored gets them back; a run on a restored one changes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md#requirement-bidirectional-mapping-must-support-both-inbound-and-outbound-transformations
+	 */
+	public function testAStoredMappingGetsItsZgwFieldNamesBack(): void {
+		$this->server(objects: null);
+		$this->mappings['zaak'] = [
+			'zgwResource' => 'zaak',
+			'propertyMapping' => ['omschrijving' => '{{ title }}', 'notes' => '{{ description }}', 'caseType' => '{{ caseType }}', 'mine' => '{{ x }}'],
+			'nullableFields' => ['endDate'],
+			'queryParameterMapping' => ['caseType' => ['field' => 'caseType', 'extractUuid' => true]],
+		];
+
+		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
+
+		$this->assertSame(
+			expected: ['omschrijving' => '{{ title }}', 'toelichting' => '{{ description }}', 'zaaktype' => '{{ caseType }}', 'mine' => '{{ x }}'],
+			actual: $this->mappings['zaak']['propertyMapping'],
+			message: 'renamed in place; templates and an administrator\'s own key stay'
+		);
+		$this->assertSame(expected: ['einddatum'], actual: $this->mappings['zaak']['nullableFields']);
+		$this->assertSame(expected: ['zaaktype'], actual: array_keys($this->mappings['zaak']['queryParameterMapping']));
+		$this->assertContains(needle: 'info: Restored the ZGW field names of 1 stored ZGW mapping(s).', haystack: $this->said);
+
+		$this->said = [];
+		$this->repair(register: 'reg-1')->run(output: $this->recordingOutput());
+		$this->assertNotContains(needle: 'info: Restored the ZGW field names of 1 stored ZGW mapping(s).', haystack: $this->said);
+	}//end testAStoredMappingGetsItsZgwFieldNamesBack()
+
+	/**
 	 * The repair over an in-memory mapping store.
 	 *
 	 * @param string      $register         The configured register.
