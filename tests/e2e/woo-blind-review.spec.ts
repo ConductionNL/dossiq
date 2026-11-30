@@ -26,7 +26,7 @@
  * WHAT IS LIVE AND WHAT IS NOT. The count half (task 4.1) is built: the
  * outstanding list and the document-assessments list read every assessment
  * regardless of the caller, so a hidden assessment still counts as assessed.
- * The screen half is the Files tab's verdict pill (DqZaakDocumenten): the
+ * The screen half is the Files tab's verdict pill (DqCaseDocuments): the
  * dossier listing answers `assessed-by-another` for a document assessed only in
  * an assessment the caller may not read (DocumentVerdicts::byDocument), and the
  * pill reads "Assessed by another reviewer" without an Assess button. No board

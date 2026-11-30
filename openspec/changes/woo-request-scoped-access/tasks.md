@@ -113,7 +113,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
   - Waits on a board (decision 162): no board shows this state, so it is on the design backlog as
     `DqBeoordelingAfgeschermd`. The backend half (the count) is 4.1.
   - Done: the Woo assessment section is not on development, so the state is on the Files tab's
-    verdict pill (DqZaakDocumenten, `case-files` column `review-verdict`): `DocumentVerdicts::byDocument()`
+    verdict pill (DqCaseDocuments, `case-files` column `review-verdict`): `DocumentVerdicts::byDocument()`
     answers `assessed-by-another` for a document assessed only in an assessment the caller may not read
     (the unscoped `CaseAssessmentRows::verdictsForCase()`, document reference only), labelled "Assessed by
     another reviewer" with no grounds, no verdict colour and no Assess button. PHPUnit
