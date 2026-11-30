@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
+use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -147,7 +148,7 @@ class ApiCredentialResolverTest extends TestCase {
 	}
 
 	/**
-	 * The resolver under test, with the connection address this test names.
+	 * The resolver under test, unsubclassed.
 	 *
 	 * @return ApiCredentialResolver
 	 */
@@ -194,26 +195,16 @@ class ApiCredentialResolverTest extends TestCase {
 			}
 		};
 
-		$remote = $this->remote;
-		return new class($this->jwt, $settings, $config, $this->ipFactory(), $users, $session, $this->createMock(LoggerInterface::class), $mapper, $remote) extends ApiCredentialResolver {
-			public function __construct(
-				ZgwJwtValidator $jwt,
-				SettingsService $settings,
-				IConfig $config,
-				IFactory $ips,
-				IUserManager $users,
-				IUserSession $session,
-				LoggerInterface $logger,
-				object $mapper,
-				private readonly string $remote,
-			) {
-				parent::__construct($jwt, $settings, $config, $ips, $users, $session, $logger, $mapper);
-			}
-
-			protected function remoteAddress(): string {
-				return $this->remote;
-			}
-		};
+		return new ApiCredentialResolver(
+			jwtValidator: $this->jwt,
+			settings: $settings,
+			config: $config,
+			ipFactory: $this->ipFactory(),
+			userManager: $users,
+			userSession: $session,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			consumerMapper: $mapper,
+		);
 	}
 
 	/**
@@ -246,14 +237,12 @@ class ApiCredentialResolverTest extends TestCase {
 	}
 
 	/**
-	 * A request carrying `$this->headers`.
+	 * A request carrying `$this->headers`, connecting from `$this->remote`.
 	 *
 	 * @return IRequest
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $this->headers[$name] ?? '');
-		return $request;
+		return new ConnectionRequest(headers: $this->headers, server: ['REMOTE_ADDR' => $this->remote]);
 	}
 
 	/**

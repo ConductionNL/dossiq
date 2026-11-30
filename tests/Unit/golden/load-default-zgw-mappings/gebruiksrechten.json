@@ -9,7 +9,7 @@
         "uuid": "{{ _uuid }}",
         "informatieobject": "{{ document }}",
         "startdatum": "{{ startDate }}",
-        "endDate": "{{ endDate }}",
+        "einddatum": "{{ endDate }}",
         "omschrijvingVoorwaarden": "{{ conditionsDescription }}"
     },
     "reverseMapping": {

@@ -9,8 +9,8 @@
         "uuid": "{{ _uuid }}",
         "omschrijving": "{{ name }}",
         "omschrijvingGeneriek": "{{ description }}",
-        "caseType": "{{ _baseUrl | replace({\"catalogi/v1/statustypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
-        "sequenceNumber": "{{ order }}",
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/statustypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "volgnummer": "{{ order }}",
         "isEindstatus": "{{ isFinal }}",
         "statustekst": "{{ publicLabel | default(name) }}"
     },
@@ -32,7 +32,7 @@
     },
     "valueMapping": [],
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         }

@@ -157,6 +157,13 @@ test.describe('Task Management spec coverage', () => {
 		page,
 	}) => {
 		await page.goto('/index.php/apps/dossiq/tasks')
+		// The list opens on this month's deadlines (board DqTaken, the page's
+		// defaultFilters dueAt @monthStart..@monthEnd) as a removable chip. The
+		// seeded task is due far out on purpose, so lift the window first, as
+		// a reader would, to see every task.
+		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		await expect(clearAll.first()).toBeVisible({ timeout: 30_000 })
+		await clearAll.first().click()
 
 		// The scenario is "view the global task list", so the list must
 		// RENDER, and the seeded row is the one that says it did. This used

@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
@@ -57,11 +58,13 @@ class TermStatusClockListener implements IEventListener {
 	 * @param SettingsServiceInterface $settingsService Schema ids.
 	 * @param TermStatusClockInterface $clock           Suspends and resumes the timer.
 	 * @param LoggerInterface $logger          Logger.
+	 * @param CaseTypeSlugResolverInterface|null $caseTypeSlugs Case-type uuid-to-slug resolver.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly TermStatusClockInterface $clock,
 		private readonly LoggerInterface $logger,
+		private readonly ?CaseTypeSlugResolverInterface $caseTypeSlugs = null,
 	) {
 	}//end __construct()
 
@@ -104,10 +107,19 @@ class TermStatusClockListener implements IEventListener {
 			return;
 		}
 
+		// The term definition is keyed on the case type SLUG, and a case
+		// carries its case type as a uuid. Handed the uuid, the clock found no
+		// definition, read "nothing declared" and let every term run in every
+		// status: no clock ever stopped (found live, 30 Nov 2026).
+		$caseType = $this->referenced(value: ($caseData['caseType'] ?? null));
+		if ($this->caseTypeSlugs !== null) {
+			$caseType = $this->caseTypeSlugs->toSlug(reference: $caseType);
+		}
+
 		$this->clock->reconcile(
 			caseId: $caseId,
 			statusId: $this->referenced(value: ($caseData['status'] ?? null)),
-			caseType: $this->referenced(value: ($caseData['caseType'] ?? null))
+			caseType: $caseType
 		);
 	}//end reconcileFrom()
 

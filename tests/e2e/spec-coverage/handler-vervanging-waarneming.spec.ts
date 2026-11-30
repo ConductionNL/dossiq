@@ -24,6 +24,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	captureStorageState,
+	provisioningContext,
 	STORAGE_STATE,
 	storageStatePath,
 } from '../helpers/auth.ts'
@@ -72,6 +73,58 @@ const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
 
 /** Its password. */
 const PLAIN_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
+
+/**
+ * The staff group. The substitution schema lets a member of it register a
+ * substitution (register.d/62-handler-vervanging.json, decision 25 Nov 2026),
+ * so the ordinary account is made a handler for this file and taken out again
+ * in afterAll. It stays out of every admin group: the coordinator refusals
+ * below still hold for it.
+ */
+const STAFF_GROUP = 'dossiq-medewerkers'
+
+/** Basic-auth admin context for the group membership; provisioning wants no session. */
+let provisioning: APIRequestContext | undefined
+/** Whether this file added the ordinary account to the staff group. */
+let addedStaffMembership = false
+
+/**
+ * The groups an account holds, over OCS provisioning.
+ *
+ * @param admin An administrator context.
+ * @param uid   The account.
+ */
+async function groupsOf(admin: APIRequestContext, uid: string): Promise<string[]> {
+	const res = await admin.get(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`,
+		{ headers: { 'OCS-APIRequest': 'true' } },
+	)
+	const body: any = await res.json().catch(() => ({}))
+	const groups = body?.ocs?.data?.groups
+	return Array.isArray(groups) ? groups.map(String) : []
+}
+
+/**
+ * Add or remove an account's membership of a group, over OCS provisioning.
+ *
+ * @param admin  An administrator context.
+ * @param uid    The account.
+ * @param gid    The group.
+ * @param member True to add, false to remove.
+ */
+async function setMembership(admin: APIRequestContext, uid: string, gid: string, member: boolean): Promise<void> {
+	const url = `/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`
+	const headers = { 'OCS-APIRequest': 'true' }
+	// A DELETE carries its group in the query: not every stack parses a body on it.
+	const res = member
+		? await admin.post(url, { headers, form: { groupid: gid } })
+		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, { headers })
+	const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+	expect(
+		[100, 200],
+		`${member ? 'adding' : 'removing'} ${uid} ${member ? 'to' : 'from'} ${gid} answered OCS ${status}`,
+	).toContain(status)
+}
 
 /** Admin request context, for seeding and for the coordinator probes. */
 let api: APIRequestContext
@@ -246,9 +299,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			'the seeding session must be the coordinator, or nothing below is seeded as one',
 		).toBe(ADMIN_USER)
 
+		// The ordinary account is a handler here: a member of the staff group,
+		// never of admin. `ci-seed.sh` owns the account itself; only the
+		// membership is added, over basic auth, and removed in afterAll.
+		provisioning = await provisioningContext(playwright, String(baseURL))
+		const held = await groupsOf(provisioning, PLAIN_USER)
+		expect(held, `${PLAIN_USER} must be an ordinary account; ci-seed.sh refuses one in admin`).not.toContain('admin')
+		if (held.includes(STAFF_GROUP) === false) {
+			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, true)
+			addedStaffMembership = true
+		}
+
 		// The ordinary account's own session. `captureStorageState` logs it in
-		// through the web form; nothing here provisions it, because `ci-seed.sh`
-		// owns the account and provisioning is password-confirmation protected.
+		// through the web form.
 		const plainState = storageStatePath(PLAIN_USER)
 		await captureStorageState(browser, {
 			baseURL: String(baseURL),
@@ -362,6 +425,10 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		for (const [schema, id] of seededObjects) {
 			await deleteObject(api, token, schema, id).catch(() => {})
 		}
+		if (provisioning !== undefined && addedStaffMembership === true) {
+			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, false).catch(() => undefined)
+		}
+		await provisioning?.dispose()
 		await api?.dispose()
 		await plainApi?.dispose()
 	})

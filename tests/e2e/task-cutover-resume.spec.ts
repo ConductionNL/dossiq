@@ -478,11 +478,29 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 					},
 					position: { x: 0, y: 160 },
 				},
+				// `dossiq.setField` is RETIRED (RetiredNodeMap): no app provides it
+				// any more, and a flow created over the API with it failed at this
+				// step ("No app provides the flow node type"). These two nodes are
+				// what RetiredNodeTranslator writes in its place: set the value on
+				// the item, then write that one field to the stored case.
 				{
 					id: 'mark-the-case',
-					type: 'dossiq.setField',
-					config: { field: 'description', value: ADVANCED_MARKER },
+					type: 'openregister.set-fields',
+					config: { set: { description: ADVANCED_MARKER } },
 					position: { x: 0, y: 320 },
+				},
+				{
+					id: 'write-the-case',
+					type: 'openregister.object-write',
+					config: {
+						register: REGISTER,
+						schema: 'case',
+						operation: 'update',
+						match: { '@self.uuid': '{{ id }}' },
+						fields: { description: '{{ description }}' },
+						output: 'actionResult',
+					},
+					position: { x: 0, y: 400 },
 				},
 				{
 					id: 'end',
@@ -494,7 +512,8 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 			edges: [
 				{ id: 'e1', from: 'start', to: ASK_NODE },
 				{ id: 'e2', from: ASK_NODE, to: 'mark-the-case' },
-				{ id: 'e3', from: 'mark-the-case', to: 'end' },
+				{ id: 'e3', from: 'mark-the-case', to: 'write-the-case' },
+				{ id: 'e4', from: 'write-the-case', to: 'end' },
 			],
 		})
 		seeded.flowId = String(flow.uuid ?? '')

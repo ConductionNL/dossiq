@@ -12,7 +12,7 @@
             "brpPerson": {
                 "slug": "brpPerson",
                 "icon": "AccountOutline",
-                "version": "1.8.1",
+                "version": "1.8.2",
                 "x-schema-org": "schema:Person",
                 "x-zgw-equivalent": "Rol betrokkene natuurlijk_persoon",
                 "x-openregister-registry": { "registry": "brp", "identity": "citizenServiceNumber", "owned": ["name", "birth", "residence", "indicatieGeheim"] },
@@ -180,7 +180,7 @@
             "kvkCompany": {
                 "slug": "kvkCompany",
                 "icon": "Domain",
-                "version": "1.6.0",
+                "version": "1.7.0",
                 "x-schema-org": "schema:Organization",
                 "x-zgw-equivalent": "Rol betrokkene niet_natuurlijk_persoon",
                 "x-openregister-registry": { "registry": "kvk", "identity": "kvkNumber", "owned": ["tradeName", "legalForm", "address"] },
@@ -247,6 +247,13 @@
                         "facetable": true,
                         "description": "The master entity this party is, shared by the records in other apps that describe the same party (pipelinq's client carries the same value). dossiq reads the party's open pipelinq tickets by it."
                     },
+                    "parentOrganisation": {
+                        "type": "string",
+                        "format": "uuid",
+                        "$ref": "kvkCompany",
+                        "title": "Parent organisation",
+                        "description": "The organisation this one belongs to, so a mandate for a group reaches the companies below it (portaliq portal-visibility-and-the-party-tree). OpenRegister vetoes a save whose parent would close a cycle or pass the declared depth."
+                    },
                     "indicators": {
                         "type": "array",
                         "title": "Indicators",
@@ -264,7 +271,7 @@
                     }
                 },
                 "configuration": {
-                    "x-openregister-party": { "kind": "organisation", "nameProperty": "tradeName" },
+                    "x-openregister-party": { "kind": "organisation", "nameProperty": "tradeName", "parentProperty": "parentOrganisation", "maxDepth": 10 },
                     "objectNameField": "tradeName",
                     "objectDescriptionField": "description",
                     "implements": [

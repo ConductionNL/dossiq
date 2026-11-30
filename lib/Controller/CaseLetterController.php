@@ -33,6 +33,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -93,9 +94,8 @@ class CaseLetterController extends Controller {
 	 * @param string $id      The case UUID.
 	 * @param string $purpose The declared purpose, for example `decision`.
 	 *
-	 * @return JSONResponse The draft outcome and the letter it found afterwards; 422 when nothing was drafted.
-	 *
-	 * @throws \OCP\AppFramework\OCS\OCSForbiddenException Without mutation access to the case.
+	 * @return JSONResponse The draft outcome and the letter it found afterwards; 422 when nothing was drafted,
+	 *                      403 without mutation access to the case.
 	 *
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
@@ -106,7 +106,12 @@ class CaseLetterController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->caseAccessGuard->assertCaseMutationAccess(caseId: $id, user: $user);
+		// A refusal escaping a plain controller renders as a 500 page; answer the 403 instead.
+		try {
+			$this->caseAccessGuard->assertCaseMutationAccess(caseId: $id, user: $user);
+		} catch (OCSForbiddenException) {
+			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
+		}
 
 		$outcome = $this->drafts->draft(caseId: $id, purpose: $purpose);
 		if ($outcome['status'] !== 'drafted') {

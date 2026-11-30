@@ -32,6 +32,7 @@ use GuzzleHttp\Client;
 use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -63,20 +64,12 @@ abstract class ZgwRulesBase {
 	 *
 	 * Used for consumer authorization filtering: a zaak's level must be
 	 * less than or equal to the consumer's maxVertrouwelijkheidaanduiding.
-	 * Lower integer = less sensitive.
+	 * Lower integer = less sensitive. The one table is
+	 * {@see CaseConfidentiality::LEVELS}, which the ZRC read checks compare with.
 	 *
 	 * @var array<string, int>
 	 */
-	protected const VERTROUWELIJKHEID_LEVELS = [
-		'openbaar' => 1,
-		'beperkt_openbaar' => 2,
-		'intern' => 3,
-		'zaakvertrouwelijk' => 4,
-		'vertrouwelijk' => 5,
-		'confidentieel' => 6,
-		'geheim' => 7,
-		'zeer_geheim' => 8,
-	];
+	protected const VERTROUWELIJKHEID_LEVELS = CaseConfidentiality::LEVELS;
 
 	/**
 	 * The OpenRegister ObjectService (set per-request).
