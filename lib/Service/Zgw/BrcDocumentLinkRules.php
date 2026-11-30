@@ -151,6 +151,8 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 	 *
 	 * @return string|null The besluittype URL, or null to read the local schema
 	 *
+	 * @throws \Throwable When decidiq's store cannot be read.
+	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function decidiqDecisionTypeOf(string $decisionUrl): ?string {
@@ -161,12 +163,8 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 			return null;
 		}
 
-		try {
-			$type = ($this->besluitRecords->find(uuid: $uuid)['decisionType'] ?? null);
-		} catch (\Throwable) {
-			return null;
-		}
-
+		// A failed read is not caught: brc-008 then refuses rather than skips (guards refuse when unsure).
+		$type = ($this->besluitRecords->find(uuid: $uuid)['decisionType'] ?? null);
 		if (is_string($type) === false || $type === '') {
 			return null;
 		}
