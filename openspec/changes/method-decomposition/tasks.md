@@ -2989,3 +2989,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         after: `ZrcControllerCoverageTest` and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,143).
         Own test: `tests/Unit/Controller/Support/ZrcClosedCaseStateTest` (3), seen red with an unreadable resource
         answered as closed but with the forced scope.
+  - [x] 8go `ZrcController` (the same five class-level suppressions). The checks a create passes before its save leave
+        it: the ZGW business rules run knowing whether the zaak is closed (a closed zaak asks for
+        zaken.geforceerd-bijwerken, an open one never does), a status that reopens a closed zaak without zaken.heropenen
+        is denied (zrc-008c), an eindstatus over documents without indicatieGebruiksrecht is the 400 the status effects
+        name (zrc-007q), a join to a case without a folder is a 422 naming why, and the case a join names is read from the
+        body as sent first, in either spelling. They move unchanged to `Controller/Support/ZrcCreateChecks`
+        (`rulesResult()`, `saveRefusal()`, `joinCaseUrl()`), built on first use over the controller's ZGW service,
+        request, status effects and join homing, with the controller's permission denied response handed in. The save,
+        the side effects after it and the completed join stay. `ZrcCreateGuardsTest`'s reflected calls of
+        `beforeCreateSave()` and `ZrcControllerCoverageTest`'s one of `validateCreate()` now reach the helper, with the
+        same arguments and assertions. phpmd: no new finding under both rulesets. Characterisation, green on the old
+        controller first and unchanged after: `ZrcCreateGuardsTest`, `ZrcControllerCoverageTest`,
+        `DeelzaakValidateCreateGoldenTest`, and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites. Own test:
+        `tests/Unit/Controller/Support/ZrcCreateChecksTest` (4), seen red with the zaken.heropenen check dropped.
