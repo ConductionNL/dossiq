@@ -340,7 +340,15 @@
 					"postcode": "{{cast:goudenkorst.address.postcode}}",
 					"place": "{{cast:goudenkorst.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:goudenkorst.legalStatus}}",
+				"statutorySeat": "{{cast:goudenkorst.statutorySeat}}",
+				"financialYearEnd": "{{cast:goudenkorst.financialYearEnd}}",
+				"activityCodes": "{{cast:goudenkorst.activityCodes}}",
+				"establishments": "{{cast:goudenkorst.establishments}}",
+				"officers": "{{cast:goudenkorst.officers}}",
+				"beneficialOwners": "{{cast:goudenkorst.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:goudenkorst.relatedOrganisations}}"
 			}
 		},
 		{
@@ -357,7 +365,15 @@
 					"postcode": "{{cast:groenwerkvof.address.postcode}}",
 					"place": "{{cast:groenwerkvof.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:groenwerkvof.legalStatus}}",
+				"statutorySeat": "{{cast:groenwerkvof.statutorySeat}}",
+				"financialYearEnd": "{{cast:groenwerkvof.financialYearEnd}}",
+				"activityCodes": "{{cast:groenwerkvof.activityCodes}}",
+				"establishments": "{{cast:groenwerkvof.establishments}}",
+				"officers": "{{cast:groenwerkvof.officers}}",
+				"beneficialOwners": "{{cast:groenwerkvof.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:groenwerkvof.relatedOrganisations}}"
 			}
 		},
 		{
@@ -374,7 +390,15 @@
 					"postcode": "{{cast:groenwerkbv.address.postcode}}",
 					"place": "{{cast:groenwerkbv.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:groenwerkbv.legalStatus}}",
+				"statutorySeat": "{{cast:groenwerkbv.statutorySeat}}",
+				"financialYearEnd": "{{cast:groenwerkbv.financialYearEnd}}",
+				"activityCodes": "{{cast:groenwerkbv.activityCodes}}",
+				"establishments": "{{cast:groenwerkbv.establishments}}",
+				"officers": "{{cast:groenwerkbv.officers}}",
+				"beneficialOwners": "{{cast:groenwerkbv.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:groenwerkbv.relatedOrganisations}}"
 			}
 		},
 		{
@@ -391,7 +415,15 @@
 					"postcode": "{{cast:notariskantoor.address.postcode}}",
 					"place": "{{cast:notariskantoor.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:notariskantoor.legalStatus}}",
+				"statutorySeat": "{{cast:notariskantoor.statutorySeat}}",
+				"financialYearEnd": "{{cast:notariskantoor.financialYearEnd}}",
+				"activityCodes": "{{cast:notariskantoor.activityCodes}}",
+				"establishments": "{{cast:notariskantoor.establishments}}",
+				"officers": "{{cast:notariskantoor.officers}}",
+				"beneficialOwners": "{{cast:notariskantoor.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:notariskantoor.relatedOrganisations}}"
 			}
 		},
 		{
@@ -408,7 +440,15 @@
 					"postcode": "{{cast:buurtkracht.address.postcode}}",
 					"place": "{{cast:buurtkracht.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:buurtkracht.legalStatus}}",
+				"statutorySeat": "{{cast:buurtkracht.statutorySeat}}",
+				"financialYearEnd": "{{cast:buurtkracht.financialYearEnd}}",
+				"activityCodes": "{{cast:buurtkracht.activityCodes}}",
+				"establishments": "{{cast:buurtkracht.establishments}}",
+				"officers": "{{cast:buurtkracht.officers}}",
+				"beneficialOwners": "{{cast:buurtkracht.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:buurtkracht.relatedOrganisations}}"
 			}
 		},
 		{
@@ -425,7 +465,15 @@
 					"postcode": "{{cast:kwakkel.address.postcode}}",
 					"place": "{{cast:kwakkel.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:kwakkel.legalStatus}}",
+				"statutorySeat": "{{cast:kwakkel.statutorySeat}}",
+				"financialYearEnd": "{{cast:kwakkel.financialYearEnd}}",
+				"activityCodes": "{{cast:kwakkel.activityCodes}}",
+				"establishments": "{{cast:kwakkel.establishments}}",
+				"officers": "{{cast:kwakkel.officers}}",
+				"beneficialOwners": "{{cast:kwakkel.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:kwakkel.relatedOrganisations}}"
 			}
 		},
 		{
@@ -442,7 +490,15 @@
 					"postcode": "{{cast:nordlicht.address.postcode}}",
 					"place": "{{cast:nordlicht.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:nordlicht.legalStatus}}",
+				"statutorySeat": "{{cast:nordlicht.statutorySeat}}",
+				"financialYearEnd": "{{cast:nordlicht.financialYearEnd}}",
+				"activityCodes": "{{cast:nordlicht.activityCodes}}",
+				"establishments": "{{cast:nordlicht.establishments}}",
+				"officers": "{{cast:nordlicht.officers}}",
+				"beneficialOwners": "{{cast:nordlicht.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:nordlicht.relatedOrganisations}}"
 			}
 		},
 		{
@@ -459,7 +515,15 @@
 					"postcode": "{{cast:klusbedrijf.address.postcode}}",
 					"place": "{{cast:klusbedrijf.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:klusbedrijf.legalStatus}}",
+				"statutorySeat": "{{cast:klusbedrijf.statutorySeat}}",
+				"financialYearEnd": "{{cast:klusbedrijf.financialYearEnd}}",
+				"activityCodes": "{{cast:klusbedrijf.activityCodes}}",
+				"establishments": "{{cast:klusbedrijf.establishments}}",
+				"officers": "{{cast:klusbedrijf.officers}}",
+				"beneficialOwners": "{{cast:klusbedrijf.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:klusbedrijf.relatedOrganisations}}"
 			}
 		},
 		{
