@@ -137,7 +137,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function records(bool $available = true): DecidiqBesluitRecords {
 		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$records->method('available')->willReturn($available);
-		$records->method('isDecidiqSchema')->willReturn(false);
+		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
 				self::IN_DECIDIQ => ['id' => self::IN_DECIDIQ, 'title' => 'Besluit in decidiq'],
@@ -351,7 +351,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 */
 	public function testAnotherResourceReadsTheLocalSchemaAlone(): void {
 		$records = $this->records();
-		$records->expects(self::never())->method('available');
+		$records->expects(self::never())->method('readsBeside');
 		$records->expects(self::never())->method('find');
 
 		$response = $this->service(records: $records)->handleShow($this->request(uuid: self::LOCAL), 'besluiten', 'besluitinformatieobjecten', self::LOCAL);

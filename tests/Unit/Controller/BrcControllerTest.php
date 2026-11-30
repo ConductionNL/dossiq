@@ -413,11 +413,15 @@ final class BrcControllerTest extends TestCase {
 	 * @return DecidiqBesluitRecords
 	 */
 	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
-		$records = $this->createMock(DecidiqBesluitRecords::class);
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$records->method('mappingFor')->willReturnCallback(
-			static fn (string $uuid, array $mappingConfig): array => ($uuid === self::BESLUIT)
-				? array_merge($mappingConfig, ['sourceRegister' => 'decidiq', 'sourceSchema' => '77'])
-				: $mappingConfig
+			static function (string $uuid, array $mappingConfig): array {
+				if ($uuid !== self::BESLUIT) {
+					return $mappingConfig;
+				}
+
+				return array_merge($mappingConfig, ['sourceRegister' => 'decidiq', 'sourceSchema' => '77']);
+			}
 		);
 
 		return $records;
@@ -430,20 +434,21 @@ final class BrcControllerTest extends TestCase {
 	 */
 	public function testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere(): void {
 		$this->decidiq = $this->decidiqHoldingTheBesluit();
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', self::BESLUIT)->getData());
-		$this->assertSame([], $this->store->callsOf('find'));
+		$trail = $this->controller()->audittrailIndex(resource: 'besluiten', uuid: self::BESLUIT);
+		$this->assertSame(expected: ['by' => 'handleAudittrailIndex'], actual: $trail->getData());
+		$this->assertSame(expected: [], actual: $this->store->callsOf(method: 'find'));
 
 		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
-		$response = $this->controller()->destroy('besluiten', self::BESLUIT);
+		$response = $this->controller()->destroy(resource: 'besluiten', uuid: self::BESLUIT);
 
-		$this->assertSame(204, $response->getStatus());
-		$this->assertSame([self::BESLUIT, 'decidiq', '77'], $this->store->callsOf('find')[0]);
-		$this->assertSame([self::BESLUIT, true, true], $this->store->callsOf('deleteObject')[0]);
+		$this->assertSame(expected: 204, actual: $response->getStatus());
+		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
+		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
 
-		$failing = $this->createMock(DecidiqBesluitRecords::class);
+		$failing = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
 		$this->decidiq = $failing;
-		$this->assertSame(404, $this->controller()->audittrailIndex('besluiten', 'u-9')->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());
 	}//end testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere()
 
 	/**

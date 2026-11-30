@@ -310,6 +310,8 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
 		$records = ($this->besluitRecords ?? null);
 		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
 			return null;
@@ -903,18 +905,7 @@ class ZgwService implements ZgwServiceInterface {
 			return null;
 		}
 
-		// `??` and not `=== null`: an instance built without its constructor
-		// (the golden tests) has the property uninitialised.
-		$records = ($this->besluitRecords ?? null);
-		if ($records === null || $records->available() === false) {
-			return null;
-		}
-
-		if ($records->isDecidiqSchema(schema: (string)($mappingConfig['sourceSchema'] ?? '')) === true) {
-			return null;
-		}
-
-		return $records;
+		return $this->decidiqBesluiten(mappingConfig: $mappingConfig);
 	}//end besluitRecordsFor()
 
 	/**

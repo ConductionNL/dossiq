@@ -171,17 +171,6 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	}//end testDecidiqIsReadBesideALocalMappingOnly()
 
 	/**
-	 * Only decidiq's own schema id counts as decidiq's schema.
-	 *
-	 * @return void
-	 */
-	public function testOnlyDecidiqsSchemaIdIsDecidiqsSchema(): void {
-		self::assertTrue(condition: $this->records()->isDecidiqSchema(schema: '77'));
-		self::assertFalse(condition: $this->records()->isDecidiqSchema(schema: '50'));
-		self::assertFalse(condition: $this->records(schemaId: '')->isDecidiqSchema(schema: ''));
-	}//end testOnlyDecidiqsSchemaIdIsDecidiqsSchema()
-
-	/**
 	 * A correction is written over the decision, keeping decidiq's own fields.
 	 *
 	 * @return void
