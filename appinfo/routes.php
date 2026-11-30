@@ -1083,12 +1083,6 @@ $extra = [
     ['name' => 'bezwaarDecision#draft',   'url' => '/api/bezwaar/{objectionId}/decision',          'verb' => 'POST'],
     ['name' => 'bezwaarDecision#publish', 'url' => '/api/bezwaar/decisions/{decisionId}/publish',  'verb' => 'POST'],
 
-    // Which besluit an objection is against. A CONTROLLER and not a listener:
-    // no create event carries a contested decision, because which besluit is
-    // contested is a judgement a jurist makes rather than a fact the case
-    // already holds, and a guessed one files the objection against the wrong
-    // besluit.
-    ['name' => 'bezwaarObjection#open',   'url' => '/api/bezwaar/{caseId}/objection',              'verb' => 'POST'],
 
         // Archief / e-Depot handover is owned by OpenRegister (migrate-archival-to-or,
         // ADR-022): retention, transfer, proof and destruction run through OR's

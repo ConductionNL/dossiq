@@ -3257,6 +3257,29 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Controller/ZrcNestedControllerTest` (2: every `zrc#` and `zrcNested#` route names a public method
         of its controller and every public method is routed, seen red with a route left on `zrc#`; a zaakeigenschap
         runs the Zaken controller's list for the `zaakeigenschappen` resource).
+  - [x] 8zr5 `ZrcController` (three class-level suppressions; 845 lines, 32 methods against phpmd's 25, complexity 63
+        against 50). The create path after its refusals leaves it: the business rules on the body (a refusal the
+        validation error, nothing saved), the inbound mapping, the before-save refusal, the save, the after-save
+        effects, the outbound answer (a join enriched and linked, a zaak with its relevanteAndereZaken), the create
+        notification and the 201. `createValidated()` (now `run()`), `createFromBody()`, `saveCreate()` and
+        `completeCreatedJoin()` move unchanged to `Controller/Support/ZrcCreate` (four constructor parameters: the ZGW
+        service, the request, the controller's `ZrcCreateChecks` and a `ZrcCreateEffects`; it builds its own
+        `ZrcCreateStore` and `ZrcJoinAnswer`, so the controller's `createStore()` and `joinAnswer()` go).
+        `afterCreateSave()` and the DRC link and homing of a created join move to `Controller/Support/ZrcCreateEffects`
+        (`afterSave()`, `linkJoin()`, `relatedOf()`; the controller's related cases, DRC links, status effects and
+        join homing). The controller keeps `create()` (refusals, mapping, the logged 400), `createRefusal()` (the
+        one-line `createScope()` folded in) and builds the path on first use. 845 lines to 683; 25 methods, complexity
+        under 50, so TooManyMethods and ExcessiveClassComplexity are no longer suppressed (phpmd.suppressWarnings 159 to
+        157). CouplingBetweenObjects stays (21 against 13). `composer phpmd` (both rulesets): the same findings as on
+        development. Characterisation, green on the old controller first and unchanged after: the 26 Zrc suites in
+        `tests/Unit/Controller` and `tests/Unit/Controller/Support` (`ZrcWritePathTest`, `ZrcControllerContractTest`,
+        `ZrcControllerCoverageTest`, `ZrcCreateGuardsTest`, `ZrcCreateStoreTest` among them) with the same counts,
+        except `ZrcControllerPartsTest`, whose create store and join answer rows become one create path row plus a test
+        that the path shares the controller's create checks; `ZrcControllerCoverageTest` builds the join answer itself.
+        Own tests: `tests/Unit/Controller/Support/ZrcCreateTest` (4: a refused body answered and nothing saved; a
+        before-save refusal with nothing saved and an after-save refusal after the save; a saved zaak announced and
+        answered 201 with its related zaken; a saved join answers its relation and is linked to the zaak and
+        informatieobject it was sent, seen red with the link dropped) and `ZrcCreateEffectsTest` (3).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,
@@ -3271,3 +3294,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unreadable object). Own test: `tests/Unit/Service/Zgw/ZgwStoredObjectTest` (3: the mapped schema read and an
         entity serialised; nothing stored the 404 and a failing read the store failure; decidiq read first without
         asking the local store, a failing lookup the store failure), seen red with the decidiq read dropped.
+  - [x] 8zg7 `ZgwService` (the same four class-level suppressions; 1,498 lines). Reading the request leaves it: the
+        body (JSON from php://input first, with the four route keys `_route`, `zgwApi`, `resource` and `uuid` merged
+        back from the parameters; the request parameters when the input is empty or does not decode; read once per
+        request), replacing a field of a body already read (nothing before it is read), the first uuid in the path
+        over the injected one, and the base url of a resource move unchanged to `Service/Zgw/ZgwRequestParts`
+        (`body()`, `replaceField()`, `pathUuid()`, `baseUrl()`), built on first use. `getRequestBody()`,
+        `updateCachedBodyField()`, `resolvePathUuid()` and `buildBaseUrl()` stay on the service as one-line delegates,
+        so no controller changes. The decode check stays `!== null`: scalar JSON is not read as "no JSON", as before.
+        1,498 lines to 1,474. phpmd: no new finding. Characterisation, green on the old service and unchanged after:
+        `tests/Unit/Service/ZgwServiceRequestTest` (6, through the service's public methods, php://input served by
+        a stream stub only around the read so a failed assertion still prints its diff). Own test:
+        `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
+        `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
+        the body through the request parameters, as a non-JSON request does.
