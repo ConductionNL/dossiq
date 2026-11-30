@@ -665,6 +665,10 @@ test.describe('Settings page', () => {
 		// where the FIXME below said these components actually render.
 		await page.goto('/index.php/settings/admin/dossiq')
 		await dismissSupportDialog(page)
+		// The administration page is tabbed: Configuration is on System, Case
+		// type management and the ZGW API section on Advanced (AdminRoot.vue
+		// `#tab-system`, `#tab-advanced`).
+		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
 		// "Version Information" and a "Re-import configuration" button were
 		// asserted here but exist nowhere in src/ — that surface was removed.
@@ -675,8 +679,10 @@ test.describe('Settings page', () => {
 		// surface renders every section, and four of them have their own
 		// labelled save ("Save mandate matrix settings", "Save consultation
 		// settings", …). The Configuration section's control is the bare one.
+		// Several sections on the tab carry their own bare Save (house style,
+		// texts, ...), so the Configuration section's is one of them.
 		await expect(
-			page.getByRole('button', { name: 'Save', exact: true }),
+			page.getByRole('button', { name: 'Save', exact: true }).first(),
 		).toBeVisible({ timeout: 15000 })
 
 		// The section headings, named individually. A count would redden on
@@ -699,11 +705,15 @@ test.describe('Settings page', () => {
 		// Mapping` set no doc-url, which is why those two passed and this one
 		// did not. Anchored at the start and followed by whitespace or the end
 		// of the name, so a different section cannot satisfy it by prefix.
-		for (const heading of [
-			'Configuration',
-			'Case Type Management',
-			'ZGW API Mapping',
-		]) {
+		// `ZGW API Mapping` is the section now named `ZGW API connection`
+		// (same description: property mappings between OpenRegister and ZGW).
+		for (const [tab, heading] of [
+			[/^System/, 'Configuration'],
+			[/^Advanced/, 'Case type management'],
+			[/^Advanced/, 'ZGW API connection'],
+		] as const) {
+			await page.getByRole('tab', { name: tab }).click()
+			await loadAllAdminSections(page)
 			const sectionHeading = new RegExp(
 				`^${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`,
 			)
@@ -724,12 +734,13 @@ test.describe('Settings page', () => {
 	test('has schema configuration fields', async ({ page }) => {
 		await page.goto('/index.php/settings/admin/dossiq')
 		await dismissSupportDialog(page)
+		// The schema fields are the Configuration section's, on the System tab.
+		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
-		// Scope to the configuration form — "Register" otherwise also matches
-		// section descriptions ("Register and schema settings", etc.). Each
-		// field renders its own <label> plus the NcTextField's label, so take
-		// the first exact match per name.
-		const form = page.locator('.settings-form')
+		// Scope to the fields' labels — "Register" otherwise also matches
+		// section descriptions ("Register and schema settings", etc.). The
+		// `.settings-form` wrapper is gone with the tabbed page.
+		const form = page.locator('main label')
 		await expect(
 			form.getByText('Register', { exact: true }).first(),
 		).toBeVisible({ timeout: 15000 })
@@ -768,9 +779,11 @@ test.describe('Settings page', () => {
 	test('has case type management section', async ({ page }) => {
 		await navToRoute(page, '/settings/case-types')
 		await dismissSupportDialog(page)
+		// The index page's h1 is visually hidden in the board look (the page
+		// opens on its filter chips), so it is asserted present, not visible.
 		await expect(
 			page.getByRole('heading', { name: /^Case types$/i }),
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 		// The management affordance, not just the title: a page that lists case
 		// types but offers no way to add one is not a management section.
 		await expect(
