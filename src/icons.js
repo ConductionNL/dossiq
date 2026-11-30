@@ -65,6 +65,7 @@ import CallSplit from 'vue-material-design-icons/CallSplit.vue'
 import CameraOutline from 'vue-material-design-icons/CameraOutline.vue'
 import CardAccountDetailsOutline from 'vue-material-design-icons/CardAccountDetailsOutline.vue'
 import Cash from 'vue-material-design-icons/Cash.vue'
+import CashFast from 'vue-material-design-icons/CashFast.vue'
 import CashMultiple from 'vue-material-design-icons/CashMultiple.vue'
 import CashRefund from 'vue-material-design-icons/CashRefund.vue'
 import CashRegister from 'vue-material-design-icons/CashRegister.vue'
@@ -306,6 +307,7 @@ export default {
 	CallSplit,
 	CameraOutline,
 	Cash,
+	CashFast,
 	CardAccountDetailsOutline,
 	CashMultiple,
 	CashRefund,

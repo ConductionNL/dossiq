@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -44,14 +44,14 @@ class ZgwResourceDestroy {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService    $zgw           The ZGW service: the store failure answer and the delete notification.
-	 * @param ZgwWriteRules $rules         The business rules of a write.
-	 * @param object        $objectService OpenRegister's ObjectService.
+	 * @param ZgwServiceInterface $zgw           The ZGW service: the store failure answer and the delete notification.
+	 * @param ZgwWriteRules       $rules         The business rules of a write.
+	 * @param object              $objectService OpenRegister's ObjectService.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwService $zgw,
+		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwWriteRules $rules,
 		private readonly object $objectService,
 	) {
