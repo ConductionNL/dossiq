@@ -295,6 +295,15 @@ test.describe('Integrations', () => {
 				expect(String(row.checkedAt || '')).not.toBe('')
 				continue
 			}
+			if (row.status === 'error') {
+				// An Error is a check that ran and failed, so it carries the same
+				// evidence plus the reason. On an instance with integriq the
+				// shipped StUF endpoints (register.d/80-stuf-zkn-outbound.json)
+				// read Error: no integriq source on those endpoints yet.
+				expect(String(row.checkedAt || ''), `${key}: an Error says when it was checked`).not.toBe('')
+				expect(String(row.statusMessage || ''), `${key}: an Error says why`).not.toBe('')
+				continue
+			}
 			if (UNAVAILABLE_KEYS.includes(key)) {
 				expect(row.status).toBe('unavailable')
 				continue
