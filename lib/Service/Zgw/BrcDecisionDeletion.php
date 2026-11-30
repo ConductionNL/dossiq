@@ -70,6 +70,7 @@ final class BrcDecisionDeletion {
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
+		private readonly ?DecidiqBesluitRecords $records=null,
 	) {
 	}//end __construct()
 
@@ -88,7 +89,7 @@ final class BrcDecisionDeletion {
 	public function delete(object $objectService, array $mappingConfig, string $uuid, IRequest $request): ?JSONResponse {
 		$object = self::DECISION_RESOURCE . ' ' . $uuid;
 		try {
-			$existingObj = $objectService->find(
+			$existingObj = $this->decidiqBesluit(mappingConfig: $mappingConfig, uuid: $uuid) ?? $objectService->find(
 				$uuid,
 				new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],
@@ -113,6 +114,33 @@ final class BrcDecisionDeletion {
 			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete besluit', object: $object);
 		}//end try
 	}//end delete()
+
+	/**
+	 * The besluit decidiq holds under this UUID, or null to look in the mapped schema.
+	 *
+	 * A new besluit is written to decidiq (REQ-BRC-022), so its delete looks
+	 * there first, as show and update do (REQ-BRC-023). Without decidiq, or when
+	 * the mapping already points at decidiq's schema, there is one store: null.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 * @param string               $uuid          The besluit UUID.
+	 *
+	 * @return array<string, mixed>|null The besluit, or null
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function decidiqBesluit(array $mappingConfig, string $uuid): ?array {
+		$records = $this->records;
+		if ($records === null || $records->available() === false) {
+			return null;
+		}
+
+		if ($records->isDecidiqSchema(schema: (string)($mappingConfig['sourceSchema'] ?? '')) === true) {
+			return null;
+		}
+
+		return $records->find(uuid: $uuid);
+	}//end decidiqBesluit()
 
 	/**
 	 * Run the destroy business rules, then sync-delete the besluit's OIOs and delete it.

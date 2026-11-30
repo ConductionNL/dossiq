@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -100,20 +101,23 @@ class BrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, read first (REQ-BRC-023).
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
+		private readonly ?DecidiqBesluitRecords $besluitRecords=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
 		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService);
 		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync);
-		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync);
+		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync, records: $besluitRecords);
 	}//end __construct()
 
 	/**
@@ -308,9 +312,43 @@ class BrcController extends ZgwController {
 	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
 		// Brc-009d: Verify the parent resource exists before returning audit trail.
 		return $this->requireValidJwt()
-			?? $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found')
+			?? $this->missingBesluitRefusal(resource: $resource, uuid: $uuid)
 			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
+
+	/**
+	 * A 404 when the resource exists in neither store, else null.
+	 *
+	 * The mapped schema is asked first. A besluit it does not hold may be one
+	 * decidiq holds (a new besluit is written there, REQ-BRC-022), so that is
+	 * asked before the 404 is answered (REQ-BRC-023).
+	 *
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID.
+	 *
+	 * @return JSONResponse|null The 404, or null when the resource exists or cannot be checked.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function missingBesluitRefusal(string $resource, string $uuid): ?JSONResponse {
+		$refusal = $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+		$records = $this->besluitRecords;
+		if ($refusal === null || $resource !== 'besluiten' || $records === null) {
+			return $refusal;
+		}
+
+		try {
+			$held = $records->find(uuid: $uuid);
+		} catch (\Throwable) {
+			return $refusal;
+		}
+
+		if ($held === null) {
+			return $refusal;
+		}
+
+		return null;
+	}//end missingBesluitRefusal()
 
 	/**
 	 * Retrieve a single audit trail entry for a resource.
