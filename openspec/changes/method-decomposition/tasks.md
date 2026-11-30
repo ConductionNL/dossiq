@@ -3127,3 +3127,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         existing object, done, announced and a 204; a refusal deletes nothing; a failing delete is the store failure
         answer and is not announced), seen red with the notification moved before the delete. `tests/Unit/Service/Zgw`,
         `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files (3,297) green after.
+  - [x] 8zg4 `ZgwService` (the same four class-level suppressions; 1,793 lines). The update of one stored object
+        leaves it: the body read, the business rules asked (a refusal is their validation error), the accepted body
+        mapped inbound with its id (merged over the stored object for a PATCH, the direct fields applied after the
+        merge), saved in decidiq when it holds the besluit (REQ-BRC-023) else in the mapping's register and schema,
+        announced and answered outbound; any failure logged as `ZGW update error (…)` and answered 400.
+        `update()`, `updateFailure()` and `updatedData()` move unchanged to `Service/Zgw/ZgwResourceUpdate`;
+        `storeUpdated()` and `updatedResponse()` to `Service/Zgw/ZgwUpdateStore` (`store()`, `answer()`), so neither
+        class passes phpmd's coupling limit; `mapInbound()` and `outboundFor()`, shared with create, to
+        `Service/Zgw/ZgwWriteMapping`. The decidiq records lookup is handed over as a closure and still asked when the
+        update is stored, inside the update's failure handling, as before. ZgwService keeps its write parts (rules,
+        mapping, update, delete) in one cache of parts built on first use, so it stays inside phpmd's field limit.
+        1,793 lines to 1,670. phpmd: no new finding under both rulesets. Characterisation, green on the old service
+        and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every update and patch path),
+        `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
+        `tests/Unit/Service/Zgw/ZgwResourceUpdateTest` (4: an accepted update mapped, saved, announced and answered
+        with the decidiq lookup asked once; a besluit decidiq holds saved there; a refusal never asks decidiq and
+        saves nothing; a failure logged and a 400), seen red with the decidiq branch of the store dropped.
+        `tests/Unit/Service/Zgw`, `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files
+        (3,301) green after.
