@@ -79,17 +79,25 @@ class StaatssteunClassifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testClassificationTree(): void {
-		// DAEB wins.
-		$this->assertSame('daeb', $this->classifier->classify(500000.0, 0.0, 'art14', true));
-		// Within ceiling -> de_minimis.
-		$this->assertSame('de_minimis', $this->classifier->classify(40000.0, 250000.0));
-		// Zero amount within ceiling -> geen.
-		$this->assertSame('none', $this->classifier->classify(0.0, 0.0));
-		// Above ceiling with a valid AGVV article -> agvv.
-		$this->assertSame('agvv', $this->classifier->classify(60000.0, 250000.0, 'art14'));
-		// Above ceiling without cover -> notificatieplicht.
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0));
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, 'art999'));
+		$cases = [
+			// DAEB wins.
+			'daeb' => [500000.0, 0.0, 'art14', true],
+			// Within ceiling -> de_minimis.
+			'de_minimis' => [40000.0, 250000.0, null, false],
+			// Zero amount within ceiling -> geen.
+			'none' => [0.0, 0.0, null, false],
+			// Above ceiling with a valid AGVV article -> agvv.
+			'agvv' => [60000.0, 250000.0, 'art14', false],
+			// Above ceiling without cover, and with an unknown article -> notificatieplicht.
+			'notificatieplicht' => [60000.0, 250000.0, null, false],
+			'notificatieplicht, unknown article' => [60000.0, 250000.0, 'art999', false],
+		];
+
+		foreach ($cases as $label => [$amount, $prior, $article, $daeb]) {
+			$expected = explode(separator: ',', string: $label)[0];
+			$category = $this->classifier->classify(amount: $amount, eerdereDeMinimis: $prior, agvvArtikel: $article, isDaeb: $daeb);
+			$this->assertSame(expected: $expected, actual: $category, message: $label);
+		}
 	}//end testClassificationTree()
 
 	/**
