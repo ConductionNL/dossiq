@@ -20,7 +20,7 @@ const read = (p) => JSON.parse(readFileSync(new URL('../../' + p, import.meta.ur
  * @param {object} doc A register fragment or template.
  * @return {object} The field definitions by name.
  */
-const fields = (doc) => {
+function fields (doc) {
 	const out = {}
 	const walk = (node) => {
 		if (Array.isArray(node)) {
