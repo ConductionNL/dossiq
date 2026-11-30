@@ -104,7 +104,7 @@ registerNcDashboardWidgets([
  *
  * @param {string} version The `v` cache key the entry script was served with.
  * @return {void}
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 function linkLibraryStylesheet(version) {
 	const href = generateFilePath('dossiq', 'css', 'nextcloud-vue.css') + (version ? '?v=' + encodeURIComponent(version) : '')
@@ -126,7 +126,7 @@ function linkLibraryStylesheet(version) {
  * @param {object} [context] The Dashboard's callback context (`{ widget }`).
  * @param {string} [version] The `v` cache key, for the stylesheet link.
  * @return {boolean} Whether a widget with that id was mounted.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function mountDashboardWidget(id, el, context = {}, version = '') {
 	const mount = mounts.get(id)

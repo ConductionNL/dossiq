@@ -7,7 +7,7 @@
  * loads them, with the library and its stylesheet, only when the Dashboard
  * draws one.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 import fs from 'fs'
 import path from 'path'

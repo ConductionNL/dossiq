@@ -97,7 +97,7 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
 		// Only the registrar: Nextcloud runs load() for every enabled widget on every
