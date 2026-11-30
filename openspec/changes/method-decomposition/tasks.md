@@ -2853,3 +2853,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         orphan named, a deleted zaak paged through its ZIOs), seen red with a full page taken as 99.
         `tests/Unit/Controller` (2,742) and `tests/Unit/Service/Zgw` (378) green after; `tests/Unit/Architecture` and
         `tests/Unit/Support` fail only their inherited 1 and 13.
+  - [x] 8gc `ZrcController` (the same five class-level suppressions; 2,300 lines). Which of a consumer's autorisaties
+        read zaken (`zaken.lezen` in their scopes) and whether they reach a zaak's vertrouwelijkheidaanduiding (an
+        unknown level on the zaak reads as openbaar; no or an unknown maximum, under either spelling of the key, reaches
+        every level) move unchanged, with the level table, to the stateless `Service/Zgw/CaseConfidentiality`
+        (`readAuthorisations()`, `allows()`, `LEVELS`), which the zaak read check (zrc-006b) and the list filter
+        (zrc-006a) build as `new CaseConfidentiality()`. The controller keeps both checks, their fail-closed catches and
+        the denial answer. 2,300 lines to 2,245. `ZgwRulesBase::VERTROUWELIJKHEID_LEVELS` is the same table a second time;
+        it is left, since `RenameDutchDirectionValuesTest` reads it by reflection, for a slice of its own. phpmd: no new
+        finding under both rulesets. Characterisation, green on the old controller first and unchanged after:
+        `ZrcCaseReadAccessTest` (10), `ZrcCaseListsTest` (2), `ZrcControllerCoverageTest` (21). Own test:
+        `tests/Unit/Service/Zgw/CaseConfidentialityTest` (3), seen red with a maximum no longer reaching its own level
+        (and `ZrcCaseReadAccessTest` with it). `tests/Unit/Controller` (2,742), `tests/Unit/Service/Zgw` (381) and
+        `tests/Unit/Repair` (831) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.

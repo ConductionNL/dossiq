@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -79,22 +80,6 @@ class ZrcController extends ZgwController {
 	 * @var string
 	 */
 	private const ZGW_API = 'zaken';
-
-	/**
-	 * Ordered vertrouwelijkheidaanduiding levels for authorization filtering.
-	 *
-	 * @var array<string, int>
-	 */
-	private const VERTROUWELIJKHEID_LEVELS = [
-		'openbaar' => 1,
-		'beperkt_openbaar' => 2,
-		'intern' => 3,
-		'zaakvertrouwelijk' => 4,
-		'vertrouwelijk' => 5,
-		'confidentieel' => 6,
-		'geheim' => 7,
-		'zeer_geheim' => 8,
-	];
 
 	/**
 	 * The DRC document links, built on first use.
@@ -1151,7 +1136,7 @@ class ZrcController extends ZgwController {
 			return null;
 		}
 
-		$lezenAuths = $this->readAuthorisations(autorisaties: $autorisaties);
+		$lezenAuths = (new CaseConfidentiality())->readAuthorisations(autorisaties: $autorisaties);
 		if ($lezenAuths === []) {
 			return $this->permissionDeniedResponse();
 		}
@@ -1213,7 +1198,7 @@ class ZrcController extends ZgwController {
 			)
 		);
 		$caseVa = $caseData['confidentiality'] ?? ($caseData['vertrouwelijkheidaanduiding'] ?? 'openbaar');
-		if ($this->confidentialityAllowed(lezenAuths: $lezenAuths, confidentiality: $caseVa) === true) {
+		if ((new CaseConfidentiality())->allows(lezenAuths: $lezenAuths, confidentiality: $caseVa) === true) {
 			return null;
 		}
 
@@ -1235,7 +1220,7 @@ class ZrcController extends ZgwController {
 			return $response;
 		}
 
-		$lezenAuths = $this->readAuthorisations(autorisaties: $autorisaties);
+		$lezenAuths = (new CaseConfidentiality())->readAuthorisations(autorisaties: $autorisaties);
 		if ($lezenAuths === []) {
 			// No zaken.lezen scope at all — return empty.
 			return $this->emptiedList(response: $response);
@@ -1246,10 +1231,14 @@ class ZrcController extends ZgwController {
 			return $response;
 		}
 
+		$confidentiality = new CaseConfidentiality();
 		$filtered = array_values(
 			array_filter(
 				$data['results'],
-				fn ($case): bool => $this->confidentialityAllowed(lezenAuths: $lezenAuths, confidentiality: ($case['vertrouwelijkheidaanduiding'] ?? 'openbaar'))
+				static fn ($case): bool => $confidentiality->allows(
+					lezenAuths: $lezenAuths,
+					confidentiality: ($case['vertrouwelijkheidaanduiding'] ?? 'openbaar')
+				)
 			)
 		);
 
@@ -1277,50 +1266,6 @@ class ZrcController extends ZgwController {
 
 		return $response;
 	}//end emptiedList()
-
-	/**
-	 * The consumer's autorisaties that grant zaken.lezen.
-	 *
-	 * @param array $autorisaties The consumer's autorisaties for the zrc.
-	 *
-	 * @return array
-	 */
-	private function readAuthorisations(array $autorisaties): array {
-		return array_values(
-			array_filter(
-				$autorisaties,
-				static fn ($auth): bool => in_array('zaken.lezen', ($auth['scopes'] ?? []), true) === true
-			)
-		);
-	}//end readAuthorisations()
-
-	/**
-	 * Whether any zaken.lezen autorisatie reaches this vertrouwelijkheidaanduiding.
-	 *
-	 * An unknown level on the zaak reads as openbaar (1); an autorisatie with no
-	 * or an unknown maximum reaches every level.
-	 *
-	 * @param array $lezenAuths The zaken.lezen autorisaties.
-	 * @param mixed $confidentiality The zaak's vertrouwelijkheidaanduiding.
-	 *
-	 * @return bool
-	 */
-	private function confidentialityAllowed(array $lezenAuths, mixed $confidentiality): bool {
-		$caseLevel = self::VERTROUWELIJKHEID_LEVELS[$confidentiality] ?? 1;
-		foreach ($lezenAuths as $auth) {
-			$maxVa = $auth['maxVertrouwelijkheidaanduiding'] ?? ($auth['max_vertrouwelijkheidaanduiding'] ?? null);
-			$maxLevel = 99;
-			if ($maxVa !== null) {
-				$maxLevel = self::VERTROUWELIJKHEID_LEVELS[$maxVa] ?? 99;
-			}
-
-			if ($caseLevel <= $maxLevel) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end confidentialityAllowed()
 
 	/**
 	 * Build a permission denied response (zrc-006/zrc-007).
