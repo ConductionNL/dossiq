@@ -46,11 +46,11 @@
  * openregister and nothing else, so enabling it there means adding humaniq to
  * `additional-apps` as well as setting the flag.
  *
- * WHERE THE CITATIONS POINT. The delta is not synced into `openspec/specs/`
- * yet, so a citation naming the canonical path would resolve to nothing. They
- * name the change instead. Archiving it moves the spec, and these five `@e2e`
- * lines have to move with it, or they resolve to nothing the other way round:
- * dossiq#2057 left 119 citations doing exactly that.
+ * WHERE THE CITATIONS POINT. The change is archived and its spec synced, so
+ * every `@e2e` line here names the canonical
+ * `openspec/specs/case-hours-via-humaniq-leaf/spec.md`. Each scenario is cited
+ * by the ONE test that proves its THEN, and by no test that merely passes over
+ * the surface (e2e-citation-integrity group 3).
  *
  * @spec openspec/specs/case-hours-via-humaniq-leaf/spec.md
  */
@@ -58,6 +58,8 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import {
 	adoptableCaseTypes,
 	getRequestToken,
@@ -457,6 +459,53 @@ async function fillField(field: Locator, value: string): Promise<void> {
 	await target.fill(value)
 }
 
+/** `src/manifest.json`, read from this checkout rather than from the instance. */
+const MANIFEST_PATH = path.join(__dirname, '..', '..', 'src', 'manifest.json')
+
+// Registered in BOTH halves, because it needs neither: the scenario is a search
+// of the manifest file, not a page load. It used to be cited on "the page asks
+// humaniq for nothing", which watches the case page's requests. That is the
+// runtime symptom, and it misses every page the test does not open: a
+// `"register": "humaniq"` on another page, or on a widget the case page renders
+// lazily, kept it green. So the requirement's own words are asserted here.
+test.describe('Case detail, the manifest names no humaniq register', () => {
+	// @e2e openspec/specs/case-hours-via-humaniq-leaf/spec.md#no-cross-app-register-query-survives
+	test('src/manifest.json names the humaniq register nowhere', () => {
+		const text = readFileSync(MANIFEST_PATH, 'utf8')
+		// The search the scenario names, with JSON's optional whitespace, and the
+		// app's pre-rename id beside the new one (see HUMANIQ_APP_IDS).
+		const found = text
+			.split('\n')
+			.map((line, index) => ({ line: line.trim(), number: index + 1 }))
+			.filter(({ line }) => /"register"\s*:\s*"(humaniq|hrmq)"/.test(line))
+		expect(
+			found.map(({ line, number }) => `src/manifest.json:${number}: ${line}`),
+			'no part of the manifest may read another app\'s register; place its leaf instead (REQ-HRS-001)',
+		).toEqual([])
+
+		// And the placement that replaced the query is still there, so the
+		// search above cannot pass on a manifest that dropped the widget.
+		const manifest = JSON.parse(text) as unknown
+		const placements: unknown[] = []
+		const walk = (node: unknown): void => {
+			if (Array.isArray(node)) {
+				node.forEach(walk)
+				return
+			}
+			if (node === null || typeof node !== 'object') return
+			const record = node as Record<string, unknown>
+			if (record.id === 'case-kpis-hours') placements.push(record)
+			Object.values(record).forEach(walk)
+		}
+		walk(manifest)
+		expect(placements, 'the CaseDetail page places exactly one case-kpis-hours widget').toHaveLength(1)
+		expect(placements[0]).toMatchObject({
+			type: 'integration',
+			integrationId: 'humaniq-hours',
+		})
+	})
+})
+
 if (!HUMANIQ_DECLARED) {
 	test.describe('Case detail, no humaniq and so no hours surface', () => {
 		test.setTimeout(180_000)
@@ -532,7 +581,8 @@ if (!HUMANIQ_DECLARED) {
 			}
 		})
 
-		// @e2e openspec/specs/case-hours-via-humaniq-leaf/spec.md#no-cross-app-register-query-survives
+		// Not a citation: the scenario is the manifest search above. This is
+		// its runtime twin, kept because it is the half that names the request.
 		test('the page asks humaniq for nothing', async ({ page }) => {
 			// This is the regression the change exists to prevent, and it is
 			// assertable exactly where humaniq is absent: a manifest query
@@ -828,7 +878,10 @@ if (!HUMANIQ_DECLARED) {
 				.toBeCloseTo(before + BOOKED_HOURS, 2)
 		})
 
-		// @e2e openspec/specs/case-hours-via-humaniq-leaf/spec.md#hours-render-on-a-case-with-humaniq-installed
+		// Not a citation. It used to claim hours-render-on-a-case-with-humaniq-installed,
+		// which "the tile leads with the hours on the case" proves; this test
+		// touches the render only through a visibility check. Timer persistence
+		// across a reload is humaniq's behaviour, and no dossiq scenario states it.
 		test('a running timer survives a reload, and stopping it returns the figures', async ({
 			page,
 		}) => {

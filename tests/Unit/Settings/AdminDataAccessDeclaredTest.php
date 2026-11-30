@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admin-data-access/specs/admin-data-access/spec.md
+ * @spec openspec/specs/admin-data-access/spec.md
  * @spec openspec/specs/admin-data-access/spec.md
  */
 

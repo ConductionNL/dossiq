@@ -22,7 +22,7 @@
  * refused on any other type. The test skips when the instance has none.
  *
  * THE PUBLISH NEEDS OPENCATALOGI, as in woo-publish-from-the-case: the result
- * link test skips when the publish answers `opencatalogi_unavailable`.
+ * link test skips when the publish answers `opencatalogi_not_installed`.
  *
  * Not run in a build lane (decision 139): the live pass runs it, against the
  * board portaliq/ZaakWooVerzoek.
@@ -38,6 +38,7 @@ import {
 	listObjects,
 	objectId,
 	REGISTER,
+	removeServerMadeWooRows,
 	RUN_PREFIX,
 	seedCase,
 	seedDocument,
@@ -66,6 +67,8 @@ const PAUSED_NOTE =
 	/^De termijn staat stil sinds \d{1,2} (januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december) \d{4}\. Hij loopt weer zodra wij uw antwoord hebben\.$/
 
 let wooCaseType = ''
+/** The cases this run seeded; their server-made Woo rows go in teardown. */
+const seededCases: string[] = []
 
 /**
  * The headers a dossiq write needs.
@@ -147,7 +150,7 @@ async function seedWooCase(
 	token: string,
 	title: string,
 ): Promise<string> {
-	return objectId(
+	const caseId = objectId(
 		await seedCase(api, token, {
 			title: `${RUN_PREFIX} Woo-verzoek ${title}`,
 			caseType: wooCaseType,
@@ -157,6 +160,8 @@ async function seedWooCase(
 			portalSubject: RESIDENT,
 		}),
 	)
+	seededCases.push(caseId)
+	return caseId
 }
 
 /**
@@ -249,7 +254,9 @@ test.describe('The Woo dossier shared with the requester', () => {
 
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
-		await cleanupRunObjects(api, await getRequestToken(api))
+		const token = await getRequestToken(api)
+		await removeServerMadeWooRows(api, token, seededCases)
+		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
 
@@ -361,7 +368,7 @@ test.describe('The Woo dossier shared with the requester', () => {
 		})
 		const body = await res.json()
 		test.skip(
-			body?.reason === 'opencatalogi_unavailable',
+			body?.reason === 'opencatalogi_not_installed',
 			'OpenCatalogi is not installed on this instance',
 		)
 		expect(res.ok(), `publish -> ${res.status()} ${JSON.stringify(body)}`).toBeTruthy()

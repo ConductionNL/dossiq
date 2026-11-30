@@ -83,7 +83,8 @@ class WooThroughputReport implements WooThroughputReportInterface {
 	/**
 	 * The throughput of one Woo case.
 	 *
-	 * @param string $caseId The Woo case UUID.
+	 * @param string       $caseId  The Woo case UUID.
+	 * @param list<string> $without Cases that are gone; their assessments are left out.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
 	 *
@@ -91,8 +92,8 @@ class WooThroughputReport implements WooThroughputReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function forCase(string $caseId): array {
-		return $this->report(filters: ['caseRef' => $caseId], period: new ReportPeriod(from: null, to: null));
+	public function forCase(string $caseId, array $without = []): array {
+		return $this->report(filters: ['caseRef' => $caseId], period: new ReportPeriod(from: null, to: null), without: $without);
 	}//end forCase()
 
 	/**
@@ -100,6 +101,7 @@ class WooThroughputReport implements WooThroughputReportInterface {
 	 *
 	 * @param string $from The first day, Y-m-d.
 	 * @param string $to The last day, Y-m-d.
+	 * @param list<string> $without Cases that are gone; their assessments are left out.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
 	 *
@@ -107,7 +109,7 @@ class WooThroughputReport implements WooThroughputReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function forPeriod(string $from, string $to): array {
+	public function forPeriod(string $from, string $to, array $without = []): array {
 		foreach ([$from, $to] as $day) {
 			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
 				throw new RefusedException(
@@ -118,7 +120,7 @@ class WooThroughputReport implements WooThroughputReportInterface {
 			}
 		}
 
-		return $this->report(filters: [], period: new ReportPeriod(from: $from, to: $to));
+		return $this->report(filters: [], period: new ReportPeriod(from: $from, to: $to), without: $without);
 	}//end forPeriod()
 
 	/**
@@ -150,16 +152,20 @@ class WooThroughputReport implements WooThroughputReportInterface {
 	 *
 	 * @param array<string, mixed> $filters The object filters.
 	 * @param ReportPeriod         $period  The days counted.
+	 * @param list<string>         $without Cases that are gone; their assessments count nowhere.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	private function report(array $filters, ReportPeriod $period): array {
+	private function report(array $filters, ReportPeriod $period, array $without): array {
 		$tally = [];
 		$cases = [];
+		$gone = array_fill_keys($without, true);
 		$read = $this->readAssessments(filters: $filters);
 		foreach ($read['rows'] as $assessment) {
 			$counted = $this->countable(assessment: $assessment, period: $period);
-			if ($counted === null) {
+			if ($counted === null || isset($gone[(string)($assessment['caseRef'] ?? '')]) === true) {
 				continue;
 			}
 

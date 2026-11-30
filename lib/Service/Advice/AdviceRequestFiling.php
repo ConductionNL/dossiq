@@ -97,9 +97,18 @@ final class AdviceRequestFiling {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()))
 		);
 
+		// OpenRegister answers the stored ObjectEntity, not an array. Reading
+		// only an array dropped every real save: the request answered `[]`,
+		// the decision was raised on the case instead of the advice, and no
+		// decisionRef was ever stored on it.
 		$savedRecord = [];
 		if (is_array($saved) === true) {
 			$savedRecord = $saved;
+		} else if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+			$serialized = $saved->jsonSerialize();
+			if (is_array($serialized) === true) {
+				$savedRecord = $serialized;
+			}
 		}
 
 		return $savedRecord;
@@ -163,7 +172,7 @@ final class AdviceRequestFiling {
 	 */
 	private function storeDecisionRef(array $advice, string $decisionRef): void {
 		$advice['objectService']->saveObject(
-			object: array_merge($advice['saved'], ['decisionRef' => $decisionRef]),
+			object: array_merge(array_diff_key($advice['saved'], ['@self' => true]), ['decisionRef' => $decisionRef]),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()),
 				uuid: $advice['adviceId']

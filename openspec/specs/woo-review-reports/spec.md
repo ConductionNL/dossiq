@@ -41,7 +41,7 @@ GET `/api/woo/reports/throughput?case={id}` and `?from=&to=` SHALL answer rows
 `wooDocumentAssessment.assessedBy` and the date of `assessedAt` in the instance time zone. Only
 members of `wooReviewerThroughputReaders` SHALL read it; an administrator outside the group SHALL be
 refused like anyone else. Each read SHALL write an audit entry with the reader, the time and the
-scope. A CSV of the same rows SHALL be offered on the screen.
+scope on every case it counts; a case that is gone has no entry and its assessments count in no row. A CSV of the same rows SHALL be offered on the screen.
 
 #### Scenario: Assessments per reviewer per day
 @e2e tests/e2e/woo-review-reports.spec.ts
@@ -63,6 +63,15 @@ scope. A CSV of the same rows SHALL be offered on the screen.
 - **GIVEN** a reader reads the report
 - **WHEN** the audit trail is read
 - **THEN** it SHALL hold that reader, the time and the case or period read
+
+#### Scenario: A review row whose case is gone is left out
+@e2e exclude a destroyed case cannot be staged on the report page without destroying seeded data; WooReportReadLogTest::testAGoneCaseGetsNoEntryAndIsNamedBack, RecordedReportReadTest::testAGoneCaseIsLeftOutOfTheReport and WooThroughputReportTest::testTheAssessmentsOfAGoneCaseAreLeftOut cover it (decision of 30 Nov 2026, option a)
+
+- **GIVEN** a period with assessments on two Woo cases, one of which is gone (destroyed after its retention, or removed)
+- **WHEN** a member of the reader group reads the report for that period
+- **THEN** it SHALL answer the rows of the case that exists, with the read recorded on that case
+- **AND** the assessments of the gone case SHALL count in no row, and nothing SHALL be recorded for it
+- **AND** any other failure to record the read SHALL still refuse the report
 
 ### Requirement: Collected mail keeps its header fields (REQ-WRR-003)
 
