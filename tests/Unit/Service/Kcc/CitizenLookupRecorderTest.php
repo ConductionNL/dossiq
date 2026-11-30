@@ -205,8 +205,8 @@ class CitizenLookupRecorderTest extends TestCase {
 	public function testTheRowIsWrittenAsTheSystem(): void {
 		$this->recorder()->record(employeeId: 'mallory', subjectId: '999990032', allowed: false);
 
-		$this->assertCount(1, $this->objects->rows);
-		$this->assertTrue($this->objects->rows[0]['asSystem'], 'the audit row must not be written with the caller\'s own rights');
+		$this->assertCount(expectedCount: 1, haystack: $this->objects->rows);
+		$this->assertTrue(condition: $this->objects->rows[0]['asSystem'], message: 'the audit row must not be written with the caller\'s own rights');
 	}//end testTheRowIsWrittenAsTheSystem()
 
 	/**
