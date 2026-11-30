@@ -242,7 +242,7 @@ test.describe('Every date on a case is written through one path', () => {
 		const caseId = cases['a bare date']
 
 		const created = await post(request, token, '/api/contactmomenten', {
-			notificationChannel: 'telefoon',
+			notificationChannel: 'phone',
 			direction: 'inbound',
 			callerIdentification: `${RUN_PREFIX} beller`,
 			case: caseId,
@@ -252,7 +252,8 @@ test.describe('Every date on a case is written through one path', () => {
 			`the contact moment was refused: ${created.text}`,
 		).toBeLessThan(300)
 
-		const startTime = String(created.json?.startTime ?? '')
+		// POST /api/contactmomenten answers `{contactmoment: {...}}`.
+		const startTime = String(created.json?.contactmoment?.startTime ?? '')
 		expect(
 			startTime,
 			'a stamp with no offset is the defect this change removes',
@@ -342,13 +343,13 @@ test.describe('Every date on a case is written through one path', () => {
 		).toBe('Europe/Brussels')
 
 		const created = await post(request, token, '/api/contactmomenten', {
-			notificationChannel: 'telefoon',
+			notificationChannel: 'phone',
 			direction: 'inbound',
 			callerIdentification: `${RUN_PREFIX} Belgische beller`,
 			tenantRef: BRUSSELS_TENANT,
 		})
 		expect(created.status, created.text).toBeLessThan(300)
-		expect(String(created.json?.startTime ?? '').slice(-6)).toMatch(
+		expect(String(created.json?.contactmoment?.startTime ?? '').slice(-6)).toMatch(
 			/^\+0[12]:00$/,
 		)
 

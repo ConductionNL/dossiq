@@ -39,6 +39,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  */
 import { expect, request, test } from '@playwright/test'
 import { STORAGE_STATE } from '../helpers/auth.ts'
+import { openCasePanel } from '../helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	deleteObject,
@@ -268,10 +269,11 @@ test.describe('Dossiq — deelzaak (sub-case) + case-email', () => {
 			`${RUN_PREFIX} Email parent`,
 			{ timeout: 15_000 },
 		)
-		const emailTab = detail.getByRole('tab', { name: 'Email', exact: true })
-		await expect(emailTab).toBeVisible({ timeout: 15_000 })
-		await emailTab.click()
-		await expect(detail.locator('.cn-mail-tab')).toBeVisible({
+		// Email is a folded tab now (REQ-CDV-16: five tabs on the strip, the
+		// rest under the strip's overflow menu); openCasePanel reaches it either
+		// way and returns the open tab panel.
+		const email = await openCasePanel(page, 'email')
+		await expect(email.locator('.cn-mail-tab')).toBeVisible({
 			timeout: 15_000,
 		})
 	})

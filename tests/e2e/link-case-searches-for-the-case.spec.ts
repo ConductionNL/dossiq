@@ -76,8 +76,9 @@ test.afterAll(async () => {
 test.describe('Link case searches for the case to link', () => {
 	test.setTimeout(120_000)
 
-	// @e2e openspec/specs/related-case-linking/spec.md#relation-type-is-mandatory-and-constrained
-	// @e2e openspec/specs/related-case-linking/spec.md#self-relation-rejected
+	// Not a citation of related-case-linking's validation scenarios: they need the
+	// relations API to refuse a missing or unknown type and a self-relation, and
+	// this test only drives the dialog's search.
 	test('typing a title finds the other case and never offers this one', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		const panel = await openRelatedTab(page, cases.from)

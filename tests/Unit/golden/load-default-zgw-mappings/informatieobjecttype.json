@@ -8,13 +8,13 @@
         "url": "{{ _baseUrl }}/{{ _uuid }}",
         "uuid": "{{ _uuid }}",
         "omschrijving": "{{ name }}",
-        "notes": "{{ description }}",
+        "toelichting": "{{ description }}",
         "catalogus": "{{ _baseUrl | replace({\"catalogi/v1/informatieobjecttypen\": \"catalogi/v1/catalogussen\"}) }}/{{ catalogus }}",
         "concept": "{{ isDraft }}",
         "vertrouwelijkheidaanduiding": "{{ confidentiality }}",
         "informatieobjectcategorie": "{{ category }}",
-        "startValidity": "{{ validFrom }}",
-        "endValidity": "{{ validUntil }}",
+        "beginGeldigheid": "{{ validFrom }}",
+        "eindeGeldigheid": "{{ validUntil }}",
         "verplicht": "{{ isRequired }}"
     },
     "reverseMapping": {

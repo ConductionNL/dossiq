@@ -4,6 +4,7 @@
 		ref="appRoot"
 		:aiCompanion="true"
 		:manifest="manifest"
+		:persistManifestDelta="persistManifestDelta"
 		:registry="registry"
 		:pageTypes="pageTypes"
 		:formatters="formatters"
@@ -130,6 +131,18 @@ export default {
 		manifest: {
 			type: Object,
 			required: true,
+		},
+
+		/**
+		 * Stores a page edit made in buildiq edit mode (ADR-041), forwarded to
+		 * CnAppRoot. main.js writes it to buildiq's app-override store and
+		 * applies the stored edits for every user.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
+		 */
+		persistManifestDelta: {
+			type: Function,
+			default: null,
 		},
 
 		/**

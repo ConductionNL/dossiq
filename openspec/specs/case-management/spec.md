@@ -2295,14 +2295,12 @@ The assessment SHALL be available to every domain, not to VTH alone.
 - **THEN** the level, the ground, the assessor and the dates SHALL be readable
 
 #### Scenario: A stale assessment says so
-@e2e exclude unit; CaseRiskAssessmentTest
 
 - **GIVEN** an assessment whose review date has passed
 - **WHEN** it is read
 - **THEN** it SHALL be marked as due for review
 
 #### Scenario: The level feeds impact, not a new priority word
-@e2e exclude unit; RiskFeedsImpactTest
 
 - **GIVEN** a case type whose matrix reads impact from the risk assessment
 - **WHEN** the assessed level rises

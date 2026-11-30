@@ -146,6 +146,47 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	}//end testTheRequestNamesWhoMayReadItInThePortal()
 
 	/**
+	 * The act gets the case row, so the letter can reach the requester's portal
+	 * inbox (or digital post, or paper): sent on the case id alone, a request
+	 * on a portal case found no channel and was refused (30 Nov 2026 live,
+	 * woo-dossier-shared-with-the-requester).
+	 *
+	 * @return void
+	 */
+	public function testTheActIsHandedTheCaseRow(): void {
+		$row = ['id' => 'case-1', 'portalSubject' => 'person:bsn-hash-1'];
+		$handed = null;
+		$this->act->expects($this->once())->method('ask')->willReturnCallback(
+			function (...$args) use (&$handed): array {
+				$handed = $args;
+				return $this->sent();
+			}
+		);
+
+		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf'])
+			->getMock();
+		$service->method('openFor')->willReturn(null);
+		$service->method('write')->willReturnArgument(0);
+		$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+		$service->expects($this->once())->method('caseRowOf')->with('case-1')->willReturn($row);
+
+		$service->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: '',
+			durationDays: 14,
+			userId: 'handler1',
+			pauseReason: 'reason-awb-45',
+			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+		);
+
+		// ask(caseId, items, recipient, durationDays, rationale, pauseReason, case).
+		self::assertSame(expected: $row, actual: $handed[6] ?? null);
+	}//end testTheActIsHandedTheCaseRow()
+
+	/**
 	 * 🔴 A case with no portal subject writes none, so the request reaches
 	 * nobody rather than everybody: the portal scopes this collection by that
 	 * one field, and an empty value there would match no row at all, while a

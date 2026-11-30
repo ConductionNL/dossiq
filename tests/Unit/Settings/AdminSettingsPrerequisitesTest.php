@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\Dossiq\Settings\AdminTabState;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\ServerVersion;
@@ -58,10 +59,12 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 		$settings = new AdminSettings(
 			appManager: $this->createMock(IAppManager::class),
 			initialState: $initialState,
-			settingsService: $settingsService,
-			queueUrgency: new QueueUrgencySettings($settingsService),
 			serverVersion: $serverVersion,
-			packageTabs: $this->createMock(PackageAdminTabs::class),
+			tabState: new AdminTabState(
+				settingsService: $settingsService,
+				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
+				packageTabs: $this->createMock(originalClassName: PackageAdminTabs::class),
+			),
 		);
 		$settings->getForm();
 
@@ -95,10 +98,12 @@ class AdminSettingsPrerequisitesTest extends TestCase {
 		$settings = new AdminSettings(
 			appManager: $appManager,
 			initialState: $initialState,
-			settingsService: $settingsService,
-			queueUrgency: new QueueUrgencySettings(settings: $settingsService),
 			serverVersion: $this->serverVersion(major: 34),
-			packageTabs: $this->createMock(PackageAdminTabs::class),
+			tabState: new AdminTabState(
+				settingsService: $settingsService,
+				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
+				packageTabs: $this->createMock(originalClassName: PackageAdminTabs::class),
+			),
 		);
 		$settings->getForm();
 

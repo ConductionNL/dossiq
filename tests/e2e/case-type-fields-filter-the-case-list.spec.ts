@@ -25,11 +25,11 @@ import type { APIRequestContext } from '@playwright/test'
  * blocks on mount. A run where the address bar carries `_related` and the
  * list is not narrowed is that hop missing, not openregister refusing.
  *
- * 🔴 A REFUSAL IS NOT AN EMPTY RESULT. openregister refuses a malformed
- * `_related` block with a sentence rather than running it, but the object
- * store records the refusal and returns `[]`, so `CnIndexPage` draws its empty
- * state over it. The last test drives a refused block and asserts the notice,
- * not the empty state.
+ * 🔴 A REFUSAL IS NOT AN EMPTY RESULT. openregister refuses some blocks with
+ * a sentence (400 `{ error }`) rather than running them, but the object store
+ * records the refusal and returns `[]`, so `CnIndexPage` could draw its empty
+ * state over it. The last test answers the list's `_element` request with
+ * that refusal and asserts the notice, not the empty state.
  *
  * THE CASES ARE ADDRESSED BY THEIR RUN PREFIX, NEVER BY POSITION OR COUNT. The
  * Cases index is a shared list on a shared instance and another session's
@@ -54,7 +54,9 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
-const APP_URL = `/apps/${REGISTER}/#/cases`
+// The app routes by path (vue-router history mode); a `#/cases` address lands
+// on the start page, where the bar never renders.
+const APP_URL = `/apps/${REGISTER}/cases`
 
 let api: APIRequestContext
 let token: string
@@ -196,7 +198,7 @@ test.describe('the case list filters on a case type own fields', () => {
 			.poll(() => page.url(), {
 				message: 'the filter never reached the address bar',
 			})
-			.toContain('_related')
+			.toContain('_element')
 
 		await page.getByRole('button', { name: 'All cases' }).click()
 
@@ -205,7 +207,7 @@ test.describe('the case list filters on a case type own fields', () => {
 				message:
 					'the field filter survived the case type it belongs to, so the list is narrowed by a field these cases do not have',
 			})
-			.not.toContain('_related')
+			.not.toContain('_element')
 		await expect(page.getByTestId('related-field-filters')).toHaveCount(0)
 	})
 
@@ -213,16 +215,35 @@ test.describe('the case list filters on a case type own fields', () => {
 	test('a refused block says so instead of showing an empty list', async ({
 		page,
 	}) => {
-		// A block naming a definition that is not a uuid is malformed, and
-		// openregister refuses it rather than running it as a literal.
-		await page.goto(
-			`${APP_URL}?caseType=${caseTypeId}&_related[caseProperty][case][propertyDefinition]=not-a-definition&_related[caseProperty][case][value][gte]=x`,
-			PAGE_LOAD,
+		// GIVEN a filter openregister refuses. Which blocks openregister
+		// refuses is its own contract (zoeken-filteren: a definition that is
+		// not a uuid simply matches nothing, so it is no refusal), and this
+		// scenario's spec leaves the refusal shape to openregister. So the
+		// case list's `_element` request is answered with the shape
+		// openregister's RelatedRowFilterMiddleware gives a refused block
+		// (400, `{ error }`), and the test asserts dossiq's half: the page
+		// shows the refusal, not the empty state.
+		const refusal = "'_element[properties]' must name the fields one of its elements carries."
+		await page.route(
+			(url) =>
+				/\/apps\/openregister\/api\/(v1\/)?objects\//.test(url.pathname)
+				&& url.search.includes('_element'),
+			(route) =>
+				route.fulfill({
+					status: 400,
+					contentType: 'application/json',
+					body: JSON.stringify({ error: refusal }),
+				}),
 		)
-		await dismissSupportDialog(page)
 
-		await expect(
-			page.getByTestId('related-field-filters-refusal'),
-		).toBeVisible()
+		await page.goto(`${APP_URL}?caseType=${caseTypeId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await page
+			.getByTestId(`field-filter-${costDefinitionId}-from`)
+			.fill('100000')
+
+		const notice = page.getByTestId('related-field-filters-refusal')
+		await expect(notice).toBeVisible()
+		await expect(notice).toContainText(refusal)
 	})
 })

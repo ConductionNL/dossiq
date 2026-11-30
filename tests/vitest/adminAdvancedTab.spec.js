@@ -46,7 +46,7 @@ describe('the Geavanceerd admin tab', () => {
 		for (const id of ADVANCED) {
 			expect(advanced).toContain(id)
 		}
-		expect(sectionsOf('system')).toEqual(['section-configuration', 'section-menu-structure', 'section-background-service-account', 'section-mailbox', 'section-ai', 'section-consultation', 'section-search-index'])
+		expect(sectionsOf('system')).toEqual(['section-configuration', 'section-menu-structure', 'section-background-service-account', 'section-widget-audience', 'section-mailbox', 'section-ai', 'section-consultation', 'section-search-index'])
 		expect(sectionsOf('integrations')).toEqual(['section-connections', 'section-kadaster', 'section-dependency-apps', 'section-term-definitions', 'section-woo-refusal-grounds'])
 	})
 

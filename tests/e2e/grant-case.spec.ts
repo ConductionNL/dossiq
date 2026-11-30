@@ -312,7 +312,8 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(body.determination?.recoveryTrigger).toBe(true)
 
 		// The case page's Settlement card reads this endpoint.
-		// CSRF-checked like every dossiq API call: without the token Nextcloud answers 412.
+		// The case page reads it through @nextcloud/axios, which sends the
+		// request token; the controller is CSRF-checked like every dossiq read.
 		const overview = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/settlements`, {
 			headers: { requesttoken: token },
 		})

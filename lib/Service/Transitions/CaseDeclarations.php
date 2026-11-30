@@ -50,6 +50,7 @@ class CaseDeclarations {
 	 * @param OfferedTransitions $offered Which moves a case offers and which it withholds.
 	 * @param StatusChecklist $checklist The checklist a status brings with it.
 	 * @param CaseStatusStore $store Reads the row of a status.
+	 * @param PaymentFirstRule|null $paymentFirst Refuses a move while the case type requires payment first and it is not settled.
 	 */
 	public function __construct(
 		private readonly StatusDeclarations $statuses,
@@ -57,6 +58,7 @@ class CaseDeclarations {
 		private readonly OfferedTransitions $offered,
 		private readonly StatusChecklist $checklist,
 		private readonly CaseStatusStore $store,
+		private readonly ?PaymentFirstRule $paymentFirst = null,
 	) {
 	}//end __construct()
 
@@ -107,7 +109,7 @@ class CaseDeclarations {
 	}//end offered()
 
 	/**
-	 * Refuse a move its own declaration withholds: an open dependency first, then four eyes.
+	 * Refuse a move its own declaration withholds: an open dependency first, then four eyes, then the payment rule.
 	 *
 	 * @param array<string, mixed> $transition The transition.
 	 * @param array<string, mixed> $case The case.
@@ -116,13 +118,15 @@ class CaseDeclarations {
 	 *
 	 * @return void
 	 *
-	 * @throws RefusedException When something the move waits on is open, or four eyes refuses the user.
+	 * @throws RefusedException When something the move waits on is open, four eyes refuses the user, or the payment is owed first.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
 	public function assertOpen(array $transition, array $case, string $caseId, string $userId): void {
 		$this->assertNothingWithheld(transition: $transition, case: $case);
 		$this->assertFourEyes(transition: $transition, taker: ['caseId' => $caseId, 'userId' => $userId]);
+		$this->paymentFirst?->assertSettled(case: $case, caseId: $caseId);
 	}//end assertOpen()
 
 	/**

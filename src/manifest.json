@@ -641,7 +641,7 @@
 						}
 					}
 				],
-				"_userWidgetsNote": "REQ-DASH-031 (archived as REQ-DASH-024), my-teams-queue. Each preset carries its own register, schema and filter, so adding one asks the reader for nothing they do not have: a user has neither a register nor a schema in front of them, and a widget type that asks for one arrives as a blank card rather than a refusal. `_watching` is OpenRegister's own per-reader lens, the same one the Followed chip and the My Work tile read, so the three cannot disagree. The second preset is the unclaimed work of the reader's OWN teams: the Queue page's filter plus `assignedGroup: @myGroups`. A team is a Nextcloud group (one-team-model), and `@myGroups` (nextcloud-vue, nextcloud-group-surfaces) resolves to the ids of the groups the reader is in, sent as an IN filter (`assignedGroup[]=a&assignedGroup[]=b`, which OpenRegister's MagicSearchHandler turns into `assignedGroup IN (...)`). While the groups load, and for a reader in no group, the token stays unresolved and the list does not fetch but shows its `prompt`: OpenRegister reads an EMPTY IN list as no condition at all, so sending one would show every team's work to a person in no team. Until the nextcloud-vue release that carries `@myGroups` is installed, the token is unknown to the library and the list shows its prompt, never the wrong cases.",
+				"_userWidgetsNote": "REQ-DASH-031 (archived as REQ-DASH-024), my-teams-queue, dashboard-layout-is-the-administrators. The presets are offered to the ADMINISTRATOR in the Add widget dialog under the buildiq button (nextcloud-vue buildiq-adds-page-presets), never to a reader: the layout is the administrator's (_layoutNote). Each preset carries its own register, schema and filter, so adding one asks the reader for nothing they do not have: a user has neither a register nor a schema in front of them, and a widget type that asks for one arrives as a blank card rather than a refusal. `_watching` is OpenRegister's own per-reader lens, the same one the Followed chip and the My Work tile read, so the three cannot disagree. The second preset is the unclaimed work of the reader's OWN teams: the Queue page's filter plus `assignedGroup: @myGroups`. A team is a Nextcloud group (one-team-model), and `@myGroups` (nextcloud-vue, nextcloud-group-surfaces) resolves to the ids of the groups the reader is in, sent as an IN filter (`assignedGroup[]=a&assignedGroup[]=b`, which OpenRegister's MagicSearchHandler turns into `assignedGroup IN (...)`). While the groups load, and for a reader in no group, the token stays unresolved and the list does not fetch but shows its `prompt`: OpenRegister reads an EMPTY IN list as no condition at all, so sending one would show every team's work to a person in no team. Until the nextcloud-vue release that carries `@myGroups` is installed, the token is unknown to the library and the list shows its prompt, never the wrong cases.",
 				"description": "Case volume, status and performance across the team",
 				"headerActions": [
 					{
@@ -651,8 +651,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "normal",
-						"columns": 1,
+						"size": "large",
+						"columns": 2,
 						"includeFields": [
 							"caseType",
 							"title",
@@ -1199,8 +1199,8 @@
 						"label": "New case",
 						"formTitle": "New case",
 						"formConfirmLabel": "Create case",
-						"size": "normal",
-						"columns": 1,
+						"size": "large",
+						"columns": 2,
 						"includeFields": [
 							"caseType",
 							"title",
@@ -2895,6 +2895,7 @@
 							"rowPath": "case",
 							"carry": ["deadlineTier", "score"],
 							"annotate": true,
+							"annotateParams": { "rows": "ids" },
 							"searchFields": ["title", "identifier", "description"],
 							"failedNote": "Ordered by deadline: the urgency could not be computed."
 						}
@@ -3304,11 +3305,13 @@
 					{
 						"key": "besluitdatum",
 						"label": "Decision date",
-						"_note": "columns-follow-the-case-type, row 11.9. The two columns below this line are on the page so a CASE TYPE can ask for them. A scope selects from the page's declared set and cannot add to it, so a case type naming a column the page does not carry has that column dropped in silence, which reads as a case type whose own columns did not take. They sit at the end because the All cases folder shows the page's list in order, and a permit's decision date is not a column a complaint's reader wants third. A THIRD, `riskLevel`, was declared here and is removed: markers-and-assessments-on-the-case refuses a risk column on this list, and the _note on the risk chip above says why. A column is declared once for every reader, so a reader without `dossiq-risk-assessment` would get a header with nothing under it, which tells them an assessment exists and is most of what the permission was for. It lands when the list can drop a column per reader, which nothing in the stack does today."
+						"hidden": true,
+						"_note": "columns-follow-the-case-type, row 11.9. The two columns below this line are on the page so a CASE TYPE can ask for them. A scope selects from the page's declared set and cannot add to it, so a case type naming a column the page does not carry has that column dropped in silence, which reads as a case type whose own columns did not take. Both are `hidden: true`: All cases shows the shared columns only (case-search-and-lists, picking a case type changes the header: clearing it brings the shared columns back), a case type whose x-index names them shows them (a scope shows a hidden page column it asks for), and a reader can still switch them on in the column picker. They sit at the end so a scope or a reader that adds them puts them after the shared ones. A THIRD, `riskLevel`, was declared here and is removed: markers-and-assessments-on-the-case refuses a risk column on this list, and the _note on the risk chip above says why. A column is declared once for every reader, so a reader without `dossiq-risk-assessment` would get a header with nothing under it, which tells them an assessment exists and is most of what the permission was for. It lands when the list can drop a column per reader, which nothing in the stack does today."
 					},
 					{
 						"key": "procedureType",
-						"label": "Procedure"
+						"label": "Procedure",
+						"hidden": true
 					}
 				],
 				"sidebar": {
@@ -3348,8 +3351,24 @@
 				"register": "dossiq",
 				"schema": "case",
 				"subtitleField": "identifier",
+				"_columnOptsNote": "REQ-CDV-14 and REQ-CDV-16: the identity tiles stand side by side and the tab strip above the fold at 1024. The library default stacks the body grid to one column below 1000px of GRID width, which a 1280 window with the app navigation already is, so every tile spanned the row and the strip fell below a 768px fold. 12 columns at 600px are 50px a column, enough for a tile; below 600px it stacks as the default does.",
+				"columnOpts": {
+					"columnMax": 12,
+					"breakpoints": [{ "w": 600, "c": 1 }],
+					"layout": "moveScale",
+					"breakpointForWindow": false
+				},
 				"visibilityContext": {"caseType": {"field": "caseType", "register": "dossiq", "schema": "caseType"}, "parentCase": {"field": "parentCase", "register": "dossiq", "schema": "case"}},
 				"_accessPurposeNote": "The case's own handler opens it without the dialog and handling makes the reader the handler (Ruben, 26 October 2026, access-purpose-handler): checkUrl asks GET /api/cases/{id}/access-purpose first, the roles are app config access_purpose_roles. Purpose logging (Ruben, 20 October 2026): a case whose case type lists special categories of personal data (caseType.specialDataCategories) opens only after the reader states why, and the purpose goes to the case's audit trail with the reader and the time (POST /api/cases/{id}/access-purpose, CaseAccessPurposeService). The options are CaseAccessPurposeService::PURPOSES minus other, which the library adds. Asked once per case per browser session. Needs nextcloud-vue detail-access-purpose; on an older release the key is ignored and the case opens as before.",
+				"_servedLayoutNote": "competitor-parity-2026-09 15.2. The case asks buildiq's buildiq-page-layout leaf for the layout an administrator drew for its case type, and puts the task list where its taskList.panel says: beside the tab strip on the named tabs (side), as a tab of its own after them (tab), or nowhere (none). Without buildiq, or with no layout for the case, the page is exactly this manifest. src/components/case/ServedLayoutDetailPage.js reads it; src/services/servedPageLayout.js moves the task list.",
+				"servedLayout": {
+					"leaf": "buildiq-page-layout",
+					"taskList": {
+						"tabsWidget": "case-panels",
+						"host": "case-work-panel",
+						"widget": "case-tasks"
+					}
+				},
 				"accessPurpose": {"when": {"field": "@context.caseType.specialDataCategories", "op": "notEmpty"}, "title": "Why are you opening this case?", "description": "You are not this case's handler, so we ask why you open it. This case holds special categories of personal data. Your purpose is recorded with your name and the time, in the case's history.", "options": [{"value": "handling", "label": "Handling the case", "hint": "This makes you the case's handler."}, {"value": "advice", "label": "Advice or consultation on the case"}, {"value": "quality-check", "label": "Supervision or a quality check"}, {"value": "legal-obligation", "label": "A legal obligation"}, {"value": "data-subject-request", "label": "A request from the person concerned"}], "url": "/apps/dossiq/api/cases/{objectId}/access-purpose", "checkUrl": "/apps/dossiq/api/cases/{objectId}/access-purpose"},
 				"_visibilityContextNote": "Panels per case type (Ruben, 14 October 2026): which widget a case shows is configuration in this manifest, never code. The page reads the case type of the case beside it, and a widget's `visibleWhen` asks about it as `@context.caseType.<field>`. The condition reads the case type's `category`, the folder an organisation files its case types under, so a new case type in an existing folder needs no manifest change. A widget without `visibleWhen` shows on every case, as before. Needs the nextcloud-vue release that evaluates a detail widget's `visibleWhen` against the record (nextcloud-vue detail-widgets-visible-when); on an older release the key is ignored and every widget shows, as today.",
 				"_editFormNote": "The same form the index pages open, so editing a case asks what filing one asks wherever it is done. It was the raw schema-driven default here \u2014 one column, normal width, every property the schema declares \u2014 because CnDetailPage took `formSize` and `formColumns` and forwarded neither `includeFields`, `excludeFields` nor `fieldOverrides` to its dialogs. nextcloud-vue now does. `excludeFields` keeps `status` off for the reason the Cases page gives: a status is the OUTPUT of a transition, and a raw dropdown writes it through without a statusRecord, a guard or the transition's automaticActions. The priority trio goes with it, being derived from impact and urgency.",
@@ -8278,6 +8297,7 @@
 								"register": "dossiq",
 								"schema": "case",
 								"labelField": "title",
+								"valueField": "id",
 								"limit": 200
 							}
 						},

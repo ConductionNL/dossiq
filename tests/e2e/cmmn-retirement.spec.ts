@@ -151,7 +151,10 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 			if (/\/apps\/dossiq\/api\/case\/[^/]+\/cmmn-plan/.test(r.url())) {
 				retiredCalls.push(r.url())
 			}
-			if (/\/apps\/openregister\/api\/cases\//.test(r.url())) {
+			// OpenRegister's case layer answers on the versioned /api/v1/cases
+			// route (the library reads it there); the bare /api/cases route is
+			// matched as well so the check holds on either.
+			if (/\/apps\/openregister\/api\/(v1\/)?cases\//.test(r.url())) {
 				planCalls.push(`${r.method()} ${r.url()}`)
 			}
 		})

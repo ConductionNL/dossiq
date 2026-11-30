@@ -29,6 +29,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IURLGenerator;
 
 /**
  * An object service fake that holds one case and records every write.
@@ -218,6 +219,45 @@ class TaskAttachmentEdgesTest extends TestCase {
 		self::assertNotFalse(strtotime($document['registrationDate']));
 		self::assertSame([], $store->case[TaskAttachmentService::HOLD]);
 	}//end testAPublishedFileBecomesACaseDocument()
+
+	/**
+	 * The document is an absolute address: the file's Nextcloud link, or the held link when it is one.
+	 *
+	 * OpenRegister refuses caseDocument.document without a scheme (format: uri),
+	 * so the bare file id never reached the case (REQ-TASK-045).
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePublishedDocumentIsAnAbsoluteAddress(): void {
+		$store = new AttachmentCaseStore();
+		$store->case[TaskAttachmentService::HOLD] = [
+			['task' => 't-1', 'file' => ' 42 ', 'title' => 'Verslag.pdf'],
+			['task' => 't-1', 'file' => '43', 'title' => 'Extern.pdf', 'link' => 'https://example.org/stuk/43'],
+			['task' => 't-1', 'file' => '44', 'title' => 'Kapot.pdf', 'link' => 'not a url'],
+		];
+
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(
+			callback: static fn (string $route, array $params): string => 'https://cloud.example/index.php/f/' . $params['fileid'] . '#' . $route
+		);
+
+		$settings = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => (self::configured()[$key] ?? ''));
+		$service = new TaskAttachmentService(settings: $settings, logger: new NullLogger(), urls: $urls);
+
+		self::assertSame(expected: 3, actual: $service->publish(caseId: 'case-1', taskId: 't-1'));
+		self::assertSame(
+			expected: [
+				'https://cloud.example/index.php/f/42#files.view.showFile',
+				'https://example.org/stuk/43',
+				'https://cloud.example/index.php/f/44#files.view.showFile',
+			],
+			actual: array_map(static fn (array $saved): string => $saved['object']['document'], $store->saved)
+		);
+	}//end testThePublishedDocumentIsAnAbsoluteAddress()
 
 	/**
 	 * A failed document write is logged with the case and task, and the file stays held.

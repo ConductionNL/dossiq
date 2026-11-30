@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Middleware;
 use OCA\Dossiq\Controller\ZgwController;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
@@ -172,7 +173,7 @@ class ZgwAuthMiddleware extends Middleware {
 			$consumer = $this->credentials->resolve(request: $this->request);
 		} catch (\Throwable $e) {
 			$this->logger->warning('ZGW auth failed: ' . $e->getMessage());
-			throw $this->unauthenticated(message: ApiCredentialResolver::refusalMessage(failure: $e));
+			throw $this->unauthenticated(message: (new CredentialRefusal())->messageFor(failure: $e));
 		}
 
 		if ($consumer === null) {

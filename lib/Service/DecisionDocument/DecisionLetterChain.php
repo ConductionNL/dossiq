@@ -88,25 +88,56 @@ final class DecisionLetterChain {
 	 */
 	public function rowsOf(array $rows): array {
 		$references = [];
+		$supersedes = [];
 		foreach ($rows as $row) {
 			$references[$this->idOf(row: $row)] = (string)($row['reference'] ?? '');
+			$supersedes[$this->idOf(row: $row)] = (string)($row['supersedes'] ?? '');
 		}
 
 		$chain = [];
 		foreach ($rows as $row) {
-			$chain[] = $this->rowOf(row: $row, references: $references);
+			$entry = $this->rowOf(row: $row, references: $references);
+			$entry['depth'] = $this->depthOf(id: $entry['id'], supersedes: $supersedes);
+			$chain[] = $entry;
 		}
 
-		usort($chain, static fn (array $a, array $b): int => [$a['startedOn'], $a['reference']] <=> [$b['startedOn'], $b['reference']]);
+		// Issue order: when it was made, and a correction made in the same
+		// second still after what it corrects.
+		usort(
+			$chain,
+			static fn (array $a, array $b): int => [$a['startedOn'], $a['depth'], $a['reference']] <=> [$b['startedOn'], $b['depth'], $b['reference']]
+		);
 
 		return array_map(
 			static function (array $row): array {
-				unset($row['startedOn']);
+				unset($row['startedOn'], $row['depth']);
 				return $row;
 			},
 			$chain
 		);
 	}//end rowsOf()
+
+	/**
+	 * How many beschikkingen of the case precede this one in its chain.
+	 *
+	 * @param string                $id         The beschikking.
+	 * @param array<string, string> $supersedes What each beschikking of the case corrects, by id.
+	 *
+	 * @return int The number of earlier links; a loop in the data stops at the case's size.
+	 *
+	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 */
+	private function depthOf(string $id, array $supersedes): int {
+		$depth = 0;
+		$limit = count($supersedes);
+		$current = $supersedes[$id] ?? '';
+		while ($current !== '' && isset($supersedes[$current]) === true && $depth < $limit) {
+			$depth++;
+			$current = $supersedes[$current];
+		}
+
+		return $depth;
+	}//end depthOf()
 
 	/**
 	 * One chain row.

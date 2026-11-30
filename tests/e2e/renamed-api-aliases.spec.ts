@@ -58,7 +58,9 @@ async function call(verb: string, url: string): Promise<{ status: number, json: 
 	})
 	return {
 		status: response.status(),
-		json: (response.headers()['content-type'] ?? '').includes('application/json'),
+		// RFC 9457 problem details are JSON too: a refusal from the controller
+		// is `application/problem+json`, the app page is `text/html`.
+		json: /^application\/(?:[\w.-]+\+)?json\b/.test(response.headers()['content-type'] ?? ''),
 	}
 }
 
@@ -78,7 +80,9 @@ test.describe('Renamed API addresses keep their old address', () => {
 			const now = await call(verb, generic)
 			const before = await call(verb, earlier)
 
-			expect(now.status, `${verb} ${generic} is routed`).not.toBe(404)
+			// The probe id names nothing, so a controller may answer 404 for the
+			// row; an unrouted address answers the app page instead. JSON is
+			// what tells the two apart.
 			expect(now.json, `${verb} ${generic} answers JSON, not the app page`).toBe(true)
 			expect(before).toEqual(now)
 		})

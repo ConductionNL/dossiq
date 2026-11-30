@@ -9,7 +9,7 @@
         "uuid": "{{ _uuid }}",
         "zaak": "{{ _baseUrl | replace({\"zaken/v1/zaakeigenschappen\": \"zaken/v1/zaken\"}) }}/{{ case }}",
         "eigenschap": "{{ _baseUrl | replace({\"zaken/v1/zaakeigenschappen\": \"catalogi/v1/eigenschappen\"}) }}/{{ propertyDefinition }}",
-        "value": "{{ value }}"
+        "waarde": "{{ value }}"
     },
     "reverseMapping": {
         "case": "{{ zaak | zgw_extract_uuid }}",

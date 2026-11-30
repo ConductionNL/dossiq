@@ -258,6 +258,156 @@
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
 			}
+		},
+		{
+			"id": "SupplierDetail",
+			"route": "/procurement/suppliers/:id",
+			"type": "detail",
+			"title": "Supplier",
+			"config": {
+				"register": "dossiq",
+				"schema": "supplier",
+				"_note": "The buyer's view of one supplier (supplier-portal-reads-its-collections task 3, REQ-SUP-COL-01; decision 29 Nov 2026 22:42Z: the buyer reads a supplier's replies on the supplier's own record, since a supplier reply carries no caseRef). The supplier's data, then its messages and its contracts: the Messages card lists every supplierMessage whose supplierRef is this supplier, inbound replies from the supplier portal and outbound messages from the buyer alike, newest first.",
+				"breadcrumb": {
+					"label": "Suppliers",
+					"route": "Suppliers"
+				},
+				"titleField": "legalName",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"widgets": [
+					{
+						"id": "supplier-data",
+						"type": "data",
+						"title": "Supplier",
+						"icon": "OfficeBuildingOutline",
+						"content": {
+							"title": "Supplier",
+							"columns": 2,
+							"include": [
+								"legalName",
+								"kvkNumber",
+								"status",
+								"contactPerson",
+								"contactEmail",
+								"qualityStatus"
+							]
+						}
+					},
+					{
+						"id": "supplier-messages",
+						"type": "object-list",
+						"title": "Messages",
+						"icon": "MessageTextOutline",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierMessage",
+							"filter": {
+								"supplierRef": "@objectId"
+							},
+							"sort": {
+								"field": "sentAt",
+								"dir": "desc"
+							},
+							"limit": 25,
+							"columns": [
+								{
+									"key": "subject",
+									"label": "Subject"
+								},
+								{
+									"key": "direction",
+									"label": "Direction"
+								},
+								{
+									"key": "sentBy",
+									"label": "From"
+								},
+								{
+									"key": "sentAt",
+									"label": "Sent"
+								}
+							],
+							"emptyText": "No messages with this supplier yet"
+						}
+					},
+					{
+						"id": "supplier-contracts",
+						"type": "object-list",
+						"title": "Contracts",
+						"icon": "FileSign",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierContract",
+							"filter": {
+								"supplierRef": "@objectId"
+							},
+							"sort": {
+								"field": "endDate",
+								"dir": "asc"
+							},
+							"limit": 25,
+							"columns": [
+								{
+									"key": "number",
+									"label": "Number"
+								},
+								{
+									"key": "subject",
+									"label": "Subject"
+								},
+								{
+									"key": "endDate",
+									"label": "End date"
+								}
+							],
+							"emptyText": "No contracts with this supplier yet"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "supplier-data",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": false
+					},
+					{
+						"id": "2",
+						"widgetId": "supplier-messages",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 5
+					},
+					{
+						"id": "3",
+						"widgetId": "supplier-contracts",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true,
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "History",
+							"icon": "History",
+							"widgets": [
+								{
+									"type": "audit"
+								}
+							]
+						}
+					]
+				}
+			}
 		}
 	]
 }

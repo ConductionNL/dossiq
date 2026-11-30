@@ -9,7 +9,7 @@
  * again, rather than hiding rows it already holds.
  *
  * `postvakFilterPanel.spec.js` proves the manifest declares the panel. Only a
- * browser shows that the panel's select reaches the endpoint with the right
+ * browser shows that the panel's channel choice reaches the endpoint with the right
  * parameter, which is the half a manifest test cannot see.
  *
  * Read-only: it seeds nothing and writes nothing, so it needs no fixtures and
@@ -55,8 +55,11 @@ test.describe('The mailbox filter panel', () => {
 				&& new URL(request.url()).searchParams.get('channel') === 'portal',
 			{ timeout: 30_000 },
 		)
-		await group.locator('.cn-index-sidebar__select input').first().click()
-		await page.getByRole('option', { name: /^(Portal|Portaal)$/ }).click()
+		// A short enum is drawn as a checkbox group, not a select.
+		await group
+			.getByRole('group', { name: /^(Channel|Kanaal)$/ })
+			.getByRole('checkbox', { name: /^(Portal|Portaal)$/ })
+			.check()
 		await narrowed
 
 		expect(errors, 'no dossiq errors while filtering').toEqual([])

@@ -118,6 +118,25 @@ async function openCaseType(page: Page, id: string): Promise<void> {
 	await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
 		timeout: 30_000,
 	})
+	await unfoldBlueprint(page)
+}
+
+/**
+ * Open the blueprint's "Every status, result and attribute" fold.
+ *
+ * The card shows a three-line summary and keeps the per-section lists
+ * (`case-type-statuses`, `case-type-properties`, ...) inside a closed
+ * `<details>`, as a reader opens it.
+ *
+ * @param page The Playwright page.
+ */
+async function unfoldBlueprint(page: Page): Promise<void> {
+	const all = page.locator('details.case-type-blueprint__all')
+	await expect(all).toBeAttached({ timeout: 30_000 })
+	if ((await all.getAttribute('open')) === null) {
+		await all.locator('summary').click()
+	}
+	await expect(all).toHaveAttribute('open', '')
 }
 
 /**
@@ -269,6 +288,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 				title: `${RUN_PREFIX} Publiceerbaar concept`,
 				identifier: `${RUN_PREFIX.toLowerCase()}-cta-publishable`,
 				description: 'Throwaway draft that validates.',
+				// What publishing asks of every case type
+				// (PublicationChecks::REQUIRED_FIELDS), so "a draft that
+				// validates" does.
+				purpose: 'Een vergunning beoordelen.',
+				trigger: 'Aanvraag van een inwoner.',
+				subject: 'Vergunning',
+				processingDeadline: 'P56D',
+				origin: 'aanvragen',
+				confidentiality: 'openbaar',
+				responsibleUnit: 'Team Vergunningen',
 				isDraft: true,
 			}),
 		)
@@ -645,8 +674,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		).toHaveCount(0)
 	})
 
-	// @e2e openspec/specs/property-definition-management/spec.md
-	// Scenario: A shared attribute appears on every type
+	// @e2e openspec/specs/property-definition-management/spec.md#a-shared-attribute-appears-on-every-type
 	test('an attribute saved without a case type is listed on every type, marked Shared', async ({
 		page,
 	}) => {
@@ -841,6 +869,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 
 		// And the page says so: the Versions list is where a reader looks for
 		// what changed, and the change note is the only thing it is ever asked.
+		// The page's cards mount as they near the viewport, and Versions sits
+		// below the fold: scroll down in steps until the note is on the page.
+		const note = `${RUN_PREFIX} Eerste versie`
+		for (let i = 0; i < 15; i++) {
+			if ((await page.locator('.cn-detail-page').innerText()).includes(note)) {
+				break
+			}
+			await page.mouse.wheel(0, 800)
+			await page.waitForTimeout(500)
+		}
 		await expect(page.locator('.cn-detail-page')).toContainText(
 			`${RUN_PREFIX} Eerste versie`,
 			{ timeout: 30_000 },

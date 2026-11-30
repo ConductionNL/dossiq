@@ -11,8 +11,6 @@ status: in-progress
 
 ## Purpose
 
-@e2e exclude Status transition guard engine is V1; guard evaluation logic is covered by unit tests, not browser E2E.
-
 ## Requirements
 
 ### Requirement: Guard Evaluation Engine
@@ -22,6 +20,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 **Feature tier**: V1
 
 #### Scenario: Checklist guard evaluation
+@e2e exclude The guard's evaluation is asserted by ChecklistGuardTest (missing and unchecked items listed, all checked passes); the browser refusal with the open item named is its own scenario, "The button says which item is open".
 
 - **WHEN** a transition has a checklist guard with 5 items
 - **AND** the case handler has checked 4 of 5 items
@@ -29,6 +28,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the tooltip SHALL display: "1 checklistitem niet afgevinkt: 'Besluit opgesteld'"
 
 #### Scenario: Required field guard evaluation
+@e2e exclude The guard is asserted by RequiredFieldGuardTest (null, empty string and empty array refuse); no browser test highlights the missing field.
 
 - **WHEN** a transition requires field "resultaat" to be filled
 - **AND** the case has no value for "resultaat"
@@ -43,12 +43,14 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL display: "Vereist document ontbreekt: Besluit"
 
 #### Scenario: Role guard evaluation
+@e2e exclude The guard is asserted by RoleGuardTest and RoleGuardEdgesTest (direct role, group fallback, mismatch); the suite seeds no second principal holding only the lesser role.
 
 - **WHEN** a transition is restricted to role "Afdelingshoofd"
 - **AND** the current user has role "Behandelaar" on the case
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
+@e2e exclude The pass is asserted by GuardSnapshotDetailsTest (testAllPassedReadsTheSnapshot); the browser move itself is "A handler advances a case".
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
@@ -68,6 +70,7 @@ The system SHALL execute status transitions atomically: the case status changes,
 - **AND** the case `updatedAt` timestamp SHALL be refreshed
 
 #### Scenario: Transition triggers automatic actions
+@e2e exclude Asserted by SideEffectDispatcherTest (a failed action does not abort the rest, replacements run in order) and SideEffectDispatcherFallbackTest; the actions have no browser surface of their own.
 
 - **WHEN** transition "Goedkeuren" has automatic actions configured (send email, create task)
 - **AND** the transition is executed
@@ -196,7 +199,6 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
-@e2e exclude A direct API call past the page is asserted by StatusChecklistGuardTest and StatusTransitionServiceRouteSeamTest.
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API

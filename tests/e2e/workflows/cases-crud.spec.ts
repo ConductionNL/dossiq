@@ -110,7 +110,10 @@ test.describe('Cases — full CRUD with persistence', () => {
 		return page.locator('table tbody tr').first()
 	}
 
-	// @e2e openspec/specs/case-management/spec.md#cases-index-page-renders-list-shell
+	// Not a citation. It used to claim cases-index-page-renders-list-shell,
+	// whose THEN is the view toggle, the Add button and the Actions control;
+	// this test asserts a seeded row's title and number and none of those.
+	// pages.spec.ts "renders list view with correct controls" proves the shell.
 	test('a seeded case appears as a row with its title and identifier', async ({
 		page,
 	}) => {

@@ -52,9 +52,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/caseType?identifier=klacht-behandeling&_limit=5"
-				}
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/caseType?identifier=klacht-behandeling&_limit=5"
 			}
 		},
 		{
@@ -105,9 +103,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case"
-				},
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case",
 				"body": {
 					"mode": "raw",
 					"raw": "{\n  \"title\": \"NEWMAN complaint received on 1 March\",\n  \"caseType\": \"{{complaintCaseTypeId}}\",\n  \"receivedAt\": \"2021-03-01T09:00:00+01:00\",\n  \"intakeChannel\": \"email\"\n}"
@@ -159,9 +155,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{baseUrl}}/index.php/apps/dossiq/api/cases/{{complaintCaseId}}/terms"
-				}
+				"url": "{{baseUrl}}/index.php/apps/dossiq/api/cases/{{complaintCaseId}}/terms"
 			}
 		},
 		{
@@ -172,7 +166,7 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('case deleted (2xx or already gone)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('a case is archival, never deleted: the delete is refused (cases-are-archival-no-delete)', () => { pm.expect(pm.response.code).to.eql(403); pm.expect(pm.response.text()).to.include('SCHEMA_ARCHIVAL_IMMUTABLE'); });"
 						]
 					}
 				}
@@ -204,9 +198,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{complaintCaseId}}"
-				}
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{complaintCaseId}}"
 			}
 		}
 	],

@@ -39,6 +39,7 @@ import {
 	createObject,
 	ensureCaseType,
 	getRequestToken,
+	objectId,
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
@@ -58,6 +59,15 @@ let token: string
  */
 let caseTypeId = ''
 
+/**
+ * The role type every pool here is of. `role.roleType` is a uuid reference to
+ * a roleType object, and PoolMembership matches a rule's roleType against the
+ * row's by exact value, so the rule names the same uuid the roles carry.
+ * Created per run (and cleaned up with the rest) rather than borrowed from a
+ * seeded type, so no other spec's pool is read.
+ */
+let roleType = ''
+
 function ROUTE_API(caseId: string) {
 	return `/index.php/apps/${REGISTER}/api/cases/${caseId}/route`
 }
@@ -66,26 +76,59 @@ function ROUTE_API(caseId: string) {
 const ADMIN = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
 
 /**
- * Bind one pool membership to a case type's pool.
+ * Bind one pool membership to a case.
  *
+ * A routing pool is the role rows bound to the case being routed
+ * (PoolMembership: "reads a routing pool out of the role rows bound to a
+ * case"; RoleResolverService reads them per case id), and `role.case` is
+ * required by the register. So every case routed here gets its members bound
+ * first.
+ *
+ * @param caseId The case the role is on.
  * @param participant The Nextcloud user id.
  * @param weight The share this membership takes.
  * @param team The team the membership belongs to.
  */
-async function bindMember(participant: string, weight: number, team = '') {
+async function bindMember(caseId: string, participant: string, weight: number, team = '') {
 	return await createObject(api, token, 'role', {
 		name: `${RUN_PREFIX} ${participant}`,
-		roleType: 'behandelaar',
+		roleType,
+		case: caseId,
 		participant,
 		weight,
 		...(team === '' ? {} : { team }),
 	})
 }
 
+/**
+ * Seed a case and answer its id.
+ *
+ * @param data The case fields beyond the title and case type.
+ * @param title The case title, after the run prefix.
+ * @return The case id.
+ */
+async function seedRoutedCase(title: string, data: Record<string, unknown> = {}): Promise<string> {
+	return objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${title}`,
+			caseType: caseTypeId,
+			...data,
+		}),
+	)
+}
+
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	caseTypeId = (await ensureCaseType(api, token)).id
+	roleType = objectId(
+		await createObject(api, token, 'roleType', {
+			name: `${RUN_PREFIX} Behandelaar`,
+			description: 'Pool for the routing e2e',
+			genericRole: 'handler',
+			caseType: caseTypeId,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -96,18 +139,14 @@ test.afterAll(async () => {
 test.describe('work is divided in proportion to what each member is there for', () => {
 	// @e2e role-based-step-routing::a-part-time-member-gets-a-smaller-share
 	test('a part-time colleague receives a smaller share over a full cycle', async () => {
-		await bindMember('e2e-aad', 1)
-		await bindMember('e2e-bea', 0.4)
-
 		const tally: Record<string, number> = {}
 		for (let i = 0; i < 14; i++) {
-			const caseId = await seedCase(api, token, {
-				title: `${RUN_PREFIX} Verdeling ${i}`,
-				caseType: caseTypeId,
-			})
+			const caseId = await seedRoutedCase(`Verdeling ${i}`)
+			await bindMember(caseId, 'e2e-aad', 1)
+			await bindMember(caseId, 'e2e-bea', 0.4)
 			const answer = await api.post(ROUTE_API(caseId), {
 				headers: { requesttoken: token },
-				data: { strategy: 'round-robin', roleType: 'behandelaar' },
+				data: { strategy: 'round-robin', roleType },
 			})
 			const assignee = (await answer.json()).assignee
 			tally[assignee] = (tally[assignee] ?? 0) + 1
@@ -122,20 +161,16 @@ test.describe('work is divided in proportion to what each member is there for', 
 test.describe('a rule may name a position inside a team', () => {
 	// @e2e role-based-step-routing::the-senior-of-one-team-not-of-all-teams
 	test('the senior of team zuid gets it, and the senior of noord is never a candidate', async () => {
-		await bindMember('e2e-sanne', 1, 'zuid')
-		await bindMember('e2e-mo', 1, 'noord')
-
 		const assignees: string[] = []
 		for (let i = 0; i < 4; i++) {
-			const caseId = await seedCase(api, token, {
-				title: `${RUN_PREFIX} Team ${i}`,
-				caseType: caseTypeId,
-			})
+			const caseId = await seedRoutedCase(`Team ${i}`)
+			await bindMember(caseId, 'e2e-sanne', 1, 'zuid')
+			await bindMember(caseId, 'e2e-mo', 1, 'noord')
 			const answer = await api.post(ROUTE_API(caseId), {
 				headers: { requesttoken: token },
 				data: {
 					strategy: 'round-robin',
-					roleType: 'behandelaar',
+					roleType,
 					team: 'zuid',
 				},
 			})
@@ -151,17 +186,15 @@ test.describe('a rule may name a position inside a team', () => {
 test.describe('the case holds the area it is in, and routing reads it', () => {
 	// @e2e role-based-step-routing::the-area-team-gets-the-case
 	test('a case at an address in wijk Zuid routes to the team declared for it', async () => {
-		const caseId = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Zuid`,
-			caseType: caseTypeId,
-			district: 'Zuid',
-		})
+		const caseId = await seedRoutedCase('Zuid', { district: 'Zuid' })
+		await bindMember(caseId, 'e2e-sanne', 1, 'zuid')
+		await bindMember(caseId, 'e2e-mo', 1, 'noord')
 
 		const answer = await api.post(ROUTE_API(caseId), {
 			headers: { requesttoken: token },
 			data: {
 				strategy: 'round-robin',
-				roleType: 'behandelaar',
+				roleType,
 				areaTeams: { Zuid: 'zuid' },
 			},
 		})
@@ -173,19 +206,11 @@ test.describe('the case holds the area it is in, and routing reads it', () => {
 
 	// @e2e role-based-step-routing::changing-the-address-re-resolves-the-area
 	test('correcting the address re-resolves the area', async () => {
-		const caseId = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Verhuisd`,
-			caseType: caseTypeId,
-			district: 'Zuid',
-		})
+		const caseId = await seedRoutedCase('Verhuisd', { district: 'Zuid' })
 
-		await api.put(
-			`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`,
-			{
-				headers: { requesttoken: token },
-				data: { district: 'Noord' },
-			},
-		)
+		// A full write of the case with the corrected district: a PUT of the
+		// district alone is a replace that drops the required caseType.
+		await updateObject(api, token, 'case', caseId, { district: 'Noord' })
 
 		const stored = await showObject(api, 'case', caseId)
 		expect(stored.district).toBe('Noord')
@@ -193,16 +218,15 @@ test.describe('the case holds the area it is in, and routing reads it', () => {
 
 	// @e2e role-based-step-routing::an-address-outside-every-boundary-uses-the-fallback
 	test('an address outside every boundary routes by the fallback and says so', async () => {
-		const caseId = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Buiten de grenzen`,
-			caseType: caseTypeId,
-		})
+		const caseId = await seedRoutedCase('Buiten de grenzen')
+		await bindMember(caseId, 'e2e-sanne', 1, 'zuid')
+		await bindMember(caseId, 'e2e-mo', 1, 'noord')
 
 		const answer = await api.post(ROUTE_API(caseId), {
 			headers: { requesttoken: token },
 			data: {
 				strategy: 'round-robin',
-				roleType: 'behandelaar',
+				roleType,
 				areaTeams: { Zuid: 'zuid' },
 			},
 		})
@@ -221,17 +245,14 @@ test.describe('work not taken up returns to the pool', () => {
 	// @e2e role-based-step-routing::accepting-cancels-the-window
 	test("the assignee's first edit accepts the case, so nothing is taken back", async () => {
 		// A team of one, so the signed-in admin is the only candidate.
-		await bindMember(ADMIN, 1, `${RUN_PREFIX}-aanname`)
-		const caseId = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Aannemen`,
-			caseType: caseTypeId,
-		})
+		const caseId = await seedRoutedCase('Aannemen')
+		await bindMember(caseId, ADMIN, 1, `${RUN_PREFIX}-aanname`)
 
 		const answer = await api.post(ROUTE_API(caseId), {
 			headers: { requesttoken: token },
 			data: {
 				strategy: 'round-robin',
-				roleType: 'behandelaar',
+				roleType,
 				team: `${RUN_PREFIX}-aanname`,
 				takeBackAfter: { value: 2, unit: 'businessDays' },
 			},

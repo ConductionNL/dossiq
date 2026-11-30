@@ -39,45 +39,70 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const FILE_NAME = `${RUN_PREFIX}-drop.pdf`
 const FILE_BODY = '%PDF-1.4\n% documents live on the case\n%%EOF\n'
-const ADMIN = process.env.ADMIN_USER ?? 'admin'
 
 let api: APIRequestContext
 let token: string
 let caseA = ''
 let caseB = ''
 let caseAIdentifier = ''
-let registerFolder = ''
 let recordId = ''
 
 /**
- * The register folder's name under Open Registers, as OpenRegister names it.
+ * The case's own folder on OpenRegister's files API.
  *
- * @return The folder name.
+ * An object's files live in the `openregister` account's home, outside every
+ * person's Files app, so there is no WebDAV path to them: the Files tab reads
+ * and writes them through these endpoints, as the signed-in person
+ * (nextcloud-vue CnFilesBrowser, openRegisterSource.js). The spec drops its
+ * file the same way.
+ *
+ * @param caseId The case uuid.
+ * @param suffix The endpoint under the object, such as `/folder/upload`.
+ * @return The url.
  */
-async function registerFolderName(): Promise<string> {
-	const res = await api.get(
-		'/index.php/apps/openregister/api/registers?_limit=200',
-		{
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		},
-	)
-	const body = await res.json()
-	const rows: any[] = Array.isArray(body) ? body : (body.results ?? [])
-	const register = rows.find((row) => row.slug === REGISTER)
-	expect(register, `register ${REGISTER} must exist`).toBeTruthy()
-	const title = String(register.title ?? '')
-	return /register$/i.test(title.trim()) ? title : `${title} Register`
+function folderUrl(caseId: string, suffix: string): string {
+	return `/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}${suffix}`
 }
 
 /**
- * The WebDAV path of a file in a case's folder.
+ * Drop one file into the root of a case's folder, as the Files tab uploads.
  *
  * @param caseId The case uuid.
- * @param name The file name.
- * @return The DAV path.
+ * @param body The file content.
+ * @return The response.
  */
-function davPath(caseId: string, name: string): string {
-	return `/remote.php/dav/files/${encodeURIComponent(ADMIN)}/${encodeURIComponent('Open Registers')}/${encodeURIComponent(registerFolder)}/${encodeURIComponent(caseId)}/${encodeURIComponent(name)}`
+async function dropFile(caseId: string, body: string) {
+	return api.post(folderUrl(caseId, '/folder/upload'), {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		multipart: {
+			path: '',
+			'files[]': {
+				name: FILE_NAME,
+				mimeType: 'application/pdf',
+				buffer: Buffer.from(body),
+			},
+		},
+	})
+}
+
+/**
+ * The file ids of the dropped file in a case's folder root.
+ *
+ * @param caseId The case uuid.
+ * @return The ids, empty when the file is not there.
+ */
+async function droppedFileIds(caseId: string): Promise<number[]> {
+	const res = await api.get(folderUrl(caseId, '/folder'), {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		params: { path: '' },
+	})
+	if (!res.ok()) {
+		return []
+	}
+	const entries: any[] = (await res.json())?.entries ?? []
+	return entries
+		.filter((entry) => entry.name === FILE_NAME)
+		.map((entry) => Number(entry.id))
 }
 
 /**
@@ -137,7 +162,6 @@ test.describe('Documents live on the case', () => {
 		test.setTimeout(120_000)
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
-		registerFolder = await registerFolderName()
 
 		const caseTypes = await adoptableCaseTypes(api)
 		const chosen = caseTypes[0]
@@ -170,9 +194,13 @@ test.describe('Documents live on the case', () => {
 	test.afterAll(async () => {
 		// The file first, so the projection retires the record and the joins
 		// itself (REQ-DPR-002); what it leaves is removed by hand.
-		await api
-			.delete(davPath(caseA, FILE_NAME), { headers: { requesttoken: token } })
-			.catch(() => undefined)
+		for (const fileId of await droppedFileIds(caseA).catch(() => [])) {
+			await api
+				.delete(folderUrl(caseA, `/files/${fileId}`), {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
+		}
 		if (recordId !== '') {
 			await tryDeleteObject(api, token, 'informatieobject', recordId).catch(
 				() => undefined,
@@ -188,31 +216,22 @@ test.describe('Documents live on the case', () => {
 
 	// @e2e openspec/specs/document-projection/spec.md#a-drop-in-the-files-tab-creates-the-record
 	test('a file dropped into the case folder is a document with derived defaults', async () => {
-		// Over WebDAV, the way the Files tab's browser uploads: no dialog, no
-		// metadata, just the file in the folder.
-		// The folder is there (materialiseFolder ran in beforeAll): a 404 here
+		// Through the object's folder API, the way the Files tab's browser
+		// uploads: no dialog, no metadata, just the file in the folder. The
+		// folder is there (materialiseFolder ran in beforeAll): a refusal here
 		// would mean the case never got one, not that the projection failed.
-		const folder = await api.fetch(davPath(caseA, ''), {
-			method: 'PROPFIND',
-			headers: { requesttoken: token, Depth: '0' },
+		const folder = await api.get(folderUrl(caseA, '/folder'), {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			params: { path: '' },
 		})
 		expect(
 			folder.status(),
 			`the case folder must exist before the drop, got ${folder.status()}`,
 		).toBeLessThan(400)
 
-		const put = await api.put(davPath(caseA, FILE_NAME), {
-			headers: {
-				requesttoken: token,
-				'Content-Type': 'application/pdf',
-				'If-None-Match': '*',
-			},
-			data: FILE_BODY,
-		})
-		expect(
-			[201, 204],
-			`the DAV put must succeed, got ${put.status()}`,
-		).toContain(put.status())
+		const put = await dropFile(caseA, FILE_BODY)
+		expect(put.ok(), `the upload must succeed, got ${put.status()} ${await put.text()}`).toBeTruthy()
+		expect((await put.json())?.stored ?? [], 'the upload stored the file').toHaveLength(1)
 
 		// The record appears within the request that stored the file; the
 		// poll is for the list, not for a job.
@@ -243,11 +262,16 @@ test.describe('Documents live on the case', () => {
 		expect(Number(record.fileId)).toBeGreaterThan(0)
 
 		// A second write refreshes, never duplicates.
-		const again = await api.put(davPath(caseA, FILE_NAME), {
-			headers: { requesttoken: token, 'Content-Type': 'application/pdf' },
-			data: FILE_BODY + '% second write\n',
+		// The folder API refuses a second file of the same name (409), so a
+		// second write is a new version of the stored file, through the
+		// object's file update.
+		const [fileId] = await droppedFileIds(caseA)
+		expect(fileId, 'the dropped file is in the folder').toBeGreaterThan(0)
+		const again = await api.put(folderUrl(caseA, `/files/${fileId}`), {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			data: { content: FILE_BODY + '% second write\n' },
 		})
-		expect([200, 201, 204]).toContain(again.status())
+		expect(again.ok(), `the second write must succeed, got ${again.status()} ${await again.text()}`).toBeTruthy()
 		await expect
 			.poll(
 				async () =>
@@ -330,8 +354,8 @@ test.describe('Documents live on the case', () => {
 		).toHaveCount(1)
 	})
 
-	// @e2e openspec/changes/archive/2026-10-30-files-dropped-on-the-list/specs/case-dashboard-view/spec.md#add-files-is-a-button
-	// @e2e openspec/changes/archive/2026-10-30-files-dropped-on-the-list/specs/case-dashboard-view/spec.md#dragging-files-over-the-list-shows-the-drop-state
+	// @e2e openspec/specs/case-dashboard-view/spec.md#add-files-is-a-button
+	// @e2e openspec/specs/case-dashboard-view/spec.md#dragging-files-over-the-list-shows-the-drop-state
 	test('Add files is a button, and a drag shows the drop state on the list', async ({
 		page,
 	}) => {

@@ -3773,6 +3773,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"ontvangst": {
 					"schema": "statusType",
 					"where": {
@@ -3826,8 +3847,27 @@
 					"omschrijving": "Het aantal parkeervergunningen in de binnenstad, de wachtlijst en de besluiten daarover, 2025 en 2026.",
 					"periodeVan": "{{date:-300}}",
 					"periodeTot": "{{date:-28}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:linda.displayName}}",
+					"verzoekerEmail": "{{cast:linda.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Parkeervergunningen binnenstad"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:linda.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:linda.email}}"
+					}
+				],
 				"tags": [
 					"parkeren",
 					"binnenstad",
@@ -3845,6 +3885,27 @@
 					"where": {
 						"identifier": "woo-verzoek",
 						"version": 2
+					}
+				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
 					}
 				},
 				"ontvangst": {
@@ -3900,8 +3961,27 @@
 					"omschrijving": "De evenementenvergunningen voor de Markt van het afgelopen jaar en de adviezen van de politie.",
 					"periodeVan": "{{date:-365}}",
 					"periodeTot": "{{date:-3}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:slagerij.name}}",
+					"verzoekerEmail": "{{cast:slagerij.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Vergunningen evenementen Markt"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:slagerij.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:slagerij.email}}"
+					}
+				],
 				"tags": [
 					"evenementen",
 					"markt",
@@ -4062,6 +4142,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"ontvangst": {
 					"schema": "statusType",
 					"where": {
@@ -4147,6 +4248,23 @@
 					"verzoekerEmail": "{{cast:mark.email}}",
 					"verzoekerType": "organisatie"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Aanbesteding zaaksysteem"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:mark.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:mark.email}}"
+					}
+				],
 				"wooPublicationStatus": "published",
 				"wooWithheldNote": "Twee documenten zijn niet openbaar gemaakt. De publicatie noemt hun nummer op de inventarislijst en de weigeringsgronden.",
 				"tags": [
@@ -7432,6 +7550,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"ontvangst": {
 					"schema": "statusType",
 					"where": {
@@ -7482,8 +7621,27 @@
 					"omschrijving": "Het advies over de verlichting, de planning met de aannemer, het raadsvoorstel en de klachten van bewoners over het fietspad aan de Lindelaan.",
 					"periodeVan": "{{date:-400}}",
 					"periodeTot": "{{date:-24}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:henkvisser.displayName}}",
+					"verzoekerEmail": "{{cast:henkvisser.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Verlichting fietspad Lindelaan"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:henkvisser.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:henkvisser.email}}"
+					}
+				],
 				"tags": [
 					"woo",
 					"verlichting",
@@ -7501,6 +7659,27 @@
 					"where": {
 						"identifier": "woo-verzoek",
 						"version": 2
+					}
+				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
 					}
 				},
 				"status": {
@@ -7548,8 +7727,27 @@
 					"omschrijving": "Mevrouw Verbeek vraagt de afspraken met de inzamelaar en de klachten over de afvalinzameling in Oosthaven in 2025.",
 					"periodeVan": "{{date:-365}}",
 					"periodeTot": "{{date:-1}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:marja.displayName}}",
+					"verzoekerEmail": "{{cast:marja.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Afvalinzameling Oosthaven 2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:marja.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:marja.email}}"
+					}
+				],
 				"tags": [
 					"woo",
 					"afval",
@@ -7580,6 +7778,27 @@
 					"where": {
 						"identifier": "woo-verzoek",
 						"version": 2
+					}
+				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
 					}
 				},
 				"status": {
@@ -7621,8 +7840,27 @@
 					"omschrijving": "Meneer Visser vraagt de verleende vergunningen en de welstandsadviezen voor de dakkapellen aan de Beukenlaan sinds 2020.",
 					"periodeVan": "{{date:-365}}",
 					"periodeTot": "{{date:-2}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:henkvisser.displayName}}",
+					"verzoekerEmail": "{{cast:henkvisser.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Vergunningen dakkapellen Beukenlaan"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:henkvisser.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:henkvisser.email}}"
+					}
+				],
 				"tags": [
 					"woo",
 					"beukenlaan",
@@ -7653,6 +7891,27 @@
 					"where": {
 						"identifier": "woo-verzoek",
 						"version": 2
+					}
+				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
 					}
 				},
 				"status": {
@@ -7694,8 +7953,27 @@
 					"omschrijving": "Mevrouw Bakker vraagt hoeveel parkeervergunningen in 2025 zijn afgewezen, met de redenen en de beleidsregels.",
 					"periodeVan": "{{date:-365}}",
 					"periodeTot": "{{date:-2}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:linda.displayName}}",
+					"verzoekerEmail": "{{cast:linda.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Afgewezen parkeervergunningen 2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:linda.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:linda.email}}"
+					}
+				],
 				"tags": [
 					"woo",
 					"parkeren",
@@ -8921,6 +9199,27 @@
 						"version": 2
 					}
 				},
+				"veldOnderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veldVerzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veldVerzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				},
 				"status": {
 					"schema": "statusType",
 					"where": {
@@ -8960,8 +9259,27 @@
 					"omschrijving": "De begroting, de offertes en de collegebesluiten over het nieuwe zwembad bij Sportpark Zuid.",
 					"periodeVan": "{{date:-730}}",
 					"periodeTot": "{{date:-1}}",
-					"origin": "portal"
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:henkvisser.displayName}}",
+					"verzoekerEmail": "{{cast:henkvisser.email}}"
 				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veldOnderwerp}}",
+						"name": "onderwerp",
+						"value": "Kosten zwembad Sportpark Zuid"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:henkvisser.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veldVerzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:henkvisser.email}}"
+					}
+				],
 				"tags": [
 					"woo"
 				]
