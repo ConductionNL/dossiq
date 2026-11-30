@@ -1,5 +1,5 @@
 {
-  "_note": "deadlines-anchored-on-case-dates (REQ-TERM-ANCHOR-01): a case type may count its cases' deadline from dates on the case instead of startDate + processingDeadline. CaseAnchoredDeadlineListener writes deadline, deadlineOpensAt and deadlineBasis on every save of a case whose type declares deadlineRule. caseType moves to 1.55.0 and case to 1.66.0 so an existing instance re-imports both schemas.",
+  "_note": "deadlines-anchored-on-case-dates (REQ-TERM-ANCHOR-01): a case type may count its cases' deadline from dates on the case instead of startDate + processingDeadline. CaseAnchoredDeadlineListener writes deadline, deadlineOpensAt and deadlineBasis on every save of a case whose type declares deadlineRule. caseType moves to 1.55.0 and case to 1.66.0 so an existing instance re-imports both schemas; caseType 1.56.0 adds deadlineRule.rollToWorkingDay (the Algemene termijnenwet roll of each term end, off unless set).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,13 +7,19 @@
   "components": {
     "schemas": {
       "caseType": {
-        "version": "1.55.0",
+        "version": "1.56.0",
         "properties": {
           "deadlineRule": {
             "type": "object",
             "title": "Deadline rule",
-            "description": "Count the deadline from dates on the case instead of the start date. terms: a list of {anchor, offset, label}; the deadline is the earliest term whose anchor holds a date. opensAt: optional {anchor, offset, label}, the start of a window. anchor is a case field or the name of a case property holding a date; offset is an ISO 8601 duration, with a leading minus to count back (P8D, P12M, -P7D). Leave empty to count from the start date.",
+            "description": "Count the deadline from dates on the case instead of the start date. terms: a list of {anchor, offset, label}; the deadline is the earliest term whose anchor holds a date. opensAt: optional {anchor, offset, label}, the start of a window. anchor is a case field or the name of a case property holding a date; offset is an ISO 8601 duration, with a leading minus to count back (P8D, P12M, -P7D). rollToWorkingDay: true moves each term end that falls on a Saturday, a Sunday or a recognised holiday to the next ordinary day (Algemene termijnenwet art. 1); the window start never moves. Leave empty to count from the start date.",
             "properties": {
+              "rollToWorkingDay": {
+                "type": "boolean",
+                "default": false,
+                "title": "Roll to a working day",
+                "description": "Move each term end off a Saturday, a Sunday or a recognised holiday on the organisation's calendar. Off: the dates stay in calendar days."
+              },
               "opensAt": {
                 "type": "object",
                 "properties": {

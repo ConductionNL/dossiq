@@ -34,6 +34,7 @@ use OCA\Dossiq\Controller\Support\ReadsKccBodies;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\KccContactMomentServiceInterface;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -88,8 +89,7 @@ class KccContactController extends Controller {
 					'outcome' => $this->request->getParam('outcome', ''),
 					'assignedTeam' => $this->request->getParam('assignedTeam', ''),
 				],
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)]),
 			failStatus: Http::STATUS_BAD_REQUEST
 		);
@@ -129,8 +129,7 @@ class KccContactController extends Controller {
 		return $this->asAgent(
 			call: fn (string $agentId): JSONResponse => new JSONResponse($this->contactMomentService->get(
 				id: $id,
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)),
 			failStatus: Http::STATUS_NOT_FOUND
 		);
@@ -152,8 +151,7 @@ class KccContactController extends Controller {
 			call: fn (string $agentId): JSONResponse => new JSONResponse($this->contactMomentService->update(
 				id: $id,
 				data: $this->bodyParams(),
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)),
 			failStatus: Http::STATUS_BAD_REQUEST
 		);
@@ -174,8 +172,7 @@ class KccContactController extends Controller {
 		return $this->asAgent(
 			call: fn (string $agentId): JSONResponse => new JSONResponse(['results' => $this->contactMomentService->related(
 				id: $id,
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)]),
 			failStatus: Http::STATUS_NOT_FOUND
 		);
@@ -213,8 +210,7 @@ class KccContactController extends Controller {
 		return $this->asAgent(
 			call: fn (string $agentId): JSONResponse => new JSONResponse(['results' => $this->callbackService->list(
 				filters: ['status' => $this->request->getParam('status', '')],
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)]),
 			failStatus: Http::STATUS_BAD_REQUEST
 		);
@@ -235,8 +231,7 @@ class KccContactController extends Controller {
 		return $this->asAgent(
 			call: fn (string $agentId): JSONResponse => new JSONResponse($this->callbackService->cancel(
 				id: $id,
-				agentId: $agentId,
-				isPrivileged: $this->isPrivileged(userId: $agentId),
+				caller: $this->callerOf(agentId: $agentId),
 			)),
 			failStatus: Http::STATUS_NOT_FOUND
 		);
@@ -278,13 +273,13 @@ class KccContactController extends Controller {
 	}//end requireAgentId()
 
 	/**
-	 * Determine whether the user is a KCC team-lead / admin (cross-agent view).
+	 * The agent as the KCC services see them: an administrator sees every agent's records (cross-agent view).
 	 *
-	 * @param string $userId The user id.
+	 * @param string $agentId The signed-in agent's user id.
 	 *
-	 * @return bool True when privileged.
+	 * @return KccCaller
 	 */
-	private function isPrivileged(string $userId): bool {
-		return $this->groupManager->isAdmin($userId);
-	}//end isPrivileged()
+	private function callerOf(string $agentId): KccCaller {
+		return new KccCaller(agentId: $agentId, seesEveryAgent: $this->groupManager->isAdmin($agentId));
+	}//end callerOf()
 }//end class

@@ -11,8 +11,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const get = vi.fn()
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
+vi.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token-1' }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+
+/**
+ * A fetch answer.
+ *
+ * @param {number} status The status.
+ * @param {object|Error} body The JSON body, or an error its read throws.
+ * @return {object} The response.
+ */
+function answer (status, body) {
+	const read = vi.fn(async () => {
+		if (body instanceof Error) {
+			throw body
+		}
+		return body
+	})
+	return { ok: status >= 200 && status < 300, status, json: read, read }
+}
 
 const { fetchAdminTabCounts } = await import('../../src/services/adminTabCounts.js')
 const { houseStyleFields } = await import('../../src/views/settings/adminFields.js')
@@ -20,28 +37,43 @@ const { houseStyleFields } = await import('../../src/views/settings/adminFields.
 describe('the admin tab counts', () => {
 	beforeEach(() => {
 		get.mockReset()
+		globalThis.fetch = (...args) => get(...args)
 	})
 
 	it('counts dossiq\'s connections and the map layers from the list totals', async () => {
-		get.mockImplementation(async (url) => ({ data: { total: url.includes('app_connection') ? 9 : 4 } }))
+		get.mockImplementation(async (url) => answer(200, { total: url.includes('app_connection') ? 9 : 4 }))
 
 		expect(await fetchAdminTabCounts()).toEqual({ integrations: 9, 'map-layers': 4 })
-		expect(get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/integriq/app_connection',
-			{ params: { app: 'dossiq', _limit: 1 } },
-		)
-		expect(get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/dossiq/wmsLayer',
-			{ params: { _limit: 1 } },
-		)
+		const urls = get.mock.calls.map(([url]) => url)
+		expect(urls).toEqual([
+			'/index.php/apps/openregister/api/objects/integriq/app_connection?app=dossiq&_limit=1',
+			'/index.php/apps/openregister/api/objects/dossiq/wmsLayer?_limit=1',
+		])
+		expect(get.mock.calls[0][1].headers.requesttoken).toBe('token-1')
 	})
 
-	it('leaves a tab without a number when its list cannot be read', async () => {
+	it('sends both reads at once, without waiting for an answer', () => {
+		get.mockImplementation(() => new Promise(() => {}))
+
+		fetchAdminTabCounts()
+
+		expect(get).toHaveBeenCalledTimes(2)
+	})
+
+	it('leaves a tab without a number when its list cannot be read, and reads the refusal\'s body', async () => {
+		const refused = answer(404, { message: 'Register not found' })
+		get.mockImplementation(async (url) => (url.includes('app_connection') ? refused : answer(200, {})))
+
+		expect(await fetchAdminTabCounts()).toEqual({})
+		expect(refused.read).toHaveBeenCalled()
+	})
+
+	it('leaves a tab without a number when the request fails or the body is no JSON', async () => {
 		get.mockImplementation(async (url) => {
 			if (url.includes('wmsLayer')) {
-				throw new Error('forbidden')
+				throw new Error('offline')
 			}
-			return { data: {} }
+			return answer(200, new Error('not json'))
 		})
 
 		expect(await fetchAdminTabCounts()).toEqual({})

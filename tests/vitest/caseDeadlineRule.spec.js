@@ -4,7 +4,7 @@
 /**
  * The deadline rule of a case as lines: the window and one row per term.
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

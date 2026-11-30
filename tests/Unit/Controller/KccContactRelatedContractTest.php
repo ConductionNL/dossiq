@@ -15,7 +15,7 @@
  *    service uses to decide which contact moments the caller may see. A
  *    hard-coded or request-supplied agentId here would hand any caller anybody
  *    else's customer history;
- *  - `isPrivileged` is derived from the group manager for THAT uid, and is
+ *  - the caller's `seesEveryAgent` (KccCaller) is derived from the group manager for THAT uid, and is
  *    false for an ordinary agent and true for an admin/team-lead. `related()`
  *    fans out from ONE record to a whole customer history, so a privileged flag
  *    that defaulted to true would widen the blast radius further than any other
@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\KccContactController;
 use OCA\Dossiq\Service\Kcc\CallbackService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IGroupManager;
@@ -87,7 +88,7 @@ class KccContactRelatedContractTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
-	 * The group manager mock — source of the `isPrivileged` flag.
+	 * The group manager mock — source of the caller's `seesEveryAgent`.
 	 *
 	 * @var IGroupManager|MockObject
 	 */
@@ -150,10 +151,9 @@ class KccContactRelatedContractTest extends TestCase {
 			->willReturnCallback(
 				static function (
 					string $id,
-					string $agentId,
-					bool $isPrivileged = false,
+					KccCaller $caller,
 				) use (&$seen, $results): array {
-					$seen = ['id' => $id, 'agentId' => $agentId, 'isPrivileged' => $isPrivileged];
+					$seen = ['id' => $id, 'agentId' => $caller->agentId, 'isPrivileged' => $caller->seesEveryAgent()];
 					return $results;
 				}
 			);
