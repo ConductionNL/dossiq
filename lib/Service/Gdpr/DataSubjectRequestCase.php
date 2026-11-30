@@ -197,7 +197,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		// that no longer exists, and leaving it would let the close guard read
 		// a complete run as covering counts nobody has approved.
 		$case['erasureOutcome'] = [];
-		$this->cases->saveCase($case);
+		$this->stampCase(case: $case);
 	}//end writePreview()
 
 	/**
@@ -259,7 +259,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		$case['erasureOutcome'] = $outcome;
 		$case['erasureApprovedBy'] = $approval['actor'];
 		$case['erasureApprovedAt'] = $approval['at'];
-		$this->cases->saveCase($case);
+		$this->stampCase(case: $case);
 		$this->recordRun(caseId: $caseId, case: $case);
 
 		return $outcome;
@@ -493,8 +493,38 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		$case['subjectExportId'] = (string)($export['uuid'] ?? '');
 		$case['subjectExportExpiresAt'] = (string)($export['expiresAt'] ?? '');
 		$case['subjectExportReady'] = (($export['downloadable'] ?? false) === true);
-		$this->cases->saveCase($case);
+		$this->stampCase(case: $case);
 	}//end writeExport()
+
+	/**
+	 * Save the case with the stamps this service writes on it.
+	 *
+	 * The preview, run and export stamps (erasurePreviewId, erasureDigest,
+	 * erasureCounts, erasureProtected, erasureOutcome, subjectExportId, ...)
+	 * are readOnly on the case: a client may not type them, and OpenRegister
+	 * refuses them on an ordinary update ("Cannot modify readOnly
+	 * properties"), so every preview and export answered 500. They are
+	 * server-computed by this service, after the controller's guard and
+	 * requireCase() have read the case as the caller, so the save runs as
+	 * a trusted system operation, the one scope in which OpenRegister lets a
+	 * readOnly field be stamped. Without SystemOperationContext (an older
+	 * OpenRegister) it saves as before.
+	 *
+	 * @param array<string, mixed> $case The case with its new stamps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-processing-surface/spec.md
+	 */
+	private function stampCase(array $case): void {
+		$save = fn (): array => $this->cases->saveCase($case);
+		if (class_exists(\OCA\OpenRegister\Service\SystemOperationContext::class) === false) {
+			$save();
+			return;
+		}
+
+		\OCA\OpenRegister\Service\SystemOperationContext::run($save);
+	}//end stampCase()
 
 	/**
 	 * How many records a run left holding this person.
