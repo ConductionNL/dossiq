@@ -28,8 +28,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IRequest;
 
 /**
@@ -48,6 +48,13 @@ class ZrcClosedCaseState {
 	private const ZGW_API = 'zaken';
 
 	/**
+	 * The calls on the object service for an object of a mapped schema.
+	 *
+	 * @var MappedObjectCalls
+	 */
+	private readonly MappedObjectCalls $objects;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
@@ -57,6 +64,7 @@ class ZrcClosedCaseState {
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 	) {
+		$this->objects = new MappedObjectCalls();
 	}//end __construct()
 
 	/**
@@ -116,14 +124,9 @@ class ZrcClosedCaseState {
 	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
 	 */
 	private function closedStateOf(string $resource, string $uuid, array $mappingConfig): array {
-		$existingObj = $this->zgwService->getObjectService()->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
+		$existingData = $this->objectToArray(
+			row: $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig)
 		);
-		$existingData = $this->objectToArray(row: $existingObj);
 
 		$caseClosed = $this->zgwService->resolveZaakClosed($resource, $existingData);
 		$hasGeforceerd = true;
