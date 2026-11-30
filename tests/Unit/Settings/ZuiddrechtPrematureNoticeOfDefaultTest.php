@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Zuiddrecht example set seeds DqTermijnen's premature notice of default
+ * The Zuiddrecht example set seeds DqDeadlines's premature notice of default
  * on the case the board draws it on: Kapvergunning Molenweg 4, received
  * while its statutory term still runs.
  *

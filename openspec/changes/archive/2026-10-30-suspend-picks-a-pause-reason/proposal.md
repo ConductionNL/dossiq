@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board DqVolgendeStap draws Opschorten with a Reden picked from a list and, under the days, the ground the suspension rests on ("Awb 4:5, hersteltermijn"). A case type already declares its pause reasons, each with a `legalBasis` (pause-reason-with-chasing), and a pause already stores the key of its reason (`pauseReason` on the term). The suspend gesture on the case page ignored both: it took free text and a number of days, so no pause made there carried a reason, and the dialog had nothing true to show under the days.
+Board DqNextStep draws Opschorten with a Reden picked from a list and, under the days, the ground the suspension rests on ("Awb 4:5, hersteltermijn"). A case type already declares its pause reasons, each with a `legalBasis` (pause-reason-with-chasing), and a pause already stores the key of its reason (`pauseReason` on the term). The suspend gesture on the case page ignored both: it took free text and a number of days, so no pause made there carried a reason, and the dialog had nothing true to show under the days.
 
 ## What changes
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The team queue opens on the reader's own team (board DqTeamwachtrij, "Team:
+ * The team queue opens on the reader's own team (board DqTeamQueue, "Team:
  * Woo en informatie"): its view filters on `@myTeam`, and dossiq answers the
  * library which group that is from GET /api/me/team.
  *

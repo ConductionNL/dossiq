@@ -1,7 +1,7 @@
 # Suspend asks the return day as a date
 
 ## Why
-DqVolgendeStap draws "De zaak komt terug op (niet verplicht)" in the Opschorten form as a date the handler can change,
+DqNextStep draws "De zaak komt terug op (niet verplicht)" in the Opschorten form as a date the handler can change,
 prefilled from the days the applicant is given. Live showed it as read-only text. The coordinator ruled on 24 Oct to
 build it, with the suspend API unchanged.
 

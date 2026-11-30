@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaken and DqZakenSorteren draw the handler's initials as a 28px chip,
+ * DqCases and DqCasesSort draw the handler's initials as a 28px chip,
  * in the table and in each card's footer (r32: 32px on live, the library's
  * board default).
  *

@@ -45,7 +45,7 @@ class ZuiddrechtHearingAppointmentTest extends TestCase {
 
 	/**
 	 * The task names who asked for it and when it expires, a week after the
-	 * hearing day the board counts from (DqTaak: Gevraagd door Anouk Bakker,
+	 * hearing day the board counts from (DqTask: Gevraagd door Anouk Bakker,
 	 * Verloopt 14 okt).
 	 *
 	 * @return void

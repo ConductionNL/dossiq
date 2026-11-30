@@ -3,7 +3,7 @@
 /**
  * Dossiq WorkQueueSourcesController.
  *
- * Whether every source a queue merges answered (board DqTeamwachtrij, "Bron
+ * Whether every source a queue merges answered (board DqTeamQueue, "Bron
  * niet beschikbaar: taken uit pipelinq").
  *
  * @category Controller

@@ -2,7 +2,7 @@
 
 ## Why
 
-The cases list's count line says "sorted by deadline" (DqZaken: "gesorteerd op termijn"), but the page declared no
+The cases list's count line says "sorted by deadline" (DqCases: "gesorteerd op termijn"), but the page declared no
 order: the first fetch sent no `_order`, the rows came in creation order, and no column header carried `aria-sort`, so
 neither the board's sorted-column look nor a screen reader learned the order.
 

@@ -99,7 +99,7 @@ describe('N-3: field labels and the term tile read Dutch', () => {
 			// Create forms on four pages, the nav's new-case action, the case
 			// edit form and the Overview panel.
 			expect(labels.length).toBeGreaterThanOrEqual(6)
-			// The case edit form draws the requester as Verzoeker (DqZaakDialogen).
+			// The case edit form draws the requester as Verzoeker (DqCaseDialogs).
 			expect(edit.requester.label).toBe('Verzoeker')
 			labels.splice(labels.indexOf('Verzoeker'), 1)
 			expect(new Set(labels)).toEqual(new Set(['Aanvrager']))
@@ -160,7 +160,7 @@ describe('N-6: the case page names every tab once', () => {
 		})
 	}
 
-	it('the sidebar keeps the audit trail, as DqZaakHistorie draws it', () => {
+	it('the sidebar keeps the audit trail, as DqCaseHistory draws it', () => {
 		const audit = caseDetail(
 			readJson('src', 'manifest.json'),
 		).config.sidebar.tabs.find((tab) => tab.id === 'audit')

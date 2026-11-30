@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie end the side "Historie" card with "Historie bekijken" and a history icon. The card
+Boards DqContact and DqOrganisation end the side "Historie" card with "Historie bekijken" and a history icon. The card
 said when the record last changed but offered no way to the history itself, which sits in the page's sidebar.
 
 ## What changes

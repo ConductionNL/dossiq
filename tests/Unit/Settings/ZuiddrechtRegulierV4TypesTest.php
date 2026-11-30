@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaaktypeStatussen and DqZaaktypeRegels: Omgevingsvergunning
+ * Example data for DqCaseTypeStatuses and DqCaseTypeRules: Omgevingsvergunning
  * regulier version 4 has its document types, decision types, fields and rules.
  *
  * @category Test

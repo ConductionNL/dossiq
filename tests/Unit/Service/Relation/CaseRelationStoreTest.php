@@ -7,7 +7,7 @@
  * register and schema an earlier call set. Asked for a case's uses or used-by
  * under another schema, it looks the case up in that schema's table, logs
  * "Object not found in magic table" and answers nothing, so the typed relation
- * groups ("Wacht op") were missing on DqZaakGerelateerd.
+ * groups ("Wacht op") were missing on DqCaseRelated.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Relation

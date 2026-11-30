@@ -19,13 +19,13 @@ The film takes 45 seconds and has no spoken text. The words on screen are Dutch.
 
 | What | How it works | Screen |
 |---|---|---|
-| Appraisal and retention period | The result of the case sets the selection list class, and with it the retention period. The rules that ship follow the VNG selection list 2020. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Archiving | You archive the case as its case type prescribes, with a reason. Dossiq first checks that result, decision and publication are done. | [Archive](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchiveren) |
-| Metadata | Every case and document carries the metadata the archive asks for, following MDTO and TMLO. You fill them in while you work, not afterwards. | [Case, documents](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Legal hold during objection and appeal | While an objection or appeal runs, Dossiq freezes the case. Nothing is destroyed or transferred until the procedure ends. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Destruction | When the retention period ends, the case lands on a destruction list. Destruction happens after approval and leaves a trail. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Transfer to the e-Depot | Cases kept permanently go to the e-Depot as a package (SIP) with MDTO metadata. You keep a proof of transfer. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Accountability | Every action on the case is in its history, including who viewed it. | [Case, history](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
+| Appraisal and retention period | The result of the case sets the selection list class, and with it the retention period. The rules that ship follow the VNG selection list 2020. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Archiving | You archive the case as its case type prescribes, with a reason. Dossiq first checks that result, decision and publication are done. | [Archive](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchive) |
+| Metadata | Every case and document carries the metadata the archive asks for, following MDTO and TMLO. You fill them in while you work, not afterwards. | [Case, documents](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Legal hold during objection and appeal | While an objection or appeal runs, Dossiq freezes the case. Nothing is destroyed or transferred until the procedure ends. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Destruction | When the retention period ends, the case lands on a destruction list. Destruction happens after approval and leaves a trail. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Transfer to the e-Depot | Cases kept permanently go to the e-Depot as a package (SIP) with MDTO metadata. You keep a proof of transfer. | [Case, archiving and retention](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Accountability | Every action on the case is in its history, including who viewed it. | [Case, history](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
 
 ## What we build with Haarlem
 

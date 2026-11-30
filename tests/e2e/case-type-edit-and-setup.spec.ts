@@ -642,7 +642,7 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 	test.setTimeout(120_000)
 
 	// Uncited on purpose: see the note above this describe.
-	test('the tour a user actually gets has the six stops of board DqRondleiding', async ({
+	test('the tour a user actually gets has the six stops of board DqTour', async ({
 		page,
 	}) => {
 		// Asserted against the SERVED BUNDLE, not the manifest on disk: the tour
@@ -711,7 +711,7 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 			.getByRole('dialog')
 			.filter({ hasText: 'Welcome to Dossiq' })
 		if (await tour.isVisible({ timeout: 20000 }).catch(() => false)) {
-			// The counter reads "Step 1 of 6" (board DqRondleiding: "Stap 1 van 6").
+			// The counter reads "Step 1 of 6" (board DqTour: "Stap 1 van 6").
 			await expect(tour).toContainText(/\b(?:of|van) 6\b/)
 			return
 		}

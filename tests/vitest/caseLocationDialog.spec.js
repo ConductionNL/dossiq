@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * Adding a location to a case (board DqZaakLocatie): the address comes from
+ * Adding a location to a case (board DqCaseLocation): the address comes from
  * the PDOK search, the registers are asked about it, and saving writes one
  * case-location on the case.
  *

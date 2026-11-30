@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board DqPersoonlijkeInstellingen draws the notification settings with two
+Board DqPersonalSettings draws the notification settings with two
 columns, "In Nextcloud" and "Per e-mail", e-mail switched on for some
 notifications only. dossiq declared Nextcloud notifications only, and the
 settings drew one column. Ruben decided (25 October 2026): e-mail is an opt-in

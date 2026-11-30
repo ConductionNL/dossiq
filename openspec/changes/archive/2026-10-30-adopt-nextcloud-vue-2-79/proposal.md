@@ -12,7 +12,7 @@ stays off the create form.
 ## Why
 
 - The simple Cases list set `headerFilters: false` (#3314) on the reading that
-  the design had no column filters. The DqZaken board draws a funnel on Zaak,
+  the design had no column filters. The DqCases board draws a funnel on Zaak,
   Type, Status, Behandelaar and Termijn. The boards are the UI canon, so the
   list follows the board.
 - dossiq answers the Woo `receiptDate` question itself when a case is created

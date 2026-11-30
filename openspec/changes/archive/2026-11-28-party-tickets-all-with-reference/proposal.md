@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie list a party's tickets with the handled ones under the open ones. Each row reads
+Boards DqContact and DqOrganisation list a party's tickets with the handled ones under the open ones. Each row reads
 "PQ-2026-0402 · Aanvraag · behandelaar Fatma Yildiz", and a handled ticket shows "Afgehandeld" in green with "Klaar 29 sep".
 The side card "Open tickets" reads "PQ-2026-0402 · behandelaar Fatma Yildiz". Live listed only the open tickets, by type
 alone (r29).

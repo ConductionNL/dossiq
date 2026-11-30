@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakLocatie: the map layers the location dialog offers
+ * Example data for DqCaseLocation: the map layers the location dialog offers
  * beside the map, the PDOK aerial photo and the land-use plans, both shown
  * when the dialog opens.
  *

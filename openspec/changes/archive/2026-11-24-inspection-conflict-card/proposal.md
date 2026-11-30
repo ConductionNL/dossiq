@@ -2,7 +2,7 @@
 
 ## Why
 
-DqInspectie draws, in the sync frame under the outbox, the conflict the replay met on "Molenweg 4, bevinding": "Conflict: welke tekst houdt u?", the text on the phone, the text at the office, and two buttons, "Deze houden" and "Die van kantoor". The page shows the outbox row with its red Conflict pill, but nothing shows the two texts or lets the inspector choose. The spec still describes a three-button merge dialog that the board does not draw, and the resolve service it named was removed with the old sync backend (062d9dede).
+DqInspection draws, in the sync frame under the outbox, the conflict the replay met on "Molenweg 4, bevinding": "Conflict: welke tekst houdt u?", the text on the phone, the text at the office, and two buttons, "Deze houden" and "Die van kantoor". The page shows the outbox row with its red Conflict pill, but nothing shows the two texts or lets the inspector choose. The spec still describes a three-button merge dialog that the board does not draw, and the resolve service it named was removed with the old sync backend (062d9dede).
 
 ## What changes
 

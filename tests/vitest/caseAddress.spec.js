@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZakenKaart: the map list's line under a title is the case's address and
+ * DqCasesMap: the map list's line under a title is the case's address and
  * number, and its pills name the case type and the status.
  *
  * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status

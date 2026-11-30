@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqInspectie: Pieter's day in the field. Today's
+ * Example data for DqInspection: Pieter's day in the field. Today's
  * inspections name their checklist, and his Brandveiligheid run on the
  * Kerkplein case is under way with the first seven of 24 questions
  * answered, so the Checklist frame opens at "Vraag 7 van 24".
@@ -86,7 +86,7 @@ class ZuiddrechtFieldInspectionDayTest extends TestCase {
 	/**
 	 * Pieter's run on the Kerkplein case is in execution, on a snapshot of that
 	 * checklist, with questions 1 to 8 answered (7 "nee" with a note, 8 "ja"), so the
-	 * frame opens at the page of questions 7 and 8, as DqInspectie draws it.
+	 * frame opens at the page of questions 7 and 8, as DqInspection draws it.
 	 *
 	 * @return void
 	 */

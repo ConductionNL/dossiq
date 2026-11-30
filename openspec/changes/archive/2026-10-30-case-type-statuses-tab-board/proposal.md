@@ -2,7 +2,7 @@
 
 ## Why
 
-The case type's Statuses tab against board DqZaaktypeStatussen: the lists had no line saying what they are for, every
+The case type's Statuses tab against board DqCaseTypeStatuses: the lists had no line saying what they are for, every
 Add read "Toevoegen", the statuses list showed order, role and waiting-on where the board shows list colour, whether a
 status ends the case and what the applicant sees, and a result's retention period read "P10Y".
 

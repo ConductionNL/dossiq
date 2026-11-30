@@ -70,7 +70,7 @@ Only the assigned klantmanager and their werk-en-inkomentteam MAY read zaak cont
 #### Scenario: Out-of-team staff see only that the case exists
 - **GIVEN** a bijstandsaanvraag is assigned to klantmanager-477 (werk-en-inkomentteam)
 - **WHEN** a staff member from a different wijkteam queries the zaak
-- **THEN** only that a case exists in Werk en inkomen is returned, with the contact person to ask, as board DqSociaalDomein shows it ("Alleen dat hij bestaat")
+- **THEN** only that a case exists in Werk en inkomen is returned, with the contact person to ask, as board DqSocialDomain shows it ("Alleen dat hij bestaat")
 - **AND** no content, status, dates or zaak number is returned, and all financial and personal details are blocked
 
 #### Scenario: FG audit mode returns metadata and auditLog only

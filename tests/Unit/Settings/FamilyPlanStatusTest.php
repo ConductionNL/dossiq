@@ -2,7 +2,7 @@
 
 /**
  * A family plan says where it stands (being drawn up, adopted, evaluated),
- * and the Jeugdwet example case's plan is being drawn up, as DqSociaalDomein
+ * and the Jeugdwet example case's plan is being drawn up, as DqSocialDomain
  * draws it.
  *
  * @category Test

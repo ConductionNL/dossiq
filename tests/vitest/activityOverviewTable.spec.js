@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The VTH tab's "Activiteiten uit het Omgevingsloket" as DqVthInstellingen
+ * The VTH tab's "Activiteiten uit het Omgevingsloket" as DqVthSettings
  * draws it: DSO-activiteit, Wordt zaaktype, Variant, Laatst ontvangen, and a
  * row per activity no mapping links yet.
  *

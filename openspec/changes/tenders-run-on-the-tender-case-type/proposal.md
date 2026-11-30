@@ -16,4 +16,4 @@ Row 2.54 (run tenders from publication through evaluation, award and contract ma
 - `lib/Settings/packages/aanbesteding/` (case type, flows, schemas, decision types, terms, examples); the package installer's cross-app schema references (decision 198) if schemas need to live in the package.
 - `src/manifest.json` CaseDetail widgets visible on `@context.caseType.tenderChain`.
 - A generic formula evaluator (`lib/Service/Scoring/FormulaScorer.php`) if OpenRegister's stored decision tables (decision 186) cannot express the formulas; check that first.
-- Board DqAanbesteding is not drawn yet (gap list b); DqContracten exists.
+- Board DqTender is not drawn yet (gap list b); DqContracts exists.

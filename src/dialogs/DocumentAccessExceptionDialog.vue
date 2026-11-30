@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!--
-	Change who may see one document (board DqDocumentenBeheer, the Who can see
+	Change who may see one document (board DqManageDocuments, the Who can see
 	this card's Change exception). Opened by the card's open-modal action;
 	CnFilesBrowser merges the selected file's `fileId` and `fileName` onto the
 	props, and the case's dossier listing names the document behind that file,

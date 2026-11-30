@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerinstellingen and DqBeheerGeavanceerd set a card's description 6px
+ * DqAdminSettings and DqAdminAdvanced set a card's description 6px
  * under its title (the content 16px under it); the library's board look
  * defaults to 4px, so the admin page hands the shell its gap.
  */

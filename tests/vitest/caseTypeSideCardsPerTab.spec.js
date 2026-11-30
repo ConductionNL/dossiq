@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type page's side column follows the open tab (boards
- * DqZaaktypeOverzicht, DqZaaktype, DqZaaktypeVelden).
+ * DqCaseTypeOverview, DqCaseType, DqCaseTypeFields).
  *
  * @spec openspec/specs/case-type-side-cards-per-tab/spec.md#requirement-the-case-type-side-column-follows-the-open-tab
  */
@@ -42,7 +42,7 @@ describe('case type side column per tab', () => {
 		expect(on('overview')).toEqual(['side-case-type-versions', 'side-case-type-facts', 'side-case-type-check'])
 		expect(on('phases')).toEqual(['side-case-type-versions', 'side-case-type-facts', 'side-case-type-history'])
 		expect(on('fields')).toEqual(['side-case-type-choice-list', 'side-case-type-parent'])
-		// DqZaaktypeRegels: Versions and Details beside the rules, as beside Statuses.
+		// DqCaseTypeRules: Versions and Details beside the rules, as beside Statuses.
 		expect(on('rules')).toEqual(['side-case-type-versions', 'side-case-type-facts'])
 	})
 

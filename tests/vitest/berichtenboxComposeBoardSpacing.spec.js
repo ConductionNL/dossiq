@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Bericht naar de Berichtenbox spaced as DqBerichtVersturen draws it: labels
+ * Bericht naar de Berichtenbox spaced as DqSendMessage draws it: labels
  * and notes on their natural leading, the decision box a plain line with its
  * note 4px under it, and no input, textarea or note-card margins on top of the
  * form's 18px gap.
@@ -17,7 +17,7 @@ function rule (selector) {
 	return m ? m[1] : ''
 }
 
-describe('the Berichtenbox dialog against DqBerichtVersturen', () => {
+describe('the Berichtenbox dialog against DqSendMessage', () => {
 	it('sets labels and notes on their natural leading', () => {
 		expect(rule('.compose-dialog__label')).toContain('line-height: normal;')
 		expect(rule('.compose-dialog__hint')).toContain('line-height: normal;')

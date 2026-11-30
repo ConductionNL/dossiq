@@ -346,7 +346,7 @@
 			</div>
 		</div>
 
-		<!-- Done closes the panel; every field above already wrote through (board DqZaaktypeFlow, flow-page-list-beside-canvas) -->
+		<!-- Done closes the panel; every field above already wrote through (board DqCaseTypeFlow, flow-page-list-beside-canvas) -->
 		<div class="step-config-panel__footer">
 			<NcButton variant="primary" data-testid="step-config-done" @click="$emit('close')">
 				{{ t('dossiq', 'Done') }}

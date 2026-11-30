@@ -106,7 +106,7 @@ class ProcessingTimeRowsTest extends TestCase {
 	/**
 	 * A case's running statutory term decides: a Woo request 24 days into its
 	 * 28-day term, 4 days before its deadline, is at risk even when its case
-	 * type's target says 56 days (DqDoorlooptijd 2026-4864, r33). The days
+	 * type's target says 56 days (DqLeadTime 2026-4864, r33). The days
 	 * left are counted to the deadline.
 	 *
 	 * @return void

@@ -13,7 +13,7 @@ case title for every object that carries `@self.watching`, with a bell and a
 follower count. dossiq's `CaseFollowStrip` drew a second one in the banner row
 ("Volg deze zaak, 0 volgers"). The two kept their own state, so pressing one
 left the other reading the opposite. `one-follow-control` asked for one control,
-and the board DqZaak draws one: Volgen, in the header.
+and the board DqCase draws one: Volgen, in the header.
 
 ## What Changes
 

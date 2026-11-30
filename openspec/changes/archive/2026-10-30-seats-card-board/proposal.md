@@ -1,7 +1,7 @@
 # The seats card as the board draws it
 
 ## Why
-DqZaakBetrokkenen "Zetels" (board, as amended in design-system #356) has a subtitle, lists its pairs in one column, and
+DqCaseParties "Zetels" (board, as amended in design-system #356) has a subtitle, lists its pairs in one column, and
 reads "Wacht op oppakken: Nee" and "Doorgegeven aan: Niemand" when nothing is pending. r25b drew no subtitle, three
 columns, "Wacht op acceptatie" / "Overgedragen aan" and dashes.
 

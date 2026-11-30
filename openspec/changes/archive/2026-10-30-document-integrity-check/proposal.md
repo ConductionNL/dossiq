@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer's "Controlegetal" card says when the file was last
+DqManageDocuments's "Controlegetal" card says when the file was last
 checked ("Laatst gecontroleerd: vandaag 06:00"). Dossiq hashed each file
 once, when it was stored, and nothing checked it again, so the card could
 only say when the hash was computed. The coordinator decided (24 Oct) to make

@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-Give a resident's parking permits to the portal as products they hold. When a permit case ends with a granted decision, dossiq records a `permit` object for the resident with its title, theme, validity and the details that matter (licence plate, address). Dossiq's citizen contribution declares those permits as a collection of `kind: products` tagged with the theme `parkeren`, with an update action "Kenteken wijzigen" that opens a change request. Portaliq renders it on its ThemaOverzicht page as "Mijn parkeervergunningen".
+Give a resident's parking permits to the portal as products they hold. When a permit case ends with a granted decision, dossiq records a `permit` object for the resident with its title, theme, validity and the details that matter (licence plate, address). Dossiq's citizen contribution declares those permits as a collection of `kind: products` tagged with the theme `parkeren`, with an update action "Kenteken wijzigen" that opens a change request. Portaliq renders it on its ThemeOverview page as "Mijn parkeervergunningen".
 
 Rows covered: portaliq `dem-rm-my-products` (reopened by decision 105, 8 October 2026). This is dossiq's half of portaliq's `life-domain-theme-pages`.
 
@@ -14,7 +14,7 @@ Rows covered: portaliq `dem-rm-my-products` (reopened by decision 105, 8 October
 
 Portaliq's `life-domain-theme-pages` says: "portaliq builds no product register. It renders the products a domain app contributes as a collection with `kind: products` (dossiq for parking permits), with their validity, on the theme page and on a full list per theme. The domain app owns the records and their dates." Its design names the contract: a collection MAY declare `theme`, `kind: products`, `titleField`, `validFromField`, `validUntilField`, `metaFields` and `countLabel`, and a product's actions are the contribution's row actions, such as "Kenteken wijzigen" as an `update` action.
 
-The ThemaOverzicht board (canvas `5NkFW28vZUUij43xzxHg5a`) draws "Mijn parkeervergunningen", "2 vergunningen", a row "Bewonersvergunning binnenstad" with "Geldig", "Kenteken GZ-482-K · Lindelaan 12 · ingegaan op 1 januari 2026", "Geldig tot en met 31 december 2026", and the action card "Kenteken wijzigen".
+The ThemeOverview board (canvas `5NkFW28vZUUij43xzxHg5a`) draws "Mijn parkeervergunningen", "2 vergunningen", a row "Bewonersvergunning binnenstad" with "Geldig", "Kenteken GZ-482-K · Lindelaan 12 · ingegaan op 1 januari 2026", "Geldig tot en met 31 december 2026", and the action card "Kenteken wijzigen".
 
 What dossiq has:
 

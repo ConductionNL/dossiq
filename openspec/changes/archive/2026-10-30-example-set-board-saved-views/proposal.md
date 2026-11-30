@@ -2,7 +2,7 @@
 
 ## Why
 
-DqFilterBeheren and DqFilterInMenu draw Pieter Jansen's Weergaven tab with three own views (Termijn deze week, Wacht op
+DqManageFilters and DqFilterInMenu draw Pieter Jansen's Weergaven tab with three own views (Termijn deze week, Wacht op
 inwoner, Opgeschort) and one view a colleague shared with him under "Gedeeld met mij" (Woo-verzoeken team, by Anouk
 Bakker, team Woo en informatie). The Zuiddrecht example set gives him the first two only, so "Gedeeld met mij" and
 "Opgeschort" are missing on the live boards, and "Wacht op inwoner" reads "Zaken die wachten op de aanvrager" where the

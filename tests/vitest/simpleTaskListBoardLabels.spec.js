@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The simple profile's task list says what board DqTaken says: the search
+ * The simple profile's task list says what board DqTasks says: the search
  * field reads "Zoek op taak of zaaknummer" and the due column "Deadline".
  *
  * @spec openspec/specs/index-list-labels/spec.md#requirement-list-search-fields-and-columns-read-as-the-boards
@@ -28,7 +28,7 @@ const tasks = readJson('src/menu-layout.simple.json').pages.find((entry) => entr
 const nl = readJson('l10n/nl.json').translations
 const en = readJson('l10n/en.json').translations
 
-describe('simple profile task list (DqTaken)', () => {
+describe('simple profile task list (DqTasks)', () => {
 	it('reads "Zoek op taak of zaaknummer" in the search field', () => {
 		expect(nl[tasks.searchPlaceholder]).toBe('Zoek op taak of zaaknummer')
 		expect(en[tasks.searchPlaceholder]).toBe('Search by task or case number')

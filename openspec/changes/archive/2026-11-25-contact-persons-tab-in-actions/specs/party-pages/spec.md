@@ -13,7 +13,7 @@
 The organisation page SHALL show the board's five tabs in its strip, and SHALL offer the contact persons through
 the strip's Actions menu and through the main contact card's link.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Bestanden, Historie on one line

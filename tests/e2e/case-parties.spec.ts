@@ -73,7 +73,7 @@ const TYPED_PARTICIPANT = `${RUN_PREFIX} Typed Advisor B.V.`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
 
 /**
- * The parties the Roles card lists. Board DqZaakBetrokkenen "Rollen" draws the
+ * The parties the Roles card lists. Board DqCaseParties "Rollen" draws the
  * case's OpenRegister party links (`/parties` of the case), grouped by role:
  * an applicant, and a representative who acts for the applicant until a date.
  * The third is linked to ANOTHER case and must stay off this one.
@@ -440,7 +440,7 @@ test.describe('Case detail — the Parties tab', () => {
 	}) => {
 		const widget = await openPartiesTab(page, partiesCaseId)
 
-		// One ruled row per party, grouped by role (board DqZaakBetrokkenen
+		// One ruled row per party, grouped by role (board DqCaseParties
 		// "Rollen"). The parties are named by the trade names this spec wrote.
 		const parties = widget.locator('[data-testid="cn-object-parties-party"]')
 		await expect(parties).toHaveCount(2, { timeout: 20_000 })
@@ -738,7 +738,7 @@ test.describe('Case detail — the Parties tab', () => {
 		)
 
 		// The first party is the applicant this spec marked primary. The board
-		// look (DqZaakBetrokkenen "Rollen") says so in the row's meta line,
+		// look (DqCaseParties "Rollen") says so in the row's meta line,
 		// "Primary party · requester", not in a separate badge.
 		await expect(parties.first()).toContainText(APPLICANT_NAME)
 		await expect(

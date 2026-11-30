@@ -51,7 +51,7 @@ describe('processing time', () => {
 		}
 	})
 
-	it('names its period, draws the norm and writes the months, as DqDoorlooptijd does', () => {
+	it('names its period, draws the norm and writes the months, as DqLeadTime does', () => {
 		// "januari tot en met september 2026 ·": a fixed twelve-month period
 		// without a control (nextcloud-vue page-filter-without-control); the
 		// dashed "norm 28 dagen" from the answer and "jan", "feb" on the axis
@@ -67,7 +67,7 @@ describe('processing time', () => {
 		expect(monthly.endpointSource.params.period).toBe('@workspace.period?')
 	})
 
-	it('groups the four compliance charts as small cards in one card, three to a row (DqDoorlooptijd Naleving)', () => {
+	it('groups the four compliance charts as small cards in one card, three to a row (DqLeadTime Naleving)', () => {
 		const group = widget('Doorlooptijd', 'processing-time-compliance')
 		expect(group.type).toBe('sections')
 		expect(group.title).toBe('Compliance')
@@ -97,7 +97,7 @@ describe('processing time', () => {
 		const severity = w.content.columns.find((c) => c.key === 'severity')
 		expect(severity.enumLabels).toEqual({ overdue: 'Overdue', critical: 'Critical', warning: 'At risk', ok: 'On track' })
 		expect(Object.keys(severity.colorMap).sort()).toEqual([...severity.enum].sort())
-		// "Termijn gebruikt" is a figure at the column's end ("93"), as DqDoorlooptijd draws it.
+		// "Termijn gebruikt" is a figure at the column's end ("93"), as DqLeadTime draws it.
 		const used = w.content.columns.find((c) => c.key === 'percentUsedDisplay')
 		expect(used.widget).toBeUndefined()
 		expect(used.format).toEqual({ style: 'number', decimals: 0 })
@@ -120,7 +120,7 @@ describe('processing time', () => {
 		const status = w.content.columns.find((c) => c.key === 'status')
 		expect(Object.keys(status.enumLabels).sort()).toEqual(['critical', 'good', 'no-target', 'warning'])
 	})
-	it('fits every card to its content and packs them upward, as DqDoorlooptijd draws them', () => {
+	it('fits every card to its content and packs them upward, as DqLeadTime draws them', () => {
 		// Fixed grid rows cut the Throughput card off inside Compliance and
 		// stood an empty Woo deadlines table 300px tall. The monthly plot has
 		// its own 250px height, so its card fits it too.
@@ -132,7 +132,7 @@ describe('processing time', () => {
 	})
 
 	it('wraps the case and case type names in the two half-width tables, as the board does', () => {
-		// DqDoorlooptijd: "Bezwaar Havenstraat" wraps over two lines; without
+		// DqLeadTime: "Bezwaar Havenstraat" wraps over two lines; without
 		// wrapping the first column shrank to two letters.
 		const title = widget('Doorlooptijd', 'processing-time-at-risk').content.columns.find((c) => c.key === 'title')
 		const name = widget('Doorlooptijd', 'processing-time-breakdown').content.columns.find((c) => c.key === 'name')
@@ -170,7 +170,7 @@ describe('process mining', () => {
 		}
 	})
 
-	it('draws the dwell time per status as a bar list in whole hours, as DqProcesanalyse does', () => {
+	it('draws the dwell time per status as a bar list in whole hours, as DqProcessAnalysis does', () => {
 		// "Ontvangst ▬ 31 h": a labelled track per status, the hours at its end.
 		const dwell = widget('ProcessMiningDashboard', 'pm-dwell')
 		expect(dwell.content.chartKind).toBe('bar-list')
@@ -179,7 +179,7 @@ describe('process mining', () => {
 	})
 
 	it('draws Days per phase with the board\'s 240px case-type column', () => {
-		// DqProcesanalyse: the case types in a 240px column, the phases sharing the rest.
+		// DqProcessAnalysis: the case types in a 240px column, the phases sharing the rest.
 		const matrix = widget('ProcessMiningDashboard', 'pm-phase-days')
 		expect(matrix.content.chartKind).toBe('matrix')
 		expect(matrix.content.matrixLabelWidth).toBe(240)
@@ -192,7 +192,7 @@ describe('process mining', () => {
 		expect(w.subtitle).toContain('not recorded')
 		expect(onGrid('ProcessMiningDashboard', 'pm-dwell-by-assignee')).toBe(true)
 	})
-	it('names the period it measures on the description line, as DqProcesanalyse does', () => {
+	it('names the period it measures on the description line, as DqProcessAnalysis does', () => {
 		// "… januari tot en met september 2026 · [Gemiddeld | Mediaan] …": the
 		// description reads the period filter's active window (nextcloud-vue
 		// description-period-from-filter), each rolling option its months.
@@ -202,7 +202,7 @@ describe('process mining', () => {
 		expect(Object.fromEntries(period.options.map((o) => [o.value, o.months]))).toEqual({ '3m': 3, '6m': 6, '12m': 12, all: undefined })
 	})
 
-	it('fits every card but the plot to its content and packs them upward, as DqProcesanalyse draws them', () => {
+	it('fits every card but the plot to its content and packs them upward, as DqProcessAnalysis draws them', () => {
 		// The board's figures are 120px tiles and each card ends with its
 		// content (Waar zaken blijven hangen shows every row); fixed grid rows
 		// cut the stuck list and stood the tiles 215px tall.
@@ -221,7 +221,7 @@ describe('process mining', () => {
 	})
 
 	it('puts the measure, the period and the case type on the description line, in the board\'s order', () => {
-		// DqProcesanalyse: "… · [Gemiddeld | Mediaan] [Laatste 12 maanden]
+		// DqProcessAnalysis: "… · [Gemiddeld | Mediaan] [Laatste 12 maanden]
 		// [Alle zaaktypen]", with no filter row under the header.
 		const filters = page('ProcessMiningDashboard').config.pageFilters
 		expect(filters.map((f) => f.key)).toEqual(['statistic', 'period', 'caseType'])
@@ -237,7 +237,7 @@ describe('deadline reports', () => {
 		const w = widget('TermijnDashboard', 'deadline-report-quarterly')
 		expect(w.type).toBe('object-table')
 		expect(w.content.endpointSource).toMatchObject({ responsePath: 'rows', params: { period: '@workspace.quarter' } })
-		// Board DqTermijnen: "CSV exporteren" beside "Rapport laden" above the
+		// Board DqDeadlines: "CSV exporteren" beside "Rapport laden" above the
 		// table, so the form carries the export and the table has no footer button.
 		expect(w.content.exportCsv).toBeUndefined()
 		expect(w.content.exportId).toBe('deadline-report-quarterly')
@@ -249,8 +249,8 @@ describe('deadline reports', () => {
 		expect(keys.averageProcessingDays).toBeTruthy()
 	})
 
-	it('aligns the figures of the quarterly report and the penalty audit to the end, as board DqTermijnen does', () => {
-		// DqTermijnen: every count, the average duration ("28,1") and the
+	it('aligns the figures of the quarterly report and the penalty audit to the end, as board DqDeadlines does', () => {
+		// DqDeadlines: every count, the average duration ("28,1") and the
 		// amounts sit right-aligned under right-aligned headers.
 		const quarterly = Object.fromEntries(widget('TermijnDashboard', 'deadline-report-quarterly').content.columns.map((c) => [c.key, c]))
 		for (const key of ['total', 'withinTermPct', 'overruns', 'averageProcessingDays', 'extensions', 'noticesOfDefault', 'penaltyTotalEuros']) {
@@ -260,11 +260,11 @@ describe('deadline reports', () => {
 		expect(quarterly.averageProcessingDays.format).toMatchObject({ style: 'decimal', decimals: 1 })
 		const payments = Object.fromEntries(widget('TermijnDashboard', 'deadline-report-annual-payments-list').content.columns.map((c) => [c.key, c]))
 		expect(payments.amountEuros.class).toBe('cn-table-col--end')
-		// The case number is a link to the case, as DqTermijnen draws it ("2026-0018").
+		// The case number is a link to the case, as DqDeadlines draws it ("2026-0018").
 		expect(payments.caseIdentifier).toMatchObject({ widget: 'link', widgetProps: { route: 'CaseDetail', params: { id: 'caseId' } } })
 	})
 
-	it('draws each report card with its own form, as board DqTermijnen does', () => {
+	it('draws each report card with its own form, as board DqDeadlines does', () => {
 		expect(page('TermijnDashboard').config.pageFilters).toBeUndefined()
 		const forms = { 'deadline-report-quarter-form': ['quarter', 'Load report'], 'deadline-report-year-form': ['year', 'Load audit'] }
 		for (const [id, [type, submit]] of Object.entries(forms)) {
@@ -287,7 +287,7 @@ describe('deadline reports', () => {
 		}
 	})
 
-	it('spaces each report card 12px and sets its summary as one line, as board DqTermijnen does', () => {
+	it('spaces each report card 12px and sets its summary as one line, as board DqDeadlines does', () => {
 		// The board draws form, table, summary line and figure 12px apart; the
 		// annual total carries its count beside it, both lines unpadded.
 		for (const id of ['deadline-report-quarterly-card', 'deadline-report-annual-card']) {
@@ -297,7 +297,7 @@ describe('deadline reports', () => {
 		expect(widget('TermijnDashboard', 'deadline-report-annual-summary').content).toMatchObject({ density: 'stacked', metaBeside: true })
 	})
 
-	it('names the week and the quarter\'s decided terms, as board DqTermijnen does', () => {
+	it('names the week and the quarter\'s decided terms, as board DqDeadlines does', () => {
 		// "Week 41 · alle teams" (nextcloud-vue description-today-week) and
 		// "Kwartaal 3 van 2026: 72 zaken beslist, 67 binnen ... (93 %)." under
 		// the table, from the report's one summary row.
@@ -309,7 +309,7 @@ describe('deadline reports', () => {
 			expect(summary.content.meta).toContain(token)
 		}
 		expect(summary.roles).toEqual(widget('TermijnDashboard', 'deadline-report-quarterly').roles)
-		// The quarterly report opens on the last complete quarter (decision 25 Oct, DqTermijnen 2026-Q3 in October).
+		// The quarterly report opens on the last complete quarter (decision 25 Oct, DqDeadlines 2026-Q3 in October).
 		expect(widget('TermijnDashboard', 'deadline-report-quarter-form').content.default).toBe('previous')
 		// A quarter without decided terms has no line: no "Nothing here yet"
 		// under the table (nextcloud-vue record-list emptyText "").
@@ -318,12 +318,12 @@ describe('deadline reports', () => {
 
 	it('downloads the quarterly report from its card header, as the board does', () => {
 		const card = widget('TermijnDashboard', 'deadline-report-quarterly-card')
-		// DqTermijnen: "Kwartaalrapport downloaden" is the card's text link.
+		// DqDeadlines: "Kwartaalrapport downloaden" is the card's text link.
 		expect(card.headerActions[0]).toMatchObject({ label: 'Download quarterly report', variant: 'link', action: { type: 'export', exportId: 'deadline-report-quarterly' } })
 		expect(widget('TermijnDashboard', 'deadline-report-quarterly').content.exportId).toBe('deadline-report-quarterly')
 	})
 
-	it('fits every card to its content and packs them upward, as DqTermijnen draws them', () => {
+	it('fits every card to its content and packs them upward, as DqDeadlines draws them', () => {
 		const config = page('TermijnDashboard').config
 		expect(config.gridFloat).toBe(false)
 		for (const cell of config.layout) {
@@ -356,7 +356,7 @@ describe('no dashboard reads a dossiq component any more', () => {
 })
 
 describe('processing time table heads', () => {
-	it('lets the half-width tables wrap their figure heads and aligns the figures to the end, as DqDoorlooptijd does', () => {
+	it('lets the half-width tables wrap their figure heads and aligns the figures to the end, as DqLeadTime does', () => {
 		// "Doel (dagen)", "Gem. werkelijk (dagen)" and "Termijn gebruikt" wrap
 		// over two or three lines in the half-width cards; one-line heads made
 		// the Prestaties table wider than its card.
@@ -385,17 +385,17 @@ describe('processing time table heads', () => {
 })
 
 describe('process mining figures', () => {
-	it('draws the dwell time per status with the value at each bar\'s end, as DqProcesanalyse does', () => {
+	it('draws the dwell time per status with the value at each bar\'s end, as DqProcessAnalysis does', () => {
 		const dwell = widget('ProcessMiningDashboard', 'pm-dwell').content
 		expect(dwell.chartKind).toBe('bar-list')
 		expect(dwell.barValueAtEnd).toBe(true)
 	})
 
-	it('ranks the four worst bottlenecks, as DqProcesanalyse draws Knelpuntenranglijst', () => {
+	it('ranks the four worst bottlenecks, as DqProcessAnalysis draws Knelpuntenranglijst', () => {
 		expect(widget('ProcessMiningDashboard', 'pm-bottlenecks').content.limit).toBe(4)
 	})
 
-	it('aligns the figures to the end and rules above the first stuck phase, as DqProcesanalyse draws them', () => {
+	it('aligns the figures to the end and rules above the first stuck phase, as DqProcessAnalysis draws them', () => {
 		const cols = (id) => Object.fromEntries(widget('ProcessMiningDashboard', id).content.columns.map((c) => [c.key, c]))
 		const ranking = cols('pm-bottlenecks')
 		for (const key of ['medianWorkingHours', 'medianHours', 'visitCount', 'score']) {
@@ -410,7 +410,7 @@ describe('process mining figures', () => {
 		expect(widget('ProcessMiningDashboard', 'pm-stuck').content.ruleAbove).toBe(true)
 	})
 
-	it('writes the ranking and handler figures as whole numbers, as DqProcesanalyse does', () => {
+	it('writes the ranking and handler figures as whole numbers, as DqProcessAnalysis does', () => {
 		// "9.936", "432": the endpoints answer hours like 993.5, which read raw.
 		const whole = { style: 'number', decimals: 0 }
 		const cols = (id) => Object.fromEntries(widget('ProcessMiningDashboard', id).content.columns.map((c) => [c.key, c]))
@@ -424,7 +424,7 @@ describe('process mining figures', () => {
 })
 
 describe('the small compliance charts', () => {
-	it('draw flat labels and no y labels in their narrow cards, the SLA trend by month with the red target line, as DqDoorlooptijd does', () => {
+	it('draw flat labels and no y labels in their narrow cards, the SLA trend by month with the red target line, as DqLeadTime does', () => {
 		const distribution = widget('Doorlooptijd', 'processing-time-charts-distribution').content
 		expect(distribution.options.xaxis.labels.rotate).toBe(0)
 		expect(distribution.options.yaxis.show).toBe(false)
@@ -438,7 +438,7 @@ describe('the small compliance charts', () => {
 })
 
 describe('throughput per week', () => {
-	it('keeps DqProcesanalyse\'s weekly line readable over a year: ten flat week labels, a straight line, no y labels', () => {
+	it('keeps DqProcessAnalysis\'s weekly line readable over a year: ten flat week labels, a straight line, no y labels', () => {
 		const options = widget('ProcessMiningDashboard', 'pm-throughput').content.options
 		expect(options.xaxis.tickAmount).toBe(10)
 		expect(options.xaxis.labels.rotate).toBe(0)
@@ -446,7 +446,7 @@ describe('throughput per week', () => {
 		expect(options.yaxis.labels.show).toBe(false)
 	})
 
-	it('names the weeks "w40", as DqProcesanalyse and DqDoorlooptijd draw them', () => {
+	it('names the weeks "w40", as DqProcessAnalysis and DqLeadTime draw them', () => {
 		// The endpoints key a week as ISO 2026-W40; nextcloud-vue
 		// chart-week-categories writes it as "w40".
 		const mining = widget('ProcessMiningDashboard', 'pm-throughput').content
@@ -457,7 +457,7 @@ describe('throughput per week', () => {
 		expect(processing.endpointSource.labelsPath).toBe('week')
 	})
 
-	it('draws each page as its board does: a line on DqProcesanalyse, teal bars with their values on DqDoorlooptijd', () => {
+	it('draws each page as its board does: a line on DqProcessAnalysis, teal bars with their values on DqLeadTime', () => {
 		// Coordinator 24 Oct: each page follows its own board.
 		expect(widget('ProcessMiningDashboard', 'pm-throughput').content.chartKind).toBe('line')
 		const processing = widget('Doorlooptijd', 'processing-time-charts-throughput').content

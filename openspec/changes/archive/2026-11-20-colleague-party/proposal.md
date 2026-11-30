@@ -17,7 +17,7 @@ niet geaccepteerd". It compared these schema kinds with pipelinq's role kinds, a
   fix/parties-accepted-kinds-by-shape), and OpenRegister keeps the key (feat/party-kind-identity-shapes; an older
   OpenRegister drops it, and the widget then cannot judge, so it passes the party).
 
-The colleague's surface is the case parties card. Board DqZaakBetrokkenen draws "Partij toevoegen" there. Its picker (`manage.add.sources`) offers residents, organisations and colleagues, so a colleague can be added to a case in a role the case declares.
+The colleague's surface is the case parties card. Board DqCaseParties draws "Partij toevoegen" there. Its picker (`manage.add.sources`) offers residents, organisations and colleagues, so a colleague can be added to a case in a role the case declares.
 
 Procedures stay configuration: the colleague's role on a case is the case type's role (Adviseur, Collega); only the kind
 is generic.

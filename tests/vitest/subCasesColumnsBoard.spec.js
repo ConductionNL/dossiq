@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd "Deelzaken" (r29): the status by its name as a toned
+ * DqCaseRelated "Deelzaken" (r29): the status by its name as a toned
  * pill (live drew the status type's uuid), the handler as a person under
  * "Behandelaar" (live drew the uid under "Toegewezen aan"), and the board's
  * footnote under the table.

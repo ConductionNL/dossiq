@@ -2,7 +2,7 @@
 
 ## Why
 
-The board DqZaaktypen draws "Sjablonen opnieuw laden" in the case type list's
+The board DqCaseTypes draws "Sjablonen opnieuw laden" in the case type list's
 Actions menu. dossiq ships its case type templates as packages
 (`lib/Settings/packages/*`). A package marked `auto` installs on install and
 upgrade through the repair step; a package an administrator installed on request

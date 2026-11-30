@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer r39: the board draws a Controlegetal (SHA-256) for Offerte herplant essen.pdf; live has none. Documents written before their file (example sets, imports, and every set document on instances where a second record of the file took the checksum) never got one, and the daily check leaves a document without a stored checksum alone, so they never will.
+DqManageDocuments r39: the board draws a Controlegetal (SHA-256) for Offerte herplant essen.pdf; live has none. Documents written before their file (example sets, imports, and every set document on instances where a second record of the file took the checksum) never got one, and the daily check leaves a document without a stored checksum alone, so they never will.
 
 ## What changes
 

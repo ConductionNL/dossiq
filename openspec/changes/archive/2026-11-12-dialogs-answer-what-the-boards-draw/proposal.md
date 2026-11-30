@@ -2,7 +2,7 @@
 
 ## Why
 
-The dialog boards (DqVolgendeStap, DqBerichtVersturen, DqZaakBesluiten, DqZaak, DqZaakLocatie, DqDocumentGenereren)
+The dialog boards (DqNextStep, DqSendMessage, DqCaseDecisions, DqCase, DqCaseLocation, DqGenerateDocument)
 draw things the backend did not answer: the remedy entry in the lifecycle menu, a Berichtenbox refusal by code, the
 kind and subject of an advice request and the outcome of a received advice, a BAG refusal by code, and a template's
 notes. One defect sat underneath: an advice request was written to the `adviceRequest` schema while the list, the

@@ -1,7 +1,7 @@
 # Screens
 
-- dossiq/DqInstellingen https://identity.conduction.nl/screens/board?id=dossiq/DqInstellingen
-- dossiq/DqBeheerGeavanceerd https://identity.conduction.nl/screens/board?id=dossiq/DqBeheerGeavanceerd
-- dossiq/DqInstellingenAlgemeen https://identity.conduction.nl/screens/board?id=dossiq/DqInstellingenAlgemeen
-- dossiq/DqVthInstellingen https://identity.conduction.nl/screens/board?id=dossiq/DqVthInstellingen
-- dossiq/DqInstellen https://identity.conduction.nl/screens/board?id=dossiq/DqInstellen
+- dossiq/DqSettings https://identity.conduction.nl/screens/board?id=dossiq/DqSettings
+- dossiq/DqAdminAdvanced https://identity.conduction.nl/screens/board?id=dossiq/DqAdminAdvanced
+- dossiq/DqSettingsGeneral https://identity.conduction.nl/screens/board?id=dossiq/DqSettingsGeneral
+- dossiq/DqVthSettings https://identity.conduction.nl/screens/board?id=dossiq/DqVthSettings
+- dossiq/DqSetup https://identity.conduction.nl/screens/board?id=dossiq/DqSetup

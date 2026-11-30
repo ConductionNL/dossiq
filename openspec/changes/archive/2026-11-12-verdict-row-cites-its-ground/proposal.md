@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDocumenten draws the ground a partly or not public verdict cites under its pill: "Deels openbaar" over
+DqCaseDocuments draws the ground a partly or not public verdict cites under its pill: "Deels openbaar" over
 "grond 5.1.2.e". The case files' Assessment column showed the pill alone, so each such row was 4px lower on the
 board and "Weigeringsgronden tot nu toe" sat 11.7px higher on live (r45).
 

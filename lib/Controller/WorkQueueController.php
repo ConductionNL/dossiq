@@ -79,7 +79,7 @@ class WorkQueueController extends Controller {
 	 * Return the authenticated user's urgency-scored open cases and tasks.
 	 *
 	 * With `covering=1` the queue also holds the open cases the caller covers
-	 * for an absent colleague (board DqAanMijToegewezen, "Inclusief werk
+	 * for an absent colleague (board DqAssignedToMe, "Inclusief werk
 	 * waarvoor u waarneemt"), each marked `coveredFor`, and `coveredCount`
 	 * says how many. Only cases the caller may already read are added.
 	 *

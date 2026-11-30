@@ -81,7 +81,7 @@ describe('the general admin sections', () => {
 })
 
 /**
- * DqInstellingenAlgemeen draws Huisstijl as one row of four (organisation,
+ * DqSettingsGeneral draws Huisstijl as one row of four (organisation,
  * city, app name, theme) with the logo under it, unlabelled beside its
  * "Ander logo" button.
  */
@@ -100,7 +100,7 @@ describe('Huisstijl as the board', () => {
 })
 
 /**
- * DqInstellingenAlgemeen draws "Tekst boven Mijn zaken in het portaal" as one
+ * DqSettingsGeneral draws "Tekst boven Mijn zaken in het portaal" as one
  * line, like the sender above it. The text is one sentence.
  */
 describe('Teksten en toegang', () => {

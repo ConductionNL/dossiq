@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDialogen draws Ruwe gegevens with its subtitle once, the JSON, the line "Alleen voor beheerders. Lezen kost niets,
+DqCaseDialogs draws Ruwe gegevens with its subtitle once, the JSON, the line "Alleen voor beheerders. Lezen kost niets,
 maar het openen komt in het verwerkingenlog." and the buttons Annuleren and Kopiëren. The dialog said its subtitle
 twice (as subtitle and again as a paragraph), had no line on who it is for, and offered only Sluiten.
 

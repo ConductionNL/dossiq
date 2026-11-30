@@ -1,5 +1,5 @@
 {
-	"$comment": "Sanne de Vries's two parking permits for portaliq's theme page Parkeren, as the ThemaOverzicht board draws them (portaliq life-domain-theme-pages T09): a resident permit for her car at Lindelaan 14 and a visitor permit, both in force for a year that began some ten months before the install day. They are the products of dossiq's mijnVergunningen collection (kind products, theme parkeren), held by her portal subject; the resident permit is kind parkeren-bewoner, so it offers the 'Kenteken wijzigen' row action. The plate is stored without dashes, as the permit schema requires.",
+	"$comment": "Sanne de Vries's two parking permits for portaliq's theme page Parkeren, as the ThemeOverview board draws them (portaliq life-domain-theme-pages T09): a resident permit for her car at Lindelaan 14 and a visitor permit, both in force for a year that began some ten months before the install day. They are the products of dossiq's mijnVergunningen collection (kind products, theme parkeren), held by her portal subject; the resident permit is kind parkeren-bewoner, so it offers the 'Kenteken wijzigen' row action. The plate is stored without dashes, as the permit schema requires.",
 	"objects": [
 		{
 			"key": "vergunning-sanne-bewoner",

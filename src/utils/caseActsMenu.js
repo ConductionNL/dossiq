@@ -116,7 +116,7 @@ function gestureReason(gesture, state) {
 /**
  * What an offered gesture says beforehand, '' for the gestures that say nothing.
  *
- * Board DqVolgendeStap: the extension names its limit, its reason and the
+ * Board DqNextStep: the extension names its limit, its reason and the
  * message the requester gets before the handler chooses it.
  *
  * @param {{act: string}} gesture One of TERM_GESTURES.
@@ -372,7 +372,7 @@ function stateEntry(id) {
 }
 
 /**
- * The order of the acts after the transitions, as board DqVolgendeStap draws
+ * The order of the acts after the transitions, as board DqNextStep draws
  * them: finishing straight after the moves, then the acts on the term and on
  * the handler's own time, then the acts that end or undo.
  *
@@ -453,7 +453,7 @@ export function buildActsMenu({ transitions, state, acts } = {}) {
 		const at = ACT_ORDER.indexOf(entry.id)
 		return at === -1 ? ACT_ORDER.length : at
 	}
-	// Reopen and Restore are one entry, as board DqVolgendeStap draws it:
+	// Reopen and Restore are one entry, as board DqNextStep draws it:
 	// an archived case refuses every write until it is restored, so on an
 	// archived case the entry restores, and otherwise it reopens.
 	const restore = archiveStateEntries(acts)
@@ -476,7 +476,7 @@ export function buildActsMenu({ transitions, state, acts } = {}) {
 
 /**
  * The remedies the case type declares against its decisions, last in the
- * menu as board DqVolgendeStap draws "Bezwaar registreren".
+ * menu as board DqNextStep draws "Bezwaar registreren".
  *
  * The server answers whether each is open now (a decision was made known)
  * and says why not; the label and description are the case type's own, so

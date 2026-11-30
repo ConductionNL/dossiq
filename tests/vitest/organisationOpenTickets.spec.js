@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqOrganisaties draws "Open tickets" per organisation and DqOrganisatie a
+ * DqOrganisations draws "Open tickets" per organisation and DqOrganisation a
  * tickets card. The tickets are pipelinq's, read through dossiq by the master
  * entity the organisation shares with its pipelinq client; both hide when
  * pipelinq is absent.
@@ -19,7 +19,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.jso
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
 const page = (id) => manifest.pages.find((entry) => entry.id === id)
 
-describe('DqOrganisaties Open tickets', () => {
+describe('DqOrganisations Open tickets', () => {
 	const columns = page('Organisations').config.columns
 	const column = columns.find((c) => c && c.key === 'openTickets')
 
@@ -30,7 +30,7 @@ describe('DqOrganisaties Open tickets', () => {
 	})
 })
 
-describe.each(['OrganisationDetail', 'ContactDetail'])('%s tickets card (DqOrganisatie, DqContact)', (pageId) => {
+describe.each(['OrganisationDetail', 'ContactDetail'])('%s tickets card (DqOrganisation, DqContact)', (pageId) => {
 	const config = page(pageId).config
 	const widget = config.widgets.find((w) => w.id === 'contact-open-tickets')
 

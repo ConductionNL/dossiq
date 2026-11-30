@@ -2,7 +2,7 @@
 
 ## Why
 
-The catalogue page (board DqCatalogus) has an Objecttypen card. It read every schema on the instance from OpenRegister, so it would show other apps' schemas and OpenRegister's nc-* virtual schemas as dossiq object types. Through the legacy `table` widget it also never showed anything at all. Listing the schemas of dossiq's own register instead would show case, task and the other record schemas, which are not object types either.
+The catalogue page (board DqCatalogue) has an Objecttypen card. It read every schema on the instance from OpenRegister, so it would show other apps' schemas and OpenRegister's nc-* virtual schemas as dossiq object types. Through the legacy `table` widget it also never showed anything at all. Listing the schemas of dossiq's own register instead would show case, task and the other record schemas, which are not object types either.
 
 ## What changes
 

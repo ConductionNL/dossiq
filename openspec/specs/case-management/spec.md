@@ -2563,7 +2563,7 @@ SHALL still carry its type, status, terms and parties, and SHALL appear in
 the central list beside the cases dossiq handles. The case page SHALL show
 the field "Elders behandeld" in the case's details, reading "Nee" for a case
 dossiq handles and the application and the identifier there for an externally
-homed case, as the board `DqZaak` draws "Elders behandeld: Nee". dossiq SHALL
+homed case, as the board `DqCase` draws "Elders behandeld: Nee". dossiq SHALL
 NOT offer to perform work on an externally homed case.
 
 #### Scenario: one list answers for both kinds
@@ -3444,7 +3444,7 @@ The Finish and Abort acts SHALL offer the results a case of this case type can c
 An organisation role SHALL be able to carry a short description, and the hand-over dialog SHALL show it under the team
 whose Nextcloud group the role names.
 
-#### Scenario: DqOverdragen
+#### Scenario: DqHandOver
 
 - **WHEN** the organisation role for group "Juridische zaken" carries "bezwaar, beroep en Woo-advies"
 - **THEN** the team reads that line, after its member count where the viewer may read it
@@ -5160,7 +5160,7 @@ The Objects page SHALL be an `index` page over the case object schema with the A
 ### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
 
 A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
-boards DqWachtrij and DqZaak draw it (round 6, 9 Oct 2026). Going back to the
+boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
 list, by the browser's Back or the breadcrumb, SHALL bring the list back at
 its scroll position and with its selection. No dossiq page SHALL declare a
 split view, and dossiq SHALL ship no split view component.

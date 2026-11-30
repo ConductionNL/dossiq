@@ -103,7 +103,7 @@ criteria under a task are plain bullets.
   - SUPERSEDED. Built on 2026-10-22 (c62f7a524), then moved on 2026-10-24
     (e96293b73, "the files toolbar leaves Generate document to the page
     header") so the files toolbar draws the board's three buttons
-    (DqZaakDocumenten). Generate document now lives only in the CaseDetail
+    (DqCaseDocuments). Generate document now lives only in the CaseDetail
     header, which opens the same dialog for the case and is hidden on an
     archived case; `tests/vitest/filesTabDocumentMetadata.spec.js` pins that
     the New menu does not offer it. Nothing left to build here.

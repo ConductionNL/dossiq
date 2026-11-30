@@ -3,7 +3,7 @@
 /**
  * The line a covered case carries on Assigned to me: whom the reader covers
  * it for, and until when ("Voor Anouk Bakker, tot 10 okt", board
- * DqAanMijToegewezen). The work queue puts `coveredFor: { absentee, name,
+ * DqAssignedToMe). The work queue puts `coveredFor: { absentee, name,
  * until }` on every case it adds for a substitution, `null` on the reader's
  * own.
  *

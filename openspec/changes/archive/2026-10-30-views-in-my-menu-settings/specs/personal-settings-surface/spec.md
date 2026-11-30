@@ -13,7 +13,7 @@
 The user settings dialog SHALL draw the library's Views in my menu section (`views`) first, before dossiq's own
 sections, where the case type picker was.
 
-#### Scenario: DqPersoonlijkeInstellingen
+#### Scenario: DqPersonalSettings
 
 - **GIVEN** a user opens Persoonlijke instellingen
 - **THEN** the first section is "Weergaven in mijn menu", listing their pinned views with "Uit menu halen" and a

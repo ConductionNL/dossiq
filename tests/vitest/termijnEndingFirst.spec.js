@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTermijnen draws "Verloopt het eerst" between the notices of default
+ * Board DqDeadlines draws "Verloopt het eerst" between the notices of default
  * and the quarterly report: the running terms that end first, with progress
  * and the days left, worked out when the page is opened.
  *
@@ -18,7 +18,7 @@ const widget = page.config.widgets.find((entry) => entry.id === 'deadline-report
 const placed = (id) => page.config.layout.find((entry) => entry.widgetId === id)
 const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
 
-describe('Ending first on the term dashboard (DqTermijnen)', () => {
+describe('Ending first on the term dashboard (DqDeadlines)', () => {
 	it('stands between the notices of default and the quarterly report', () => {
 		const notices = placed('deadline-report-notices')
 		const card = placed('deadline-report-ending-first')

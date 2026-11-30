@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypeOverzicht, Regels: the Overview card lists the case
+ * Board DqCaseTypeOverview, Regels: the Overview card lists the case
  * type's own rules as the Rules tab does ("Als … / dan …" with an Aan pill),
  * without the tab's menus, Add button, inventory or trial.
  *

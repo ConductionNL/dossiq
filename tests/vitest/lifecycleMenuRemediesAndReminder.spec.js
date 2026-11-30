@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqVolgendeStap: the remedies a case type declares close the menu
+ * Board DqNextStep: the remedies a case type declares close the menu
  * ("Bezwaar registreren"), shown or refused with the server's sentence, and
  * Suspend offers to remind the requester when the case type sets reminders.
  *

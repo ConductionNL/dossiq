@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The dashboard headers as boards DqDashboard, DqTermijnen and DqDoorlooptijd
+ * The dashboard headers as boards DqDashboard, DqDeadlines and DqLeadTime
  * draw them: no page Actions menu, no way back to the dashboard on the
  * processing-time page, and the Dashboard's info line about its layout.
  *
@@ -75,7 +75,7 @@ describe('the dashboard headers', () => {
 
 	it.each(['cases-by-status', 'cases-by-type'])('subtitles the %s chart with what it counts, as DqDashboard does', (id) => {
 		// "Lopende zaken" under "Zaken per status" and "Zaken per type": both
-		// charts count the open cases only (`isFinalStatus: false`). DqMijnTeam
+		// charts count the open cases only (`isFinalStatus: false`). DqMyTeam
 		// draws the same charts without it, so the subtitle is the simple
 		// Dashboard's, not the shared definition's.
 		const overlay = simple.pages.find((entry) => entry.id === 'Dashboard')
@@ -85,7 +85,7 @@ describe('the dashboard headers', () => {
 		expect(page('Dashboard').config.widgets.find((entry) => entry.id === id).subtitle).toBeUndefined()
 	})
 
-	it('counts the cases per status NAME, as DqDashboard and DqMijnTeam do', () => {
+	it('counts the cases per status NAME, as DqDashboard and DqMyTeam do', () => {
 		// Status types are declared per case type, so every case type's
 		// "Ontvangen" is its own id; the boards draw one Ontvangen bar.
 		const aggregates = [

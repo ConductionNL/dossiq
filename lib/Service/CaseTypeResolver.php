@@ -109,6 +109,7 @@ class CaseTypeResolver implements CaseTypeResolverInterface {
 		'defaultUrgency',
 		'priorityMatrix',
 		'duplicatePolicy',
+		'deadlineRule',
 	];
 
 	/**

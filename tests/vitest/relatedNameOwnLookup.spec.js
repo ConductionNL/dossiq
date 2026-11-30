@@ -4,7 +4,7 @@
  *
  * A status pill on a case card reads the status type's name, not its UUID,
  * also when the store's shared statusType collection holds another list's
- * rows (r33 DqAanMijToegewezen: every status pill read 3c0f5a00-...-b012).
+ * rows (r33 DqAssignedToMe: every status pill read 3c0f5a00-...-b012).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

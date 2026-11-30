@@ -42,7 +42,7 @@ The Rules tab SHALL list the case type's rules as "Als … / dan …" rows with 
 fields, and "Regel toevoegen" SHALL add one through a form that offers this case type's own fields, tasks, variants,
 document types and message templates.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **GIVEN** the Omgevingsvergunning case type with three rules
 - **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"

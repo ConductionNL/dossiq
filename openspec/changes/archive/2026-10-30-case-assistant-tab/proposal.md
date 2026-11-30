@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakAssistent draws the assistant inside the case page, in the AI-toezicht tab. On the case page the assistant was
+DqCaseAssistant draws the assistant inside the case page, in the AI-toezicht tab. On the case page the assistant was
 reachable only through the launcher hex's floating window, so COMPDIFF measured that window against a tab.
 
 ## What changes
@@ -13,7 +13,7 @@ other panels the five-tab strip has no room for, it waits under Acties and takes
 The hex and the Assistant sidebar tab stay.
 
 The Locations card going full width when the Priority card is hidden is a library change (nextcloud-vue
-stack-lone-card-fills-row); this manifest keeps its half-and-half layout, which DqZaak draws.
+stack-lone-card-fills-row); this manifest keeps its half-and-half layout, which DqCase draws.
 
 ## Scope
 

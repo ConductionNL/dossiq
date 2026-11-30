@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTaak's history says what happened ("Taak opgepakt door Pieter Jansen"),
+ * DqTask's history says what happened ("Taak opgepakt door Pieter Jansen"),
  * not the engine's raw `claim (active)`.
  */
 

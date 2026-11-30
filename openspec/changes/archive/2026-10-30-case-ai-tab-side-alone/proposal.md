@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakAssistent draws the side column beside the AI-toezicht tab with one card, "Assistent". The four generic side
+DqCaseAssistant draws the side column beside the AI-toezicht tab with one card, "Assistent". The four generic side
 cards (term, requester, handling, work instruction) showed beside every tab, so the chat sat fifth.
 
 ## What changes

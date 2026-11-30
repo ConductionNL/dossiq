@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws a filter funnel in the Onderwerp, Status, Prioriteit and Deadline headers, the Deadline one
+Board DqTasks draws a filter funnel in the Onderwerp, Status, Prioriteit and Deadline headers, the Deadline one
 marked active by the month's default filter. The task list draws none.
 
 ## What changes

@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The boards put a list's counts under its card title: DqZaakContact
- * "4 vastgelegd", DqContact and DqOrganisatie "3 in totaal", DqTenant
- * "5 van 7 stappen klaar", DqTaak "2 van 4 klaar". The lists say them as
+ * The boards put a list's counts under its card title: DqCaseContact
+ * "4 vastgelegd", DqContact and DqOrganisation "3 in totaal", DqTenant
+ * "5 van 7 stappen klaar", DqTask "2 van 4 klaar". The lists say them as
  * their header subtitle.
  */
 

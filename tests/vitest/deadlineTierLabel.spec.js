@@ -3,7 +3,7 @@
 
 /**
  * The urgency pill of an Assigned to me row reads the tier as a word, in
- * English and Dutch, as board DqAanMijToegewezen draws it.
+ * English and Dutch, as board DqAssignedToMe draws it.
  *
  * @spec openspec/specs/my-work/spec.md
  */

@@ -1,3 +1,3 @@
 # Screens
 
-- DqPersoonlijkeInstellingen https://identity.conduction.nl/screens/board?id=dossiq/DqPersoonlijkeInstellingen
+- DqPersonalSettings https://identity.conduction.nl/screens/board?id=dossiq/DqPersonalSettings

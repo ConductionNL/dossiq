@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqArchiveren: a second, closed Lindelaan Woo request that
+ * Example data for DqArchive: a second, closed Lindelaan Woo request that
  * is ready to archive, beside the open 2026-0110 the other boards draw.
  *
  * @category Test

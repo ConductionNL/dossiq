@@ -4,7 +4,7 @@
  * Dossiq ComplaintPatterns.
  *
  * The complaint patterns of one quarter against the quarter before, as board
- * DqProcesanalyse draws them ("Klachten: terugkerende patronen"): four figures
+ * DqProcessAnalysis draws them ("Klachten: terugkerende patronen"): four figures
  * against the organisation's targets, the system report, the breakdowns and
  * the handling time per category.
  *
