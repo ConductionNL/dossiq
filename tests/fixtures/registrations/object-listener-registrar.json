@@ -403,6 +403,18 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+        "OCA\\Dossiq\\Listener\\RoleRowPartyLinkListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+        "OCA\\Dossiq\\Listener\\RoleRowPartyLinkListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\SchemaUpdatedEvent",
         "OCA\\Dossiq\\Listener\\CaseSchemaVocabularyListener",
         0
