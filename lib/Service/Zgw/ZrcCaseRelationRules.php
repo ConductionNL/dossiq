@@ -204,7 +204,7 @@ class ZrcCaseRelationRules extends ZgwRulesBase {
 			return null;
 		}
 
-		$allowedProducts = $this->allowedProducts(caseTypeUrl: $body['caseType'] ?? '');
+		$allowedProducts = $this->allowedProducts(caseTypeUrl: ($body['zaaktype'] ?? ($body['caseType'] ?? '')));
 		if (empty($allowedProducts) === true) {
 			return null;
 		}

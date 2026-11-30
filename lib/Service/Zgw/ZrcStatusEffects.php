@@ -96,7 +96,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	public function unsetUsageRightsRefusal(array $body): ?array {
 		try {
-			$caseUuid = $this->uuidOf(value: (string)($body['case'] ?? ''));
+			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
 			if ($caseUuid === null || $this->eindstatus->finalState(body: $body) !== true) {
 				return null;
 			}
@@ -130,7 +130,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	public function isReopenAttempt(array $body): bool {
 		try {
-			$caseUuid = $this->uuidOf(value: (string)($body['case'] ?? ''));
+			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
 			if ($caseUuid === null || (string)($body['statustype'] ?? '') === '' || $this->caseIsClosed(caseUuid: $caseUuid) === false) {
 				return false;
 			}
@@ -230,7 +230,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	private function loadStatusCase(array $body): ?array {
-		$caseUuid = $this->uuidOf(value: (string)($body['case'] ?? ''));
+		$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
 		$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
 		if ($caseUuid === null || $caseConfig === null) {
 			return null;
@@ -260,7 +260,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	public function applyResultEffect(array $body): void {
 		try {
-			$caseUuid = $this->uuidOf(value: (string)($body['case'] ?? ''));
+			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
 			$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
 			if ($caseUuid === null || $caseConfig === null) {
 				return;
