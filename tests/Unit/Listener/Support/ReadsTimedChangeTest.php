@@ -35,7 +35,7 @@ final class ReadsTimedChangeTest extends TestCase {
 	 */
 	private function changeOf(mixed $saved, ?array $previous, string $schemaKey = 'timed_schema'): ?array {
 		$settings = $this->createMock(SettingsServiceInterface::class);
-		$settings->method('getConfigValue')->willReturnMap([['timed_schema', '', 'timed']]);
+		$settings->method('getConfigValue')->willReturnMap([['timed_schema', '', 'timed'], ['unset_schema', '', '']]);
 		$event = new class($saved, $previous) extends Event {
 			/**
 			 * Constructor.
