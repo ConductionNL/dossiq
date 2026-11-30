@@ -185,12 +185,22 @@ class DrcObjectLinkRulesTest extends TestCase {
 	public function testTheZgwObjectTypesAreCheckedLikeTheirStoredNames(): void {
 		$rules = $this->rules(answer: null);
 
-		$this->assertSame(
-			expected: $this->refusal(detail: 'De object URL wijst niet naar een zaak.', code: 'invalid-resource', reason: 'De object URL wijst niet naar een zaak resource.'),
-			actual: $rules->rulesObjectinformatieobjectenCreate(body: ['object' => self::DECISION_URL, 'objectType' => 'zaak'])
+		$notACase = $this->refusal(
+			detail: 'De object URL wijst niet naar een zaak.',
+			code: 'invalid-resource',
+			reason: 'De object URL wijst niet naar een zaak resource.'
 		);
 		$this->assertSame(
-			expected: $this->refusal(detail: 'De object URL wijst niet naar een besluit.', code: 'invalid-resource', reason: 'De object URL wijst niet naar een besluit resource.'),
+			expected: $notACase,
+			actual: $rules->rulesObjectinformatieobjectenCreate(body: ['object' => self::DECISION_URL, 'objectType' => 'zaak'])
+		);
+		$notADecision = $this->refusal(
+			detail: 'De object URL wijst niet naar een besluit.',
+			code: 'invalid-resource',
+			reason: 'De object URL wijst niet naar een besluit resource.'
+		);
+		$this->assertSame(
+			expected: $notADecision,
 			actual: $rules->rulesObjectinformatieobjectenCreate(body: ['object' => self::CASE_URL, 'objectType' => 'besluit'])
 		);
 
