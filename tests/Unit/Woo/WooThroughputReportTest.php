@@ -160,6 +160,27 @@ class WooThroughputReportTest extends TestCase {
 	}//end testAPeriodKeepsOnlyItsDaysAcrossCases()
 
 	/**
+	 * The assessments of a case that is gone count nowhere, in a period and for the case itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
+	 */
+	public function testTheAssessmentsOfAGoneCaseAreLeftOut(): void {
+		$this->assessment(case: 'case-x', reviewer: 'reviewer-a', verdict: 'openbaar', at: '2026-11-10T10:00:00Z');
+		$this->assessment(case: 'case-gone', reviewer: 'reviewer-a', verdict: 'openbaar', at: '2026-11-10T11:00:00Z');
+		$this->assessment(case: 'case-gone', reviewer: 'reviewer-b', verdict: 'niet_openbaar', at: '2026-11-11T10:00:00Z');
+
+		$report = $this->report()->forPeriod(from: '2026-11-10', to: '2026-11-12', without: ['case-gone']);
+
+		$this->assertSame(['case-x'], $report['cases']);
+		$this->assertCount(1, $report['rows']);
+		$this->assertSame('reviewer-a', $report['rows'][0]['reviewer']);
+		$this->assertSame(1, $report['rows'][0]['total']);
+		$this->assertSame([], $this->report()->forCase(caseId: 'case-gone', without: ['case-gone'])['rows']);
+	}//end testTheAssessmentsOfAGoneCaseAreLeftOut()
+
+	/**
 	 * A period that is not two dates is refused.
 	 *
 	 * @return void

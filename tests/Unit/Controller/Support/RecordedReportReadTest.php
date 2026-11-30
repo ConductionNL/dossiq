@@ -90,10 +90,10 @@ final class RecordedReportReadTest extends TestCase {
 		$readLog = $this->createMock(originalClassName: WooReportReadLogInterface::class);
 		$readLog->expects($this->exactly(count: 2))->method('recordThroughputRead')
 			->willReturnCallback(
-				function (string $readerId, array $scope, array $caseIds): int {
+				function (string $readerId, array $scope, array $caseIds): array {
 					$this->assertSame(expected: 'anna', actual: $readerId);
 					$this->assertSame(expected: ['case-1'], actual: $caseIds);
-					return 1;
+					return ['written' => 1, 'gone' => []];
 				}
 			);
 		$reads = new RecordedReportRead(report: $report, readLog: $readLog);
@@ -128,4 +128,77 @@ final class RecordedReportReadTest extends TestCase {
 			actual: $reads->read(readerId: 'anna', scope: ['case' => 'case-1'])
 		);
 	}//end testARefusalComesBackInsteadOfTheReport()
+
+	/**
+	 * A case that is gone is left out: the report is made again without it and only the rest is recorded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
+	 */
+	public function testAGoneCaseIsLeftOutOfTheReport(): void {
+		$withGone = ['rows' => [['reviewer' => 'anna', 'day' => '2026-10-02', 'total' => 5]], 'cases' => ['case-1', 'case-gone'], 'truncated' => false];
+		$report = $this->createMock(originalClassName: WooThroughputReportInterface::class);
+		$report->expects($this->exactly(count: 2))->method('forPeriod')
+			->willReturnCallback(
+				static fn (string $from, string $to, array $without = []): array => ($without === ['case-gone'] ? self::REPORT : $withGone)
+			);
+		$readLog = $this->createMock(originalClassName: WooReportReadLogInterface::class);
+		$readLog->expects($this->once())->method('recordThroughputRead')
+			->with('anna', ['from' => '2026-10-01', 'to' => '2026-10-31'], ['case-1', 'case-gone'])
+			->willReturn(['written' => 1, 'gone' => ['case-gone']]);
+		$reads = new RecordedReportRead(report: $report, readLog: $readLog);
+
+		$this->assertSame(
+			expected: ['report' => self::REPORT, 'refusal' => null],
+			actual: $reads->read(readerId: 'anna', scope: ['from' => '2026-10-01', 'to' => '2026-10-31'])
+		);
+	}//end testAGoneCaseIsLeftOutOfTheReport()
+
+	/**
+	 * A case that only the second report counts is recorded before the answer.
+	 *
+	 * @return void
+	 */
+	public function testACaseNewInTheSecondReportIsRecordedToo(): void {
+		$first = ['rows' => [], 'cases' => ['case-1', 'case-gone'], 'truncated' => false];
+		$second = ['rows' => [], 'cases' => ['case-1', 'case-new'], 'truncated' => false];
+		$report = $this->createMock(originalClassName: WooThroughputReportInterface::class);
+		$report->method('forCase')->willReturnOnConsecutiveCalls($first, $second);
+		$readLog = $this->createMock(originalClassName: WooReportReadLogInterface::class);
+		$calls = [];
+		$readLog->expects($this->exactly(count: 2))->method('recordThroughputRead')
+			->willReturnCallback(
+				static function (string $readerId, array $scope, array $caseIds) use (&$calls): array {
+					$calls[] = $caseIds;
+					return ['written' => 1, 'gone' => (in_array('case-gone', $caseIds, true) ? ['case-gone'] : [])];
+				}
+			);
+		$reads = new RecordedReportRead(report: $report, readLog: $readLog);
+
+		$this->assertSame(expected: $second, actual: $reads->read(readerId: 'anna', scope: ['case' => 'case-1'])['report']);
+		$this->assertSame(expected: [['case-1', 'case-gone'], ['case-new']], actual: $calls);
+	}//end testACaseNewInTheSecondReportIsRecordedToo()
+
+	/**
+	 * When the cases keep going under the read, it is refused rather than answered unrecorded.
+	 *
+	 * @return void
+	 */
+	public function testCasesThatKeepGoingAreRefused(): void {
+		$report = $this->createMock(originalClassName: WooThroughputReportInterface::class);
+		$report->method('forCase')->willReturnCallback(
+			static fn (string $caseId, array $without = []): array => ['rows' => [], 'cases' => ['case-' . count($without)], 'truncated' => false]
+		);
+		$readLog = $this->createMock(originalClassName: WooReportReadLogInterface::class);
+		$readLog->method('recordThroughputRead')->willReturnCallback(
+			static fn (string $readerId, array $scope, array $caseIds): array => ['written' => 0, 'gone' => $caseIds]
+		);
+		$reads = new RecordedReportRead(report: $report, readLog: $readLog);
+
+		$this->assertSame(
+			expected: ['report' => null, 'refusal' => ['rule' => 'woo-throughput-not-recorded', 'status' => 503]],
+			actual: $reads->read(readerId: 'anna', scope: ['case' => 'case-1'])
+		);
+	}//end testCasesThatKeepGoingAreRefused()
 }//end class

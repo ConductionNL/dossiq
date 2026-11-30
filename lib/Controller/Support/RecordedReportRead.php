@@ -44,6 +44,11 @@ use OCA\Dossiq\Kernel\Contracts\WooThroughputReportInterface;
 class RecordedReportRead {
 
 	/**
+	 * How many times the report is made again for cases that turned out to be gone.
+	 */
+	private const MAX_ATTEMPTS = 3;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param WooThroughputReportInterface     $report  The throughput report.
@@ -82,7 +87,11 @@ class RecordedReportRead {
 	/**
 	 * Read the report for the scope and record the read; a refusal instead when either fails.
 	 *
-	 * A read that cannot be recorded is not answered.
+	 * A read that cannot be recorded is not answered. A case that is gone gets
+	 * no entry and its rows are left out: the report is made again without it,
+	 * and a case that only that second report counts is recorded too. When the
+	 * cases keep changing under the read, it is refused rather than answered
+	 * unrecorded.
 	 *
 	 * @param string                $readerId The reader.
 	 * @param array<string, string> $scope    The case or the period.
@@ -94,14 +103,51 @@ class RecordedReportRead {
 	 */
 	public function read(string $readerId, array $scope): array {
 		try {
-			$report = $this->reportFor(scope: $scope);
-			$this->readLog->recordThroughputRead(readerId: $readerId, scope: $scope, caseIds: $report['cases']);
+			$report = $this->recordedReport(readerId: $readerId, scope: $scope);
 		} catch (RefusedException $e) {
 			return ['report' => null, 'refusal' => ['rule' => $e->getRule(), 'status' => $e->getStatus()]];
 		}
 
 		return ['report' => $report, 'refusal' => null];
 	}//end read()
+
+	/**
+	 * The report without the cases that are gone, every case it counts recorded.
+	 *
+	 * @param string                $readerId The reader.
+	 * @param array<string, string> $scope    The case or the period.
+	 *
+	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
+	 *
+	 * @throws RefusedException When the report cannot be made or a read cannot be recorded.
+	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
+	 */
+	private function recordedReport(string $readerId, array $scope): array {
+		$gone = [];
+		$recorded = [];
+		for ($attempt = 0; $attempt < self::MAX_ATTEMPTS; $attempt++) {
+			$report = $this->reportFor(scope: $scope, without: $gone);
+			$unrecorded = array_values(array_diff($report['cases'], $recorded));
+			if ($unrecorded === []) {
+				return $report;
+			}
+
+			$record = $this->readLog->recordThroughputRead(readerId: $readerId, scope: $scope, caseIds: $unrecorded);
+			$recorded = array_merge($recorded, array_diff($unrecorded, $record['gone']));
+			if ($record['gone'] === []) {
+				return $report;
+			}
+
+			$gone = array_merge($gone, $record['gone']);
+		}
+
+		throw new RefusedException(
+			rule: 'woo-throughput-not-recorded',
+			sentence: 'This read cannot be recorded, so the report is not shown.',
+			status: RefusedException::STATUS_INDETERMINATE,
+		);
+	}//end recordedReport()
 
 	/**
 	 * A period bound as the tenant's calendar date. A dashboard date range
@@ -126,7 +172,8 @@ class RecordedReportRead {
 	/**
 	 * Read one case, or a period when no case is named.
 	 *
-	 * @param array<string, string> $scope The case or the period.
+	 * @param array<string, string> $scope   The case or the period.
+	 * @param list<string>          $without Cases that are gone; their rows are left out.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
 	 *
@@ -134,11 +181,11 @@ class RecordedReportRead {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function reportFor(array $scope): array {
+	private function reportFor(array $scope, array $without): array {
 		if (isset($scope['case']) === true) {
-			return $this->report->forCase(caseId: $scope['case']);
+			return $this->report->forCase(caseId: $scope['case'], without: $without);
 		}
 
-		return $this->report->forPeriod(from: $scope['from'], to: $scope['to']);
+		return $this->report->forPeriod(from: $scope['from'], to: $scope['to'], without: $without);
 	}//end reportFor()
 }//end class
