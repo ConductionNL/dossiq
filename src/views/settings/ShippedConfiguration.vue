@@ -278,7 +278,7 @@ export default {
 }
 
 /* The picker reads as a settings field, label above and at most 560px wide,
-   as board DqBeheerGeavanceerd "Wat dossiq meelevert" draws it. */
+   as board DqAdminAdvanced "Wat dossiq meelevert" draws it. */
 .shipped-configuration__picker {
 	display: block;
 	width: 100%;

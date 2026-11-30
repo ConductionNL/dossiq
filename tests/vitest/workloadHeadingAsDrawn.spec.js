@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The team workload heading on Aan mij toegewezen sits as board
- * DqAanMijToegewezen draws it: an 18px title over a 14px hint, both on the
+ * DqAssignedToMe draws it: an 18px title over a 14px hint, both on the
  * normal line height, with only the page's 20px gap below it.
  */
 import { readFileSync } from 'node:fs'

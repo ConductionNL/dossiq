@@ -10,7 +10,7 @@ was to reuse one in effect rather than invent a parallel one.
    through it by `AssigneeResolver`. It is a statement about handling, it is on
    the case type, and its unit is the same team every other handling path uses
    (`TeamDirectory` and `CaseHandoverController` for handovers,
-   `CaseCustodyController`, and the board `DqAfdelingen` which reads teams
+   `CaseCustodyController`, and the board `DqDepartments` which reads teams
    "uit Nextcloud-groepen").
    Its one limit is that it names one team. This change adds `handling.teams`
    beside it for the others, and counts the default group in, so the existing
@@ -78,6 +78,6 @@ it always counts.
 
 ## Board
 
-`DqZaaktype` details card ("Gegevens") gains a row "Behandelende teams:
+`DqCaseType` details card ("Gegevens") gains a row "Behandelende teams:
 Vergunningen, Toezicht en handhaving". The board text and the code label
 agree: nl "Behandelende teams", en "Handling teams".

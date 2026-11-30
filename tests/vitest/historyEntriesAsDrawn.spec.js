@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakHistorie draws an entry's moment as "6 okt, 15:40" and an icon per
+ * DqCaseHistory draws an entry's moment as "6 okt, 15:40" and an icon per
  * kind in the rail circle; every icon it names is in the app's registry.
  */
 

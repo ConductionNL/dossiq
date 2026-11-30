@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Link case on the Related tab (board DqZaakGerelateerd, "Zaak koppelen"): a
+ * Link case on the Related tab (board DqCaseRelated, "Zaak koppelen"): a
  * CnActionDialog in which the handler picks a case and the kind of relation,
  * posted to dossiq's relations API. The API needs `targetId` and
  * `aardRelatie`, and refuses a relation type it does not know, so the dialog

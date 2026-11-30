@@ -9,7 +9,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **THEN** the BSN head is a plain label
 
@@ -36,7 +36,7 @@ purple.
 
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green
 
@@ -44,7 +44,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 
 The contacts and organisations lists SHALL show eight rows per page.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -65,7 +65,7 @@ The case rows on the contact and organisation pages SHALL end their meta line wi
 
 - **THEN** a row reads "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen"
 
-#### Scenario: DqOrganisatie open case side card
+#### Scenario: DqOrganisation open case side card
 
 - **THEN** the row reads "2026-4833 · behandelaar Mehmet Yıldız"
 
@@ -73,7 +73,7 @@ The case rows on the contact and organisation pages SHALL end their meta line wi
 
 The contact and organisation side cards SHALL show the address as two lines of one block, and the map link SHALL carry a map pin.
 
-#### Scenario: DqOrganisatie KvK en adres
+#### Scenario: DqOrganisation KvK en adres
 
 - **THEN** "Oosthavenweg 12" and "2999 AJ Zuiddrecht" are 22px apart, and "Zaken op de kaart" follows a map pin
 
@@ -82,7 +82,7 @@ The contact and organisation side cards SHALL show the address as two lines of o
 A contact page SHALL show the contact's account owner, the colleague who manages the contact, with the contact's other facts. It mirrors pipelinq `unify-client-contact` REQ-PUCC-008 (decision 305). Ownership SHALL NOT restrict who may read or edit the contact.
 
 #### Scenario: DqContact
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** Sanne de Vries, managed by Pieter Jansen
 - **THEN** her facts read "Accounteigenaar" with "Pieter Jansen, de collega die dit contact beheert"
@@ -92,14 +92,14 @@ A contact page SHALL show the contact's account owner, the colleague who manages
 A contact page SHALL carry a Notities card with "Notitie toevoegen" and a Sjablonen list the administrator keeps under Notitiesjablonen. It mirrors pipelinq `entity-notes` Note Templates (decision 305).
 
 #### Scenario: DqContact with templates
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** the templates Eerste contact, Terugbelgesprek, Klachtafhandeling and Afspraak gemaakt
 - **WHEN** a handler opens Sjablonen on the Notities card
 - **THEN** the four templates are listed
 
 #### Scenario: DqContact without notes
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** a contact without notes
 - **THEN** the card reads "Nog geen notities bij dit contact."
@@ -109,20 +109,20 @@ A contact page SHALL carry a Notities card with "Notitie toevoegen" and a Sjablo
 A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporteren (inzage)", "Gegevens wissen (verwijderverzoek)" and "Relatie beëindigen". Deleting SHALL always ask for confirmation, and the AVG actions SHALL show only to whoever holds the right. It mirrors pipelinq `client-management` Client Deletion and GDPR Data Subject Rights (decision 305).
 
 #### Scenario: DqContact deletion names what hangs on the contact
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** Sanne de Vries with 8 cases and 4 tickets
 - **WHEN** a handler chooses Contact verwijderen
 - **THEN** the confirmation reads "Sanne de Vries hangt aan 8 zaken en 4 tickets" and says the cases and tickets keep their data but no longer point to this contact
 
 #### Scenario: DqContact access export
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
@@ -133,7 +133,7 @@ A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporte
 A contact whose relationship has ended SHALL show the end date, who ended it, and the destruction date two years later. An active contact SHALL show no destruction date. It mirrors pipelinq `client-retention` REQ-PCR-001 (decision 305).
 
 #### Scenario: DqContact after the relationship ended
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** the relationship was ended on 12 September 2026 by Pieter Jansen
 - **THEN** the contact reads "Relatie beëindigd" with that date and name, and "Vernietiging 12 september 2028, twee jaar na het einde"
@@ -143,14 +143,14 @@ A contact whose relationship has ended SHALL show the end date, who ended it, an
 A contact's identity block SHALL show a BRP lookup that fails as one of two messages, keep the data editable without verification, and log the attempt with its correlation id and outcome. It mirrors pipelinq `bsn-validatie-en-brp-lookup` REQ-BSN-003 and REQ-BSN-005 (decision 305).
 
 #### Scenario: DqContact when the BRP is unreachable
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** the BRP does not answer
 - **THEN** the identity block reads "BRP momenteel niet bereikbaar, probeer over enkele minuten opnieuw."
 - **AND** the attempt is in the audit log with its correlation id and the outcome fout (503)
 
 #### Scenario: DqContact when the BSN is not found
-@e2e exclude not built yet; the board follows pipelinq PqKlant (design-system #1127)
+@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
 
 - **GIVEN** the BRP knows no person with the BSN
 - **THEN** the identity block reads "BSN niet aangetroffen in BRP, controleer invoer."
@@ -159,8 +159,8 @@ A contact's identity block SHALL show a BRP lookup that fails as one of two mess
 
 An organisation page SHALL offer to create a contact person when mail arrives from an address that belongs to the organisation but is no contact person yet. It mirrors pipelinq `email-calendar-sync` Email-to-contact matching rule (decision 305).
 
-#### Scenario: DqOrganisatie
-@e2e exclude not built yet; the board follows pipelinq PqOrganisatie (design-system #1127)
+#### Scenario: DqOrganisation
+@e2e exclude not built yet; the board follows pipelinq PqOrganisation (design-system #1127)
 
 - **GIVEN** mail today at 09:14 from info@buurtoost.nl, an address of Buurtvereniging Oost without a contact person
 - **THEN** the organisation page asks "Contactpersoon aanmaken voor info@buurtoost.nl?" with Contactpersoon aanmaken and Negeren
@@ -169,8 +169,8 @@ An organisation page SHALL offer to create a contact person when mail arrives fr
 
 The contacts list SHALL offer a filter on the contact's relationships. Only active relationships SHALL count, and "Zonder relaties" SHALL show the contacts that hang on no one. It mirrors pipelinq `contact-relationship-mapping` Relationship search and filtering (decision 305).
 
-#### Scenario: DqContacten
-@e2e exclude not built yet; the board follows pipelinq PqContacten (design-system #1127)
+#### Scenario: DqContacts
+@e2e exclude not built yet; the board follows pipelinq PqContacts (design-system #1127)
 
 - **WHEN** a handler opens Filteren op relatie
 - **THEN** the choices include "Werknemer van Buurtvereniging Oost", "Heeft relatie werkgever" and "Zonder relaties (23)"
@@ -192,7 +192,7 @@ checked against pipelinq's role kinds in one vocabulary.
 The organisations list SHALL show a long trade name in full over lines, and SHALL read an organisation without open
 cases as "Geen", as it reads one without open tickets.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **GIVEN** "Aannemersbedrijf Van Wijk B.V." and "Dagblad Drechtsteden B.V." without open cases
 - **THEN** the first name wraps over two lines, and the second organisation's Lopende zaken reads "Geen"
@@ -219,7 +219,7 @@ card title.
 The organisation page SHALL show the board's six tabs in its strip: Overview, Cases, Contact moments, Contact persons,
 Files and Record history. The main contact card's link SHALL open the Contact persons tab.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie
@@ -230,7 +230,7 @@ Files and Record history. The main contact card's link SHALL open the Contact pe
 The OrganisationDetail side cards "Open cases" and "Open tickets" SHALL draw their rows as a stacked list
 (`density: "stacked"`), with no rule above the row.
 
-#### Scenario: DqOrganisatie Lopende zaken
+#### Scenario: DqOrganisation Lopende zaken
 
 - **GIVEN** an organisation with one open case
 - **THEN** the case starts 10px under the "Lopende zaken" title, with no hairline above it
@@ -240,7 +240,7 @@ The OrganisationDetail side cards "Open cases" and "Open tickets" SHALL draw the
 The contacts list SHALL give its name column room for the resident's address under the name, size BSN and place of
 residence to their values, leave the rest of the width to the description, and let the description sort.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **GIVEN** Henk Bakker, Kerkplein 3, Zuiddrecht
 - **THEN** his row reads "Kerkplein 3, Zuiddrecht" in full under his name
@@ -261,7 +261,7 @@ The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an
 The organisations list SHALL show a count of open cases or open tickets as a purple pill and an empty count as the
 muted text "Geen", in columns wide enough for their headers.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
@@ -270,7 +270,7 @@ muted text "Geen", in columns wide enough for their headers.
 
 The organisations list SHALL draw each row's building icon on a teal tile.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
 
@@ -278,7 +278,7 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 
 The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
@@ -288,7 +288,7 @@ The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal for
 The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
 grey initials chip.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
 
@@ -318,7 +318,7 @@ opens the page's sidebar on its History tab.
 The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
@@ -329,7 +329,7 @@ The contacts list SHALL show a "Geheimhouding" pill beside the BSN of a resident
 other residents. The BSN cell SHALL wrap, so where the board's 211px column is narrower than the masked BSN and the
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
@@ -370,7 +370,7 @@ With pipelinq installed, the organisation page's side column SHALL show "Open ti
 with the organisation's first open ticket: its title, type, status pill and term. Without pipelinq it SHALL NOT show
 the card.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
@@ -392,7 +392,7 @@ An organisation SHALL be able to hold person parties in a contact role (Voorzitt
 Contactpersoon), exactly one of them as its main contact. The organisation page SHALL show the main contact with
 their role and correspondence address, and a link to all contact persons with their count.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with Marja Verbeek as Voorzitter (main contact) and one more contact person
 - **THEN** the side card "Hoofdcontact" reads "MV Marja Verbeek, Voorzitter", her own e-mail address

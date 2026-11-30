@@ -14,7 +14,7 @@ An organisation SHALL be able to hold person parties in a contact role (Voorzitt
 Contactpersoon), exactly one of them as its main contact. The organisation page SHALL show the main contact with
 their role and correspondence address, and a link to all contact persons with their count.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with Marja Verbeek as Voorzitter (main contact) and one more contact person
 - **THEN** the side card "Hoofdcontact" reads "MV Marja Verbeek, Voorzitter", her own e-mail address

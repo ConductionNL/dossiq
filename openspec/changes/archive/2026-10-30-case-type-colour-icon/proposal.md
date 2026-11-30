@@ -2,8 +2,8 @@
 
 ## Why
 
-The boards draw each case type in its own colour and icon: the type pill on a case (DqZaak and 14 more boards draw
-Woo-verzoek red), the type tag in the team queue, and the menu (DqZaak: Woo-verzoeken with a document, Bezwaarschriften
+The boards draw each case type in its own colour and icon: the type pill on a case (DqCase and 14 more boards draw
+Woo-verzoek red), the type tag in the team queue, and the menu (DqCase: Woo-verzoeken with a document, Bezwaarschriften
 with a gavel, Klachten with a speech bubble). A case type carried neither, so every type pill was neutral (COMPDIFF r19:
 the largest part of 79 pill backgrounds on 40 boards). Ruben decided on 20 October 2026 to add both.
 
@@ -26,17 +26,17 @@ the largest part of 79 pill backgrounds on 40 boards). Ruben decided on 20 Octob
 | Woo-verzoek, Freedom of Information Request | red | FileDocumentOutline | boards (Woo red on 24 pills; menu icon) |
 | Bezwaar | purple | Gavel | boards |
 | Klacht behandeling, Citizen Complaint | orange | MessageAlertOutline | icon from the boards' menu; colour chosen |
-| Melding openbare ruimte | orange | MapMarkerOutline | colour from DqTeamwachtrij; icon chosen |
+| Melding openbare ruimte | orange | MapMarkerOutline | colour from DqTeamQueue; icon chosen |
 | Omgevingsvergunning (and its deelzaak demo), Building Permit | teal | OfficeBuildingOutline | colour from boards; icon chosen |
 | Bouwtoezicht | teal | AccountHardHat | chosen |
 | Milieuadvies | green | MapOutline | chosen |
-| Subsidieaanvraag, Innovatiefonds 2026, Cultuursubsidie 2026, Grant application | teal | CashMultiple | colour from DqSubsidie; icon chosen |
+| Subsidieaanvraag, Innovatiefonds 2026, Cultuursubsidie 2026, Grant application | teal | CashMultiple | colour from DqGrant; icon chosen |
 | Evenementenvergunning (both versions) | blue | Calendar | chosen |
 | Parkeervergunning bewoners, Kenteken wijzigen parkeervergunning | blue | CardAccountDetailsOutline | chosen |
 | Leverancier (four supplier case types) | grey | HandshakeOutline | chosen |
 | AVG-verzoek (demo) | purple | ShieldAccountOutline | chosen |
 
-Board conflicts, decided by majority: DqWerkbord draws Woo-verzoek blue on two pills and one board draws it neutral
+Board conflicts, decided by majority: DqWorkBoard draws Woo-verzoek blue on two pills and one board draws it neutral
 (24 red); one board draws Omgevingsvergunning, Bezwaar and Melding openbare ruimte as a white filter chip, which is a
 chip, not a type tone.
 

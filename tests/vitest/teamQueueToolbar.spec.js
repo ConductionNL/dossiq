@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTeamwachtrij keeps the case type chips on the toolbar row, beside the
+ * DqTeamQueue keeps the case type chips on the toolbar row, beside the
  * Filter button and the view switch, with the side panel next to the list.
  * The team queue view asks the library for that placement.
  *
@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 const view = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((item) => item.slug === 'team-queue')
 
-describe('DqTeamwachtrij', () => {
+describe('DqTeamQueue', () => {
 	it('puts the case type chips on the toolbar row', () => {
 		expect(view.overrides.quickFilterPlacement).toBe('toolbar')
 	})

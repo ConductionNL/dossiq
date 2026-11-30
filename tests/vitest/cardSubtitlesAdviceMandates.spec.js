@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakBesluiten "Adviezen" and DqTenant "Mandaten" draw a muted line under
+ * DqCaseDecisions "Adviezen" and DqTenant "Mandaten" draw a muted line under
  * the card title, which puts the title at the top of the card head beside its
  * button; the card's subtitle carries it.
  */

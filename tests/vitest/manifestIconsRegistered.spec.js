@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Every icon the manifests name is in the icon registry: an unregistered name
- * draws the unknown-icon glyph (DqZaakTaken "Wat hierna komt", r32).
+ * draws the unknown-icon glyph (DqCaseTasks "Wat hierna komt", r32).
  *
  * @spec openspec/specs/case-page/spec.md
  */

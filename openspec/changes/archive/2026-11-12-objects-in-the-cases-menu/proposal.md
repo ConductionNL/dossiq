@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqCatalogus draws an overview "als Alle zaken, bereikt via het menu Zaken": you start at the object and find its cases. The page exists (`objects-index-like-cases`), but it sat under settings at `/case-objects`, with the type first and no status of the case. Ruben, 6 Nov: a Cases menu entry "Objecten" at `/apps/dossiq/objects`.
+Board DqCatalogue draws an overview "als Alle zaken, bereikt via het menu Zaken": you start at the object and find its cases. The page exists (`objects-index-like-cases`), but it sat under settings at `/case-objects`, with the type first and no status of the case. Ruben, 6 Nov: a Cases menu entry "Objecten" at `/apps/dossiq/objects`.
 
 ## What changes
 

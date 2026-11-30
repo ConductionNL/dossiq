@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak Zaakplan draws "Mijlpalen en onderdelen ..." at the right of the
+ * DqCase Zaakplan draws "Mijlpalen en onderdelen ..." at the right of the
  * title row, not as a line under it.
  *
  * @spec openspec/specs/case-page/spec.md

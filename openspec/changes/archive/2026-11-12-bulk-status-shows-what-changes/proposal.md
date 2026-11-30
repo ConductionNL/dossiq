@@ -5,7 +5,7 @@ kind: code
 # The status dialog shows what changes
 
 ## Why
-Board DqZakenBulkactie opens the bulk status dialog with a table of what changes per case. The dialog asked for a status and a reason first, and offered the transitions of the first case only.
+Board DqCasesBulkAction opens the bulk status dialog with a table of what changes per case. The dialog asked for a status and a reason first, and offered the transitions of the first case only.
 
 ## What changes
 - The picker offers the transitions every selected case offers.

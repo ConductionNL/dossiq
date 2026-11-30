@@ -1,7 +1,7 @@
 <?php
 
 /**
- * What the Link to case dialog reads of a queued message (board DqKoppelAanZaak).
+ * What the Link to case dialog reads of a queued message (board DqLinkToCase).
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Intake

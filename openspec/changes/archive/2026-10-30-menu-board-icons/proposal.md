@@ -2,7 +2,7 @@
 
 ## Why
 
-The navigation drew other icons than the DqZijbalk board: a clipboard for My work, a full tray for the team queue, a
+The navigation drew other icons than the DqSidebar board: a clipboard for My work, a full tray for the team queue, a
 folder for All cases, a checklist for Tasks, a group for Contacts and an office building for Organisations. The board
 draws an inbox, a bulleted list, a briefcase, a ticked box, two people and a building (Material Design Icons).
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-DqHandhaving draws an info notice under the LHS matrix: "**Advies: last onder dwangsom**, ... Uitkomst van de
+DqEnforcement draws an info notice under the LHS matrix: "**Advies: last onder dwangsom**, ... Uitkomst van de
 beslistabel ... met gedrag 2 en gevolg C." The page had no such line under the matrix.
 
 ## What changes

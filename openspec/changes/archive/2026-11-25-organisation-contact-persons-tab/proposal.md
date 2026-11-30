@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie draws six tabs since design-system #378: Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden
+Board DqOrganisation draws six tabs since design-system #378: Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden
 and Historie. The strip wraps, so Historie sits on a second line. The earlier change contact-persons-tab-in-actions moved
 Contactpersonen into the strip's Actions menu, because the board drew five tabs then. In r29 the tab count reads 5 against
 6.

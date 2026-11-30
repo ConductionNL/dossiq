@@ -75,7 +75,7 @@ describe('related name lookup', () => {
 			{ id: 'ct-7' },
 			null,
 		]))
-		// While the lookup is under way the cell is blank, never the id (DqZaken).
+		// While the lookup is under way the cell is blank, never the id (DqCases).
 		expect(formatters.caseTypeName('ct-9')).toBe('')
 		expect(formatters.caseTypeName('ct-8')).toBe('')
 		await settle()

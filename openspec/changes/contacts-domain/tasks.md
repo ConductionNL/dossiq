@@ -47,7 +47,7 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
     second folder is hidden
 - [x] 2.2 CLOSED BY THE BOARD (2026-10-10, lane L4, decision 130). The
   library seam shipped (nextcloud-vue `cnindexpage-folder-schema`, in 2.76.0),
-  and the board `DqContacten` decides against using it here: the Contacts
+  and the board `DqContacts` decides against using it here: the Contacts
   list shows people only and says "organisaties staan onder Organisaties".
   The Organisations page under Contacts is that list, the spec (REQ-ID-4)
   already says the page carries no `folderSidebar`, and

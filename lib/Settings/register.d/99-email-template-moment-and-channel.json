@@ -1,5 +1,5 @@
 {
-  "_note": "case-type-messages-moment-channel: a message template says when it goes out (moment, a case event) and how (channel). The case type page lists a type's messages by them (board DqZaaktype \"Berichten aan de aanvrager\"). Both are configuration: the events are generic case events, never a procedure's own steps.",
+  "_note": "case-type-messages-moment-channel: a message template says when it goes out (moment, a case event) and how (channel). The case type page lists a type's messages by them (board DqCaseType \"Berichten aan de aanvrager\"). Both are configuration: the events are generic case events, never a procedure's own steps.",
   "components": {
     "schemas": {
       "emailTemplate": {

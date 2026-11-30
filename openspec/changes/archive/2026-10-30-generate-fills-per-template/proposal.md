@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentGenereren (coordinator decision 10) draws the Verdagingsbrief chosen, with "Wat het sjabloon invult" listing Aan, Zaak, Beslistermijn "1 november 2026" and Verdaging "2 weken, tot 15 november 2026". The dialog showed a fixed To and Case only, whatever template was chosen, so the info note sat 53px higher than drawn (r32 verdict).
+DqGenerateDocument (coordinator decision 10) draws the Verdagingsbrief chosen, with "Wat het sjabloon invult" listing Aan, Zaak, Beslistermijn "1 november 2026" and Verdaging "2 weken, tot 15 november 2026". The dialog showed a fixed To and Case only, whatever template was chosen, so the info note sat 53px higher than drawn (r32 verdict).
 
 ## What changes
 

@@ -1,6 +1,6 @@
 # Tasks: portal-permits-as-held-products
 
-Kind: code. Size M. Row: portaliq `dem-rm-my-products` (decision 105). Board: ThemaOverzicht.
+Kind: code. Size M. Row: portaliq `dem-rm-my-products` (decision 105). Board: ThemeOverview.
 
 ## 1. Schema and case type
 

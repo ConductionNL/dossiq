@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Historie side cards of DqSociaalDomein and DqHandhaving draw compact
+ * The Historie side cards of DqSocialDomain and DqEnforcement draw compact
  * stacked rows: 10px above and below each row, the first 10px under the title.
  *
  * @spec openspec/specs/case-page/spec.md
@@ -20,14 +20,14 @@ const advice = readJson('src', 'manifest.json').pages.find((page) => page.id ===
 const sideCard = (config, id) => config.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)
 
 describe('the Historie side cards with compact rows', () => {
-	it('draws the social case history compact, as DqSociaalDomein does', () => {
+	it('draws the social case history compact, as DqSocialDomain does', () => {
 		const history = sideCard(caseDetail, 'side-social-history')
 		expect(history.type).toBe('audit-trail')
 		expect(history.content.layout).toBe('stacked')
 		expect(history.content.density).toBe('compact')
 	})
 
-	it('draws the enforcement advice history compact, as DqHandhaving does', () => {
+	it('draws the enforcement advice history compact, as DqEnforcement does', () => {
 		const history = sideCard(advice, 'side-history')
 		expect(history.type).toBe('audit-trail')
 		expect(history.content.layout).toBe('stacked')

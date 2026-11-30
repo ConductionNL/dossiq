@@ -4,7 +4,7 @@
  * Dossiq DisplaySettingsInitialStateListener.
  *
  * Hands the page the date format and the beta switches the General tab saves
- * (board DqInstellingenAlgemeen), read on every page load so a change shows
+ * (board DqSettingsGeneral), read on every page load so a change shows
  * on the next load without waiting for a cache.
  *
  * @category Listener

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * pipelinq on the case: the boards DqZaakContactmomenten, DqZaakPartijen and
- * DqZaaktype as they run on an instance that HAS pipelinq.
+ * DqCaseType as they run on an instance that HAS pipelinq.
  *
  * Every assertion reads the outcome back over the API that owns it (dossiq's
  * PipelinqCaseController, which answers through pipelinq), because the thing

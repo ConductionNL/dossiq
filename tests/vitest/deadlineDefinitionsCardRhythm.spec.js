@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqBeheerGeavanceerd "AWB-termijndefinities": the calendar line is the
+ * Board DqAdminAdvanced "AWB-termijndefinities": the calendar line is the
  * card's second paragraph, 14px muted at 1.5 with the button 16px under it,
  * and the table ends the card on its 20px padding.
  */
@@ -24,7 +24,7 @@ function rule(selector) {
 	return style.slice(at, style.indexOf('}', at))
 }
 
-describe('the AWB term definitions card (DqBeheerGeavanceerd)', () => {
+describe('the AWB term definitions card (DqAdminAdvanced)', () => {
 	it('sets the calendar line 14px muted at 1.5, 16px above the button', () => {
 		const line = rule('.deadline-definitions-tab__calendar')
 		expect(line).toContain('color: var(--color-text-maxcontrast);')

@@ -46,7 +46,7 @@ penalty (`case-type-penalty-on-late-decision`). What is still named after the pr
 
 ## Users keep
 
-- The DqTermijnen penalty audit and its Finance column, the quarterly report.
+- The DqDeadlines penalty audit and its Finance column, the quarterly report.
 - Raising the leges for the intake channel, sending the payment link, recording a counter payment.
 - The payment state on the case and in the case list.
 - The objection that withdraws a payout and raises the new amount.

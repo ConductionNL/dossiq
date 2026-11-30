@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws a task's title and its subject in full, over two or three lines ("Bezwaarschrift aanvullen bij
+Board DqTasks draws a task's title and its subject in full, over two or three lines ("Bezwaarschrift aanvullen bij
 de indiener"), rows about 99px high. The list cut both to one line ("Documenten be...", "Verlichting fietspad ...").
 
 ## What changes

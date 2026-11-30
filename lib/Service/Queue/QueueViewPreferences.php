@@ -219,7 +219,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) JsonPreference is a stateless reader shared by the queue preference stores.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function storedHidden(string $userId): array {
 		try {
@@ -232,7 +232,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 			$raw = '';
 		}
 
-		$decoded = JsonPreference::decode(raw: $raw);
+		$decoded = (new JsonPreference())->decode(raw: $raw);
 
 		$map = [];
 		foreach ($decoded as $group => $day) {

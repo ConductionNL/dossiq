@@ -90,13 +90,13 @@ final class StatusPublicLabels {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public static function publicLabelOf(array $statusType): string {
-		$label = self::textOf(value: ($statusType['publicLabel'] ?? null));
+	public function publicLabelOf(array $statusType): string {
+		$label = $this->textOf(value: ($statusType['publicLabel'] ?? null));
 		if ($label !== '') {
 			return $label;
 		}
 
-		return self::textOf(value: ($statusType['name'] ?? null));
+		return $this->textOf(value: ($statusType['name'] ?? null));
 	}//end publicLabelOf()
 
 	/**
@@ -112,8 +112,8 @@ final class StatusPublicLabels {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public static function publicDescriptionOf(array $statusType): string {
-		return self::textOf(value: ($statusType['publicDescription'] ?? null));
+	public function publicDescriptionOf(array $statusType): string {
+		return $this->textOf(value: ($statusType['publicDescription'] ?? null));
 	}//end publicDescriptionOf()
 
 	/**
@@ -139,9 +139,10 @@ final class StatusPublicLabels {
 	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
-	public static function textOf(mixed $value, string $language = ''): string {
+	public function textOf(mixed $value, string $language = ''): string {
 		// The one reading lives in LanguageMapText, which classes that need it
-		// receive by injection; this static form stays for the row helpers here.
+		// receive by injection; this instance form stays for the row helpers here
+		// (method-decomposition: no caller reaches this class statically).
 		return (new LanguageMapText())->textOf(value: $value, language: $language);
 	}//end textOf()
 
@@ -159,7 +160,7 @@ final class StatusPublicLabels {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public static function labelOnCase(array $case): string {
+	public function labelOnCase(array $case): string {
 		return trim((string)($case[self::CASE_LABEL_FIELD] ?? ''));
 	}//end labelOnCase()
 
@@ -172,7 +173,7 @@ final class StatusPublicLabels {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public static function descriptionOnCase(array $case): string {
+	public function descriptionOnCase(array $case): string {
 		return trim((string)($case[self::CASE_DESCRIPTION_FIELD] ?? ''));
 	}//end descriptionOnCase()
 }//end class

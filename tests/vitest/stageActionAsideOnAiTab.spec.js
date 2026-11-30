@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakAssistent: beside the AI oversight tab the header has no "Volgende
+ * DqCaseAssistant: beside the AI oversight tab the header has no "Volgende
  * stap"; the what-now card stands aside there and so does the stage action
  * (it stays under Meer). Needs nextcloud-vue feat/stage-primary-follows-tab.
  */

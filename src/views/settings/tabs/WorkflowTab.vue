@@ -1,6 +1,6 @@
 <template>
 	<div class="workflow-tab">
-		<!-- The flow page's header row (board DqZaaktypeFlow): case type, version, Check, More, Save -->
+		<!-- The flow page's header row (board DqCaseTypeFlow): case type, version, Check, More, Save -->
 		<header v-if="boardHeader" class="workflow-tab__header" data-testid="workflow-flow-header">
 			<h2 class="workflow-tab__title" data-testid="workflow-flow-title">
 				{{ caseTypeTitle }}
@@ -182,7 +182,7 @@
 			{{ versionNotice }}
 		</div>
 
-		<!-- Canvas | List switch (board DqZaaktypeFlow) -->
+		<!-- Canvas | List switch (board DqCaseTypeFlow) -->
 		<div
 			v-if="selectedVersionId"
 			class="workflow-tab__views"
@@ -255,7 +255,7 @@ export default {
 			required: true,
 		},
 
-		/** Draw the flow page's header row (board DqZaaktypeFlow) instead of the toolbar buttons. */
+		/** Draw the flow page's header row (board DqCaseTypeFlow) instead of the toolbar buttons. */
 		boardHeader: {
 			type: Boolean,
 			default: false,

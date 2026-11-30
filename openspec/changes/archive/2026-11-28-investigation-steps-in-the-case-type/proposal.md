@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein shows an "Onderzoek 2" tab. Ruben decided (23 Oct) that
+Board DqSocialDomain shows an "Onderzoek 2" tab. Ruben decided (23 Oct) that
 investigation steps live in the case type, not in a schema of their own.
 
 ## What changes

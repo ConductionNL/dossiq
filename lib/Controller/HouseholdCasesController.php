@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The other cases of a case's household (board DqSociaalDomein).
+ * The other cases of a case's household (board DqSocialDomain).
  *
  * GET  /api/cases/{caseId}/household-cases         the household's cases in this domain the reader may open,
  *                                                   then what the reader looked up in other domains this session

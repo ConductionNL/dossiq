@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakBetrokkenen draws different words for one party in its two
+ * Board DqCaseParties draws different words for one party in its two
  * cards. Partijen prints the person's details from the party link's note,
  * led by the word for the person's kind ("Contact · Lindelaan 14 · ingelogd
  * met DigiD", "Organisatie · KvK ...", "Collega · ..."). Rollen prints the

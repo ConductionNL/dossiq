@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype Versies: Concept, Actief or Vastgezet per version; a published
+ * DqCaseType Versies: Concept, Actief or Vastgezet per version; a published
  * version ends with a note and "Nieuwe versie maken", a draft with
  * "Publiceren".
  */

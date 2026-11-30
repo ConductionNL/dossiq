@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakAssistent draws the AI-toezicht tab with three things: a table of what the assistant did on the case, a
+DqCaseAssistant draws the AI-toezicht tab with three things: a table of what the assistant did on the case, a
 "Macro's" card, and the assistant chat. The tab (case-assistant-tab) held only the chat.
 
 ## What changes

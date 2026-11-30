@@ -16,7 +16,7 @@ their own styles outside the app page too.
 - **GIVEN** a person on Settings > Personal > Dossiq
 - **WHEN** the "Which notices reach me" table renders
 - **THEN** the section "Meldingen" (en "Notifications") shows the table with the columns "In Nextcloud" and "Per e-mail"
-- **AND** the bundling choice sits behind the disclosure "Bundeling en testbericht", as board DqPersoonlijkeInstellingen draws it
+- **AND** the bundling choice sits behind the disclosure "Bundeling en testbericht", as board DqPersonalSettings draws it
 - **AND** the scope picker shows its whole label and value
 
 ### Requirement: The personal settings open with the views in my menu
@@ -24,7 +24,7 @@ their own styles outside the app page too.
 The user settings dialog SHALL draw the library's Views in my menu section (`views`) first, before dossiq's own
 sections, where the case type picker was.
 
-#### Scenario: DqPersoonlijkeInstellingen
+#### Scenario: DqPersonalSettings
 
 - **GIVEN** a user opens Persoonlijke instellingen
 - **THEN** the first section is "Weergaven in mijn menu", listing their pinned views with "Uit menu halen" and a

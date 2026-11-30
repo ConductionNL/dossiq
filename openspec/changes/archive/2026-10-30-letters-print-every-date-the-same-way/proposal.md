@@ -10,7 +10,7 @@ A resident's receipt in the portal read "Wij hebben uw aanvraag ontvangen op 15-
 
 ## Why
 
-Found in the live test of the Zuiddrecht demo portal on 13 and 14 October 2026: every Ontvangstbevestiging in Sanne's messages showed two formats side by side. The boards BerichtDetail and Berichten write dates in full ("Ontvangen op 7 oktober 2026", "Bezwaar maken kan tot en met 18 november 2026", "U hoort uiterlijk 1 november van ons").
+Found in the live test of the Zuiddrecht demo portal on 13 and 14 October 2026: every Ontvangstbevestiging in Sanne's messages showed two formats side by side. The boards MessageDetail and Berichten write dates in full ("Ontvangen op 7 oktober 2026", "Bezwaar maken kan tot en met 18 november 2026", "U hoort uiterlijk 1 november van ons").
 
 ## What changes
 
@@ -19,4 +19,4 @@ Found in the live test of the Zuiddrecht demo portal on 13 and 14 October 2026: 
 
 ## Screens
 
-BerichtDetail and Berichten (`screens-src/zuiddrecht/`): the message text follows their date style. No layout change.
+MessageDetail and Berichten (`screens-src/zuiddrecht/`): the message text follows their date style. No layout change.

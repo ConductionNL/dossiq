@@ -8,7 +8,7 @@ Adoption of the fleet change `admin-settings-tabs` (hydra#797, ADR-004 Settings)
 - An address in the old form (`?tab=<id>`, optionally followed by `#section-<x>`) still opens that tab: the settings entry rewrites it to `#<id>` before the page mounts, and scrolls to the section the old address named once its tab has drawn. The manifest, `connections.json` and the in-page links keep working unchanged.
 - The separate `EmailSettings` panel (an empty form registered only to delegate the mailbox keys) is folded into the page's own delegation: `AdminSettings::getAuthorizedAppConfig()` now hands out the mailbox keys of the `mail` tab, and `appinfo/info.xml` registers one admin panel.
 
-The tabs and their ids stay as the boards draw them (DqInstellingenAlgemeen, DqBeheerinstellingen, DqBeheerGeavanceerd, DqVthInstellingen).
+The tabs and their ids stay as the boards draw them (DqSettingsGeneral, DqAdminSettings, DqAdminAdvanced, DqVthSettings).
 
 ## Scope
 

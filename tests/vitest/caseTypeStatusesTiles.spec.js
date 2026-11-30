@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeOverzicht "Statussen": the statuses in order as two columns of
+ * DqCaseTypeOverview "Statussen": the statuses in order as two columns of
  * framed tiles, each with its colour dot, its name and what it marks at the
  * end (Start, Term suspended, End), and a line under them saying where colour
  * and order apply.

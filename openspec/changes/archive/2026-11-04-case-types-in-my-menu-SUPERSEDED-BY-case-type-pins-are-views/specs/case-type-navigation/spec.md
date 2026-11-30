@@ -80,7 +80,7 @@ dossiq SHALL keep, per user, an ordered list of case type uuids in the IConfig u
 
 ### Requirement: REQ-CTN-005 — Case types in my menu is a section of Nextcloud's personal settings
 
-dossiq SHALL offer the choice as a section "Case types in my menu" inside its existing Nextcloud personal settings section (`ISettings` personal form of the `dossiq` `IIconSection`), not on an app route, as the board `DqPersoonlijkeInstellingen` draws it. The section SHALL list the chosen case types in order, each with a move handle and a remove button, and offer a picker "Add case type" that appends a case type at the bottom. Every change SHALL be saved at once. Reordering SHALL work by dragging the handle and by Arrow up / Arrow down on the focused handle; the handle's accessible name SHALL state the row's position ("Woo requests, move, now 1 of 3") and a polite live region SHALL announce the new position after a move.
+dossiq SHALL offer the choice as a section "Case types in my menu" inside its existing Nextcloud personal settings section (`ISettings` personal form of the `dossiq` `IIconSection`), not on an app route, as the board `DqPersonalSettings` draws it. The section SHALL list the chosen case types in order, each with a move handle and a remove button, and offer a picker "Add case type" that appends a case type at the bottom. Every change SHALL be saved at once. Reordering SHALL work by dragging the handle and by Arrow up / Arrow down on the focused handle; the handle's accessible name SHALL state the row's position ("Woo requests, move, now 1 of 3") and a polite live region SHALL announce the new position after a move.
 
 #### Scenario: A case handler adds, orders and removes case types
 - **GIVEN** a case handler on Personal settings, Dossiq

@@ -1,7 +1,7 @@
 # Screens
 
-- dossiq/DqDocumentGenereren document genereren https://identity.conduction.nl/screens/board?id=dossiq/DqDocumentGenereren
-- dossiq/DqZaakBesluiten zaak, besluiten https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBesluiten
-- filinq/FqSjabloon beschikkingssjablonen https://identity.conduction.nl/screens/board?id=filinq/FqSjabloon
+- dossiq/DqGenerateDocument document genereren https://identity.conduction.nl/screens/board?id=dossiq/DqGenerateDocument
+- dossiq/DqCaseDecisions zaak, besluiten https://identity.conduction.nl/screens/board?id=dossiq/DqCaseDecisions
+- filinq/FqTemplate beschikkingssjablonen https://identity.conduction.nl/screens/board?id=filinq/FqTemplate
 
 Components: CnActionButtons, CnActionDialog, CnActionsMenu, CnAppNav, CnAuditTrailCard, CnBreadcrumbs, CnBuildiqEditButton, CnChoiceCards, CnConfirmDialog, CnDetailCard, CnDetailGrid, CnDetailPage, CnFormDialog, CnLockedBanner, CnMapWidget, CnNextStepCard, CnNoteCard, CnProgressBar, CnRecordListWidget, CnRelatedCollections, CnStatusBadge, CnTabs, CnTimelineStages, CnVersionHistory

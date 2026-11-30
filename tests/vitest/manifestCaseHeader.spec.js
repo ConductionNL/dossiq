@@ -295,8 +295,8 @@ describe('CaseDetail — the tab strip reads in work order (task 4.1)', () => {
 	}
 
 	it('is the work a handler does, in order, and nothing else', () => {
-		// REQ-CDV-16: the five everyday tabs lead (boards DqZaak), the rest
-		// follow under More (DqZaakMeer). The whole strip, as an exact list.
+		// REQ-CDV-16: the five everyday tabs lead (boards DqCase), the rest
+		// follow under More (DqCaseMore). The whole strip, as an exact list.
 		expect(tabs().map((tab) => tab.widgetId)).toEqual([
 			'case-data-panel',
 			'case-files',

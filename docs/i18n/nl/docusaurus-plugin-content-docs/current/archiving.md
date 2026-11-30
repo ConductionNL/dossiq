@@ -19,13 +19,13 @@ De film duurt 45 seconden en heeft geen gesproken tekst.
 
 | Wat | Hoe het werkt | Scherm |
 |---|---|---|
-| Waardering en bewaartermijn | Het resultaat van de zaak bepaalt de selectielijstklasse, en daarmee de bewaartermijn. De meegeleverde regels volgen de VNG-selectielijst 2020. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Archiveren | Je archiveert de zaak volgens het zaaktype, met een reden. Dossiq controleert eerst of resultaat, besluit en publicatie klaar zijn. | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchiveren) |
-| Metadata | Elke zaak en elk document draagt de metadata die het archief vraagt, volgens MDTO en TMLO. Je vult ze tijdens het werk, niet achteraf. | [Zaak, documenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakDocumenten) |
-| Bewaarplicht bij bezwaar en beroep | Loopt er een bezwaar of beroep, dan bevriest dossiq de zaak. Niets wordt vernietigd of overgebracht tot de procedure klaar is. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Vernietiging | Is de bewaartermijn om, dan komt de zaak op een vernietigingslijst. Vernietigen gebeurt na akkoord en laat een spoor achter. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Overbrenging naar het e-Depot | Blijvend te bewaren zaken gaan als pakket (SIP) met MDTO-metadata naar het e-Depot. Je houdt een bewijs van overbrenging. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakArchivering) |
-| Verantwoording | Elke handeling op de zaak staat in de historie, ook wie de zaak inzag. | [Zaak, historie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqZaakHistorie) |
+| Waardering en bewaartermijn | Het resultaat van de zaak bepaalt de selectielijstklasse, en daarmee de bewaartermijn. De meegeleverde regels volgen de VNG-selectielijst 2020. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Archiveren | Je archiveert de zaak volgens het zaaktype, met een reden. Dossiq controleert eerst of resultaat, besluit en publicatie klaar zijn. | [Archiveren](https://identity.conduction.nl/screens/board.html?id=dossiq/DqArchive) |
+| Metadata | Elke zaak en elk document draagt de metadata die het archief vraagt, volgens MDTO en TMLO. Je vult ze tijdens het werk, niet achteraf. | [Zaak, documenten](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseDocuments) |
+| Bewaarplicht bij bezwaar en beroep | Loopt er een bezwaar of beroep, dan bevriest dossiq de zaak. Niets wordt vernietigd of overgebracht tot de procedure klaar is. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Vernietiging | Is de bewaartermijn om, dan komt de zaak op een vernietigingslijst. Vernietigen gebeurt na akkoord en laat een spoor achter. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Overbrenging naar het e-Depot | Blijvend te bewaren zaken gaan als pakket (SIP) met MDTO-metadata naar het e-Depot. Je houdt een bewijs van overbrenging. | [Zaak, archivering en bewaring](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseArchiving) |
+| Verantwoording | Elke handeling op de zaak staat in de historie, ook wie de zaak inzag. | [Zaak, historie](https://identity.conduction.nl/screens/board.html?id=dossiq/DqCaseHistory) |
 
 ## Wat we met Haarlem bouwen
 

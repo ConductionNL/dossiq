@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A board card that opens on the rule rows starts 12px under its title, not
- * 0.15em higher as for a first line of text (r31 DqZaaktypeOverzicht Regels
+ * 0.15em higher as for a first line of text (r31 DqCaseTypeOverview Regels
  * gapBelowTitle 27.2 vs 29.5). Read from the component's style.
  *
  * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules

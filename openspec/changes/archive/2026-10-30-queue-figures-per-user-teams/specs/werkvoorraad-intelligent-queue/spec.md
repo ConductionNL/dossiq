@@ -15,7 +15,7 @@ a handler whose team is one of the reader's teams. A reader's teams SHALL be the
 reader's groups and are no ancestor of another such role; the admin group SHALL never be a team. For a reader in no
 team all three SHALL count without a team filter.
 
-#### Scenario: DqTeamwachtrij
+#### Scenario: DqTeamQueue
 
 - GIVEN Pieter in the groups admin, zuiddrecht-medewerkers, zuiddrecht-woo-en-informatie and zuiddrecht-vergunningen
 - THEN his teams are Woo en informatie and Vergunningen, and the tile, the list total and the badge read the same number

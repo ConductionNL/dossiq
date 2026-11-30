@@ -2,7 +2,7 @@
 
 ## What the board draws
 
-The third phone of DqInspectie, "Synchroniseren", under the outbox cards:
+The third phone of DqInspection, "Synchroniseren", under the outbox cards:
 
 - A white card, 1px line, 12px radius, 12px 14px padding, 8px between its parts.
 - Title, bold 15px: "Conflict: welke tekst houdt u?"

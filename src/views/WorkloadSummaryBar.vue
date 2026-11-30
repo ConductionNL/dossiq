@@ -80,7 +80,7 @@ export default {
 		/**
 		 * What the strip draws: `all` (heading and chips), `heading` (title
 		 * and hint, under the page header) or `chips` (the name chips, at the
-		 * start of the toolbar row, board DqAanMijToegewezen).
+		 * start of the toolbar row, board DqAssignedToMe).
 		 */
 		part: {
 			type: String,
@@ -203,7 +203,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* Board DqAanMijToegewezen: an 18px title over a 14px hint, 2px apart, on the
+/* Board DqAssignedToMe: an 18px title over a 14px hint, 2px apart, on the
    normal line height; the page's gap is the only space below it. */
 .workload-summary--heading {
 	margin-bottom: 0;

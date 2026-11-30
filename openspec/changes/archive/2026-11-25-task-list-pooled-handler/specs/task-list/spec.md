@@ -13,7 +13,7 @@
 The Tasks list SHALL show, for a task nobody holds, the team it is offered to in the Behandelaar column, as
 "<team>, niet geclaimd" with the team's initials.
 
-#### Scenario: DqTaken
+#### Scenario: DqTasks
 
 - **GIVEN** an unclaimed task offered to the group "Team Woo"
 - **THEN** its Behandelaar cell reads "TW  Team Woo, niet geclaimd"

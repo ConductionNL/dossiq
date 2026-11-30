@@ -74,7 +74,7 @@ The case detail view SHALL display a "Sub-cases" section
 #### Scenario: Parent case with no sub-cases shows empty state
 
 - **WHEN** user views a case that has no sub-cases but whose case type has `subCaseTypes` configured
-- **THEN** the "Sub-cases" section MUST display an empty state message: "Nog geen deelzaken." (No sub-cases yet), as board DqZaakGerelateerd draws it
+- **THEN** the "Sub-cases" section MUST display an empty state message: "Nog geen deelzaken." (No sub-cases yet), as board DqCaseRelated draws it
 - **AND** the "Create Sub-case" button MUST be visible
 
 #### Scenario: Case without sub-case type support hides section
@@ -103,7 +103,7 @@ The case detail view SHALL display a "Sub-cases" section
 
 When viewing a sub-case (a case with a non-null `parentCase`), the system SHALL add the parent case's number to
 
-**Feature tier**: V1 the case page's trail under the title (case-dashboard-view REQ-CDV-15), between "Alle zaken" and the sub-case's own number, as a link back to the parent case. The trail follows board DqZaak's pattern; it never repeats a case title.
+**Feature tier**: V1 the case page's trail under the title (case-dashboard-view REQ-CDV-15), between "Alle zaken" and the sub-case's own number, as a link back to the parent case. The trail follows board DqCase's pattern; it never repeats a case title.
 
 #### Scenario: Sub-case shows its parent in the trail
 

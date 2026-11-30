@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqPersoonlijkeInstellingen and DqZijbalk: Pieter's Woo-verzoeken view.
+ * Example data for DqPersonalSettings and DqSidebar: Pieter's Woo-verzoeken view.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

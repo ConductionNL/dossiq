@@ -121,7 +121,7 @@ describe('the simple profile', () => {
 	const built = build(simpleFile)
 	const main = section(built.menu, 'main')
 
-	it('shows nine fixed entries, the first group without a caption as on DqZijbalk, in the order of the design', () => {
+	it('shows nine fixed entries, the first group without a caption as on DqSidebar, in the order of the design', () => {
 		expect(main.map((entry) => entry.id)).toEqual([
 			'Dashboard',
 			'WorkGroup',
@@ -198,7 +198,7 @@ describe('the simple profile', () => {
 			route: 'Cases',
 			query: { savedView: 'default:team-queue' },
 		})
-		// The Werkbord is the Cases list in its board view (board DqWerkbord).
+		// The Werkbord is the Cases list in its board view (board DqWorkBoard).
 		expect(main.find((entry) => entry.id === 'WorkflowBoard')).toMatchObject({
 			label: 'Work board',
 			route: 'Cases',
@@ -238,7 +238,7 @@ describe('the simple profile', () => {
 			logo: '@theming.emblem|@theming.logo',
 		})
 		// The set's emblem (thematiq `nldesign.logos.emblem`, the shield on
-		// DqZijbalk) wins; the wordmark stands in when a set ships none.
+		// DqSidebar) wins; the wordmark stands in when a set ships none.
 		const withEmblem = buildProfiledManifest(
 			buildManifest,
 			manifest(),
@@ -291,7 +291,7 @@ describe('the simple profile', () => {
 	})
 
 	it('draws the sidebar of the design: New case, two counts and help, no day close card', () => {
-		// DqZijbalk: a solid "Nieuwe zaak" button under the brand, a count
+		// DqSidebar: a solid "Nieuwe zaak" button under the brand, a count
 		// beside My work and the team queue and "Hulp en uitleg" in the
 		// footer. All are nextcloud-vue 2.64.0 opt-ins; the full profile
 		// declares none of them. The "Dag afsluiten" card the board draws
@@ -345,7 +345,7 @@ describe('the simple profile', () => {
 		expect(built.nav.help).toBeUndefined()
 		expect(iconsSource).toContain('\n\tHelpCircleOutline,\n')
 
-		// DqZijbalk's footer is the settings foldout over "Hulp en uitleg" and
+		// DqSidebar's footer is the settings foldout over "Hulp en uitleg" and
 		// nothing else (nextcloud-vue 2.65.0 `nav.footer`): Store, Reports and
 		// the roadmap move into the foldout, not out of reach. The foldout
 		// keeps the library's own label, "Advanced" ("Geavanceerd").
@@ -420,7 +420,7 @@ describe('the simple profile', () => {
 				}
 			}
 			// The My work page draws its links as pills on the view-switch
-			// row (`viewLinks`, nextcloud-vue 2.79.0), as DqMijnWerk does.
+			// row (`viewLinks`, nextcloud-vue 2.79.0), as DqMyWork does.
 			for (const link of page.config?.viewLinks ?? []) {
 				linked.add(typeof link.route === 'string' ? link.route : link.route?.name)
 			}
@@ -445,7 +445,7 @@ describe('the simple profile', () => {
 				.find((page) => page.id === pageId)
 				.config.headerActions.map((action) => action.id)
 
-		// DqMijnWerk: the three links are pills on the switch row, not
+		// DqMyWork: the three links are pills on the switch row, not
 		// buttons in the header.
 		expect(actionIds(built, 'MyWorkHome')).toEqual(['new-case'])
 		expect(
@@ -477,13 +477,13 @@ describe('the simple profile', () => {
 	// 69 -> 67: tenancy step 5 retires the Tenants and TenantDetail pages.
 	// 67 -> 68: woo-delivered-set-is-a-record adds one page.
 	// 68 -> 67: the Workflow board page retires; `/workflow-board` redirects to the Cases board.
-	// 67 -> 70: data subject requests, contracts and suppliers get their lists (DqPrivacy, DqContracten).
-	// 70 -> 71: the Postvak (board DqPostvak) adds one page.
-	// 71 -> 72: the catalogue gets a page (DqCatalogus).
-	// 72 -> 73: the field inspection view (DqInspectie).
-	// 73 -> 74: search results over cases, objects and documents (DqZoekresultaten).
+	// 67 -> 70: data subject requests, contracts and suppliers get their lists (DqPrivacy, DqContracts).
+	// 70 -> 71: the Postvak (board DqInbox) adds one page.
+	// 71 -> 72: the catalogue gets a page (DqCatalogue).
+	// 72 -> 73: the field inspection view (DqInspection).
+	// 73 -> 74: search results over cases, objects and documents (DqSearchResults).
 	// 74 -> 76: the organisations on this environment get a list and a page (DqTenant).
-	// 76 -> 77: the departments and staff get a page (DqAfdelingen).
+	// 76 -> 77: the departments and staff get a page (DqDepartments).
 	// 77 -> 78: the redaction page of a case (DqLakken).
 	// 78 -> 82: the parts of a case type without an editor of their own (result, role, document and decision type) get a page each.
 	// 82 -> 81: the CaseMap page retires; `/map` redirects to the Cases map view.
@@ -493,7 +493,7 @@ describe('the simple profile', () => {
 	// 75 -> 74: SubstitutionAdmin retires; `/substitution-admin` goes to the admin settings.
 	// 75 -> 74: ReIntegratieTrajecten retires; re-integration pathways are cases of their own case type.
 	// 74 -> 73: CasesDeleted retires; a case is never deleted (cases-are-archival-no-delete).
-	// 73 -> 74: the supervision plan gets a page (DqToezichtplan), reached from Reports (supervision-plan-page).
+	// 73 -> 74: the supervision plan gets a page (DqSupervisionPlan), reached from Reports (supervision-plan-page).
 	// 74 -> 75: a supplier gets a detail page with its messages (supplier-portal-reads-its-collections).
 	// 75 -> 73: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies (page-topology-cleanup D2.2).
 	it('builds the same 73 pages as the full profile, so every route stays', () => {

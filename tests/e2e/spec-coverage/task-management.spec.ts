@@ -157,7 +157,7 @@ test.describe('Task Management spec coverage', () => {
 		page,
 	}) => {
 		await page.goto('/index.php/apps/dossiq/tasks')
-		// The list opens on this month's deadlines (board DqTaken, the page's
+		// The list opens on this month's deadlines (board DqTasks, the page's
 		// defaultFilters dueAt @monthStart..@monthEnd) as a removable chip. The
 		// seeded task is due far out on purpose, so lift the window first, as
 		// a reader would, to see every task.

@@ -47,7 +47,7 @@ Tier: V1. Kind: code. Row: opencatalogi `wr-search-sources`.
   - vitest: the dialog calls the unified search API per platform source and the
     dossiq endpoint for integriq
   - `npm run check:manifest` and `npm run lint` exit 0
-  - done: `tests/vitest/gatherDocumentsDialog.spec.js`; board DqZaakDialogen gains the dialog in
+  - done: `tests/vitest/gatherDocumentsDialog.spec.js`; board DqCaseDialogs gains the dialog in
     design-system#180.
 - [x] 3.2 `tests/e2e/woo-gather-documents.spec.ts`: a handler searches files,
   adds two, and finds them outstanding for assessment; citing the scenarios.

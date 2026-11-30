@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqContact and DqOrganisatie: the people and organisations
+ * Example data for DqContact and DqOrganisation: the people and organisations
  * of the Zuiddrecht set describe who they are, as the boards draw them,
  * without a "Voorbeeld… Geen echte…" line. The set and its tenant already say
  * the data is a demo.
@@ -61,7 +61,7 @@ class ZuiddrechtPartiesCarryNoDemoMarkerTest extends TestCase {
 	}//end testNoDescriptionCarriesTheDemoMarker()
 
 	/**
-	 * Sanne and Buurtvereniging Oost read as DqContact and DqOrganisatie draw them.
+	 * Sanne and Buurtvereniging Oost read as DqContact and DqOrganisation draw them.
 	 *
 	 * @return void
 	 */

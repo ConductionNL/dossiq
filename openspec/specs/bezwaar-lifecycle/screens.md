@@ -1,7 +1,7 @@
 # Screens
 
-- dossiq/DqZaak zaak https://identity.conduction.nl/screens/board?id=dossiq/DqZaak
-- dossiq/DqZaakBesluiten zaak, besluiten https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBesluiten
-- dossiq/DqZaken alle zaken https://identity.conduction.nl/screens/board?id=dossiq/DqZaken
+- dossiq/DqCase zaak https://identity.conduction.nl/screens/board?id=dossiq/DqCase
+- dossiq/DqCaseDecisions zaak, besluiten https://identity.conduction.nl/screens/board?id=dossiq/DqCaseDecisions
+- dossiq/DqCases alle zaken https://identity.conduction.nl/screens/board?id=dossiq/DqCases
 
 Components: CnActionButtons, CnActionDialog, CnActionsBar, CnActionsMenu, CnAppNav, CnBreadcrumbs, CnBuildiqEditButton, CnChoiceCards, CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage, CnFilterBar, CnFormDialog, CnIndexPage, CnMapWidget, CnMassActionBar, CnNextStepCard, CnNoteCard, CnPagination, CnPresenceAvatars, CnProgressBar, CnQuickFilterBar, CnRecordListWidget, CnRelatedCollections, CnRowActions, CnStatusBadge, CnTabs, CnTimelineStages

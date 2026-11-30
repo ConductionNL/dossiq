@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqCatalogus (the Objecttypen page under Geavanceerd) says where an object type is used in case types: "Boom ·
+Board DqCatalogue (the Objecttypen page under Geavanceerd) says where an object type is used in case types: "Boom ·
 Gebruikt in 3 zaaktypen". Live counts cases ("27 zaken"). A case type does not declare its object types, so the
 number was left out; the coordinator decided on 24 Oct to derive it from the cases that link the type.
 

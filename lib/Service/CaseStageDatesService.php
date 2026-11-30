@@ -4,7 +4,7 @@
  * Dossiq Case Stage Dates Service
  *
  * The day a case first reached each of its statuses, read from the case's own
- * statusRecord chain. The stage bar of the case page (DqZaak) draws it under
+ * statusRecord chain. The stage bar of the case page (DqCase) draws it under
  * each step; the case type's blueprint cannot say it, because a blueprint
  * describes the TYPE and a reached date belongs to one CASE.
  *

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The personal queue page as DqUwWachtrij draws it: the header carries
+ * The personal queue page as DqYourQueue draws it: the header carries
  * "Iets inplannen" and the buildiq square, no Actions menu, and the
  * planning dialog addresses the reader as "u", as every Dq board does.
  *
@@ -20,7 +20,7 @@ const queue = readJson('src', 'manifest.json').pages.find((page) => page.id === 
 const nl = readJson('l10n', 'nl.json').translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 
-describe('DqUwWachtrij', () => {
+describe('DqYourQueue', () => {
 	it('shows no Actions menu in the header', () => {
 		expect(queue.config.showActionsMenu).toBe(false)
 	})

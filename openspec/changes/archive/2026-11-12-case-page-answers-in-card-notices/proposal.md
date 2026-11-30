@@ -2,7 +2,7 @@
 
 ## Why
 
-The case page boards (DqZaakTaken, DqZaakGerelateerd, DqZaakBetrokkenen) show the result of an act inside the card
+The case page boards (DqCaseTasks, DqCaseRelated, DqCaseParties) show the result of an act inside the card
 that ran it, as an inline notice, instead of a toast. The nc-vue cards read a `notice` from the answer (the A1 card
 notice envelope: `{ variant, role, title, text }`). The task, link and share endpoints did not answer one, there was
 no cancel verb on the case's task route, the RGBZ rule that a case hangs as the subject under one case only was not

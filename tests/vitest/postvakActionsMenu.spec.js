@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The inbox draws "Acties" beside Downloaden, as board DqPostvak does. The
+ * The inbox draws "Acties" beside Downloaden, as board DqInbox does. The
  * menu was declared with nothing in it (the page has no header actions), so
  * the library left it out; it now holds Refresh and the documentation.
  *

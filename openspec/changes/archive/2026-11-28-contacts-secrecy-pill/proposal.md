@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqContacten draws "Geheimhouding" beside the BSN of a resident whose data is protected (`indicatieGeheim`), so a
+Board DqContacts draws "Geheimhouding" beside the BSN of a resident whose data is protected (`indicatieGeheim`), so a
 handler sees it in the list before opening the person.
 
 ## What changes

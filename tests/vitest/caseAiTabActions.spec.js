@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakAssistent: on the AI-toezicht tab the case page draws no "what now"
+ * DqCaseAssistant: on the AI-toezicht tab the case page draws no "what now"
  * card and one quick action, Bericht. The other quick actions stay in the
  * Actions menu there.
  */

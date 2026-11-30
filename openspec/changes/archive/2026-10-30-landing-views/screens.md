@@ -1,4 +1,4 @@
 # Screens
 
-- DqMijnWerk https://identity.conduction.nl/screens/board?id=dossiq/DqMijnWerk
-- DqMijnTeam https://identity.conduction.nl/screens/board?id=dossiq/DqMijnTeam
+- DqMyWork https://identity.conduction.nl/screens/board?id=dossiq/DqMyWork
+- DqMyTeam https://identity.conduction.nl/screens/board?id=dossiq/DqMyTeam

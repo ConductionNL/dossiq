@@ -4,7 +4,7 @@
  *
  * A case type that processes special categories of personal data names them
  * (`caseType.specialDataCategories`), and its cases show one warning card per
- * category at the top of the side column (DqSociaalDomein "Bijzondere
+ * category at the top of the side column (DqSocialDomain "Bijzondere
  * persoonsgegevens: gezondheid."). Every category the register allows has its
  * card, every card names a category the register allows, and Melding
  * Jeugdwet lists health.

@@ -187,7 +187,7 @@ export default {
 
 	computed: {
 		/**
-		 * The term field's help, naming the case type's limit when it has one (board DqAanvullingVragen).
+		 * The term field's help, naming the case type's limit when it has one (board DqRequestAdditionalInfo).
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05

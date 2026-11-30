@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqFilterBeheren, DqFilterBewerken, DqFilterVerwijderen, DqFilterInMenu and DqZakenSorteren draw what you can do with a saved view. No requirement described it. Their capability token `saved-filters-manage-and-defaults` resolved to no spec (decision 317).
+Boards DqManageFilters, DqEditFilter, DqDeleteFilter, DqFilterInMenu and DqCasesSort draw what you can do with a saved view. No requirement described it. Their capability token `saved-filters-manage-and-defaults` resolved to no spec (decision 317).
 
 ## What Changes
 

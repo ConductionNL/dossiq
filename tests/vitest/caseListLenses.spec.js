@@ -180,7 +180,7 @@ const CASE_LENSES = [
 	// what this case is waiting on before it can move.
 	'Awaiting payment',
 	'Stuck',
-	// The cases whose term stands still (DqZaken "Opgeschort"): a term clock of
+	// The cases whose term stands still (DqCases "Opgeschort"): a term clock of
 	// the case is paused under Awb 4:5. Last, because it is the newest lens and
 	// the full structure shows only the first four.
 	'Suspended',
@@ -732,7 +732,7 @@ describe('bulk actions on the Cases index', () => {
 		])
 	})
 
-	it('keeps the band to the five buttons DqZaken draws and puts the anonymised export under More', () => {
+	it('keeps the band to the five buttons DqCases draws and puts the anonymised export under More', () => {
 		const inline = actions().filter((action) => action.menu !== true).map((action) => action.id)
 		expect(inline).toEqual(['reassign', 'transition', 'suspend', 'resume', 'extend-term'])
 		expect(actions().find((action) => action.id === 'export-anonymised').menu).toBe(true)

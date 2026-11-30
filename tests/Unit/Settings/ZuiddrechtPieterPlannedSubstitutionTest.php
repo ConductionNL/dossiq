@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqPersoonlijkeInstellingen: Pieter has registered Anouk
+ * Example data for DqPersonalSettings: Pieter has registered Anouk
  * Bakker as his substitute for a coming week of leave, so the Waarneming
  * section lists one planned substitution with Intrekken, as the board draws it.
  *

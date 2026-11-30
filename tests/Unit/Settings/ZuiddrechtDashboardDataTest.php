@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * DqMijnWerk "Vandaag eerst", DqAanMijToegewezen and DqPostvak have something to draw.
+ * DqMyWork "Vandaag eerst", DqAssignedToMe and DqInbox have something to draw.
  *
  * @spec openspec/specs/example-set-dashboard-data/spec.md
  */
@@ -199,7 +199,7 @@ class ZuiddrechtDashboardDataTest extends TestCase {
 		$this->assertSame(expected: $ids, actual: array_values(array_unique($ids)));
 	}//end testTheInboxHoldsSeventeenUnroutedMessages()
 	/**
-	 * Close out your day has Pieter's day to show, as DqDagAfsluiten draws it:
+	 * Close out your day has Pieter's day to show, as DqCloseDay draws it:
 	 * he opened two of his cases and the tree expert's advice task today
 	 * without a note yet, and wrote notes on two other cases and on his
 	 * hearing task, all on the install day.
@@ -256,7 +256,7 @@ class ZuiddrechtDashboardDataTest extends TestCase {
 	}//end testPieterHasWorkedToday()
 
 	/**
-	 * DqTaak: the hearing task is offered to Woo en informatie and carries
+	 * DqTask: the hearing task is offered to Woo en informatie and carries
 	 * Pieter's note of the day before about the committee's days.
 	 *
 	 * @return void

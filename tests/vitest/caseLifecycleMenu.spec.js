@@ -151,7 +151,7 @@ describe('the one lifecycle menu', () => {
 		)
 	})
 
-	// Board DqVolgendeStap: "Eén keer, met een reden. De verzoeker krijgt bericht."
+	// Board DqNextStep: "Eén keer, met een reden. De verzoeker krijgt bericht."
 	it('says beforehand that an extension needs a reason and tells the requester', () => {
 		const once = { ...OPEN, extensionCount: 0, maxExtensions: 1 }
 		const free = { ...OPEN, extensionCount: 0, maxExtensions: null }
@@ -189,7 +189,7 @@ describe('the one lifecycle menu', () => {
 	})
 
 	it('puts the irreversible acts after the ordinary ones', () => {
-		// Board DqVolgendeStap: the moves, Finish, the term gestures, then
+		// Board DqNextStep: the moves, Finish, the term gestures, then
 		// Abort and Archive. A hurried handler should not meet Archive at the
 		// top of a list.
 		const menu = buildActsMenu({

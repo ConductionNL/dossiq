@@ -26,7 +26,7 @@ use OCP\IURLGenerator;
  *
  * A thin wrapper: SuspendTermHandler keeps the logic, and DeadlinePauseService
  * applies the case type's suspension rules. A macro such as "Opschorten voor
- * aanvulling" uses it (DqZaakAssistent).
+ * aanvulling" uses it (DqCaseAssistant).
  *
  * @spec openspec/specs/case-dashboard-view/spec.md#requirement-the-case-schema-ships-the-boards-two-macros
  */

@@ -2,9 +2,9 @@
 
 ## Why
 
-Board dossiq/DqZaaktypeOverzicht draws the case type's Overview as Statussen, Regels, Rechten, then Privacy and
+Board dossiq/DqCaseTypeOverview draws the case type's Overview as Statussen, Regels, Rechten, then Privacy and
 Vertalingen side by side. The page's Overview showed Statuses and Rights only: Privacy and Translations had a place in
-the tab's layout but were not in its widget list, and there was no Rules card. Board DqZaaktype's phase board has
+the tab's layout but were not in its widget list, and there was no Rules card. Board DqCaseType's phase board has
 "Bekijken als flow", which opens the case type's workflow.
 
 ## What changes

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqProcesanalyse: each row of "Where cases get stuck" carries a second
+ * Board DqProcessAnalysis: each row of "Where cases get stuck" carries a second
  * line with the days and visits. A record list drawn as rows reads that line
  * from `meta`; a `text` template is read only by the feed presentation, so the
  * line never showed.
@@ -28,15 +28,15 @@ describe('where cases get stuck', () => {
 		expect(stuck.content.text).toBeUndefined()
 	})
 
-	it('lists the two phases where cases stick most, as board DqProcesanalyse draws them (r33: three)', () => {
+	it('lists the two phases where cases stick most, as board DqProcessAnalysis draws them (r33: three)', () => {
 		expect(stuck.content.limit).toBe(2)
 	})
 
-	it('draws its rows compact, as board DqProcesanalyse does (nextcloud-vue 24o density)', () => {
+	it('draws its rows compact, as board DqProcessAnalysis does (nextcloud-vue 24o density)', () => {
 		expect(stuck.content.density).toBe('compact')
 	})
 
-	it('draws no widget Actions menu, as board DqProcesanalyse', () => {
+	it('draws no widget Actions menu, as board DqProcessAnalysis', () => {
 		expect(page.config.showWidgetActions).toBe(false)
 	})
 })

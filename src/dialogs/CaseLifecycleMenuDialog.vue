@@ -183,7 +183,7 @@ const PAGE_REFRESH = 'cn:page:refresh'
 
 /**
  * A move's label: "To {status}" when its own label is only the status it
- * leads to, or empty (board DqVolgendeStap, "Naar Besluit"); else the label an
+ * leads to, or empty (board DqNextStep, "Naar Besluit"); else the label an
  * administrator wrote.
  *
  * @param {object} entry A menu entry.
@@ -240,7 +240,7 @@ const ACT_LABELS = new Map([
 /**
  * The explainer of the extend act.
  *
- * Board DqVolgendeStap. Two literal keys, so the extractor finds both;
+ * Board DqNextStep. Two literal keys, so the extractor finds both;
  * caseActsMenu picks which one applies.
  *
  * @param {object} entry The extend menu entry.
@@ -385,7 +385,7 @@ export default {
 
 		/**
 		 * Acts that open a dialog of their own instead of a form in the menu,
-		 * as `{ act: headerActionId }` (board DqArchiveren draws archiving as
+		 * as `{ act: headerActionId }` (board DqArchive draws archiving as
 		 * its own dialog: `{ archive: 'case-archive' }`).
 		 */
 		actDialogs: {

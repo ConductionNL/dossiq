@@ -232,7 +232,7 @@ export default {
 </script>
 
 <style scoped>
-/* DqKlachten: label and value side by side in one grid, two pairs a line when
+/* DqComplaints: label and value side by side in one grid, two pairs a line when
    the section declares two columns. Each selector starts at the widget's root
    class, so it outweighs Nextcloud's bare dt and dd rules (130px wide,
    end-aligned, 12px padding). */

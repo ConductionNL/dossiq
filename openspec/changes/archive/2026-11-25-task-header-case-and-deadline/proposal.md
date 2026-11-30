@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak's header line reads "Taken / Hoorzitting inplannen · bij zaak 2026-0074, deadline vandaag". The page
+Board DqTask's header line reads "Taken / Hoorzitting inplannen · bij zaak 2026-0074, deadline vandaag". The page
 showed only the due wording ("Over tijd"), without the case the task belongs to.
 
 ## What changes

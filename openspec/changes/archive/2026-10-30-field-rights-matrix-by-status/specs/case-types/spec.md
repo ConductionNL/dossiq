@@ -18,6 +18,6 @@ The Fields tab SHALL show "Wie wat ziet en invult, per rol en status" as a matri
 per field a rule names or a status requires; a cell SHALL say Verplicht, the roles that lose the field or may only
 read it, or Bewerken when nothing restricts it.
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **THEN** Bouwkosten reads "Verplicht" under Ontvangen and "Alleen lezen voor Intaker" under In behandeling

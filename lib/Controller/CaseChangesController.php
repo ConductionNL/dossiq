@@ -4,7 +4,7 @@
  * Dossiq CaseChangesController.
  *
  * GET /api/cases/changes: what others changed on the cases a board shows,
- * since the board last asked (board DqWerkbord).
+ * since the board last asked (board DqWorkBoard).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

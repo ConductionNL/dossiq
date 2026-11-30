@@ -9,7 +9,7 @@ more often than its case type states. `GET /api/case/{caseId}/lifecycle` SHALL a
 answer 409 with the code `extension_limit_reached`, and SHALL NOT move the term. The bulk Extend
 term action SHALL skip such a case with the same code.
 
-The Next step dialog (board DqVolgendeStap) SHALL show Extend term greyed out on such a case, with
+The Next step dialog (board DqNextStep) SHALL show Extend term greyed out on such a case, with
 the sentence that the term was already extended as often as the case type allows. Before the limit
 is reached the entry SHALL say that an extension needs a reason and that the requester gets a
 message, and SHALL say "once" when the case type allows one.

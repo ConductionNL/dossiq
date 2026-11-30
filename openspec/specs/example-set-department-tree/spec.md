@@ -7,7 +7,7 @@ What dossiq does for example set department tree. The requirements were first wr
 
 ### Requirement: The Zuiddrecht departments are organisation roles with a group and a parent
 
-The Zuiddrecht example set SHALL hold an `organisatieRol` for each department DqAfdelingen draws. Each SHALL name a Nextcloud group the set makes (`ncGroupId`) and its parent role (`parentRoleId`), with Gemeente Zuiddrecht at the top. The shipped Team Vergunningen and Team Handhaving roles SHALL be given their groups and Fysiek domein as their parent.
+The Zuiddrecht example set SHALL hold an `organisatieRol` for each department DqDepartments draws. Each SHALL name a Nextcloud group the set makes (`ncGroupId`) and its parent role (`parentRoleId`), with Gemeente Zuiddrecht at the top. The shipped Team Vergunningen and Team Handhaving roles SHALL be given their groups and Fysiek domein as their parent.
 
 #### Scenario: The departments pane
 - **GIVEN** the set is installed

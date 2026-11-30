@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * The thread of the case's Contact tab (board DqZaakContact): the contact
+ * The thread of the case's Contact tab (board DqCaseContact): the contact
  * moments on the case and the portal messages between the handler and the
  * resident, in one list.
  *

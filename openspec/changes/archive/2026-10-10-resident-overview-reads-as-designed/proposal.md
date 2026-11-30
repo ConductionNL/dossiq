@@ -3,7 +3,7 @@
 With the Zuiddrecht example resident installed (portaliq #1227) the overview was seen for the
 first time with data. It opened on a plain "Welkom, Sanne" heading, and the question, the running
 cases and the newest messages followed each other with no heading between them. The design
-(MijnOverzicht) greets by the time of day and names each list: "Wat u nog moet doen", "Lopende
+(MyOverview) greets by the time of day and names each list: "Wat u nog moet doen", "Lopende
 zaken", "Nieuwe berichten". Portaliq already has a `greeting` block and a `label` on every list
 block, so the overview can read as designed by declaration alone.
 

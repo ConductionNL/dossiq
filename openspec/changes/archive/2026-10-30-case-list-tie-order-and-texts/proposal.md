@@ -2,7 +2,7 @@
 
 ## Why
 
-r34 follow-ups on the case lists (DqZakenSorteren, DqTeamwachtrij, DqZakenKaart):
+r34 follow-ups on the case lists (DqCasesSort, DqTeamQueue, DqCasesMap):
 
 - Two cases with the same deadline had no second sort key, so their order was the database's. design-system #741
   draws them in :8080's order: 2026-4865 before 2026-4866 (2 nov) and 2026-4845 before 2026-4838 (18 nov). The

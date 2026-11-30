@@ -2,9 +2,9 @@
 
 ## Why
 
-Board DqZaakDocumenten draws "Volledigheid van de aanvraag": the document list from the case type, each item ticked
+Board DqCaseDocuments draws "Volledigheid van de aanvraag": the document list from the case type, each item ticked
 or missing, "2 van 5 aanwezig, 3 ontbreken" and a verdict. The case type had no such list and no endpoint answered
-it, so the card stayed hidden. Board DqSociaalDomein's "Doel toevoegen" posts to `/api/family-plans/@object.planId/goals`,
+it, so the card stayed hidden. Board DqSocialDomain's "Doel toevoegen" posts to `/api/family-plans/@object.planId/goals`,
 and the family plan answer carried the plan id only inside `plan`, which the URL tokens do not read.
 
 ## What changes

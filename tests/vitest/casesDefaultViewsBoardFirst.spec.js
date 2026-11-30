@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqFilterBeheren draws three default views with their lines: Mijn zaken
+ * DqManageFilters draws three default views with their lines: Mijn zaken
  * (Behandelaar is ik), Alle lopende zaken (Status niet afgehandeld) and
  * Termijn verstreken (Termijn voor vandaag, niet afgehandeld). Ruben (23 Oct):
  * those three first, every other default under "Meer standaardweergaven"
