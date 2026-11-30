@@ -2756,6 +2756,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
         no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
         `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
+  - [x] 8gg `Flow/DossiqAskPersonNode` (1, suppressed: CouplingBetweenObjects 18 against 13; its reason said every
+        dependency is load-bearing and a split would separate the ask from the wait it pairs). The ask and the wait
+        stay together, in one new class: `Flow/AskPersonExchange::run()` holds the create-once, re-read, answer cycle
+        (resume slot, task read, terminal status, suspension and heartbeat, the answer on the items, the task draft
+        with the rendered assignee), bodies unchanged. `Flow/AskPersonConfigCheck::check()` holds the refusals of a
+        step nobody could answer (question, assignee, a form declaration without OpenRegister's reader). The node keeps
+        what the flow catalogue asks of it; `validateConfig()` and `execute()` delegate, and `execute()` still checks
+        the step first. Both are built in the node's constructor from what it was given, so its constructor, the
+        container and the five suites that build it by hand are unchanged. The date-arithmetic audit row moves with
+        the two date lines (`docs/research/date-arithmetic-audit-2026-09-14.md`). phpmd: zero findings on the three
+        files under both rulesets; the suppression is gone. Characterisation, green before and after:
+        `tests/Unit/Flow` (138 tests: `DossiqAskPersonNodeTest`, `AskPersonHeartbeatRecoveryTest`,
+        `AskPersonFormDeclarationTest`, `CaseFlowDeclarationTest`) and `TaskDefaultsToCaseHandlerTest` (4). Own tests:
+        `tests/Unit/Flow/AskPersonExchangeTest` (6: the first pass stamps run and node, an outstanding task creates
+        nothing, a completed task answers without a signal, a withdrawn or gone task fails, no slot is refused) and
+        `AskPersonConfigCheckTest` (5).
   - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
         `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
         `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the
