@@ -146,6 +146,8 @@ class InterimReportHistory {
 	 * @param array<string, mixed> $report The stored report.
 	 *
 	 * @return string The case uuid, or '' when a step is missing or unreadable.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function caseOf(array $report): string {
 		$executionId = (string)($report['subsidieuitvoering'] ?? '');
