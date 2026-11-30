@@ -72,7 +72,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	public function testAPublishedTypePasses(): void {
 		$resolver = $this->resolver(store: $this->store(answer: ['isDraft' => false]));
 
-		$this->assertNull(actual: $resolver->typeUrlError(typeUrl: $this->url(path: 'zaaktypen'), fieldName: 'zaaktype', schemaKey: 'zaaktype_schema'));
+		$this->assertNull(actual: $this->checkType(resolver: $resolver, path: 'zaaktypen', field: 'zaaktype'));
 	}//end testAPublishedTypePasses()
 
 	/**
@@ -96,7 +96,7 @@ class ZgwReferenceResolverTest extends TestCase {
 
 		$resolver = $this->resolver(store: $this->store(answer: $row));
 
-		$this->assertNull(actual: $resolver->typeUrlError(typeUrl: $this->url(path: 'besluittypen'), fieldName: 'besluittype', schemaKey: 'besluittype_schema'));
+		$this->assertNull(actual: $this->checkType(resolver: $resolver, path: 'besluittypen', field: 'besluittype'));
 	}//end testAStoredObjectIsReadThroughItsSerialisation()
 
 	/**
@@ -113,7 +113,7 @@ class ZgwReferenceResolverTest extends TestCase {
 			$resolver = $this->resolver(store: $this->store(answer: $row));
 			$this->assertSame(
 				expected: $expected,
-				actual: $resolver->typeUrlError(typeUrl: $this->url(path: 'zaaktypen'), fieldName: 'zaaktype', schemaKey: 'zaaktype_schema')
+				actual: $this->checkType(resolver: $resolver, path: 'zaaktypen', field: 'zaaktype')
 			);
 		}
 	}//end testADraftTypeIsRefused()
@@ -134,8 +134,11 @@ class ZgwReferenceResolverTest extends TestCase {
 		);
 		$resolver = $this->resolver(store: $this->store(answer: new \RuntimeException('not found')));
 
-		$this->assertSame(expected: $expected, actual: $resolver->typeUrlError(typeUrl: $this->url(path: 'zaaktypen'), fieldName: 'zaaktype', schemaKey: 'zaaktype_schema'));
-		$this->assertSame(expected: $expected, actual: $resolver->typeUrlError(typeUrl: 'https://example.org/zaaktypen/geen-uuid', fieldName: 'zaaktype', schemaKey: 'zaaktype_schema'));
+		$this->assertSame(expected: $expected, actual: $this->checkType(resolver: $resolver, path: 'zaaktypen', field: 'zaaktype'));
+		$this->assertSame(
+			expected: $expected,
+			actual: $resolver->typeUrlError(typeUrl: 'https://example.org/zaaktypen/geen-uuid', fieldName: 'zaaktype', schemaKey: 'zaaktype_schema')
+		);
 	}//end testAMissingTypeIsABadUrl()
 
 	/**
@@ -148,8 +151,8 @@ class ZgwReferenceResolverTest extends TestCase {
 	public function testWithoutARegisterOrSchemaTheTypeIsNotRead(): void {
 		$store = $this->store(answer: new \RuntimeException('must not be read'));
 
-		$this->assertNull(actual: $this->resolver(store: $store, register: '')->typeUrlError(typeUrl: $this->url(path: 'zaaktypen'), fieldName: 'zaaktype', schemaKey: 'zaaktype_schema'));
-		$this->assertNull(actual: $this->resolver(store: $store, schema: '')->typeUrlError(typeUrl: $this->url(path: 'zaaktypen'), fieldName: 'zaaktype', schemaKey: 'zaaktype_schema'));
+		$this->assertNull(actual: $this->checkType(resolver: $this->resolver(store: $store, register: ''), path: 'zaaktypen', field: 'zaaktype'));
+		$this->assertNull(actual: $this->checkType(resolver: $this->resolver(store: $store, schema: ''), path: 'zaaktypen', field: 'zaaktype'));
 		$this->assertSame(expected: 0, actual: $store->reads);
 	}//end testWithoutARegisterOrSchemaTheTypeIsNotRead()
 
@@ -282,6 +285,19 @@ class ZgwReferenceResolverTest extends TestCase {
 			}//end find()
 		};
 	}//end store()
+
+	/**
+	 * Check a type URL under a path, ending in the test UUID.
+	 *
+	 * @param ZgwReferenceResolver $resolver The resolver.
+	 * @param string               $path     The collection.
+	 * @param string               $field    The field the URL is in.
+	 *
+	 * @return array|null The refusal, or null.
+	 */
+	private function checkType(ZgwReferenceResolver $resolver, string $path, string $field): ?array {
+		return $resolver->typeUrlError(typeUrl: $this->url(path: $path), fieldName: $field, schemaKey: $field . '_schema');
+	}//end checkType()
 
 	/**
 	 * A URL under a path, ending in the test UUID.
