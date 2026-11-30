@@ -2872,3 +2872,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         rewritten, still reads the same eight levels. Nothing in `lib/` read the copy. phpmd, phpcs and phpstan: no
         finding on the class. `RenameDutchDirectionValuesTest` (13) green after; the full suite fails the same 35 as
         development.
+  - [x] 8ge `ZrcController` (the same five class-level suppressions; 2,245 lines). The checks a zaak body passes before
+        it is written leave it: a communicatiekanaal that is no resource URL (`bad-url` for no URL or a garbled UUID,
+        `invalid-resource` for a collection endpoint; zrc-010) and a product the zaaktype does not list (its stored
+        `productsOrServices`, `productsAndServices` or `productenOfDiensten`, JSON or array; zrc-015), with the
+        best-effort fall-through when the body or the zaaktype cannot be read. They move unchanged to
+        `Controller/Support/ZrcCaseBodyChecks` (`bodyRefusal()`, `preValidateProductenOfDiensten()`), beside 8gb's
+        class, so the zaaktype read's catch that answers null stays outside `lib/Service` as before. The controller
+        keeps `preValidateCaseBody()` as a one-line delegation (with its unused `$isPatch` and the suppression for it,
+        unchanged), which `ZrcCreateGuardsTest` reaches by reflection. The six reflected calls of the product check in
+        `ZrcControllerCoverageTest` now go to the class the controller builds, through one helper, with the same
+        arguments and assertions: a delegation kept only for them was dead code to phpstan. 2,245 lines to 2,036.
+        phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and unchanged
+        after: `ZrcCreateGuardsTest` (3), `ZrcWritePathTest` (15), `ZrcControllerCoverageTest` (21). Own test:
+        `tests/Unit/Controller/Support/ZrcCaseBodyChecksTest` (3: the three channel codes, what passes, an unreadable
+        body), seen red with a garbled UUID answered as `invalid-resource`. `tests/Unit/Controller` (2,745) and
+        `tests/Unit/Service/Zgw` (381) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
