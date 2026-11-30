@@ -145,7 +145,7 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 	 *
 	 * @return mixed The envelope.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-2
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
 	 */
 	private function requestsOf(object $leaf, string $caseId): mixed {
 		if (method_exists($leaf, 'listAsApp') === true) {

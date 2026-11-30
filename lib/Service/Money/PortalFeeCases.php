@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 /**
  * The resident's own case by the reference they quote.
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeeCases {
 	use SearchesObjects;
@@ -77,7 +77,7 @@ class PortalFeeCases {
 	 *
 	 * @return array<string, mixed>|null The case, with its uuid under `id`.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	public function ownCase(string $subjectRef, string $reference): ?array {
 		$subjectRef = trim($subjectRef);
@@ -107,7 +107,7 @@ class PortalFeeCases {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function filtersFor(string $reference): array {
 		$filters = [];
@@ -134,7 +134,7 @@ class PortalFeeCases {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function firstOwned(array $rows, string $subjectRef, array $filter): ?array {
 		$field = (string)array_key_first($filter);
@@ -160,7 +160,7 @@ class PortalFeeCases {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function uuidOf(array $row): string {
 		$id = (string)($row['id'] ?? '');
@@ -180,7 +180,7 @@ class PortalFeeCases {
 	 *
 	 * @throws \Throwable When the store cannot be read; the pay service answers that as unavailable.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	protected function rows(array $filters): array {
 		$objectService = $this->settingsService->getObjectService();

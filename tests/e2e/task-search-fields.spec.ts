@@ -235,8 +235,11 @@ test.describe('the Tasks index offers its search fields', () => {
 		// `TaskInboxCriteria` has no assignee predicate, so a picker here
 		// would answer about everybody while looking like it answered about
 		// one person. See tasks.md 1.1.
+		// Scoped to the filter tab: the Columns tab lists the table's own
+		// Assignee COLUMN as a show/hide switch (nextcloud-vue#2543), which is
+		// a column, not a filter, and must not count here.
 		await expect(
-			sidebar.getByText(/^(Assignee|Toegewezen aan)$/),
+			sidebar.locator('#tab-search-tab').getByText(/^(Assignee|Toegewezen aan)$/),
 			'the sidebar must not offer a filter the engine cannot answer',
 		).toHaveCount(0)
 	})

@@ -227,6 +227,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 * @param string $externalReference The ZGW case/subject reference persisted on the decidesk Decision.
 	 * @param array<string,mixed> $subject Subject fields: subjectRegister, subjectSchema, subjectId, subjectLabel.
 	 * @param array<string,mixed> $context Optional decision context (disposition, reasoning, legalBasis, etc.).
+	 * @param string $governanceBody The decidiq governance body whose domain decides the decision, or '' for none.
 	 *
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.
 	 *
@@ -234,16 +235,18 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
 	public function raiseDecision(
 		string $decisionType,
 		string $externalReference,
 		array $subject,
 		array $context = [],
+		string $governanceBody = '',
 	): string {
 		return $this->dispatchFilled(
 			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $externalReference),
-			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => (string)($context['actorId'] ?? ''), 'context' => $context],
+			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => (string)($context['actorId'] ?? ''), 'context' => $context, 'governanceBody' => trim($governanceBody)],
 		);
 	}//end raiseDecision()
 
@@ -291,6 +294,11 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 			'title' => (string)($subject['subjectLabel'] ?? ''),
 			'context' => $fill['context'],
 		];
+		// decidiq decides the walk under this body's domain; without one it
+		// resolves to the restricted domain, where nothing can be decided.
+		if (($fill['governanceBody'] ?? '') !== '') {
+			$request->payload['governanceBody'] = $fill['governanceBody'];
+		}
 
 		return $this->dispatchDecisionRequest(request: $request);
 	}//end dispatchFilled()
