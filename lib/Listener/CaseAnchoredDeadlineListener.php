@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 class CaseAnchoredDeadlineListener implements IEventListener {
 	use ReadsCaseWrites;
@@ -80,7 +80,7 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 	 * @param TermijnTimerServiceInterface|null $calendar  The term-end roll a rule with
 	 *        `rollToWorkingDay` goes through.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -98,7 +98,7 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->apply(...));

@@ -225,7 +225,7 @@ export default {
 		 * The window and the rule rows, or null when the case type declares no rule.
 		 *
 		 * @return {object|null} The lines.
-		 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 		 */
 		rule() {
 			return deadlineRuleLines(this.deadlineRule, t, getLanguage())

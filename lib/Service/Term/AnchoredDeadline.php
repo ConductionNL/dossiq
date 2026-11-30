@@ -34,7 +34,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Computes a deadline, a window start and the rows that explain them from a case type's rule.
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 class AnchoredDeadline {
 
@@ -59,7 +59,7 @@ class AnchoredDeadline {
 	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll; without it a
 	 *        rule that asks for the roll keeps its calendar-day dates.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function __construct(
 		private readonly ?TermijnTimerServiceInterface $calendar = null,
@@ -73,7 +73,7 @@ class AnchoredDeadline {
 	 *
 	 * @return bool True when there is something to compute.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function isDeclared(mixed $rule): bool {
 		return $this->termsOf(rule: $rule) !== [];
@@ -88,7 +88,7 @@ class AnchoredDeadline {
 	 * @return array{deadline: string, opensAt: string, basis: array<int, array<string, mixed>>}
 	 *         `deadline` is empty while no term's anchor holds a date.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function compute(array $rule, array $case): array {
 		$basis = [];
@@ -133,7 +133,7 @@ class AnchoredDeadline {
 	 *
 	 * @return bool True when `rollToWorkingDay` is true.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function rolls(array $rule): bool {
 		return ($rule['rollToWorkingDay'] ?? false) === true;
@@ -149,7 +149,7 @@ class AnchoredDeadline {
 	 *
 	 * @return array<string, mixed> The row, rolled.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	private function rolledRow(array $row): array {
 		if ($row['date'] === '' || $this->calendar === null) {
