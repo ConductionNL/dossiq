@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
+use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
@@ -1029,59 +1030,11 @@ class ZrcController extends ZgwController {
 			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->decisionsOfCaseResponse(zaakUuid: $zaakUuid, mappingConfig: $mappingConfig);
-	}//end zaakbesluitenIndex()
-
-	/**
-	 * The besluiten of a zaak as a response, or a 500 when they cannot be read.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param array $mappingConfig The besluiten mapping
-	 *
-	 * @return JSONResponse
-	 */
-	private function decisionsOfCaseResponse(string $zaakUuid, array $mappingConfig): JSONResponse {
-		try {
-			$rows = $this->decisionRowsOfCase(zaakUuid: $zaakUuid, mappingConfig: $mappingConfig);
-
-			return new JSONResponse(data: $this->mapDecisionRows(rows: $rows, mappingConfig: $mappingConfig));
-		} catch (\Throwable $e) {
-			return $this->loggedServerError(logPrefix: 'ZRC zaakbesluiten error: ', e: $e);
-		}//end try
-	}//end decisionsOfCaseResponse()
-
-	/**
-	 * The stored besluiten of a zaak.
-	 *
-	 * @param string $zaakUuid      The zaak UUID
-	 * @param array  $mappingConfig The besluiten mapping
-	 *
-	 * @return array The hits, arrays or entities
-	 */
-	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['case' => $zaakUuid],
-			register: $mappingConfig['sourceRegister'],
-			schema: $mappingConfig['sourceSchema']
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
+			zaakUuid: $zaakUuid,
+			mappingConfig: $mappingConfig
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
-
-		return ($result['results'] ?? []);
-	}//end decisionRowsOfCase()
-
-	/**
-	 * The stored besluiten as BRC besluiten, each with its URL.
-	 *
-	 * @param array $rows          The hits, arrays or entities
-	 * @param array $mappingConfig The besluiten mapping
-	 *
-	 * @return array The mapped besluiten
-	 */
-	private function mapDecisionRows(array $rows, array $mappingConfig): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'besluiten', 'besluiten');
-
-		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
-	}//end mapDecisionRows()
+	}//end zaakbesluitenIndex()
 
 	/**
 	 * Search zaken (POST /zaken/v1/zaken/_zoek).
