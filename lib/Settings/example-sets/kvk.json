@@ -1,0 +1,4010 @@
+{
+	"set": "kvk",
+	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline.",
+	"groups": [
+		{
+			"group": "dossiq-medewerkers",
+			"displayName": "Dossiq medewerkers",
+			"members": [
+				"sanneverhoeven",
+				"yusuf",
+				"iris",
+				"marco",
+				"petra",
+				"thomas",
+				"noor",
+				"ruud",
+				"lotte"
+			]
+		},
+		{
+			"group": "dossiq-coordinators",
+			"displayName": "Dossiq coördinatoren",
+			"members": [
+				"ruud"
+			]
+		}
+	],
+	"userPreferences": [
+		{
+			"user": "{{cast:sanneverhoeven.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:yusuf.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:iris.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:marco.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:petra.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:thomas.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:noor.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:ruud.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:lotte.uid}}",
+			"key": "pref_walkthrough_completed_version",
+			"value": "1.2.0"
+		}
+	],
+	"objects": [
+		{
+			"key": "persoon-fenna",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:fenna.bsn}}",
+				"name": {
+					"givenNames": "{{cast:fenna.givenName}}",
+					"surname": "{{cast:fenna.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:fenna.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:fenna.address.street}}",
+					"houseNumber": "{{cast:fenna.address.number}}",
+					"postcode": "{{cast:fenna.address.postcode}}",
+					"city": "{{cast:fenna.address.city}}"
+				},
+				"displayName": "{{cast:fenna.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-gerrit",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:gerrit.bsn}}",
+				"name": {
+					"givenNames": "{{cast:gerrit.givenName}}",
+					"surname": "{{cast:gerrit.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:gerrit.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:gerrit.address.street}}",
+					"houseNumber": "{{cast:gerrit.address.number}}",
+					"postcode": "{{cast:gerrit.address.postcode}}",
+					"city": "{{cast:gerrit.address.city}}"
+				},
+				"displayName": "{{cast:gerrit.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-mila",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:mila.bsn}}",
+				"name": {
+					"givenNames": "{{cast:mila.givenName}}",
+					"surname": "{{cast:mila.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:mila.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:mila.address.street}}",
+					"houseNumber": "{{cast:mila.address.number}}",
+					"postcode": "{{cast:mila.address.postcode}}",
+					"city": "{{cast:mila.address.city}}"
+				},
+				"displayName": "{{cast:mila.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-hanneke",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:hanneke.bsn}}",
+				"name": {
+					"givenNames": "{{cast:hanneke.givenName}}",
+					"surname": "{{cast:hanneke.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:hanneke.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:hanneke.address.street}}",
+					"houseNumber": "{{cast:hanneke.address.number}}",
+					"postcode": "{{cast:hanneke.address.postcode}}",
+					"city": "{{cast:hanneke.address.city}}"
+				},
+				"displayName": "{{cast:hanneke.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-daphne",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:daphne.bsn}}",
+				"name": {
+					"givenNames": "{{cast:daphne.givenName}}",
+					"surname": "{{cast:daphne.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:daphne.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:daphne.address.street}}",
+					"houseNumber": "{{cast:daphne.address.number}}",
+					"postcode": "{{cast:daphne.address.postcode}}",
+					"city": "{{cast:daphne.address.city}}"
+				},
+				"displayName": "{{cast:daphne.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-joris",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:joris.bsn}}",
+				"name": {
+					"givenNames": "{{cast:joris.givenName}}",
+					"surname": "{{cast:joris.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:joris.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:joris.address.street}}",
+					"houseNumber": "{{cast:joris.address.number}}",
+					"postcode": "{{cast:joris.address.postcode}}",
+					"city": "{{cast:joris.address.city}}"
+				},
+				"displayName": "{{cast:joris.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-bram",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:bram.bsn}}",
+				"name": {
+					"givenNames": "{{cast:bram.givenName}}",
+					"surname": "{{cast:bram.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:bram.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:bram.address.street}}",
+					"houseNumber": "{{cast:bram.address.number}}",
+					"postcode": "{{cast:bram.address.postcode}}",
+					"city": "{{cast:bram.address.city}}"
+				},
+				"displayName": "{{cast:bram.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-lars",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:lars.bsn}}",
+				"name": {
+					"givenNames": "{{cast:lars.givenName}}",
+					"surname": "{{cast:lars.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:lars.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:lars.address.street}}",
+					"houseNumber": "{{cast:lars.address.number}}",
+					"postcode": "{{cast:lars.address.postcode}}",
+					"city": "{{cast:lars.address.city}}"
+				},
+				"displayName": "{{cast:lars.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-katja",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:katja.bsn}}",
+				"name": {
+					"givenNames": "{{cast:katja.givenName}}",
+					"surname": "{{cast:katja.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:katja.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:katja.address.street}}",
+					"houseNumber": "{{cast:katja.address.number}}",
+					"postcode": "{{cast:katja.address.postcode}}",
+					"city": "{{cast:katja.address.city}}"
+				},
+				"displayName": "{{cast:katja.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-tim",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:tim.bsn}}",
+				"name": {
+					"givenNames": "{{cast:tim.givenName}}",
+					"surname": "{{cast:tim.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:tim.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:tim.address.street}}",
+					"houseNumber": "{{cast:tim.address.number}}",
+					"postcode": "{{cast:tim.address.postcode}}",
+					"city": "{{cast:tim.address.city}}"
+				},
+				"displayName": "{{cast:tim.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "persoon-sem",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"citizenServiceNumber": "{{cast:sem.bsn}}",
+				"name": {
+					"givenNames": "{{cast:sem.givenName}}",
+					"surname": "{{cast:sem.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:sem.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:sem.address.street}}",
+					"houseNumber": "{{cast:sem.address.number}}",
+					"postcode": "{{cast:sem.address.postcode}}",
+					"city": "{{cast:sem.address.city}}"
+				},
+				"displayName": "{{cast:sem.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-goudenkorst",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:goudenkorst.kvk}}",
+				"tradeName": "{{cast:goudenkorst.name}}",
+				"legalForm": "{{cast:goudenkorst.legalForm}}",
+				"address": {
+					"streetName": "{{cast:goudenkorst.address.street}}",
+					"houseNumber": "{{cast:goudenkorst.address.number}}",
+					"postcode": "{{cast:goudenkorst.address.postcode}}",
+					"place": "{{cast:goudenkorst.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-groenwerkvof",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:groenwerkvof.kvk}}",
+				"tradeName": "{{cast:groenwerkvof.name}}",
+				"legalForm": "{{cast:groenwerkvof.legalForm}}",
+				"address": {
+					"streetName": "{{cast:groenwerkvof.address.street}}",
+					"houseNumber": "{{cast:groenwerkvof.address.number}}",
+					"postcode": "{{cast:groenwerkvof.address.postcode}}",
+					"place": "{{cast:groenwerkvof.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-groenwerkbv",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:groenwerkbv.kvk}}",
+				"tradeName": "{{cast:groenwerkbv.name}}",
+				"legalForm": "{{cast:groenwerkbv.legalForm}}",
+				"address": {
+					"streetName": "{{cast:groenwerkbv.address.street}}",
+					"houseNumber": "{{cast:groenwerkbv.address.number}}",
+					"postcode": "{{cast:groenwerkbv.address.postcode}}",
+					"place": "{{cast:groenwerkbv.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-notariskantoor",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:notariskantoor.kvk}}",
+				"tradeName": "{{cast:notariskantoor.name}}",
+				"legalForm": "{{cast:notariskantoor.legalForm}}",
+				"address": {
+					"streetName": "{{cast:notariskantoor.address.street}}",
+					"houseNumber": "{{cast:notariskantoor.address.number}}",
+					"postcode": "{{cast:notariskantoor.address.postcode}}",
+					"place": "{{cast:notariskantoor.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-buurtkracht",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:buurtkracht.kvk}}",
+				"tradeName": "{{cast:buurtkracht.name}}",
+				"legalForm": "{{cast:buurtkracht.legalForm}}",
+				"address": {
+					"streetName": "{{cast:buurtkracht.address.street}}",
+					"houseNumber": "{{cast:buurtkracht.address.number}}",
+					"postcode": "{{cast:buurtkracht.address.postcode}}",
+					"place": "{{cast:buurtkracht.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-kwakkel",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:kwakkel.kvk}}",
+				"tradeName": "{{cast:kwakkel.name}}",
+				"legalForm": "{{cast:kwakkel.legalForm}}",
+				"address": {
+					"streetName": "{{cast:kwakkel.address.street}}",
+					"houseNumber": "{{cast:kwakkel.address.number}}",
+					"postcode": "{{cast:kwakkel.address.postcode}}",
+					"place": "{{cast:kwakkel.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-nordlicht",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:nordlicht.kvk}}",
+				"tradeName": "{{cast:nordlicht.name}}",
+				"legalForm": "{{cast:nordlicht.legalForm}}",
+				"address": {
+					"streetName": "{{cast:nordlicht.address.street}}",
+					"houseNumber": "{{cast:nordlicht.address.number}}",
+					"postcode": "{{cast:nordlicht.address.postcode}}",
+					"place": "{{cast:nordlicht.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "bedrijf-klusbedrijf",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"data": {
+				"kvkNumber": "{{cast:klusbedrijf.kvk}}",
+				"tradeName": "{{cast:klusbedrijf.name}}",
+				"legalForm": "{{cast:klusbedrijf.legalForm}}",
+				"address": {
+					"streetName": "{{cast:klusbedrijf.address.street}}",
+					"houseNumber": "{{cast:klusbedrijf.address.number}}",
+					"postcode": "{{cast:klusbedrijf.address.postcode}}",
+					"place": "{{cast:klusbedrijf.address.city}}"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "iot-kvk-dossierstuk",
+			"register": "dossiq",
+			"schema": "informatieobjecttype",
+			"data": {
+				"description": "Stuk in een Handelsregisterdossier",
+				"informatieobjectcategorie": "internal",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"schema": "informatieobject",
+				"startValidity": "{{date:-365}}"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-afspraak-gepland": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afspraak gepland"
+					}
+				},
+				"status-identiteit-vastgesteld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Identiteit vastgesteld"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-vestigingsnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vestigingsnummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-datumIngang": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumIngang"
+					}
+				},
+				"veld-activiteiten": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "activiteiten"
+					}
+				},
+				"veld-datumAfspraak": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumAfspraak"
+					}
+				},
+				"veld-datumIdentiteitscontrole": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumIdentiteitscontrole"
+					}
+				},
+				"veld-bezoekadresAfschermen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresAfschermen"
+					}
+				},
+				"veld-inschrijfvergoeding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "inschrijfvergoeding"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0412",
+				"title": "Inschrijving eenmanszaak Bakkerij De Gouden Korst",
+				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, zes dagen voor haar startdatum, en kwam vandaag op afspraak naar het kantoor in Zuiddrecht. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"requester": "{{object:persoon-fenna.id}}",
+				"initiatorType": "person",
+				"initiatorDisplayName": "{{cast:fenna.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-5}}",
+				"receivedAt": "{{datetime:-5 09:41}}",
+				"currentStatusEnteredAt": "{{datetime:0 11:20}}",
+				"lastActivityAt": "{{datetime:0 11:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-5 09:41}}"
+					},
+					{
+						"status": "{{lookup:status-afspraak-gepland}}",
+						"enteredAt": "{{datetime:-4 08:15}}"
+					},
+					{
+						"status": "{{lookup:status-identiteit-vastgesteld}}",
+						"enteredAt": "{{datetime:0 11:05}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:0 11:07}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:0 11:20}}"
+					}
+				],
+				"tags": [
+					"eenmanszaak",
+					"balie"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:goudenkorst.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-vestigingsnummer}}",
+						"name": "vestigingsnummer",
+						"value": "{{cast:goudenkorst.vestigingsnummer}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:goudenkorst.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "eenmanszaak"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "afspraak op kantoor"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumIngang}}",
+						"name": "datumIngang",
+						"value": "{{date:1}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-activiteiten}}",
+						"name": "activiteiten",
+						"value": "10711 Brood- en banketbakkerijen"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumAfspraak}}",
+						"name": "datumAfspraak",
+						"value": "{{date:0}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumIdentiteitscontrole}}",
+						"name": "datumIdentiteitscontrole",
+						"value": "{{date:0}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresAfschermen}}",
+						"name": "bezoekadresAfschermen",
+						"value": "nee"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
+						"name": "inschrijfvergoeding",
+						"value": "85.15"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-rol-ondernemer",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ondernemer"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:fenna.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
+				"participant": "{{object:persoon-fenna.id}}",
+				"description": "Eigenaar van de bakkerij."
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-doc-inschrijfformulier-eenmanszaak",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Inschrijfformulier eenmanszaak",
+				"fileName": "Inschrijfformulier eenmanszaak.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-5}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-zio-inschrijfformulier-eenmanszaak",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
+				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-inschrijfformulier-eenmanszaak.id}}",
+				"registrationDate": "{{datetime:-5 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-doc-identiteitscontrole-balie",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Identiteitscontrole balie",
+				"fileName": "Identiteitscontrole balie.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "internal",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-zio-identiteitscontrole-balie",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
+				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-identiteitscontrole-balie.id}}",
+				"registrationDate": "{{datetime:0 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-doc-huurovereenkomst-marktstraat-12",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Huurovereenkomst Marktstraat 12",
+				"fileName": "Huurovereenkomst Marktstraat 12.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "incoming",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-zio-huurovereenkomst-marktstraat-12",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
+				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-huurovereenkomst-marktstraat-12.id}}",
+				"registrationDate": "{{datetime:0 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-sem-inschrijving",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-datumIngang": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumIngang"
+					}
+				},
+				"veld-activiteiten": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "activiteiten"
+					}
+				},
+				"veld-bezoekadresAfschermen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresAfschermen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0414",
+				"title": "Inschrijving eenmanszaak Sem de Bruijn",
+				"description": "Sem wil als zelfstandige beginnen en vulde het inschrijfformulier in. Er is nog geen afspraak.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"requester": "{{object:persoon-sem.id}}",
+				"initiatorType": "person",
+				"initiatorDisplayName": "{{cast:sem.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 21:08}}",
+				"currentStatusEnteredAt": "{{datetime:-1 21:08}}",
+				"lastActivityAt": "{{datetime:-1 21:08}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-1 21:08}}"
+					}
+				],
+				"tags": [
+					"eenmanszaak",
+					"starter"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "eenmanszaak"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumIngang}}",
+						"name": "datumIngang",
+						"value": "{{date:14}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-activiteiten}}",
+						"name": "activiteiten",
+						"value": "Websites bouwen voor kleine ondernemers."
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresAfschermen}}",
+						"name": "bezoekadresAfschermen",
+						"value": "ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-sem-inschrijving-rol-ondernemer",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ondernemer"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:sem.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-sem-inschrijving.id}}",
+				"participant": "{{object:persoon-sem.id}}",
+				"description": "Starter, nog in voorbereiding."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-wacht-op-aanvulling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op aanvulling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-vestigingsnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vestigingsnummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-datumOprichting": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumOprichting"
+					}
+				},
+				"veld-inOprichting": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "inOprichting"
+					}
+				},
+				"veld-datumIngang": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumIngang"
+					}
+				},
+				"veld-datumInschrijving": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumInschrijving"
+					}
+				},
+				"veld-datumUboRegistratie": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumUboRegistratie"
+					}
+				},
+				"veld-inschrijfvergoeding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "inschrijfvergoeding"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0378",
+				"title": "Inschrijving Groenwerk Zuiddrecht B.V.",
+				"description": "Notaris Oosterveld schreef de bv in na het passeren van de akte. In de kopie van het identiteitsbewijs van Mila van Dijk was het BSN onleesbaar; het notariskantoor stuurde binnen drie dagen een goede kopie.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"requester": "{{object:bedrijf-notariskantoor.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:notariskantoor.name}}",
+				"intakeChannel": "forms",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-26}}",
+				"receivedAt": "{{datetime:-26 11:20}}",
+				"currentStatusEnteredAt": "{{datetime:-21 11:40}}",
+				"lastActivityAt": "{{datetime:-21 11:40}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-26 11:20}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-25 08:50}}"
+					},
+					{
+						"status": "{{lookup:status-wacht-op-aanvulling}}",
+						"enteredAt": "{{datetime:-25 09:30}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-22 13:10}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-21 09:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-21 11:40}}"
+					}
+				],
+				"tags": [
+					"bv",
+					"notaris"
+				],
+				"portalParty": "kvk:{{cast:notariskantoor.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:groenwerkbv.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-vestigingsnummer}}",
+						"name": "vestigingsnummer",
+						"value": "{{cast:groenwerkbv.vestigingsnummer}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:groenwerkbv.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "besloten vennootschap"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "notaris"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumOprichting}}",
+						"name": "datumOprichting",
+						"value": "{{date:-26}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-inOprichting}}",
+						"name": "inOprichting",
+						"value": "nee"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumIngang}}",
+						"name": "datumIngang",
+						"value": "{{date:-26}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",
+						"name": "datumInschrijving",
+						"value": "{{date:-21}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumUboRegistratie}}",
+						"name": "datumUboRegistratie",
+						"value": "{{date:-21}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
+						"name": "inschrijfvergoeding",
+						"value": "85.15"
+					}
+				],
+				"endDate": "{{date:-21}}"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-rol-notaris",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Notaris"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:hanneke.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"participant": "{{object:persoon-hanneke.id}}",
+				"description": "Passeerde de oprichtingsakte."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:gerrit.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"participant": "{{object:persoon-gerrit.id}}",
+				"description": "Bestuurder en aandeelhouder."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-rol-contactpersoon",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Contactpersoon"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:daphne.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"participant": "{{object:persoon-daphne.id}}",
+				"description": "Notarieel medewerker, stuurde de aanvulling."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-doc-oprichtingsakte-groenwerk-zuiddrecht-b.v.",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Oprichtingsakte Groenwerk Zuiddrecht B.V.",
+				"fileName": "oprichtingsakte-groenwerk.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-26}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-zio-oprichtingsakte-groenwerk-zuiddrecht-b.v.",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"informatieobject": "{{object:kvk-groenwerk-bv-doc-oprichtingsakte-groenwerk-zuiddrecht-b.v..id}}",
+				"registrationDate": "{{datetime:-26 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-doc-verzoek-om-aanvulling",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Verzoek om aanvulling",
+				"fileName": "verzoek-aanvulling-groenwerk.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-25}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-zio-verzoek-om-aanvulling",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"informatieobject": "{{object:kvk-groenwerk-bv-doc-verzoek-om-aanvulling.id}}",
+				"registrationDate": "{{datetime:-25 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-bv-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				}
+			},
+			"data": {
+				"name": "Ingeschreven",
+				"case": "{{object:kvk-groenwerk-bv.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "{{cast:groenwerkbv.name}} is ingeschreven met KVK-nummer {{cast:groenwerkbv.kvk}}.",
+				"publicExplanation": "{{cast:groenwerkbv.name}} is ingeschreven met KVK-nummer {{cast:groenwerkbv.kvk}}."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-voortzetting",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-voortzetting"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-vorigKvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vorigKvkNummer"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-datumVoortzetting": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumVoortzetting"
+					}
+				},
+				"veld-datumInschrijving": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumInschrijving"
+					}
+				},
+				"veld-inschrijfvergoeding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "inschrijfvergoeding"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0379",
+				"title": "Voortzetting Groenwerk VOF als Groenwerk Zuiddrecht B.V.",
+				"description": "De vof gaat verder als bv. De bv kreeg een nieuw KVK-nummer.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"requester": "{{object:bedrijf-groenwerkvof.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:groenwerkvof.name}}",
+				"intakeChannel": "forms",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-26}}",
+				"receivedAt": "{{datetime:-26 11:25}}",
+				"currentStatusEnteredAt": "{{datetime:-20 10:15}}",
+				"lastActivityAt": "{{datetime:-20 10:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-26 11:25}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-22 13:30}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-21 09:10}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-20 10:15}}"
+					}
+				],
+				"tags": [
+					"voortzetting"
+				],
+				"portalParty": "kvk:{{cast:groenwerkvof.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-vorigKvkNummer}}",
+						"name": "vorigKvkNummer",
+						"value": "{{cast:groenwerkvof.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:groenwerkbv.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:groenwerkbv.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "besloten vennootschap"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "notaris"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumVoortzetting}}",
+						"name": "datumVoortzetting",
+						"value": "{{date:-21}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",
+						"name": "datumInschrijving",
+						"value": "{{date:-20}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
+						"name": "inschrijfvergoeding",
+						"value": "85.15"
+					}
+				],
+				"endDate": "{{date:-20}}"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-voortzetting-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-voortzetting"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Voortgezet"
+					}
+				}
+			},
+			"data": {
+				"name": "Voortgezet",
+				"case": "{{object:kvk-groenwerk-voortzetting.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "De vof is voortgezet als {{cast:groenwerkbv.name}}.",
+				"publicExplanation": "De vof is voortgezet als {{cast:groenwerkbv.name}}."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-ubo",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-soortOpgave": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortOpgave"
+					}
+				},
+				"veld-aantalUbos": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aantalUbos"
+					}
+				},
+				"veld-belangKlasse": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "belangKlasse"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0399",
+				"title": "UBO-opgave Groenwerk Zuiddrecht B.V.",
+				"description": "Na de oprichting nam Mila van Dijk een deel van de aandelen van Gerrit over. De bv geeft de nieuwe verdeling op.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"requester": "{{object:bedrijf-groenwerkbv.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:groenwerkbv.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "vertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-10}}",
+				"receivedAt": "{{datetime:-10 15:02}}",
+				"currentStatusEnteredAt": "{{datetime:-1 14:30}}",
+				"lastActivityAt": "{{datetime:-1 14:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-10 15:02}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-8 10:00}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-1 14:30}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"portalParty": "kvk:{{cast:groenwerkbv.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:groenwerkbv.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:groenwerkbv.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortOpgave}}",
+						"name": "soortOpgave",
+						"value": "wijzigen"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aantalUbos}}",
+						"name": "aantalUbos",
+						"value": "2"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-belangKlasse}}",
+						"name": "belangKlasse",
+						"value": "meer dan 50% tot en met 75%"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-groenwerk-ubo-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:gerrit.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-groenwerk-ubo.id}}",
+				"participant": "{{object:persoon-gerrit.id}}",
+				"description": "Deed de opgave."
+			}
+		},
+		{
+			"key": "kvk-groenwerk-vof-uitschrijving",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-uitschrijfdatum": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uitschrijfdatum"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0401",
+				"title": "Uitschrijving Groenwerk Van Dijk & Zn. VOF",
+				"description": "Gerrit en Mila schrijven de vof uit per de dag dat de bv verderging.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"requester": "{{object:bedrijf-groenwerkvof.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:groenwerkvof.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-7}}",
+				"receivedAt": "{{datetime:-7 16:45}}",
+				"currentStatusEnteredAt": "{{datetime:-6 09:20}}",
+				"lastActivityAt": "{{datetime:-6 09:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-7 16:45}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-6 09:20}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				],
+				"portalParty": "kvk:{{cast:groenwerkvof.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:groenwerkvof.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:groenwerkvof.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "vennootschap onder firma"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uitschrijfdatum}}",
+						"name": "uitschrijfdatum",
+						"value": "{{date:-21}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-terugmelding",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-terugmelding"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-onderzoek": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In onderzoek"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-soortMelder": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortMelder"
+					}
+				},
+				"veld-betwistGegeven": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "betwistGegeven"
+					}
+				},
+				"veld-voorgesteldeWaarde": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "voorgesteldeWaarde"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0355",
+				"title": "Terugmelding adres Stichting Buurtkracht Zuiddrecht",
+				"description": "De gemeente meldde via Digimelding dat de stichting niet op het ingeschreven adres zit. Marco zette het adres in onderzoek en schreef het bestuur aan.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-onderzoek}}",
+				"requester": "{{object:bedrijf-buurtkracht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:buurtkracht.name}}",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:kwaliteit.gid}}",
+				"startDate": "{{date:-38}}",
+				"receivedAt": "{{datetime:-38 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-37 10:30}}",
+				"lastActivityAt": "{{datetime:-37 10:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-38 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-onderzoek}}",
+						"enteredAt": "{{datetime:-37 10:30}}"
+					}
+				],
+				"tags": [
+					"digimelding",
+					"in-onderzoek"
+				],
+				"portalParty": "kvk:{{cast:buurtkracht.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:buurtkracht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:buurtkracht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "Digimelding"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortMelder}}",
+						"name": "soortMelder",
+						"value": "bestuursorgaan"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-betwistGegeven}}",
+						"name": "betwistGegeven",
+						"value": "bezoekadres"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-voorgesteldeWaarde}}",
+						"name": "voorgesteldeWaarde",
+						"value": "onbekend"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-terugmelding-doc-melding-gemeente-zuiddrecht",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Melding gemeente Zuiddrecht",
+				"fileName": "melding-digimelding-buurtkracht.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-38}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-terugmelding-zio-melding-gemeente-zuiddrecht",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-buurtkracht-terugmelding.id}}",
+				"informatieobject": "{{object:kvk-buurtkracht-terugmelding-doc-melding-gemeente-zuiddrecht.id}}",
+				"registrationDate": "{{datetime:-38 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-ontbinding",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ambtshalve-ontbinding"
+					}
+				},
+				"status-geselecteerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geselecteerd"
+					}
+				},
+				"status-voornemen-verzonden": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Voornemen verzonden"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-gronden": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "gronden"
+					}
+				},
+				"veld-datumVoornemen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumVoornemen"
+					}
+				},
+				"veld-eindeWachttermijn": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "eindeWachttermijn"
+					}
+				},
+				"veld-publicatieStaatscourant": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "publicatieStaatscourant"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0371",
+				"title": "Ambtshalve ontbinding Stichting Buurtkracht Zuiddrecht",
+				"description": "Ruim een jaar geen bereikbare bestuurder en niet bereikbaar op het ingeschreven adres. Petra stuurde het voornemen; de wachttermijn is in week zes.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-voornemen-verzonden}}",
+				"requester": "{{object:bedrijf-buurtkracht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:buurtkracht.name}}",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:handhaving.gid}}",
+				"startDate": "{{date:-70}}",
+				"receivedAt": "{{datetime:-70 13:00}}",
+				"currentStatusEnteredAt": "{{datetime:-40 10:15}}",
+				"lastActivityAt": "{{datetime:-40 10:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-geselecteerd}}",
+						"enteredAt": "{{datetime:-70 13:00}}"
+					},
+					{
+						"status": "{{lookup:status-voornemen-verzonden}}",
+						"enteredAt": "{{datetime:-40 10:15}}"
+					}
+				],
+				"tags": [
+					"ambtshalve-ontbinding"
+				],
+				"portalParty": "kvk:{{cast:buurtkracht.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:buurtkracht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:buurtkracht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "stichting"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-gronden}}",
+						"name": "gronden",
+						"value": "Ten minste een jaar geen bereikbare bestuurder; niet bereikbaar op het ingeschreven adres."
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumVoornemen}}",
+						"name": "datumVoornemen",
+						"value": "{{date:-40}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-eindeWachttermijn}}",
+						"name": "eindeWachttermijn",
+						"value": "{{date:16}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-publicatieStaatscourant}}",
+						"name": "publicatieStaatscourant",
+						"value": "Staatscourant, voornemen tot ontbinding"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-ontbinding-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ambtshalve-ontbinding"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:joris.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-buurtkracht-ontbinding.id}}",
+				"participant": "{{object:persoon-joris.id}}",
+				"description": "Oud-voorzitter, kreeg het voornemen."
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-ontbinding-doc-voornemen-tot-ontbinding",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Voornemen tot ontbinding",
+				"fileName": "voornemen-ontbinding-buurtkracht.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-40}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-ontbinding-zio-voornemen-tot-ontbinding",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-buurtkracht-ontbinding.id}}",
+				"informatieobject": "{{object:kvk-buurtkracht-ontbinding-doc-voornemen-tot-ontbinding.id}}",
+				"registrationDate": "{{datetime:-40 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-bestuur",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-soortMutatie": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortMutatie"
+					}
+				},
+				"veld-functie": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "functie"
+					}
+				},
+				"veld-naamFunctionaris": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "naamFunctionaris"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0380",
+				"title": "Wijziging functionaris Stichting Buurtkracht Zuiddrecht",
+				"description": "Oud-voorzitter Joris Meulenbelt geeft het nieuwe bestuur van de stichting op.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"requester": "{{object:persoon-joris.id}}",
+				"initiatorType": "person",
+				"initiatorDisplayName": "{{cast:joris.displayName}}",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-11}}",
+				"receivedAt": "{{datetime:-11 11:05}}",
+				"currentStatusEnteredAt": "{{datetime:-10 09:30}}",
+				"lastActivityAt": "{{datetime:-10 09:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-11 11:05}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-10 09:30}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:buurtkracht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:buurtkracht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "stichting"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "post"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortMutatie}}",
+						"name": "soortMutatie",
+						"value": "inschrijven"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-functie}}",
+						"name": "functie",
+						"value": "bestuurder"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-naamFunctionaris}}",
+						"name": "naamFunctionaris",
+						"value": "{{cast:joris.displayName}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-2024",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"status-wacht-op-deponering": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op deponering"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-boekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "boekjaar"
+					}
+				},
+				"veld-einddatumBoekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "einddatumBoekjaar"
+					}
+				},
+				"veld-grootteklasse": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "grootteklasse"
+					}
+				},
+				"veld-datumDeponering": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumDeponering"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2025-0211",
+				"title": "Deponering jaarrekening 2024 Kwakkel Advies B.V.",
+				"description": "De jaarrekening 2024 kwam op tijd binnen via SBR.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"requester": "{{object:bedrijf-kwakkel.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:deponeringen.gid}}",
+				"startDate": "{{date:-698}}",
+				"receivedAt": "{{datetime:-698 00:05}}",
+				"currentStatusEnteredAt": "{{datetime:-516 10:20}}",
+				"lastActivityAt": "{{datetime:-516 10:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-wacht-op-deponering}}",
+						"enteredAt": "{{datetime:-698 00:05}}"
+					},
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-516 10:12}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-516 10:20}}"
+					}
+				],
+				"tags": [
+					"jaarrekening"
+				],
+				"portalParty": "kvk:{{cast:kwakkel.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:kwakkel.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:kwakkel.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "besloten vennootschap"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-boekjaar}}",
+						"name": "boekjaar",
+						"value": "2024"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-einddatumBoekjaar}}",
+						"name": "einddatumBoekjaar",
+						"value": "{{date:-699}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-grootteklasse}}",
+						"name": "grootteklasse",
+						"value": "micro"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumDeponering}}",
+						"name": "datumDeponering",
+						"value": "{{date:-516}}"
+					}
+				],
+				"endDate": "{{date:-516}}"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-2024-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Gedeponeerd"
+					}
+				}
+			},
+			"data": {
+				"name": "Gedeponeerd",
+				"case": "{{object:kvk-kwakkel-jaarrekening-2024.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "De jaarrekening 2024 ligt ter inzage.",
+				"publicExplanation": "De jaarrekening 2024 ligt ter inzage."
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"status-wacht-op-deponering": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op deponering"
+					}
+				},
+				"status-te-laat": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Te laat"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-boekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "boekjaar"
+					}
+				},
+				"veld-einddatumBoekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "einddatumBoekjaar"
+					}
+				},
+				"veld-uitersteDeponeerdatum": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uitersteDeponeerdatum"
+					}
+				},
+				"veld-grootteklasse": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "grootteklasse"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0349",
+				"title": "Deponering jaarrekening 2025 Kwakkel Advies B.V.",
+				"description": "Alle aandeelhouders zijn bestuurder, dus ondertekenen is vaststellen. De uiterste deponeerdatum is voorbij en de jaarrekening is er niet. Na een herinnering stelt Lotte het signaal aan het Openbaar Ministerie samen.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-te-laat}}",
+				"requester": "{{object:bedrijf-kwakkel.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:deponeringen.gid}}",
+				"startDate": "{{date:-333}}",
+				"receivedAt": "{{datetime:-333 00:05}}",
+				"currentStatusEnteredAt": "{{datetime:-21 00:10}}",
+				"lastActivityAt": "{{datetime:-21 00:10}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-wacht-op-deponering}}",
+						"enteredAt": "{{datetime:-333 00:05}}"
+					},
+					{
+						"status": "{{lookup:status-te-laat}}",
+						"enteredAt": "{{datetime:-21 00:10}}"
+					}
+				],
+				"tags": [
+					"jaarrekening",
+					"te-laat"
+				],
+				"portalParty": "kvk:{{cast:kwakkel.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:kwakkel.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:kwakkel.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "besloten vennootschap"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-boekjaar}}",
+						"name": "boekjaar",
+						"value": "2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-einddatumBoekjaar}}",
+						"name": "einddatumBoekjaar",
+						"value": "{{date:-334}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uitersteDeponeerdatum}}",
+						"name": "uitersteDeponeerdatum",
+						"value": "{{date:-22}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-grootteklasse}}",
+						"name": "grootteklasse",
+						"value": "micro"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:bram.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-kwakkel-jaarrekening.id}}",
+				"participant": "{{object:persoon-bram.id}}",
+				"description": "Directeur-grootaandeelhouder."
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-doc-termijnberekening-boekjaar-2025",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Termijnberekening boekjaar 2025",
+				"fileName": "Termijnberekening boekjaar 2025.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "internal",
+				"creatiedatum": "{{date:-333}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-zio-termijnberekening-boekjaar-2025",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-kwakkel-jaarrekening.id}}",
+				"informatieobject": "{{object:kvk-kwakkel-jaarrekening-doc-termijnberekening-boekjaar-2025.id}}",
+				"registrationDate": "{{datetime:-333 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-doc-herinnering-deponeren",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Herinnering deponeren",
+				"fileName": "Herinnering deponeren.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-20}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-zio-herinnering-deponeren",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-kwakkel-jaarrekening.id}}",
+				"informatieobject": "{{object:kvk-kwakkel-jaarrekening-doc-herinnering-deponeren.id}}",
+				"registrationDate": "{{datetime:-20 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-ontbinding",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ontbinding-rechtspersoon"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-wacht-op-deponering": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op deponering"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-wijzeVanOntbinding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "wijzeVanOntbinding"
+					}
+				},
+				"veld-bewaarder": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bewaarder"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0405",
+				"title": "Ontbinding rechtspersoon Kwakkel Advies B.V.",
+				"description": "Bram Kwakkel wil de bv opheffen met een turboliquidatie. De jaarrekening 2025 moet eerst gedeponeerd zijn; de ontbinding wacht daarop.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-deponering}}",
+				"requester": "{{object:bedrijf-kwakkel.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-14}}",
+				"receivedAt": "{{datetime:-14 22:10}}",
+				"currentStatusEnteredAt": "{{datetime:-3 10:20}}",
+				"lastActivityAt": "{{datetime:-3 10:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-14 22:10}}"
+					},
+					{
+						"status": "{{lookup:status-wacht-op-deponering}}",
+						"enteredAt": "{{datetime:-3 10:20}}"
+					}
+				],
+				"tags": [
+					"turboliquidatie"
+				],
+				"portalParty": "kvk:{{cast:kwakkel.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:kwakkel.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:kwakkel.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "besloten vennootschap"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-wijzeVanOntbinding}}",
+						"name": "wijzeVanOntbinding",
+						"value": "turboliquidatie"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bewaarder}}",
+						"name": "bewaarder",
+						"value": "{{cast:bram.displayName}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-kwakkel-ontbinding-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ontbinding-rechtspersoon"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:bram.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-kwakkel-ontbinding.id}}",
+				"participant": "{{object:persoon-bram.id}}",
+				"description": "Directeur-grootaandeelhouder en bewaarder."
+			}
+		},
+		{
+			"key": "kvk-nordlicht-inschrijving",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-vestigingsnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vestigingsnummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-datumIngang": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumIngang"
+					}
+				},
+				"veld-datumInschrijving": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumInschrijving"
+					}
+				},
+				"veld-landVanVestiging": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "landVanVestiging"
+					}
+				},
+				"veld-buitenlandsRegistratienummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "buitenlandsRegistratienummer"
+					}
+				},
+				"veld-datumBuitenlandsUittreksel": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumBuitenlandsUittreksel"
+					}
+				},
+				"veld-inschrijfvergoeding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "inschrijfvergoeding"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0207",
+				"title": "Inschrijving Nordlicht Handels GmbH, vestiging Zuiddrecht",
+				"description": "Notaris Oosterveld tekende formulier 6 met een week oud gewaarmerkt uittreksel uit het Duitse Handelsregister, de statuten in het Duits en de formulieren voor de Geschäftsführer en de gevolmachtigde.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"requester": "{{object:bedrijf-nordlicht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-190}}",
+				"receivedAt": "{{datetime:-190 10:40}}",
+				"currentStatusEnteredAt": "{{datetime:-182 09:30}}",
+				"lastActivityAt": "{{datetime:-182 09:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-190 10:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-188 09:15}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-183 14:00}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-182 09:30}}"
+					}
+				],
+				"tags": [
+					"buitenland",
+					"formulier-6"
+				],
+				"portalParty": "kvk:{{cast:nordlicht.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:nordlicht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-vestigingsnummer}}",
+						"name": "vestigingsnummer",
+						"value": "{{cast:nordlicht.vestigingsnummer}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:nordlicht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "buitenlandse rechtspersoon"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "notaris"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumIngang}}",
+						"name": "datumIngang",
+						"value": "{{date:-182}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",
+						"name": "datumInschrijving",
+						"value": "{{date:-182}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-landVanVestiging}}",
+						"name": "landVanVestiging",
+						"value": "Duitsland"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-buitenlandsRegistratienummer}}",
+						"name": "buitenlandsRegistratienummer",
+						"value": "HRB 999001"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumBuitenlandsUittreksel}}",
+						"name": "datumBuitenlandsUittreksel",
+						"value": "{{date:-197}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
+						"name": "inschrijfvergoeding",
+						"value": "85.15"
+					}
+				],
+				"endDate": "{{date:-182}}"
+			}
+		},
+		{
+			"key": "kvk-nordlicht-inschrijving-rol-gevolmachtigde",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Gevolmachtigde"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:lars.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-nordlicht-inschrijving.id}}",
+				"participant": "{{object:persoon-lars.id}}",
+				"description": "Gevolmachtigde van de vestiging in Zuiddrecht."
+			}
+		},
+		{
+			"key": "kvk-nordlicht-inschrijving-rol-notaris",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Notaris"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:hanneke.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-nordlicht-inschrijving.id}}",
+				"participant": "{{object:persoon-hanneke.id}}",
+				"description": "Tekende formulier 6."
+			}
+		},
+		{
+			"key": "kvk-nordlicht-inschrijving-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				}
+			},
+			"data": {
+				"name": "Ingeschreven",
+				"case": "{{object:kvk-nordlicht-inschrijving.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "De Nederlandse vestiging is ingeschreven met KVK-nummer {{cast:nordlicht.kvk}}.",
+				"publicExplanation": "De Nederlandse vestiging is ingeschreven met KVK-nummer {{cast:nordlicht.kvk}}."
+			}
+		},
+		{
+			"key": "kvk-nordlicht-ubo",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-wacht-op-aanvulling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op aanvulling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-soortOpgave": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortOpgave"
+					}
+				},
+				"veld-aantalUbos": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aantalUbos"
+					}
+				},
+				"veld-belangKlasse": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "belangKlasse"
+					}
+				},
+				"veld-buitenlandsFiscaalNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "buitenlandsFiscaalNummer"
+					}
+				},
+				"veld-uiterlijkeAanvullingsdatum": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uiterlijkeAanvullingsdatum"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0410",
+				"title": "UBO-opgave Nordlicht Handels GmbH",
+				"description": "Henrik Albers woont in Hamburg en heeft geen BSN. Iris vroeg een gewaarmerkte kopie van zijn identiteitsbewijs en het aandeelhoudersregister; de klok staat stil.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-aanvulling}}",
+				"requester": "{{object:bedrijf-nordlicht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "vertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-6}}",
+				"receivedAt": "{{datetime:-6 15:20}}",
+				"currentStatusEnteredAt": "{{datetime:-4 11:00}}",
+				"lastActivityAt": "{{datetime:-4 11:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-6 15:20}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-5 09:10}}"
+					},
+					{
+						"status": "{{lookup:status-wacht-op-aanvulling}}",
+						"enteredAt": "{{datetime:-4 11:00}}"
+					}
+				],
+				"tags": [
+					"ubo",
+					"buitenland"
+				],
+				"portalParty": "kvk:{{cast:nordlicht.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:nordlicht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:nordlicht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortOpgave}}",
+						"name": "soortOpgave",
+						"value": "inschrijven"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aantalUbos}}",
+						"name": "aantalUbos",
+						"value": "1"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-belangKlasse}}",
+						"name": "belangKlasse",
+						"value": "meer dan 75% tot en met 100%"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-buitenlandsFiscaalNummer}}",
+						"name": "buitenlandsFiscaalNummer",
+						"value": "DE 99 999 999 999"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uiterlijkeAanvullingsdatum}}",
+						"name": "uiterlijkeAanvullingsdatum",
+						"value": "{{date:10}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-nordlicht-afscherming",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-afscherming-adres"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-grondAfscherming": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "grondAfscherming"
+					}
+				},
+				"veld-spoed": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "spoed"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0409",
+				"title": "Afschermen bezoekadres Nordlicht Handels GmbH",
+				"description": "De vestigingsmanager wordt via sociale media bedreigd. Ze stuurde het formulier voor afschermen bij dreiging met spoed en een kopie van de aangifte.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"requester": "{{object:bedrijf-nordlicht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "zeer_geheim",
+				"assignee": "{{cast:noor.uid}}",
+				"assignedGroup": "{{cast:afscherming.gid}}",
+				"startDate": "{{date:0}}",
+				"receivedAt": "{{datetime:0 08:12}}",
+				"currentStatusEnteredAt": "{{datetime:0 10:15}}",
+				"lastActivityAt": "{{datetime:0 10:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:0 08:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:0 08:40}}"
+					},
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:0 10:15}}"
+					}
+				],
+				"tags": [
+					"afscherming",
+					"spoed"
+				],
+				"portalParty": "kvk:{{cast:nordlicht.kvk}}",
+				"priority": "urgent",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:nordlicht.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:nordlicht.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-grondAfscherming}}",
+						"name": "grondAfscherming",
+						"value": "concrete dreiging"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-spoed}}",
+						"name": "spoed",
+						"value": "ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-nordlicht-afscherming-rol-ondernemer",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-afscherming-adres"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ondernemer"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:katja.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-nordlicht-afscherming.id}}",
+				"participant": "{{object:persoon-katja.id}}",
+				"description": "Vestigingsmanager, diende het verzoek in."
+			}
+		},
+		{
+			"key": "kvk-nordlicht-afscherming-doc-kopie-aangifte",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Kopie aangifte",
+				"fileName": "kopie-aangifte.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zeer_geheim",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "incoming",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-nordlicht-afscherming-zio-kopie-aangifte",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-nordlicht-afscherming.id}}",
+				"informatieobject": "{{object:kvk-nordlicht-afscherming-doc-kopie-aangifte.id}}",
+				"registrationDate": "{{datetime:0 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf-deregistratie",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deregistratie"
+					}
+				},
+				"status-geselecteerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geselecteerd"
+					}
+				},
+				"status-voornemen-verzonden": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Voornemen verzonden"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-aanleiding": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aanleiding"
+					}
+				},
+				"veld-reactietermijnTot": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "reactietermijnTot"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0388",
+				"title": "Deregistratie Klusbedrijf Tim Bos",
+				"description": "De vergelijking met de Belastingdienst wees het klusbedrijf aan als niet actief. Tim heeft tot de reactiedatum om te laten zien dat hij werkt.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-voornemen-verzonden}}",
+				"requester": "{{object:bedrijf-klusbedrijf.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:klusbedrijf.name}}",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:handhaving.gid}}",
+				"startDate": "{{date:-56}}",
+				"receivedAt": "{{datetime:-56 09:00}}",
+				"currentStatusEnteredAt": "{{datetime:-14 10:00}}",
+				"lastActivityAt": "{{datetime:-14 10:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-geselecteerd}}",
+						"enteredAt": "{{datetime:-56 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-voornemen-verzonden}}",
+						"enteredAt": "{{datetime:-14 10:00}}"
+					}
+				],
+				"tags": [
+					"deregistratie"
+				],
+				"portalParty": "kvk:{{cast:klusbedrijf.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:klusbedrijf.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:klusbedrijf.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "eenmanszaak"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aanleiding}}",
+						"name": "aanleiding",
+						"value": "vergelijking met de Belastingdienst"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-reactietermijnTot}}",
+						"name": "reactietermijnTot",
+						"value": "{{date:14}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf-deregistratie-rol-ondernemer",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deregistratie"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ondernemer"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:tim.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-klusbedrijf-deregistratie.id}}",
+				"participant": "{{object:persoon-tim.id}}",
+				"description": "Eigenaar."
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf-deregistratie-doc-voornemen-tot-uitschrijving",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"data": {
+				"title": "Voornemen tot uitschrijving",
+				"fileName": "voornemen-uitschrijving-klusbedrijf.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-14}}",
+				"taal": "nld"
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf-deregistratie-zio-voornemen-tot-uitschrijving",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-klusbedrijf-deregistratie.id}}",
+				"informatieobject": "{{object:kvk-klusbedrijf-deregistratie-doc-voornemen-tot-uitschrijving.id}}",
+				"registrationDate": "{{datetime:-14 10:00}}"
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf-handelsnaam",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-wacht-op-aanvulling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op aanvulling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				},
+				"veld-rechtsvorm": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rechtsvorm"
+					}
+				},
+				"veld-indieningswijze": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "indieningswijze"
+					}
+				},
+				"veld-soortWijziging": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortWijziging"
+					}
+				},
+				"veld-oudeWaarde": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "oudeWaarde"
+					}
+				},
+				"veld-nieuweWaarde": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "nieuweWaarde"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0393",
+				"title": "Wijziging handelsnaam Klusbedrijf Tim Bos",
+				"description": "Tim wil verder als Tim Bos Klus & Onderhoud. Sanne vroeg hem de activiteiten bij de nieuwe naam te omschrijven.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-aanvulling}}",
+				"requester": "{{object:bedrijf-klusbedrijf.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:klusbedrijf.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-8}}",
+				"receivedAt": "{{datetime:-8 19:30}}",
+				"currentStatusEnteredAt": "{{datetime:-7 09:40}}",
+				"lastActivityAt": "{{datetime:-7 09:40}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-8 19:30}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-7 09:15}}"
+					},
+					{
+						"status": "{{lookup:status-wacht-op-aanvulling}}",
+						"enteredAt": "{{datetime:-7 09:40}}"
+					}
+				],
+				"tags": [
+					"handelsnaam"
+				],
+				"portalParty": "kvk:{{cast:klusbedrijf.kvk}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "{{cast:klusbedrijf.kvk}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "{{cast:klusbedrijf.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rechtsvorm}}",
+						"name": "rechtsvorm",
+						"value": "eenmanszaak"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-indieningswijze}}",
+						"name": "indieningswijze",
+						"value": "online"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortWijziging}}",
+						"name": "soortWijziging",
+						"value": "handelsnaam"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-oudeWaarde}}",
+						"name": "oudeWaarde",
+						"value": "{{cast:klusbedrijf.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-nieuweWaarde}}",
+						"name": "nieuweWaarde",
+						"value": "Tim Bos Klus & Onderhoud"
+					}
+				]
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "kvk-groenwerk-bv-uitkomst",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "kvk-groenwerk-bv",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"set": {
+				"result": "{{object:kvk-groenwerk-bv-resultaat.id}}"
+			}
+		},
+		{
+			"key": "kvk-groenwerk-voortzetting-uitkomst",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "kvk-groenwerk-voortzetting",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"set": {
+				"result": "{{object:kvk-groenwerk-voortzetting-resultaat.id}}"
+			}
+		},
+		{
+			"key": "kvk-kwakkel-jaarrekening-2024-uitkomst",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "kvk-kwakkel-jaarrekening-2024",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"set": {
+				"result": "{{object:kvk-kwakkel-jaarrekening-2024-resultaat.id}}"
+			}
+		},
+		{
+			"key": "kvk-nordlicht-inschrijving-uitkomst",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "kvk-nordlicht-inschrijving",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"set": {
+				"result": "{{object:kvk-nordlicht-inschrijving-resultaat.id}}"
+			}
+		}
+	]
+}
