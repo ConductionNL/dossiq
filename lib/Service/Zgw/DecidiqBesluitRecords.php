@@ -152,6 +152,43 @@ class DecidiqBesluitRecords {
 	}//end find()
 
 	/**
+	 * Whether a besluiten mapping reads decidiq beside its own schema: decidiq is
+	 * present and the mapping does not already point at decidiq's schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return bool True when a lookup must ask decidiq as well as the mapped schema
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function readsBeside(array $mappingConfig): bool {
+		return $this->available() === true
+			&& $this->isDecidiqSchema(schema: (string) ($mappingConfig['sourceSchema'] ?? '')) === false;
+	}//end readsBeside()
+
+	/**
+	 * The mapping that reaches the besluit under this UUID: decidiq's register and
+	 * schema when decidiq holds it, else the given (local) mapping unchanged.
+	 *
+	 * The BRC's own delete and audit trail routes find a besluit by mapping; a
+	 * besluit the BRC wrote to decidiq (REQ-BRC-022) is not in the local schema.
+	 *
+	 * @param string               $uuid          The besluit UUID.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping (`sourceRegister`, `sourceSchema`).
+	 *
+	 * @return array<string, mixed> The mapping to find the besluit with
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function mappingFor(string $uuid, array $mappingConfig): array {
+		if ($this->readsBeside(mappingConfig: $mappingConfig) === false || $this->findDecision(uuid: $uuid) === null) {
+			return $mappingConfig;
+		}
+
+		return array_merge($mappingConfig, ['sourceRegister' => self::REGISTER, 'sourceSchema' => $this->schemaId()]);
+	}//end mappingFor()
+
+	/**
 	 * Store a corrected besluit over the decision decidiq holds under this UUID.
 	 *
 	 * The decision's own fields (its type, lifecycle, outcome, provenance and

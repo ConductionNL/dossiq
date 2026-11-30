@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -59,6 +60,7 @@ class ZrcNestedController extends ZgwController {
 	 * @param IRequest            $request    The incoming request
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service
 	 * @param ZrcController       $zaken      The Zaken controller whose path a zaakeigenschap runs
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, listed with the zaak's (REQ-BRC-023)
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -66,6 +68,7 @@ class ZrcNestedController extends ZgwController {
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZrcController $zaken,
+		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -214,6 +217,6 @@ class ZrcNestedController extends ZgwController {
 			return $authError;
 		}
 
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request, besluitRecords: $this->besluitRecords))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 }//end class

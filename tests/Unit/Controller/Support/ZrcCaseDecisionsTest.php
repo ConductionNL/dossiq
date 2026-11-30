@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -99,6 +100,71 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		);
 		$this->assertSame(expected: ['params' => ['case' => 'zaak-1'], 'register' => 'r', 'schema' => 'b'], actual: $store->asked);
 	}//end testTheZaaksBesluitenAreMappedWithTheirUrl()
+
+	/**
+	 * With decidiq beside the local schema, the zaak lists decidiq's besluiten first, then the local ones (REQ-BRC-023).
+	 *
+	 * @return void
+	 */
+	public function testDecidiqsBesluitenOfTheZaakAreListedFirst(): void {
+		$store = new class {
+			/**
+			 * The search parameters, as asked.
+			 *
+			 * @var array<string, mixed>
+			 */
+			public array $asked = [];
+
+			/**
+			 * The search query, as asked.
+			 *
+			 * @param array  $requestParams The filter.
+			 * @param string $register      The register.
+			 * @param string $schema        The schema.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function buildSearchQuery(array $requestParams, string $register, string $schema): array {
+				$this->asked = $requestParams;
+				return $requestParams;
+			}//end buildSearchQuery()
+
+			/**
+			 * One local besluit.
+			 *
+			 * @param array $query The query.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function searchObjectsPaginated(array $query): array {
+				return ['results' => [['uuid' => 'local-1']], 'total' => 1];
+			}//end searchObjectsPaginated()
+		};
+
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->method('pageOverBothStores')->willReturnCallback(
+			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
+				$local = $localSearch(['case' => $filters['case'], '_limit' => $limit - 1, '_offset' => 0]);
+
+				return ['results' => array_merge([['uuid' => 'dec-1']], $local['results']), 'total' => 2];
+			}
+		);
+
+		$zgw = $this->zgw(store: $store);
+		$zgw->method('applyOutboundMapping')->willReturnCallback(
+			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		);
+
+		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), besluitRecords: $records))
+			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
+
+		$this->assertSame(
+			expected: [['url' => 'https://nc/besluiten/dec-1'], ['url' => 'https://nc/besluiten/local-1']],
+			actual: $response->getData()
+		);
+		$this->assertSame(expected: 'zaak-1', actual: $store->asked['case']);
+	}//end testDecidiqsBesluitenOfTheZaakAreListedFirst()
 
 	/**
 	 * A read that fails answers a 500 that does not carry the failure's message.

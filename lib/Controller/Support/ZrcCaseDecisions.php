@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -46,14 +47,23 @@ class ZrcCaseDecisions {
 	use NormalisesObjectRows;
 
 	/**
+	 * The most besluiten one zaak lists when decidiq is read beside the local schema.
+	 *
+	 * @var integer
+	 */
+	private const DECISIONS_PER_CASE = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the besluit URL.
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, listed first (REQ-BRC-023).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
+		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 	}//end __construct()
 
@@ -111,15 +121,39 @@ class ZrcCaseDecisions {
 	 * @return array The hits, arrays or entities
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
+		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
+		if ($this->besluitRecords === null || $this->besluitRecords->readsBeside(mappingConfig: $mappingConfig) === false) {
+			return ($local(['case' => $zaakUuid])['results'] ?? []);
+		}
+
+		// REQ-BRC-023: a besluit the BRC wrote to decidiq belongs to the zaak as well.
+		return $this->besluitRecords->pageOverBothStores(
+			filters: ['case' => $zaakUuid],
+			offset: 0,
+			limit: self::DECISIONS_PER_CASE,
+			localSearch: $local
+		)['results'];
+	}//end decisionRowsOfCase()
+
+	/**
+	 * Search the mapped (local) besluit schema.
+	 *
+	 * @param array<string, mixed> $params        The search parameters.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return array The paginated result (`results`, `total`)
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function localDecisionRows(array $params, array $mappingConfig): array {
 		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['case' => $zaakUuid],
+			requestParams: $params,
 			register: $mappingConfig['sourceRegister'],
 			schema: $mappingConfig['sourceSchema']
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
 
-		return ($result['results'] ?? []);
-	}//end decisionRowsOfCase()
+		return $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+	}//end localDecisionRows()
 
 	/**
 	 * The stored besluiten as BRC besluiten, each with its URL.

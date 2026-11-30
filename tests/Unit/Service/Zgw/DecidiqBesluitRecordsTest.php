@@ -139,6 +139,38 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	}//end testWithoutDecidiqNothingIsLookedUp()
 
 	/**
+	 * A besluit decidiq holds is reached through decidiq's register and schema; any other UUID keeps the local mapping.
+	 *
+	 * @return void
+	 */
+	public function testTheMappingForABesluitDecidiqHoldsIsDecidiqs(): void {
+		$records = $this->records();
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$local = ['sourceRegister' => '5', 'sourceSchema' => '50', 'propertyMapping' => ['x' => 'y']];
+
+		self::assertSame(
+			expected: ['sourceRegister' => 'decidiq', 'sourceSchema' => '77', 'propertyMapping' => ['x' => 'y']],
+			actual: $records->mappingFor(uuid: 'dec-1', mappingConfig: $local)
+		);
+		self::assertSame(expected: $local, actual: $records->mappingFor(uuid: 'local-1', mappingConfig: $local));
+	}//end testTheMappingForABesluitDecidiqHoldsIsDecidiqs()
+
+	/**
+	 * Decidiq is read beside a local mapping, never beside a mapping onto its own schema or without decidiq.
+	 *
+	 * @return void
+	 */
+	public function testDecidiqIsReadBesideALocalMappingOnly(): void {
+		self::assertTrue(condition: $this->records()->readsBeside(mappingConfig: ['sourceSchema' => '50']));
+		self::assertFalse(condition: $this->records()->readsBeside(mappingConfig: ['sourceSchema' => '77']));
+		self::assertFalse(condition: $this->records(schemaId: '')->readsBeside(mappingConfig: ['sourceSchema' => '50']));
+
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$own = ['sourceRegister' => 'decidiq', 'sourceSchema' => '77'];
+		self::assertSame(expected: $own, actual: $this->records()->mappingFor(uuid: 'dec-1', mappingConfig: $own));
+	}//end testDecidiqIsReadBesideALocalMappingOnly()
+
+	/**
 	 * Only decidiq's own schema id counts as decidiq's schema.
 	 *
 	 * @return void

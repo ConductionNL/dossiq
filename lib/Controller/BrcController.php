@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
 use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -100,6 +101,7 @@ class BrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, found before the local schema (REQ-BRC-023).
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -108,6 +110,7 @@ class BrcController extends ZgwController {
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
+		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
@@ -308,7 +311,7 @@ class BrcController extends ZgwController {
 	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
 		// Brc-009d: Verify the parent resource exists before returning audit trail.
 		return $this->requireValidJwt()
-			?? $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found')
+			?? $this->missingDecisionRefusal(resource: $resource, uuid: $uuid)
 			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 
@@ -418,13 +421,60 @@ class BrcController extends ZgwController {
 			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
 		}
 
-		$refusal = $this->decisions->delete(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid, request: $this->request);
+		$refusal = $this->decisions->delete(
+			objectService: $objectService,
+			mappingConfig: $this->decisionMapping(uuid: $uuid, mappingConfig: $mappingConfig),
+			uuid: $uuid,
+			request: $this->request
+		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->notifiedDeletion(resource: $resource, uuid: $uuid);
 	}//end destroyBesluit()
+
+	/**
+	 * The 404 for a resource that exists in neither store; a besluit decidiq holds exists (REQ-BRC-023).
+	 *
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID.
+	 *
+	 * @return JSONResponse|null The 404, or null when the resource exists
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function missingDecisionRefusal(string $resource, string $uuid): ?JSONResponse {
+		if ($resource === 'besluiten' && $this->decisionMapping(uuid: $uuid, mappingConfig: []) !== []) {
+			return null;
+		}
+
+		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+	}//end missingDecisionRefusal()
+
+	/**
+	 * The mapping that finds a besluit: decidiq's when decidiq holds it, else the given one.
+	 *
+	 * A lookup that fails falls back to the given mapping, so the local read answers as before.
+	 *
+	 * @param string               $uuid          The besluit UUID.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return array<string, mixed> The mapping to find the besluit with
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function decisionMapping(string $uuid, array $mappingConfig): array {
+		if ($this->besluitRecords === null) {
+			return $mappingConfig;
+		}
+
+		try {
+			return $this->besluitRecords->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig);
+		} catch (\Throwable) {
+			return $mappingConfig;
+		}
+	}//end decisionMapping()
 
 	/**
 	 * Publish the delete notification and answer 204.
