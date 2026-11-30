@@ -1,7 +1,8 @@
-import { registerTranslations } from '@conduction/nextcloud-vue'
+import { registerTranslations, seedSettingsReads } from '@conduction/nextcloud-vue'
 import { createApp } from 'vue'
 import AdminRoot from './views/settings/AdminRoot.vue'
 import pinia from './pinia.js'
+import { adminBootReads } from './services/adminBootReads.js'
 import { moveTabQueryToFragment, scrollToWhenDrawn } from './utils/adminTabFragment.js'
 
 // Sets __webpack_public_path__ before any dynamic import() runs, or the
@@ -18,6 +19,11 @@ registerTranslations()
 // ?tab=<id>#section-<x> address becomes #<id> first, then the section scrolls
 // into view once its tab has drawn (openspec/changes/admin-settings-tabs).
 const section = moveTabQueryToFragment()
+
+// The form answered the page's settings reads in its own request; the
+// sections take those answers instead of sending a burst of GETs at load
+// (openspec/changes/admin-settings-tabs 2.3).
+seedSettingsReads(adminBootReads())
 
 const app = createApp(AdminRoot)
 app.use(pinia)

@@ -41,6 +41,7 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Support\OptionalService;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -95,6 +96,26 @@ class BezwaarLegalHoldListener implements IEventListener {
 	private const PROCEEDING_CLOSED_SCHEMAS = ['bezwaarDecision', 'appealDecision'];
 
 	/**
+	 * The proceeding schema whose own status can end it.
+	 *
+	 * @var string
+	 */
+	private const PROCEEDING_SCHEMA = 'objectionProceeding';
+
+	/**
+	 * Statuses of an objection proceeding that end it.
+	 *
+	 * A proceeding that is withdrawn, or found inadmissible without a decision
+	 * record, never produces a `bezwaarDecision`; releasing only on that record
+	 * kept such a case on legal hold forever, so it could never be destroyed at
+	 * the end of its retention (decision 29 Nov 2026: release on any final
+	 * status, as this listener always promised).
+	 *
+	 * @var array<int, string>
+	 */
+	private const PROCEEDING_FINAL_STATUSES = ['Handled', 'Inadmissible', 'Withdrawn'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The DI container (OR services resolved lazily).
@@ -116,9 +137,12 @@ class BezwaarLegalHoldListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
+		$created = ($event instanceof ObjectCreatedEvent);
+		if ($created === false && ($event instanceof ObjectUpdatedEvent) === false) {
 			return;
 		}
 
@@ -128,7 +152,7 @@ class BezwaarLegalHoldListener implements IEventListener {
 		}
 
 		$schemaSlug = $this->resolveSchemaSlug(payload: $payload);
-		$place = $this->holdDirection(schemaSlug: $schemaSlug);
+		$place = $this->directionFor(schemaSlug: $schemaSlug, payload: $payload, created: $created);
 		if ($place === null) {
 			return;
 		}
@@ -140,6 +164,35 @@ class BezwaarLegalHoldListener implements IEventListener {
 
 		$this->applyHold(caseId: $caseId, hold: ['place' => $place, 'reason' => $this->holdReason(schemaSlug: $schemaSlug, place: $place)]);
 	}//end handle()
+
+	/**
+	 * Whether this write places a hold (true), releases one (false), or concerns no hold (null).
+	 *
+	 * A proceeding whose status is final releases its case's hold, whether it is
+	 * created or updated into that status. Otherwise only a creation counts: an
+	 * update that leaves a proceeding running changes nothing.
+	 *
+	 * @param string               $schemaSlug The written object's schema slug.
+	 * @param array<string, mixed> $payload    The written object.
+	 * @param bool                 $created    Whether the object was created (else updated).
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
+	 */
+	private function directionFor(string $schemaSlug, array $payload, bool $created): ?bool {
+		if ($schemaSlug === self::PROCEEDING_SCHEMA
+			&& in_array((string)($payload['status'] ?? ''), self::PROCEEDING_FINAL_STATUSES, true) === true
+		) {
+			return false;
+		}
+
+		if ($created === false) {
+			return null;
+		}
+
+		return $this->holdDirection(schemaSlug: $schemaSlug);
+	}//end directionFor()
 
 	/**
 	 * Whether a proceeding of this schema places a hold (true), releases one (false), or concerns no hold (null).
@@ -358,7 +411,12 @@ class BezwaarLegalHoldListener implements IEventListener {
 	 */
 	private function resolveCaseId(string $schemaSlug, array $payload): string {
 		if ($schemaSlug === 'bezwaarDecision') {
-			$objectionId = (string)($payload['objectionProceeding'] ?? '');
+			// The decision names its proceeding in `bezwaar` (the schema's
+			// required `$ref` to objectionProceeding). Only `objectionProceeding`
+			// was read, which no decision carries, so a decided objection never
+			// released its hold and the case could never be removed (found live
+			// 29 Nov 2026). The old key stays as a fallback.
+			$objectionId = (string)($payload['bezwaar'] ?? $payload['objectionProceeding'] ?? '');
 			if ($objectionId === '') {
 				return '';
 			}
@@ -432,9 +490,12 @@ class BezwaarLegalHoldListener implements IEventListener {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
-		return (new EventObjectPayload())->payloadOf(event: $event);
+		// An update carries the written object on getNewObject(), a creation on getObject().
+		return (new EventObjectPayload())->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
 	}//end extractObject()
 
 	/**

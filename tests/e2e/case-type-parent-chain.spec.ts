@@ -38,6 +38,7 @@ import {
 	REGISTER,
 	RUN_PREFIX,
 	showObject,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
@@ -236,7 +237,7 @@ test.describe('A case type that derives from a parent', () => {
 			.locator('[data-cn-field="title"]')
 			.getByRole('textbox')
 			.fill(title)
-		await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		await dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ }).click()
 
 		let filed: any = null
 		await expect(async () => {
@@ -246,6 +247,9 @@ test.describe('A case type that derives from a parent', () => {
 			filed = rows.find((row) => String(row.title ?? '') === title) ?? null
 			expect(filed, 'the case should have been filed').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
+		// Filed through the dialog, so the run's ledger does not know it yet;
+		// untracked, it outlives teardown and keeps the child case type alive.
+		trackCreatedObject('case', objectId(filed))
 
 		// THEN the deadline is twelve weeks after the start date: the
 		// parent's term, which the child never states.

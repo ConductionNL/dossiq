@@ -27,9 +27,10 @@ import {
 	translate as t,
 } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { createApp, h, markRaw, watch } from 'vue'
+import { computed, createApp, h, markRaw, shallowRef, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
 import logger from './logger.js'
 import bundledManifest from './manifest.json'
@@ -42,6 +43,7 @@ import { installFilesSurfaces } from './services/filesSurfaces.js'
 import formatters from './services/formatters.js'
 import mapFormatters from './services/mapFormatters.js'
 import { installMyTeamNameSource, installMyTeamSource } from './services/myTeamSource.js'
+import { applyOverrides, editBase, loadPersistedOverrides, persistOverrides } from './services/persistedOverrides.js'
 import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
 import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
@@ -280,6 +282,30 @@ const { manifest: resolvedManifest } = useAppManifest('dossiq', builtManifest, {
 	mergeStrategy: 'delta',
 })
 
+// The page edits an administrator saves in buildiq edit mode (ADR-041,
+// dashboard-layout-is-the-administrators task 6): one shared delta in
+// buildiq's app-override store, applied over the resolved manifest for every
+// user. Not awaited before the mount (speed rule): the pages re-render when it
+// lands, like the `/api/manifest` delta above. Saving writes the delta
+// against a pristine copy of the built manifest (the editor edits the shown
+// one in place), so earlier edits are kept.
+const savedEdits = shallowRef(null)
+const pristineManifest = editBase(builtManifest)
+loadPersistedOverrides().then((delta) => {
+	savedEdits.value = delta
+})
+const editedManifest = computed(() => applyOverrides(resolvedManifest.value, savedEdits.value))
+
+/**
+ * CnAppRoot's persistManifestDelta: store an edit, then show the stored state.
+ *
+ * @param {object} edit The editor's delta since Edit page.
+ * @return {Promise<void>}
+ */
+async function persistManifestDelta(edit) {
+	savedEdits.value = await persistOverrides(pristineManifest ?? builtManifest, savedEdits.value, edit)
+}
+
 // Shallow-clone CnPageRenderer because the lib's barrel exports are
 // non-extensible (webpack ESM module records). Vue 2's `Vue.extend()`
 // adds an internal `_Ctor` cache to the component definition; mutating
@@ -325,9 +351,9 @@ const retitlePage = installPageTitles(
 	builtManifest,
 	(label) => t('dossiq', label),
 	document,
-	() => resolvedManifest.value?.menu,
+	() => editedManifest.value?.menu,
 )
-watch(() => resolvedManifest.value?.menu, retitlePage)
+watch(() => editedManifest.value?.menu, retitlePage)
 
 // The case page subscribes to the case it is showing (gap register row 2.20).
 // It is wired here rather than in a component because `#CaseDetail` is rendered
@@ -356,7 +382,10 @@ tryLoadTranslations()
 // The list and dashboard page types render in the first pass: lazy, their
 // chunk evaluates only after core's DOMContentLoaded handlers, so the page
 // header (the first useful content) painted a frame or more later.
-const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage }
+// The detail page type hears the layout buildiq serves for the record where a
+// page declares `servedLayout`, and passes every other detail page through
+// unchanged (competitor-parity-2026-09 15.2).
+const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
@@ -375,7 +404,7 @@ const app = createApp({
 	// render reading `resolvedManifest.value` does NOT establish this tracking
 	// reliably; a setup-returned ref does.
 	setup() {
-		return { resolvedManifest }
+		return { editedManifest }
 	},
 	render() {
 		return h(App, {
@@ -387,7 +416,8 @@ const app = createApp({
 			// The ref reassignment itself (not deep property tracking)
 			// is what drives the case-type-nav re-render.
 			// Vue 3: props pass FLAT (no `props:` wrapper in the data object).
-			manifest: markRaw(this.resolvedManifest),
+			manifest: markRaw(this.editedManifest),
+			persistManifestDelta,
 			registry: registryProp,
 			pageTypes: pageTypesProp,
 			mapFormatters: mapFormattersProp,

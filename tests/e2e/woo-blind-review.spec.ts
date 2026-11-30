@@ -227,7 +227,7 @@ test.describe('A blind second review of a Woo request', () => {
 		await Promise.all([admin?.dispose(), first?.dispose(), second?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-another-reviewer-s-assessment
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-another-reviewer-s-assessment
 	test('the second reviewer gets all ten documents, four of them assessed and unreadable (REQ-WSA-004)', async () => {
 		const read = await second.get(caseRoute(caseId, '/document-assessments'))
 		expect(read.status(), 'the batch reviewer may read the case').toBe(200)
@@ -271,7 +271,12 @@ test.describe('A blind second review of a Woo request', () => {
 
 		// Only the handler is granted under hideOthers; the handler made them, so nobody holds a user grant.
 		for (const id of assessments) {
-			const shares = await admin.get(`${OBJECTS}/wooDocumentAssessment/${id}/shares`)
+			// The admin context carries the session cookie, not OCS-APIRequest, and
+			// OpenRegister's shares route is CSRF-guarded: without the header it
+			// answers 412 before it reads anything.
+			const shares = await admin.get(`${OBJECTS}/wooDocumentAssessment/${id}/shares`, {
+				headers: { 'OCS-APIRequest': 'true' },
+			})
 			expect(shares.ok(), `list the grants on ${id} -> ${shares.status()}`).toBeTruthy()
 			const grantees = (((await shares.json())?.results ?? []) as any[]).map((grant) => grant.sharedWith)
 			expect(grantees).not.toContain(SECOND_REVIEWER)

@@ -310,15 +310,20 @@ describe('main.js boot', { timeout: 60000 }, () => {
 		const booted = await start()
 		const root = booted.apps[0].root
 		// Vue unwraps the setup() ref on the instance; do the same by hand.
-		const vnode = root.render.call({ resolvedManifest: root.setup().resolvedManifest.value })
+		// The root shows the resolved manifest with the edits saved in buildiq
+		// edit mode applied over it (persistedOverrides.js, #7433).
+		const vnode = root.render.call({ editedManifest: root.setup().editedManifest.value })
 
 		expect(vnode.type).toEqual({ name: 'App' })
 		// The list and dashboard types render in the first pass; the rest stay lazy.
-		expect(vnode.props.pageTypes).toEqual({
+		const { detail, ...pageTypes } = vnode.props.pageTypes
+		expect(pageTypes).toEqual({
 			index: { name: 'CnIndexPage' },
 			dashboard: { name: 'CnDashboardPage' },
-			detail: 'DetailType',
 		})
+		// The detail type hears buildiq's served layout and renders the
+		// library's detail page (competitor-parity-2026-09 15.2).
+		expect(detail.name).toBe('ServedLayoutDetailPage')
 		expect(vnode.props.manifest.pages[0].id).toBe('Dashboard')
 		expect(typeof vnode.props.registry).toBe('object')
 	})

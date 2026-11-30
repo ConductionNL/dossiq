@@ -205,6 +205,47 @@ class WorkQueueControllerTest extends TestCase {
 	}//end testIndexReturnsScopedQueueForAuthenticatedUser()
 
 	/**
+	 * With rows=ids a case row is answered as its id; tier, score and a task's reference stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	public function testIndexWithRowsIdsAnswersEachCaseAsItsId(): void {
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'jan'));
+		$caseRow = ['id' => 'case-1', 'title' => 'Dijk', 'description' => str_repeat(string: 'x', times: 500)];
+		$this->workQueueService->method('computeQueue')->willReturn(
+			[
+				['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => $caseRow],
+				['id' => 'task-1', 'itemType' => 'task', 'score' => 20.0, 'case' => 'case-9'],
+				['id' => 'case-2', 'itemType' => 'case', 'score' => 3.0, 'case' => ['title' => 'No id']],
+			]
+		);
+
+		$items = $this->controller->index(rows: 'ids')->getData()['items'];
+
+		$expected = ['id' => 'case-1', 'itemType' => 'case', 'deadlineTier' => 'overdue', 'score' => 1005.0, 'case' => ['id' => 'case-1']];
+		self::assertSame(expected: $expected, actual: $items[0]);
+		self::assertSame(expected: 'case-9', actual: $items[1]['case']);
+		self::assertSame(expected: ['id' => 'case-2'], actual: $items[2]['case']);
+	}//end testIndexWithRowsIdsAnswersEachCaseAsItsId()
+
+	/**
+	 * Without rows=ids the case rows are answered whole, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	public function testIndexWithoutRowsKeepsTheWholeCaseRows(): void {
+		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'jan'));
+		$queue = [['id' => 'case-1', 'itemType' => 'case', 'case' => ['id' => 'case-1', 'title' => 'Dijk']]];
+		$this->workQueueService->method('computeQueue')->willReturn($queue);
+
+		self::assertSame(expected: $queue, actual: $this->controller->index(rows: 'all')->getData()['items']);
+	}//end testIndexWithoutRowsKeepsTheWholeCaseRows()
+
+	/**
 	 * @return void
 	 */
 	public function testIndexReturns500WhenServiceThrows(): void {

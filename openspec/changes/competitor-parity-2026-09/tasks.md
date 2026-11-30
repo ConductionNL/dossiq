@@ -83,6 +83,18 @@ named change is archived.
   missing-value chip in the facet sidebar waits on
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
+- [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
+  over 30 Nov 2026 by integriq; the facade is built, verified live and
+  archived there): declare the `caseObject` types as objecttypes in
+  `lib/Settings/objecttypes.json` (a list under `objecttypes`, each entry
+  with `uuid`, `name`, `register`, `schema` and `versions`; integriq reads
+  the file of every enabled app on each request, see integriq
+  `docs/features/objecten-api.md`). The proposal also says to delete the
+  controller answering today: on development (30 Nov 2026) dossiq has no
+  Objecten or Objecttypen API route, so there is nothing to delete; the ZRC
+  `zaakobjecten` routes (ZrcController) are the Zaken API and stay. Which
+  types to declare is the open part: `caseObject` is the case-to-object link
+  (ZaakObject), so the objecttypes are the kinds of object it points at
 - [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
@@ -96,6 +108,17 @@ named change is archived.
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
     `pages-task-panel-beside-case-tabs`, REQ-BQTP-003).
+    > Partly done 29 Nov 2026: the case page asks the leaf on the case
+    > (`src/services/servedPageLayout.js`, read by the `detail` page type
+    > `src/components/case/ServedLayoutDetailPage.js` where a page declares
+    > `config.servedLayout`, as CaseDetail now does) and moves the task list:
+    > `none` shows none, `tab` a tab of its own after the last named tab, `side`
+    > a side-column card shown beside the named tabs (matched on a tab's id,
+    > widget id or label). Without buildiq or an answer the manifest stands.
+    > Test: tests/vitest/servedPageLayout.spec.js. Left: `collapsed`. The card
+    > carries `collapsible` and `collapsed`, but nextcloud-vue folds only
+    > dashboard cards; CnDetailPage's side column renders the card open until
+    > its widget host reads those two keys.
   - [ ] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).

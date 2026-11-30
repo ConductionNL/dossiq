@@ -53,7 +53,7 @@
         }
       },
       "dispatch": {
-        "version": "1.1.0",
+        "version": "1.1.1",
         "description": "One correspondent of one document: the party a document was sent to, or the party it came from, with the date and the role. ZGW calls this a Verzending. Written by the send that files an outgoing document and by the mail intake that files an incoming one, and kept in step with `informatieobject.sender` and `informatieobject.recipients`, which are what the Files tab and the People tab read.",
         "properties": {
           "case": {
@@ -65,7 +65,6 @@
           },
           "involvedParty": {
             "type": "string",
-            "format": "uri",
             "title": "Involved party",
             "facetable": true,
             "description": "The party this dispatch names, as the uuid of a party of the case. Never a typed name: a name cannot be counted and goes stale the day the party is corrected."

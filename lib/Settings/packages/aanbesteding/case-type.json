@@ -17,8 +17,11 @@
     "confidentiality": "zaakvertrouwelijk",
     "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
     "tenderChain": true,
+    "headerActions": ["tender-answer-publish", "award-propose"],
+    "primaryAction": "award-propose",
     "sideCards": [
       "case-tile-deadline",
+      "side-social-people",
       "case-banner-stack"
     ],
     "overviewCards": [

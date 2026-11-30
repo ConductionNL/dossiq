@@ -38,17 +38,17 @@ use OCA\Dossiq\Exception\RefusedException;
 interface WooReportReadLogInterface {
 
 	/**
-	 * Record a throughput read on every case it covered.
+	 * Record a throughput read on every case it covered that still exists.
 	 *
 	 * @param string $readerId The user who read.
 	 * @param array<string, string> $scope What was read: `case`, or `from` and `to`.
 	 * @param list<string> $caseIds The Woo cases whose assessments the answer counted.
 	 *
-	 * @return int The number of entries written.
+	 * @return array{written: int, gone: list<string>} The entries written, and the cases that are gone.
 	 *
 	 * @throws RefusedException When an entry cannot be written.
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function recordThroughputRead(string $readerId, array $scope, array $caseIds): int;
+	public function recordThroughputRead(string $readerId, array $scope, array $caseIds): array;
 }//end interface

@@ -20,6 +20,8 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\Dossiq\Settings\AdminTabState;
+use OCA\Dossiq\Settings\AdminSettingsReads;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\ServerVersion;
@@ -30,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * tab's own defaults for what is not, and registers as a delegated setting.
  *
  * @covers \OCA\Dossiq\Settings\AdminSettings
+ * @covers \OCA\Dossiq\Settings\AdminTabState
+ * @uses   \OCA\Dossiq\Settings\AdminSettingsReads
  * @uses   \OCA\Dossiq\Prerequisites
  * @uses   \OCA\Dossiq\Settings\DependencyApps
  * @uses   \OCA\Dossiq\Support\FleetAppId
@@ -51,11 +55,12 @@ class AdminSettingsFormTest extends TestCase {
 	/**
 	 * Render the form over these stored config values.
 	 *
-	 * @param array<string, string> $stored The stored values, by key.
+	 * @param array<string, string>   $stored The stored values, by key.
+	 * @param AdminSettingsReads|null $reads  The page's settings reads.
 	 *
 	 * @return \OCP\AppFramework\Http\TemplateResponse
 	 */
-	private function render(array $stored): \OCP\AppFramework\Http\TemplateResponse {
+	private function render(array $stored, ?AdminSettingsReads $reads=null): \OCP\AppFramework\Http\TemplateResponse {
 		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $data): void {
@@ -71,7 +76,7 @@ class AdminSettingsFormTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
 
-		return $this->form(appManager: $appManager, initialState: $initialState, settingsService: $settingsService)->getForm();
+		return $this->form(appManager: $appManager, initialState: $initialState, settingsService: $settingsService, reads: $reads)->getForm();
 	}//end render()
 
 	/**
@@ -80,10 +85,16 @@ class AdminSettingsFormTest extends TestCase {
 	 * @param IAppManager     $appManager      The app manager.
 	 * @param IInitialState   $initialState    The initial state.
 	 * @param SettingsService $settingsService The settings.
+	 * @param AdminSettingsReads|null $reads   The page's settings reads.
 	 *
 	 * @return AdminSettings
 	 */
-	private function form(IAppManager $appManager, IInitialState $initialState, SettingsService $settingsService): AdminSettings {
+	private function form(
+		IAppManager $appManager,
+		IInitialState $initialState,
+		SettingsService $settingsService,
+		?AdminSettingsReads $reads=null
+	): AdminSettings {
 		$serverVersion = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
 		\Closure::bind(
 			function (): void {
@@ -96,10 +107,13 @@ class AdminSettingsFormTest extends TestCase {
 		return new AdminSettings(
 			appManager: $appManager,
 			initialState: $initialState,
-			settingsService: $settingsService,
-			queueUrgency: new QueueUrgencySettings(settings: $settingsService),
 			serverVersion: $serverVersion,
-			packageTabs: $this->packageTabs(),
+			tabState: new AdminTabState(
+				settingsService: $settingsService,
+				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
+				packageTabs: $this->packageTabs(),
+			),
+			reads: $reads,
 		);
 	}//end form()
 
@@ -141,6 +155,28 @@ class AdminSettingsFormTest extends TestCase {
 			array_column($this->provided['dependencyApps'], 'name')
 		);
 	}//end testTheFormRendersTheAdminTemplateWithEveryState()
+
+	/**
+	 * The form hands the page the answers of its settings reads, so the page
+	 * seeds its sections instead of sending them (admin-settings-tabs 2.3);
+	 * without the reads it provides none.
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testTheFormProvidesTheAnswersOfThePagesSettingsReads(): void {
+		$answers = ['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]];
+		$reads   = $this->createMock(originalClassName: AdminSettingsReads::class);
+		$reads->method('answers')->willReturn($answers);
+
+		$this->render(stored: [], reads: $reads);
+		self::assertSame(expected: $answers, actual: $this->provided['settingsReads']);
+
+		$this->provided = [];
+		$this->render(stored: []);
+		self::assertArrayNotHasKey(key: 'settingsReads', array: $this->provided);
+	}//end testTheFormProvidesTheAnswersOfThePagesSettingsReads()
 
 	/**
 	 * A fresh instance gets the tabs' own defaults.

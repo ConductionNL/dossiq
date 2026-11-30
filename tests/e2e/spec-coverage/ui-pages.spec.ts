@@ -58,9 +58,9 @@ test.describe('Dashboard page render', () => {
 		await expect(
 			page.locator('.app-content').getByRole('heading', {
 				name: /^(Dashboard)$/i,
-				level: 2,
+				level: 1,
 			}),
-			'the dashboard must render its level-2 heading',
+			'the dashboard must render its page title (h1, CnPageHeader)',
 		).toBeVisible({ timeout: 15000 })
 
 		// The deployed @conduction/nextcloud-vue renders the manifest dashboard
@@ -118,7 +118,9 @@ test.describe('Cases index page render', () => {
 			timeout: 15000,
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
-		await expect(page.getByRole('button', { name: /^Add / })).toBeVisible()
+		// The Cases page sets addLabel 'New case' (decision of 30 Nov 2026,
+		// REQ-FCF-001's words), not the library's generic 'Add Case'.
+		await expect(page.getByRole('button', { name: 'New case', exact: true }).first()).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
@@ -141,11 +143,23 @@ test.describe('Doorlooptijd page render', () => {
 		// puts it.
 		await expect(
 			page.locator('.app-content').getByRole('heading', {
-				name: 'Processing time',
-				level: 2,
+				name: /^(Lead time|Doorlooptijd)$/,
+				level: 1,
 			}),
-			'the doorlooptijd page must render the "Processing time" heading',
+			'the doorlooptijd page must render its title as board DqDoorlooptijd draws it',
 		).toBeVisible({ timeout: 15000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		// AND the body renders its widgets, not chrome alone: the same grid
+		// probe as the dashboard test above.
+		const grid = page
+			.locator('.app-content .cn-dashboard-grid, .app-content .cn-widget-grid')
+			.first()
+		await expect(grid, 'the doorlooptijd page must render its widget grid').toBeAttached({ timeout: 15000 })
+		await expect
+			.poll(() => grid.locator(':scope > *').count(), {
+				timeout: 20000,
+				message: 'the grid must hold at least one widget cell, not render empty',
+			})
+			.toBeGreaterThan(0)
 	})
 })

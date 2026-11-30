@@ -48,7 +48,15 @@ test.describe('Sidebar Navigation', () => {
 		// and asserting one is asserting the IA we retired.
 		// The workflow board is the Cases list in board view (dossiq#3989), so
 		// its entry ends in `/cases?_view=board`.
-		for (const href of ['/queue', '/my-work', '/cases?_view=board', '/cases']) {
+		// The queue and My work are views of the case list since the retired
+		// routes of 19 October 2026 (RETIRED_ROUTES), so their entries end in
+		// the saved view they open.
+		for (const href of [
+			'/cases?savedView=default:team-queue',
+			'/cases?savedView=default:my-work',
+			'/cases?_view=board',
+			'/cases',
+		]) {
 			await expect(nav.locator(`a[href$="${href}"]`)).toHaveCount(1)
 		}
 
@@ -100,7 +108,7 @@ test.describe('Sidebar Navigation', () => {
 			await expect(link).toHaveText(new RegExp(label))
 		}
 		await byHref('/index.php/apps/dossiq/cases', 'All cases')
-		await byHref('/index.php/apps/dossiq/my-work', 'Assigned to me')
+		await byHref('/index.php/apps/dossiq/cases?savedView=default:my-work', 'Assigned to me')
 		await byHref('/index.php/apps/dossiq/cases?_view=board', 'Workflow board')
 	})
 

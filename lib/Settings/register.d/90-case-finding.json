@@ -1,0 +1,91 @@
+{
+  "_note": "case-type-declares-its-header-actions, task 2 (the record-finding act; decision 2026-11-30T07:41Z option (b)). A finding is its own record on the case: the verdict a worker reaches and the motivation for it, recorded by a person at a moment. The case's result is still picked when the case is closed; a finding does not close the case and does not set its result, and recording a second finding leaves the first in place, so the case keeps every verdict it was given. A case type offers the act by declaring `findingVerdicts`, the verdicts its workers choose from (key plus a label per language); the case page's `record-finding` header action shows only on cases whose type declares them, and the server refuses a verdict the type does not declare. The overview card that shows the newest finding names this schema in its `record`. caseType moves to 1.53.0 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": ["finding"]
+      }
+    },
+    "schemas": {
+      "caseType": {
+        "version": "1.53.0",
+        "properties": {
+          "findingVerdicts": {
+            "type": "array",
+            "title": "Finding verdicts",
+            "description": "The verdicts a worker chooses from when recording a finding on a case of this type, each a key and a label (a string or a label per language). Leave it empty and the case page offers no Record finding action.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "title": "Key",
+                  "description": "The verdict as the finding stores it."
+                },
+                "label": {
+                  "title": "Label",
+                  "description": "The verdict as a worker reads it: a string, or a label per language."
+                }
+              }
+            },
+            "default": []
+          }
+        }
+      },
+      "finding": {
+        "slug": "finding",
+        "icon": "Gavel",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Finding",
+        "description": "A verdict recorded on a case with its motivation. The case keeps every finding; the newest is the one the case page shows.",
+        "type": "object",
+        "required": ["case", "verdict", "motivation"],
+        "properties": {
+          "case": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "case",
+            "title": "Case",
+            "description": "The case the finding is recorded on."
+          },
+          "verdict": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Verdict",
+            "description": "The key of the verdict, one of the case type's findingVerdicts."
+          },
+          "verdictLabel": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Verdict (as read)",
+            "description": "The verdict's label as the worker who recorded it read it."
+          },
+          "motivation": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Motivation",
+            "description": "Why the worker reached this verdict."
+          },
+          "recordedBy": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Recorded by",
+            "description": "The Nextcloud user who recorded the finding."
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded at",
+            "description": "When the finding was recorded."
+          }
+        }
+      }
+    }
+  }
+}

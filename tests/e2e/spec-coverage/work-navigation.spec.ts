@@ -43,8 +43,8 @@ test.describe('Work navigation', () => {
 	// variability and sets an explicit budget rather than trusting a multiplier.
 	test.setTimeout(300_000)
 
-	// @e2e openspec/specs/add-work-queue/spec.md#the-group-offers-all-five-surfaces
-	test('the work group is named after the work, and holds all five surfaces', async ({
+	// @e2e openspec/specs/add-work-queue/spec.md#the-group-offers-all-its-surfaces
+	test('the work group is named after the work, and holds all its surfaces', async ({
 		page,
 	}) => {
 		await page.goto('/apps/dossiq/')
@@ -66,7 +66,9 @@ test.describe('Work navigation', () => {
 		// anywhere in the navigation used to satisfy this test, so Workflow
 		// board relocated to the top level, or a sixth surface landing inside
 		// the group, both passed. Each child's own name is read in order, and the
-		// list must be exactly the five the scenario names.
+		// list must be exactly the eight the scenario names (decision of
+		// 30 Nov 2026, option a': Your queue, Objects and Close the day joined
+		// the group on purpose).
 		const children = await group.evaluate((li) =>
 			Array.from(li.querySelectorAll('ul li')).map((child) =>
 				(
@@ -76,10 +78,13 @@ test.describe('Work navigation', () => {
 			),
 		)
 		const canonical: Array<[RegExp, string]> = [
+			[/^(Your queue|Uw wachtrij)$/i, 'Your queue'],
 			[/^(Queue|Werkvoorraad)$/i, 'Queue'],
 			[/^(Assigned to me|Aan mij toegewezen)$/i, 'Assigned to me'],
 			[/^(All cases|Alle zaken)$/i, 'All cases'],
+			[/^(Objects|Objecten)$/i, 'Objects'],
 			[/^(Tasks|Taken)$/i, 'Tasks'],
+			[/^(Close the day|Dag afsluiten)$/i, 'Close the day'],
 			[/^(Workflow board|Werkbord)$/i, 'Workflow board'],
 		]
 		const named = children.map(
@@ -88,12 +93,15 @@ test.describe('Work navigation', () => {
 		)
 		expect(
 			named,
-			'the My work group must hold exactly Queue, Assigned to me, All cases, Tasks and Workflow board',
+			'the My work group must hold exactly Your queue, Queue, Assigned to me, All cases, Objects, Tasks, Close the day and Workflow board',
 		).toEqual([
+			'Your queue',
 			'Queue',
 			'Assigned to me',
 			'All cases',
+			'Objects',
 			'Tasks',
+			'Close the day',
 			'Workflow board',
 		])
 	})
@@ -171,9 +179,12 @@ test.describe('Work navigation', () => {
 			'the cases page must still render for a deep link',
 		).toBeVisible({ timeout: 60_000 })
 
+		// The index page's header is visually hidden in the board look
+		// (cn-page-header--visually-hidden): its h1 still names the page for
+		// a screen reader, so it is asserted present, not painted.
 		await expect(
 			page.getByRole('heading', { name: /^(Cases|Zaken)$/i }).first(),
 			'the deep link must land on the CASES page, not whatever the shell defaults to',
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 	})
 })

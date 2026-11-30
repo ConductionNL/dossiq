@@ -140,6 +140,53 @@ class SourceRequestedEvent extends Event {
 	}//end getUserId()
 
 	/**
+	 * The record a Source of its own is for (mirrors integriq#4150).
+	 *
+	 * @var string|null
+	 */
+	private ?string $discriminator = null;
+
+	/**
+	 * The Authorization value a Source of its own sends.
+	 *
+	 * @var string|null
+	 */
+	private ?string $authorization = null;
+
+	/**
+	 * Ask for a Source of its own for one record.
+	 *
+	 * @param string $discriminator Names the record.
+	 * @param string $authorization The Authorization value, or ''.
+	 *
+	 * @return static
+	 */
+	public function forRecord(string $discriminator, string $authorization = ''): static {
+		$this->discriminator = $discriminator;
+		$this->authorization = $authorization;
+
+		return $this;
+	}
+
+	/**
+	 * The record a Source of its own is for.
+	 *
+	 * @return string|null
+	 */
+	public function getDiscriminator(): ?string {
+		return $this->discriminator;
+	}
+
+	/**
+	 * The Authorization value a Source of its own sends.
+	 *
+	 * @return string|null
+	 */
+	public function getAuthorization(): ?string {
+		return $this->authorization;
+	}
+
+	/**
 	 * Record the Source that answers the request, and mark it handled.
 	 *
 	 * @param string $sourceId   The Source uuid.

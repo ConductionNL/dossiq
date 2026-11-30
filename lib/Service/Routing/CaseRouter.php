@@ -66,6 +66,13 @@ class CaseRouter implements CaseRouterInterface {
 	public const RULE_KEYS = ['strategy', 'roleType', 'roleTypes', 'team', 'areaTeams', 'fallback', 'takeBackAfter'];
 
 	/**
+	 * The fields only routing writes: the case schema declares them readOnly.
+	 *
+	 * @var array<int, string>
+	 */
+	private const STAMPS = ['routing', 'routingTakeBacks', 'areaFallbackUsed'];
+
+	/**
 	 * Take-back outcome: the case went to another member of the pool.
 	 *
 	 * @var string
@@ -473,19 +480,52 @@ class CaseRouter implements CaseRouterInterface {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
+	 *
 	 * @throws RuntimeException When OpenRegister is absent.
 	 */
 	private function write(array $case, array $changes): void {
 		$objectService = $this->requireObjectService();
+		$stamps = array_intersect_key($changes, array_flip(self::STAMPS));
+		$own = array_diff_key($changes, $stamps);
 
+		if ($own !== []) {
+			$this->patchCase(objectService: $objectService, caseId: (string) $case['id'], changes: $own);
+		}
+
+		if ($stamps !== []) {
+			// The routing record is the server's own account of a decision
+			// and the schema declares it readOnly, so OpenRegister refuses it
+			// from any caller ("Cannot modify readOnly property: routing").
+			// Only those stamps are written as the system; the assignee above
+			// is written with the caller's own rights.
+			$this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn () => $this->patchCase(objectService: $objectService, caseId: (string) $case['id'], changes: $stamps),
+			);
+		}
+	}//end write()
+
+	/**
+	 * Patch the case with some changes.
+	 *
+	 * @param object               $objectService The OpenRegister ObjectService.
+	 * @param string               $caseId        The case.
+	 * @param array<string, mixed> $changes       The fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
+	 */
+	private function patchCase(object $objectService, string $caseId, array $changes): void {
 		$this->patchObjectAsArray(
 			objectService: $objectService,
 			register: (string) $this->settingsService->getConfigValue('register'),
 			schema: (string) $this->settingsService->getConfigValue('case_schema'),
-			id: (string) $case['id'],
+			id: $caseId,
 			changes: $changes,
 		);
-	}//end write()
+	}//end patchCase()
 
 	/**
 	 * Now.

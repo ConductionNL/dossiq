@@ -34,6 +34,8 @@ namespace OCA\Dossiq\Service\Access;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Throwable;
 
 /**
@@ -91,14 +93,7 @@ class ObjectUpdateRight {
 		try {
 			$handler = $this->container->get(self::PERMISSION_HANDLER);
 			$schemaEntity = $this->container->get(self::SCHEMA_MAPPER)->find($this->schemaOf(object: $object, fallback: $schema));
-			$granted = $handler->hasPermission(
-				schema: $schemaEntity,
-				action: 'update',
-				userId: null,
-				objectOwner: $this->ownerOf(object: $object),
-				_rbac: true,
-				object: $object,
-			);
+			$granted = $this->ask(handler: $handler, schema: $schemaEntity, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: OpenRegister could not say whether the user may update the object, so the write is refused',
@@ -109,6 +104,64 @@ class ObjectUpdateRight {
 
 		return ($granted === true);
 	}//end allows()
+
+	/**
+	 * Put the update question to the handler in the shape it takes.
+	 *
+	 * OpenRegister main takes one PermissionAsk (schema and action, then who
+	 * asks, who owns and which object); older releases took the same facts as
+	 * named arguments. Calling the new handler the old way throws, and the catch
+	 * above would turn that into a refusal of every update, so the handler's
+	 * own first parameter decides the shape.
+	 *
+	 * @param object $handler The permission handler.
+	 * @param object $schema  The schema entity.
+	 * @param object $object  The object.
+	 *
+	 * @return mixed The handler's answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
+	 */
+	private function ask(object $handler, object $schema, object $object): mixed {
+		$askClass = $this->askClassOf(handler: $handler);
+		if ($askClass === null) {
+			return $handler->hasPermission(
+				schema: $schema,
+				action: 'update',
+				userId: null,
+				objectOwner: $this->ownerOf(object: $object),
+				_rbac: true,
+				object: $object,
+			);
+		}
+
+		$ask = (new $askClass(schema: $schema, action: 'update'))
+			->askedBy(userId: null, objectOwner: $this->ownerOf(object: $object))
+			->about(object: $object, register: null);
+
+		return $handler->hasPermission($ask, _rbac: true);
+	}//end ask()
+
+	/**
+	 * The question class the handler's hasPermission() takes first, or null for the named-argument shape.
+	 *
+	 * @param object $handler The permission handler.
+	 *
+	 * @return class-string|null The class, or null.
+	 */
+	private function askClassOf(object $handler): ?string {
+		if (method_exists($handler, 'hasPermission') === false) {
+			return null;
+		}
+
+		$first = ((new ReflectionMethod($handler, 'hasPermission'))->getParameters()[0] ?? null);
+		$type = $first?->getType();
+		if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true) {
+			return $type->getName();
+		}
+
+		return null;
+	}//end askClassOf()
 
 	/**
 	 * The schema the object names, else the fallback.

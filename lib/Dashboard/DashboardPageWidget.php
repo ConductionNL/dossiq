@@ -97,13 +97,13 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
-		// Shared vendor chunks emitted by webpack splitChunks (see webpack.config.js).
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-vendor');
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-nc-vue');
-		// The nextcloud-vue stylesheet, copied to css/ by the build (webpack.config.js).
-		Util::addStyle(AppIdentity::APP_ID, 'nextcloud-vue');
+		// Only the registrar: Nextcloud runs load() for every enabled widget on every
+		// Dashboard, shown or not. The widgets, the shared nextcloud-vue chunk and its
+		// stylesheet load on the first dossiq widget the Dashboard draws
+		// (src/dashboardWidgets.js).
 		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-dashboardWidgets');
 		Util::addStyle(AppIdentity::APP_ID, 'dashboardWidgets');
 	}//end load()

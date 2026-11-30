@@ -171,7 +171,7 @@ test.describe('A saved case view shared with a team', () => {
 		await admin?.dispose()
 	})
 
-	// @e2e openspec/changes/archive/2026-11-26-case-views-shared-with-a-team/specs/case-search-and-lists/spec.md#scenario-a-team-lead-shares-a-view-with-the-handling-desk
+	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
 	test('a member reads the shared view with the owner\'s columns', async () => {
 		const listed = await member.get(`${VIEWS_API}?_limit=500`)
 		expect(listed.ok(), `the member lists their views: ${listed.status()}`).toBeTruthy()
@@ -187,7 +187,7 @@ test.describe('A saved case view shared with a team', () => {
 		}
 	})
 
-	// @e2e openspec/changes/archive/2026-11-26-case-views-shared-with-a-team/specs/case-search-and-lists/spec.md#scenario-a-team-lead-shares-a-view-with-the-handling-desk
+	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
 	test('the member sees it in the side panel as a view they may only use', async ({ browser, baseURL }) => {
 		const { context, page } = await loggedInPage(browser, String(baseURL), MEMBER)
 		try {
@@ -210,12 +210,18 @@ test.describe('A saved case view shared with a team', () => {
 		}
 	})
 
-	// @e2e openspec/changes/archive/2026-11-26-case-views-shared-with-a-team/specs/case-search-and-lists/spec.md#scenario-a-team-lead-shares-a-view-with-the-handling-desk
+	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
 	test('a member cannot overwrite or delete the view', async () => {
 		const before: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json()).view
 
+		// The read's numeric `id` stays out of the body: OpenRegister answers a
+		// PUT whose body `id` is an integer next to the route's `{id}` with an
+		// empty 400 before any access check, the owner's own write included, so
+		// sending it tested that and not the member's refusal.
+		const writable: any = { ...before }
+		delete writable.id
 		const put = await member.put(`${VIEWS_API}/${viewId}`, {
-			data: { ...before, query: { ...before.query, search: `${RUN_PREFIX} overwritten` } },
+			data: { ...writable, query: { ...before.query, search: `${RUN_PREFIX} overwritten` } },
 		})
 		expect(put.status(), `a member's overwrite is refused: ${await put.text()}`).toBe(403)
 		expect(await put.text()).toMatch(/may not change these fields/i)
@@ -232,7 +238,7 @@ test.describe('A saved case view shared with a team', () => {
 		expect(after.query.search).toBe(before.query.search)
 	})
 
-	// @e2e openspec/changes/archive/2026-11-26-case-views-shared-with-a-team/specs/case-search-and-lists/spec.md#scenario-share-targets-are-the-readers-own-teams
+	// @e2e openspec/specs/case-search-and-lists/spec.md#share-targets-are-the-readers-own-teams
 	test('the share picker offers the lead\'s own two teams and no other group', async ({ browser, baseURL }) => {
 		const { context, page } = await loggedInPage(browser, String(baseURL), LEAD)
 		try {

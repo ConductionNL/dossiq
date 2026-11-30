@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
 /**
  * Names the documents of a case that still wait for an assessment.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  */
 class OutstandingDocuments implements OutstandingDocumentsInterface {
 	use SearchesObjects;
@@ -64,7 +64,7 @@ class OutstandingDocuments implements OutstandingDocumentsInterface {
 	 *
 	 * @return array{count: int, documents: array<int, array{id: string, title: string}>}
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
 	public function forCase(string $caseId): array {
 		$outstanding = $this->assessments->getOutstanding(caseId: $caseId);
@@ -95,7 +95,7 @@ class OutstandingDocuments implements OutstandingDocumentsInterface {
 	 *
 	 * @return string The title, the file name when there is no title, or ''.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
 	public function titleOf(string $documentId): string {
 		$row = $this->records->findRecord(recordId: $documentId);

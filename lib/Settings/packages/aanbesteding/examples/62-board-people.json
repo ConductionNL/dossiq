@@ -1,0 +1,37 @@
+{
+  "schema": "role_schema",
+  "rows": [
+    {
+      "id": "e2eb565e-79fe-5c5f-8cf1-cec612f4868c",
+      "name": "Pieter Jansen",
+      "roleType": "09102496-66b2-5b57-a0a1-d54ffc7d42fe",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "participant": "pieter",
+      "description": "Inkoper, behandelaar"
+    },
+    {
+      "id": "c6a5d4e9-28c1-51e7-98e1-fdbb26816450",
+      "name": "Sanne Mulder",
+      "roleType": "9cd5c1d0-7481-5195-913b-3c0d3954d940",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "participant": "sanne",
+      "description": "Beoordelaar, scores ingevuld"
+    },
+    {
+      "id": "fae6622b-d840-5305-a0d8-c29c38c20377",
+      "name": "Joris Vink",
+      "roleType": "9cd5c1d0-7481-5195-913b-3c0d3954d940",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "participant": "joris",
+      "description": "Beoordelaar, scores ingevuld"
+    },
+    {
+      "id": "f973a12f-266d-5ee9-b2c4-99e1279e1216",
+      "name": "Anneke Koster",
+      "roleType": "9cd5c1d0-7481-5195-913b-3c0d3954d940",
+      "case": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "participant": "anneke",
+      "description": "Beoordelaar, nog niet ingevuld"
+    }
+  ]
+}

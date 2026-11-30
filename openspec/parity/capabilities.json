@@ -946,6 +946,14 @@
 			"to": "yes",
 			"cause": "added",
 			"reason": "Row for the open change unread-state-on-the-case, which covered none. Cases carry OpenRegister's per-reader unread state in the list and as counts on the case tabs, marked unread by hand and read by opening."
+		},
+		{
+			"id": "5.20",
+			"on": "2026-11-29",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "The supplier reads its own tenders, contracts, invoices and messages through dossiq's portal collections on portaliq and replies to a message (PortalContributionProvider, live pass dossiq#7282); the buyer reads the replies on the supplier's detail page (SupplierDetail Messages card, dossiq#7313)."
 		}
 	],
 	"_competitorRerated": [
@@ -13003,7 +13011,7 @@
 					"openspec/specs/deelzaak-support :: Parent case breadcrumb navigation",
 					"openspec/specs/related-case-linking :: Peer relations MUST be bidirectionally consistent"
 				],
-				"plan": "openspec/changes/linked-case-with-a-role"
+				"plan": "openspec/changes/archive/2026-11-30-linked-case-with-a-role"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/CaseDetailView.vue:225,257 Opret undersag opens CreateSubCaseDialog and the Sagshierarki tab renders CaseHierarchyTab; CaseEntity parentCaseId. Hierarchy only, no sideways related-case link | round 2 drive: procest/opencase/round2/pages/CaseDetail-CaseHierarchy.md:5 \"Tree of parent and sub-cases.\"",
@@ -13044,7 +13052,7 @@
 				],
 				"plan": [
 					"openspec/changes/suspend-return-date",
-					"openspec/changes/handler-asks-the-applicant-for-missing-information"
+					"openspec/changes/archive/2026-11-29-handler-asks-the-applicant-for-missing-information"
 				]
 			},
 			"evidence": {
@@ -13738,7 +13746,7 @@
 					"openregister:openspec/changes/relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides",
 					"openspec/specs/related-case-linking :: A case link says what it is called from each side (REQ-RCL-12)"
 				],
-				"plan": "openspec/changes/linked-case-with-a-role"
+				"plan": "openspec/changes/archive/2026-11-30-linked-case-with-a-role"
 			},
 			"evidence": {
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/zaken/constants.py:99-111 aard_relatie vervolg, onderwerp, bijdrage on RelevanteZaakRelatie (models/zaken.py:715-760), one-sided; hoofdzaak and deelzaken are the only paired link",
@@ -16404,7 +16412,7 @@
 			"area": "parties-and-contacts",
 			"name": "Suppliers sign in to see their own tenders, contracts and messages",
 			"name_nl": "Leveranciers loggen in en zien hun eigen aanbestedingen, contracten en berichten",
-			"dossiq": "partial",
+			"dossiq": "yes",
 			"opencase": "unknown",
 			"gzac": "unknown",
 			"zaaksysteem": "unknown",
@@ -16413,20 +16421,30 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "lib/Portal/PortalContributionProvider.php declares the supplier audience and its collections, rendered by portaliq (ADR-046); the admin page /settings/supplier-users manages supplier accounts; the ContractController endpoints the spec names do not exist",
+				"state": "built",
+				"evidence": "lib/Portal/PortalContributionProvider.php declares the supplier audience and its collections (tenders, contracts, invoices, performance, messages, cases, each scoped to the supplier's own supplierRef) with a replyToSupplierMessage action, rendered by portaliq (ADR-046); src/manifest.d/70-privacy-and-procurement.json#SupplierDetail/supplier-messages shows the buyer the supplier's messages and replies; live pass 29 Nov 2026 (dossiq#7282, dossiq#7313)",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/supplier-portal",
 				"screen": {
-					"board": null,
-					"reason": "no screen: supplier portal screens belong to the portaliq row"
+					"board": "PtLeverancier",
+					"reason": "the supplier pages are portaliq's (portaliq/PtLeverancier); the buyer side is DqContracten's Suppliers tab and the supplier detail page, which has no drawn board"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > supplier users; supplier pages on the portaliq site",
-				"note": "Missing: the contract endpoints the supplier pages read (ContractController in supplier-portal), and with them a supplier's own contracts.",
+				"readOn": "2026-11-29",
+				"reachedOn": "portaliq supplier pages after a supplier sign-in; Procurement > Suppliers > a supplier (Messages) for the buyer; Settings > supplier users",
+				"note": "Built through portal collections, not a ContractController (the spec delta drops it). A supplier reply carries no caseRef; the buyer reads it on the supplier (decision 29 Nov 2026).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
-				"plan": "openspec/changes/supplier-portal-reads-its-collections",
-				"requirement": "openspec/changes/supplier-portal-reads-its-collections/specs/supplier-portal :: A supplier reads its own tenders, contracts and messages through portal collections (REQ-SUP-COL-01)"
+				"plan": "openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections",
+				"requirement": "openspec/specs/supplier-portal :: A supplier reads its own tenders, contracts and messages through portal collections (REQ-SUP-COL-01)",
+				"prs": [
+					{
+						"repo": "dossiq",
+						"number": 7282
+					},
+					{
+						"repo": "dossiq",
+						"number": 7313
+					}
+				]
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -17385,7 +17403,7 @@
 					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
 					"openspec/changes/a-verdict-marks-its-document-in-scope",
 					"openspec/changes/resident-start-points-have-a-page",
-					"openspec/changes/woo-case-screens-and-objections",
+					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections",
 					"openspec/changes/woo-decision-records-what-was-withheld",
 					"openspec/changes/woo-five-steps",
 					"openspec/changes/woo-request-scoped-access",
@@ -17452,7 +17470,7 @@
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check",
 					"openspec/changes/migrate-committees-to-decidiq",
 					"openspec/changes/only-the-advice-transition-sets-the-outcome",
-					"openspec/changes/woo-case-screens-and-objections"
+					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections"
 				]
 			},
 			"evidence": {
@@ -21624,7 +21642,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/admin-data-access",
+					"openspec/changes/archive/2026-11-30-admin-data-access",
 					"openspec/changes/case-type-rights-by-role"
 				]
 			},
@@ -21662,7 +21680,7 @@
 					"reason": "backend: access policies in OpenRegister"
 				},
 				"requirement": "openregister:openspec/specs/row-field-level-security :: Schemas MUST support row-level security rules via conditional authorization matching",
-				"plan": "openspec/changes/admin-data-access"
+				"plan": "openspec/changes/archive/2026-11-30-admin-data-access"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/PrivilegeService.php:255,267,272 a user reaches a case through a profile matched on organisation, sensitivity and a KLE LIKE pattern; lib/Service/PermissionService.php:141,159 read follows the profile level | round 2 drive: procest/opencase/round2/code-census.md:128 \"Access profile = unique tuple (organisation, KLE classification code, sensitivity)\"",

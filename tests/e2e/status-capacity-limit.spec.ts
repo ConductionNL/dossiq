@@ -94,6 +94,10 @@ async function statusOf(caseId: string): Promise<string> {
 async function newCase(title: string): Promise<string> {
 	const seeded = await seedCase(api!, token, {
 		title: `${RUN_PREFIX} ${title}`,
+		// The seeded case type's move out of the capped status (t2) carries a
+		// requiredField guard on `description`; a fixture without one is
+		// refused for that rule, not for the limit this spec is about.
+		description: 'Capacity limit run',
 		caseType: caseTypeId,
 		status: statusReceived,
 	})

@@ -18,7 +18,7 @@
 	IF THE OUTSTANDING LIST CANNOT BE READ, NOTHING IS OFFERED EITHER. An
 	unreadable list is not an empty one.
 
-	@spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 -->
 <template>
 	<CnDialog
@@ -445,12 +445,12 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		eyebrow() {
 			return caseEyebrow(t('dossiq', this.title), this.kase)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		subtitle() {
 			const total = Object.values(this.tally).reduce((sum, count) => sum + count, 0)
 			const built = n('dossiq', 'The decision is built from the %n assessed document.', 'The decision is built from the %n assessed documents.', total)
@@ -465,7 +465,7 @@ export default {
 		 * Whether the aside is shown: configured, and its app installed when it names one.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		asideShown() {
 			if (!this.aside || !this.aside.text) {
@@ -476,7 +476,7 @@ export default {
 			return apps.length === 0 || apps.some((app) => Boolean(roots[app]))
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		outcomeOptions() {
 			return this.counts.map((row) => ({
 				value: row.value,
@@ -491,7 +491,7 @@ export default {
 		 * The assessed documents per classification, e.g. "4 public, 2 disclosed in part".
 		 *
 		 * @return {string} The summary; classifications nobody chose are left out.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		countsSummary() {
 			return this.counts
@@ -500,7 +500,7 @@ export default {
 				.join(', ')
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		proposedOutcome() {
 			const used = this.counts.filter((row) => row.count > 0)
 			if (used.length === 1) {
@@ -509,12 +509,12 @@ export default {
 			return used.length > 1 ? this.mixedOutcome : ''
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		grounds() {
 			return Object.entries(this.groundTally).map(([code, count]) => ({ code, count }))
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		daysLeft() {
 			const deadline = String(this.kase?.deadline ?? '').slice(0, 10)
 			if (deadline === '') {
@@ -526,12 +526,12 @@ export default {
 			return Number.isNaN(end.getTime()) ? null : Math.round((end - today) / 86400000)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		heading() {
 			return t('dossiq', this.title)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		counts() {
 			return this.classifications.map((option) => {
 				const value = String(option?.value ?? '')
@@ -559,7 +559,7 @@ export default {
 			return [this.letterDeclaration?.documentType, date].filter(Boolean).join(' · ')
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		canSave() {
 			return (
 				this.busy === false
@@ -586,7 +586,7 @@ export default {
 		/**
 		 * @param {string} value A date.
 		 * @return {string} The date written out in the reader's language.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		formatDate(value) {
 			const date = new Date(String(value).slice(0, 10) + 'T00:00:00')
@@ -598,7 +598,7 @@ export default {
 		 * Unreadable, the subtitle stays as it was.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		async loadNextStep() {
 			const caseType = String(this.kase?.caseType ?? '')
@@ -618,7 +618,7 @@ export default {
 		 *
 		 * @param {string} template The url with `{caseId}`.
 		 * @return {string} The url to call.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		urlOf(template) {
 			return generateUrl(
@@ -633,7 +633,7 @@ export default {
 		 * Read what still waits, and how the assessed documents were classified.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		async load() {
 			this.loading = true
@@ -645,7 +645,7 @@ export default {
 		 * Read the outstanding documents. A failure blocks the decision.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		async loadOutstanding() {
 			this.loadError = ''
@@ -669,7 +669,7 @@ export default {
 		 * the counts inform, the outstanding list decides.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		async loadCounts() {
 			const source = this.assessments || {}
@@ -749,7 +749,7 @@ export default {
 		 * Post the decision once and show what the server answered.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 		 */
 		async save() {
 			const decision = {}

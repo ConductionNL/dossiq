@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Beschikking\CaseRemedy;
 use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Service\TermijnTimerService;
@@ -121,6 +122,68 @@ class RemedyTermBindingTest extends TestCase {
 		self::assertSame(expected: 'decisionSentOn', actual: CaseRemedy::SENT_FIELD);
 		self::assertSame(expected: 'ct-omgeving', actual: $saved['caseType']);
 	}//end testSendingStampsTheDaySentOnTheCase()
+
+	/**
+	 * decisionSentOn is readOnly on the case schema, so the day is stamped as
+	 * the system, as a patch of that one field, and not through the ordinary
+	 * whole-case save OpenRegister refuses ('Cannot modify readOnly property:
+	 * decisionSentOn', every verzend 500 on 30 Nov 2026 live).
+	 *
+	 * @return void
+	 */
+	public function testTheDaySentIsStampedAsTheSystem(): void {
+		$objects = new class {
+			/** @var array<int, array<string, mixed>> */
+			public array $calls = [];
+
+			/** @var boolean */
+			public bool $asSystem = false;
+
+			/**
+			 * @param callable $operation The write.
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->asSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->asSystem = false;
+				}
+			}
+
+			/**
+			 * @param mixed ...$args The patch.
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(...$args): array {
+				$this->calls[] = ['system' => $this->asSystem, 'args' => print_r($args, true)];
+				return ['id' => 'case-1'];
+			}
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
+
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
+		$store->expects($this->never())->method('saveCase');
+
+		(new CaseRemedy(
+			store: $store,
+			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
+			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			logger: new NullLogger(),
+			settings: $settings,
+		))->recordSent(caseId: 'case-1', sentOn: new DateTimeImmutable('2026-09-01 16:30'));
+
+		self::assertCount(expectedCount: 1, haystack: $objects->calls);
+		self::assertTrue(condition: $objects->calls[0]['system']);
+		self::assertStringContainsString(needle: '2026-09-01', haystack: $objects->calls[0]['args']);
+		self::assertStringContainsString(needle: CaseRemedy::SENT_FIELD, haystack: $objects->calls[0]['args']);
+		self::assertStringNotContainsString(needle: 'ct-omgeving', haystack: $objects->calls[0]['args']);
+	}//end testTheDaySentIsStampedAsTheSystem()
 
 	/**
 	 * A decision without a case, or with a case that is gone, writes nothing.

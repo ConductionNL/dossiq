@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -155,6 +155,41 @@ class RoleLinkServiceTest extends TestCase {
 		self::assertSame('handler-1', $records[0]['registeredBy']);
 		self::assertSame('Too strict', $records[0]['grounds']);
 	}//end testTheCaseOfTheNamedObjectIsLinkedAndTheRecordOpened()
+
+	/**
+	 * The record takes no id, uuid, `@self` or status from the caller: it is new
+	 * and starts in its schema's initial status.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordTakesNoIdentityOrStatusFromTheCaller(): void {
+		$this->relations->method('addRelation')->willReturn(['ok' => true]);
+
+		$this->service->link(
+			caseId: 'case-c',
+			role: 'reviews',
+			targetId: 'dec-d',
+			payload: ['grounds' => 'G', 'id' => 'forged-id', 'uuid' => 'forged-uuid', '@self' => ['owner' => 'mallory'], 'status' => 'Handled'],
+		);
+
+		$record = array_values($this->store->all(schema: 'review'))[0];
+		self::assertSame(expected: 'G', actual: $record['grounds']);
+		self::assertNotSame(expected: 'forged-id', actual: ($record['id'] ?? null));
+		self::assertNotSame(expected: 'forged-uuid', actual: ($record['uuid'] ?? null));
+		self::assertArrayNotHasKey(key: 'status', array: $record);
+		self::assertNotSame(expected: 'mallory', actual: ($record['@self']['owner'] ?? null));
+	}//end testTheRecordTakesNoIdentityOrStatusFromTheCaller()
+
+	/**
+	 * The role that links a case to an object of a schema with a record is found by
+	 * that schema; a schema no role targets has none.
+	 *
+	 * @return void
+	 */
+	public function testTheRoleToADecisionIsFoundByItsSchema(): void {
+		self::assertSame(expected: 'reviews', actual: $this->service->roleTo(caseId: 'case-c', targetSchema: 'decision_schema'));
+		self::assertNull(actual: $this->service->roleTo(caseId: 'case-c', targetSchema: 'complaint_schema'));
+	}//end testTheRoleToADecisionIsFoundByItsSchema()
 
 	/**
 	 * Linking twice keeps one record and accepts the duplicate relation.

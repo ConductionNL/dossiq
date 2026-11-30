@@ -23,7 +23,7 @@
  * THE HEADER IS READ AS A SET OF LABELS, never by position or count: the Cases
  * index is a shared list on a shared instance.
  *
- * @spec openspec/changes/lists-let-the-reader-choose-columns/specs/case-search-and-lists/spec.md
+ * @spec openspec/specs/case-search-and-lists/spec.md
  */
 
 import type { BrowserContext, Locator, Page } from '@playwright/test'
@@ -35,7 +35,17 @@ import {
 	provisioningContext,
 	storageStatePath,
 } from './helpers/auth.ts'
-import { REGISTER } from './helpers/fixtures.ts'
+import {
+	cleanupFlowTasks,
+	cleanupRunObjects,
+	ensureCaseType,
+	getRequestToken,
+	objectId,
+	REGISTER,
+	RUN_PREFIX,
+	seedCase,
+	seedFlowTask,
+} from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const CASES_URL = `/apps/${REGISTER}/cases`
@@ -46,6 +56,9 @@ const HANDLER = process.env.E2E_COLUMNS_USER ?? 'e2e-columns-handler'
 
 /** Its password. Must satisfy the instance's password policy. */
 const PASSWORD = process.env.E2E_COLUMNS_PASS ?? 'e2e-Columns-2026!'
+
+/** The register's staff group, which a reader of a dossiq list needs. */
+const STAFF_GROUP = 'dossiq-medewerkers'
 
 /** The case-type column of the Cases list, in either shipped language. */
 const TYPE_LABEL = /^(Case type|Zaaktype)$/
@@ -109,6 +122,20 @@ function columnSwitch(columns: Locator, label: RegExp): Locator {
 }
 
 /**
+ * Flip one column's switch.
+ *
+ * The click goes to the switch's own label text: the Columns tab draws its
+ * switches as checkboxes now, and a click on the wrapper's centre lands
+ * beside the control and changes nothing.
+ *
+ * @param toggle The switch wrapper from `columnSwitch`.
+ * @return Nothing; the switch has flipped when it resolves.
+ */
+async function flip(toggle: Locator): Promise<void> {
+	await toggle.locator('.checkbox-content__text').click()
+}
+
+/**
  * Whether a column's switch is on.
  *
  * @param toggle The switch wrapper from `columnSwitch`.
@@ -124,7 +151,41 @@ test.describe('a reader chooses which columns a list shows', () => {
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', HANDLER, PASSWORD)
+		// A handler is staff: the dossiq register lets only its staff group
+		// read (register authorization.read), and an account outside it gets
+		// empty lists, where an empty CnIndexPage draws no header to read.
+		const added = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${HANDLER}/groups?format=json`,
+			{ headers: { 'OCS-APIRequest': 'true' }, form: { groupid: STAFF_GROUP } },
+		)
+		expect(
+			Number((await added.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1),
+			`"${HANDLER}" must be in "${STAFF_GROUP}"`,
+		).toBe(200)
 		await provisioning.dispose()
+
+		// A handler reads the cases assigned to them (case authorization.read
+		// matches `assignee`), and an empty list draws no header to read. So
+		// one case and one engine task are seeded for this handler.
+		const admin = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(admin)
+		const caseTypeId = objectId(await ensureCaseType(admin, token))
+		await seedCase(admin, token, {
+			title: `${RUN_PREFIX} columns case`,
+			caseType: caseTypeId,
+			assignee: HANDLER,
+		})
+		// Due later today: the Tasks page opens on a default "Due by" filter
+		// that runs to the end of this month, and a task without a due date
+		// falls outside it.
+		const endOfToday = new Date()
+		endOfToday.setHours(23, 0, 0, 0)
+		await seedFlowTask(admin, token, {
+			title: `${RUN_PREFIX} columns task`,
+			assignee: HANDLER,
+			dueAt: endOfToday.toISOString(),
+		})
+		await admin.dispose()
 
 		const state = storageStatePath(HANDLER)
 		await captureStorageState(browser, {
@@ -136,8 +197,13 @@ test.describe('a reader chooses which columns a list shows', () => {
 		handlerContext = await browser.newContext({ baseURL, storageState: state })
 	})
 
-	test.afterAll(async () => {
+	test.afterAll(async ({ playwright, baseURL }) => {
 		await handlerContext?.close()
+		const admin = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(admin)
+		await cleanupFlowTasks(admin, token)
+		await cleanupRunObjects(admin, token)
+		await admin.dispose()
 	})
 
 	test.afterEach(async () => {
@@ -149,7 +215,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 			const columns = await openColumnsTab(page)
 			const toggle = columnSwitch(columns, TYPE_LABEL)
 			if ((await toggle.count()) === 1 && !(await isOn(toggle))) {
-				await toggle.click()
+				await flip(toggle)
 			}
 		} catch {
 			// The test itself reports what went wrong; cleanup is best effort.
@@ -158,7 +224,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 		}
 	})
 
-	// @e2e openspec/changes/lists-let-the-reader-choose-columns/specs/case-search-and-lists/spec.md#a-column-is-turned-off-and-on-again
+	// @e2e openspec/specs/case-search-and-lists/spec.md#a-column-is-turned-off-and-on-again
 	test('the Cases list drops the Type column and brings it back', async () => {
 		const page = await handlerContext.newPage()
 		await page.goto(CASES_URL, PAGE_LOAD)
@@ -177,7 +243,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 		await expect(toggle, 'the Columns tab lists the Type column with a switch').toHaveCount(1)
 		expect(await isOn(toggle), 'the Type switch is on while the column shows').toBe(true)
 
-		await toggle.click()
+		await flip(toggle)
 		await expect
 			.poll(async () => await headerHas(page, TYPE_LABEL), {
 				message: 'turning Type off did not remove the column',
@@ -185,7 +251,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 			.toBe(false)
 		expect(page.url(), 'turning a column off does not leave the page').toBe(url)
 
-		await toggle.click()
+		await flip(toggle)
 		await expect
 			.poll(async () => await headerHas(page, TYPE_LABEL), {
 				message: 'turning Type on again did not bring the column back',
@@ -201,6 +267,13 @@ test.describe('a reader chooses which columns a list shows', () => {
 		const page = await handlerContext.newPage()
 		await page.goto(TASKS_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		// The page opens on this month's deadlines (defaultFilters dueAt,
+		// board DqTaken). Which rows that leaves is not this test's question,
+		// and on a month's last day it can leave none, so the chip is cleared.
+		const clearAll = page.getByText(/^(Clear all|Alles wissen)$/)
+		if (await clearAll.isVisible()) {
+			await clearAll.click()
+		}
 
 		await expect
 			.poll(async () => (await headerLabels(page)).length, {

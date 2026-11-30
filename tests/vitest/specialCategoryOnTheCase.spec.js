@@ -9,9 +9,12 @@
  * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
+import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { pageWidgets } from './helpers/pageViews.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
@@ -49,5 +52,23 @@ describe('the special categories on the case page', () => {
 		expect(banner.type).toBe('banner')
 		expect(banner.content.visibleWhen).toEqual({ field: 'gdprClassification', op: 'notEmpty' })
 		expect(banner.content.lead).toContain('{subject.gdprClassification|values}')
+	})
+})
+
+describe('the special categories on the board look (DqSociaalDomein)', () => {
+	const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+	const fragments = fs
+		.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+		.filter((name) => name.endsWith('.json'))
+		.sort()
+		.map((name) => readJson('src', 'manifest.d', name))
+	const simple = buildProfiledManifest(buildManifest, manifest, fragments, readJson('src', 'menu-layout.simple.json'))
+	const page = simple.pages.find((entry) => entry.id === 'CaseDetail')
+	const stack = pageWidgets(page).find((entry) => entry.id === 'case-banner-stack')
+	const sideCard = page.config.sideColumn.find((entry) => entry.id === 'side-special-data-health')
+
+	it('are named once, by the side warning, which also reads the case\'s own categories', () => {
+		expect(stack.content.sections).not.toContainEqual({ widgetId: 'case-special-categories' })
+		expect(JSON.stringify(sideCard.visibleWhen)).toContain('gdprClassification')
 	})
 })

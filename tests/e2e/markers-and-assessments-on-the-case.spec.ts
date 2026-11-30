@@ -39,6 +39,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { ensureUser, provisioningContext } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -51,6 +52,19 @@ import {
 	updateObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
+
+/** A handler who may read a case but holds no risk-assessment group. */
+const READER = 'e2e-markers-reader'
+
+/** That reader's password. */
+const READER_PASSWORD = 'e2e-Markers-Reader-2026!'
+
+/**
+ * The handlers' group: it reads the cases (a member of only
+ * dossiq-medewerkers lists none), and it does not carry the
+ * risk-assessment permission.
+ */
+const HANDLER_GROUP = 'behandelaars'
 
 /** The case type whose matrix reads impact from the risk assessment. */
 let riskType = ''
@@ -136,6 +150,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		// The assessment. Seeded as the admin, who holds the group.
 		await seed('assessed', riskType, {
+			// Assigned to the handlers, so the handler probe below may read
+			// the case at all; a case of no group's is refused to them (404).
+			assignedGroup: HANDLER_GROUP,
 			urgency: 'medium',
 			riskAssessment: {
 				level: 'medium',
@@ -164,7 +181,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 			await createObject(api, token, 'adviceRequest', {
 				case: cases.marked,
 				question: `${RUN_PREFIX} advies brandveiligheid`,
-				status: 'requested',
+				advisor: 'brandweer',
+				requestedBy: 'admin',
+				status: 'open',
 				deadline: '2020-01-01',
 			}),
 		)
@@ -285,6 +304,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		const state = await (
 			await api.get(
 				`/index.php/apps/${REGISTER}/api/case/${cases.flagKeep}/attention`,
+				// The state read is CSRF-checked: a session GET without this
+				// header is refused, and `raisings` reads as undefined.
+				{ headers: { 'OCS-APIRequest': 'true' } },
 			)
 		).json()
 
@@ -373,9 +395,13 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		expect(row.riskLevel).toBe('medium')
 
 		await openCase(page, 'assessed')
-		await expect(page.locator('[data-risk-level="medium"]')).toBeVisible({
+		// CnAttentionFlagWidget draws the assessment as its own strip, the
+		// level on `[data-level]` and the ground beside it.
+		const assessment = page.getByTestId('cn-attention-flag-assessment')
+		await expect(assessment.locator('[data-level="medium"]')).toBeVisible({
 			timeout: 30_000,
 		})
+		await expect(assessment).toContainText(RUN_PREFIX)
 
 		await api.dispose()
 	})
@@ -385,24 +411,45 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		playwright,
 		baseURL,
 	}) => {
-		// 🔴 THE PROBE IS THE LEAST PRIVILEGED PRINCIPAL THAT SHOULD BE
-		// REFUSED. An anonymous context holds no group at all, so it holds
-		// neither `dossiq-risk-assessment` nor anything else, which makes it
-		// the honest read of "somebody who may see the case but not the
-		// assessment" that this instance can offer without seeding a second
-		// user. The assertion is that the level is ABSENT, never that the
-		// request failed: a 401 would prove the wrong thing entirely, so the
-		// test skips rather than passing if the case does not resolve at all.
-		const api = await playwright.request.newContext({ baseURL })
+		// 🔴 THE PROBE IS A HANDLER WITHOUT `dossiq-risk-assessment`.
+		// It used to be "an anonymous context", but a context from
+		// `playwright.request` carries the config's admin session, and the
+		// admin holds the group: the probe read the level and the test went
+		// red for the wrong reason. A provisioned colleague in the handlers' group,
+		// reading with its own credentials, is the principal the
+		// requirement names: may see the case, may not see the assessment.
+		const provisioning = await provisioningContext(playwright, String(baseURL))
+		await ensureUser(provisioning, '', READER, READER_PASSWORD)
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: HANDLER_GROUP } })
+		const joined = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${READER}/groups?format=json`,
+			{ form: { groupid: HANDLER_GROUP } },
+		)
+		expect(joined.ok(), `the reader joins ${HANDLER_GROUP}: ${await joined.text()}`).toBeTruthy()
+		await provisioning.dispose()
+
+		const api = await playwright.request.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+			// `send: 'always'`: Playwright otherwise sends the credentials only
+			// after a 401 challenge, and OpenRegister answers an anonymous read
+			// of a case with 404, so the probe went out anonymous and read as
+			// "the handler is refused the whole case".
+			httpCredentials: { username: READER, password: READER_PASSWORD, send: 'always' },
+		})
 
 		const response = await api.get(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.assessed}`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
 
-		test.skip(
-			response.ok() === false,
-			'this instance refuses the case itself to an ungrouped reader, so it cannot show the field rule',
-		)
+		// Not a skip: the requirement is that the handler SEES THE CASE and
+		// not its level. Refusing the whole case (404) for want of one field's
+		// group is the defect, not a rig limitation.
+		expect(
+			response.ok(),
+			`the handler must read the case itself and lose only the assessment; got ${response.status()}`,
+		).toBeTruthy()
 
 		const row = await response.json()
 		expect(row.title, 'the case itself is readable').toContain(RUN_PREFIX)
@@ -489,8 +536,10 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		})
 
 		// Open the panel the marker points at, and leave again.
+		// The marker's panel `case-work-panel` is the body tab labelled Tasks
+		// (manifest panelLabels), so that is the tab opened.
 		await page
-			.getByRole('tab', { name: /work|werk|taken/i })
+			.getByRole('tab', { name: /^(Tasks|Taken)$/ })
 			.first()
 			.click()
 		await page.waitForTimeout(1_000)

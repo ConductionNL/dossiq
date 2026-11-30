@@ -1,3 +1,6 @@
+import { sharedSettingsRead } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { guarded, jsonAnswer, jsonRequest } from './storeRequest.js'
 
@@ -21,11 +24,20 @@ export const useSettingsStore = defineStore('settings', {
 		getIsAdmin: (state) => state.isAdmin,
 	},
 	actions: {
-		/** @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md */
-		async fetchSettings() {
+		/**
+		 * Read the settings, joining an identical read still in flight (the
+		 * admin page's settings sections and AdminRoot read the same address),
+		 * so a page load sends one GET. An answer the page already has (the
+		 * admin form's boot read) is taken as it is, without a read.
+		 *
+		 * @param {object} [answer] The settings body the page already has.
+		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
+		 * @spec openspec/changes/admin-settings-tabs/tasks.md
+		 */
+		async fetchSettings(answer) {
 			return guarded(this, {
 				work: async () => {
-					const data = await jsonAnswer(await jsonRequest(SETTINGS, { method: 'GET' }), 'Failed to fetch settings')
+					const data = answer && typeof answer === 'object' ? answer : await readSettings()
 					this.config = data.config || data
 					this.openRegisters = data.openRegisters ?? false
 					this.isAdmin = data.isAdmin ?? false
@@ -54,3 +66,23 @@ export const useSettingsStore = defineStore('settings', {
 		},
 	},
 })
+
+/**
+ * GET dossiq's settings through the shared in-flight read; a refused answer
+ * is the same error the store has always reported.
+ *
+ * @return {Promise<object>} The body.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
+ */
+async function readSettings() {
+	const url = generateUrl(SETTINGS)
+	try {
+		const response = await sharedSettingsRead(url, () => axios.get(url))
+		return response?.data ?? {}
+	} catch (error) {
+		if (error?.response) {
+			throw new Error(`Failed to fetch settings: ${error.response.statusText ?? ''}`, { cause: error })
+		}
+		throw error
+	}
+}

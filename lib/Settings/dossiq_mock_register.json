@@ -1065,10 +1065,10 @@
       "beroep": {
         "slug": "beroep",
         "icon": "ScaleBalance",
-        "version": "1.0.0",
+        "version": "1.0.2",
         "x-schema-org": "schema:LegalAction",
         "title": "Appeal",
-        "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. Immutability after appellantFilingDate is enforced by BeroepService; OpenRegister provides the per-save audit trail.",
+        "description": "Beroep escalation envelope: the municipality's tracking record around a citizen's appeal of a beslissing op bezwaar at the administrative court (rechtbank, Awb hoofdstuk 8). Dossiq does NOT run the court process; this schema captures filing window, court reference, chamber, file-inspection requests (Awb 8:42), judgment outcome, and cascade back into the bezwaar workflow. OpenRegister provides the per-save audit trail; the dwingend marker on the source bezwaar is set by the link marker rule the bezwaar-beroep package declares (link_marker_rules).",
         "type": "object",
         "required": [
           "case",
@@ -26815,6 +26815,48 @@
           }
         ],
         "order": 3
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "finding",
+          "slug": "finding-finding-1",
+          "id": "da984027-1b8b-528b-b610-90eb32d3d5e4"
+        },
+        "case": "a611dd46-f7be-4adb-970e-e098f07567f5",
+        "verdict": "upheld",
+        "verdictLabel": "Upheld",
+        "motivation": "The decision letter went out three weeks after the promised date.",
+        "recordedBy": "admin",
+        "recordedAt": "2026-03-02T10:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "finding",
+          "slug": "finding-finding-2",
+          "id": "ea1d6bfe-9850-54f6-8008-e0a0de540f53"
+        },
+        "case": "a611dd46-f7be-4adb-970e-e098f07567f5",
+        "verdict": "partly-upheld",
+        "verdictLabel": "Partly upheld",
+        "motivation": "The tone of the call was unfriendly; the waiting time stayed within the term.",
+        "recordedBy": "admin",
+        "recordedAt": "2026-03-03T10:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "finding",
+          "slug": "finding-finding-3",
+          "id": "e8e190b7-fb45-549e-9508-5111eaa11704"
+        },
+        "case": "a611dd46-f7be-4adb-970e-e098f07567f5",
+        "verdict": "dismissed",
+        "verdictLabel": "Dismissed",
+        "motivation": "The permit was handled within the statutory term and the reasons were given in writing.",
+        "recordedBy": "admin",
+        "recordedAt": "2026-03-04T10:00:00+00:00"
       }
     ]
   }

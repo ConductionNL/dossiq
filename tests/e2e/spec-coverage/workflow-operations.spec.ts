@@ -71,13 +71,39 @@ test.describe('Case map', () => {
 	/**
 	 * The map is the Cases index in its map view. This proves the navigation
 	 * half of OVERVIEW-01a: the map address renders a Leaflet map rather than
-	 * falling through to the dashboard. Which cases it plots is asserted
-	 * against fixed rows in gis-integration.spec.ts. The index map plots the
-	 * current page of rows, not every located case, so "showing all case
-	 * locations" over a large register is not claimed here.
+	 * falling through to the dashboard, and the scenario's AND "cases MUST be
+	 * rendered as markers or polygons depending on geometry type": the rows
+	 * the index reads are answered by `page.route()` (one Point, one Polygon,
+	 * one case without a location), so the test knows what must be drawn. The
+	 * index map plots the current page of rows, not every located case, so
+	 * "showing all case locations" over a large register, clustering at low
+	 * zoom and the auto-fit are not claimed here.
 	 */
 	// @e2e openspec/specs/case-map-overview/spec.md#scenario-overview-01a-display-all-cases-on-map
-	test('the case map renders the Cases index in map view', async ({ page }) => {
+	test('the case map renders the Cases index in map view, a point as a pin and a shape as a path', async ({ page }) => {
+		const rows = [
+			{
+				id: 'e2e-overview-point',
+				title: 'Overview case with a point',
+				status: 'open',
+				geometry: JSON.stringify({ type: 'Point', coordinates: [5.12, 52.09] }),
+			},
+			{
+				id: 'e2e-overview-polygon',
+				title: 'Overview case with a polygon',
+				status: 'open',
+				geometry: {
+					type: 'Polygon',
+					coordinates: [[[4.89, 52.37], [4.9, 52.37], [4.9, 52.38], [4.89, 52.37]]],
+				},
+			},
+			{ id: 'e2e-overview-nowhere', title: 'Overview case without a location', status: 'open' },
+		]
+		await page.route(/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { results: rows, total: rows.length } })
+				: route.fallback(),
+		)
 		await navToRoute(page, '/cases')
 		await page.goto(new URL('?_view=map', page.url()).href)
 		await dismissSupportDialog(page)
@@ -85,6 +111,14 @@ test.describe('Case map', () => {
 			timeout: 30_000,
 		})
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		await expect(
+			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
+			'the point case is drawn as one marker, the unlocated case as none',
+		).toHaveCount(1, { timeout: 15_000 })
+		await expect(
+			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
+			'the polygon case is drawn as one shape',
+		).toHaveCount(1, { timeout: 15_000 })
 	})
 })
 
@@ -109,10 +143,13 @@ test.describe('Subsidies are a view of the case list', () => {
 		await expect(page).toHaveURL(/\/cases\?savedView=default(:|%3A)subsidies/, {
 			timeout: 30_000,
 		})
-		// The view titles the page, so the reader still sees which list this is.
+		// The view titles the page, so a reader still learns which list this
+		// is. The index page's header is visually hidden in the board look
+		// (cn-page-header--visually-hidden), so the h1 is asserted present
+		// for a screen reader, not painted.
 		await expect(
 			page.getByRole('heading', { name: /^Subsidies$/i }).first(),
-		).toBeVisible({ timeout: 30_000 })
+		).toBeAttached({ timeout: 30_000 })
 		// A subsidie-aanvraag IS a case, so the create control is the case one.
 		await expect(
 			page.getByRole('button', { name: /^(Add (Item|Case)|New case)$/ }).first(),
@@ -157,18 +194,21 @@ test.describe('Features & roadmap page', () => {
 		const errors = trackDossiqErrors(page)
 		await navToRoute(page, '/features-roadmap')
 		await expect(
-			page.getByRole('heading', { name: 'Features' }).first(),
+			page.getByRole('heading', { name: /^Features( and roadmap)?$/ }).first(),
 		).toBeVisible({ timeout: 15000 })
+		// The roadmap toggle is the page's Planned chip now: the features and
+		// the roadmap are one list, narrowed by All / Stable / Beta / Planned.
 		await expect(
-			page.getByRole('button', { name: 'Show roadmap' }),
+			page.getByRole('button', { name: 'Planned', exact: true }),
 		).toBeVisible()
+		// The suggest-a-feature link sits in the page's Actions menu. It is a
+		// link to the forge's feature-request form (nextcloud-vue 2.36.4
+		// removed the in-product suggestion modal, team decision 2026-09-04).
+		await page.locator('main').getByRole('button', { name: 'Actions', exact: true }).click()
 		await expect(
-			// A LINK, not a button. nextcloud-vue 2.36.4 removed the in-product
-			// suggestion modal (team decision 2026-09-04: the forge is where the
-			// conversation happens), and the CTA is an anchor to the forge's
-			// feature-request issue form now. An `<a href>` has role `link`.
-			page.getByRole('link', { name: 'Suggest feature' }),
+			page.getByRole('menuitem', { name: 'Suggest feature' }),
 		).toBeVisible()
+		await page.keyboard.press('Escape')
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 		expect(errors, errors.join('\n')).toEqual([])
 	})
