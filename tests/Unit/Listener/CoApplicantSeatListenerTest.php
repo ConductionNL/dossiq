@@ -62,8 +62,8 @@ class CoApplicantSeatListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->seats  = $this->createMock(CoApplicantSeat::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->seats  = $this->createMock(originalClassName: CoApplicantSeat::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class CoApplicantSeatListenerTest extends TestCase {
 	 * @return CoApplicantSeatListener
 	 */
 	private function listener(): CoApplicantSeatListener {
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['case_schema' => self::CASE_SCHEMA, 'register' => 'dossiq'][$key] ?? ''
 		);
@@ -106,7 +106,7 @@ class CoApplicantSeatListenerTest extends TestCase {
 	 */
 	public function testAReceivedCaseNamingACoApplicantIsSeated(): void {
 		$this->seats->expects($this->once())->method('seat')->with($this->callback(
-			static fn (array $case): bool => ($case['coApplicantSubject'] ?? null) === 'subject-ref-bram'
+			callback: static fn (array $case): bool => ($case['coApplicantSubject'] ?? null) === 'subject-ref-bram'
 		))->willReturn('role-1');
 
 		$this->listener()->handle(new ObjectCreatedEvent($this->entity(payload: ['caseType' => 'ct-joint', 'coApplicantSubject' => 'subject-ref-bram'])));

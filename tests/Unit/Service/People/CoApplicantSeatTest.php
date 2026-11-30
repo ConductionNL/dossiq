@@ -67,10 +67,12 @@ class CoApplicantSeatTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = new InMemoryRegister();
-		$this->store->seed(schema: 'roleType', uuid: 'rt-other', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator', 'caseType' => 'ct-other']);
-		$this->store->seed(schema: 'roleType', uuid: 'rt-any', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator']);
-		$this->store->seed(schema: 'roleType', uuid: 'rt-joint', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator', 'caseType' => 'ct-joint']);
-		$this->store->seed(schema: 'roleType', uuid: 'rt-stakeholder', row: ['name' => 'Belanghebbende', 'genericRole' => 'stakeholder', 'caseType' => 'ct-joint']);
+		$co = ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator'];
+		$this->store->seed(schema: 'roleType', uuid: 'rt-other', row: $co + ['caseType' => 'ct-other']);
+		$this->store->seed(schema: 'roleType', uuid: 'rt-any', row: $co);
+		$this->store->seed(schema: 'roleType', uuid: 'rt-joint', row: $co + ['caseType' => 'ct-joint']);
+		$stakeholder = ['name' => 'Belanghebbende', 'genericRole' => 'stakeholder', 'caseType' => 'ct-joint'];
+		$this->store->seed(schema: 'roleType', uuid: 'rt-stakeholder', row: $stakeholder);
 	}//end setUp()
 
 	/**
@@ -82,13 +84,13 @@ class CoApplicantSeatTest extends TestCase {
 		$id = $this->seat()->seat(case: self::CASE);
 
 		$roles = $this->store->all(schema: 'role');
-		self::assertCount(1, $roles);
-		self::assertNotSame('', $id);
-		self::assertSame('rt-joint', $roles[0]['roleType']);
-		self::assertSame('case-1', $roles[0]['case']);
-		self::assertSame('subject-ref-bram', $roles[0]['portalSubject']);
-		self::assertSame('subject:subject-ref-bram', $roles[0]['participant']);
-		self::assertSame('Bram de Vries', $roles[0]['name']);
+		self::assertCount(expectedCount: 1, haystack: $roles);
+		self::assertNotSame(expected: '', actual: $id);
+		self::assertSame(expected: 'rt-joint', actual: $roles[0]['roleType']);
+		self::assertSame(expected: 'case-1', actual: $roles[0]['case']);
+		self::assertSame(expected: 'subject-ref-bram', actual: $roles[0]['portalSubject']);
+		self::assertSame(expected: 'subject:subject-ref-bram', actual: $roles[0]['participant']);
+		self::assertSame(expected: 'Bram de Vries', actual: $roles[0]['name']);
 	}//end testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType()
 
 	/**
@@ -100,8 +102,8 @@ class CoApplicantSeatTest extends TestCase {
 		$this->seat()->seat(case: ['caseType' => ['id' => 'ct-plain'], 'coApplicantName' => '   '] + self::CASE);
 
 		$roles = $this->store->all(schema: 'role');
-		self::assertSame('rt-any', $roles[0]['roleType']);
-		self::assertSame(CoApplicantSeat::DEFAULT_NAME, $roles[0]['name']);
+		self::assertSame(expected: 'rt-any', actual: $roles[0]['roleType']);
+		self::assertSame(expected: CoApplicantSeat::DEFAULT_NAME, actual: $roles[0]['name']);
 	}//end testACaseTypeWithoutItsOwnRoleTypeUsesTheInstanceWideOne()
 
 	/**
@@ -113,8 +115,8 @@ class CoApplicantSeatTest extends TestCase {
 		$first  = $this->seat()->seat(case: self::CASE);
 		$second = $this->seat()->seat(case: self::CASE);
 
-		self::assertSame($first, $second);
-		self::assertCount(1, $this->store->all(schema: 'role'));
+		self::assertSame(expected: $first, actual: $second);
+		self::assertCount(expectedCount: 1, haystack: $this->store->all(schema: 'role'));
 	}//end testASeatThatExistsIsNotWrittenAgain()
 
 	/**
@@ -125,9 +127,9 @@ class CoApplicantSeatTest extends TestCase {
 	public function testWithoutACoApplicantRoleTypeNobodyIsSeated(): void {
 		unset($this->store->rows['roleType']['rt-any'], $this->store->rows['roleType']['rt-joint']);
 
-		self::assertSame('', $this->seat()->seat(case: ['caseType' => 'ct-plain'] + self::CASE));
-		self::assertSame([], $this->store->all(schema: 'role'));
-		self::assertStringContainsString('declares no co-applicant role type', implode("\n", $this->logged));
+		self::assertSame(expected: '', actual: $this->seat()->seat(case: ['caseType' => 'ct-plain'] + self::CASE));
+		self::assertSame(expected: [], actual: $this->store->all(schema: 'role'));
+		self::assertStringContainsString(needle: 'declares no co-applicant role type', haystack: implode("\n", $this->logged));
 	}//end testWithoutACoApplicantRoleTypeNobodyIsSeated()
 
 	/**
@@ -136,11 +138,11 @@ class CoApplicantSeatTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseThatNamesNobodyWritesNothing(): void {
-		self::assertSame('', $this->seat()->seat(case: ['coApplicantSubject' => '  '] + self::CASE));
-		self::assertSame('', $this->seat()->seat(case: ['id' => ''] + self::CASE));
-		self::assertSame('', $this->seat()->seat(case: ['caseType' => ''] + self::CASE));
-		self::assertSame('', $this->seat(objectService: null)->seat(case: self::CASE));
-		self::assertSame([], $this->store->all(schema: 'role'));
+		self::assertSame(expected: '', actual: $this->seat()->seat(case: ['coApplicantSubject' => '  '] + self::CASE));
+		self::assertSame(expected: '', actual: $this->seat()->seat(case: ['id' => ''] + self::CASE));
+		self::assertSame(expected: '', actual: $this->seat()->seat(case: ['caseType' => ''] + self::CASE));
+		self::assertSame(expected: '', actual: $this->seat(objectService: null)->seat(case: self::CASE));
+		self::assertSame(expected: [], actual: $this->store->all(schema: 'role'));
 	}//end testACaseThatNamesNobodyWritesNothing()
 
 	/**
@@ -183,12 +185,19 @@ class CoApplicantSeatTest extends TestCase {
 			/**
 			 * Count a save outside the system context, then save.
 			 *
-			 * @param array<string, mixed> $object  The object.
-			 * @param ObjectSaveOptions    $options The target.
+			 * @param array<string, mixed> $object         The object.
+			 * @param ObjectSaveOptions    $options        The target.
+			 * @param bool                 $_rbac          Whether RBAC applies.
+			 * @param bool                 $_multitenancy  Whether tenancy applies.
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): array {
 				if ($this->asSystem === false) {
 					$this->userSaves++;
 				}
@@ -200,8 +209,8 @@ class CoApplicantSeatTest extends TestCase {
 
 		$this->seat(objectService: $store)->seat(case: self::CASE);
 
-		self::assertCount(1, $store->all(schema: 'role'));
-		self::assertSame(0, $store->userSaves);
+		self::assertCount(expectedCount: 1, haystack: $store->all(schema: 'role'));
+		self::assertSame(expected: 0, actual: $store->userSaves);
 	}//end testTheSeatIsWrittenAsTheSystem()
 
 	/**
@@ -214,19 +223,26 @@ class CoApplicantSeatTest extends TestCase {
 			/**
 			 * Refuse every save.
 			 *
-			 * @param array<string, mixed> $object  The object.
-			 * @param ObjectSaveOptions    $options The target.
+			 * @param array<string, mixed> $object         The object.
+			 * @param ObjectSaveOptions    $options        The target.
+			 * @param bool                 $_rbac          Whether RBAC applies.
+			 * @param bool                 $_multitenancy  Whether tenancy applies.
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): array {
 				throw new RuntimeException('refused');
 			}//end saveObject()
 		};
 		$store->rows = $this->store->rows;
 
-		self::assertSame('', $this->seat(objectService: $store)->seat(case: self::CASE));
-		self::assertStringContainsString('could not be seated', implode("\n", $this->logged));
+		self::assertSame(expected: '', actual: $this->seat(objectService: $store)->seat(case: self::CASE));
+		self::assertStringContainsString(needle: 'could not be seated', haystack: implode("\n", $this->logged));
 	}//end testAFailingStoreSeatsNobodyAndSaysSo()
 
 	/**

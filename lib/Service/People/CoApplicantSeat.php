@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\People;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -78,10 +79,12 @@ class CoApplicantSeat {
 	 *
 	 * @param SettingsServiceInterface $settingsService The register, the schemas and the object service.
 	 * @param LoggerInterface          $logger          Says why a seat was not written.
+	 * @param ReferenceId              $ids             Reads the id out of a row or a reference.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ReferenceId $ids = new ReferenceId(),
 	) {
 	}//end __construct()
 
@@ -96,8 +99,8 @@ class CoApplicantSeat {
 	 */
 	public function seat(array $case): string {
 		$subject    = trim((string)($case[self::SUBJECT_FIELD] ?? ''));
-		$caseId     = trim((string)($case['id'] ?? ($case['@self']['id'] ?? ($case['uuid'] ?? ''))));
-		$caseTypeId = $this->caseTypeIdOf(case: $case);
+		$caseId     = $this->ids->idOf(value: $case);
+		$caseTypeId = $this->ids->idOf(value: ($case['caseType'] ?? ''));
 		$objects    = $this->settingsService->getObjectService();
 		$register   = (string)$this->settingsService->getConfigValue('register');
 		if ($subject === '' || $caseId === '' || $caseTypeId === '' || $objects === null || $register === '') {
@@ -141,7 +144,7 @@ class CoApplicantSeat {
 		);
 		foreach ($existing as $row) {
 			if (($row['case'] ?? null) === $seat['case'] && ($row['portalSubject'] ?? null) === $seat['subject']) {
-				return $this->idOf(row: $row);
+				return $this->ids->idOf(value: $row);
 			}
 		}
 
@@ -167,7 +170,7 @@ class CoApplicantSeat {
 			]
 		);
 
-		return $this->idOf(row: ($saved ?? []));
+		return $this->ids->idOf(value: ($saved ?? []));
 	}//end seatAsSystem()
 
 	/**
@@ -193,13 +196,13 @@ class CoApplicantSeat {
 				continue;
 			}
 
-			$owner = $this->caseTypeIdOf(case: ['caseType' => ($row['caseType'] ?? '')]);
+			$owner = $this->ids->idOf(value: ($row['caseType'] ?? ''));
 			if ($owner === $caseTypeId) {
-				return $this->idOf(row: $row);
+				return $this->ids->idOf(value: $row);
 			}
 
 			if ($owner === '' && $instanceWide === '') {
-				$instanceWide = $this->idOf(row: $row);
+				$instanceWide = $this->ids->idOf(value: $row);
 			}
 		}
 
@@ -221,31 +224,4 @@ class CoApplicantSeat {
 
 		return mb_substr(trim($name), 0, 255);
 	}//end nameOf()
-
-	/**
-	 * The case type id a case (or a role type) names, or ''.
-	 *
-	 * @param array<string, mixed> $case The object.
-	 *
-	 * @return string
-	 */
-	private function caseTypeIdOf(array $case): string {
-		$value = ($case['caseType'] ?? '');
-		if (is_array($value) === true) {
-			return trim((string)($value['id'] ?? ($value['@self']['id'] ?? '')));
-		}
-
-		return trim((string)$value);
-	}//end caseTypeIdOf()
-
-	/**
-	 * The id of a row, or ''.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string
-	 */
-	private function idOf(array $row): string {
-		return trim((string)($row['id'] ?? ($row['@self']['id'] ?? ($row['uuid'] ?? ''))));
-	}//end idOf()
 }//end class
