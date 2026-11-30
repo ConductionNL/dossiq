@@ -157,7 +157,7 @@ final class FlowTimerEngineTest extends TestCase {
 				'offsetUnit'     => 'businessDays',
 				'notifyRole'     => [],
 				'escalateToRole' => [],
-				'priority'       => 'normal',
+				'priority'       => 'medium',
 				'message'        => 'm',
 				'openIncident'   => false,
 			],

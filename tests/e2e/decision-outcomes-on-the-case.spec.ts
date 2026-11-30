@@ -352,6 +352,10 @@ test.describe('decision outcomes on the case', () => {
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
 			email: `${RUN_PREFIX.toLowerCase()}@example.invalid`,
+			// The case schema keeps no e-mail address of its own (the field
+			// above is dropped on save), so the applicant is reached in the
+			// portal inbox; that needs portaliq on the instance.
+			portalSubject: `${RUN_PREFIX}-aanvrager`,
 		})
 
 		return { caseId: objectId(created), result }
