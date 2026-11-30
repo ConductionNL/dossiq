@@ -40,6 +40,20 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "deadlineRule": {
+        "opensAt": {
+          "anchor": "datumIngang",
+          "offset": "-P7D",
+          "label": "Een week voor de start (Hrw 20)"
+        },
+        "terms": [
+          {
+            "anchor": "datumIngang",
+            "offset": "P7D",
+            "label": "Uiterlijk een week na de start (Hrw 20)"
+          }
+        ]
+      },
       "transitionActions": [
         {
           "id": "ask-supplement",
@@ -117,6 +131,20 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
+      },
+      "deadlineRule": {
+        "opensAt": {
+          "anchor": "datumIngang",
+          "offset": "-P7D",
+          "label": "Een week voor de start (Hrw 20)"
+        },
+        "terms": [
+          {
+            "anchor": "datumIngang",
+            "offset": "P7D",
+            "label": "Uiterlijk een week na de start (Hrw 20)"
+          }
+        ]
       },
       "transitionActions": [
         {
