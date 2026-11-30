@@ -3220,3 +3220,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
         in and out and a refused relation is the answer), seen red with the status check dropped.
         `tests/Unit/Controller` (2,789) green after.
+  - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
+        acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
+        mapping's register and schema and serialised; a failing read the store failure answer for the operation,
+        nothing stored the 404. `readExisting()` and `findSerialized()` move unchanged to
+        `Service/Zgw/ZgwStoredObject` (`read()`; two constructor parameters: the ZGW service as
+        `ZgwServiceInterface` and the object service), built on first use in the cache of write parts. The decidiq
+        records lookup is handed over as a closure and still asked inside the read's failure handling. The decidiq
+        lookups themselves (`besluitRecordsFor()`, `besluitStoreFor()`) stay: the characterisation tests set the
+        properties they read. 1,534 lines to 1,498. phpmd: no new finding under both rulesets. Characterisation, green on
+        the old service and unchanged after: `tests/Unit/Service/ZgwServiceStoreFailureTest`,
+        `ZgwServiceBesluitBothStoresTest` and `ZgwServiceWriteGoldenTest` (every update and delete of a missing or
+        unreadable object). Own test: `tests/Unit/Service/Zgw/ZgwStoredObjectTest` (3: the mapped schema read and an
+        entity serialised; nothing stored the 404 and a failing read the store failure; decidiq read first without
+        asking the local store, a failing lookup the store failure), seen red with the decidiq read dropped.
