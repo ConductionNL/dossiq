@@ -81,6 +81,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @param QueueUrgencySettingsInterface $queueUrgency The queue thresholds and weights.
 	 * @param ServerVersion        $serverVersion The Nextcloud this instance runs.
 	 * @param PackageAdminTabsInterface $packageTabs The installed packages that declare an admin tab.
+	 * @param AdminSettingsReads|null   $reads       The page's settings reads, answered in this request.
 	 */
 	public function __construct(
 		private IAppManager $appManager,
@@ -89,6 +90,7 @@ class AdminSettings implements IDelegatedSettings {
 		private QueueUrgencySettingsInterface $queueUrgency,
 		private ServerVersion $serverVersion,
 		private PackageAdminTabsInterface $packageTabs,
+		private ?AdminSettingsReads $reads=null,
 	) {
 	}//end __construct()
 
@@ -113,6 +115,7 @@ class AdminSettings implements IDelegatedSettings {
 
 		$this->provideInstanceState(version: $version);
 		$this->provideTabState();
+		$this->provideSettingsReads();
 
 		return new TemplateResponse(
 			AppIdentity::APP_ID,
@@ -120,6 +123,22 @@ class AdminSettings implements IDelegatedSettings {
 			[]
 		);
 	}//end getForm()
+
+	/**
+	 * Provide the answers of the settings reads the page sends at load, so it
+	 * seeds its sections with them instead of starting a burst of GETs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function provideSettingsReads(): void {
+		if ($this->reads === null) {
+			return;
+		}
+
+		$this->initialState->provideInitialState('settingsReads', $this->reads->answers());
+	}//end provideSettingsReads()
 
 	/**
 	 * Provide the version, the prerequisites and the sibling apps this instance has.

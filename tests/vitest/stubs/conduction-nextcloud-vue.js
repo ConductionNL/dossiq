@@ -85,6 +85,19 @@ export function sharedSettingsRead(url, request, { fresh = false } = {}) {
 	promise.then(forget, forget)
 	return promise
 }
+
+/** The seeded answers per URL, as the library's `seedSettingsReads` keeps them (the stub records them only). */
+export const seededSettingsReads = {}
+
+/**
+ * Stand-in for `seedSettingsReads(answers)`: records what the page seeded.
+ *
+ * @param {Record<string, unknown>} answers The body per path.
+ * @return {void}
+ */
+export function seedSettingsReads(answers) {
+	Object.assign(seededSettingsReads, answers || {})
+}
 export const auditTrailsPlugin = () => ({})
 export const relationsPlugin = () => ({})
 
