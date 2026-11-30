@@ -218,6 +218,20 @@ test.describe('An objection against a Woo decision', () => {
 		for (const [schema, id] of serverMade.reverse()) {
 			await tryDeleteObject(api, token, schema, id)
 		}
+		// The lodged objection puts a legal hold on the Bezwaar case
+		// (BezwaarLegalHoldListener); only a beslissing op bezwaar releases it,
+		// and this spec decides none, so the sweep could never purge the case
+		// ('e2e teardown left objects behind ... case/<id>', 30 Nov 2026 live).
+		// Lift the hold the listener placed through OpenRegister's archival
+		// route, as an archivist would, before the sweep.
+		if (bezwaarCase !== '') {
+			await api
+				.delete(`/index.php/apps/openregister/api/archival/legal-holds/${bezwaarCase}`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					data: { reason: 'e2e teardown', ownerKey: 'openregister:manual' },
+				})
+				.catch(() => {})
+		}
 		await cleanupRunObjects(api, token, ['documentReview', ...FIXTURE_SCHEMAS])
 		await api.dispose()
 	})

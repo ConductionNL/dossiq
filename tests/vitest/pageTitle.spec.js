@@ -216,9 +216,11 @@ describe('installPageTitles', () => {
 
 	it('follows the resolved menu in main.js', () => {
 		const source = readFileSync(resolve(here, '../../src/main.js'), 'utf8')
-		expect(source).toMatch(/\(\) => resolvedManifest\.value\?\.menu,\s*\)/)
+		// The shown manifest: the resolved one with the saved buildiq edits over
+		// it (persistedOverrides.js), so an edited menu is titled as shown.
+		expect(source).toMatch(/\(\) => editedManifest\.value\?\.menu,\s*\)/)
 		expect(source).toMatch(
-			/watch\(\(\) => resolvedManifest\.value\?\.menu, retitlePage\)/,
+			/watch\(\(\) => editedManifest\.value\?\.menu, retitlePage\)/,
 		)
 	})
 })

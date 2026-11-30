@@ -12,7 +12,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const controller = fs.readFileSync(path.join(ROOT, 'lib', 'Controller', 'HouseholdCasesController.php'), 'utf8')
+// The refusal is answered by the reader gate the household controller asks
+// first (HouseholdReaderGate), not by the controller's own error path.
+const controller = fs.readFileSync(path.join(ROOT, 'lib', 'Controller', 'Support', 'HouseholdReaderGate.php'), 'utf8')
 const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
 
 describe('household refusal', () => {

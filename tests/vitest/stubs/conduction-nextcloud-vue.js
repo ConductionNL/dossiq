@@ -186,6 +186,20 @@ export { mergeManifestDelta } from '@conduction/nextcloud-vue/src/utils/mergeMan
 export { diffManifest } from '@conduction/nextcloud-vue/src/utils/diffManifest.js'
 
 /**
+ * Stand-in for `useAppStatus`: no sibling app is installed or enabled.
+ *
+ * The library's composable asks the app API over HTTP; a test that boots
+ * the app (main.js reads buildiq's status through persistedOverrides.js
+ * editBase) gets the same refs, answered at once, and a spec that needs an
+ * app enabled mocks this export itself.
+ *
+ * @return {{installed: {value: boolean}, enabled: {value: boolean}, loading: {value: boolean}}} The status refs.
+ */
+export function useAppStatus() {
+	return { installed: { value: false }, enabled: { value: false }, loading: { value: false } }
+}
+
+/**
  * Stand-in for `CnRelatedObjectsWidget`.
  *
  * Only the part a dossiq consumer owns is reproduced: the `extraSections`
