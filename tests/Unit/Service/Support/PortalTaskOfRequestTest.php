@@ -43,7 +43,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 */
 	public function testRaisesTheQuestionAndRemembersTheTask(): void {
 		$asked = [];
-		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
 		$portal->method('raise')->willReturnCallback(
 			function (array $question, string $actor) use (&$asked): ?string {
 				$asked[] = [$question, $actor];
@@ -54,7 +54,13 @@ class PortalTaskOfRequestTest extends TestCase {
 		$task = new PortalTaskOfRequest(portalTask: $portal, logger: new NullLogger(), source: 'src');
 
 		$request = $task->raise(
-			written: ['uuid' => ' avr-1 ', 'case' => 'case-1', 'portalSubject' => 'person:1', 'hersteltermijn' => '2026-12-14', 'missingItems' => [['item' => 'Foto'], ['Bouwtekening']]],
+			written: [
+				'uuid'           => ' avr-1 ',
+				'case'           => 'case-1',
+				'portalSubject'  => 'person:1',
+				'hersteltermijn' => '2026-12-14',
+				'missingItems'   => [['item' => 'Foto'], ['Bouwtekening']],
+			],
 			actor: 'handler1',
 			remember: function (array $changes, string $id) use (&$remembered): array {
 				$remembered[] = [$changes, $id];
@@ -62,12 +68,18 @@ class PortalTaskOfRequestTest extends TestCase {
 			}
 		);
 
-		self::assertSame(
-			[[['id' => 'avr-1', 'case' => 'case-1', 'portalSubject' => 'person:1', 'title' => 'Vul uw aanvraag aan', 'items' => ['Foto', 'Bouwtekening'], 'due' => '2026-12-14', 'source' => 'src'], 'handler1']],
-			$asked
-		);
-		self::assertSame([[['portalTask' => 'task-1'], 'avr-1']], $remembered);
-		self::assertSame('task-1', $request['portalTask']);
+		$question = [
+			'id'            => 'avr-1',
+			'case'          => 'case-1',
+			'portalSubject' => 'person:1',
+			'title'         => 'Vul uw aanvraag aan',
+			'items'         => ['Foto', 'Bouwtekening'],
+			'due'           => '2026-12-14',
+			'source'        => 'src',
+		];
+		self::assertSame(expected: [[$question, 'handler1']], actual: $asked);
+		self::assertSame(expected: [[['portalTask' => 'task-1'], 'avr-1']], actual: $remembered);
+		self::assertSame(expected: 'task-1', actual: $request['portalTask']);
 	}//end testRaisesTheQuestionAndRemembersTheTask()
 
 	/**
@@ -80,16 +92,18 @@ class PortalTaskOfRequestTest extends TestCase {
 	public function testEveryMissLeavesTheRequestAsWritten(): void {
 		$written = ['id' => 'avr-1', 'missingItems' => []];
 		$never = function (): array {
-			self::fail('nothing is remembered');
+			self::fail(message: 'nothing is remembered');
 		};
 		$refuse = static function (): array {
 			throw new RefusedException(rule: 'x', sentence: 'Not written.', status: RefusedException::STATUS_INDETERMINATE);
 		};
 
-		self::assertSame($written, (new PortalTaskOfRequest(portalTask: null, logger: new NullLogger(), source: 's'))->raise(written: $written, actor: 'a', remember: $never));
-		self::assertSame($written, $this->raising(answer: null)->raise(written: $written, actor: 'a', remember: $never));
-		self::assertSame(['missingItems' => []], $this->raising(answer: 'task-1')->raise(written: ['missingItems' => []], actor: 'a', remember: $never));
-		self::assertSame($written, $this->raising(answer: 'task-1')->raise(written: $written, actor: 'a', remember: $refuse));
+		$noPortal = new PortalTaskOfRequest(portalTask: null, logger: new NullLogger(), source: 's');
+		self::assertSame(expected: $written, actual: $noPortal->raise(written: $written, actor: 'a', remember: $never));
+		self::assertSame(expected: $written, actual: $this->raising(answer: null)->raise(written: $written, actor: 'a', remember: $never));
+		$noId = $this->raising(answer: 'task-1')->raise(written: ['missingItems' => []], actor: 'a', remember: $never);
+		self::assertSame(expected: ['missingItems' => []], actual: $noId);
+		self::assertSame(expected: $written, actual: $this->raising(answer: 'task-1')->raise(written: $written, actor: 'a', remember: $refuse));
 	}//end testEveryMissLeavesTheRequestAsWritten()
 
 	/**
@@ -101,7 +115,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 */
 	public function testClosesOnlyWhenTheRequestLeavesOpen(): void {
 		$closed = [];
-		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
 		$portal->method('close')->willReturnCallback(
 			function (string $taskUuid, string $reason, string $source) use (&$closed): bool {
 				$closed[] = [$taskUuid, $reason, $source];
@@ -113,9 +127,10 @@ class PortalTaskOfRequestTest extends TestCase {
 		$task->closeIfLeftOpen(changes: ['hersteltermijn' => '2026-12-14'], patched: ['portalTask' => 'task-1']);
 		$task->closeIfLeftOpen(changes: ['state' => 'open'], patched: ['portalTask' => 'task-1']);
 		$task->closeIfLeftOpen(changes: ['state' => 'withdrawn'], patched: ['portalTask' => 'task-1']);
-		(new PortalTaskOfRequest(portalTask: null, logger: new NullLogger(), source: 'src'))->closeIfLeftOpen(changes: ['state' => 'answered'], patched: []);
+		$noPortal = new PortalTaskOfRequest(portalTask: null, logger: new NullLogger(), source: 'src');
+		$noPortal->closeIfLeftOpen(changes: ['state' => 'answered'], patched: []);
 
-		self::assertSame([['task-1', 'The aanvullingsverzoek is withdrawn in dossiq.', 'src']], $closed);
+		self::assertSame(expected: [['task-1', 'The aanvullingsverzoek is withdrawn in dossiq.', 'src']], actual: $closed);
 	}//end testClosesOnlyWhenTheRequestLeavesOpen()
 
 	/**
@@ -126,7 +141,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 * @return PortalTaskOfRequest The task of a request.
 	 */
 	private function raising(?string $answer): PortalTaskOfRequest {
-		$portal = $this->createMock(ResidentQuestionTaskInterface::class);
+		$portal = $this->createMock(originalClassName: ResidentQuestionTaskInterface::class);
 		$portal->method('raise')->willReturn($answer);
 
 		return new PortalTaskOfRequest(portalTask: $portal, logger: new NullLogger(), source: 's');

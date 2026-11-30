@@ -659,7 +659,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		];
 
 		foreach ($cases as $label => [$raised, $storedId]) {
-			$portalTask = $this->createMock(ResidentQuestionTask::class);
+			$portalTask = $this->createMock(originalClassName: ResidentQuestionTask::class);
 			$portalTask->expects($this->once())->method('raise')->willReturn($raised);
 			$writes = [];
 			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
@@ -671,17 +671,27 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			$service->method('write')->willReturnCallback(
 				function (array $request, string $id = '') use (&$writes, $storedId): array {
 					$writes[] = [$id, $request];
-					return ($storedId === '' ? $request : array_merge($request, ['id' => $storedId]));
+					if ($storedId === '') {
+						return $request;
+					}
+
+					return array_merge($request, ['id' => $storedId]);
 				}
 			);
 
 			$request = $service->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: 'aanvrager@example.org', durationDays: 14, userId: 'handler1');
 
-			self::assertCount(1, $writes, $label);
-			self::assertArrayNotHasKey('portalTask', $request, $label);
+			self::assertCount(expectedCount: 1, haystack: $writes, message: $label);
+			self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: $label);
 		}
 
-		$request = $this->service()->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: 'aanvrager@example.org', durationDays: 14, userId: 'handler1');
-		self::assertArrayNotHasKey('portalTask', $request, 'no portal wired');
+		$request = $this->service()->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: 'aanvrager@example.org',
+			durationDays: 14,
+			userId: 'handler1'
+		);
+		self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: 'no portal wired');
 	}//end testATaskNotRaisedOrARequestWithoutIdIsNotRemembered()
 }//end class
