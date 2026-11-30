@@ -103,12 +103,6 @@ final class PauseReason {
 	public const MAX_BUDGET = 10;
 
 	/**
-	 * Private constructor: this is a vocabulary, not an object.
-	 */
-	private function __construct() {
-	}//end __construct()
-
-	/**
 	 * One declared row, in the shape every caller reads.
 	 *
 	 * A row that declares nonsense reads as a reason that never chases, rather
@@ -125,7 +119,7 @@ final class PauseReason {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	public static function normalise(array $row): array {
+	public function normalise(array $row): array {
 		$category = trim((string)($row['category'] ?? ''));
 		if (in_array($category, self::CATEGORIES, true) === false) {
 			$category = self::APPLICANT;
@@ -135,14 +129,14 @@ final class PauseReason {
 			'key' => trim((string)($row['key'] ?? '')),
 			'name' => trim((string)($row['name'] ?? '')),
 			'category' => $category,
-			'waitingOn' => self::waitingOn(row: $row, category: $category),
+			'waitingOn' => $this->waitingOn(row: $row, category: $category),
 			'legalBasis' => trim((string)($row['legalBasis'] ?? '')),
 			'chaseIntervalDays' => max(0, (int)($row['chaseIntervalDays'] ?? 0)),
 			'chaseBudget' => min(self::MAX_BUDGET, max(0, (int)($row['chaseBudget'] ?? 0))),
-			'countsWorkingDays' => self::flag(value: ($row['countsWorkingDays'] ?? true)),
+			'countsWorkingDays' => $this->flag(value: ($row['countsWorkingDays'] ?? true)),
 			'chaseText' => trim((string)($row['chaseText'] ?? '')),
 			'escalateTo' => trim((string)($row['escalateTo'] ?? '')),
-			'defaultDays' => self::defaultDays(value: ($row['defaultDays'] ?? null)),
+			'defaultDays' => $this->defaultDays(value: ($row['defaultDays'] ?? null)),
 		];
 	}//end normalise()
 
@@ -158,7 +152,7 @@ final class PauseReason {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	private static function defaultDays(mixed $value): ?int {
+	private function defaultDays(mixed $value): ?int {
 		if (is_int($value) === false && (is_string($value) === false || preg_match('/^\d+$/', trim($value)) !== 1)) {
 			return null;
 		}
@@ -184,7 +178,7 @@ final class PauseReason {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	public static function chases(array $reason): bool {
+	public function chases(array $reason): bool {
 		return ((int)($reason['chaseIntervalDays'] ?? 0) > 0
 			&& (int)($reason['chaseBudget'] ?? 0) > 0
 			&& trim((string)($reason['chaseText'] ?? '')) !== '');
@@ -204,7 +198,7 @@ final class PauseReason {
 	 *
 	 * @return string One of the three `statusType.waitingOn` values.
 	 */
-	private static function waitingOn(array $row, string $category): string {
+	private function waitingOn(array $row, string $category): string {
 		$declared = trim((string)($row['waitingOn'] ?? ''));
 		if (in_array($declared, StatusDeclaration::WAITING_ON_VALUES, true) === true) {
 			return $declared;
@@ -228,7 +222,7 @@ final class PauseReason {
 	 *
 	 * @return bool False only for the values that mean false.
 	 */
-	private static function flag(mixed $value): bool {
+	private function flag(mixed $value): bool {
 		return in_array($value, [false, 0, '0', 'false'], true) === false;
 	}//end flag()
 }//end class

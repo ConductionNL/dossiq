@@ -58,10 +58,6 @@ use Throwable;
 /**
  * Refusing a case at intake, to a declared department and role.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — `RefusedException::indeterminate()` is
- *  a named constructor, not a service call. It holds no state and exists so a
- *  caller cannot build a refusal with the wrong status on it.
- *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/kcc-routing/spec.md
@@ -529,9 +525,10 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 				['case' => $caseId],
 			);
 
-			throw RefusedException::indeterminate(
+			throw new RefusedException(
 				rule: self::RULE_CASE_UNREADABLE,
 				sentence: 'The register is not configured, so the refusal was not recorded.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			);
 		}
 

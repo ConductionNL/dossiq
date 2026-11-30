@@ -91,7 +91,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	public static function resolve(
+	public function resolve(
 		ContainerInterface $container,
 		string $configKey,
 		string $interface,
@@ -101,14 +101,14 @@ final class ConfiguredAdapter {
 		?string $chosenMockReason = null,
 	): object {
 		$logger = $container->get(LoggerInterface::class);
-		$named = self::named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: $defaultClass);
+		$named = $this->named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: $defaultClass);
 		$binding = new AdapterBinding(container: $container, logger: $logger, configKey: $configKey, named: $named);
 		$mock = ['class' => $mockClass, 'fallbackReason' => $fallbackReason, 'chosenMockReason' => $chosenMockReason];
-		if (self::mockIsAsked(binding: $binding, mock: $mock) === true || self::isUnusable(binding: $binding, interface: $interface) === true) {
+		if ($this->mockIsAsked(binding: $binding, mock: $mock) === true || $this->isUnusable(binding: $binding, interface: $interface) === true) {
 			return $container->get($mockClass);
 		}
 
-		return self::buildNamed(binding: $binding, mockClass: $mockClass);
+		return $this->buildNamed(binding: $binding, mockClass: $mockClass);
 	}//end resolve()
 
 	/**
@@ -122,7 +122,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	private static function mockIsAsked(AdapterBinding $binding, array $mock): bool {
+	private function mockIsAsked(AdapterBinding $binding, array $mock): bool {
 		if ($binding->named === '') {
 			$binding->logger->warning($mock['fallbackReason'], ['app' => AppIdentity::APP_ID, 'configKey' => $binding->configKey]);
 
@@ -154,7 +154,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	private static function isUnusable(AdapterBinding $binding, string $interface): bool {
+	private function isUnusable(AdapterBinding $binding, string $interface): bool {
 		$named = $binding->named;
 		if (class_exists($named) === false || is_a($named, $interface, true) === false) {
 			$binding->logger->error(
@@ -182,7 +182,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	private static function buildNamed(AdapterBinding $binding, string $mockClass): mixed {
+	private function buildNamed(AdapterBinding $binding, string $mockClass): mixed {
 		$container = $binding->container;
 		$configKey = $binding->configKey;
 		try {
@@ -217,7 +217,7 @@ final class ConfiguredAdapter {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	private static function named(ContainerInterface $container, string $configKey, string $mockClass, ?string $defaultClass): string {
+	private function named(ContainerInterface $container, string $configKey, string $mockClass, ?string $defaultClass): string {
 		$named = trim($container->get(IAppConfig::class)->getValueString(AppIdentity::APP_ID, $configKey, ''));
 		if ($named === '' && $defaultClass !== null && $defaultClass !== $mockClass) {
 			return $defaultClass;

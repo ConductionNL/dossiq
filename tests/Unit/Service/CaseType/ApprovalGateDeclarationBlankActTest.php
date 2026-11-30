@@ -45,10 +45,10 @@ class ApprovalGateDeclarationBlankActTest extends TestCase {
 	public function testABlankActHasNoGate(): void {
 		$caseType = [ApprovalGateDeclaration::DECLARATION => [['act' => 'close', 'decisionType' => 'dt-1']]];
 
-		$this->assertSame([], ApprovalGateDeclaration::gateFor(caseType: $caseType, act: '   '));
+		$this->assertSame(expected: [], actual: (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: '   '));
 		$this->assertSame(
 			['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'dt-1', 'governanceBody' => ''],
-			ApprovalGateDeclaration::gateFor(caseType: $caseType, act: ' close ')
+			(new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: ' close ')
 		);
 	}//end testABlankActHasNoGate()
 
@@ -63,7 +63,7 @@ class ApprovalGateDeclarationBlankActTest extends TestCase {
 			['act' => 'close', 'decisionRef' => ' dec-1 '],
 		]];
 
-		$this->assertSame('', ApprovalGateDeclaration::referenceFor(case: $case, act: ''));
-		$this->assertSame('dec-1', ApprovalGateDeclaration::referenceFor(case: $case, act: 'close'));
+		$this->assertSame(expected: '', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: ''));
+		$this->assertSame(expected: 'dec-1', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'close'));
 	}//end testABlankActHasNoReference()
 }//end class

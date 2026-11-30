@@ -56,8 +56,8 @@ class ApiPathAliasesTest extends TestCase {
 	 */
 	#[DataProvider('successors')]
 	public function testTheSuccessorOfAPath(string $path, ?string $successor): void {
-		$this->assertSame(expected: $successor, actual: ApiPathAliases::successorOf(path: $path));
-		$this->assertSame(expected: $successor !== null, actual: ApiPathAliases::isDeprecated(path: $path));
+		$this->assertSame(expected: $successor, actual: (new ApiPathAliases())->successorOf(path: $path));
+		$this->assertSame(expected: $successor !== null, actual: (new ApiPathAliases())->isDeprecated(path: $path));
 	}//end testTheSuccessorOfAPath()
 
 	/**
@@ -77,7 +77,7 @@ class ApiPathAliasesTest extends TestCase {
 			],
 		];
 
-		$declared = ApiPathAliases::withVersionedAliases(routes: $original);
+		$declared = (new ApiPathAliases())->withVersionedAliases(routes: $original);
 
 		$this->assertSame(
 			expected: [
@@ -99,11 +99,11 @@ class ApiPathAliasesTest extends TestCase {
 		$fallback = ['name' => 'apiFallback#notFound', 'url' => '/api/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+']];
 		$slug     = ['name' => 'things#show', 'url' => '/api/{slug}', 'verb' => 'GET'];
 
-		$this->assertTrue(condition: ApiPathAliases::isApiFallback(route: $fallback));
-		$this->assertFalse(condition: ApiPathAliases::isApiFallback(route: $slug));
+		$this->assertTrue(condition: (new ApiPathAliases())->isApiFallback(route: $fallback));
+		$this->assertFalse(condition: (new ApiPathAliases())->isApiFallback(route: $slug));
 		$this->assertSame(
 			expected: ['/api/v1/{slug}', '/api/{path}', '/api/{slug}'],
-			actual: array_column(ApiPathAliases::withVersionedAliases(routes: ['routes' => [$fallback, $slug]])['routes'], 'url')
+			actual: array_column((new ApiPathAliases())->withVersionedAliases(routes: ['routes' => [$fallback, $slug]])['routes'], 'url')
 		);
 	}//end testTheApiFallbackHasNoAlias()
 
@@ -124,18 +124,18 @@ class ApiPathAliasesTest extends TestCase {
 		$twins = 0;
 		foreach ($routes as $route) {
 			$url = self::url(route: $route);
-			if (ApiPathAliases::isDeprecated(path: $url) === false || ApiPathAliases::isApiFallback(route: $route) === true) {
+			if ((new ApiPathAliases())->isDeprecated(path: $url) === false || (new ApiPathAliases())->isApiFallback(route: $route) === true) {
 				continue;
 			}
 
-			$path   = (string) ApiPathAliases::successorOf(path: $url);
+			$path   = (string) (new ApiPathAliases())->successorOf(path: $url);
 			$twin   = self::find(routes: $routes, verb: $route['verb'], url: $path, name: $route['name']);
 			$sample = self::sample(route: $route);
 			$this->assertNotNull(actual: $twin, message: $route['verb'].' '.$url.' has no /api/v1/ twin');
 			$this->assertSame(expected: ($route['requirements'] ?? null), actual: ($twin['requirements'] ?? null));
 			$this->assertSame(expected: ($route['defaults'] ?? null), actual: ($twin['defaults'] ?? null));
 			if ($sample !== null) {
-				$first = self::firstMatch(routes: $routes, verb: $route['verb'], path: (string) ApiPathAliases::successorOf(path: $sample));
+				$first = self::firstMatch(routes: $routes, verb: $route['verb'], path: (string) (new ApiPathAliases())->successorOf(path: $sample));
 				$this->assertTrue(
 					condition: self::isAlias(route: $first),
 					message: $route['verb'].' '.$path.' is answered by '.($first['name'] ?? 'no route').', not by the twin of '.$route['name']

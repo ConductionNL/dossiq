@@ -3456,3 +3456,43 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `AuthenticationResultTest`, `AuthenticationVerdictTest`, `InboundMailIntake*Test`, `ScreenedMessageTest`, ...).
         `StatelessReadersTest` now also holds `AuthenticationResult`, `FilterOutcome` and `FilterVerdict` to no static
         method.
+  - [x] 8ml2 The last static calls on the inbound-mail values (8 class-level StaticAccess suppressions, after 8ml1).
+        `InboundMessage::fromRow()` becomes the stateless reader `Email/InboundMessageRow::message()` (with the row's
+        header lower-casing), `InboundMessage::addressIn()` becomes `Email/MailAddress::bare()`, which
+        `InboundMessage::senderAddress()` now calls, and `AuthenticationVerdict::unknown()` becomes the constant
+        `AuthenticationVerdict::UNKNOWN`. `BounceAction` and `MoveAction` no longer turn empty results into the
+        unknown set before logging: `IntakeLog` already writes every missing result as `unavailable`
+        (`IntakeLogGoldenTest::testMissingResultsAreWrittenAsUnavailable` pins it for `[]`), so the stored entry is
+        the same and neither class couples to `AuthenticationVerdict` (BounceAction stays at 13 with `MailAddress`).
+        `InboundMailIntake` reads the unknown threading result as `AuthenticationVerdict::UNKNOWN['threading']`, so it
+        stays at 13 with `InboundMessageRow`. Gone: the suppressions of `BounceAction`, `MoveAction`, `IntakeLog`,
+        `InboundMailIntake`, `SenderBlocklist` and `Controller/Support/ForwardActs`, `IntakeEntries`, `IntakeLogView`;
+        `lib/Service/Email` and `lib/Controller/Support` have no StaticAccess suppression on the mail path left.
+        No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 128 to 120, `.debt-baseline.json` with it. phpmd:
+        no finding on `lib/Service/Email` and `lib/Controller/Support`. Characterisation, green before and after: the
+        email, controller and support suites (4057 tests). Own tests: `MailAddressTest` (2), `InboundMessageRowTest`
+        (2); `StatelessReadersTest` holds both to no static method.
+  - [x] 8sr1 Three more stateless readers are instances and the indeterminate refusal is built with `new` (9 StaticAccess
+        suppressions: 7 class-level, 2 method-level). `Pause/PauseReason` (`normalise()`, `chases()`),
+        `Woo/WooPublicationSummary::forTitle()` and `CaseType/ApprovalGateDeclaration` (`declaredOn()`, `gateFor()`,
+        `referenceFor()`, `withReference()`) lose their static methods and their private constructors; every caller
+        writes `(new X())->...`, as in 8gv, so no class gains a dependency. `RefusedException::indeterminate()` is gone:
+        its four callers write `new RefusedException(..., status: RefusedException::STATUS_INDETERMINATE)`, as
+        `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
+        `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
+        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
+        `RewriteWooPublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
+        `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
+        the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
+        main). `StatelessReadersTest` now also holds the three readers to no static method.
+  - [x] 8sr2 Two more stateless readers are instances (3 method-level StaticAccess suppressions).
+        `Middleware/Support/ApiPathAliases` (`isDeprecated()`, `successorOf()`, `withVersionedAliases()`,
+        `isApiFallback()` and its private helpers) and `Registrar/ConfiguredAdapter::resolve()` (and its helpers) have no
+        static method left; `ApiContractMiddleware`, `SubstitutableAdapterRegistrar` (twice) and `appinfo/routes.php`
+        call them as `(new X())->...`, as in 8gv. Their constants stay (`DEPRECATED_SINCE`, `WITHOUT_SUCCESSOR`).
+        `StepConfigValidator` is left static on purpose: `process-step-configuration` REQ-001 names a static
+        `validate()` as its contract, so its suppression on `StepConfigCheck::errorsFor()` stays until that spec is
+        amended. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 111 to 108, `.debt-baseline.json` with it.
+        phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
+        `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
+        `StatelessReadersTest` now also holds both to no static method.

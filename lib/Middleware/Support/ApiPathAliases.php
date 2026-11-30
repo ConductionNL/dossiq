@@ -90,13 +90,13 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function isDeprecated(string $path): bool {
+	public function isDeprecated(string $path): bool {
 		$relative = (new StandardProtocolPaths())->appRelative(path: $path);
 		if (str_starts_with($relative, '/api/') === false || preg_match(self::VERSIONED, $relative) === 1) {
 			return false;
 		}
 
-		foreach (self::withoutSuccessor() as $pattern) {
+		foreach ($this->withoutSuccessor() as $pattern) {
 			if (preg_match($pattern, $relative) === 1) {
 				return false;
 			}
@@ -116,15 +116,15 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function successorOf(string $path): ?string {
-		if (self::isDeprecated(path: $path) === false) {
+	public function successorOf(string $path): ?string {
+		if ($this->isDeprecated(path: $path) === false) {
 			return null;
 		}
 
 		$relative = (new StandardProtocolPaths())->appRelative(path: $path);
 		$prefix   = substr($path, 0, (strlen($path) - strlen($relative)));
 
-		return $prefix.self::versioned(path: self::renamed(path: $relative));
+		return $prefix.$this->versioned(path: $this->renamed(path: $relative));
 	}//end successorOf()
 
 	/**
@@ -143,10 +143,10 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	public static function withVersionedAliases(array $routes): array {
-		$declared = self::declaredKeys(routes: $routes);
-		$insertAt = self::insertionPoint(routes: $routes);
-		$aliases  = self::aliasesOf(routes: $routes, declared: $declared);
+	public function withVersionedAliases(array $routes): array {
+		$declared = $this->declaredKeys(routes: $routes);
+		$insertAt = $this->insertionPoint(routes: $routes);
+		$aliases  = $this->aliasesOf(routes: $routes, declared: $declared);
 
 		$original         = array_values($routes['routes'] ?? []);
 		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
@@ -163,10 +163,10 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private static function declaredKeys(array $routes): array {
+	private function declaredKeys(array $routes): array {
 		$declared = [];
 		foreach (array_values($routes['routes'] ?? []) as $route) {
-			$declared[self::key(route: $route)] = true;
+			$declared[$this->key(route: $route)] = true;
 		}
 
 		return $declared;
@@ -181,7 +181,7 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private static function insertionPoint(array $routes): int {
+	private function insertionPoint(array $routes): int {
 		$insertAt = 0;
 		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
 			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
@@ -202,11 +202,11 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private static function aliasesOf(array $routes, array $declared): array {
+	private function aliasesOf(array $routes, array $declared): array {
 		$aliases = [];
 		foreach (($routes['routes'] ?? []) as $route) {
-			$alias = self::aliasOf(route: $route);
-			if ($alias !== null && isset($declared[self::key(route: $alias)]) === false) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
 		}
@@ -223,16 +223,16 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private static function aliasOf(array $route): ?array {
+	private function aliasOf(array $route): ?array {
 		$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
-		if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
+		if ($this->isDeprecated(path: $url) === false || $this->isApiFallback(route: $route) === true) {
 			return null;
 		}
 
 		return array_merge(
 			$route,
 			[
-				'url'     => self::versioned(path: self::renamed(path: $url)),
+				'url'     => $this->versioned(path: $this->renamed(path: $url)),
 				'postfix' => ($route['postfix'] ?? '').'v1',
 			]
 		);
@@ -251,7 +251,7 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	public static function isApiFallback(array $route): bool {
+	public function isApiFallback(array $route): bool {
 		$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
 		if (preg_match('#^/api/\{(\w+)\}$#', $url, $match) !== 1) {
 			return false;
@@ -269,8 +269,8 @@ final class ApiPathAliases {
 	 *
 	 * @return string The path, renamed where it has a new name.
 	 */
-	private static function renamed(string $path): string {
-		foreach (self::renames() as $pattern => $replacement) {
+	private function renamed(string $path): string {
+		foreach ($this->renames() as $pattern => $replacement) {
 			$current = preg_replace($pattern, $replacement, $path);
 			if (is_string($current) === true && $current !== $path) {
 				return $current;
@@ -285,7 +285,7 @@ final class ApiPathAliases {
 	 *
 	 * @return array<non-empty-string,string> The replacements by pattern.
 	 */
-	private static function renames(): array {
+	private function renames(): array {
 		return self::RENAMED;
 	}//end renames()
 
@@ -294,7 +294,7 @@ final class ApiPathAliases {
 	 *
 	 * @return array<string,non-empty-string> The patterns by reason.
 	 */
-	private static function withoutSuccessor(): array {
+	private function withoutSuccessor(): array {
 		return self::WITHOUT_SUCCESSOR;
 	}//end withoutSuccessor()
 
@@ -305,7 +305,7 @@ final class ApiPathAliases {
 	 *
 	 * @return string The verb and the path with one leading slash.
 	 */
-	private static function key(array $route): string {
+	private function key(array $route): string {
 		return strtoupper((string) ($route['verb'] ?? 'GET')).' /'.ltrim((string) ($route['url'] ?? ''), '/');
 	}//end key()
 
@@ -316,7 +316,7 @@ final class ApiPathAliases {
 	 *
 	 * @return string The versioned path.
 	 */
-	private static function versioned(string $path): string {
+	private function versioned(string $path): string {
 		return self::VERSION_PREFIX.substr($path, strlen('/api'));
 	}//end versioned()
 }//end class

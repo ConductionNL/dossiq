@@ -128,7 +128,7 @@ class ApprovalRequestTest extends TestCase {
 		self::assertSame(expected: 'body-ops-1', actual: $this->askedPayload['governanceBody'] ?? null);
 		self::assertSame(
 			expected: 'dec-7f3c',
-			actual: ApprovalGateDeclaration::referenceFor(case: $this->saved, act: 'send-besluit'),
+			actual: (new ApprovalGateDeclaration())->referenceFor(case: $this->saved, act: 'send-besluit'),
 		);
 	}//end testAskingLinksTheDecidiqDecisionToTheAct()
 

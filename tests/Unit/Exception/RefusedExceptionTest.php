@@ -43,13 +43,18 @@ class RefusedExceptionTest extends TestCase {
 
 	public function testAnIndeterminateRefusalIsAServiceUnavailable(): void {
 		$cause = new RuntimeException('timeout');
-		$refusal = RefusedException::indeterminate(rule: 'register-unreachable', sentence: 'The register did not answer.', previous: $cause);
+		$refusal = new RefusedException(
+			rule: 'register-unreachable',
+			sentence: 'The register did not answer.',
+			status: RefusedException::STATUS_INDETERMINATE,
+			previous: $cause
+		);
 
 		$this->assertSame(503, $refusal->getStatus());
 		$this->assertSame('register-unreachable', $refusal->getRule());
 		$this->assertSame('register_unreachable', $refusal->getMessage());
 		$this->assertSame('The register did not answer.', $refusal->getSentence());
 		$this->assertSame($cause, $refusal->getPrevious());
-		$this->assertNull(RefusedException::indeterminate(rule: 'x', sentence: 'y')->getPrevious());
+		$this->assertNull(actual: (new RefusedException(rule: 'x', sentence: 'y', status: RefusedException::STATUS_INDETERMINATE))->getPrevious());
 	}//end testAnIndeterminateRefusalIsAServiceUnavailable()
 }//end class

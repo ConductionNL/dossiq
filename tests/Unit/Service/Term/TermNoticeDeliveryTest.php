@@ -236,7 +236,7 @@ class TermNoticeDeliveryTest extends TestCase {
 		$reasons->method('caseTypeForCase')->willReturn(['handling' => ['automaticMessages' => [PauseChaseService::TEMPLATE]]]);
 		$reasons->method('reasonsIn')->willReturn(
 			[
-				PauseReason::normalise(
+				(new PauseReason())->normalise(
 					row: [
 						'key' => 'aanvulling-aanvrager',
 						'name' => 'Aanvulling gevraagd',
