@@ -372,6 +372,22 @@ class ZgwService implements ZgwServiceInterface {
 	}//end notFoundResponse()
 
 	/**
+	 * The besluit decidiq holds under this UUID, in the BRC's field names, or null.
+	 *
+	 * @param string $zgwApi        The ZGW API group.
+	 * @param string $resource      The ZGW resource name.
+	 * @param string $uuid          The besluit UUID.
+	 * @param array  $mappingConfig The resource's mapping configuration.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function findDecidiqBesluit(string $zgwApi, string $resource, string $uuid, array $mappingConfig): ?array {
+		return $this->besluitRecordsOf(zgwApi: $zgwApi, resource: $resource, mappingConfig: $mappingConfig)?->find(uuid: $uuid);
+	}//end findDecidiqBesluit()
+
+	/**
 	 * The store failure sorter, built on first use.
 	 *
 	 * @return StoreFailureAnswer
@@ -934,7 +950,22 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
-		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+		return $this->besluitRecordsOf(zgwApi: $route->api, resource: $route->resource, mappingConfig: $mappingConfig);
+	}//end besluitRecordsFor()
+
+	/**
+	 * Decidiq's besluit records for a ZGW API group and resource, or null to read the mapped schema alone.
+	 *
+	 * @param string $zgwApi        The ZGW API group.
+	 * @param string $resource      The ZGW resource name.
+	 * @param array  $mappingConfig The mapping configuration
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function besluitRecordsOf(string $zgwApi, string $resource, array $mappingConfig): ?DecidiqBesluitRecords {
+		if ($zgwApi !== 'besluiten' || $resource !== 'besluiten') {
 			return null;
 		}
 
@@ -950,7 +981,7 @@ class ZgwService implements ZgwServiceInterface {
 		}
 
 		return $records;
-	}//end besluitRecordsFor()
+	}//end besluitRecordsOf()
 
 	/**
 	 * The page number and page size a list request asks for, clamped.

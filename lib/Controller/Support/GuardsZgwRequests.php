@@ -116,6 +116,8 @@ trait GuardsZgwRequests {
 	 * @param string $detail   The detail text of the 404.
 	 *
 	 * @return JSONResponse|null The 404, or null when the resource exists or cannot be checked.
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function missingResourceRefusal(string $resource, string $uuid, string $detail): ?JSONResponse {
 		$objectService = $this->zgwService->getObjectService();
@@ -125,6 +127,11 @@ trait GuardsZgwRequests {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
+			return null;
+		}
+
+		// A besluit decidiq holds exists there (REQ-BRC-023); the mapped schema does not hold it.
+		if ($this->zgwService->findDecidiqBesluit(self::ZGW_API, $resource, $uuid, $mappingConfig) !== null) {
 			return null;
 		}
 

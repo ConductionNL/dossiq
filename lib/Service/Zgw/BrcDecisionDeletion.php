@@ -84,11 +84,14 @@ final class BrcDecisionDeletion {
 	 * @return JSONResponse|null The failure, not-found or validation response, or null once deleted.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function delete(object $objectService, array $mappingConfig, string $uuid, IRequest $request): ?JSONResponse {
 		$object = self::DECISION_RESOURCE . ' ' . $uuid;
 		try {
-			$existingObj = $objectService->find(
+			// Decidiq's store first (REQ-BRC-023): a besluit written there is deleted by its UUID like a local one.
+			$existingObj = $this->zgwService->findDecidiqBesluit(self::ZGW_API, self::DECISION_RESOURCE, $uuid, $mappingConfig);
+			$existingObj ??= $objectService->find(
 				$uuid,
 				new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],
