@@ -52,6 +52,7 @@ namespace OCA\Dossiq\Service\Gdpr;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DataSubjectRequestCaseInterface;
+use OCA\Dossiq\Service\Support\SystemOperation;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -514,20 +515,13 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md#requirement-an-erasure-runs-only-after-a-second-person-approves-it-req-avg-dsr-02
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a static entry point, as in SchemaAnnotationReconciler.
 	 */
 	private function savePlatformFields(array $case): void {
-		$save = function () use ($case): void {
-			$this->cases->saveCase($case);
-		};
-
-		if (class_exists(\OCA\OpenRegister\Service\SystemOperationContext::class) === false) {
-			$save();
-			return;
-		}
-
-		\OCA\OpenRegister\Service\SystemOperationContext::run($save);
+		(new SystemOperation())->run(
+			function () use ($case): void {
+				$this->cases->saveCase($case);
+			}
+		);
 	}//end savePlatformFields()
 
 	/**

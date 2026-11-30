@@ -127,6 +127,42 @@ final class SchemaScopeResolverTest extends TestCase {
 	}//end schema()
 
 	/**
+	 * A schema double whose id getter exists only through `__call`, as on
+	 * OpenRegister's `Schema` (Nextcloud's `Entity::__call`).
+	 *
+	 * @param int|string $id The id.
+	 *
+	 * @return object
+	 */
+	private static function magicSchema(int|string $id): object {
+		return new class ($id) {
+			/**
+			 * Build the double.
+			 *
+			 * @param int|string $id The id.
+			 */
+			public function __construct(private readonly int|string $id) {
+			}
+
+			/**
+			 * Answer getId() the way Entity::__call does.
+			 *
+			 * @param string       $name      The method called.
+			 * @param array<mixed> $arguments Its arguments.
+			 *
+			 * @return int|string|null
+			 */
+			public function __call(string $name, array $arguments): int|string|null {
+				if ($name === 'getId') {
+					return $this->id;
+				}
+
+				return null;
+			}
+		};
+	}//end magicSchema()
+
+	/**
 	 * Payloads that name a schema, and the classification under configured id "12".
 	 *
 	 * @return array<string, array{0: array<string,mixed>, 1: string}>
@@ -193,6 +229,26 @@ final class SchemaScopeResolverTest extends TestCase {
 		self::assertSame(expected: SchemaScopeResolver::IN_SCOPE, actual: $this->resolver->classify(payload: ['schema' => 'case'], configKey: 'case_schema', slug: 'case'));
 		self::assertSame(expected: SchemaScopeResolver::OUT_OF_SCOPE, actual: $this->resolver->classify(payload: ['schema' => '41'], configKey: 'case_schema', slug: 'case'));
 	}//end testLiveSchemaDecidesWithoutConfiguredId()
+
+	/**
+	 * A real OpenRegister schema serves getId() through `__call`; its live id
+	 * still decides the scope.
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testALiveSchemaWithAMagicIdDecides(): void {
+		$mapper = new \stdClass();
+		$this->settings->method('getConfigValue')->willReturn('');
+		$this->container->method('get')->willReturn($mapper);
+		$this->slugs->method('resolve')->willReturn(self::magicSchema(id: 40));
+
+		$live  = $this->resolver->classify(payload: ['schema' => '40'], configKey: 'case_schema', slug: 'case');
+		$other = $this->resolver->classify(payload: ['schema' => '41'], configKey: 'case_schema', slug: 'case');
+		self::assertSame(expected: SchemaScopeResolver::IN_SCOPE, actual: $live);
+		self::assertSame(expected: SchemaScopeResolver::OUT_OF_SCOPE, actual: $other);
+	}//end testALiveSchemaWithAMagicIdDecides()
 
 	/**
 	 * Without a configured id or live schema, only the slug itself puts a payload in scope;
