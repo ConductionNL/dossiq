@@ -3035,8 +3035,9 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] 8gq `ZrcController` (the same five class-level suppressions; 1,387 lines). The store side of a create leaves it:
         the enriched body mapped to the English object through the resource's inbound mapping, the save in the register
         and schema the mapping names (the uuid read from the saved row's id, else its @self id, else empty), and the
-        saved object mapped back to its ZGW shape. `inboundCreateData()`, `saveCreatedObject()` and `mapCreatedOut()`
-        move unchanged to `Controller/Support/ZrcCreateStore` (one constructor parameter, the ZGW service), built on
+        saved object mapped back to its ZGW shape (now through `MapsZgwRows::outboundRows()`, the one copy of that
+        mapping, which gate-122 found duplicated). `inboundCreateData()`, `saveCreatedObject()` and `mapCreatedOut()`
+        move to `Controller/Support/ZrcCreateStore` (one constructor parameter, the ZGW service), built on
         first use; the controller drops its ObjectFindTarget and ObjectSaveOptions imports. 1,387 lines to 1,353.
         Characterisation, green on the old controller first and unchanged after: `ZrcControllerCoverageTest` and
         `ZrcCreateGuardsTest` (creates through `create()`), and the `tests/Unit/Controller` and

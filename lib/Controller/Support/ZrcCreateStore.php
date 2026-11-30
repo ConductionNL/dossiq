@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class ZrcCreateStore {
+	use MapsZgwRows;
 	use NormalisesObjectRows;
 
 	/**
@@ -96,7 +98,7 @@ class ZrcCreateStore {
 	}//end saveCreatedObject()
 
 	/**
-	 * Map a created object back to its ZGW shape.
+	 * Map a created object back to its ZGW shape, through the shared row mapping.
 	 *
 	 * @param array $objectData The saved object.
 	 * @param array $mappingConfig The resource mapping.
@@ -107,11 +109,6 @@ class ZrcCreateStore {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function mapCreatedOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
-			objectData: $objectData,
-			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig,
-			baseUrl: $baseUrl
-		);
+		return $this->outboundRows(rows: [$objectData], mappingConfig: $mappingConfig, baseUrl: $baseUrl)[0];
 	}//end mapCreatedOut()
 }//end class
