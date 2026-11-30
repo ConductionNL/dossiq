@@ -8,14 +8,14 @@
         "url": "{{ _baseUrl }}/{{ _uuid }}",
         "uuid": "{{ _uuid }}",
         "omschrijving": "{{ name }}",
-        "notes": "{{ description }}",
+        "toelichting": "{{ description }}",
         "catalogus": "{{ _baseUrl | replace({\"catalogi/v1/besluittypen\": \"catalogi/v1/catalogussen\"}) }}/{{ catalogus }}",
         "zaaktypen": "caseTypes",
         "concept": "{{ isDraft }}",
         "publicatieIndicatie": "{{ publicationRequired }}",
         "informatieobjecttypen": "documentTypes",
-        "startValidity": "{{ validFrom }}",
-        "endValidity": "{{ validUntil }}"
+        "beginGeldigheid": "{{ validFrom }}",
+        "eindeGeldigheid": "{{ validUntil }}"
     },
     "reverseMapping": {
         "name": "{{ omschrijving }}",

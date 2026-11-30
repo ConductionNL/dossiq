@@ -49,8 +49,10 @@ class ValidityDateFilter {
 	public function keep(array $results, string $date): array {
 		$filtered = [];
 		foreach ($results as $item) {
-			$start = $item['startValidity'] ?? null;
-			$end = $item['endValidity'] ?? null;
+			// The outbound-mapped item speaks ZGW (ZgwWireNames); a mapping stored
+			// before that fix still says startValidity / endValidity until the repair runs.
+			$start = $item['beginGeldigheid'] ?? ($item['startValidity'] ?? null);
+			$end = $item['eindeGeldigheid'] ?? ($item['endValidity'] ?? null);
 
 			// BeginGeldigheid must be present and <= datumGeldigheid.
 			if ($start !== null && $start !== '' && $start > $date) {

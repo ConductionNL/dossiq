@@ -41,15 +41,15 @@ final class DocumentResourceMappings {
 		'zgwResource' => 'decision',
 		'propertyMapping' => [
 			'identificatie' => '{{ title }}',
-			'notes' => '{{ explanation }}',
+			'toelichting' => '{{ explanation }}',
 			'zaak' => '{{ _baseUrl | replace({"besluiten/v1/besluiten": "zaken/v1/zaken"}) }}/{{ case }}',
 			'besluittype' => '{{ _baseUrl | replace({"besluiten/v1/besluiten": "catalogi/v1/besluittypen"}) }}/{{ decisionType }}',
 			'verantwoordelijkeOrganisatie' => '{{ responsibleOrganisation }}',
 			'bestuursorgaan' => '{{ governingBody }}',
-			'date' => '{{ decisionDate }}',
-			'effectiveDate' => '{{ effectiveDate }}',
+			'datum' => '{{ decisionDate }}',
+			'ingangsdatum' => '{{ effectiveDate }}',
 			'vervaldatum' => '{{ expiryDate }}',
-			'publicationDate' => '{{ publicationDate }}',
+			'publicatiedatum' => '{{ publicationDate }}',
 			'verzenddatum' => '{{ deliveryDate }}',
 		],
 		'reverseMapping' => [
@@ -84,9 +84,9 @@ final class DocumentResourceMappings {
 			'vertrouwelijkheidaanduiding' => '{{ confidentiality }}',
 			'auteur' => '{{ author }}',
 			'status' => '{{ status | default("") | zgw_enum("status", _valueMappings) }}',
-			'format' => '{{ format }}',
+			'formaat' => '{{ format }}',
 			'taal' => '{{ language }}',
-			'fileName' => '{{ fileName }}',
+			'bestandsnaam' => '{{ fileName }}',
 			'bestandsomvang' => '{{ fileSize }}',
 			'inhoud' => '{{ _downloadUrl }}',
 			'link' => '{{ link }}',
@@ -196,7 +196,7 @@ final class DocumentResourceMappings {
 		'propertyMapping' => [
 			'informatieobject' => '{{ document }}',
 			'startdatum' => '{{ startDate }}',
-			'endDate' => '{{ endDate }}',
+			'einddatum' => '{{ endDate }}',
 			'omschrijvingVoorwaarden' => '{{ conditionsDescription }}',
 		],
 		'reverseMapping' => [
@@ -226,7 +226,7 @@ final class DocumentResourceMappings {
 		],
 		'valueMapping' => [],
 		'queryParameterMapping' => [
-			'decision' => [
+			'besluit' => [
 				'field' => 'decision',
 				'extractUuid' => true,
 			],
@@ -247,8 +247,8 @@ final class DocumentResourceMappings {
 			'informatieobject' => '{{ document }}',
 			'betrokkene' => '{{ involvedParty }}',
 			'aardRelatie' => '{{ relationshipType }}',
-			'notes' => '{{ description }}',
-			'receiptDate' => '{{ receiveDate }}',
+			'toelichting' => '{{ description }}',
+			'ontvangstdatum' => '{{ receiveDate }}',
 			'verzenddatum' => '{{ sendDate }}',
 			'contactPersoon' => '{{ contactPerson }}',
 			'contactpersoonnaam' => '{{ contactPersonName }}',
@@ -312,7 +312,7 @@ final class DocumentResourceMappings {
 		],
 		'valueMapping' => [],
 		'queryParameterMapping' => [
-			'name' => [
+			'naam' => [
 				'field' => 'name',
 			],
 		],

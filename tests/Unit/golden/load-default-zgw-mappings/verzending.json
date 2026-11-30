@@ -10,8 +10,8 @@
         "informatieobject": "{{ document }}",
         "betrokkene": "{{ involvedParty }}",
         "aardRelatie": "{{ relationshipType }}",
-        "notes": "{{ description }}",
-        "receiptDate": "{{ receiveDate }}",
+        "toelichting": "{{ description }}",
+        "ontvangstdatum": "{{ receiveDate }}",
         "verzenddatum": "{{ sendDate }}",
         "contactPersoon": "{{ contactPerson }}",
         "contactpersoonnaam": "{{ contactPersonName }}"

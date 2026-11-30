@@ -2014,13 +2014,13 @@ class ZrcController extends ZgwController {
 	 */
 	private function enrichZioResponse(array $mapped, array $body): array {
 		// Zrc-004a: aardRelatieWeergave is always "Hoort bij, omgekeerd: kent".
-		$mapped['natureRelationshipDisplay'] = 'Hoort bij, omgekeerd: kent';
+		$mapped['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
 
 		// Zrc-004a: registratiedatum from the enriched body (set by business rules).
 		if (isset($body['registrationDate']) === true
-			&& isset($mapped['registrationDate']) === false
+			&& isset($mapped['registratiedatum']) === false
 		) {
-			$mapped['registrationDate'] = $body['registrationDate'];
+			$mapped['registratiedatum'] = $body['registrationDate'];
 		}
 
 		return $mapped;
@@ -2038,7 +2038,7 @@ class ZrcController extends ZgwController {
 	private function enrichZioJsonResponse(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
 		if (is_array($data) === true) {
-			$data['natureRelationshipDisplay'] = 'Hoort bij, omgekeerd: kent';
+			$data['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
 			$response->setData($data);
 		}
 
