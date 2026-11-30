@@ -174,7 +174,7 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 - [x] **TASK-DECOMP-044**: Extract mapping loaders: `loadZaakMappings()`, `loadDocumentMappings()`, `loadBesluitMappings()`, `loadCatalogiMappings()` (REQ-DECOMP-10a)
   - `Repair/Support/ZgwMappingFiles`: the four loaders, `byResource()` (order and schema setting stay in `DefaultMappingTables::SCHEMA_SETTINGS`), one read per process. `LoadDefaultZgwMappings::getDefaultMappings()` and `Zgw/ZgwStoredStringFields` read it. Own test: `ZgwMappingFilesTest` (5).
 - [x] **TASK-DECOMP-045**: Implement idempotent mapping updates using version field in JSON files (REQ-DECOMP-10c)
-  - `Repair/Support/ZgwMappingVersions` + `LoadDefaultZgwMappings::reimportChangedFiles()`: a file whose version differs from the one recorded in `zgw_default_mapping_versions` rewrites its resources by resource key (update, never a duplicate). A file with no recorded version is only recorded, so this release rewrites nothing on an existing instance. Tests: `ZgwMappingVersionsTest` (3), two in `LoadDefaultZgwMappingsRunTest`.
+  - `Repair/Support/ZgwDefaultMappings` (`forRegister()`, `reimportChanged()`) + `LoadDefaultZgwMappings::reimportChangedFiles()`: a file whose version differs from the one recorded in `zgw_default_mapping_versions` rewrites its resources by resource key (update, never a duplicate). A file with no recorded version is only recorded, so this release rewrites nothing on an existing instance. Tests: `ZgwDefaultMappingsTest` (4), two in `LoadDefaultZgwMappingsRunTest`.
 - [x] **TASK-DECOMP-046**: Verify LoadDefaultZgwMappings class length <=1000 lines
   - 512 lines, no PHPMD suppression (the mapping data had already moved to the Support classes; now to the files).
 

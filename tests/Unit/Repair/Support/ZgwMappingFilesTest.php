@@ -50,7 +50,10 @@ class ZgwMappingFilesTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		foreach ($this->dirs as $dir) {
-			array_map('unlink', (glob($dir.'/*') ?: []));
+			foreach ((array)glob($dir.'/*') as $file) {
+				unlink((string)$file);
+			}
+
 			rmdir($dir);
 		}
 

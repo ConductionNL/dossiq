@@ -39,7 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\Support\DefaultTestConsumers
  * @uses \OCA\Dossiq\Repair\Support\DefaultNotificationChannels
  * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
- * @uses \OCA\Dossiq\Repair\Support\ZgwMappingVersions
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
  */

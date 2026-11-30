@@ -187,8 +187,11 @@ final class ZgwMappingFiles {
 			return self::$decoded[$path];
 		}
 
-		$raw  = is_readable($path) === true ? file_get_contents($path) : false;
-		$data = is_string($raw) === true ? json_decode($raw, true) : null;
+		$data = null;
+		if (is_readable($path) === true) {
+			$data = json_decode((string)file_get_contents($path), true);
+		}
+
 		if (is_array($data) === false || is_int($data['version'] ?? null) === false || is_array($data['mappings'] ?? null) === false) {
 			throw new RuntimeException("The ZGW mapping file {$path} is missing or has no version and mappings.");
 		}
