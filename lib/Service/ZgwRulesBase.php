@@ -33,9 +33,9 @@ use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
+use OCA\Dossiq\Service\Zgw\ZgwReferenceResolver;
 use OCA\Dossiq\Service\Zgw\ZgwRuleLookups;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,16 +48,6 @@ use Psr\Log\LoggerInterface;
  */
 abstract class ZgwRulesBase {
 	use SearchesObjects;
-
-	/**
-	 * The sentence of each URL error, around the field name.
-	 *
-	 * @var array<string, string>
-	 */
-	private const URL_ERRORS = [
-		'bad-url' => 'De %s URL is ongeldig.',
-		'invalid-resource' => 'De %s URL wijst niet naar een geldig object.',
-	];
 
 	/**
 	 * Ordered vertrouwelijkheidaanduiding severity levels (zrc-006).
@@ -103,6 +93,13 @@ abstract class ZgwRulesBase {
 	protected readonly ZgwRuleLookups $lookups;
 
 	/**
+	 * Checks the type, document and external URLs a request body carries.
+	 *
+	 * @var ZgwReferenceResolver
+	 */
+	private readonly ZgwReferenceResolver $references;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger The logger
@@ -120,6 +117,12 @@ abstract class ZgwRulesBase {
 	) {
 		$this->results = new ZgwRuleResults(logger: $logger);
 		$this->lookups = new ZgwRuleLookups(settingsService: $settingsService);
+		$this->references = new ZgwReferenceResolver(
+			results: $this->results,
+			lookups: $this->lookups,
+			fieldValidator: $fieldValidator,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -268,95 +271,8 @@ abstract class ZgwRulesBase {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	protected function validateTypeUrl(string $typeUrl, string $fieldName, string $schemaKey): ?array {
-		$extractedUuid = $this->extractUuid(url: $typeUrl);
-		if ($extractedUuid === null) {
-			return $this->badTypeUrlError(fieldName: $fieldName);
-		}
-
-		return $this->storedTypeError(type: ['uuid' => $extractedUuid, 'schemaKey' => $schemaKey], fieldName: $fieldName);
+		return $this->references->typeUrlError(typeUrl: $typeUrl, fieldName: $fieldName, schemaKey: $schemaKey);
 	}//end validateTypeUrl()
-
-	/**
-	 * The error for a type that the store does not hold or holds as a draft, or null when it is published.
-	 *
-	 * @param array{uuid: string, schemaKey: string} $type      The type's UUID and the settings key for its schema
-	 * @param string                                 $fieldName The field name for error reporting
-	 *
-	 * @return array|null Validation error, or null if valid
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function storedTypeError(array $type, string $fieldName): ?array {
-		$register = $this->mappingConfig['sourceRegister'] ?? '';
-		$schema = $this->settingsService->getConfigValue(key: $type['schemaKey']);
-
-		if (empty($register) === true || empty($schema) === true) {
-			return null;
-		}
-
-		try {
-			$typeObject = $this->objectService->find(
-				id: $type['uuid'],
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
-		} catch (\Throwable $e) {
-			return $this->badTypeUrlError(fieldName: $fieldName);
-		}
-
-		return $this->draftTypeError(typeObject: $typeObject, fieldName: $fieldName);
-	}//end storedTypeError()
-
-	/**
-	 * The error for a type that is still a draft, or null when it is published.
-	 *
-	 * @param mixed $typeObject The stored type
-	 * @param string $fieldName The field name for error reporting
-	 *
-	 * @return array|null Validation error, or null if published
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function draftTypeError(mixed $typeObject, string $fieldName): ?array {
-		$typeData = $typeObject;
-		if (is_array($typeObject) === false) {
-			$typeData = $typeObject->jsonSerialize();
-		}
-
-		$isDraft = $typeData['isDraft'] ?? true;
-		if ($isDraft === true) {
-			return $this->error(
-				status: 400,
-				detail: ucfirst($fieldName) . ' is nog in concept.',
-				invalidParams: [
-					$this->fieldError(
-						fieldName: $fieldName,
-						code: 'not-published',
-						reason: ucfirst($fieldName) . ' is nog in concept.'
-					),
-				]
-			);
-		}
-
-		return null;
-	}//end draftTypeError()
-
-	/**
-	 * The refusal of a type URL that is malformed or names no type.
-	 *
-	 * @param string $fieldName The field name for error reporting
-	 *
-	 * @return array The validation error.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function badTypeUrlError(string $fieldName): array {
-		return $this->results->fieldRefusal(
-			fieldName: $fieldName,
-			code: 'bad-url',
-			detail: "De {$fieldName} URL is ongeldig.",
-			reason: "De {$fieldName} URL is ongeldig of wijst niet naar een {$fieldName} resource."
-		);
-	}//end badTypeUrlError()
 
 	/**
 	 * Validate an informatieobject URL resolves to an existing document.
@@ -369,64 +285,8 @@ abstract class ZgwRulesBase {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	protected function validateInformatieobjectUrl(string $ioUrl): ?array {
-		if ($this->isValidUrl(url: $ioUrl) === false) {
-			return $this->results->fieldRefusal(
-				fieldName: 'informatieobject',
-				code: 'bad-url',
-				detail: 'De informatieobject URL is ongeldig.',
-				reason: 'Ongeldige URL.'
-			);
-		}
-
-		$ioUuid = $this->extractUuid(url: $ioUrl);
-
-		// Brc-003a: If UUID extraction fails, the URL doesn't point to a valid resource.
-		if ($ioUuid === null) {
-			return $this->results->fieldRefusal(
-				fieldName: 'informatieobject',
-				code: 'bad-url',
-				detail: 'De informatieobject URL is ongeldig.',
-				reason: 'De informatieobject URL bevat geen geldig UUID.'
-			);
-		}
-
-		// If we can look up the document in our own register, do so.
-		// If the document is not found locally, that is acceptable — it may
-		// be an external informatieobject managed by another DRC instance.
-		// We only reject when the URL is syntactically invalid (checked above).
-		$this->probeLocalInformatieobject(ioUuid: $ioUuid);
-
-		return null;
+		return $this->references->informatieobjectUrlError(ioUrl: $ioUrl);
 	}//end validateInformatieobjectUrl()
-
-	/**
-	 * Look the informatieobject up in the own register; a miss is not an error.
-	 *
-	 * @param string $ioUuid The informatieobject UUID
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function probeLocalInformatieobject(string $ioUuid): void {
-		if ($this->objectService !== null) {
-			$register = $this->mappingConfig['sourceRegister'] ?? '';
-			$docSchema = $this->settingsService->getConfigValue(key: 'document_schema');
-			if ($register !== '' && $docSchema !== '') {
-				try {
-					$this->objectService->find(
-						id: $ioUuid,
-						options: new ObjectFindOptions(register: $register, schema: $docSchema)
-					);
-				} catch (\Throwable $e) {
-					// Document not found locally — acceptable for external DRC URLs.
-					$this->logger->debug(
-						'Informatieobject UUID not found locally, assuming external: ' . $ioUuid
-					);
-				}
-			}
-		}
-	}//end probeLocalInformatieobject()
 
 	/**
 	 * Validate an external URL is reachable (basic URL + UUID format check).
@@ -440,40 +300,8 @@ abstract class ZgwRulesBase {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	protected function validateExternalUrl(string $url, string $fieldName): ?array {
-		if ($this->isValidUrl(url: $url) === false) {
-			$message = sprintf(self::URL_ERRORS['bad-url'], $fieldName);
-			return $this->results->fieldRefusal(fieldName: $fieldName, code: 'bad-url', detail: $message, reason: $message);
-		}
-
-		$lastSegment = $this->lastPathSegment(url: $url);
-
-		if ($this->fieldValidator->isUuid($lastSegment) === false) {
-			$message = sprintf(self::URL_ERRORS['invalid-resource'], $fieldName);
-			return $this->results->fieldRefusal(fieldName: $fieldName, code: 'invalid-resource', detail: $message, reason: $message);
-		}
-
-		return null;
+		return $this->references->externalUrlError(url: $url, fieldName: $fieldName);
 	}//end validateExternalUrl()
-
-	/**
-	 * The last segment of a URL's path, or an empty string.
-	 *
-	 * @param string $url The URL
-	 *
-	 * @return string The last path segment
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function lastPathSegment(string $url): string {
-		$path = parse_url($url, PHP_URL_PATH) ?? '';
-		$segments = array_filter(explode('/', $path));
-		$lastSegment = end($segments);
-		if ($lastSegment === false) {
-			$lastSegment = '';
-		}
-
-		return $lastSegment;
-	}//end lastPathSegment()
 
 	/**
 	 * Fetch data from an external URL (selectielijst, resultaattypeomschrijving).
