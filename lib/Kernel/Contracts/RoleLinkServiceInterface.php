@@ -67,4 +67,19 @@ interface RoleLinkServiceInterface {
 	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
 	 */
 	public function rolesFor(string $caseId): array;
+
+	/**
+	 * The role a case's case type declares to link it to an object of this schema
+	 * with a record of its own, such as the role a remedy case contests a decision by.
+	 *
+	 * @param string $caseId       The case uuid.
+	 * @param string $targetSchema The settings key of the target schema, such as the decision schema's.
+	 *
+	 * @return string|null The role, or null when the case type declares none.
+	 *
+	 * @throws RuntimeException When the case or its case type cannot be read.
+	 *
+	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
+	 */
+	public function roleTo(string $caseId, string $targetSchema): ?string;
 }//end interface
