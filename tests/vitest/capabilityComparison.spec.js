@@ -109,8 +109,12 @@ import {
 //
 // On 2026-11-29 5.20 (suppliers read their own tenders, contracts and
 // messages) was built: partial to yes. 146/71/25 became 147/70/25.
+//
+// On 2026-11-30 6.7 (messaging with citizens through a portal) passed live,
+// the resident's reply on the Contact tab included (#7564): partial to yes.
+// 147/70/25 became 148/69/25.
 const AUDIT_TOTALS = {
-	dossiq: { yes: 147, partial: 70, no: 25, unknown: 0 },
+	dossiq: { yes: 148, partial: 69, no: 25, unknown: 0 },
 	opencase: { yes: 62, partial: 37, no: 116, unknown: 27 },
 	gzac: { yes: 66, partial: 68, no: 91, unknown: 17 },
 	zaaksysteem: { yes: 150, partial: 38, no: 37, unknown: 17 },

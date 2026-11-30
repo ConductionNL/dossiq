@@ -30,6 +30,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\Lifecycle\CaseActSources;
 use OCA\Dossiq\Controller\CaseActsController;
+use OCA\Dossiq\Controller\CaseArchiveController;
+use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
@@ -54,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * Nine acts, their statuses and their refusal bodies.
  *
  * @covers \OCA\Dossiq\Controller\CaseActsController
+ * @covers \OCA\Dossiq\Controller\CaseArchiveController
+ * @covers \OCA\Dossiq\Controller\Support\CaseActCalls
  * @covers \OCA\Dossiq\Service\Lifecycle\CaseActSources
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseActs
@@ -144,6 +148,13 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @var CaseActsController
 	 */
 	private CaseActsController $controller;
+
+	/**
+	 * The archive controller, over the same calls as the controller under test.
+	 *
+	 * @var CaseArchiveController
+	 */
+	private CaseArchiveController $archive;
 
 	/**
 	 * A REAL facade over doubled acts.
@@ -237,14 +248,24 @@ class CaseActsControllerContractTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->controller = new CaseActsController(
-			appName: 'dossiq',
-			request: $this->request,
+		$calls = new CaseActCalls(
 			acts: $this->facade(),
-			overview: $this->overview(),
 			caseAccessGuard: $this->caseAccessGuard,
 			userSession: $session,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$this->controller = new CaseActsController(
+			appName: 'dossiq',
+			request: $this->request,
+			calls: $calls,
+			overview: $this->overview(),
+		);
+
+		$this->archive = new CaseArchiveController(
+			appName: 'dossiq',
+			request: $this->request,
+			calls: $calls,
 		);
 	}//end setUp()
 
@@ -295,11 +316,13 @@ class CaseActsControllerContractTest extends TestCase {
 		return new CaseActsController(
 			appName: 'dossiq',
 			request: $this->request,
-			acts: $this->facade(),
+			calls: new CaseActCalls(
+				acts: $this->facade(),
+				caseAccessGuard: $guard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 			overview: $this->overview(),
-			caseAccessGuard: $guard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controllerFor()
 
@@ -424,7 +447,7 @@ class CaseActsControllerContractTest extends TestCase {
 			)
 		);
 
-		$response = $this->controller->archive(caseId: 'case-1');
+		$response = $this->archive->archive(caseId: 'case-1');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 		$this->assertSame(expected: 'archive-role-required', actual: $response->getData()['error']);
@@ -464,11 +487,13 @@ class CaseActsControllerContractTest extends TestCase {
 		$controller = new CaseActsController(
 			appName: 'dossiq',
 			request: $this->request,
-			acts: $this->facade(),
+			calls: new CaseActCalls(
+				acts: $this->facade(),
+				caseAccessGuard: $guard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 			overview: $this->overview(),
-			caseAccessGuard: $guard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		$response = $controller->finish(caseId: 'case-1');
@@ -494,11 +519,13 @@ class CaseActsControllerContractTest extends TestCase {
 		$controller = new CaseActsController(
 			appName: 'dossiq',
 			request: $this->request,
-			acts: $this->facade(),
+			calls: new CaseActCalls(
+				acts: $this->facade(),
+				caseAccessGuard: $this->caseAccessGuard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 			overview: $this->overview(),
-			caseAccessGuard: $this->caseAccessGuard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		$response = $controller->hold(caseId: 'case-1');
@@ -573,11 +600,13 @@ class CaseActsControllerContractTest extends TestCase {
 		$controller = new CaseActsController(
 			appName: 'dossiq',
 			request: $this->request,
-			acts: $this->facade(),
+			calls: new CaseActCalls(
+				acts: $this->facade(),
+				caseAccessGuard: $this->caseAccessGuard,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 			overview: $this->overview(),
-			caseAccessGuard: $this->caseAccessGuard,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->archiveReadiness(caseId: 'case-1')->getStatus());

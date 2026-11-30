@@ -36,8 +36,14 @@ import {
 /** OpenRegister's API. */
 const OR = '/index.php/apps/openregister/api'
 
-/** A dossiq write that changes nothing. */
-const WRITE = '/index.php/apps/dossiq/api/case-definitions/validate'
+/**
+ * A dossiq write that changes nothing and that a handler may call. The mandate
+ * check is middleware, so it answers before the controller: an empty body is
+ * refused 400 by the controller only once the check has passed. (It was
+ * case-definitions/validate, which is now an admin setting: Nextcloud refused
+ * the handler 403 before dossiq's check ran, on both organisations.)
+ */
+const WRITE = '/index.php/apps/dossiq/api/deelzaken/validate'
 
 /** A handler who belongs to both organisations. */
 const HANDLER = 'e2e-tao-handler'
@@ -173,11 +179,11 @@ test.describe('The tenant follows the active organisation', () => {
 		})
 		await createObject('tenantMandate', {
 			tenantRef: orgA,
-			effectiveFrom: '2020-01-01',
+			effectiveFrom: '2020-01-01T00:00:00Z',
 		})
 		await createObject('tenantMandate', {
 			tenantRef: orgB,
-			effectiveFrom: '2020-01-01',
+			effectiveFrom: '2020-01-01T00:00:00Z',
 		})
 	})
 
