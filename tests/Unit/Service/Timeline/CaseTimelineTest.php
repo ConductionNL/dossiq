@@ -504,7 +504,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 	 */
 	public function testAPortalWriteWithoutAUserReadsTheCaseUnscoped(): void {
 		$this->objects->noUser = true;
@@ -524,7 +524,7 @@ class CaseTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 	 */
 	public function testASignedInWriteReadsTheCaseScoped(): void {
 		$this->timeline(userSession: $this->session(signedIn: true))->record(

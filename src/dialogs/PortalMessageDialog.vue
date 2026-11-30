@@ -169,7 +169,7 @@ export default {
 		 * back (PortalConversation::ATTACHMENTS_FIELD), so both directions agree.
 		 *
 		 * @return {string} The accept attribute.
-		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 		 */
 		acceptedTypes() {
 			return ACCEPTED_TYPES.join(',')
@@ -202,7 +202,7 @@ export default {
 		 *
 		 * @param {Event} event The input's change event.
 		 * @return {void}
-		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 		 */
 		pickFiles(event) {
 			this.files = Array.from(event?.target?.files || [])
@@ -215,7 +215,7 @@ export default {
 		 *
 		 * @param {string} messageId The message just written.
 		 * @return {Promise<boolean>} Whether every file was added.
-		 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 		 */
 		async uploadAttachments(messageId) {
 			const files = Array.isArray(this.files) ? this.files : []
