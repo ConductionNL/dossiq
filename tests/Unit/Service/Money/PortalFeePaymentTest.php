@@ -131,19 +131,22 @@ final class PortalFeePaymentTest extends TestCase {
 	 * schedule for that channel (REQ-FEE-01). Anything else is dropped.
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-types-fee-is-published-in-shillinq-per-intake-channel-req-fee-01
+	 *
+	 * @return void
 	 */
 	public function testThePortalChannelIsPassedOnAndNothingElse(): void {
 		$this->ownCase();
-		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1']));
+		$checkout = ['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1'];
+		$this->payments->method('paymentLeaf')->willReturn($this->leaf(answer: $checkout));
 
 		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => 'portal']);
 		$this->service()->pay(holder: self::ANNA, fee: self::FEE);
 		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => 'desk']);
 		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => ['portal']]);
 
-		self::assertSame('portal', $this->asked[0][4]['intakeChannel']);
+		self::assertSame(expected: 'portal', actual: $this->asked[0][4]['intakeChannel']);
 		foreach ([1, 2, 3] as $i) {
-			self::assertArrayNotHasKey('intakeChannel', $this->asked[$i][4]);
+			self::assertArrayNotHasKey(key: 'intakeChannel', array: $this->asked[$i][4]);
 		}
 	}//end testThePortalChannelIsPassedOnAndNothingElse()
 
