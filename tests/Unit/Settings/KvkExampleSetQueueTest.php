@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
+ * @spec openspec/changes/archive/2026-11-30-kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Cases without a handler wait in a group, just received.
  *
- * @spec openspec/changes/kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
+ * @spec openspec/changes/archive/2026-11-30-kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
  */
 class KvkExampleSetQueueTest extends TestCase {
 
@@ -38,7 +38,7 @@ class KvkExampleSetQueueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
+	 * @spec openspec/changes/archive/2026-11-30-kvk-set-unassigned-queue/specs/example-sets/spec.md#requirement-the-kvk-set-leaves-newly-received-cases-in-the-team-queue
 	 */
 	public function testNewCasesWaitInTheQueue(): void {
 		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
