@@ -48,12 +48,17 @@ describe('special categories of personal data on a case', () => {
 		expect(fragment.components.schemas.caseType.version).toBe('1.27.0')
 	})
 
-	it('has one warning card per category, shown only when the case type lists it', () => {
+	it('has one warning card per category, shown when the case type lists it or the case names it', () => {
 		expect(cards.map((card) => card.id).sort()).toEqual(categories.map((key) => `side-special-data-${key}`).sort())
 		for (const card of cards) {
 			const key = card.id.replace('side-special-data-', '')
 			expect(card.type).toBe('banner')
-			expect(card.visibleWhen).toEqual({ field: '@context.caseType.specialDataCategories', op: 'contains', value: key })
+			expect(card.visibleWhen).toEqual({
+				any: [
+					{ field: '@context.caseType.specialDataCategories', op: 'contains', value: key },
+					{ field: 'gdprClassification', op: 'contains', value: key },
+				],
+			})
 			expect(card.content.variant).toBe('warning')
 			expect(nl[card.content.lead]).toBe('Bijzondere persoonsgegevens:')
 			expect(nl[card.content.text]).toMatch(/ Elke inzage wordt gelogd met het doel\.$/)

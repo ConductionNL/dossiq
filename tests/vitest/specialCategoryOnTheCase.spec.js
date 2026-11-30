@@ -64,21 +64,11 @@ describe('the special categories on the board look (DqSociaalDomein)', () => {
 		.map((name) => readJson('src', 'manifest.d', name))
 	const simple = buildProfiledManifest(buildManifest, manifest, fragments, readJson('src', 'menu-layout.simple.json'))
 	const page = simple.pages.find((entry) => entry.id === 'CaseDetail')
-	const banner = pageWidgets(page).find((entry) => entry.id === 'case-special-categories')
+	const stack = pageWidgets(page).find((entry) => entry.id === 'case-banner-stack')
 	const sideCard = page.config.sideColumn.find((entry) => entry.id === 'side-special-data-health')
 
-	it('are named once, by the side warning, where the case type declares its categories', () => {
-		expect(JSON.stringify(sideCard)).toContain('@context.caseType.specialDataCategories')
-		expect(banner.content.visibleWhen).toEqual({
-			all: [
-				{ field: 'gdprClassification', op: 'notEmpty' },
-				{ field: '@context.caseType.specialDataCategories', op: 'empty' },
-			],
-		})
-	})
-
-	it('keep the strip, with its text, where the case type declares none', () => {
-		expect(banner.type).toBe('banner')
-		expect(banner.content.lead).toContain('{subject.gdprClassification|values}')
+	it('are named once, by the side warning, which also reads the case\'s own categories', () => {
+		expect(stack.content.sections).not.toContainEqual({ widgetId: 'case-special-categories' })
+		expect(JSON.stringify(sideCard.visibleWhen)).toContain('gdprClassification')
 	})
 })
