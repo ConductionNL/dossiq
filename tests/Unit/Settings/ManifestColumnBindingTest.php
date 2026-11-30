@@ -243,6 +243,25 @@ class ManifestColumnBindingTest extends TestCase {
 				continue;
 			}
 
+			// A STEPS column (nextcloud-vue `steps` cell, `widgetProps.stepsSource`).
+			// The cell fetches its steps from the source URL per row, so the column
+			// key is only a slot and names nothing in the page's schema. What it
+			// does read off the row is `currentField` (the status it marks as
+			// current), so that is the binding checked instead of the key.
+			$widgetProps = null;
+			if (is_array($entry) === true) {
+				$widgetProps = ($entry['widgetProps'] ?? null);
+			}
+
+			if (is_array($widgetProps) === true && is_array($widgetProps['stepsSource'] ?? null) === true) {
+				$current = (string)($widgetProps['currentField'] ?? '');
+				if ($current !== '') {
+					$bindings[] = ['where' => $where . '[' . $key . '].currentField', 'schema' => $schema, 'key' => $current];
+				}
+
+				continue;
+			}
+
 			$bindings[] = ['where' => $where, 'schema' => $schema, 'key' => $key];
 		}
 	}
