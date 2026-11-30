@@ -720,3 +720,69 @@ export async function expectSort(page: Page, label: string): Promise<void> {
 	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
 	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
 }
+
+/**
+ * Assert that a case type's page lists one of its flows under Versions.
+ *
+ * The case type page does not print a flow's title: its Versions card
+ * (manifest widget `case-type-versions`, an object-list over the type's
+ * workflowTemplate rows) draws Version, Lifecycle status, Change note and
+ * Updated. So the flow is first found by its title through the objects API,
+ * which proves it belongs to this case type, and then its row is found on the
+ * card by what the card shows of it: the change note (cut off on the card, so
+ * its start) or, without one, its version. The card mounts when near the
+ * viewport, so the page is scrolled until it is there.
+ *
+ * @spec openspec/specs/case-types/spec.md#an-on-request-package-installs-through-the-api
+ *
+ * @param page       The page, on the case type's detail page.
+ * @param caseTypeId The case type's id.
+ * @param flowTitle  The flow's (workflowTemplate's) title.
+ * @return Resolves once the flow's row is visible on the Versions card.
+ */
+export async function expectFlowUnderVersions(
+	page: Page,
+	caseTypeId: string,
+	flowTitle: string,
+): Promise<void> {
+	const flow = await page.evaluate(
+		async ({ id, title }: { id: string, title: string }) => {
+			const res = await fetch(
+				`/index.php/apps/openregister/api/objects/dossiq/workflowTemplate?caseType=${encodeURIComponent(id)}&_limit=200`,
+				{ headers: { Accept: 'application/json' } },
+			)
+			const body = await res.json().catch(() => null)
+			const rows: any[] = Array.isArray(body) ? body : (body?.results ?? [])
+			const row = rows.find((r) => r.title === title)
+			return row
+				? { version: String(row.version ?? ''), description: String(row.description ?? '') }
+				: null
+		},
+		{ id: caseTypeId, title: flowTitle },
+	)
+	expect(flow, `case type ${caseTypeId} should own the flow ${flowTitle}`).not.toBeNull()
+
+	// Every card's grid slot is there from the start, labelled by its widget
+	// id; the card itself mounts once its slot is near the viewport and
+	// unmounts again when scrolled far off, so bring the slot into view
+	// rather than wheeling past it.
+	const slot = page.getByRole('group', { name: 'case-type-versions', exact: true })
+	await expect(slot, 'the case type page should carry a Versions card').toBeAttached({
+		timeout: 60_000,
+	})
+	await slot.scrollIntoViewIfNeeded()
+	const card = slot.locator('.cn-widget-wrapper').filter({
+		has: page.getByRole('heading', { name: /^Versions$/ }),
+	})
+	await expect(card.first(), 'the Versions card should mount in view').toBeVisible({
+		timeout: 30_000,
+	})
+	await card.first().scrollIntoViewIfNeeded()
+	const shown = flow!.description.trim() !== ''
+		? flow!.description.trim().slice(0, 40)
+		: flow!.version
+	await expect(
+		card.first().getByRole('row').filter({ hasText: shown }).first(),
+		`the Versions card should list the flow ${flowTitle}`,
+	).toBeVisible({ timeout: 30_000 })
+}
