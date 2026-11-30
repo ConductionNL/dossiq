@@ -1470,8 +1470,12 @@ export async function cleanupRunObjects(
 	// case, which `sweepPrefix` now spends once per schema. Each phase is a
 	// named `teardown:` step, so a teardown that still runs out says which
 	// schema it was on.
+	//
+	// RAISE ONLY. A hook that already holds a longer budget keeps it: woo-recall
+	// gives its sixty-document teardown ten minutes, and resetting that to 120 s
+	// here cut the sweep off mid-way (live, 30 Nov 2026).
 	try {
-		test.setTimeout(120_000)
+		test.setTimeout(Math.max(test.info().timeout, 120_000))
 	} catch {
 		// Called outside a running test/hook. Nothing to extend; carry on.
 	}
