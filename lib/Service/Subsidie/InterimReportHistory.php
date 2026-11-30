@@ -43,7 +43,6 @@ use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use Throwable;
 
 /**
  * Writes the recorded and assessed steps of an interim report on its case's history.
@@ -145,7 +144,7 @@ class InterimReportHistory {
 	 *
 	 * @param array<string, mixed> $report The stored report.
 	 *
-	 * @return string The case uuid, or '' when a step is missing or unreadable.
+	 * @return string The case uuid, or '' when a step is missing.
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
@@ -169,7 +168,7 @@ class InterimReportHistory {
 	 * @param string $schema The schema slug.
 	 * @param string $id     The object uuid.
 	 *
-	 * @return array<string, mixed> The object, or [] when it is not there or cannot be read.
+	 * @return array<string, mixed> The object, or [] when it is not there.
 	 */
 	private function read(string $schema, string $id): array {
 		$objectService = $this->settings->getObjectService();
@@ -177,11 +176,9 @@ class InterimReportHistory {
 			return [];
 		}
 
-		try {
-			return ($this->findObjectAsArray(objectService: $objectService, register: AppIdentity::REGISTER_SLUG, schema: $schema, id: $id) ?? []);
-		} catch (Throwable) {
-			return [];
-		}
+		// An unknown id is a miss (findObjectAsArray answers null); any other
+		// failure of the store is not hidden here.
+		return ($this->findObjectAsArray(objectService: $objectService, register: AppIdentity::REGISTER_SLUG, schema: $schema, id: $id) ?? []);
 	}//end read()
 
 	/**
