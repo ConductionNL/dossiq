@@ -256,7 +256,7 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaakinformatieobjecten');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame('Hoort bij, omgekeerd: kent', $response->getData()['natureRelationshipDisplay']);
+		$this->assertSame('Hoort bij, omgekeerd: kent', $response->getData()['aardRelatieWeergave']);
 		$this->assertContains('home ' . self::CASE_URL . ' https://nc/documenten/io-1', $this->calls);
 	}
 
@@ -294,7 +294,7 @@ final class ZrcWritePathTest extends TestCase {
 		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][3], $this->updates[0][4], $this->updates[0][5], $this->updates[0][6], $this->updates[0][7]]);
 		$this->assertSame(['u2', true], [$this->updates[1][3], $this->updates[1][4]]);
 		$this->assertSame([], $update->getData()['relevanteAndereZaken']);
-		$this->assertSame('Hoort bij, omgekeerd: kent', $patch->getData()['natureRelationshipDisplay']);
+		$this->assertSame('Hoort bij, omgekeerd: kent', $patch->getData()['aardRelatieWeergave']);
 	}
 
 	public function testAnUpdateNamingAnUnknownRelatedZaakIsRefused(): void {
