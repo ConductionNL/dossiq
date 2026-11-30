@@ -286,7 +286,10 @@ test.describe('decision outcomes on the case', () => {
 
 		// Walk the decision to decided through decidiq's own endpoint, the same
 		// route the live journey spec takes.
-		await request.put(
+		// PATCH, not PUT: a PUT of these three fields alone is a whole-object
+		// write the schema refuses, the decision kept no decisionDate, and
+		// decidiq then refused 'decided' without a recorded result.
+		const recorded = await request.patch(
 			`/index.php/apps/openregister/api/objects/decidiq/decision/${decisionRef}`,
 			{
 				headers: { ...headers(token), 'OCS-APIRequest': 'true' },
@@ -297,7 +300,11 @@ test.describe('decision outcomes on the case', () => {
 				},
 			},
 		)
-		for (const action of ['propose', 'deliberate', 'openVoting', 'decide']) {
+		expect(recorded.ok(), `record the result -> ${recorded.status()} ${await recorded.text()}`).toBeTruthy()
+		// The gate's body is in the operations domain, which decides from
+		// deliberation without a vote (allowDecideWithoutVote); opening a vote
+		// would leave the decision in voting with no ballots cast.
+		for (const action of ['propose', 'deliberate', 'decide']) {
 			await request.post(
 				`/index.php/apps/decidiq/api/decisions/${decisionRef}/transition`,
 				{
@@ -372,7 +379,10 @@ test.describe('decision outcomes on the case', () => {
 		expect(body.closed).toBe(true)
 
 		const stored = await showObject(request, 'case', caseId)
-		expect(stored.result).toBe(result)
+		// The close writes a result record (ZGW resultaat) of the declared type
+		// and links it; the case carries the record, the record the type.
+		expect(stored.result, 'the close links a result').toBeTruthy()
+		expect((await showObject(request, 'result', String(stored.result))).resultType).toBe(result)
 		expect(stored.endDate).toBeTruthy()
 		expect(stored.endingAct).toBe('finish')
 		expect(stored.admissibility?.verdict).toBe('inadmissible')
