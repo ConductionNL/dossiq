@@ -160,7 +160,7 @@ test.describe('Store surface', () => {
 	//
 	//   "the response outcome MUST be `not_configured`"  -> store-packages-notice
 	//   "no outbound HTTP request MUST be made"          -> external toEqual([])
-	//   "MUST render dossiq's built-in templates rather  -> store-builtin
+	//   "MUST render dossiq's built-in templates rather  -> store-packages
 	//    than an error"                                     and store-page
 	//
 	// Two anchors rather than one because they are two scenarios and this test
