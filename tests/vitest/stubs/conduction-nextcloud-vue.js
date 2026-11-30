@@ -167,6 +167,10 @@ export const CnMarkdownEditor = recordingStub('CnMarkdownEditor', 'cn-markdown-e
 export { readTransitionInputs } from '@conduction/nextcloud-vue/src/utils/transitionInputs.js'
 export const CnConditionListEditor = recordingStub('CnConditionListEditor', 'cn-condition-list-editor', ['modelValue', 'fields', 'label', 'emptyText'], ['update:modelValue'])
 export { conditionSentence, operatorsForType } from '@conduction/nextcloud-vue/src/components/CnConditionListEditor/conditionOperators.js'
+// The real keyed delta merge and diff (pure, Vue-free): persistedOverrides.js
+// stores and applies the page edits saved in buildiq edit mode with them.
+export { mergeManifestDelta } from '@conduction/nextcloud-vue/src/utils/mergeManifestDelta.js'
+export { diffManifest } from '@conduction/nextcloud-vue/src/utils/diffManifest.js'
 
 /**
  * Stand-in for `CnRelatedObjectsWidget`.
