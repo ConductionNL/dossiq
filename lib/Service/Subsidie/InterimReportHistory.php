@@ -38,11 +38,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Subsidie;
 
-use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
+use OCA\Dossiq\Service\Archival\ReadsConfiguredRows;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 
 /**
  * Writes the recorded and assessed steps of an interim report on its case's history.
@@ -51,22 +50,22 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
  */
 class InterimReportHistory {
 
-	use SearchesObjects;
+	use ReadsConfiguredRows;
 
 	/**
 	 * The schema slug of an interim report; it names the execution.
 	 */
-	private const INTERIM_REPORT_SCHEMA = 'interimReport';
+	private const INTERIM_REPORT_SCHEMA = 'tussenrapportage_schema';
 
 	/**
 	 * The schema slug of an execution; it names the application.
 	 */
-	private const EXECUTION_SCHEMA = 'subsidieUitvoering';
+	private const EXECUTION_SCHEMA = 'subsidie_uitvoering_schema';
 
 	/**
 	 * The schema slug of an application; it names the case.
 	 */
-	private const APPLICATION_SCHEMA = 'subsidieAanvraag';
+	private const APPLICATION_SCHEMA = 'subsidie_aanvraag_schema';
 
 	/**
 	 * Constructor.
@@ -163,22 +162,29 @@ class InterimReportHistory {
 	}//end caseOf()
 
 	/**
-	 * Read one object of the register, or nothing.
+	 * The settings bridge ReadsConfiguredRows reads the register through.
 	 *
-	 * @param string $schema The schema slug.
+	 * @return SettingsService The bridge to OpenRegister plus app config.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 */
+	protected function settings(): SettingsService {
+		return $this->settings;
+	}//end settings()
+
+	/**
+	 * Read one row of the chain, or nothing.
+	 *
+	 * Through ReadsConfiguredRows::findRow(), whose read-miss is the one listed
+	 * site: a row that is not there or cannot be read answers [].
+	 *
+	 * @param string $schema The app-config key naming the schema.
 	 * @param string $id     The object uuid.
 	 *
-	 * @return array<string, mixed> The object, or [] when it is not there.
+	 * @return array<string, mixed> The object, or [] when it is not there or cannot be read.
 	 */
 	private function read(string $schema, string $id): array {
-		$objectService = $this->settings->getObjectService();
-		if ($objectService === null || $id === '') {
-			return [];
-		}
-
-		// An unknown id is a miss (findObjectAsArray answers null); any other
-		// failure of the store is not hidden here.
-		return ($this->findObjectAsArray(objectService: $objectService, register: AppIdentity::REGISTER_SLUG, schema: $schema, id: $id) ?? []);
+		return $this->findRow(schemaKey: $schema, id: $id);
 	}//end read()
 
 	/**

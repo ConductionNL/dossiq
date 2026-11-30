@@ -57,6 +57,14 @@ class InterimReportHistoryTest extends TestCase {
 	private function history(): InterimReportHistory {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn(value: $this->store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			callback: static fn (string $key): string => [
+				'register'                   => 'dossiq',
+				'tussenrapportage_schema'    => 'interimReport',
+				'subsidie_uitvoering_schema' => 'subsidieUitvoering',
+				'subsidie_aanvraag_schema'   => 'subsidieAanvraag',
+			][$key] ?? ''
+		);
 
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$timeline->method('record')->willReturnCallback(
