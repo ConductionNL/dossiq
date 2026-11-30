@@ -2772,6 +2772,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Flow/AskPersonExchangeTest` (6: the first pass stamps run and node, an outstanding task creates
         nothing, a completed task answers without a signal, a withdrawn or gone task fails, no slot is refused) and
         `AskPersonConfigCheckTest` (5).
+  - [x] 8gh `Notification/RequesterNoticeSender` (1, suppressed: CouplingBetweenObjects 14 against 13; its reason said
+        splitting the order from the transports would put REQ-WRN-002's order in two files). The order stays in the
+        sender (`tryChannels()`, `through()`); the e-mail channel becomes its own class, as the portal inbox already
+        was: `Notification/EmailNoticeChannel::deliver()` holds the address choice (the caller's, the Woo requester's,
+        a contact's, the mail intake sender's), the send through `TermNoticeSender` and its sent or refused answer,
+        bodies unchanged. The sender builds it from its own `email` argument, so its constructor and every caller are
+        unchanged. phpmd: zero findings on both files under both rulesets; the suppression is gone. Characterisation,
+        green before and after: `tests/Unit/Service/Notification` (72 tests, among them `RequesterNoticeSenderTest`,
+        `RequesterNoticeSenderChannelsTest` and `RequesterNoticeSenderPaperPostTest`), `BeschikkingServiceTest` (27),
+        `AcknowledgementDutyTest` (24), `WOOAssessmentControllerExtensionNoticeTest` and
+        `AcknowledgementDispatchJobServiceAccountTest`. Own test: `EmailNoticeChannelTest` (4: no address is no
+        channel, the case's address when the caller holds none, the caller's first and a duplicate said, a refusal
+        with its reason).
   - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
         `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
         `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the
