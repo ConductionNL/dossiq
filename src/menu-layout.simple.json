@@ -2005,9 +2005,10 @@
 						"title": "Special categories of personal data",
 						"_note": "DqSociaalDomein: the warning at the top of the side column when the case type processes this special category of personal data (caseType.specialDataCategories). A case type lists the card in its sideCards to show it. The sentence on logging holds because opening such a case records the reader's purpose (config.accessPurpose, case-access-purpose).",
 						"visibleWhen": {
-							"field": "@context.caseType.specialDataCategories",
-							"op": "contains",
-							"value": "health"
+							"any": [
+								{ "field": "@context.caseType.specialDataCategories", "op": "contains", "value": "health" },
+								{ "field": "gdprClassification", "op": "contains", "value": "health" }
+							]
 						},
 						"content": {
 							"variant": "warning",
@@ -2021,9 +2022,10 @@
 						"type": "banner",
 						"title": "Special categories of personal data",
 						"visibleWhen": {
-							"field": "@context.caseType.specialDataCategories",
-							"op": "contains",
-							"value": "ethnicity"
+							"any": [
+								{ "field": "@context.caseType.specialDataCategories", "op": "contains", "value": "ethnicity" },
+								{ "field": "gdprClassification", "op": "contains", "value": "ethnicity" }
+							]
 						},
 						"content": {
 							"variant": "warning",
@@ -2037,9 +2039,10 @@
 						"type": "banner",
 						"title": "Special categories of personal data",
 						"visibleWhen": {
-							"field": "@context.caseType.specialDataCategories",
-							"op": "contains",
-							"value": "religion"
+							"any": [
+								{ "field": "@context.caseType.specialDataCategories", "op": "contains", "value": "religion" },
+								{ "field": "gdprClassification", "op": "contains", "value": "religion" }
+							]
 						},
 						"content": {
 							"variant": "warning",
@@ -2053,9 +2056,10 @@
 						"type": "banner",
 						"title": "Special categories of personal data",
 						"visibleWhen": {
-							"field": "@context.caseType.specialDataCategories",
-							"op": "contains",
-							"value": "politicalOpinion"
+							"any": [
+								{ "field": "@context.caseType.specialDataCategories", "op": "contains", "value": "politicalOpinion" },
+								{ "field": "gdprClassification", "op": "contains", "value": "politicalOpinion" }
+							]
 						},
 						"content": {
 							"variant": "warning",
@@ -2069,9 +2073,10 @@
 						"type": "banner",
 						"title": "Special categories of personal data",
 						"visibleWhen": {
-							"field": "@context.caseType.specialDataCategories",
-							"op": "contains",
-							"value": "criminal"
+							"any": [
+								{ "field": "@context.caseType.specialDataCategories", "op": "contains", "value": "criminal" },
+								{ "field": "gdprClassification", "op": "contains", "value": "criminal" }
+							]
 						},
 						"content": {
 							"variant": "warning",
@@ -2830,7 +2835,17 @@
 					},
 					"case-banner-stack": {
 						"_note": "DqZaak and DqSociaalDomein end the side column with the card \"Status\": what this status asks, the days in it, and why the case needs attention. The banner stack is that card here; nextcloud-vue draws a titled sections widget as one titled card in the side column.",
-						"title": "Status"
+						"title": "Status",
+						"_contentNote": "DqSociaalDomein draws the special categories once, as the warning at the top of the side column (side-special-data-*), and the Status card without them, so this profile's Status card leaves the case-special-categories strip out. The warning cards read the case's own gdprClassification as well as the case type's specialDataCategories, so no case loses the notice.",
+						"content": {
+							"dividers": false,
+							"sections": [
+								{ "widgetId": "case-archived" },
+								{ "widgetId": "case-claim-banner" },
+								{ "widgetId": "case-status-declaration" },
+								{ "widgetId": "case-attention" }
+							]
+						}
 					},
 					"case-attention": {
 						"_note": "DqZaak Status card: \"Why this case needs attention\" as a heading, the hint, and one outlined \"Flag for attention\" button that opens the reason field (nextcloud-vue attention-flag behindButton).",
@@ -4355,15 +4370,11 @@
 						"headerActions": [
 							{
 								"label": "Record consent",
+								"_actionNote": "The consent dialog the full profile records with (ConsentRecordDialog): it names the receiving party, which the share paths compare, so a consent recorded here covers a share. The generic open-form this replaced had no form opener in a widget header and left the party out.",
 								"action": {
-									"type": "open-form",
-									"formTitle": "Record consent",
-									"formConfirmLabel": "Record",
-									"register": "dossiq",
-									"schema": "toestemming",
-									"includeFields": ["grantedByBsn", "grantedByName", "grantedDate", "validTo", "tedoel", "scope", "recordedViaChannel"],
-									"props": { "caseId": "@objectId" },
-									"successMessage": "The consent is recorded."
+									"type": "open-modal",
+									"target": "ConsentRecordDialog",
+									"props": { "caseId": "@objectId" }
 								}
 							}
 						],
@@ -4376,11 +4387,27 @@
 							"presentation": "rows",
 							"title": "{recipientParties.0}",
 							"meta": {
-								"parts": [
-									"Given by {grantedByName} on {grantedDate|date}",
-									"purpose: {tedoel}"
+								"cases": [
+									{ "when": { "field": "withdrawn", "op": "eq", "value": true }, "text": ["Given by {grantedByName} on {grantedDate|date} · withdrawn on {validTo|date}", "Given by {grantedByName} on {grantedDate|date} · withdrawn"] }
+								],
+								"text": [
+									"Given by {grantedByName} on {grantedDate|date} · purpose: {tedoel} · until {validTo|date}",
+									"Given by {grantedByName} on {grantedDate|date} · purpose: {tedoel}",
+									"Given by {grantedByName} on {grantedDate|date}"
 								]
 							},
+							"_metaNote": "DqSociaalDomein Toestemmingen: a valid row reads \"Gegeven door M. Oosthaven (ouder) op 6 okt 2026 · doel: afstemmen schoolverzuim · tot 6 april 2027\", a withdrawn one \"Gegeven door M. Oosthaven op 6 okt 2026 · ingetrokken op 9 okt 2026\". Withdrawing ends the consent today (validTo), so its end date is the day it was withdrawn.",
+							"rowActionsInline": true,
+							"rowActions": [
+								{
+									"id": "consent-withdraw-row",
+									"label": "Withdraw",
+									"endpoint": "/apps/dossiq/api/cases/@objectId/consents/{id}/withdraw",
+									"method": "POST",
+									"errorText": "The consent was not withdrawn.",
+									"visibleWhen": { "field": "withdrawn", "op": "neq", "value": true }
+								}
+							],
 							"pill": {
 								"cases": [
 									{ "when": { "field": "withdrawn", "op": "eq", "value": true }, "label": "Withdrawn", "variant": "default" },
