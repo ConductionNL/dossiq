@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
+use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -95,6 +96,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcCaseBodyChecks|null
 	 */
 	private ?ZrcCaseBodyChecks $bodyChecks = null;
+
+	/**
+	 * The relevanteAndereZaken mapping, built on first use.
+	 *
+	 * @var ZrcRelatedCases|null
+	 */
+	private ?ZrcRelatedCases $relatedCases = null;
 
 	/**
 	 * Constructor.
@@ -1735,96 +1743,17 @@ class ZrcController extends ZgwController {
 	}//end enrichZioJsonResponse()
 
 	/**
-	 * Build the ZRC relevanteAndereZaken array for a single zaak from its
-	 * relatedCases field (outbound). Emits absolute zaak URLs and the
-	 * aardRelatie; never emits the dossiq-local toelichting. Always an array
-	 * (empty when there are no relations), per VNG schema compliance.
-	 *
-	 * @param array<string, mixed> $caseData The mapped zaak response data.
-	 *
-	 * @return array<int, array{url: string, aardRelatie: string}>
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	private function buildRelevanteAndereCases(array $caseData): array {
-		$uuid = $this->relatedCasesOwnerId(caseData: $caseData);
-		if ($uuid === '') {
-			return [];
-		}
-
-		$relations = $this->caseRelationService->listRelations(caseId: $uuid);
-		if ($relations === []) {
-			return [];
-		}
-
-		return $this->relationLinks(relations: $relations);
-	}//end buildRelevanteAndereZaken()
-
-	/**
-	 * The id a zaak's relations are listed under.
-	 *
-	 * Prefer a UUID embedded in the id field, else fall back to the self URL.
-	 * When neither yields one the original id is kept verbatim.
-	 *
-	 * @param array<string, mixed> $caseData The mapped zaak response data.
-	 *
-	 * @return string The id, or '' when the zaak carries none.
-	 */
-	private function relatedCasesOwnerId(array $caseData): string {
-		$uuid = (string)($caseData['uuid'] ?? ($caseData['identificatie'] ?? ''));
-		$pattern = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
-
-		foreach ([$uuid, (string)($caseData['url'] ?? '')] as $candidate) {
-			if ($candidate !== '' && preg_match($pattern, $candidate, $matches) === 1) {
-				return $matches[1];
-			}
-		}
-
-		return $uuid;
-	}//end relatedCasesOwnerId()
-
-	/**
-	 * The relations as ZRC entries: absolute zaak URL and aardRelatie, incomplete ones left out.
-	 *
-	 * @param array<int, array<string, mixed>> $relations The case's relations.
-	 *
-	 * @return array<int, array{url: string, aardRelatie: string}>
-	 */
-	private function relationLinks(array $relations): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');
-		$out = [];
-		foreach ($relations as $relation) {
-			$targetId = (string)($relation['caseId'] ?? '');
-			$nature = (string)($relation['aardRelatie'] ?? '');
-			if ($targetId !== '' && $nature !== '') {
-				$out[] = [
-					'url' => $baseUrl . '/' . $targetId,
-					'aardRelatie' => $nature,
-				];
-			}
-		}
-
-		return $out;
-	}//end relationLinks()
-
-	/**
 	 * Set relevanteAndereZaken on a single-zaak (show/update/patch) response.
 	 *
 	 * @param JSONResponse $response The zaak response.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function enrichCaseRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === true) {
-			$data['relevanteAndereZaken'] = $this->buildRelevanteAndereCases(caseData: $data);
-			$response->setData($data);
-		}
-
-		return $response;
-	}//end enrichZaakRelevanteAndereZaken()
+		return $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
+	}//end enrichCaseRelevanteAndereCases()
 
 	/**
 	 * Set relevanteAndereZaken on every result of a zaken list response.
@@ -1833,136 +1762,44 @@ class ZrcController extends ZgwController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function enrichCasesListRelevanteAndereCases(JSONResponse $response): JSONResponse {
-		$data = $response->getData();
-		if ($this->hasResultList(data: $data) === false) {
-			return $response;
-		}
-
-		foreach ($data['results'] as $idx => $case) {
-			if (is_array($case) === true) {
-				$case['relevanteAndereZaken'] = $this->buildRelevanteAndereCases(caseData: $case);
-				$data['results'][$idx] = $case;
-			}
-		}
-
-		$response->setData($data);
-
-		return $response;
-	}//end enrichZakenListRelevanteAndereZaken()
+		return $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
+	}//end enrichCasesListRelevanteAndereCases()
 
 	/**
-	 * Whether response data is a list response: an object whose `results` is a list.
+	 * Route an inbound relevanteAndereZaken array on a zaak write through the guarded relation service.
 	 *
-	 * @param mixed $data The response data.
-	 *
-	 * @return bool
-	 *
-	 * @psalm-assert-if-true array{results: array<int|string, mixed>} $data
-	 * @phpstan-assert-if-true array{results: array<int|string, mixed>} $data
-	 */
-	private function hasResultList(mixed $data): bool {
-		return is_array($data) === true && isset($data['results']) === true && is_array($data['results']) === true;
-	}//end hasResultList()
-
-	/**
-	 * Resolve an inbound relevanteAndereZaken array on a zaak write into local
-	 * case UUIDs and route each through the guarded, symmetric
-	 * CaseRelationService. A relation URL that does not resolve to a local case
-	 * is rejected with the capability's standard ZGW validation error shape.
-	 *
-	 * @param string $caseUuid The local UUID of the written zaak.
-	 * @param array<string, mixed> $body The original (Dutch) request body.
+	 * @param string               $caseUuid The local UUID of the written zaak.
+	 * @param array<string, mixed> $body     The original (Dutch) request body.
 	 *
 	 * @return JSONResponse|null A 400 validation error, or null on success.
 	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function applyInboundRelevanteAndereCases(string $caseUuid, array $body): ?JSONResponse {
-		$relevanteCases = ($body['relevanteAndereZaken'] ?? null);
-		if (is_array($relevanteCases) === false || $relevanteCases === [] || $caseUuid === '') {
-			return null;
-		}
-
-		return $this->addInboundRelations(caseUuid: $caseUuid, relevanteCases: $relevanteCases);
+		return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $caseUuid, body: $body);
 	}//end applyInboundRelevanteAndereCases()
 
 	/**
-	 * Add the inbound relations in order, stopping at the first that names no usable local zaak.
+	 * The zaak's relevanteAndereZaken, both ways, built on first use.
 	 *
-	 * @param string                  $caseUuid       The zaak being written.
-	 * @param array<int|string, mixed> $relevanteCases The relevanteAndereZaken entries.
+	 * @return ZrcRelatedCases
 	 *
-	 * @return JSONResponse|null The 400 validation error for that entry, or null when all were usable.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function addInboundRelations(string $caseUuid, array $relevanteCases): ?JSONResponse {
-		foreach ($relevanteCases as $idx => $relCase) {
-			if ($this->addInboundRelation(caseUuid: $caseUuid, relCase: $relCase) === false) {
-				return $this->unknownRelatedCaseRefusal(idx: $idx);
-			}
+	private function relatedCases(): ZrcRelatedCases {
+		if ($this->relatedCases === null) {
+			$this->relatedCases = new ZrcRelatedCases(
+				caseRelationService: $this->caseRelationService,
+				zgwService: $this->zgwService,
+				request: $this->request
+			);
 		}
 
-		return null;
-	}//end addInboundRelations()
-
-	/**
-	 * Add one inbound relation; false when its URL names no usable local zaak.
-	 *
-	 * An entry that is not an object, or has no URL, is skipped (true). A URL
-	 * without a UUID, or one the relation service refuses with access_denied,
-	 * is not a usable local zaak (false).
-	 *
-	 * @param string $caseUuid The zaak being written.
-	 * @param mixed $relCase One relevanteAndereZaken entry.
-	 *
-	 * @return bool
-	 */
-	private function addInboundRelation(string $caseUuid, mixed $relCase): bool {
-		if (is_array($relCase) === false || (string)($relCase['url'] ?? '') === '') {
-			return true;
-		}
-
-		if (preg_match('/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i', (string)$relCase['url'], $matches) !== 1) {
-			return false;
-		}
-
-		$result = $this->caseRelationService->addRelation(
-			caseId: $caseUuid,
-			targetId: $matches[1],
-			natureRelationship: (string)($relCase['aardRelatie'] ?? ''),
-		);
-
-		return ($result['ok'] === false && ($result['reason'] ?? '') === 'access_denied') === false;
-	}//end addInboundRelation()
-
-	/**
-	 * The validation error for a relevanteAndereZaken URL that names no local zaak.
-	 *
-	 * @param int|string $idx The entry's index.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unknownRelatedCaseRefusal(int|string $idx): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'type' => 'ValidationError',
-				'code' => 'invalid',
-				'title' => 'Ongeldige invoer.',
-				'status' => 400,
-				'detail' => 'relevanteAndereZaken verwijst naar een onbekende zaak.',
-				'invalidParams' => [
-					[
-						'name' => "relevanteAndereZaken.{$idx}.url",
-						'code' => 'unknown-zaak',
-						'reason' => 'De zaak-URL verwijst niet naar een bekende lokale zaak.',
-					],
-				],
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end unknownRelatedCaseRefusal()
+		return $this->relatedCases;
+	}//end relatedCases()
 
 	/**
 	 * Create the zaak's ObjectInformatieObject in the DRC for a new ZaakInformatieObject (zrc-005a).

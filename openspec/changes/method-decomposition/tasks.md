@@ -2888,3 +2888,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Controller/Support/ZrcCaseBodyChecksTest` (3: the three channel codes, what passes, an unreadable
         body), seen red with a garbled UUID answered as `invalid-resource`. `tests/Unit/Controller` (2,745) and
         `tests/Unit/Service/Zgw` (381) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8gf `ZrcController` (the same five class-level suppressions; 2,036 lines). A zaak's relevanteAndereZaken both
+        ways leaves it: outbound, the owner id (a UUID in the uuid or identificatie, else in the self URL, else kept
+        verbatim), its relations as absolute zaak URLs with their aardRelatie (incomplete ones left out, always an
+        array), on a single zaak and on every object of a list; inbound, each URL routed in order through the guarded
+        relation service, the first that has no UUID or is refused with `access_denied` answering the ZGW validation
+        error with its index. They move unchanged to `Controller/Support/ZrcRelatedCases`, built on first use over the
+        controller's relation service, ZGW service and request. The controller keeps three one-line delegations for the
+        names its code and `ZrcRelatedCasesTest` call; that test's one call of the outbound builder now reaches it on
+        the helper the controller builds (a delegation kept only for it was dead code to phpstan). 2,036 lines to
+        1,873. phpmd: no new finding under both rulesets. Characterisation, green on the old controller first and
+        unchanged after: `ZrcRelatedCasesTest` (3), `ZrcShowDestroyTest` (2), `ZrcWritePathTest` (15). Own test:
+        `tests/Unit/Controller/Support/ZrcRelatedCasesUnitTest` (2), seen red with `access_denied` no longer refusing.
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` green after; `tests/Unit/Architecture` fails only its
+        inherited time-zone test.

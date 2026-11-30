@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
+ * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
 class ZrcRelatedCasesTest extends TestCase {
 
@@ -104,7 +105,7 @@ class ZrcRelatedCasesTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * Call a private method of the controller.
+	 * Call a private method of the controller, or of the related-cases helper it builds.
 	 *
 	 * @param ZrcController        $controller The controller.
 	 * @param string               $method     The method.
@@ -113,6 +114,11 @@ class ZrcRelatedCasesTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(ZrcController $controller, string $method, array $args): mixed {
+		if ($method === 'buildRelevanteAndereCases') {
+			// The outbound mapping lives on the related-cases helper the controller builds (method-decomposition 8gf).
+			return $this->call(controller: $controller, method: 'relatedCases', args: [])->buildRelevanteAndereCases(...$args);
+		}
+
 		$reflection = new \ReflectionMethod($controller, $method);
 		return $reflection->invokeArgs($controller, $args);
 	}//end call()
