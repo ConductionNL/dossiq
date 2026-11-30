@@ -149,7 +149,9 @@ test.describe('New case type dialog', () => {
 	async function openDialog(page) {
 		await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 		await expect(page).not.toHaveURL(/login/, { timeout: 15000 })
-		await page.getByTestId('cn-cta-primary').click()
+		// The header's primary action, by its label: the `cn-cta-primary` test id
+		// it was found by is no longer drawn (run live 30 Nov 2026).
+		await page.getByRole('button', { name: /^(New case type|Nieuw zaaktype)$/ }).first().click()
 		const dialog = page.getByRole('dialog').filter({
 			has: page.locator('[data-testid-modal="cn-form-dialog"]'),
 		})
@@ -224,27 +226,35 @@ test.describe('New case type dialog', () => {
 	test('gives the three prose fields the full width', async ({ page }) => {
 		const dialog = await openDialog(page)
 
-		const widths = await dialog.evaluate((root, prose) => {
-			const box = (sel: string) => {
-				const el = root.querySelector(sel)
-				return el ? el.getBoundingClientRect().width : 0
+		// "Span the full width of the form" is measured against the two
+		// columns themselves: the left edge of the first column and the right
+		// edge of the second, read off the single-line fields. A prose field
+		// that spans the form starts on the first and ends on the second. Being
+		// wider than one field, which is what this used to assert, also holds
+		// for a field one and a half columns wide.
+		const geometry = await dialog.evaluate((root, prose) => {
+			const single = Array.from(root.querySelectorAll('[data-cn-field]'))
+				.filter((n) => !(n as HTMLElement).className.includes('--wide'))
+				.map((n) => n.getBoundingClientRect())
+			const box = (key: string) => {
+				const el = root.querySelector(`[data-cn-field="${key}"]`)
+				const r = el ? el.getBoundingClientRect() : null
+				return { key, left: r ? r.left : -1, right: r ? r.right : -1 }
 			}
 			return {
-				form: box('[data-testid-modal="cn-form-dialog"]'),
-				title: box('[data-cn-field="title"]'),
-				prose: prose.map((k: string) => ({
-					key: k,
-					width: box(`[data-cn-field="${k}"]`),
-				})),
+				columnsLeft: Math.min(...single.map((r) => r.left)),
+				columnsRight: Math.max(...single.map((r) => r.right)),
+				prose: prose.map(box),
 			}
 		}, PROSE_FIELDS)
 
-		// Measured, not inferred from the class: the class is what ASKS for the
-		// span, the width is whether it happened.
-		for (const { key, width } of widths.prose) {
-			expect(width, `${key} should span both columns`).toBeGreaterThan(
-				widths.title * 1.5,
-			)
+		expect(
+			geometry.columnsRight - geometry.columnsLeft,
+			'the two columns have a measurable extent',
+		).toBeGreaterThan(0)
+		for (const { key, left, right } of geometry.prose) {
+			expect(Math.abs(left - geometry.columnsLeft), `${key} starts at the first column`).toBeLessThanOrEqual(2)
+			expect(Math.abs(right - geometry.columnsRight), `${key} ends at the second column`).toBeLessThanOrEqual(2)
 		}
 	})
 
