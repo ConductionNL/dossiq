@@ -86,7 +86,8 @@ class BezwaarPackageHearingSessionTest extends TestCase {
 
 		self::assertSame(expected: ['hoorzitting'], actual: array_keys($definitions));
 		$hearing = $definitions['hoorzitting']->toArray();
-		self::assertSame(expected: 7, actual: $hearing['inspectionFloorDays'], message: 'The file is open for inspection a week before the hearing (Awb 7:4).');
+		$floor = 'The file is open for inspection a week before the hearing (Awb 7:4).';
+		self::assertSame(expected: 7, actual: $hearing['inspectionFloorDays'], message: $floor);
 		self::assertTrue(condition: $hearing['waivable'], message: 'The objector may decline to be heard (Awb 7:3).');
 		self::assertTrue(condition: $hearing['minutesRequired'], message: 'A hearing has minutes (Awb 7:7).');
 
