@@ -110,9 +110,9 @@ class ChaseScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReasonWithoutAScheduleChasesNobody(): void {
-		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseText' => ''])));
-		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseIntervalDays' => 0])));
-		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseBudget' => 0])));
+		$this->assertFalse(condition: (new PauseReason())->chases(reason: $this->reason(overrides: ['chaseText' => ''])));
+		$this->assertFalse(condition: (new PauseReason())->chases(reason: $this->reason(overrides: ['chaseIntervalDays' => 0])));
+		$this->assertFalse(condition: (new PauseReason())->chases(reason: $this->reason(overrides: ['chaseBudget' => 0])));
 		$this->assertSame(
 			[],
 			$this->schedule->rungOffsets(reason: $this->reason(['chaseText' => '']), durationDays: 14)

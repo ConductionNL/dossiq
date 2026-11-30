@@ -166,7 +166,13 @@ class TermListenerFailuresTest extends TestCase {
 	public function testUnreadableTermsLeaveTheDeadlineWithAWarning(): void {
 		$mirror = $this->createMock(CaseDeadlineMirror::class);
 		$mirror->expects($this->once())->method('deadlineFor')->with('case-1')
-			->willThrowException(new RefusedException(rule: 'terms-readable', sentence: 'The terms could not be read.', status: RefusedException::STATUS_INDETERMINATE));
+			->willThrowException(
+				new RefusedException(
+					rule: 'terms-readable',
+					sentence: 'The terms could not be read.',
+					status: RefusedException::STATUS_INDETERMINATE
+				)
+			);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Dossiq termijn: the terms of a case could not be read, so its deadline was left as the save carried it',
 			['case' => 'case-1', 'error' => 'The terms could not be read.']
