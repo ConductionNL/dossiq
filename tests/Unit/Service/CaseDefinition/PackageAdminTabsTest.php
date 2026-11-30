@@ -176,15 +176,21 @@ class PackageAdminTabsTest extends TestCase {
 		$this->assertSame([], $this->tabs($store)->installed());
 	}//end testAPackageWithoutATabIsNeverAskedAbout()
 
+	/**
+	 * Every package that declares a tab is read from the ledger in one request,
+	 * rows of a package without a tab are ignored, and the slugs are read once.
+	 *
+	 * @return void
+	 */
 	public function testEveryDeclaredPackageIsReadFromTheLedgerInOneRequest(): void {
-		$this->package('vth', ['adminTab' => ['title' => 'VTH', 'lists' => ['caseTypes']]]);
-		$this->package('subsidie', ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
-		$this->package('woo', ['title' => 'Woo']);
-		$store = $this->createMock(StarterStore::class);
+		$this->package(id: 'vth', manifest: ['adminTab' => ['title' => 'VTH', 'lists' => ['caseTypes']]]);
+		$this->package(id: 'subsidie', manifest: ['adminTab' => ['title' => 'Subsidie', 'lists' => ['caseTypes']]]);
+		$this->package(id: 'woo', manifest: ['title' => 'Woo']);
+		$store = $this->createMock(originalClassName: StarterStore::class);
 		$store->expects($this->once())->method('rows')
 			->with(
 				'shipped_origin_schema',
-				$this->callback(static fn (array $filters): bool => $filters['set'] === ['subsidie', 'vth'] && $filters['_limit'] === 1000)
+				$this->callback(callback: static fn (array $filters): bool => $filters['set'] === ['subsidie', 'vth'] && $filters['_limit'] === 1000)
 			)
 			->willReturn(
 				[
@@ -202,13 +208,17 @@ class PackageAdminTabsTest extends TestCase {
 		);
 		$store->method('row')->willReturn(null);
 
-		$tabs = $this->tabs($store)->installed();
+		$tabs = $this->tabs(store: $store)->installed();
 
-		$this->assertSame(['subsidie', 'vth'], array_column($tabs, 'id'));
-		$this->assertSame(['1.10.0', '1.4.0'], array_column($tabs, 'version'));
-		$this->assertSame([['id' => 'ct-2', 'title' => '', 'status' => '']], $tabs[0]['lists']['caseTypes']);
-		$this->assertSame([['id' => 'ct-1', 'title' => '', 'status' => '']], $tabs[1]['lists']['caseTypes']);
-		$this->assertSame($this->slugReadsForOnePass(), $slugReads, 'the schema slugs are read once, not once per tab');
+		$this->assertSame(expected: ['subsidie', 'vth'], actual: array_column($tabs, 'id'));
+		$this->assertSame(expected: ['1.10.0', '1.4.0'], actual: array_column($tabs, 'version'));
+		$this->assertSame(expected: [['id' => 'ct-2', 'title' => '', 'status' => '']], actual: $tabs[0]['lists']['caseTypes']);
+		$this->assertSame(expected: [['id' => 'ct-1', 'title' => '', 'status' => '']], actual: $tabs[1]['lists']['caseTypes']);
+		$this->assertSame(
+			expected: $this->slugReadsForOnePass(),
+			actual: $slugReads,
+			message: 'the schema slugs are read once, not once per tab'
+		);
 	}//end testEveryDeclaredPackageIsReadFromTheLedgerInOneRequest()
 
 	/**
