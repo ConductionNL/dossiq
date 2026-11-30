@@ -3002,3 +3002,73 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unchanged after: `ZrcCaseReadAccessTest`, `ZrcCaseListsTest`, `ZrcControllerCoverageTest`, and the
         `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,154). Own test:
         `tests/Unit/Controller/Support/ZrcCaseReadAccessTest` (5), seen red with an unexpected read failure allowed.
+  - [x] 8go `ZrcController` (the same five class-level suppressions; 1,532 lines). The checks a create passes before its save leave
+        it: the ZGW business rules run knowing whether the zaak is closed (a closed zaak asks for
+        zaken.geforceerd-bijwerken, an open one never does), a status that reopens a closed zaak without zaken.heropenen
+        is denied (zrc-008c), an eindstatus over documents without indicatieGebruiksrecht is the 400 the status effects
+        name (zrc-007q), a join to a case without a folder is a 422 naming why, and the case a join names is read from the
+        body as sent first, in either spelling. They move to `Controller/Support/ZrcCreateChecks`
+        (`rulesResult()`, `saveRefusal()`, `joinCaseUrl()`), unchanged but for the scope question, which the
+        controller's new `scopeDenial()` answers (the consumer's scope check with its permission denied response, one
+        closure, so the helper's constructor stays at four parameters under gate-122); the scope is still asked only for
+        a closed zaak or a reopen. The helper is built on first use over the controller's ZGW service, status effects
+        and join homing. The save,
+        the side effects after it and the completed join stay. `ZrcCreateGuardsTest`'s reflected calls of
+        `beforeCreateSave()` and `ZrcControllerCoverageTest`'s one of `validateCreate()` now reach the helper, with the
+        same arguments and assertions. 1,532 lines to 1,446. phpmd: no new finding under both rulesets. Characterisation, green on the old
+        controller first and unchanged after: `ZrcCreateGuardsTest`, `ZrcControllerCoverageTest`,
+        `DeelzaakValidateCreateGoldenTest`, and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites. Own test:
+        `tests/Unit/Controller/Support/ZrcCreateChecksTest` (4), seen red with the zaken.heropenen check dropped.
+  - [x] 8gp `ZrcController` (the same five class-level suppressions; 1,446 lines). The DRC side of a zaak delete leaves
+        it: before the zaak goes, the OIO of each of its ZaakInformatieObjecten is sync-deleted page by page (zrc-005b),
+        and a ZIO mapping that is configured but cannot be searched refuses the delete with the 409
+        `zaakinformatieobject-mapping-unsearchable` instead of leaving every OIO behind as an orphan (zrc-023); no ZIO
+        mapping at all lets the delete go on. `syncDeleteOiosBeforeCaseDelete()` and `unsearchableZioRefusal()` move
+        unchanged to `Controller/Support/ZrcDocumentLinkSync`, which already holds the paged OIO cascade, so the
+        controller's thin `syncDeleteOiosOfCase()` wrapper goes; the helper takes the controller's IL10N as a third
+        constructor parameter for the refusal's text. 1,446 lines to 1,387. Characterisation, green on the old
+        controller first and unchanged after: `ZrcDestroyCascadeScopeTest` (the 409 through `destroy('zaken', …)`),
+        `ZrcControllerCoverageTest` (its reflected calls of the two moved methods now reach the controller's
+        `documentLinks()`, with the same arguments and assertions). Own tests in
+        `tests/Unit/Controller/Support/ZrcDocumentLinkSyncTest` (2), the refusal one seen red with the unsearchable
+        check dropped.
+  - [x] 8gq `ZrcController` (the same five class-level suppressions; 1,387 lines). The store side of a create leaves it:
+        the enriched body mapped to the English object through the resource's inbound mapping, the save in the register
+        and schema the mapping names (the uuid read from the saved row's id, else its @self id, else empty), and the
+        saved object mapped back to its ZGW shape (now through `MapsZgwRows::outboundRows()`, the one copy of that
+        mapping, which gate-122 found duplicated). `inboundCreateData()`, `saveCreatedObject()` and `mapCreatedOut()`
+        move to `Controller/Support/ZrcCreateStore` (one constructor parameter, the ZGW service), built on
+        first use; the controller drops its ObjectFindTarget and ObjectSaveOptions imports. 1,387 lines to 1,353.
+        Characterisation, green on the old controller first and unchanged after: `ZrcControllerCoverageTest` and
+        `ZrcCreateGuardsTest` (creates through `create()`), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,162). Own test: `tests/Unit/Controller/Support/ZrcCreateStoreTest` (2), seen
+        red with the @self id fallback dropped.
+  - [x] 8gr `ZrcController` (the same five class-level suppressions; 1,353 lines). The checks before a zaak's besluiten
+        list leave it for the helper that already read and mapped them: without a reachable store the list is the
+        service's 503, without a besluiten mapping a 404 "Besluit mapping not configured", else the besluiten of the
+        zaak. They move unchanged into `Controller/Support/ZrcCaseDecisions::decisionsOfCase()`; the JWT check stays
+        with `zaakbesluitenIndex()`. 1,353 lines to 1,346. Characterisation, green on the old controller first and
+        unchanged after: `ZrcControllerContractTest` (the 503 and the 404 through `zaakbesluitenIndex()`),
+        `ZrcCaseListsTest` (the list and its 500), and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites
+        (3,163). Own test in `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (1), seen red with the mapping check
+        dropped.
+  - [x] 8gs `ZrcController` (the same five class-level suppressions; 1,346 lines). The answer of a zaak-document join
+        leaves it: a join always answers with its immutable aardRelatieWeergave "Hoort bij, omgekeerd: kent" (zrc-004),
+        and a created one also with the registratiedatum the business rules set, unless the mapped answer carries one.
+        `enrichZioResponse()` and `enrichZioJsonResponse()` move unchanged to `Controller/Support/ZrcJoinAnswer`
+        (no dependencies, the relation display as its one constant), built on first use. 1,346 lines to 1,332.
+        Characterisation, green on the old controller first and unchanged after: `ZrcWritePathTest` (a join's update
+        answers the relation), `ZrcControllerCoverageTest` (its `enrichZioResponse()` case now reaches the
+        controller's `joinAnswer()`, same arguments and assertions), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,165). Own test: `tests/Unit/Controller/Support/ZrcJoinAnswerTest` (2), seen
+        red with the update's relation display dropped.
+  - [x] 8gt `ZrcController` (the same five class-level suppressions; 1,332 lines). Six one-line pass-throughs to the
+        helpers the earlier slices built go: `enrichCaseRelevanteAndereCases()`, `enrichCasesListRelevanteAndereCases()`
+        and `applyInboundRelevanteAndereCases()` (to `ZrcRelatedCases`, 8gf), `syncCreateObjectInformatieObject()`,
+        `getZioDataForOioSync()` and `syncDeleteObjectInformatieObject()` (to `ZrcDocumentLinkSync`); their callers ask
+        `relatedCases()` and `documentLinks()` straight away. No behaviour moves, so no own test: the characterisation
+        tests are the safety net. 1,332 lines to 1,261, six methods fewer (TooManyMethods). Characterisation, green on
+        the old controller first and unchanged after: `ZrcRelatedCasesTest` (its reflected calls of the two related-case
+        wrappers now reach the controller's `relatedCases()`), `ZrcControllerCoverageTest` (its OIO sync calls reach
+        `documentLinks()`, the cached ZIO read still read once), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,165).

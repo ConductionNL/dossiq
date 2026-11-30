@@ -249,8 +249,11 @@ test.describe('The case declares how each of its fields is searched', () => {
 		// fixture cannot seed it without a whole state machine, and it is an
 		// ordinary boolean filter that nothing in this change touches. The
 		// half that depends on this change is the null grammar.
+		// Narrowed to this run's cases: on a shared instance every earlier
+		// case without a result also answers, and past the page size the
+		// seeded one fell off the page (229 cases, 200 rows, live 30 Nov).
 		const missing = await api.get(
-			`${OBJECTS}/${REGISTER}/case?result_isnull=true&_limit=200`,
+			`${OBJECTS}/${REGISTER}/case?result_isnull=true&_search=${encodeURIComponent(`${RUN_PREFIX} afgehandeld`)}&_limit=200`,
 		)
 		expect(missing.ok(), `result_isnull -> ${missing.status()}`).toBeTruthy()
 		const ids = (await missing.json()).results.map((row: any) =>

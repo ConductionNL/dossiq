@@ -331,7 +331,7 @@ test.describe('Tasks page', () => {
 		// zero-size chrome that is still in the accessibility tree, so
 		// "invisible" would pass against a button that is merely collapsed.
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),

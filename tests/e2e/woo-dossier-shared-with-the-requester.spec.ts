@@ -314,6 +314,12 @@ test.describe('The Woo dossier shared with the requester', () => {
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-a-paused-term-says-why-and-gives-no-date
 	test('a paused term says why', async ({ request }) => {
 		test.skip(wooCaseType === '', 'No published Woo case type on this instance')
+		// The seeded requester is a portal resident, so the question goes out
+		// through the portal inbox only. Without portaliq the case has no address
+		// for the requester and the ask is refused (503 aanvullingsverzoek-not-sent):
+		// the term is rightly not paused, and there is nothing to read here.
+		const secret = await portaliqSecret()
+		test.skip(secret === '', 'portaliq is not installed or has no signing secret')
 
 		const token = await getRequestToken(request)
 		const caseId = await seedWooCase(request, token, 'termijn')
