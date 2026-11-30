@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -71,7 +70,8 @@ class LifecycleRegistrar {
 			static fn (ContainerInterface $container): CaseActionProvider => new CaseActionProvider(
 				transitionEngine: $container->get(StatusTransitionServiceInterface::class),
 				grants: $container->get(OpenRegisterGrantsGatewayInterface::class),
-				externalHome: $container->get(ExternalHomeInterface::class),
+				// Claim it first: the moves of a case its reader does not handle.
+				claim: $container->get(CaseClaimRule::class),
 				// The acts a case offers, and what blocks them. Named here for
 				// the reason the others are: this service is built by hand, so
 				// a dependency added to the constructor and not to this call is

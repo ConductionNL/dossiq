@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\CaseActionList;
 use OCA\Dossiq\Lifecycle\CaseActionProvider;
+use OCA\Dossiq\Lifecycle\CaseClaimRule;
 use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
 use OCA\Dossiq\Service\Cases\ExternalHome;
 use OCA\Dossiq\Service\Money\CasePaymentReader;
@@ -73,7 +74,7 @@ final class CaseActionProviderPayloadEdgesTest extends TestCase {
 		return new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->createMock(OpenRegisterGrantsGateway::class),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			actions: new CaseActionList(
 				resultWriter: $this->createMock(CaseResultWriter::class),
 				externalHome: new ExternalHome(),
