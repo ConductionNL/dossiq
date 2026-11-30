@@ -176,6 +176,18 @@ class DeadlineReportingServiceTest extends TestCase {
 			}
 
 			/**
+			 * Declared, not left to __call: the slug search reads this
+			 * method's signature to pick the target shape it passes.
+			 *
+			 * @param mixed ...$arguments The register, schema and filters.
+			 *
+			 * @return mixed
+			 */
+			public function searchObjectsBySlug(mixed ...$arguments): mixed {
+				return $this->__call('searchObjectsBySlug', $arguments);
+			}
+
+			/**
 			 * @param string       $name      The method.
 			 * @param array<mixed> $arguments The arguments.
 			 *

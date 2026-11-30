@@ -59,10 +59,10 @@ final class DashboardKpiCardsTest extends TestCase {
 	 * @var array<string, array{0: string, 1: string, 2: ?string}>
 	 */
 	private const CARDS = [
-		'kpi-open-cases' => ['Open Cases', 'openCount', 'newToday'],
-		'kpi-overdue' => ['Late', 'overdueCount', null],
-		'kpi-completed' => ['Completed This Month', 'completedCount', 'avgProcessingDays'],
-		'kpi-my-tasks' => ['My Tasks', 'taskCount', 'tasksDueToday'],
+		'kpi-open-cases' => ['Open cases', 'openCount', 'newToday'],
+		'kpi-overdue' => ['Overdue', 'overdueCount', null],
+		'kpi-completed' => ['Completed this month', 'completedCount', 'avgProcessingDays'],
+		'kpi-my-tasks' => ['My tasks', 'taskCount', 'tasksDueToday'],
 		'kpi-sla-compliance' => ['SLA Compliance', 'slaCompliance', null],
 	];
 
