@@ -83,7 +83,8 @@ class ZrcCreateChecks {
 		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
-			$hasGeforceerd = ($this->scopeDenial)('zaken.geforceerd-bijwerken') === null;
+			$denial = ($this->scopeDenial)('zaken.geforceerd-bijwerken');
+			$hasGeforceerd = $denial === null;
 		}
 
 		return $this->zgwService->getBusinessRulesService()->validate(
