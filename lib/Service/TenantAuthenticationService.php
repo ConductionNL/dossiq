@@ -52,6 +52,14 @@ use Throwable;
  * Until that was done, no membership ever resolved, and the role and matrix
  * lookups threw on the first row they read.
  *
+ * The membership, role and mandate lookups are system reads (`_rbac: false`),
+ * each filtered on the tenant and on the uid of the signed-in user that the
+ * callers pass. The `tenantUser` and `tenantMandate` rows are written by an
+ * administrator and carry no authorization block naming the member, so under
+ * RBAC the member could not read the rows about themself: no tenant ever bound
+ * for a handler, and the mandate matrix and the suspended-organisation refusal
+ * never ran (fail-open). Decided 29 Nov 2026 (dossiq#7269, option a).
+ *
  * @spec openspec/specs/multi-tenancy/spec.md#req-005-tenant-membership-and-status-helpers-for-middleware
  */
 class TenantAuthenticationService implements TenantAuthenticationServiceInterface {
@@ -251,7 +259,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 */
 	private function readMandateRows(object $objectService, string $tenantId): mixed {
 		return $this->readOrRefuse(
-			read: fn (): mixed => $objectService->findAll($this->mandateQuery(tenantId: $tenantId), _multitenancy: false),
+			read: fn (): mixed => $objectService->findAll($this->mandateQuery(tenantId: $tenantId), _rbac: false, _multitenancy: false),
 			what: 'the mandate matrix for tenant ' . $tenantId,
 			rule: 'tenant-mandate-matrix-unreadable',
 			sentence: 'The mandate matrix could not be read, so this action cannot be checked right now.',
@@ -301,7 +309,9 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 		}
 
 		try {
-			return $this->firstRoleOf(rows: $objectService->findAll($this->tenantUserQuery(tenantId: $tenantId, userId: $userId), _multitenancy: false));
+			return $this->firstRoleOf(
+				rows: $objectService->findAll($this->tenantUserQuery(tenantId: $tenantId, userId: $userId), _rbac: false, _multitenancy: false)
+			);
 		} catch (Throwable $e) {
 			// Fail CLOSED: a backend error is NOT "no role". Surfacing it as a
 			// null role would let the mandate-matrix caller treat the lookup as
@@ -424,7 +434,7 @@ class TenantAuthenticationService implements TenantAuthenticationServiceInterfac
 	 */
 	private function readMemberships(object $objectService, string $userId): mixed {
 		try {
-			return $objectService->findAll($this->membershipQuery(userId: $userId), _multitenancy: false);
+			return $objectService->findAll($this->membershipQuery(userId: $userId), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: listTenantsForUser lookup failed (fail-closed)',

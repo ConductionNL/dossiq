@@ -318,30 +318,38 @@ class TenantScopedLookupsTest extends TestCase {
 	}
 
 	/**
-	 * A member's own rows are read past the organisation filter, never past RBAC.
+	 * A member's own membership, role and mandate rows are system reads; the quota keeps RBAC.
 	 *
 	 * A tenantUser, tenantMandate or tenantQuota row carries the organisation
 	 * of whoever wrote it, usually an administrator in the default
 	 * organisation, while the member works with the tenant organisation
-	 * active. With the organisation filter on, the member's own rows were
-	 * invisible: no tenant bound, no quota was enforced and no usage counted.
-	 * `tenantRef` decides which tenant a row is about.
+	 * active, so every tenant lookup reads past the organisation filter.
+	 * The tenantUser and tenantMandate rows also carry no authorization block
+	 * naming the member, so under RBAC a handler could not read the rows about
+	 * themself and no tenant ever bound (dossiq#7269): those lookups read
+	 * past RBAC too, filtered on the tenant and the signed-in uid (decided
+	 * 29 Nov 2026, option a). `tenantRef` decides which tenant a row is about.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 *
 	 * @return void
 	 */
-	public function testTheTenantLookupsKeepRbacAndDropOnlyTheOrganisationFilter(): void {
+	public function testTheTenantLookupsReadTheMembersOwnRowsAsTheSystem(): void {
 		$this->authAnswering(rows: [])->listTenantsForUser(userId: 'alice');
 		$this->authAnswering(rows: [])->resolveUserRole(tenantId: 'tenant-a', userId: 'alice');
 		$this->authAnswering(rows: [])->loadActiveMatrix(tenantId: 'tenant-a');
 		$this->quotaAnswering(rows: [])->getQuota(tenantId: 'tenant-a', quotaType: 'cases_per_month');
 
-		$this->assertCount(4, $this->access);
-		foreach ($this->access as $flags) {
-			$this->assertTrue($flags['rbac'], 'a tenant lookup keeps RBAC');
-			$this->assertFalse($flags['multitenancy'], 'a tenant lookup reads past the organisation filter');
+		$this->assertCount(expectedCount: 4, haystack: $this->access);
+		[$membership, $role, $mandate, $quota] = $this->access;
+		foreach (['membership' => $membership, 'role' => $role, 'mandate' => $mandate] as $lookup => $flags) {
+			$this->assertFalse(condition: $flags['rbac'], message: "the $lookup lookup is a system read");
+			$this->assertFalse(condition: $flags['multitenancy'], message: "the $lookup lookup reads past the organisation filter");
 		}
+
+		$this->assertTrue(condition: $quota['rbac'], message: 'the quota lookup keeps RBAC');
+		$this->assertFalse(condition: $quota['multitenancy'], message: 'the quota lookup reads past the organisation filter');
+	}//end testTheTenantLookupsReadTheMembersOwnRowsAsTheSystem()
 	}
 
 	/**
