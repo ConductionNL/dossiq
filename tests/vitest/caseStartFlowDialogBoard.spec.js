@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Flow starten in the words of board DqZaakDialogen: the flows under the
+ * Flow starten in the words of board DqCaseDialogs: the flows under the
  * legend "Deelproces", the line "Alleen flows die het zaaktype toestaat."
  * beneath them, and "Starten" where it said "Uitvoeren".
  *
@@ -37,7 +37,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: defineComponent({ name: 
 const { default: CaseStartFlowDialog } = await import('../../src/dialogs/CaseStartFlowDialog.vue')
 const dutch = (key) => nl.translations[key] || key
 
-describe('Flow starten against DqZaakDialogen', () => {
+describe('Flow starten against DqCaseDialogs', () => {
 	it('lists the flows under Deelproces, notes the case type limit and starts with Starten', async () => {
 		const w = mount(CaseStartFlowDialog, { props: { caseId: 'c-1' } })
 		await flushPromises()

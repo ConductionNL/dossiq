@@ -1,7 +1,7 @@
 <?php
 
 /**
- * What linking a message to a case may also do (board DqKoppelAanZaak).
+ * What linking a message to a case may also do (board DqLinkToCase).
  *
  * The Link to case dialog offers two choices under "When linking": put the
  * sender on the case as a party when they are not on it yet, and tell the

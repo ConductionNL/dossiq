@@ -4,7 +4,7 @@
  * Dossiq Menu Case Types Service.
  *
  * The case types each user chose for the "My case types" heading of the
- * sidebar, in their own order (board DqPersoonlijkeInstellingen). The choice
+ * sidebar, in their own order (board DqPersonalSettings). The choice
  * is an IConfig user value holding a JSON array of case type uuids; every read
  * intersects it with the case types offered to the user right now: the ones
  * their team handles (the case type's handling teams, REQ-CT-44), or every

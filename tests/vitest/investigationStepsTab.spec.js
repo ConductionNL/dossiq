@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein "Onderzoek 2": the investigation steps live in the
+ * Board DqSocialDomain "Onderzoek 2": the investigation steps live in the
  * case type (a sensitive list-of-records answer) and the Onderzoek tab lists
  * and counts them from the case the page read.
  *

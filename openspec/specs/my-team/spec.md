@@ -23,7 +23,7 @@ group of the user, and SHALL never answer another group of the user instead. It 
 The team queue view SHALL filter on `assignedGroup: @myTeam`, which dossiq resolves through `GET /api/me/team`. The
 filter SHALL show as a removable chip naming the team, and SHALL be absent for a reader in no team.
 
-#### Scenario: DqTeamwachtrij
+#### Scenario: DqTeamQueue
 
 - **GIVEN** Pieter in Woo en informatie
 - **WHEN** he opens Wachtrij

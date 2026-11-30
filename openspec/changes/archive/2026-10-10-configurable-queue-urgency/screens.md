@@ -1,6 +1,6 @@
 # Screens
 
-- DqInstellingenAlgemeen https://identity.conduction.nl/screens/board?id=dossiq/DqInstellingenAlgemeen
-- DqAanMijToegewezen https://identity.conduction.nl/screens/board?id=dossiq/DqAanMijToegewezen
-- DqInstellingen https://identity.conduction.nl/screens/board?id=dossiq/DqInstellingen
-- DqZaaktype https://identity.conduction.nl/screens/board?id=dossiq/DqZaaktype
+- DqSettingsGeneral https://identity.conduction.nl/screens/board?id=dossiq/DqSettingsGeneral
+- DqAssignedToMe https://identity.conduction.nl/screens/board?id=dossiq/DqAssignedToMe
+- DqSettings https://identity.conduction.nl/screens/board?id=dossiq/DqSettings
+- DqCaseType https://identity.conduction.nl/screens/board?id=dossiq/DqCaseType

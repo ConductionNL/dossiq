@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTeamwachtrij opens the team queue on the reader's own team: "7 van 11 open zaken zonder behandelaar · team Woo
+Board DqTeamQueue opens the team queue on the reader's own team: "7 van 11 open zaken zonder behandelaar · team Woo
 en informatie", with "Team: Woo en informatie" on the Active line, removable. The queue showed every team's unassigned
 cases. Which of a user's Nextcloud groups is their team is dossiq's knowledge: the organisation roles name their group in
 `ncGroupId`.

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie draws five tabs: Overzicht, Zaken, Contactmomenten, Bestanden and Historie. Its contact persons
+Board DqOrganisation draws five tabs: Overzicht, Zaken, Contactmomenten, Bestanden and Historie. Its contact persons
 are reached through the Hoofdcontact card ("Alle 2 contactpersonen"). Live adds a sixth tab, Contactpersonen, and
 the strip wraps onto a second line (measured r25b, 24 Oct: tabCount 6 vs 5).
 

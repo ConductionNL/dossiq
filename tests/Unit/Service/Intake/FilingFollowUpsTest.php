@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Link to case dialog's two choices (board DqKoppelAanZaak).
+ * The Link to case dialog's two choices (board DqLinkToCase).
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\Intake

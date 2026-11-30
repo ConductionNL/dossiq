@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Who can see this card (board DqDocumentenBeheer): the exception and its reason on the card, Change exception
+ * The Who can see this card (board DqManageDocuments): the exception and its reason on the card, Change exception
  * offered only where the row says the caller may change it, and the dialog that sets and removes it.
  *
  * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it

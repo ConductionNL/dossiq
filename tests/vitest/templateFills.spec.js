@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The generate dialog lists what the chosen template fills in from the case
- * (DqDocumentGenereren, Verdagingsbrief: "Beslistermijn 1 november 2026",
+ * (DqGenerateDocument, Verdagingsbrief: "Beslistermijn 1 november 2026",
  * "Verdaging 2 weken, tot 15 november 2026").
  *
  * @spec openspec/specs/generate-fills-per-template/spec.md
@@ -26,7 +26,7 @@ describe('templateFillRows', () => {
 		])
 	})
 
-	it('keeps a required fill the case does not have, marked as still to fill in (DqDocumentGenereren "Motivering")', () => {
+	it('keeps a required fill the case does not have, marked as still to fill in (DqGenerateDocument "Motivering")', () => {
 		const rows = templateFillRows([{ label: 'Reasoning', field: 'extensionReason', required: true }], {}, 'nl-NL')
 		expect(rows).toEqual([{ label: 'Reasoning', value: 'Still to fill in, not in the case', required: true, missing: true }])
 	})
@@ -41,7 +41,7 @@ describe('templateFillRows', () => {
 		expect(rows).toEqual([{ label: 'Status after generating', value: 'Draft', fixed: true }])
 	})
 
-	it('adds the term and the first late day to a deadline (DqDocumentGenereren "28 kalenderdagen, te laat vanaf 2 november")', () => {
+	it('adds the term and the first late day to a deadline (DqGenerateDocument "28 kalenderdagen, te laat vanaf 2 november")', () => {
 		const rows = templateFillRows(
 			[{ label: 'Decision deadline', field: 'legalDecisionDate', as: 'deadline', term: 'statutoryTerm' }],
 			{ legalDecisionDate: '2026-11-01', statutoryTerm: 'P28D' },
@@ -56,7 +56,7 @@ describe('templateFillRows', () => {
 		expect(templateFillRows([fill], { legalDecisionDate: '2026-11-01' }, 'nl-NL')).toEqual([{ label: 'Decision deadline', value: '1 november 2026' }])
 	})
 
-	it('reads the day after an extension ends (DqDocumentGenereren "Ingangsdatum 16 november 2026")', () => {
+	it('reads the day after an extension ends (DqGenerateDocument "Ingangsdatum 16 november 2026")', () => {
 		const fill = { label: 'Effective date', field: 'statutoryExtension', as: 'after-extension', from: 'legalDecisionDate' }
 		expect(templateFillRows([fill], { legalDecisionDate: '2026-11-01', statutoryExtension: 'P14D' }, 'nl-NL')).toEqual([{ label: 'Effective date', value: '16 november 2026' }])
 		expect(templateFillRows([fill], { statutoryExtension: 'P14D' }, 'nl-NL')).toEqual([])

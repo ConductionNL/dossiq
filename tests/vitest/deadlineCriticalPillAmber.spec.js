@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The lead-time dashboard's severity pills follow DqDoorlooptijd: overdue is
+ * The lead-time dashboard's severity pills follow DqLeadTime: overdue is
  * red, critical and at risk are amber, on track is green.
  *
- * @spec exclude board tone of the severity pills (DqDoorlooptijd), configuration only
+ * @spec exclude board tone of the severity pills (DqLeadTime), configuration only
  */
 
 import fs from 'fs'

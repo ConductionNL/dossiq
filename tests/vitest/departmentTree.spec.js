@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqAfdelingen draws the departments as a tree. Nextcloud groups do not nest,
+ * DqDepartments draws the departments as a tree. Nextcloud groups do not nest,
  * so the pane reads the tree from the organisation roles: each names its
  * Nextcloud group and its parent role. The manifest names no group.
  */

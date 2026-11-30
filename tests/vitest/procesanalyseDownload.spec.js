@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqProcesanalyse's "Downloaden": a header action that GETs the process-mining
+ * DqProcessAnalysis's "Downloaden": a header action that GETs the process-mining
  * report as CSV with the statistic and case type the page shows.
  *
  * @spec openspec/specs/procesanalyse-csv/spec.md#requirement-the-days-per-phase-download-as-csv

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaakBetrokkenen ends the Betrokkenen tab with a "Toegang" card: who may open the case, and why. Its rows include "Link voor Sanne de Vries" with an SV avatar, "Alleen lezen, zonder account · de link kan eindigen", a "Verloopt 15 nov" pill and a revoke icon button, under a "Delen" button and over a footnote about the processing log. The simple profile's People tab had no such card. The case's links lived only in the sidebar Sharing tab, so compdiff (r43) paired the board's third SV with the side Aanvrager avatar (40 vs 32).
+Board DqCaseParties ends the Betrokkenen tab with a "Toegang" card: who may open the case, and why. Its rows include "Link voor Sanne de Vries" with an SV avatar, "Alleen lezen, zonder account · de link kan eindigen", a "Verloopt 15 nov" pill and a revoke icon button, under a "Delen" button and over a footnote about the processing log. The simple profile's People tab had no such card. The case's links lived only in the sidebar Sharing tab, so compdiff (r43) paired the board's third SV with the side Aanvrager avatar (40 vs 32).
 
 ## What changes
 

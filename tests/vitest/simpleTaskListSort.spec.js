@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTaken opens sorted on Deadline, ascending ("gesorteerd op deadline"),
+ * Board DqTasks opens sorted on Deadline, ascending ("gesorteerd op deadline"),
  * and its Priority and Deadline headers sort the inbox.
  *
  * @spec openspec/changes/archive/2026-11-25-task-list-sorts-by-deadline/specs/task-list/spec.md#requirement-the-task-list-sorts-by-deadline-and-priority
@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const tasks = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
 	.pages.find((entry) => entry.id === 'Tasks').config
 
-describe('simple profile task list (DqTaken) sorting', () => {
+describe('simple profile task list (DqTasks) sorting', () => {
 	it('opens on the deadline, soonest first', () => {
 		expect(tasks.sortKey).toBe('dueAt')
 		expect(tasks.sortOrder).toBe('asc')

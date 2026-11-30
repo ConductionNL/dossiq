@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypen: the case type list offers the types dossiq delivered
+ * Board DqCaseTypes: the case type list offers the types dossiq delivered
  * (Meegeleverd) beside All, Published and Draft. A shipped type is one the app
  * imported, so OpenRegister records its owner as __system__; the chip asks for
  * that through the nested @self filter, the form OpenRegister answers.

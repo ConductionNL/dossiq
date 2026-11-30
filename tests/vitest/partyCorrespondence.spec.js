@@ -65,7 +65,7 @@ describe('the Files tab declares its columns', () => {
 
 		// 🔴 The property, not the label. A column bound to a key nothing
 		// answers renders blank forever and raises nothing anywhere. The table
-		// shows the DqDocumentenBeheer columns: scanVerdict, which the dossier
+		// shows the DqManageDocuments columns: scanVerdict, which the dossier
 		// listing carries per row, and accessExceptionNames, the row's access
 		// exception (Visible to reads everyone on the case without one); reviewVerdict, which the listing puts on each row
 		// of a case under review. Direction and keywords are the informatieobject's

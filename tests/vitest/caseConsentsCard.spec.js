@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein Toestemmingen: the case overview lists every consent
+ * Board DqSocialDomain Toestemmingen: the case overview lists every consent
  * on a social domain case and can record one.
  *
  * @spec openspec/changes/social-domain-consent-and-safeguards/proposal.md

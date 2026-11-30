@@ -17,6 +17,6 @@ The contactmoment schema SHALL have a boolean `automatic`, true on a message the
 
 The case's contact log and the Contact tab's count SHALL leave out contact moments with `automatic` set, while the conversation shows every moment.
 
-#### Scenario: DqZaakContact
+#### Scenario: DqCaseContact
 - GIVEN a case with four recorded contacts and an automatic receipt
 - THEN the log reads "4 vastgelegd", the tab counts 4, and the conversation shows five messages

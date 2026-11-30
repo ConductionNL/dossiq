@@ -67,9 +67,9 @@ describe('case type colour and icon', () => {
 	})
 
 	// Ruben, 23 Oct: case type pills read the case type's colour everywhere.
-	// DqTeamwachtrij draws the queue's type tags in it (Woo-verzoek red,
+	// DqTeamQueue draws the queue's type tags in it (Woo-verzoek red,
 	// Omgevingsvergunning teal, Melding openbare ruimte amber), and the map
-	// list's type pill (DqZakenKaart) is the same pill. No icon: the boards
+	// list's type pill (DqCasesMap) is the same pill. No icon: the boards
 	// draw none on these.
 	it('resolves the team queue\'s type tags and the map list\'s type pill to the case type colour', () => {
 		const cases = page(manifest, 'Cases').config

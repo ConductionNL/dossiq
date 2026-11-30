@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case type's Statuses tab against board DqZaaktypeStatussen: each list
+ * The case type's Statuses tab against board DqCaseTypeStatuses: each list
  * says what it is for under its title, its Add names what it adds, the
  * statuses list shows what a handler and an applicant see of a status, and a
  * result's retention period reads in words.
@@ -20,7 +20,7 @@ const appended = simple.pages.find((p) => p.id === 'CaseTypeDetail').configAppen
 const widget = (id) => page.widgets.find((w) => w.id === id) || appended.find((w) => w.id === id)
 const dutch = (key) => nl.translations[key]
 
-describe('the Statuses tab against DqZaaktypeStatussen', () => {
+describe('the Statuses tab against DqCaseTypeStatuses', () => {
 	it('says under Statuses and Results what each list is for', () => {
 		expect(dutch(widget('case-type-statuses-editor').subtitle)).toBe('Volgorde, kleur en wat de aanvrager ziet. Sleep om de volgorde te wijzigen.')
 		expect(dutch(widget('case-type-results').subtitle)).toBe('Hoe een zaak eindigt, en wat er daarna met het dossier gebeurt')

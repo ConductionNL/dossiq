@@ -23,7 +23,7 @@ export default {
 	props: {
 		/**
 		 * The widget content. `mode: "summary"` lists only the case type's own
-		 * rules, for the Overview tab (DqZaaktypeOverzicht Regels).
+		 * rules, for the Overview tab (DqCaseTypeOverview Regels).
 		 */
 		content: {
 			type: Object,

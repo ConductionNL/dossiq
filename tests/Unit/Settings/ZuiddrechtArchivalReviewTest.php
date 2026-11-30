@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqMijnWerk's "Mijn archiefbeoordelingen": one open
+ * Example data for DqMyWork's "Mijn archiefbeoordelingen": one open
  * destruction list in OpenRegister's destruction-list register, whose entry
  * for "Melding kapot speeltoestel Oosthavenplein" waits for Pieter Jansen.
  *

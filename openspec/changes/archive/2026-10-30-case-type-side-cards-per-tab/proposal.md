@@ -4,8 +4,8 @@
 
 The case type page showed the same side column (Versions, Data) beside every tab, and drew the publish check as the
 first card of the Overview body. The boards change the side column per tab: Overview has Versions and Controle
-(dossiq/DqZaaktypeOverzicht), Phases and tasks has Versions, Data and History (DqZaaktype), and Fields has the parent
-type (DqZaaktypeVelden). The library already shows a side entry only beside the tabs it lists in `tabs` (the tab ids a
+(dossiq/DqCaseTypeOverview), Phases and tasks has Versions, Data and History (DqCaseType), and Fields has the parent
+type (DqCaseTypeFields). The library already shows a side entry only beside the tabs it lists in `tabs` (the tab ids a
 `tabs` widget reports); the case type's tabs had no ids, so nothing could name them.
 
 ## What changes

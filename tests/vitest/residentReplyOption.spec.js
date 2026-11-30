@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact's reply box says the answer goes to the portal message box and
+ * DqCaseContact's reply box says the answer goes to the portal message box and
  * offers "Vastleggen als contactmoment op deze zaak"; the switch's state
  * reaches the portal message dialog, which logs the moment.
  */

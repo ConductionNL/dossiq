@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqCatalogus drew the case type folders under "Case types". With the
+ * DqCatalogue drew the case type folders under "Case types". With the
  * catalogue gone as a navigation level the folders are the Case types page's
  * own folder sidebar, on the same `category` facet, so an old catalogue
  * folder link (`?category=`) still opens the same folder.

@@ -1,7 +1,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 /**
- * The AI features panel on the case (board DqZaakAssistent).
+ * The AI features panel on the case (board DqCaseAssistant).
  *
  * 🔴 HERMIQ'S ANSWERS ARE FAKED AT THE NETWORK, DOSSIQ'S PAGE IS REAL. The
  * e2e instance may not run hermiq, and a feature bound to an on-premise

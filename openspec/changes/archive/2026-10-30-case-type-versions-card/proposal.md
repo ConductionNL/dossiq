@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype draws the side Versies card with a state per version (Concept, Actief, Vastgezet) and, on a
+Board DqCaseType draws the side Versies card with a state per version (Concept, Actief, Vastgezet) and, on a
 published version, "Een gepubliceerde versie verandert niet meer. Wijzigen maakt een nieuwe versie." above
 "Nieuwe versie maken" across the card. Live reads Gepubliceerd/Concept and ends every version with "Publiceren",
 greyed out on a published one ("Deze versie is al gepubliceerd").

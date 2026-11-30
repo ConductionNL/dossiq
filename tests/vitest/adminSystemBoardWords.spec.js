@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Systeem tab reads as DqBeheerinstellingen: each card's line under its
+ * The Systeem tab reads as DqAdminSettings: each card's line under its
  * title and its field labels in the board's words, the fields the board
  * leaves out behind the card's Geavanceerd disclosure rather than gone.
  *

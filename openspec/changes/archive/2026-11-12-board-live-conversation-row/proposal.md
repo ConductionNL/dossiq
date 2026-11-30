@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakContact "Live gesprek" draws each conversation held from the case as one 56px row: the subject and its meta
+DqCaseContact "Live gesprek" draws each conversation held from the case as one 56px row: the subject and its meta
 line on the normal line, the "Afgelopen" badge beside them, centred on both, and the footnote 12px under the list.
 Live stacked the badge on the subject's line and set both lines at 1.5, so a row was 72px and the card 17.3px taller
 than drawn (r45), which moved "Contactmomenten in het klantbeeld" 34.5px down.

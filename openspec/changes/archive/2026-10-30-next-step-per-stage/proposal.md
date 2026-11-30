@@ -2,7 +2,7 @@
 
 ## Why
 
-DqBezwaar, DqAanbesteding and DqHandhaving open with a "Wat nu?" card. The
+DqBezwaar, DqTender and DqEnforcement open with a "Wat nu?" card. The
 case page already draws it per stage (`nextStep`, keyed on the status role),
 but the objection's advice stage and the tender's evaluation carried no role,
 and the LHS advice page declared no card.

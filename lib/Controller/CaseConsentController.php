@@ -4,7 +4,7 @@
  * Case consent controller.
  *
  * `POST /api/cases/{caseId}/consents/{consentId}/withdraw`: the "Withdraw"
- * row action of the case's Consents card (board DqSociaalDomein, "Intrekken").
+ * row action of the case's Consents card (board DqSocialDomain, "Intrekken").
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

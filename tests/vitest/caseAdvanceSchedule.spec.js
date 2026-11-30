@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSubsidie draws a grant case's advance schedule (Voorschotschema) on
+ * Board DqGrant draws a grant case's advance schedule (Voorschotschema) on
  * the Overview tab and its amounts (Bedragen) at the top of the side column.
  * Both read GET /api/cases/{caseId}/payment-schedule, the instalments of the
  * payment schedules on the case's decisions with their states and totals.

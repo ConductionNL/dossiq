@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTermijnen closes on two cards side by side: the age of the open
+ * Board DqDeadlines closes on two cards side by side: the age of the open
  * workload per status and the first response, each over its own report route.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
@@ -17,7 +17,7 @@ const page = manifest.pages.find((entry) => entry.route === '/termijn-dashboard'
 const widget = (id) => page.config.widgets.find((entry) => entry.id === id)
 const placed = (id) => page.config.layout.find((entry) => entry.widgetId === id)
 
-describe('the closing cards of DqTermijnen', () => {
+describe('the closing cards of DqDeadlines', () => {
 	it('reads the workload age per status from its report route', () => {
 		const card = widget('deadline-report-open-age')
 		expect(card.content.endpointSource).toEqual({ url: '/apps/dossiq/api/deadlines/reports/open-workload-age', responsePath: 'perStatus' })

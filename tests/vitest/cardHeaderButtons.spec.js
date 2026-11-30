@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The boards draw a button in the head of DqTenant "Quota", DqZaaktype
- * "Termijnen" and DqZaaktypeOverzicht "Statussen" and "Regels". Each does
+ * The boards draw a button in the head of DqTenant "Quota", DqCaseType
+ * "Termijnen" and DqCaseTypeOverview "Statussen" and "Regels". Each does
  * something that exists: the quota is edited on OpenRegister's organisation
  * page, the terms on the Fields tab, the statuses on the Statuses tab and the
  * rules on the Rules tab.

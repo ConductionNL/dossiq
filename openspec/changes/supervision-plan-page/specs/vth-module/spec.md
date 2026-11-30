@@ -4,7 +4,7 @@
 
 ### Requirement: The supervision plan has a page of its own
 
-The system SHALL offer a Supervision plan page that shows a year's plan as board DqToezichtplan draws it: the planned, completed and cancelled inspections in total and per category, the completion share, the capacity against the demand, a quarterly overview and the planned inspections on a map. Completed and cancelled SHALL be counted from the inspection records, not stored on the plan.
+The system SHALL offer a Supervision plan page that shows a year's plan as board DqSupervisionPlan draws it: the planned, completed and cancelled inspections in total and per category, the completion share, the capacity against the demand, a quarterly overview and the planned inspections on a map. Completed and cancelled SHALL be counted from the inspection records, not stored on the plan.
 
 #### Scenario: The plan shows its progress per category
 

@@ -4,7 +4,7 @@ kind: code
 
 # Proposal: setup-wizard-board-steps
 
-The drawn board DqInstellen is the canon for the first-time setup wizard (decision 130: amend the spec to the board). The board walks five steps: Organisatie, Huisstijl, Zaaktypen, Voorbeeldgegevens, Klaar. The wizard had a welcome note, the example data step, the dwangsom secret and Done.
+The drawn board DqSetup is the canon for the first-time setup wizard (decision 130: amend the spec to the board). The board walks five steps: Organisatie, Huisstijl, Zaaktypen, Voorbeeldgegevens, Klaar. The wizard had a welcome note, the example data step, the dwangsom secret and Done.
 
 ## What changes
 

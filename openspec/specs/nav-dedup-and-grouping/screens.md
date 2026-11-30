@@ -1,6 +1,6 @@
 # Screens
 
-- dossiq/DqZijbalk dossiq zijbalk https://identity.conduction.nl/screens/board?id=dossiq/DqZijbalk
-- dossiq/DqMijnWerk mijn werk https://identity.conduction.nl/screens/board?id=dossiq/DqMijnWerk
+- dossiq/DqSidebar dossiq zijbalk https://identity.conduction.nl/screens/board?id=dossiq/DqSidebar
+- dossiq/DqMyWork mijn werk https://identity.conduction.nl/screens/board?id=dossiq/DqMyWork
 
 Components: CnActionsBar, CnAppNav, CnBuildiqEditButton, CnChoiceCards, CnDataTable, CnIndexPage, CnKpiGrid, CnNextStepCard, CnStatsBlock, CnStatusBadge

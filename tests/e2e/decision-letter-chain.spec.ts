@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The decision letters of a case as a chain: the card "Decision letters on
- * this case" on the Decisions tab (board DqZaakBesluiten, "Beschikkingen van
+ * this case" on the Decisions tab (board DqCaseDecisions, "Beschikkingen van
  * deze zaak") lists a beschikking and its two corrections in issue order, the
  * first two replaced by the next one's number and the last in force, and
  * offers Start a correction on the one in force only.

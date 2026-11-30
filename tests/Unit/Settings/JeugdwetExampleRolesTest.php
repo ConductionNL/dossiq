@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The people on the Jeugdwet example case, as DqSociaalDomein's Wie card draws
+ * The people on the Jeugdwet example case, as DqSocialDomain's Wie card draws
  * them: Fatma Kaya as "regisseur", her team shown apart from her role.
  *
  * @category Test

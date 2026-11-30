@@ -78,7 +78,7 @@ class QueueFiguresTest extends TestCase {
 
 	/**
 	 * The oldest waiting case names its type and the days to its deadline
-	 * (DqTeamwachtrij "Woo-verzoek, termijn over 4 dagen").
+	 * (DqTeamQueue "Woo-verzoek, termijn over 4 dagen").
 	 *
 	 * @return void
 	 *

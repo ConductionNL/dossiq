@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqAfdelingen: Pieter Jansen, the functional administrator
+ * Example data for DqDepartments: Pieter Jansen, the functional administrator
  * the boards draw, is sub-admin of the department groups, not a member.
  *
  * @category Test

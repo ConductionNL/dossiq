@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer draws "Kopiëren naar andere zaak" in the band over the
+DqManageDocuments draws "Kopiëren naar andere zaak" in the band over the
 ticked documents, and the coordinator decided to build it (24 Oct): the
 ticked documents go to a case the handler picks.
 

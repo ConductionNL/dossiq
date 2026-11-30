@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqAanMijToegewezen: the Assigned to me view draws the team's workload chips
+ * DqAssignedToMe: the Assigned to me view draws the team's workload chips
  * and its cards, without the case list's lenses and without a bulk band until
  * cards are selected. Copying and deleting the selection stay in its Actions
  * menu.
@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 const overrides = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((item) => item.slug === 'my-work').overrides
 
-describe('DqAanMijToegewezen', () => {
+describe('DqAssignedToMe', () => {
 	it('draws no lenses of the case list, only the covering chip the board puts on the Active line', () => {
 		expect(overrides.quickFilters.map((chip) => chip.label)).toEqual(['Including work you cover as stand-in'])
 		expect(overrides.quickFilterPlacement).toBe('active')

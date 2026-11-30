@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOverdragen lines each team in the hand-over list with its size and what it does: "6 leden · bezwaar, beroep en
+Board DqHandOver lines each team in the hand-over list with its size and what it does: "6 leden · bezwaar, beroep en
 Woo-advies". Decided 25 Oct: the member count from Nextcloud plus the team description; Nextcloud keeps no group
 description, so it comes from the organisation role that names the group.
 

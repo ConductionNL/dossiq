@@ -2,7 +2,7 @@
 
 ### Requirement: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)
 
-An installed package that declares an admin tab SHALL get a tab in dossiq's Nextcloud admin settings with the title it declares, listing the configuration it ships: its case types, flows (published and draft), fee rules, decision templates, connections and checklists, each opening the generic editor for that item. The VTH package SHALL declare the tab board DqVthInstellingen draws.
+An installed package that declares an admin tab SHALL get a tab in dossiq's Nextcloud admin settings with the title it declares, listing the configuration it ships: its case types, flows (published and draft), fee rules, decision templates, connections and checklists, each opening the generic editor for that item. The VTH package SHALL declare the tab board DqVthSettings draws.
 
 #### Scenario: The VTH tab lists what the package installed
 

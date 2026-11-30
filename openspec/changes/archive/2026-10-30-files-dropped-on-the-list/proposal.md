@@ -5,8 +5,8 @@ depends_on: []
 
 # Proposal: files-dropped-on-the-list
 
-Brings the case Files tab to the boards `DqZaakDocumenten` and
-`DqZaakDocumentenSlepen` (design-system#148, Ruben's decision of 2026-10-09).
+Brings the case Files tab to the boards `DqCaseDocuments` and
+`DqCaseDocumentsDrag` (design-system#148, Ruben's decision of 2026-10-09).
 
 ## Why
 

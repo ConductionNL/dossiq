@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTeamwachtrij: the team queue (the `team-queue` view of the Cases
+ * Board DqTeamQueue: the team queue (the `team-queue` view of the Cases
  * list) opens with the case types as its chips, "Alle typen 11 / Woo-verzoek
  * 4 / …", not the case list's lenses (Alles, Mijn zaken, …). With nothing
  * selected the bulk band is not drawn.

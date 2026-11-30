@@ -12,7 +12,7 @@ import { translate as t } from '@nextcloud/l10n'
  * words for a reader. The case plan and the task page both use it, so the two
  * cannot name the same state differently.
  *
- * The words are DqTaak's: an active task is "In uitvoering" ("In execution"),
+ * The words are DqTask's: an active task is "In uitvoering" ("In execution"),
  * which keeps it apart from a case "In behandeling".
  *
  * A switch of literal `t()` calls, so the l10n extractor sees every key. A
@@ -46,7 +46,7 @@ export function taskStateLabel(state) {
 /**
  * The badge tone an engine task state is drawn in.
  *
- * DqTaak draws an active task "In uitvoering" in the board's work-in-progress
+ * DqTask draws an active task "In uitvoering" in the board's work-in-progress
  * tone (purple), which keeps it apart from a case "In behandeling" in blue. A
  * finished task reads as done (green). Every other state is neutral: waiting,
  * ready, stopped and skipped are facts about the task, not warnings.

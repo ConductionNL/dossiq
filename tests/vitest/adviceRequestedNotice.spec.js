@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak: the "Advies gevraagd" notice at the top of the case's side column
+ * DqCase: the "Advies gevraagd" notice at the top of the case's side column
  * shows while an open advice request points at this case, and names the
  * first one, the soonest due.
  *

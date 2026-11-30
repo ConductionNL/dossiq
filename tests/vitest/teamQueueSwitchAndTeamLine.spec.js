@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTeamwachtrij: the view switch draws the board's four views, list first,
+ * DqTeamQueue: the view switch draws the board's four views, list first,
  * the table under More views (Ruben, 23 Oct: users keep features), and the
  * line under the title names the reader's team ("· team Woo en
  * informatie"), left out for a reader in no team. Needs nextcloud-vue

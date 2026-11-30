@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakContact: the contact log and the Contact tab's count list the contacts
+ * DqCaseContact: the contact log and the Contact tab's count list the contacts
  * a person recorded ("4 vastgelegd"). A message the system sent by itself, such
  * as the receipt, carries `automatic: true` and stays in the thread and the
  * history, not in the log.

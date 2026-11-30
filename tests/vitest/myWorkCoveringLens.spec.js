@@ -3,7 +3,7 @@
 /**
  * Assigned to me includes the work the reader covers for an absent colleague,
  * as a lens that can be switched off from the Active line (board
- * DqAanMijToegewezen, "Inclusief werk waarvoor u waarneemt"). The server
+ * DqAssignedToMe, "Inclusief werk waarvoor u waarneemt"). The server
  * computes the covered cases: the lens asks the urgency source, GET
  * /api/work-queue, for `covering=1` (nextcloud-vue `sourceParams`).
  *

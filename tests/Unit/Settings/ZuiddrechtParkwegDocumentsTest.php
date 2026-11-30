@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqDocumentenBeheer: Kapvergunning essen Parkweg has four
+ * Example data for DqManageDocuments: Kapvergunning essen Parkweg has four
  * files, each linked to the case and shipped beside the fragment.
  *
  * @category Test
@@ -65,7 +65,7 @@ class ZuiddrechtParkwegDocumentsTest extends TestCase {
 	}//end testTheCaseHasItsFourDocuments()
 
 	/**
-	 * Board DqDocumentenBeheer: the quote is for Pieter Jansen and team Vergunningen only, with its reason.
+	 * Board DqManageDocuments: the quote is for Pieter Jansen and team Vergunningen only, with its reason.
 	 *
 	 * @return void
 	 *

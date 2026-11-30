@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!--
 	Which kinds of party a case of this type accepts, in the order a handler
-	sees them (board DqZaaktype, the Partijsoorten section).
+	sees them (board DqCaseType, the Partijsoorten section).
 
 	🔴 PIPELINQ HOLDS THE ANSWER. The kinds are pipelinq's vocabulary and the
 	declaration is written into pipelinq as `dossiq:case:<case type>`, through

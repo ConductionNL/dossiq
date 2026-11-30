@@ -11,7 +11,7 @@
  * dossiq-owned UI surface: where a case that came in through a pipelinq
  * request shows where it came from.
  *
- * The board decides how that looks. DqZaak draws no separate "received via
+ * The board decides how that looks. DqCase draws no separate "received via
  * handoff" block: the case's Linked card ("Gekoppeld") carries "Vraag in
  * pipelinq", the request the case was converted from, as a link into
  * pipelinq, and the case's own Started date is the moment it came in. The

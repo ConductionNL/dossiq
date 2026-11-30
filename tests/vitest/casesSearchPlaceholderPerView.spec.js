@@ -4,7 +4,7 @@
  *
  * The cases list asks its search in each view's words: the list "Zoek op
  * zaak, nummer of verzoeker", the board view "Zoek op zaak of verzoeker"
- * (DqWerkbord), the map "Filter op zaak of aanvrager" (DqZakenKaart).
+ * (DqWorkBoard), the map "Filter op zaak of aanvrager" (DqCasesMap).
  *
  * @spec openspec/specs/case-management/spec.md
  */

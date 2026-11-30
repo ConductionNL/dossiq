@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein side column: order, Consent as facts, Who behind initials.
+ * Board DqSocialDomain side column: order, Consent as facts, Who behind initials.
  *
  * @spec openspec/specs/case-page/spec.md
  */
@@ -18,7 +18,7 @@ const caseDetail = layout.pages.find((page) => page.id === 'CaseDetail').config
 const card = (id) => caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('DqSociaalDomein side column', () => {
+describe('DqSocialDomain side column', () => {
 	it('lists notice, Consent, Who, then Status for Melding Jeugdwet', () => {
 		const caseType = readJson('lib', 'Settings', 'packages', 'jeugdwet', 'case-type.json').caseType
 		expect(caseType.sideCards).toEqual(['side-special-data-health', 'side-social-consent', 'side-social-people', 'side-social-history', 'case-banner-stack'])
@@ -59,7 +59,7 @@ describe('DqSociaalDomein side column', () => {
 		expect(Object.keys(history.content.valueLabels.purpose)).toEqual(['handling', 'advice', 'quality-check', 'legal-obligation', 'data-subject-request', 'other'])
 		expect(nl['Case opened, purpose {changed.purpose}']).toBe('Zaak ingezien, doel {changed.purpose}')
 		expect(nl['Case history']).toBe('Historie')
-		// The case's reference under the trail, as DqZaaktype's Historie (nextcloud-vue audit-trail footnote).
+		// The case's reference under the trail, as DqCaseType's Historie (nextcloud-vue audit-trail footnote).
 		expect(history.content.footnote).toBe('Reference {identifier}')
 		// The consent's own trail joins the case's (nextcloud-vue relatedSources).
 		expect(history.content.relatedSources).toEqual([{ as: 'consent', register: 'dossiq', schema: 'toestemming', filter: { caseId: '@objectId' }, limit: 3 }])

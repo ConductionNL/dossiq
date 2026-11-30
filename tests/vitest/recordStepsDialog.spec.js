@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The record written through steps (DqHandhaving "Handhaving starten"), and
+ * The record written through steps (DqEnforcement "Handhaving starten"), and
  * the enforcement action and card that configure it on the case page.
  *
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard

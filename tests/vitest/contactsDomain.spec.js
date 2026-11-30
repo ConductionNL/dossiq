@@ -186,7 +186,7 @@ describe.each([
 			// open cases and the latest contact moments under the card.
 			'contact-open-cases',
 			'contact-latest-moments',
-			// The party's open pipelinq tickets (DqContact/DqOrganisatie Tickets card).
+			// The party's open pipelinq tickets (DqContact/DqOrganisation Tickets card).
 			'contact-open-tickets',
 			'contact-cases',
 			'contact-moments',
@@ -201,7 +201,7 @@ describe.each([
 			// History, last as on pipelinq's relation pages: the last tab,
 			// with a last-changed card closing the side column.
 			'contact-history',
-			// An organisation's contact persons (DqOrganisatie Hoofdcontact, "Alle 2 contactpersonen").
+			// An organisation's contact persons (DqOrganisation Hoofdcontact, "Alle 2 contactpersonen").
 			...(id === 'OrganisationDetail' ? ['org-contact-persons'] : []),
 		])
 		// A facts card in two columns, as the board draws it; facts are read only.

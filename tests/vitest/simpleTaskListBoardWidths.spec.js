@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTaken draws the task list's columns at fixed widths (Taak 150,
+ * Board DqTasks draws the task list's columns at fixed widths (Taak 150,
  * Onderwerp 168, Status 185, Prioriteit 133, Deadline 133, the handler takes
  * the rest), so the headings stand where the board puts them.
  *

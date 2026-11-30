@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContacten and DqOrganisaties show eight rows per page ("8 van 187",
+ * Boards DqContacts and DqOrganisations show eight rows per page ("8 van 187",
  * "8 van 23"); live showed twenty, so the pager stood rows lower.
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-the-party-lists-show-eight-rows-per-page

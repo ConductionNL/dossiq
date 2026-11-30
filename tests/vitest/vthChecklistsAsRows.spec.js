@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The VTH checklists are library list rows with a status pill and a row menu
- * (board DqVthInstellingen). The old badge drew the main ink on the solid
+ * (board DqVthSettings). The old badge drew the main ink on the solid
  * success colour, 2.6:1 under the Zuiddrecht theme; the library's success pill
  * is the light tint with the deep ink, 5.8:1.
  *

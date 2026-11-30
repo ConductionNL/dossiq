@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTeamwachtrij: the queue's "Team today" card is the library's team
+ * Board DqTeamQueue: the queue's "Team today" card is the library's team
  * workload widget over the coordinator-only workload endpoint, counting each
  * handler's open cases against a capacity of twelve.
  *

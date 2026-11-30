@@ -51,7 +51,7 @@ export const CASE_PANELS = {
 	// (`case-data-panel`), and the `simple` profile, the default on a fresh
 	// instance (src/utils/structureProfile.js), draws the same `data` widget as
 	// the Overview's "Case details" card (`case-details` in
-	// src/menu-layout.simple.json, board DqZaak Zaakgegevens), team included.
+	// src/menu-layout.simple.json, board DqCase Zaakgegevens), team included.
 	data: {
 		tab: /^(Overview|Overzicht)\b/,
 		section: ['cn-section-case-core', 'cn-tabs-widget-stack-case-details'],

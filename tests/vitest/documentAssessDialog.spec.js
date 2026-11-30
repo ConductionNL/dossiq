@@ -379,7 +379,7 @@ describe('the document-assess header action', () => {
 	})
 })
 
-describe('DocumentAssessDialog opened from a document row (DqZaakDocumenten "Beoordelen")', () => {
+describe('DocumentAssessDialog opened from a document row (DqCaseDocuments "Beoordelen")', () => {
 	it('starts with that document chosen', async () => {
 		const { wrapper } = await mountDialog([THREE], { documentId: 'io-2' })
 		expect(wrapper.vm.selected).toEqual(['io-2'])

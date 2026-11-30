@@ -2,7 +2,7 @@
 
 ## Why
 
-r25b on :8080: DqZaaktype "Berichten aan de aanvrager" draws as the compact grid (13px/400 header, no inset, 25px rows) and
+r25b on :8080: DqCaseType "Berichten aan de aanvrager" draws as the compact grid (13px/400 header, no inset, 25px rows) and
 its opt-out note as plain text; the board draws the card table and a blue info box.
 
 ## What changes

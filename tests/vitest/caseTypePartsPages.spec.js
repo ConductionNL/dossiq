@@ -34,7 +34,7 @@ describe('the parts of a case type', () => {
 		expect(appended(widgetId).content).toMatchObject({ register: 'dossiq', schema, filter: { caseType: '@objectId' } })
 	})
 
-	it('places results, document, decision and role types under statuses, as DqZaaktypeStatussen draws them', () => {
+	it('places results, document, decision and role types under statuses, as DqCaseTypeStatuses draws them', () => {
 		const tabs = appended('case-type-panels').content.tabs
 		const holds = (label) => tabs.find((tab) => tab.label === label).widgetIds
 		expect(holds('Statuses')).toEqual(['case-type-statuses-editor', 'case-type-results', 'case-type-document-types', 'case-type-decision-types', 'case-type-roles', 'case-type-blueprint'])

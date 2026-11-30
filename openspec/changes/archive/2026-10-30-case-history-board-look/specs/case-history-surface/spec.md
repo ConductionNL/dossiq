@@ -14,7 +14,7 @@ The case History tab SHALL draw its title at 17px and 700 with a 1.2 line height
 16px above the kind chips. A kind chip SHALL be 36px high, 18px rounded, 14px at 600; the chosen chip SHALL be filled
 with the main text colour and no outline, its count a bubble in a lighter ink with light text.
 
-#### Scenario: DqZaakHistorie
+#### Scenario: DqCaseHistory
 
 - **GIVEN** a case on its History tab
 - **THEN** "Historie van de zaak" is 17px and "Alles" is a filled chip 18px rounded at 600 with no outline

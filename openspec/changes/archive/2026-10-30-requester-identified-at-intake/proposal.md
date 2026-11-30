@@ -3,7 +3,7 @@
 ## Why
 
 The case's Aanvrager card read "Person" under the requester's name and listed the intake channel as a row. The board
-(DqZaak and the other case boards) draws "Ingelogd met DigiD" under the name, a "Contactgegevens bekijken" link at the
+(DqCase and the other case boards) draws "Ingelogd met DigiD" under the name, a "Contactgegevens bekijken" link at the
 foot and no channel row, and the header names the portal the request came through ("via Mijn Zuiddrecht"). The case did
 not record either fact, so neither could be shown.
 

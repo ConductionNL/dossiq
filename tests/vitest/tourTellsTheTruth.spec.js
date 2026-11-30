@@ -13,7 +13,7 @@
  * - step 2 said the list holds every case, open and closed, while the list
  *   itself says "open cases in your teams".
  *
- * The step list itself is board DqRondleiding's: six steps, the last five
+ * The step list itself is board DqTour's: six steps, the last five
  * tasks that each open a menu item.
  *
  * @spec openspec/specs/getting-started-tour/spec.md
@@ -85,7 +85,7 @@ describe('the getting-started tour', () => {
 	})
 })
 
-describe('the tour follows board DqRondleiding', () => {
+describe('the tour follows board DqTour', () => {
 	const tour = manifest.walkthrough.tours.find((t) => t.id === 'dossiq:getting-started')
 
 	it('has six steps: welcome, then the five menu items in the board\'s order', () => {

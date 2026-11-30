@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie has a side card "Hoofdcontact": "MV Marja Verbeek, Voorzitter", her e-mail address, and "Alle 2
+Board DqOrganisation has a side card "Hoofdcontact": "MV Marja Verbeek, Voorzitter", her e-mail address, and "Alle 2
 contactpersonen". Dossiq cannot draw it, because nothing relates a person to an organisation. `kvkCompany` holds the
 Handelsregister data (KvK number, trade name, legal form, address); `brpPerson` holds the BRP data. Neither says who
 speaks for a vereniging, a stichting or a company, or in which role.

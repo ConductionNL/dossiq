@@ -43,6 +43,13 @@ interface WalkthroughCompletionInterface {
 	public const STATE_KEY = 'walkthrough_seen';
 
 	/**
+	 * The initial-state key nextcloud-vue's shell reads the walkthrough preferences from.
+	 *
+	 * @var string
+	 */
+	public const PREFERENCES_STATE_KEY = 'walkthrough_preferences';
+
+	/**
 	 * Whether the caller has finished or skipped the welcome tour.
 	 *
 	 * A request with no user answers true, so nothing is held back for a
@@ -53,4 +60,13 @@ interface WalkthroughCompletionInterface {
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
 	public function seen(): bool;
+
+	/**
+	 * The walkthrough's two stored preferences, `{seen, progress}`, or null with no user.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/first-load-onboarding/spec.md
+	 */
+	public function preferences(): ?array;
 }//end interface

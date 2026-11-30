@@ -3,7 +3,7 @@
 /**
  * Dossiq case type rights by role.
  *
- * A case type's rights as board DqZaaktypeOverzicht draws them on the Overview:
+ * A case type's rights as board DqCaseTypeOverview draws them on the Overview:
  * one row per role, saying which cases it sees, whether it handles and
  * decides, and what it may do with documents. The stored rights matrix is
  * department x role x confidentiality x verbs; this reads it per role. The

@@ -10,7 +10,7 @@ Provide VTH enforcement (handhaving) support in Dossiq based on the Landelijke H
 
 ### Requirement: LHS matrix configuration
 
-The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4x4 matrix (ernst x gedrag = interventie) as a decision table in OpenRegister, with a default national configuration and per-municipality customization. dossiq's VTH settings SHALL show which table is in use and link to it, as board DqVthInstellingen draws it; they SHALL NOT offer an editable grid of their own.
+The system SHALL support configuring the Landelijke Handhavingsstrategie (LHS) 4x4 matrix (ernst x gedrag = interventie) as a decision table in OpenRegister, with a default national configuration and per-municipality customization. dossiq's VTH settings SHALL show which table is in use and link to it, as board DqVthSettings draws it; they SHALL NOT offer an editable grid of their own.
 
 **Feature tier**: V1
 **ZGW mapping**: Custom extension (no ZGW equivalent for LHS matrix)

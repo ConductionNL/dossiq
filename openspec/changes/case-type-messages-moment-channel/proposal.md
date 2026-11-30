@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype draws "Berichten aan de aanvrager" on a case type's Phases and tasks tab: a table of when each
+Board DqCaseType draws "Berichten aan de aanvrager" on a case type's Phases and tasks tab: a table of when each
 message goes out (Zaak ontvangen, Termijn verlengd, Aanvullende gegevens nodig, Besluit genomen), how it reaches the
 applicant (Berichtenbox, anders e-mail) and which message it is, with "Bericht toevoegen" in the title row and a note
 on opted-out applicants. A message template only had a name, subject and body, so nothing said when or how it goes

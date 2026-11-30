@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqZaaktype, DqZaaktypeOverzicht and DqZaaktypeVelden draw the case type
+Boards DqCaseType, DqCaseTypeOverview and DqCaseTypeFields draw the case type
 page differently from what it shows now (COMPDIFF r20: 46, 30 and 28 items).
 The boards are the canon, and Dq wins a clash.
 

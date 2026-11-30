@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeOverzicht draws the Rechten card as one row per role: Rol, Zaken zien, Behandelen, Besluiten,
+Board DqCaseTypeOverview draws the Rechten card as one row per role: Rol, Zaken zien, Behandelen, Besluiten,
 Documenten. The live card showed the stored rights matrix as it is stored (Role, Department, Confidentiality,
 Actions, Until). The board is canon (coordinator 23 Oct); the matrix stays the source and stays reachable.
 

@@ -2,7 +2,7 @@
 
 /**
  * The Woo request's result types name their VNG Selectielijst row by its URL,
- * so the Archiving card can read "6.1, Ingewilligd" (board DqZaakArchivering),
+ * so the Archiving card can read "6.1, Ingewilligd" (board DqCaseArchiving),
  * at a version above the one installs already hold, so a re-import updates them.
  *
  * @category Test

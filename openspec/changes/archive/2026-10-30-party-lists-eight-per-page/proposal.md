@@ -2,7 +2,7 @@
 
 ## Why
 
-r32 strict verdicts: the pager of DqContacten stood 64px lower than on the board, and the pager of DqOrganisaties 890px lower. The boards page by eight ("8 van 187", "8 van 23"), while live paged by the library default of twenty (probed: 20 rows of 23 on the organisations list).
+r32 strict verdicts: the pager of DqContacts stood 64px lower than on the board, and the pager of DqOrganisations 890px lower. The boards page by eight ("8 van 187", "8 van 23"), while live paged by the library default of twenty (probed: 20 rows of 23 on the organisations list).
 
 ## What changes
 

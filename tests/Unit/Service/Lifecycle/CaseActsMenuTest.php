@@ -198,7 +198,7 @@ class CaseActsMenuTest extends TestCase {
 	/**
 	 * Archiving is greyed on an open case with the reason the act itself
 	 * refuses it for, and offered once an act has ended the case
-	 * (DqVolgendeStap "Archiveren: Kan pas als de zaak is afgerond.").
+	 * (DqNextStep "Archiveren: Kan pas als de zaak is afgerond.").
 	 *
 	 * @return void
 	 *

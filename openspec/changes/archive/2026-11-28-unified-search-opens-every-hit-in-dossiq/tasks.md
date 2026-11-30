@@ -1,7 +1,7 @@
 # Tasks: unified-search-opens-every-hit-in-dossiq
 
 Tier: V1. Kind: config. Rows: 9.1, 9.12. Delivered half: openregister
-`unified-search-index` (openregister#3899). Board: `DqKop`.
+`unified-search-index` (openregister#3899). Board: `DqHeader`.
 
 ## 1. Detail pages
 

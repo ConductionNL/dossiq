@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Woo request fields on the new-case form read as DqNieuweZaak draws
+ * The Woo request fields on the new-case form read as DqNewCase draws
  * "Gegevens van het Woo-verzoek": the board's labels in the board's order,
  * and the choices as words ("Digitaal", not "digitaal").
  */
@@ -23,7 +23,7 @@ const definitions = fragment('81-woo-verzoek-version-2.json').components.objects
 	.filter((object) => object['@self']?.schema === 'propertyDefinition')
 const byName = Object.fromEntries(definitions.map((definition) => [definition.name, definition]))
 
-describe('the Woo request fields against DqNieuweZaak', () => {
+describe('the Woo request fields against DqNewCase', () => {
 	it('carry the board\'s labels in the board\'s order', () => {
 		const drawn = ['onderwerp', 'verzoekerNaam', 'verzoekerEmail', 'verzoekerType', 'gewensteVorm', 'periodeVan', 'periodeTot', 'bestuurlijkeAangelegenheid']
 		// The board is drawn in Dutch; a title is a language map ({ nl, en }) or a plain string.
