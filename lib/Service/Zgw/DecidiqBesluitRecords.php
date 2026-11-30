@@ -25,11 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\DecidiqBesluitRecordsInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 
 /**
@@ -42,7 +44,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
-class DecidiqBesluitRecords {
+class DecidiqBesluitRecords implements DecidiqBesluitRecordsInterface {
 
 	/**
 	 * decidiq's register slug.
@@ -326,10 +328,16 @@ class DecidiqBesluitRecords {
 			return null;
 		}
 
-		$found = $this->objects()->find(
-			$uuid,
-			new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId())
-		);
+		try {
+			$found = $this->objects()->find(
+				$uuid,
+				new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId())
+			);
+		} catch (DoesNotExistException) {
+			// OpenRegister answers an unknown UUID by throwing; decidiq simply holds no such besluit.
+			return null;
+		}
+
 		if ($found === null) {
 			return null;
 		}

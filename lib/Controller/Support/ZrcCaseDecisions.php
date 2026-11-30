@@ -44,6 +44,13 @@ class ZrcCaseDecisions {
 	use NormalisesObjectRows;
 
 	/**
+	 * The most besluiten one zaak lists from both stores together.
+	 *
+	 * @var integer
+	 */
+	private const CASE_DECISION_LIMIT = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
@@ -82,16 +89,32 @@ class ZrcCaseDecisions {
 	 * @param array  $mappingConfig The besluiten mapping
 	 *
 	 * @return array The hits, arrays or entities
+	 *
+	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['case' => $zaakUuid],
-			register: $mappingConfig['sourceRegister'],
-			schema: $mappingConfig['sourceSchema']
-		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+		$localSearch = function (array $params) use ($mappingConfig): array {
+			$query = $this->zgwService->getObjectService()->buildSearchQuery(
+				requestParams: $params,
+				register: $mappingConfig['sourceRegister'],
+				schema: $mappingConfig['sourceSchema']
+			);
 
-		return ($result['results'] ?? []);
+			return $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+		};
+
+		// Decidiq's besluiten of the zaak first, then the local ones (REQ-BRC-023).
+		$records = $this->zgwService->decidiqBesluitRecords('besluiten', 'besluiten', $mappingConfig);
+		if ($records === null) {
+			return ($localSearch(['case' => $zaakUuid])['results'] ?? []);
+		}
+
+		return $records->pageOverBothStores(
+			filters: ['case' => $zaakUuid],
+			offset: 0,
+			limit: self::CASE_DECISION_LIMIT,
+			localSearch: $localSearch
+		)['results'];
 	}//end decisionRowsOfCase()
 
 	/**

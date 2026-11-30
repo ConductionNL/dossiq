@@ -131,7 +131,7 @@ trait GuardsZgwRequests {
 		}
 
 		// A besluit decidiq holds exists there (REQ-BRC-023); the mapped schema does not hold it.
-		if ($this->zgwService->findDecidiqBesluit(self::ZGW_API, $resource, $uuid, $mappingConfig) !== null) {
+		if ($this->zgwService->decidiqBesluitRecords(self::ZGW_API, $resource, $mappingConfig)?->find(uuid: $uuid) !== null) {
 			return null;
 		}
 

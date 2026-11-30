@@ -452,21 +452,20 @@ interface ZgwServiceInterface {
 	public function notFoundResponse(): JSONResponse;
 
 	/**
-	 * The besluit decidiq holds under this UUID, in the BRC's field names, or null.
+	 * Decidiq's store of besluiten when this resource is read from both stores, else null.
 	 *
 	 * Null for any other resource, without decidiq, and when the mapping already
 	 * points at decidiq's schema (then the mapped schema is the one store).
 	 *
 	 * @param string $zgwApi        The ZGW API group.
 	 * @param string $resource      The ZGW resource name.
-	 * @param string $uuid          The besluit UUID.
 	 * @param array  $mappingConfig The resource's mapping configuration.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return DecidiqBesluitRecordsInterface|null
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function findDecidiqBesluit(string $zgwApi, string $resource, string $uuid, array $mappingConfig): ?array;
+	public function decidiqBesluitRecords(string $zgwApi, string $resource, array $mappingConfig): ?DecidiqBesluitRecordsInterface;
 
 	/**
 	 * Publish the notification of a delete that happened, logging a failure instead of answering it.

@@ -90,7 +90,7 @@ final class BrcDecisionDeletion {
 		$object = self::DECISION_RESOURCE . ' ' . $uuid;
 		try {
 			// Decidiq's store first (REQ-BRC-023): a besluit written there is deleted by its UUID like a local one.
-			$existingObj = $this->zgwService->findDecidiqBesluit(self::ZGW_API, self::DECISION_RESOURCE, $uuid, $mappingConfig);
+			$existingObj = $this->zgwService->decidiqBesluitRecords(self::ZGW_API, self::DECISION_RESOURCE, $mappingConfig)?->find(uuid: $uuid);
 			$existingObj ??= $objectService->find(
 				$uuid,
 				new ObjectFindOptions(

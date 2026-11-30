@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Kernel\Contracts\DecidiqBesluitRecordsInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
@@ -372,20 +373,19 @@ class ZgwService implements ZgwServiceInterface {
 	}//end notFoundResponse()
 
 	/**
-	 * The besluit decidiq holds under this UUID, in the BRC's field names, or null.
+	 * Decidiq's store of besluiten when this resource is read from both stores, else null.
 	 *
 	 * @param string $zgwApi        The ZGW API group.
 	 * @param string $resource      The ZGW resource name.
-	 * @param string $uuid          The besluit UUID.
 	 * @param array  $mappingConfig The resource's mapping configuration.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return DecidiqBesluitRecordsInterface|null
 	 *
 	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function findDecidiqBesluit(string $zgwApi, string $resource, string $uuid, array $mappingConfig): ?array {
-		return $this->besluitRecordsOf(zgwApi: $zgwApi, resource: $resource, mappingConfig: $mappingConfig)?->find(uuid: $uuid);
-	}//end findDecidiqBesluit()
+	public function decidiqBesluitRecords(string $zgwApi, string $resource, array $mappingConfig): ?DecidiqBesluitRecordsInterface {
+		return $this->besluitRecordsOf(zgwApi: $zgwApi, resource: $resource, mappingConfig: $mappingConfig);
+	}//end decidiqBesluitRecords()
 
 	/**
 	 * The store failure sorter, built on first use.
