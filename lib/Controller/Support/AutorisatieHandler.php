@@ -1,26 +1,20 @@
 <?php
 
 /**
- * Dossiq autorisatie handler
+ * The checks and the creation behind the AC applicatie writes: client
+ * verification, scope validation, the body refusal (superuser escalation and
+ * the AC business rules) and the creation of the applicatie's consumer.
  *
- * The checks and the creation behind the AC (Autorisaties) applicatie writes:
- * which caller may write (client verification and scope validation), whether a
- * body may be applied (superuser escalation and the AC business rules), and the
- * creation of the consumer an applicatie is stored as.
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Controller
- * @package  OCA\Dossiq\Controller\Support
- *
+ * @category  Controller
+ * @package   OCA\Dossiq\Controller\Support
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
+ * @version   GIT: <git-id>
+ * @link      https://conduction.nl
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -29,11 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IL10N;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 
 /**
  * Verifies the AC caller, validates its scope and the body, and creates applicaties.

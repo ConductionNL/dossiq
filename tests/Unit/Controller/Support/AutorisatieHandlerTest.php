@@ -109,17 +109,17 @@ final class AutorisatieHandlerTest extends TestCase {
 	 */
 	private function handler(): AutorisatieHandler {
 		$payload = rtrim(strtr(base64_encode((string) json_encode(['client_id' => 'caller-app'])), '+/', '-_'), '=');
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer aaa.' . $payload . '.ccc');
 
-		$zgw = $this->createMock(ZgwServiceInterface::class);
+		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
 		$zgw->method('consumerHasScope')->willReturnCallback(
 			fn ($req, string $component, string $scope): bool => in_array($scope, $this->heldScopes, true)
 		);
 		$zgw->method('getConsumerMapper')->willReturn($this->mapper);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new AutorisatieHandler(zgwService: $zgw, l10n: $l10n, request: $request);
@@ -131,7 +131,7 @@ final class AutorisatieHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testVerifyClientPassesAVerifiedToken(): void {
-		self::assertNull($this->handler()->verifyClient());
+		self::assertNull(actual: $this->handler()->verifyClient());
 	}//end testVerifyClientPassesAVerifiedToken()
 
 	/**
@@ -168,7 +168,7 @@ final class AutorisatieHandlerTest extends TestCase {
 	public function testRequireScopePassesACallerHoldingTheScope(): void {
 		$this->heldScopes = ['ac.aanmaken'];
 
-		self::assertNull($this->handler()->requireScope(scope: 'ac.aanmaken', title: 'Nee'));
+		self::assertNull(actual: $this->handler()->requireScope(scope: 'ac.aanmaken', title: 'Nee'));
 	}//end testRequireScopePassesACallerHoldingTheScope()
 
 	/**
@@ -179,7 +179,7 @@ final class AutorisatieHandlerTest extends TestCase {
 	public function testRequireScopeRefusesACallerWithoutTheScope(): void {
 		$refusal = $this->handler()->requireScope(scope: 'ac.verwijderen', title: 'Geen toestemming');
 
-		self::assertNotNull($refusal);
+		self::assertNotNull(actual: $refusal);
 		self::assertSame(expected: 403, actual: $refusal->getStatus());
 		$data = $refusal->getData();
 		self::assertSame(expected: 'permission_denied', actual: $data['code']);
@@ -195,7 +195,7 @@ final class AutorisatieHandlerTest extends TestCase {
 	public function testRefuseBodyRefusesSuperuserEscalation(): void {
 		$refusal = $this->handler()->refuseBody(body: ['heeftAlleAutorisaties' => true, 'clientIds' => ['x']]);
 
-		self::assertNotNull($refusal);
+		self::assertNotNull(actual: $refusal);
 		self::assertSame(expected: 403, actual: $refusal->getStatus());
 		self::assertSame(expected: 'heeftAlleAutorisaties', actual: $refusal->getData()['invalidParams'][0]['name']);
 	}//end testRefuseBodyRefusesSuperuserEscalation()
@@ -209,7 +209,7 @@ final class AutorisatieHandlerTest extends TestCase {
 		$this->heldScopes = ['ac.superuser'];
 
 		self::assertNull(
-			$this->handler()->refuseBody(body: ['heeftAlleAutorisaties' => true, 'clientIds' => ['new-app'], 'autorisaties' => []])
+			actual: $this->handler()->refuseBody(body: ['heeftAlleAutorisaties' => true, 'clientIds' => ['new-app'], 'autorisaties' => []])
 		);
 	}//end testRefuseBodyAcceptsASuperuserGrantingEverything()
 
@@ -221,7 +221,7 @@ final class AutorisatieHandlerTest extends TestCase {
 	public function testRefuseBodyRunsTheAcRules(): void {
 		$refusal = $this->handler()->refuseBody(body: ['clientIds' => ['new-app'], 'heeftAlleAutorisaties' => false, 'autorisaties' => []]);
 
-		self::assertNotNull($refusal);
+		self::assertNotNull(actual: $refusal);
 		self::assertSame(expected: 400, actual: $refusal->getStatus());
 	}//end testRefuseBodyRunsTheAcRules()
 
