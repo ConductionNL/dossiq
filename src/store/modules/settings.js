@@ -27,15 +27,17 @@ export const useSettingsStore = defineStore('settings', {
 		/**
 		 * Read the settings, joining an identical read still in flight (the
 		 * admin page's settings sections and AdminRoot read the same address),
-		 * so a page load sends one GET.
+		 * so a page load sends one GET. An answer the page already has (the
+		 * admin form's boot read) is taken as it is, without a read.
 		 *
+		 * @param {object} [answer] The settings body the page already has.
 		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
 		 * @spec openspec/changes/admin-settings-tabs/tasks.md
 		 */
-		async fetchSettings() {
+		async fetchSettings(answer) {
 			return guarded(this, {
 				work: async () => {
-					const data = await readSettings()
+					const data = answer && typeof answer === 'object' ? answer : await readSettings()
 					this.config = data.config || data
 					this.openRegisters = data.openRegisters ?? false
 					this.isAdmin = data.isAdmin ?? false

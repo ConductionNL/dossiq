@@ -69,8 +69,8 @@ describe('the Files tab declares its columns', () => {
 		// listing carries per row, and accessExceptionNames, the row's access
 		// exception (Visible to reads everyone on the case without one); reviewVerdict, which the listing puts on each row
 		// of a case under review. Direction and keywords are the informatieobject's
-		// own fields, which the listing carries whole; they start hidden, as do
-		// documentType and partyName, which DocumentListingLabels adds to each row.
+		// own fields, which the listing carries whole; with documentType and partyName,
+		// which DocumentListingLabels adds to each row, they sit before the verdict in the board's order and show by default only on a review case.
 		// The name column is the library's own, relabelled, and binds no property.
 		expect(
 			props.columns
@@ -81,10 +81,10 @@ describe('the Files tab declares its columns', () => {
 		).toEqual([
 			'scanVerdict',
 			'accessExceptionNames',
-			'reviewVerdict',
 			'documentType',
 			'direction',
 			'partyName',
+			'reviewVerdict',
 			'keywords',
 		])
 
