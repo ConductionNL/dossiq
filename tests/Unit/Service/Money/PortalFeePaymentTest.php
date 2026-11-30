@@ -125,6 +125,28 @@ final class PortalFeePaymentTest extends TestCase {
 		self::assertSame([$back, '', '', '', ''], array_map(static fn (array $asked): string => $asked[4]['returnUrl'], $this->asked));
 	}//end testThePortalsReturnAddressIsPassedOn()
 
+	/**
+	 * The portal names its channel when the amount is the case type's own fee;
+	 * dossiq passes only `portal` on, so shillinq prices the leges from the
+	 * schedule for that channel (REQ-FEE-01). Anything else is dropped.
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-types-fee-is-published-in-shillinq-per-intake-channel-req-fee-01
+	 */
+	public function testThePortalChannelIsPassedOnAndNothingElse(): void {
+		$this->ownCase();
+		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1']));
+
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => 'portal']);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => 'desk']);
+		$this->service()->pay(holder: self::ANNA, fee: self::FEE + ['intakeChannel' => ['portal']]);
+
+		self::assertSame('portal', $this->asked[0][4]['intakeChannel']);
+		foreach ([1, 2, 3] as $i) {
+			self::assertArrayNotHasKey('intakeChannel', $this->asked[$i][4]);
+		}
+	}//end testThePortalChannelIsPassedOnAndNothingElse()
+
 	public function testWithoutADescriptionTheCaseNumberNamesIt(): void {
 		$this->ownCase();
 		$this->payments->method('paymentLeaf')->willReturn($this->leaf(['id' => 'req-1', 'paymentLink' => 'https://pay.example/x', 'paymentIntentId' => 'pi-1']));

@@ -94,6 +94,7 @@ class PortalFeeController extends Controller {
 				'currency' => ($this->stringParam(name: 'currency') ?? ''),
 				'description' => ($this->stringParam(name: 'description') ?? ''),
 				'returnUrl' => ($this->stringParam(name: 'returnUrl') ?? ''),
+				'intakeChannel' => ($this->stringParam(name: 'intakeChannel') ?? ''),
 			],
 		);
 

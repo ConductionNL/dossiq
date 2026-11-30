@@ -201,7 +201,7 @@ class PortalFeePayment {
 	 *
 	 * @param array<string, mixed> $fee The forwarded body.
 	 *
-	 * @return array{reference: string, amount: string, currency: string, description: string, returnUrl: string}|null
+	 * @return array{reference: string, amount: string, currency: string, description: string, returnUrl: string, intakeChannel: string}|null
 	 *
 	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
@@ -222,8 +222,29 @@ class PortalFeePayment {
 			'currency' => $currency,
 			'description' => mb_substr(trim((string)($fee['description'] ?? '')), 0, self::DESCRIPTION_MAX),
 			'returnUrl' => self::returnUrlOf(value: $fee['returnUrl'] ?? ''),
+			'intakeChannel' => self::intakeChannelOf(value: $fee['intakeChannel'] ?? ''),
 		];
 	}//end feeOf()
+
+	/**
+	 * The intake channel the portal names when the amount is the case type's
+	 * own fee: only `portal` is passed on, so shillinq prices the leges from a
+	 * published fee schedule for the portal (REQ-FEE-01, shillinq REQ-FPCR-002).
+	 * Anything else is dropped and the amount is raised as sent.
+	 *
+	 * @param mixed $value The `intakeChannel` portaliq sent.
+	 *
+	 * @return string `portal` or ''.
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-types-fee-is-published-in-shillinq-per-intake-channel-req-fee-01
+	 */
+	private static function intakeChannelOf(mixed $value): string {
+		if (is_string($value) === true && trim($value) === 'portal') {
+			return 'portal';
+		}
+
+		return '';
+	}//end intakeChannelOf()
 
 	/**
 	 * The portal's return address, passed on to shillinq as given; shillinq
@@ -253,7 +274,7 @@ class PortalFeePayment {
 	 * Ask shillinq for the request and its checkout.
 	 *
 	 * @param array<string, mixed>                                                            $case  The resident's case.
-	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string} $asked The fee.
+	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string, intakeChannel: string} $asked The fee.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
@@ -291,7 +312,7 @@ class PortalFeePayment {
 	 * The payment request shillinq raises on the case.
 	 *
 	 * @param array<string, mixed>                                                            $case  The resident's case.
-	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string} $asked The fee.
+	 * @param array{reference: string, amount: string, currency: string, description: string, returnUrl: string, intakeChannel: string} $asked The fee.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -304,7 +325,7 @@ class PortalFeePayment {
 			$description = trim('Leges ' . (string)($case['identifier'] ?? $asked['reference']));
 		}
 
-		return [
+		$request = [
 			'requestType' => self::REQUEST_TYPE,
 			'amount' => (float)$asked['amount'],
 			'currency' => $asked['currency'],
@@ -312,6 +333,13 @@ class PortalFeePayment {
 			'subjectType' => 'case',
 			'returnUrl' => $asked['returnUrl'],
 		];
+		if ($asked['intakeChannel'] !== '') {
+			// Shillinq charges the schedule's amount for this channel where
+			// one is published; the amount sent is the default (REQ-FEE-01).
+			$request['intakeChannel'] = $asked['intakeChannel'];
+		}
+
+		return $request;
 	}//end requestOf()
 
 	/**
