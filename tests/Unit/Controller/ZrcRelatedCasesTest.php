@@ -125,12 +125,12 @@ class ZrcRelatedCasesTest extends TestCase {
 	private function call(ZrcController $controller, string $method, array $args): mixed {
 		if (in_array($method, ['enrichCasesListRelevanteAndereCases', 'applyInboundRelevanteAndereCases'], true) === true) {
 			// The controller now calls these on its related-cases helper straight away (method-decomposition 8gt).
-			return $this->call(controller: $controller, method: 'relatedCases', args: [])->$method(...$args);
+			return $this->call(controller: $controller, method: 'caseParts', args: [])->relatedCases()->$method(...$args);
 		}
 
 		if ($method === 'buildRelevanteAndereCases') {
 			// The outbound mapping lives on the related-cases helper the controller builds (method-decomposition 8gf).
-			return $this->call(controller: $controller, method: 'relatedCases', args: [])->buildRelevanteAndereCases(...$args);
+			return $this->call(controller: $controller, method: 'caseParts', args: [])->relatedCases()->buildRelevanteAndereCases(...$args);
 		}
 
 		$reflection = new \ReflectionMethod($controller, $method);

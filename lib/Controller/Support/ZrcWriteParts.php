@@ -1,0 +1,175 @@
+<?php
+
+/**
+ * The ZRC write paths (create, update and patch, delete), built on first use.
+ *
+ * Split out of {@see \OCA\Dossiq\Controller\ZrcController} (method-decomposition 8zc1),
+ * beside {@see ZrcCaseParts}: the paths that change a zaak or a sub-resource are
+ * built here, once per controller, on the same case parts the read routes use,
+ * so the relevanteAndereZaken mapping and the DRC document links stay one
+ * instance per controller. The scope check the create checks and the delete
+ * route share is written here once.
+ *
+ * @category Controller
+ * @package  OCA\Dossiq\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Controller\Support;
+
+use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+
+/**
+ * Builds and keeps the paths that change a zaak or one of its sub-resources.
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+class ZrcWriteParts {
+
+	/**
+	 * The update and patch path after its refusals, built on first use.
+	 *
+	 * @var ZrcUpdate|null
+	 */
+	private ?ZrcUpdate $updatePath = null;
+
+	/**
+	 * The delete path of a zaak or a zaak sub-resource, built on first use.
+	 *
+	 * @var ZrcDestroy|null
+	 */
+	private ?ZrcDestroy $destroyPath = null;
+
+	/**
+	 * The checks a create passes before its save, built on first use.
+	 *
+	 * @var ZrcCreateChecks|null
+	 */
+	private ?ZrcCreateChecks $createChecks = null;
+
+	/**
+	 * The create path after its refusals, built on first use.
+	 *
+	 * @var ZrcCreate|null
+	 */
+	private ?ZrcCreate $createPath = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ZgwServiceInterface         $zgwService    The shared ZGW service.
+	 * @param IRequest                    $request       The incoming request.
+	 * @param ZrcCaseParts                $caseParts     The case parts the read routes use.
+	 * @param ZrcStatusEffectsInterface   $statusEffects The status side effects.
+	 * @param DocumentJoinHomingInterface $joinHoming    The document join homing rule.
+	 */
+	public function __construct(
+		private readonly ZgwServiceInterface $zgwService,
+		private readonly IRequest $request,
+		private readonly ZrcCaseParts $caseParts,
+		private readonly ZrcStatusEffectsInterface $statusEffects,
+		private readonly DocumentJoinHomingInterface $joinHoming,
+	) {
+	}//end __construct()
+
+	/**
+	 * The update and patch path.
+	 *
+	 * @return ZrcUpdate
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function updatePath(): ZrcUpdate {
+		return $this->updatePath ??= new ZrcUpdate(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			relatedCases: $this->caseParts->relatedCases()
+		);
+	}//end updatePath()
+
+	/**
+	 * The delete path.
+	 *
+	 * @return ZrcDestroy
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function destroyPath(): ZrcDestroy {
+		return $this->destroyPath ??= new ZrcDestroy(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			documentLinks: $this->caseParts->documentLinks(),
+			caseRemoval: $this->caseParts->caseRemoval()
+		);
+	}//end destroyPath()
+
+	/**
+	 * The checks a create passes before its save.
+	 *
+	 * @return ZrcCreateChecks
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function createChecks(): ZrcCreateChecks {
+		return $this->createChecks ??= new ZrcCreateChecks(
+			zgwService: $this->zgwService,
+			statusEffects: $this->statusEffects,
+			joinHoming: $this->joinHoming,
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+		);
+	}//end createChecks()
+
+	/**
+	 * The create path.
+	 *
+	 * @return ZrcCreate
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function createPath(): ZrcCreate {
+		return $this->createPath ??= new ZrcCreate(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			checks: $this->createChecks(),
+			effects: new ZrcCreateEffects(
+				relatedCases: $this->caseParts->relatedCases(),
+				documentLinks: $this->caseParts->documentLinks(),
+				statusEffects: $this->statusEffects,
+				joinHoming: $this->joinHoming
+			)
+		);
+	}//end createPath()
+
+	/**
+	 * The forbidden answer when the consumer lacks a ZRC scope, else null.
+	 *
+	 * @param string $scope The ZRC scope the route needs.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function scopeDenial(string $scope): ?JSONResponse {
+		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $scope) === false) {
+			return $this->caseParts->deniedResponse();
+		}
+
+		return null;
+	}//end scopeDenial()
+}//end class

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
+use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreate;
@@ -27,6 +28,7 @@ use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Controller\Support\ZrcUpdate;
+use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -38,8 +40,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The collaborators ZrcController builds on first use: each is built once per controller and
- * reused, and two controllers never share one (method-decomposition 8zr3).
+ * The collaborators ZrcController builds on first use, through its two bundles (ZrcCaseParts and
+ * ZrcWriteParts, method-decomposition 8zc1): each is built once per controller and reused, and two
+ * controllers never share one (method-decomposition 8zr3).
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -108,16 +111,63 @@ class ZrcControllerPartsTest extends TestCase {
 	}//end testTheCreatePathSharesTheCreateChecks()
 
 	/**
-	 * Call a private accessor.
+	 * Each bundle is built once per controller, and the write paths stand on the controller's own case parts.
+	 *
+	 * @return void
+	 */
+	public function testTheBundlesAreBuiltOnceAndTheWritePathsShareTheCaseParts(): void {
+		$controller = $this->controller();
+		$caseParts  = $this->bundle(controller: $controller, accessor: 'caseParts');
+		$writeParts = $this->bundle(controller: $controller, accessor: 'writeParts');
+
+		$this->assertInstanceOf(expected: ZrcCaseParts::class, actual: $caseParts);
+		$this->assertInstanceOf(expected: ZrcWriteParts::class, actual: $writeParts);
+		$this->assertSame(expected: $caseParts, actual: $this->bundle(controller: $controller, accessor: 'caseParts'));
+		$this->assertSame(expected: $writeParts, actual: $this->bundle(controller: $controller, accessor: 'writeParts'));
+		$this->assertSame(expected: $caseParts, actual: (new \ReflectionProperty($writeParts, 'caseParts'))->getValue($writeParts));
+	}//end testTheBundlesAreBuiltOnceAndTheWritePathsShareTheCaseParts()
+
+	/**
+	 * The delete path is built on the same DRC document links the case parts hand out.
+	 *
+	 * @return void
+	 */
+	public function testTheDestroyPathSharesTheDocumentLinks(): void {
+		$controller = $this->controller();
+		$destroy    = $this->part(controller: $controller, accessor: 'destroyPath');
+		$links      = (new \ReflectionProperty($destroy, 'documentLinks'))->getValue($destroy);
+
+		$this->assertSame(expected: $this->part(controller: $controller, accessor: 'documentLinks'), actual: $links);
+	}//end testTheDestroyPathSharesTheDocumentLinks()
+
+	/**
+	 * The part an accessor answers, reached through the bundle that builds it (method-decomposition 8zc1).
 	 *
 	 * @param ZrcController $controller The controller.
-	 * @param string        $accessor   The accessor.
+	 * @param string        $accessor   The accessor on ZrcCaseParts or ZrcWriteParts.
 	 *
 	 * @return object
 	 */
 	private function part(ZrcController $controller, string $accessor): object {
-		return (new \ReflectionMethod($controller, $accessor))->invoke($controller);
+		$bundle = $this->bundle(controller: $controller, accessor: 'writeParts');
+		if (method_exists(object_or_class: ZrcCaseParts::class, method: $accessor) === true) {
+			$bundle = $this->bundle(controller: $controller, accessor: 'caseParts');
+		}
+
+		return $bundle->$accessor();
 	}//end part()
+
+	/**
+	 * Call one of the controller's private bundle accessors.
+	 *
+	 * @param ZrcController $controller The controller.
+	 * @param string        $accessor   caseParts or writeParts.
+	 *
+	 * @return object
+	 */
+	private function bundle(ZrcController $controller, string $accessor): object {
+		return (new \ReflectionMethod($controller, $accessor))->invoke($controller);
+	}//end bundle()
 
 	/**
 	 * A controller over mocks.
