@@ -8297,6 +8297,7 @@
 								"register": "dossiq",
 								"schema": "case",
 								"labelField": "title",
+								"valueField": "id",
 								"limit": 200
 							}
 						},

@@ -32,7 +32,7 @@
  * make: PUT the read state to have seen something, DELETE it to have not.
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -105,6 +105,23 @@ async function readState(caseId: string): Promise<any> {
 		`reading ${caseId}'s read state answered ${res.status()}`,
 	).toBeTruthy()
 	return res.json()
+}
+
+/**
+ * Search the case list for this run's cases.
+ *
+ * The list pages at 20 rows. On an instance that already holds other cases
+ * (any shared or much-used rig, and CI once the suite has seeded a few) the
+ * run's cases need not be on page 1, and a lens or row assertion then fails
+ * for position rather than for anything it is about. The search narrows the
+ * list without touching the lens being tested.
+ *
+ * @param page The page, on the Cases list.
+ */
+async function narrowToThisRun(page: Page): Promise<void> {
+	const search = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
+	await search.fill(`${RUN_PREFIX} unread`)
+	await search.press('Enter')
 }
 
 test.describe('Unread state on the case', () => {
@@ -188,6 +205,7 @@ test.describe('Unread state on the case', () => {
 		await dismissSupportDialog(page)
 
 		await page.getByRole('button', { name: /^(Unread|Ongelezen)$/ }).click()
+		await narrowToThisRun(page)
 
 		const moved = page.getByText(`${RUN_PREFIX} unread moved`)
 		await expect(moved).toBeVisible(PAGE_LOAD)
@@ -207,6 +225,7 @@ test.describe('Unread state on the case', () => {
 
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await narrowToThisRun(page)
 
 		const row = page.getByRole('row', {
 			name: new RegExp(`${RUN_PREFIX} unread seen`),
