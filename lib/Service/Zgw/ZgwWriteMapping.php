@@ -25,9 +25,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Support\CallerIdentity;
 
 /**
- * Maps a validated write body inbound and a written object back outbound.
+ * Maps a validated write body inbound (merged over the stored object for a
+ * patch) and a written object back outbound.
  *
  * The mappings and the base URL are asked of the ZGW service, so a service
  * that overrides them writes with its own.
@@ -78,6 +80,26 @@ class ZgwWriteMapping {
 	}//end mapInbound()
 
 	/**
+	 * The English data a create stores: mapped inbound, without the keys that name a stored object.
+	 *
+	 * Direct OpenRegister fields (array fields like documentTypes/caseTypes that Twig cannot handle)
+	 * bypass the inbound mapping and reach the payload unmapped, so the keys that name a stored
+	 * object (`id`, `uuid`, `@self`) are dropped after the mapping.
+	 *
+	 * @param array $enrichedBody  The body the business rules returned
+	 * @param array $mappingConfig The ZGW mapping
+	 *
+	 * @return array The data to store
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function createdData(array $enrichedBody, array $mappingConfig): array {
+		$englishData = $this->mapInbound(enrichedBody: $enrichedBody, mappingConfig: $mappingConfig)['data'];
+
+		return array_diff_key($englishData, CallerIdentity::KEYS);
+	}//end createdData()
+
+	/**
 	 * Map a written object back to the ZGW shape of its route.
 	 *
 	 * @param ResourceWrite $write  The write.
@@ -106,4 +128,38 @@ class ZgwWriteMapping {
 
 		return ['mapped' => $mapped, 'baseUrl' => $baseUrl, 'objectData' => $objectData];
 	}//end outboundFor()
+
+	/**
+	 * The English data an update stores: mapped, merged over the stored object for a patch.
+	 *
+	 * @param ResourceWrite $write      The write, with its body and stored object.
+	 * @param array         $ruleResult The rule result, plus `patch` for a partial update.
+	 *
+	 * @return array The data to save
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function updatedData(ResourceWrite $write, array $ruleResult): array {
+		// Map to English; direct OpenRegister fields bypass the Twig inbound mapping.
+		$inbound = $this->mapInbound(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping);
+		$englishData = $inbound['data'];
+		$englishData['id'] = $write->route->uuid;
+
+		// For partial updates (PATCH), merge with the existing object read above.
+		if ($ruleResult['patch'] === true) {
+			$englishData = (new ZgwPatchMerger())->merge(
+				existingData: $write->existing,
+				body: $write->body,
+				englishData: $englishData,
+				mappingConfig: $write->mapping
+			);
+		}
+
+		// Apply _directFields after PATCH merge to ensure they override correctly.
+		if (empty($inbound['directFields']) === false) {
+			$englishData = array_merge($englishData, $inbound['directFields']);
+		}
+
+		return $englishData;
+	}//end updatedData()
 }//end class

@@ -71,13 +71,39 @@ test.describe('Case map', () => {
 	/**
 	 * The map is the Cases index in its map view. This proves the navigation
 	 * half of OVERVIEW-01a: the map address renders a Leaflet map rather than
-	 * falling through to the dashboard. Which cases it plots is asserted
-	 * against fixed rows in gis-integration.spec.ts. The index map plots the
-	 * current page of rows, not every located case, so "showing all case
-	 * locations" over a large register is not claimed here.
+	 * falling through to the dashboard, and the scenario's AND "cases MUST be
+	 * rendered as markers or polygons depending on geometry type": the rows
+	 * the index reads are answered by `page.route()` (one Point, one Polygon,
+	 * one case without a location), so the test knows what must be drawn. The
+	 * index map plots the current page of rows, not every located case, so
+	 * "showing all case locations" over a large register, clustering at low
+	 * zoom and the auto-fit are not claimed here.
 	 */
 	// @e2e openspec/specs/case-map-overview/spec.md#scenario-overview-01a-display-all-cases-on-map
-	test('the case map renders the Cases index in map view', async ({ page }) => {
+	test('the case map renders the Cases index in map view, a point as a pin and a shape as a path', async ({ page }) => {
+		const rows = [
+			{
+				id: 'e2e-overview-point',
+				title: 'Overview case with a point',
+				status: 'open',
+				geometry: JSON.stringify({ type: 'Point', coordinates: [5.12, 52.09] }),
+			},
+			{
+				id: 'e2e-overview-polygon',
+				title: 'Overview case with a polygon',
+				status: 'open',
+				geometry: {
+					type: 'Polygon',
+					coordinates: [[[4.89, 52.37], [4.9, 52.37], [4.9, 52.38], [4.89, 52.37]]],
+				},
+			},
+			{ id: 'e2e-overview-nowhere', title: 'Overview case without a location', status: 'open' },
+		]
+		await page.route(/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { results: rows, total: rows.length } })
+				: route.fallback(),
+		)
 		await navToRoute(page, '/cases')
 		await page.goto(new URL('?_view=map', page.url()).href)
 		await dismissSupportDialog(page)
@@ -85,6 +111,14 @@ test.describe('Case map', () => {
 			timeout: 30_000,
 		})
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		await expect(
+			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
+			'the point case is drawn as one marker, the unlocated case as none',
+		).toHaveCount(1, { timeout: 15_000 })
+		await expect(
+			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
+			'the polygon case is drawn as one shape',
+		).toHaveCount(1, { timeout: 15_000 })
 	})
 })
 
