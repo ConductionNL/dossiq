@@ -1089,6 +1089,7 @@ OC.L10N.register(
         "Assessed": "Beoordeeld",
         "Assessed at": "Beoordeeld op",
         "Assessed by": "Beoordeeld door",
+        "Assessed by another reviewer": "Beoordeeld door een andere beoordelaar",
         "Assessed high risk": "Hoog ingeschat risico",
         "Assessed on": "Beoordeeld op",
         "Assessed risk:": "Ingeschat risico:",
