@@ -23,6 +23,7 @@ import {
 	getRequestToken,
 	objectId,
 	REGISTER,
+	removeServerMadeWooRows,
 	RUN_PREFIX,
 	seedCase,
 	seedDocument,
@@ -126,6 +127,7 @@ test.describe('Publish a Woo decision from the case', () => {
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+		await removeServerMadeWooRows(api, token, Object.values(cases))
 		await cleanupRunObjects(api, token)
 		await api.fetch(davPath(attachmentName), { method: 'DELETE', headers: { requesttoken: token } })
 		await api.dispose()
