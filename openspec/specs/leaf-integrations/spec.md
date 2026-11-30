@@ -7,9 +7,9 @@ Close Dossiq's remaining OpenRegister leaf-integration gaps by declaration: `con
 
 ### Requirement: REQ-LEAF-101 — Create-from-email templates on case and complaint
 
-Dossiq MUST declare `configuration.mailObjectTemplate` on exactly two schemas in `lib/Settings/dossiq_register.json`: `case` (`title` → `{{subject}}`, `description` → `{{preview}}`, `intakeChannel` → `email`, `startDate` → `{{date}}`, `initiatorDisplayName` → `{{senderName}}`) and `complaint` (`subject` → `{{subject}}`, `description` → `{{preview}}`, `receiptChannel` → `email`, `receiptDate` → `{{date}}`). Every key MUST be a real property of its schema and every value a scalar (`Schema.php::validateMailObjectTemplate` rejects the schema otherwise). The templates MUST NOT prefill any identifying field: `initiatorSourceId`, `initiatorType`, `requester` (case) and `complainant` (complaint) MUST NOT appear as template keys.
+Dossiq MUST declare `configuration.mailObjectTemplate` on exactly one schema in `lib/Settings/dossiq_register.json`: `case` (`title` → `{{subject}}`, `description` → `{{preview}}`, `intakeChannel` → `email`, `startDate` → `{{date}}`, `initiatorDisplayName` → `{{senderName}}`). The work queue consists of cases (Ruben, 24 Nov): it is the case's `Work queue` mail block (`configuration.mailBlocks` key `queue`, `register.d/36-case-mail-blocks.json`), beside the `Case` block, and neither the intake log (`mailIntakeEntry`) nor `complaint` is offered in the Mail panel. Every key of the case template and of each block template MUST be a real property of the case and every value a scalar (`Schema.php::validateMailObjectTemplate` rejects the schema otherwise). A template MUST NOT prefill an identifying field: `initiatorSourceId`, `initiatorType` and `requester` MUST NOT appear as template keys.
 
-Both schemas MUST also carry `mail` in `configuration.linkedTypes`. The Mail sidebar builds its schema list by filtering on `linkedTypes.includes('mail')` and draws the create button per schema in that list, so a template without the sentinel is a button that never appears.
+The case MUST also carry `mail` in `configuration.linkedTypes`. The Mail sidebar builds its schema list by filtering on `linkedTypes.includes('mail')` and draws the create button per schema in that list, so a template without the sentinel is a button that never appears.
 
 `communicationChannel` is NOT a template key, though the change's proposal named it: the property is `format: uri`, and the literal `email` is not a URI.
 
@@ -19,7 +19,7 @@ This requirement covers the Mail-sidebar **button surface only**; the automatic 
 @e2e tests/e2e/leaf-integrations.spec.ts
 
 - **WHEN** a user with access to the Dossiq register opens an email in the Mail sidebar's Actions tab
-- **THEN** the `case` and `complaint` schemas SHALL be offered as create targets
+- **THEN** the `case` schema SHALL be offered as the create target, with its Case and Work queue blocks
 - **AND** no other Dossiq schema SHALL be offered
 
 #### Scenario: Prefill from the email, identity left blank
@@ -33,7 +33,7 @@ This requirement covers the Mail-sidebar **button surface only**; the automatic 
 @e2e tests/e2e/leaf-integrations.spec.ts
 
 - **WHEN** the Dossiq registers are imported into OpenRegister
-- **THEN** both templates SHALL be readable back from the schema store
+- **THEN** the case template SHALL be readable back from the schema store
 
 ### Requirement: REQ-LEAF-102 — Talk is linkable to a case
 
