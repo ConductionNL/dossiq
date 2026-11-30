@@ -30,10 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * Builds and keeps the paths that change a zaak or one of its sub-resources.
@@ -73,15 +71,11 @@ class ZrcWriteParts {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface         $zgwService    The shared ZGW service.
-	 * @param IRequest                    $request       The incoming request.
-	 * @param ZrcCaseParts                $caseParts     The case parts the read routes use.
+	 * @param ZrcCaseParts                $caseParts     The case parts the read routes use, with the ZGW service and request.
 	 * @param ZrcStatusEffectsInterface   $statusEffects The status side effects.
 	 * @param DocumentJoinHomingInterface $joinHoming    The document join homing rule.
 	 */
 	public function __construct(
-		private readonly ZgwServiceInterface $zgwService,
-		private readonly IRequest $request,
 		private readonly ZrcCaseParts $caseParts,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
@@ -97,8 +91,8 @@ class ZrcWriteParts {
 	 */
 	public function updatePath(): ZrcUpdate {
 		return $this->updatePath ??= new ZrcUpdate(
-			zgwService: $this->zgwService,
-			request: $this->request,
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
 			relatedCases: $this->caseParts->relatedCases()
 		);
 	}//end updatePath()
@@ -112,8 +106,8 @@ class ZrcWriteParts {
 	 */
 	public function destroyPath(): ZrcDestroy {
 		return $this->destroyPath ??= new ZrcDestroy(
-			zgwService: $this->zgwService,
-			request: $this->request,
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
 			documentLinks: $this->caseParts->documentLinks(),
 			caseRemoval: $this->caseParts->caseRemoval()
 		);
@@ -128,7 +122,7 @@ class ZrcWriteParts {
 	 */
 	public function createChecks(): ZrcCreateChecks {
 		return $this->createChecks ??= new ZrcCreateChecks(
-			zgwService: $this->zgwService,
+			zgwService: $this->caseParts->zgwService,
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
 			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
@@ -144,8 +138,8 @@ class ZrcWriteParts {
 	 */
 	public function createPath(): ZrcCreate {
 		return $this->createPath ??= new ZrcCreate(
-			zgwService: $this->zgwService,
-			request: $this->request,
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
 			checks: $this->createChecks(),
 			effects: new ZrcCreateEffects(
 				relatedCases: $this->caseParts->relatedCases(),
@@ -166,7 +160,7 @@ class ZrcWriteParts {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $scope) === false) {
+		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {
 			return $this->caseParts->deniedResponse();
 		}
 

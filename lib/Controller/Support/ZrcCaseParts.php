@@ -31,7 +31,6 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -72,16 +71,23 @@ class ZrcCaseParts {
 	private ?ZrcDocumentLinkSync $documentLinks = null;
 
 	/**
+	 * The permission denied answer, built on first use.
+	 *
+	 * @var ZrcPermissionDenied|null
+	 */
+	private ?ZrcPermissionDenied $permissionDenied = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface          $zgwService          The shared ZGW service.
-	 * @param IRequest                     $request             The incoming request.
+	 * @param ZgwServiceInterface          $zgwService          The shared ZGW service (the write paths use it too).
+	 * @param IRequest                     $request             The incoming request (the write paths use it too).
 	 * @param IL10N                        $l10n                The localization service.
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
 	 */
 	public function __construct(
-		private readonly ZgwServiceInterface $zgwService,
-		private readonly IRequest $request,
+		public readonly ZgwServiceInterface $zgwService,
+		public readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly CaseRelationServiceInterface $caseRelationService,
 	) {
@@ -163,12 +169,7 @@ class ZrcCaseParts {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function deniedResponse(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'detail' => $this->l10n->t('You do not have the correct permissions for this action.'),
-				'code' => 'permission_denied',
-			],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
+		$this->permissionDenied ??= new ZrcPermissionDenied(l10n: $this->l10n);
+		return $this->permissionDenied->response();
 	}//end deniedResponse()
 }//end class

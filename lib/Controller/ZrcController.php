@@ -508,8 +508,6 @@ class ZrcController extends ZgwController {
 	 */
 	private function writeParts(): ZrcWriteParts {
 		return $this->writeParts ??= new ZrcWriteParts(
-			zgwService: $this->zgwService,
-			request: $this->request,
 			caseParts: $this->caseParts(),
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming

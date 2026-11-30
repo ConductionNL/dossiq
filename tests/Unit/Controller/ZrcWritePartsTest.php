@@ -54,8 +54,6 @@ class ZrcWritePartsTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$parts = new ZrcWriteParts(
-			zgwService: $zgw,
-			request: $request,
 			caseParts: new ZrcCaseParts(
 				zgwService: $zgw,
 				request: $request,

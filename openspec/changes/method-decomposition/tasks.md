@@ -3328,12 +3328,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         The controller built ten collaborators itself (body checks, related cases, case read access, document links,
         zaak delete, update path, destroy path, create checks, create path, create effects). They are now built in two
         bundles the controller builds on first use: `Controller/Support/ZrcCaseParts` (the parts that read or check
-        one zaak, and the 403 permission_denied answer they share) and `Controller/Support/ZrcWriteParts` (the create,
-        update/patch and delete paths, built on the same case parts, and the ZRC scope check the create checks and the
-        delete route share). Every collaborator is still built once per controller with the same arguments, the
+        one zaak, and the 403 permission_denied answer they share, written once in `ZrcPermissionDenied`) and
+        `Controller/Support/ZrcWriteParts` (the create, update/patch and delete paths, built on the same case parts,
+        and the ZRC scope check the create checks and the delete route share). Every collaborator is still built once per controller with the same arguments, the
         related cases and document links stay one instance per controller, and the constructor is unchanged.
         ZrcController's coupling drops under 13, so its CouplingBetweenObjects suppression is gone; phpmd (both
-        rulesets) reports nothing on the controller or either bundle. The suites that reached a part through the
+        rulesets) reports nothing on the controller or the three new classes; gate-122 (units) adds nothing.
+        `.debt-baseline.json` phpmd.suppressWarnings 140 to 139. The suites that reached a part through the
         controller now reach it through its bundle (`ZrcControllerPartsTest`, `ZrcControllerCoverageTest`,
         `ZrcCaseListsTest`, `ZrcCreateGuardsTest`, `ZrcRelatedCasesTest`); `tests/Unit/Controller` (2,860+) green.
         Own tests: `ZrcControllerPartsTest` (+2: each bundle built once, the write paths stand on the controller's case
