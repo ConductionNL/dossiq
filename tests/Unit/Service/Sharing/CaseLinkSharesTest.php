@@ -299,8 +299,57 @@ final class CaseLinkSharesTest extends TestCase {
 		$this->assertSame(['id' => 7, 'disabled' => true], $shares->pauseLink(linkId: 7, userId: 'ann', paused: true));
 		$this->assertSame(
 			[['revoke', 7, 'ann'], ['revoke', 9, 'ann'], ['setDisabled', 7, 'ann', true]],
-			$this->calls->getArrayCopy()
+			array_values(array_filter($this->calls->getArrayCopy(), static fn (array $call): bool => $call[0] !== 'findAll'))
 		);
+	}
+
+	/**
+	 * A pause writes `paused` onto the share records of that link, and a switch back writes `active`; a revoked record and another link's record are left alone.
+	 *
+	 * @return void
+	 */
+	public function testPauseWritesTheStatusOntoTheShareRecord(): void {
+		$shares = $this->shares(
+			objects: $this->objects(
+				rows: [
+					['id' => 'share-1', 'accessLinkId' => 7, 'status' => 'active'],
+					['id' => 'share-2', 'accessLinkId' => 7, 'status' => 'revoked'],
+					['id' => 'share-3', 'accessLinkId' => 8, 'status' => 'active'],
+				]
+			),
+			links: $this->links()
+		);
+
+		$shares->pauseLink(linkId: 7, userId: 'ann', paused: true);
+		$this->assertSame(
+			[['findAll', ['filters' => ['register' => 5, 'schema' => 9, 'accessLinkId' => 7]]]],
+			$this->callsOf(kind: 'findAll')
+		);
+		$this->assertSame(
+			[['saveObject', ['id' => 'share-1', 'accessLinkId' => 7, 'status' => 'paused'], 5, 9]],
+			$this->callsOf(kind: 'saveObject')
+		);
+
+		$shares->pauseLink(linkId: 7, userId: 'ann', paused: false);
+		$this->assertSame(
+			['id' => 'share-1', 'accessLinkId' => 7, 'status' => 'active'],
+			$this->callsOf(kind: 'saveObject')[1][1]
+		);
+	}
+
+	/**
+	 * A record write that fails is logged; the switched link is still answered.
+	 *
+	 * @return void
+	 */
+	public function testPauseLogsARecordWriteThatFails(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			'CaseLinkShares: the link was switched but its share record was not updated',
+			['linkId' => 7, 'status' => 'paused', 'exception' => 'store down']
+		);
+		$shares = $this->shares(objects: $this->objects(fail: new RuntimeException('store down')), links: $this->links());
+
+		$this->assertSame(['id' => 7, 'disabled' => true], $shares->pauseLink(linkId: 7, userId: 'ann', paused: true));
 	}
 
 	/**

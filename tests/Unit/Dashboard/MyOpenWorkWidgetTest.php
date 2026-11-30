@@ -125,6 +125,34 @@ class MyOpenWorkWidgetTest extends TestCase {
 	}//end testSummarisesCasesAndTasks()
 
 	/**
+	 * The queue hands its items as the rows My work reads, not as objects; the
+	 * widget counts those the same (my-open-work-widget.spec.ts).
+	 *
+	 * @return void
+	 */
+	public function testSummarisesTheSerializedRowsTheQueueAnswers(): void {
+		$rows = array_map(
+			static fn (QueueItem $item): array => ($item->jsonSerialize() + ['deadlineTier' => 'later', 'score' => 1]),
+			[
+				$this->item(source: 'assigned', type: 'case', id: 'c-1', title: 'Kapvergunning', due: '2026-10-20', route: 'CaseDetail'),
+				$this->item(source: 'tasks', type: 'task', id: 't-1', title: 'Advies opvragen', due: '2026-10-11', route: 'TaskDetail'),
+				$this->item(source: 'tasks', type: 'task', id: 't-2', title: 'Besluit opstellen', due: '2026-10-12', route: 'TaskDetail'),
+				$this->item(source: 'tasks', type: 'task', id: 't-3', title: 'Hoorzitting plannen', due: '2026-10-20', route: 'TaskDetail'),
+				$this->item(source: 'assigned', type: 'case', id: 'c-2', title: 'Bouwvergunning', due: '2026-10-15', route: 'CaseDetail'),
+			]
+		);
+		$queue = $this->createMock(originalClassName: PersonalQueueService::class);
+		$queue->method('forPerson')->willReturn(['items' => $rows, 'unavailable' => [], 'total' => 5]);
+
+		$items = $this->widget(queue: $queue)->getItemsV2('handler', null, 7)->getItems();
+
+		$this->assertSame(
+			expected: [['2 open cases on your name', ''], ['3 open tasks', '1 late, 1 today']],
+			actual: array_map(static fn (WidgetItem $item): array => [$item->getTitle(), $item->getSubtitle()], $items)
+		);
+	}//end testSummarisesTheSerializedRowsTheQueueAnswers()
+
+	/**
 	 * Cases held as substitute are counted under the cases row.
 	 *
 	 * @return void
