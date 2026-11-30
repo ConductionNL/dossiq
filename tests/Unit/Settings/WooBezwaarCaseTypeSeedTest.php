@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#requirement-the-bezwaar-case-type-exists-where-the-woo-case-type-does-req-wcs-006
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#requirement-the-bezwaar-case-type-exists-where-the-woo-case-type-does-req-wcs-006
  */
 
 declare(strict_types=1);

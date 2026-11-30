@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Throwable;
  * Answers the documents under review on a case, all of them or the
  * outstanding ones, to a user who may read it.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  */
 class DocumentAssessmentController extends Controller {
 
@@ -77,7 +77,7 @@ class DocumentAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse `{count, documents: [{id, title}]}`, or 401, 403 or 503 with `error` and `message`.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
 	#[NoAdminRequired]
 	public function outstanding(string $id): JSONResponse {
@@ -100,7 +100,7 @@ class DocumentAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse `{count, outstanding, documents: [{id, title, outstanding, assessment}]}`, or 401, 403 or 503 with `error` and `message`.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\WOODocumentAssessmentService;
 /**
  * Lists every document under review on a case with its assessment.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
  */
 class AssessedDocuments implements AssessedDocumentsInterface {
 
@@ -85,7 +85,7 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	 * @return array{count: int, outstanding: int, documents: array<int, array<string, mixed>>} Each document as
 	 *                                                                                        `{id, title, outstanding, assessment}`.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
 	public function forCase(string $caseId): array {
 		$waiting = array_fill_keys(array_column($this->outstanding->forCase(caseId: $caseId)['documents'], 'id'), true);
