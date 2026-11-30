@@ -179,7 +179,8 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			)
 			->willReturn('entry-1');
 
-		$outcome = $this->intake(verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT))->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] vraag'));
+		$outcome = $this->intake(verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT))
+			->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] vraag'));
 
 		self::assertSame(IntakeLog::OUTCOME_QUARANTINED, $outcome);
 	}//end testATagNamingAnUnknownCaseIsPlacedAsUnmatched()

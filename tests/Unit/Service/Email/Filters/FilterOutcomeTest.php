@@ -40,11 +40,11 @@ class FilterOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOutcomeButPassIsDecisive(): void {
-		self::assertTrue((new FilterOutcome())->isDecisive(outcome: FilterOutcome::ACCEPT));
-		self::assertTrue((new FilterOutcome())->isDecisive(outcome: FilterOutcome::REJECT));
-		self::assertTrue((new FilterOutcome())->isDecisive(outcome: FilterOutcome::QUARANTINE));
-		self::assertTrue((new FilterOutcome())->isDecisive(outcome: FilterOutcome::FORWARD));
-		self::assertFalse((new FilterOutcome())->isDecisive(outcome: FilterOutcome::PASS));
+		self::assertTrue(condition: (new FilterOutcome())->isDecisive(outcome: FilterOutcome::ACCEPT));
+		self::assertTrue(condition: (new FilterOutcome())->isDecisive(outcome: FilterOutcome::REJECT));
+		self::assertTrue(condition: (new FilterOutcome())->isDecisive(outcome: FilterOutcome::QUARANTINE));
+		self::assertTrue(condition: (new FilterOutcome())->isDecisive(outcome: FilterOutcome::FORWARD));
+		self::assertFalse(condition: (new FilterOutcome())->isDecisive(outcome: FilterOutcome::PASS));
 	}//end testEveryOutcomeButPassIsDecisive()
 
 	/**
@@ -53,9 +53,9 @@ class FilterOutcomeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownOutcomeIsNotDecisive(): void {
-		self::assertFalse((new FilterOutcome())->isDecisive(outcome: 'drop'));
-		self::assertFalse((new FilterOutcome())->isDecisive(outcome: ''));
-		self::assertFalse((new FilterOutcome())->isDecisive(outcome: 'REJECT'));
+		self::assertFalse(condition: (new FilterOutcome())->isDecisive(outcome: 'drop'));
+		self::assertFalse(condition: (new FilterOutcome())->isDecisive(outcome: ''));
+		self::assertFalse(condition: (new FilterOutcome())->isDecisive(outcome: 'REJECT'));
 	}//end testAnUnknownOutcomeIsNotDecisive()
 
 	/**

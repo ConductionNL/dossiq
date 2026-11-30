@@ -182,8 +182,16 @@ class FilterPipelineOrderTest extends TestCase {
 		$pipeline = new FilterPipeline(
 			logger: new NullLogger(),
 			filters: [
-				$this->filter(name: 'out-of-office', order: 40, verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'out-of-office', reason: 'ooo')),
-				$this->filter(name: 'auto-reply', order: 40, verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'auto-reply', reason: 'auto')),
+				$this->filter(
+					name: 'out-of-office',
+					order: 40,
+					verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'out-of-office', reason: 'ooo')
+				),
+				$this->filter(
+					name: 'auto-reply',
+					order: 40,
+					verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'auto-reply', reason: 'auto')
+				),
 			]
 		);
 
