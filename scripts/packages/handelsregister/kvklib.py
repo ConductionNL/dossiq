@@ -160,9 +160,13 @@ def build_case_type(spec, colours):
             'documentTypes': docs, 'resultTypes': results}, flow
 
 
+# Date fields every case carries itself, so a guard may name them next to the case type's own properties.
+CASE_FIELDS = {'deadline', 'deadlineOpensAt', 'startDate'}
+
+
 def check_references(key, label, guards, actions, props, docs, roles):
     """Refuse a guard or action that names something this case type does not carry."""
-    names = {'field': {p['name'] for p in props}, 'documentType': {d['name'] for d in docs},
+    names = {'field': {p['name'] for p in props} | CASE_FIELDS, 'documentType': {d['name'] for d in docs},
              'roleName': {r['name'] for r in roles}}
     for entry in guards + actions:
         for field, known in names.items():

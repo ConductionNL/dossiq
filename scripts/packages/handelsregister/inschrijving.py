@@ -36,6 +36,12 @@ EENMANSZAAK = {
     'personalData': ['naw', 'bsn'],
     'remedy': REMEDY_BEZWAAR,
     'flowDescription': 'Opgave, afspraak op kantoor, identiteitscontrole, controle en inschrijving of weigering.',
+    'extra': {
+        'deadlineRule': {
+            'opensAt': {'anchor': 'datumIngang', 'offset': '-P7D', 'label': 'Een week voor de start (Hrw 20)'},
+            'terms': [{'anchor': 'datumIngang', 'offset': 'P7D', 'label': 'Uiterlijk een week na de start (Hrw 20)'}],
+        },
+    },
     'properties': common_properties(
         {'name': 'activiteiten', 'definition': 'Activiteiten', 'group': 'Onderneming',
          'description': 'Wat de onderneming doet, in de woorden van de ondernemer.'},
@@ -73,6 +79,12 @@ SAMENWERKINGSVERBAND = {
     'personalData': ['naw', 'bsn'],
     'remedy': REMEDY_BEZWAAR,
     'flowDescription': 'Opgave, afspraak met alle vennoten, identiteitscontrole, UBO-registratie, controle en inschrijving of weigering.',
+    'extra': {
+        'deadlineRule': {
+            'opensAt': {'anchor': 'datumIngang', 'offset': '-P7D', 'label': 'Een week voor de start (Hrw 20)'},
+            'terms': [{'anchor': 'datumIngang', 'offset': 'P7D', 'label': 'Uiterlijk een week na de start (Hrw 20)'}],
+        },
+    },
     'properties': common_properties(
         {'name': 'aantalVennoten', 'definition': 'Aantal vennoten', 'type': 'integer', 'minimum': 2, 'group': 'Onderneming',
          'description': 'Hoeveel vennoten, maten of beherend vennoten het samenwerkingsverband heeft.'},

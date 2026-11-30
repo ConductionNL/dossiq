@@ -6,4 +6,4 @@
 - [x] `deadlineRule` inherited by a child case type.
 - [x] `/api/cases/{id}/terms` answers `rule`; the Terms tab shows the window and the rule rows.
 - [x] Unit tests: window, earliest-of, missing anchor, recompute on update, inherited rule, no rule unchanged.
-- [ ] Follow-up PR: the KvK packages declare the rule (registration window, annual-accounts chain).
+- [x] Follow-up PR: the KvK packages declare the rule (registration window, annual-accounts chain); `DeadlineRulePackagesTest` checks every shipped anchor and the example deadlines.

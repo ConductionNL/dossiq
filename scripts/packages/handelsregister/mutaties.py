@@ -345,13 +345,23 @@ DEPONERING = {
     'remedy': REMEDY_NONE,
     'flowDescription': 'Wachten op de jaarrekening tot de uiterste deponeerdatum, ontvangen en publiceren, of te laat en het signaal aan '
                        'het Openbaar Ministerie.',
+    'extra': {
+        'deadlineRule': {
+            'terms': [
+                {'anchor': 'vaststellingsdatum', 'offset': 'P8D', 'label': 'Deponeren binnen 8 dagen na vaststelling (BW2 394 lid 1)'},
+                {'anchor': 'einddatumBoekjaar', 'offset': 'P12M',
+                 'label': 'Wettelijk uiterlijk 12 maanden na einde boekjaar (BW2 394 lid 3)'},
+            ],
+        },
+    },
     'properties': [
         KVK_NUMBER, HANDELSNAAM, RECHTSVORM,
         {'name': 'boekjaar', 'definition': 'Boekjaar', 'pattern': '^[0-9]{4}$', 'filterable': True, 'group': 'Jaarrekening',
          'description': 'Het boekjaar van de jaarrekening.'},
         date_property('einddatumBoekjaar', 'Einde boekjaar', 'De laatste dag van het boekjaar.', 'Jaarrekening'),
-        date_property('uitersteDeponeerdatum', 'Uiterste deponeerdatum',
-                      'De laatste dag om te deponeren, uiterlijk twaalf maanden na het einde van het boekjaar. Daarna is de jaarrekening te laat.', 'Jaarrekening'),
+        date_property('vaststellingsdatum', 'Datum vaststelling',
+                      'De dag waarop de jaarrekening is vastgesteld, bij ondertekening door alle aandeelhouders-bestuurders de dag van ondertekening.',
+                      'Jaarrekening'),
         {'name': 'grootteklasse', 'definition': 'Grootteklasse', 'group': 'Jaarrekening',
          'enumValues': ['micro', 'klein', 'middelgroot', 'groot'], 'description': 'De grootteklasse die bepaalt welke jaarrekening wordt gedeponeerd.'},
         date_property('datumDeponering', 'Datum deponering', 'De dag waarop de jaarrekening binnenkwam.', 'Jaarrekening'),
@@ -383,7 +393,7 @@ DEPONERING = {
         ('Wacht op deponering', 'Ontvangen', 'Jaarrekening ontvangen', 'Accounts received',
          [{'type': 'requiredDocument', 'documentType': 'Jaarrekening'}, {'type': 'requiredField', 'field': 'datumDeponering'}]),
         ('Wacht op deponering', 'Te laat', 'Te laat markeren', 'Mark as late',
-         [{'type': 'dateReached', 'field': 'uitersteDeponeerdatum', 'after': True}],
+         [{'type': 'dateReached', 'field': 'deadline', 'after': True}],
          [{'type': 'notify', 'roleName': 'Bestuurder',
            'message': 'De jaarrekening is niet gedeponeerd en de uiterste deponeerdatum is voorbij. Deponeer de jaarrekening zo snel mogelijk.'}]),
         ('Te laat', 'Ontvangen', 'Jaarrekening ontvangen', 'Accounts received',

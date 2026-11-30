@@ -316,6 +316,20 @@
       ],
       "remedy": {
         "enabled": false
+      },
+      "deadlineRule": {
+        "terms": [
+          {
+            "anchor": "vaststellingsdatum",
+            "offset": "P8D",
+            "label": "Deponeren binnen 8 dagen na vaststelling (BW2 394 lid 1)"
+          },
+          {
+            "anchor": "einddatumBoekjaar",
+            "offset": "P12M",
+            "label": "Wettelijk uiterlijk 12 maanden na einde boekjaar (BW2 394 lid 3)"
+          }
+        ]
       }
     },
     {
@@ -1363,10 +1377,10 @@
       "group": "Jaarrekening"
     },
     {
-      "id": "a40363c9-28aa-5464-9524-dcf66a14cd4a",
-      "name": "uitersteDeponeerdatum",
-      "definition": "Uiterste deponeerdatum",
-      "description": "De laatste dag om te deponeren, uiterlijk twaalf maanden na het einde van het boekjaar. Daarna is de jaarrekening te laat.",
+      "id": "9503e40c-8cc9-53a7-8252-93edf51049e0",
+      "name": "vaststellingsdatum",
+      "definition": "Datum vaststelling",
+      "description": "De dag waarop de jaarrekening is vastgesteld, bij ondertekening door alle aandeelhouders-bestuurders de dag van ondertekening.",
       "propertyType": "date",
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "order": 6,
