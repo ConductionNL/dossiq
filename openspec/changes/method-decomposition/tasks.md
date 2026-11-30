@@ -3366,3 +3366,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         way round; seen red with `unarchive` left on `caseActs#`) and
         `tests/Unit/Controller/Support/CaseActCallsTest` (3: the guard runs before the act, the reader, a refusal
         and a failure answered).
+  - [x] 8gv Four more stateless readers are instances, as in 8fg and 8fj: `Support/FilledValue::isFilled()`,
+        `Queue/JsonPreference::decode()`, `FrozenRecord/CanonicalValue::formOf()` and every reading of
+        `Transitions/StatusPublicLabels` (`publicLabelOf()`, `publicDescriptionOf()`, `textOf()`, `labelOnCase()`,
+        `descriptionOnCase()`; its two constants stay). Their callers (`DerivedStatusEvaluator::isPresent()`,
+        `CaseCompleteness::isAnswered()`, `QueueViewPreferences::storedHidden()`, `PersonalStageService::all()`,
+        `RecordSeal::hash()`, `FrozenRecordGuard::same()` and `Portal/CaseSteps::fold()`) call them as
+        `(new X())->...`, so the seven method-level StaticAccess suppressions that only covered these four classes are
+        removed (`@SuppressWarnings(PHPMD.*)` in `lib/` 153 to 146; `.debt-baseline.json` 156 to 146). No behaviour
+        changes. phpmd: no finding on the eleven files under `phpmd.xml`. Characterisation, green before and after:
+        `FilledValueTest`, `JsonPreferenceTest`, `CanonicalValueTest`, `StatusPublicLabelsTest` (now through an
+        instance) and the suites of the callers (48 files, 317 tests). `StatelessReadersTest` now also holds these four
+        to no static method.

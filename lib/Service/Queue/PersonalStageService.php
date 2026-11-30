@@ -117,7 +117,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) JsonPreference is a stateless reader shared by the queue preference stores.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function all(string $userId): array {
 		try {
@@ -131,7 +131,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 			$raw = '';
 		}
 
-		$decoded = JsonPreference::decode(raw: $raw);
+		$decoded = (new JsonPreference())->decode(raw: $raw);
 
 		$stages = [];
 		foreach ($decoded as $caseId => $stage) {

@@ -182,17 +182,14 @@ class CaseSteps {
 	 *
 	 * @return array<int, array{label: string, description: string, ids: array<int, string>}> The steps.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) StatusPublicLabels::publicLabelOf()
-	 * is the one reader of a status type's public label, and it is static so
-	 * that the portal, the status page and this folding cannot come to
-	 * disagree about what a status is called in public.
-	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function fold(array $statusTypes): array {
-		$steps = [];
+		$labels = new StatusPublicLabels();
+		$steps  = [];
 		foreach ($statusTypes as $row) {
-			$label = StatusPublicLabels::publicLabelOf(statusType: $row);
+			$label = $labels->publicLabelOf(statusType: $row);
 			if ($label === '') {
 				continue;
 			}
@@ -205,7 +202,7 @@ class CaseSteps {
 
 			$steps[] = [
 				'label'       => $label,
-				'description' => StatusPublicLabels::publicDescriptionOf(statusType: $row),
+				'description' => $labels->publicDescriptionOf(statusType: $row),
 				'ids'         => [$this->idOf(row: $row)],
 			];
 		}//end foreach

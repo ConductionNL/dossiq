@@ -25,10 +25,10 @@ use PHPUnit\Framework\TestCase;
 class CanonicalValueTest extends TestCase {
 
 	public function testScalarsPassThroughUntouched(): void {
-		self::assertSame('x', CanonicalValue::formOf(value: 'x'));
-		self::assertSame(3, CanonicalValue::formOf(value: 3));
-		self::assertNull(CanonicalValue::formOf(value: null));
-		self::assertFalse(CanonicalValue::formOf(value: false));
+		self::assertSame('x', (new CanonicalValue())->formOf(value: 'x'));
+		self::assertSame(3, (new CanonicalValue())->formOf(value: 3));
+		self::assertNull((new CanonicalValue())->formOf(value: null));
+		self::assertFalse((new CanonicalValue())->formOf(value: false));
 	}//end testScalarsPassThroughUntouched()
 
 	public function testMapsAreSortedByKeyAtEveryDepthAndListsKeepTheirOrder(): void {
@@ -43,7 +43,7 @@ class CanonicalValueTest extends TestCase {
 			'9' => 'nine',
 		];
 
-		$canonical = CanonicalValue::formOf(value: $value);
+		$canonical = (new CanonicalValue())->formOf(value: $value);
 
 		// SORT_STRING: '10' sorts before '9', and both before letters.
 		self::assertSame(['10', '9', 'alpha', 'zeta'], array_map('strval', array_keys($canonical)));
@@ -56,12 +56,12 @@ class CanonicalValueTest extends TestCase {
 		$two = ['a' => true, 'b' => ['c' => [2, 1], 'd' => 1]];
 
 		self::assertSame(
-			json_encode(CanonicalValue::formOf(value: $one)),
-			json_encode(CanonicalValue::formOf(value: $two))
+			json_encode((new CanonicalValue())->formOf(value: $one)),
+			json_encode((new CanonicalValue())->formOf(value: $two))
 		);
 		self::assertNotSame(
-			json_encode(CanonicalValue::formOf(value: ['c' => [1, 2]])),
-			json_encode(CanonicalValue::formOf(value: ['c' => [2, 1]]))
+			json_encode((new CanonicalValue())->formOf(value: ['c' => [1, 2]])),
+			json_encode((new CanonicalValue())->formOf(value: ['c' => [2, 1]]))
 		);
 	}//end testTwoOrderingsOfOneMapHaveOneCanonicalForm()
 }//end class

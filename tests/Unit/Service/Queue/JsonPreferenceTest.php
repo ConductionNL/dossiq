@@ -35,11 +35,11 @@ class JsonPreferenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecode(): void {
-		$this->assertSame(['sort' => 'deadline', 'hidden' => ['mentions']], JsonPreference::decode('{"sort":"deadline","hidden":["mentions"]}'));
-		$this->assertSame(['a', 'b'], JsonPreference::decode('["a","b"]'));
-		$this->assertSame([], JsonPreference::decode('   '));
-		$this->assertSame([], JsonPreference::decode('"deadline"'));
-		$this->assertSame([], JsonPreference::decode('42'));
-		$this->assertSame([], JsonPreference::decode('{broken'));
+		$this->assertSame(['sort' => 'deadline', 'hidden' => ['mentions']], (new JsonPreference())->decode('{"sort":"deadline","hidden":["mentions"]}'));
+		$this->assertSame(['a', 'b'], (new JsonPreference())->decode('["a","b"]'));
+		$this->assertSame([], (new JsonPreference())->decode('   '));
+		$this->assertSame([], (new JsonPreference())->decode('"deadline"'));
+		$this->assertSame([], (new JsonPreference())->decode('42'));
+		$this->assertSame([], (new JsonPreference())->decode('{broken'));
 	}//end testDecode()
 }//end class

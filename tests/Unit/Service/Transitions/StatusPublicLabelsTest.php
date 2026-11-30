@@ -58,7 +58,7 @@ class StatusPublicLabelsTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'We check your application',
-			actual: StatusPublicLabels::publicLabelOf(statusType: $status)
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: $status)
 		);
 	}//end testDeclaredLabelWins()
 
@@ -70,7 +70,7 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testLabelFallsBackToTheName(): void {
 		$this->assertSame(
 			expected: 'Ontvangen',
-			actual: StatusPublicLabels::publicLabelOf(statusType: ['name' => 'Ontvangen'])
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: ['name' => 'Ontvangen'])
 		);
 	}//end testLabelFallsBackToTheName()
 
@@ -91,7 +91,7 @@ class StatusPublicLabelsTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'In behandeling',
-			actual: StatusPublicLabels::publicLabelOf(statusType: $status)
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: $status)
 		);
 	}//end testBlankLabelFallsBackToTheName()
 
@@ -103,7 +103,7 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testAnEmptyRowReadsAsNothing(): void {
 		$this->assertSame(
 			expected: '',
-			actual: StatusPublicLabels::publicLabelOf(statusType: [])
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: [])
 		);
 	}//end testAnEmptyRowReadsAsNothing()
 
@@ -120,7 +120,7 @@ class StatusPublicLabelsTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'You do not have to do anything right now.',
-			actual: StatusPublicLabels::publicDescriptionOf(statusType: $status)
+			actual: (new StatusPublicLabels())->publicDescriptionOf(statusType: $status)
 		);
 	}//end testDeclaredDescriptionIsShown()
 
@@ -139,7 +139,7 @@ class StatusPublicLabelsTest extends TestCase {
 
 		$this->assertSame(
 			expected: '',
-			actual: StatusPublicLabels::publicDescriptionOf(statusType: $status)
+			actual: (new StatusPublicLabels())->publicDescriptionOf(statusType: $status)
 		);
 	}//end testDescriptionNeverFallsBackToTheInternalOne()
 
@@ -157,11 +157,11 @@ class StatusPublicLabelsTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'We check your application',
-			actual: StatusPublicLabels::labelOnCase(case: $case)
+			actual: (new StatusPublicLabels())->labelOnCase(case: $case)
 		);
 		$this->assertSame(
 			expected: 'You hear from us within two weeks.',
-			actual: StatusPublicLabels::descriptionOnCase(case: $case)
+			actual: (new StatusPublicLabels())->descriptionOnCase(case: $case)
 		);
 	}//end testTheCaseCarriesTheLabel()
 
@@ -174,23 +174,23 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testALanguageMapReadsAsText(): void {
 		$this->assertSame(
 			expected: 'Ontvangen',
-			actual: StatusPublicLabels::publicLabelOf(statusType: ['publicLabel' => ['en' => 'Received', 'nl' => 'Ontvangen']])
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: ['publicLabel' => ['en' => 'Received', 'nl' => 'Ontvangen']])
 		);
 		$this->assertSame(
 			expected: 'Received',
-			actual: StatusPublicLabels::publicLabelOf(statusType: ['publicLabel' => ['nl' => ' ', 'en' => 'Received']])
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: ['publicLabel' => ['nl' => ' ', 'en' => 'Received']])
 		);
 		$this->assertSame(
 			expected: 'Ontvangst',
-			actual: StatusPublicLabels::publicLabelOf(statusType: ['publicLabel' => [], 'name' => ['nl' => 'Ontvangst']]),
+			actual: (new StatusPublicLabels())->publicLabelOf(statusType: ['publicLabel' => [], 'name' => ['nl' => 'Ontvangst']]),
 			message: 'an empty map falls back to the name, like an empty string'
 		);
 		$this->assertSame(
 			expected: 'Uw verzoek is binnen.',
-			actual: StatusPublicLabels::publicDescriptionOf(statusType: ['publicDescription' => ['nl' => 'Uw verzoek is binnen.']])
+			actual: (new StatusPublicLabels())->publicDescriptionOf(statusType: ['publicDescription' => ['nl' => 'Uw verzoek is binnen.']])
 		);
-		$this->assertSame(expected: '', actual: StatusPublicLabels::textOf(value: ['nl' => ['nested']]));
-		$this->assertSame(expected: '', actual: StatusPublicLabels::textOf(value: 42));
+		$this->assertSame(expected: '', actual: (new StatusPublicLabels())->textOf(value: ['nl' => ['nested']]));
+		$this->assertSame(expected: '', actual: (new StatusPublicLabels())->textOf(value: 42));
 	}//end testALanguageMapReadsAsText()
 
 	/**
@@ -204,11 +204,11 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testACaseWithoutTheFieldsReadsAsNothing(): void {
 		$this->assertSame(
 			expected: '',
-			actual: StatusPublicLabels::labelOnCase(case: ['identifier' => '2026-0001'])
+			actual: (new StatusPublicLabels())->labelOnCase(case: ['identifier' => '2026-0001'])
 		);
 		$this->assertSame(
 			expected: '',
-			actual: StatusPublicLabels::descriptionOnCase(case: ['identifier' => '2026-0001'])
+			actual: (new StatusPublicLabels())->descriptionOnCase(case: ['identifier' => '2026-0001'])
 		);
 	}//end testACaseWithoutTheFieldsReadsAsNothing()
 
@@ -220,10 +220,10 @@ class StatusPublicLabelsTest extends TestCase {
 	public function testTheReadersLanguageWinsOverDutch(): void {
 		$map = ['de' => 'Eingang', 'nl' => 'Ontvangen', 'en' => 'Received'];
 
-		self::assertSame('Received', StatusPublicLabels::textOf(value: $map, language: 'en'));
-		self::assertSame('Received', StatusPublicLabels::textOf(value: $map, language: 'en_GB'));
-		self::assertSame('Ontvangen', StatusPublicLabels::textOf(value: $map, language: 'fr'));
-		self::assertSame('Ontvangen', StatusPublicLabels::textOf(value: $map));
-		self::assertSame('Eingang', StatusPublicLabels::textOf(value: ['de' => 'Eingang', 'en' => ' '], language: 'en'));
+		self::assertSame('Received', (new StatusPublicLabels())->textOf(value: $map, language: 'en'));
+		self::assertSame('Received', (new StatusPublicLabels())->textOf(value: $map, language: 'en_GB'));
+		self::assertSame('Ontvangen', (new StatusPublicLabels())->textOf(value: $map, language: 'fr'));
+		self::assertSame('Ontvangen', (new StatusPublicLabels())->textOf(value: $map));
+		self::assertSame('Eingang', (new StatusPublicLabels())->textOf(value: ['de' => 'Eingang', 'en' => ' '], language: 'en'));
 	}//end testTheReadersLanguageWinsOverDutch()
 }//end class

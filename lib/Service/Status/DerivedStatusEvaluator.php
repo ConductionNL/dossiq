@@ -222,14 +222,14 @@ class DerivedStatusEvaluator {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FilledValue is the one stateless filled-in check shared with intake completeness.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isPresent(mixed $value): bool {
 		if ($value === null || $value === false) {
 			return false;
 		}
 
-		return FilledValue::isFilled(value: $value);
+		return (new FilledValue())->isFilled(value: $value);
 	}//end isPresent()
 
 	/**

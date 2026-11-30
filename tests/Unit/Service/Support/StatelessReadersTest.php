@@ -27,11 +27,15 @@ use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\SerialisedObject;
 use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
+use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
+use OCA\Dossiq\Service\Queue\JsonPreference;
 use OCA\Dossiq\Service\Routing\RoutingNote;
+use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -46,6 +50,10 @@ use ReflectionClass;
  * @covers \OCA\Dossiq\Listener\Support\SerialisedObject
  * @covers \OCA\Dossiq\Controller\Support\SignedIn
  * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @covers \OCA\Dossiq\Service\Support\FilledValue
+ * @covers \OCA\Dossiq\Service\Queue\JsonPreference
+ * @covers \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
+ * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -101,6 +109,10 @@ final class StatelessReadersTest extends TestCase {
 			SerialisedObject::class,
 			SignedIn::class,
 			StandardProtocolPaths::class,
+			FilledValue::class,
+			JsonPreference::class,
+			CanonicalValue::class,
+			StatusPublicLabels::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
