@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Email\OutboundCaseMail;
 use OCA\Dossiq\Service\Email\OutboundState;
 use OCA\Dossiq\Service\Email\RecipientAllowlist;
 use OCA\Dossiq\Service\Email\SenderIdentity;
+use OCA\Dossiq\Service\Term\FirstResponseOnSend;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\OptOutGate;
@@ -222,6 +223,7 @@ class CaseEmailServiceTest extends TestCase {
 		array $caseRecord = ['identifier' => '2026-0001', 'title' => 'Dakkapel'],
 		?CaseTimeline $timeline = null,
 		?array $template = null,
+		?FirstResponseOnSend $firstResponse = null,
 	): CaseEmailService {
 		$this->accounts = [['id' => 7, 'name' => 'Zaken', 'email' => $fromAddress]];
 		$this->appConfig
@@ -257,6 +259,7 @@ class CaseEmailServiceTest extends TestCase {
 				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
 			),
 			timeline: ($timeline ?? $this->createMock(originalClassName: CaseTimeline::class)),
+			firstResponse: $firstResponse,
 		);
 	}//end serviceWithCase()
 
@@ -318,6 +321,53 @@ class CaseEmailServiceTest extends TestCase {
 
 		$this->assertSame('TEAM@partner.nl', $result['to']);
 	}//end testSendEmailAllowsRecipientOnConfiguredAllowlist()
+
+	/**
+	 * A worker's case mail that went out is offered as the case's first response, with the case it read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	public function testASentCaseMailIsOfferedAsTheFirstResponse(): void {
+		$case = ['identifier' => '2026-0001', 'title' => 'Dakkapel', 'email' => 'aanvrager@example.nl'];
+		$firstResponse = $this->createMock(originalClassName: FirstResponseOnSend::class);
+		$firstResponse->expects($this->once())->method('recordIfFirst')
+			->with('case-1', $case, 'aanvrager@example.nl', $this->isInstanceOf(\DateTimeImmutable::class))
+			->willReturn(['status' => 'met', 'overrunDays' => 0]);
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '*',
+			caseRecord: $case,
+			firstResponse: $firstResponse,
+		);
+
+		$result = $service->sendEmail(caseId: 'case-1', to: 'aanvrager@example.nl', subject: 'Uw aanvraag', body: 'Tekst');
+
+		$this->assertSame(expected: 'aanvrager@example.nl', actual: $result['to']);
+	}//end testASentCaseMailIsOfferedAsTheFirstResponse()
+
+	/**
+	 * A refused mail is no first response.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMailIsNoFirstResponse(): void {
+		$firstResponse = $this->createMock(originalClassName: FirstResponseOnSend::class);
+		$firstResponse->expects($this->never())->method('recordIfFirst');
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '@gemeente.nl',
+			firstResponse: $firstResponse,
+		);
+
+		try {
+			$service->sendEmail(caseId: 'case-1', to: 'attacker@evil.example', subject: 'Hallo', body: 'Tekst');
+			$this->fail(message: 'An off-list recipient was sent to');
+		} catch (\RuntimeException) {
+			$this->addToAssertionCount(count: 1);
+		}
+	}//end testARefusedMailIsNoFirstResponse()
 
 	/**
 	 * A malformed recipient is refused before the allow-list is read, and nothing leaves.
