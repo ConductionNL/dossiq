@@ -3170,3 +3170,43 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         saves nothing; a failure logged and a 400), seen red with the decidiq branch of the store dropped.
         `tests/Unit/Service/Zgw`, `tests/Unit/Controller`, `tests/Unit/Middleware` and the `ZgwService*Test` files
         (3,301) green after.
+  - [x] 8zg5 `ZgwService` (the same four class-level suppressions; 1,641 lines). The create of one object leaves it:
+        the body read, the business rules asked (a refusal is their validation error), the accepted body mapped
+        inbound without the keys that name a stored object; a new besluit goes to decidiq when decidiq carries it
+        (REQ-BRC-022), a refused delegation a 503 with nothing stored (REQ-PDCD-002); everything else saved in the
+        mapping's register and schema; announced and answered outbound with a 201; any failure logged as
+        `ZGW create error: …` and answered 400. The create and the update (8zg4) now share one class each, so the
+        maintainability gate finds no duplicated fragment between them: `create()` and 8zg4's `update()` live in
+        `Service/Zgw/ZgwResourceWrite` (one shared step reads the body and asks the rules); `storeCreated()`,
+        `storeInDecidiq()`, `createdResponse()` and 8zg4's store and answer live in `Service/Zgw/ZgwWriteStore`;
+        the update's data build (`updatedData()`) and the create's (`createdData()`: the inbound mapping and the
+        dropped keys) live in `Service/Zgw/ZgwWriteMapping`. `ZgwResourceUpdate` and `ZgwUpdateStore` are gone. The
+        decidiq store lookup is handed over as a closure and still asked when the object is stored, inside the
+        create's failure handling, as before. 1,641 lines to 1,534. phpmd: no new finding under both rulesets (every
+        class at or under the coupling limit). Characterisation, green on the old service and unchanged after:
+        `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every create, update and patch path),
+        `ZgwServiceDecisionToDecidiqTest`, `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own
+        test: `tests/Unit/Service/Zgw/ZgwResourceWriteTest` (8; it replaces `ZgwResourceUpdateTest`: an accepted
+        create mapped without `uuid`, saved, announced and a 201 with the decidiq lookup asked once; a new besluit
+        written to decidiq and a refused delegation a 503 with nothing announced; a refused create never asks
+        decidiq; a failing create logged and a 400; and 8zg4's four update cases, an update keeping its direct
+        fields as sent), seen red with the stored object's keys no longer dropped.
+  - [x] 8zr2 `ZrcController` (five class-level suppressions; 1,089 lines, class 1,015 against phpmd's 1,000). The update
+        and patch path after its refusals leaves it: the stored resource's zaak-closed state resolved (zrc-007), the
+        shared handler's update, a successful join answering its immutable aardRelatieWeergave (zrc-004b/c) and a zaak
+        routing its inbound relevanteAndereZaken through the guarded relation service and re-emitting them.
+        `applyUpdate()` and `enrichUpdated()` move unchanged to `Controller/Support/ZrcUpdate` (`applyUpdate()`; three
+        constructor parameters: the ZGW service, the request and the controller's `ZrcRelatedCases`; it builds its own
+        `ZrcClosedCaseState` and `ZrcJoinAnswer`), built on first use. The controller keeps `update()`, `patch()` and
+        `updateRefusal()` (token, zaken.bijwerken, the zaak body checks); its `closedState()` accessor goes, as nothing
+        else in it reads the closed state since 8zr1. 1,089 lines to 1,033. The five suppressions stay: phpmd over the
+        whole of `lib` (as `composer phpmd` runs it) counts the two traits' lines into the class, 1,015 against its
+        1,000, although the file alone measures under it; the others are CouplingBetweenObjects 23,
+        ExcessiveClassComplexity 80, TooManyMethods 39, TooManyPublicMethods 17. phpmd: no new finding. Characterisation, green on the old
+        controller first and unchanged after: `ZrcWritePathTest`, `ZrcControllerContractTest` (10),
+        `ZrcControllerCoverageTest` (21; `testEnrichUpdatedPassesOtherResourcesThrough` now reaches the same method on
+        the helper the controller builds, as 8gm did for the closed state). Own test:
+        `tests/Unit/Controller/Support/ZrcUpdateTest` (4: a patch reaches the handler as partial with the closed state,
+        a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
+        in and out and a refused relation is the answer), seen red with the status check dropped.
+        `tests/Unit/Controller` (2,789) green after.

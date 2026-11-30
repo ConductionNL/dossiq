@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for ZgwResourceUpdate and ZgwUpdateStore: the update of one stored ZGW object.
+ * Tests for ZgwResourceWrite and ZgwWriteStore: the create and update of one ZGW object.
  *
  * @category  Tests
  * @package   OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -25,13 +25,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
-use OCA\Dossiq\Service\Zgw\ZgwResourceUpdate;
-use OCA\Dossiq\Service\Zgw\ZgwUpdateStore;
+use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
+use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -42,13 +43,13 @@ use RuntimeException;
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceUpdate
- * @covers \OCA\Dossiq\Service\Zgw\ZgwUpdateStore
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-final class ZgwResourceUpdateTest extends TestCase {
+final class ZgwResourceWriteTest extends TestCase {
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -60,13 +61,13 @@ final class ZgwResourceUpdateTest extends TestCase {
 	private array $steps = [];
 
 	/**
-	 * The update over a store, rules and ZGW service that record each step.
+	 * The writer over a store, rules and ZGW service that record each step.
 	 *
 	 * @param array|null $refusal The rule result a refusing rule answers, or null to accept.
 	 *
-	 * @return ZgwResourceUpdate
+	 * @return ZgwResourceWrite
 	 */
-	private function updater(?array $refusal = null): ZgwResourceUpdate {
+	private function writer(?array $refusal = null): ZgwResourceWrite {
 		$steps = &$this->steps;
 		$store = new class($steps) {
 			/**
@@ -83,7 +84,7 @@ final class ZgwResourceUpdateTest extends TestCase {
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options): array {
 				$this->steps[] = ['save', $object];
-				return $object;
+				return $object + ['id' => 'nieuw-1'];
 			}
 		};
 
@@ -91,7 +92,7 @@ final class ZgwResourceUpdateTest extends TestCase {
 		$rules->method('validate')->willReturnCallback(
 			function () use (&$steps, $refusal): array {
 				$steps[] = ['validate'];
-				$accepted = ['valid' => true, 'status' => 200, 'enrichedBody' => ['naam' => 'Nieuw', '_directFields' => ['tags' => ['a']]]];
+				$accepted = ['valid' => true, 'status' => 200, 'enrichedBody' => ['naam' => 'Nieuw', '_directFields' => ['tags' => ['a'], 'uuid' => 'kaping']]];
 				return ($refusal ?? $accepted);
 			}
 		);
@@ -120,26 +121,126 @@ final class ZgwResourceUpdateTest extends TestCase {
 		$zgw->method('getLogger')->willReturn($logger);
 
 		$mapping = new ZgwWriteMapping(zgw: $zgw);
-		return new ZgwResourceUpdate(
+		return new ZgwResourceWrite(
 			zgw: $zgw,
 			rules: new ZgwWriteRules(zgw: $zgw, rules: $rules, objectService: $store),
 			mapping: $mapping,
-			store: new ZgwUpdateStore(zgw: $zgw, mapping: $mapping, objectService: $store)
+			store: new ZgwWriteStore(zgw: $zgw, mapping: $mapping, objectService: $store)
 		);
-	}//end updater()
+	}//end writer()
+
+	/**
+	 * A POST of a zaak.
+	 *
+	 * @return array{0: ResourceWrite, 1: RuleFlags}
+	 */
+	private function createWrite(): array {
+		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken');
+		return [
+			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's']),
+			new RuleFlags(action: 'create', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true),
+		];
+	}//end createWrite()
+
+	/**
+	 * Accepted: mapped without the keys that name a stored object, saved in the mapped schema, announced, 201.
+	 *
+	 * @return void
+	 */
+	public function testAnAcceptedCreateIsMappedSavedAnnouncedAndCreated(): void {
+		[$write, $flags] = $this->createWrite();
+		$asked    = 0;
+		$decidiq  = function () use (&$asked): ?DecidiqDecisionStore {
+			$asked++;
+			return null;
+		};
+		$response = $this->writer()->create(draft: $write, flags: $flags, decidiq: $decidiq);
+
+		$saved = ['name' => 'Nieuw', 'tags' => ['a']];
+		self::assertSame(expected: 201, actual: $response->getStatus());
+		self::assertSame(expected: ['zgw' => $saved + ['id' => 'nieuw-1']], actual: $response->getData());
+		self::assertSame(expected: 1, actual: $asked);
+		self::assertSame(
+			expected: [['validate'], ['save', $saved], ['notify', 'create', 'https://host/zaken/nieuw-1']],
+			actual: $this->steps
+		);
+	}//end testAnAcceptedCreateIsMappedSavedAnnouncedAndCreated()
+
+	/**
+	 * A new besluit decidiq carries is written there; a refused delegation is a 503 and nothing is stored or announced.
+	 *
+	 * @return void
+	 */
+	public function testANewBesluitGoesToDecidiqAndFailsClosed(): void {
+		[$write, $flags] = $this->createWrite();
+		$decidiq = $this->createMock(originalClassName: DecidiqDecisionStore::class);
+		$decidiq->method('write')->willReturnOnConsecutiveCalls(
+			['id' => 'besluit-1', 'heldBy' => 'decidiq'],
+			self::throwException(exception: new RuntimeException(message: 'geweigerd'))
+		);
+
+		$created = $this->writer()->create(draft: $write, flags: $flags, decidiq: static fn (): DecidiqDecisionStore => $decidiq);
+		self::assertSame(expected: 201, actual: $created->getStatus());
+		self::assertSame(expected: 'decidiq', actual: $created->getData()['zgw']['heldBy']);
+
+		$refused = $this->writer()->create(draft: $write, flags: $flags, decidiq: static fn (): DecidiqDecisionStore => $decidiq);
+		self::assertSame(expected: 503, actual: $refused->getStatus());
+		self::assertStringEndsWith(suffix: 'geweigerd', string: $refused->getData()['detail']);
+		self::assertSame(
+			expected: [
+				['validate'],
+				['notify', 'create', 'https://host/zaken/besluit-1'],
+				['validate'],
+				['log', 'ZgwService: decidiq did not store the besluit'],
+			],
+			actual: $this->steps
+		);
+	}//end testANewBesluitGoesToDecidiqAndFailsClosed()
+
+	/**
+	 * Refused: the rule's status and error; the decidiq lookup is never asked and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testARefusedCreateStoresNothing(): void {
+		[$write, $flags] = $this->createWrite();
+		$decidiq  = static fn (): ?DecidiqDecisionStore => throw new RuntimeException(message: 'asked');
+		$refusal  = ['valid' => false, 'status' => 400, 'detail' => 'nee'];
+		$response = $this->writer(refusal: $refusal)->create(draft: $write, flags: $flags, decidiq: $decidiq);
+
+		self::assertSame(expected: 400, actual: $response->getStatus());
+		self::assertSame(expected: ['refused' => 'nee'], actual: $response->getData());
+		self::assertSame(expected: [['validate']], actual: $this->steps);
+	}//end testARefusedCreateStoresNothing()
+
+	/**
+	 * A failure while storing is logged and answered 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCreateIsLoggedAndABadRequest(): void {
+		[$write, $flags] = $this->createWrite();
+		$decidiq  = static fn (): ?DecidiqDecisionStore => throw new RuntimeException(message: 'decidiq down');
+		$response = $this->writer()->create(draft: $write, flags: $flags, decidiq: $decidiq);
+
+		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		self::assertSame(expected: 400, actual: $response->getStatus());
+		self::assertSame(expected: ['detail' => 'decidiq down'], actual: $response->getData());
+		self::assertSame(expected: [['validate'], ['log', 'ZGW create error: decidiq down']], actual: $this->steps);
+	}//end testAFailingCreateIsLoggedAndABadRequest()
 
 	/**
 	 * A PUT of zaak 1.
 	 *
 	 * @return array{0: ResourceWrite, 1: RuleFlags}
 	 */
-	private function write(): array {
+	private function updateWrite(): array {
 		$route = new ResourceRoute(request: $this->createMock(originalClassName: IRequest::class), api: 'zaken', resource: 'zaken', uuid: self::UUID);
 		return [
 			new ResourceWrite(route: $route, mapping: ['sourceRegister' => 'r', 'sourceSchema' => 's'], existing: ['id' => 1]),
 			new RuleFlags(action: 'update', parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true),
 		];
-	}//end write()
+	}//end updateWrite()
 
 	/**
 	 * Accepted: mapped with its id and direct fields, saved in the mapped schema, announced and answered outbound.
@@ -147,15 +248,16 @@ final class ZgwResourceUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptedUpdateIsMappedSavedAnnouncedAndAnswered(): void {
-		[$write, $flags] = $this->write();
+		[$write, $flags] = $this->updateWrite();
 		$asked    = 0;
 		$records  = function () use (&$asked): ?DecidiqBesluitRecords {
 			$asked++;
 			return null;
 		};
-		$response = $this->updater()->update(draft: $write, flags: $flags, records: $records);
+		$response = $this->writer()->update(draft: $write, flags: $flags, records: $records);
 
-		$saved = ['name' => 'Nieuw', 'tags' => ['a'], 'id' => self::UUID];
+		// An update keeps the direct fields as sent; only a create drops the keys that name a stored object.
+		$saved = ['name' => 'Nieuw', 'tags' => ['a'], 'uuid' => 'kaping', 'id' => self::UUID];
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: ['zgw' => $saved], actual: $response->getData());
 		self::assertSame(expected: 1, actual: $asked);
@@ -171,14 +273,14 @@ final class ZgwResourceUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testABesluitDecidiqHoldsIsSavedThere(): void {
-		[$write, $flags] = $this->write();
+		[$write, $flags] = $this->updateWrite();
 		$decidiq = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$decidiq->method('find')->willReturn(['id' => self::UUID]);
 		$decidiq->expects($this->once())->method('save')->willReturnCallback(
 			static fn (string $uuid, array $besluit): array => $besluit + ['heldBy' => 'decidiq']
 		);
 
-		$response = $this->updater()->update(draft: $write, flags: $flags, records: static fn (): DecidiqBesluitRecords => $decidiq);
+		$response = $this->writer()->update(draft: $write, flags: $flags, records: static fn (): DecidiqBesluitRecords => $decidiq);
 
 		self::assertSame(expected: 'decidiq', actual: $response->getData()['zgw']['heldBy']);
 		self::assertSame(expected: [['validate'], ['notify', 'update', 'https://host/zaken/' . self::UUID]], actual: $this->steps);
@@ -190,10 +292,10 @@ final class ZgwResourceUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUpdateStoresNothing(): void {
-		[$write, $flags] = $this->write();
+		[$write, $flags] = $this->updateWrite();
 		$records  = static fn (): ?DecidiqBesluitRecords => throw new RuntimeException(message: 'asked');
 		$refusal  = ['valid' => false, 'status' => 400, 'detail' => 'nee'];
-		$response = $this->updater(refusal: $refusal)->update(draft: $write, flags: $flags, records: $records);
+		$response = $this->writer(refusal: $refusal)->update(draft: $write, flags: $flags, records: $records);
 
 		self::assertSame(expected: 400, actual: $response->getStatus());
 		self::assertSame(expected: ['refused' => 'nee'], actual: $response->getData());
@@ -206,9 +308,9 @@ final class ZgwResourceUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingUpdateIsLoggedAndABadRequest(): void {
-		[$write, $flags] = $this->write();
+		[$write, $flags] = $this->updateWrite();
 		$records  = static fn (): ?DecidiqBesluitRecords => throw new RuntimeException(message: 'decidiq down');
-		$response = $this->updater()->update(draft: $write, flags: $flags, records: $records);
+		$response = $this->writer()->update(draft: $write, flags: $flags, records: $records);
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);
 		self::assertSame(expected: 400, actual: $response->getStatus());
