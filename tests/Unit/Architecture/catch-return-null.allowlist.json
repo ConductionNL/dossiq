@@ -1,5 +1,5 @@
 {
-  "ceiling": 230,
+  "ceiling": 229,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
@@ -183,13 +183,6 @@
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`autoAssignDefaultCommittee()` answers `return null` when the read fails; the catch logs at error (\"Dossiq BAC: auto-assignment failed for bezwaar\"), so a failed read and an absent record are the same answer."
-    },
-    {
-      "file": "lib/Service/Bezwaar/BeroepService.php",
-      "method": "reopenSourceObjectionCase",
-      "occurrence": 1,
-      "class": "read-miss",
-      "reason": "`reopenSourceObjectionCase()` answers `return null` when the read fails; the catch logs at warning (\"Dossiq beroep: reopen transition failed\"), so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/Bezwaar/HearingService.php",

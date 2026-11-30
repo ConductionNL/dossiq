@@ -31,7 +31,7 @@ describe('the consents card', () => {
 		expect(card.content.pill.cases[1]).toMatchObject({ when: { field: 'validTo', op: 'lt', value: '@today' }, label: 'Expired' })
 	})
 
-	it('records a consent on this case', () => {
-		expect(card.headerActions[0].action).toMatchObject({ type: 'open-form', schema: 'toestemming', props: { caseId: '@objectId' } })
+	it('records a consent on this case with the dialog that names the receiving party', () => {
+		expect(card.headerActions[0].action).toMatchObject({ type: 'open-modal', target: 'ConsentRecordDialog', props: { caseId: '@objectId' } })
 	})
 })

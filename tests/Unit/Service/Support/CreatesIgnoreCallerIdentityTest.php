@@ -15,7 +15,6 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AppointmentService;
-use OCA\Dossiq\Service\Bezwaar\BeroepService;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\Bezwaar\DecisionService;
 use OCA\Dossiq\Service\Bezwaar\DecisionValidator;
@@ -138,7 +137,6 @@ class ObjectNamingStore {
  * @covers \OCA\Dossiq\Service\HearingService
  * @covers \OCA\Dossiq\Service\DispositionService
  * @covers \OCA\Dossiq\Service\Bezwaar\DecisionService
- * @covers \OCA\Dossiq\Service\Bezwaar\BeroepService
  * @covers \OCA\Dossiq\Service\Subsidie\BeschikkingService
  * @covers \OCA\Dossiq\Service\Subsidie\SubsidieService
  * @covers \OCA\Dossiq\Service\Subsidie\TussenrapportageService
@@ -225,7 +223,6 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 			'complaint hearing' => ['hearing'],
 			'disposition' => ['disposition'],
 			'bezwaar decision draft' => ['decision'],
-			'beroep' => ['beroep'],
 			'subsidy decision draft' => ['beschikking'],
 			'subsidy application' => ['aanvraag'],
 			'interim report' => ['tussenrapportage'],
@@ -274,8 +271,6 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 			'disposition' => (new DispositionService($this->settings, $logger))->submitDisposition('complaint-1', self::FORGED + ['opinion' => 'dismissed', 'reasoning' => 'R']),
 			'decision' => (new DecisionService($this->settings, $users, $this->createMock(StatusTransitionService::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
-			'beroep' => (new BeroepService($this->settings, $this->createMock(StatusTransitionService::class), $logger))
-				->register(caseId: 'case-1', sourceObjectionId: 'objection-1', contestedDecisionId: 'decision-1', filingDate: '2026-10-20', payload: self::FORGED),
 			'beschikking' => (new BeschikkingService($this->settings, new SubsidieService($this->settings, $logger), $users, $logger))->createDraft('request-1', self::FORGED + ['grantedAmount' => 1000], 1),
 			'aanvraag' => (new SubsidieService($this->settings, $logger))->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
 			'tussenrapportage' => (new TussenrapportageService($this->settings, $users, $logger))->createExpected('uitvoering-1', self::FORGED),

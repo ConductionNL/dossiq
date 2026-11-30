@@ -22,10 +22,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
-use OCA\Dossiq\Controller\Support\ZrcCreateStore;
+use OCA\Dossiq\Controller\Support\ZrcCreate;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
-use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Controller\Support\ZrcUpdate;
 use OCA\Dossiq\Controller\ZrcController;
@@ -60,8 +59,7 @@ class ZrcControllerPartsTest extends TestCase {
 			'destroy path'     => ['destroyPath', ZrcDestroy::class],
 			'case read access' => ['caseReadAccess', ZrcCaseReadAccess::class],
 			'create checks'    => ['createChecks', ZrcCreateChecks::class],
-			'create store'     => ['createStore', ZrcCreateStore::class],
-			'join answer'      => ['joinAnswer', ZrcJoinAnswer::class],
+			'create path'      => ['createPath', ZrcCreate::class],
 		];
 	}//end parts()
 
@@ -95,6 +93,19 @@ class ZrcControllerPartsTest extends TestCase {
 
 		$this->assertSame(expected: $this->part(controller: $controller, accessor: 'relatedCases'), actual: $related);
 	}//end testTheUpdatePathSharesTheRelatedCases()
+
+	/**
+	 * The create path is built on the create checks the controller hands out (method-decomposition 8zr5).
+	 *
+	 * @return void
+	 */
+	public function testTheCreatePathSharesTheCreateChecks(): void {
+		$controller = $this->controller();
+		$create     = $this->part(controller: $controller, accessor: 'createPath');
+		$checks     = (new \ReflectionProperty($create, 'checks'))->getValue($create);
+
+		$this->assertSame(expected: $this->part(controller: $controller, accessor: 'createChecks'), actual: $checks);
+	}//end testTheCreatePathSharesTheCreateChecks()
 
 	/**
 	 * Call a private accessor.

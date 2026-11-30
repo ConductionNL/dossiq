@@ -35,7 +35,6 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -47,10 +46,7 @@ use OCP\IRequest;
  * base64 file content handling, document locking/unlocking, and downloads.
  *
  * @psalm-suppress UnusedClass
- *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Thirteen: one per route of the Documenten API (the
- *  constructor is the thirteenth phpmd counts), each a guard and a call into a helper.
- *
+ * *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class DrcController extends ZgwController {
@@ -383,82 +379,6 @@ class DrcController extends ZgwController {
 	}//end destroy()
 
 	/**
-	 * Download the binary file content for an EIO document.
-	 *
-	 * Rate-limit rationale: lower than the sibling reads — a download moves
-	 * file bytes.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return DataDownloadResponse|JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function download(string $uuid): DataDownloadResponse|JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->acts->download()->download(uuid: $uuid);
-	}//end download()
-
-	/**
-	 * Lock an EIO document.
-	 *
-	 * Sets the document as locked and generates a lock identifier.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function lock(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->acts->locks()->lock(objectService: $objectService, uuid: $uuid);
-	}//end lock()
-
-	/**
-	 * Unlock an EIO document.
-	 *
-	 * Verifies the lock identifier and sets the document as unlocked.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function unlock(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		return $this->acts->locks()->unlock(objectService: $objectService, uuid: $uuid);
-	}//end unlock()
-
-	/**
 	 * List audit trail entries for a resource.
 	 *
 	 * @param string $resource The ZGW resource name.
@@ -499,62 +419,5 @@ class DrcController extends ZgwController {
 	public function audittrailShow(string $resource, string $uuid, string $auditUuid): JSONResponse {
 		return $this->audittrailEntry(resource: $resource, uuid: $uuid, auditUuid: $auditUuid);
 	}//end audittrailShow()
-
-	/**
-	 * Upload a chunk (bestandsdeel) for a document.
-	 *
-	 * Receives raw binary data for a single chunk and stores it.
-	 * When all chunks have been uploaded, merges them into the final file.
-	 *
-	 * Rate-limit rationale: tight — each call accepts a chunk of file bytes,
-	 * so this is the cheapest way for an anonymous caller to consume storage.
-	 *
-	 * @param string $uuid The document UUID.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function uploadChunk(string $uuid): JSONResponse {
-		$objectService = $this->authorisedObjectService();
-		if ($objectService instanceof JSONResponse) {
-			return $objectService;
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
-		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, self::EIO_RESOURCE);
-		}
-
-		try {
-			return $this->acts->chunkedUpload()->receive(uuid: $uuid, objectService: $objectService, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			return $this->loggedFailure(logPrefix: 'DRC chunk upload error: ', e: $e);
-		}//end try
-	}//end uploadChunk()
-
-	/**
-	 * Pass the JWT check and answer the object service, or the auth error or 503 that stops the request.
-	 *
-	 * @return object The object service, or the JSONResponse that refuses the request.
-	 */
-	private function authorisedObjectService(): object {
-		$authError = $this->requireValidJwt();
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		$objectService = $this->zgwService->getObjectService();
-		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		return $objectService;
-	}//end authorisedObjectService()
 
 }//end class

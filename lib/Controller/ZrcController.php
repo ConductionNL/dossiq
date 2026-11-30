@@ -35,12 +35,12 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
-use OCA\Dossiq\Controller\Support\ZrcCreateStore;
+use OCA\Dossiq\Controller\Support\ZrcCreate;
+use OCA\Dossiq\Controller\Support\ZrcCreateEffects;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
-use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Controller\Support\ZrcUpdate;
 use OCA\Dossiq\Kernel\AppIdentity;
@@ -64,8 +64,6 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- * @SuppressWarnings(PHPMD.TooManyMethods)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -130,18 +128,11 @@ class ZrcController extends ZgwController {
 	private ?ZrcCreateChecks $createChecks = null;
 
 	/**
-	 * The store side of a create, built on first use.
+	 * The create path after its refusals, built on first use.
 	 *
-	 * @var ZrcCreateStore|null
+	 * @var ZrcCreate|null
 	 */
-	private ?ZrcCreateStore $createStore = null;
-
-	/**
-	 * The answer of a zaak-document join, built on first use.
-	 *
-	 * @var ZrcJoinAnswer|null
-	 */
-	private ?ZrcJoinAnswer $joinAnswer = null;
+	private ?ZrcCreate $createPath = null;
 
 	/**
 	 * Constructor.
@@ -236,7 +227,7 @@ class ZrcController extends ZgwController {
 		}
 
 		try {
-			return $this->createValidated(resource: $resource, mappingConfig: $mappingConfig);
+			return $this->createPath()->run(resource: $resource, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->createFailure(e: $e);
 		}//end try
@@ -254,96 +245,6 @@ class ZrcController extends ZgwController {
 	}//end createFailure()
 
 	/**
-	 * Validate the request body, then create the resource from the enriched body.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws \Throwable When validating, saving or a side effect fails.
-	 */
-	private function createValidated(string $resource, array $mappingConfig): JSONResponse {
-		$originalBody = $this->zgwService->getRequestBody($this->request);
-		$ruleResult = $this->createChecks()->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
-		if ($ruleResult['valid'] === false) {
-			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
-				statusCode: $ruleResult['status']
-			);
-		}
-
-		return $this->createFromBody(
-			create: new ZrcCreateRun(resource: $resource, mappingConfig: $mappingConfig, originalBody: $originalBody, body: $ruleResult['enrichedBody'])
-		);
-	}//end createValidated()
-
-	/**
-	 * Save a validated resource with its before- and after-save side effects, and answer it.
-	 *
-	 * @param ZrcCreateRun $create The resource, its mapping, the body as sent and the enriched body.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws \Throwable When saving or a side effect fails.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function createFromBody(ZrcCreateRun $create): JSONResponse {
-		$saved = $this->saveCreate(create: $create);
-		if ($saved instanceof JSONResponse) {
-			return $saved;
-		}
-
-		[$objectData, $objectUuid] = $saved;
-
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $create->resource);
-		$mapped = $this->createStore()->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
-		if ($create->resource === 'zaakinformatieobjecten') {
-			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);
-		}
-
-		// A created zaak answers its relevanteAndereZaken like show, update and
-		// patch do: always an array, empty when it names no related zaak.
-		if ($create->resource === 'zaken') {
-			$mapped['relevanteAndereZaken'] = $this->relatedCases()->buildRelevanteAndereCases(caseData: $mapped);
-		}
-
-		$this->zgwService->publishNotification(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
-
-		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
-	}//end createFromBody()
-
-	/**
-	 * Map and save a validated resource with its before- and after-save side effects.
-	 *
-	 * @param ZrcCreateRun $create The resource, its mapping, the body as sent and the enriched body.
-	 *
-	 * @return JSONResponse|array{0: array, 1: mixed} The refusal of a side effect, or the saved object data and its uuid.
-	 *
-	 * @throws \Throwable When saving or a side effect fails.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
-		$englishData = $this->createStore()->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
-
-		$beforeSave = $this->createChecks()->saveRefusal(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
-		if ($beforeSave !== null) {
-			return $beforeSave;
-		}
-
-		[$objectData, $objectUuid] = $this->createStore()->saveCreatedObject(englishData: $englishData, mappingConfig: $create->mappingConfig);
-
-		$afterSave = $this->afterCreateSave(create: $create, objectUuid: (string)$objectUuid, objectData: $objectData);
-		if ($afterSave !== null) {
-			return $afterSave;
-		}
-
-		return [$objectData, $objectUuid];
-	}//end saveCreate()
-
-	/**
 	 * Why this consumer may not create this resource now, or null.
 	 *
 	 * Zrc-006c / M3: zaken need zaken.aanmaken, every other resource
@@ -359,7 +260,11 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		$requiredScope = $this->createScope(resource: $resource);
+		$requiredScope = 'zaken.bijwerken';
+		if ($resource === 'zaken') {
+			$requiredScope = 'zaken.aanmaken';
+		}
+
 		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $requiredScope) === false) {
 			return $this->permissionDeniedResponse();
 		}
@@ -370,74 +275,6 @@ class ZrcController extends ZgwController {
 
 		return null;
 	}//end createRefusal()
-
-	/**
-	 * The scope a create of this resource needs: zaken.aanmaken for a zaak, zaken.bijwerken otherwise.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 *
-	 * @return string
-	 */
-	private function createScope(string $resource): string {
-		if ($resource === 'zaken') {
-			return 'zaken.aanmaken';
-		}
-
-		return 'zaken.bijwerken';
-	}//end createScope()
-
-	/**
-	 * The side effects of a saved create: related zaken, status and result effects.
-	 *
-	 * @param ZrcCreateRun $create     The resource and the body as received.
-	 * @param string       $objectUuid The saved object.
-	 * @param array        $objectData The saved object.
-	 *
-	 * @return JSONResponse|null A refusal of the related zaken, or null.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function afterCreateSave(ZrcCreateRun $create, string $objectUuid, array $objectData): ?JSONResponse {
-		// Related-case-linking: a relation URL that does not resolve to a local
-		// case is rejected with the standard ZGW validation error shape.
-		if ($create->resource === 'zaken') {
-			return $this->relatedCases()->applyInboundRelevanteAndereCases(caseUuid: $objectUuid, body: $create->originalBody);
-		}
-
-		if ($create->resource === 'statussen') {
-			$this->statusEffects->applyStatusEffect(body: $create->originalBody, objectData: $objectData);
-		}
-
-		// Zrc-021: a resultaat derives archiefactiedatum and archiefnominatie on its zaak.
-		if ($create->resource === 'resultaten') {
-			$this->statusEffects->applyResultEffect(body: $create->originalBody);
-		}
-
-		return null;
-	}//end afterCreateSave()
-
-	/**
-	 * Finish a created join: enrich the answer, create the DRC OIO, home the file (zrc-004a, zrc-005a).
-	 *
-	 * @param array        $mapped The outbound-mapped join.
-	 * @param ZrcCreateRun $create The body as received and the body after the rules ran.
-	 *
-	 * @return array The enriched answer.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
-		$mapped = $this->joinAnswer()->enrichZioResponse(mapped: $mapped, body: $create->body);
-
-		$caseUrl = $this->createChecks()->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
-		$ioUrl = $create->originalBody['informatieobject'] ?? ($create->body['informatieobject'] ?? '');
-		$this->documentLinks()->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
-
-		// Documents live on the case: the first join moves the file into the case.
-		$this->joinHoming->home(caseUrl: $caseUrl, informatieobjectUrl: (string)$ioUrl);
-
-		return $mapped;
-	}//end completeCreatedJoin()
 
 	/**
 	 * Show a specific resource.
@@ -805,26 +642,25 @@ class ZrcController extends ZgwController {
 	}//end createChecks()
 
 	/**
-	 * The store side of a create, built on first use.
+	 * The create path after its refusals, built on first use.
 	 *
-	 * @return ZrcCreateStore
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function createStore(): ZrcCreateStore {
-		return $this->createStore ??= new ZrcCreateStore(zgwService: $this->zgwService);
-	}//end createStore()
-
-	/**
-	 * The answer of a zaak-document join, built on first use.
-	 *
-	 * @return ZrcJoinAnswer
+	 * @return ZrcCreate
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function joinAnswer(): ZrcJoinAnswer {
-		return $this->joinAnswer ??= new ZrcJoinAnswer();
-	}//end joinAnswer()
+	private function createPath(): ZrcCreate {
+		return $this->createPath ??= new ZrcCreate(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			checks: $this->createChecks(),
+			effects: new ZrcCreateEffects(
+				relatedCases: $this->relatedCases(),
+				documentLinks: $this->documentLinks(),
+				statusEffects: $this->statusEffects,
+				joinHoming: $this->joinHoming
+			)
+		);
+	}//end createPath()
 
 	/**
 	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
