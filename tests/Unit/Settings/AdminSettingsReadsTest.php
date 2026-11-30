@@ -178,4 +178,139 @@ class AdminSettingsReadsTest extends TestCase {
 			$this->assertSame(expected: $short.'#'.$action, actual: $gets[$path] ?? null, message: $path);
 		}
 	}//end testEveryPathIsTheGetRouteOfItsAction()
+	/**
+	 * A fake OpenRegister registers controller that records the schema reads it is asked.
+	 *
+	 * @param JSONResponse $registers The register list answer.
+	 * @param JSONResponse $schemas   The schemas answer.
+	 *
+	 * @return object
+	 */
+	private function registersController(JSONResponse $registers, JSONResponse $schemas): object {
+		return new class($registers, $schemas) {
+			/**
+			 * The register ids the schemas were read for.
+			 *
+			 * @var array<int, int|string>
+			 */
+			public array $schemaReads = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param JSONResponse $registers The register list answer.
+			 * @param JSONResponse $schemas   The schemas answer.
+			 */
+			public function __construct(private JSONResponse $registers, private JSONResponse $schemas) {
+			}
+
+			/**
+			 * The register list.
+			 *
+			 * @return JSONResponse
+			 */
+			public function index(): JSONResponse {
+				return $this->registers;
+			}
+
+			/**
+			 * One register's schemas.
+			 *
+			 * @param int|string $id The register.
+			 *
+			 * @return JSONResponse
+			 */
+			public function schemas(int|string $id): JSONResponse {
+				$this->schemaReads[] = $id;
+				return $this->schemas;
+			}
+		};
+	}//end registersController()
+
+	/**
+	 * The register list and the mapped register's schemas are answered by OpenRegister's own actions, under the paths the mapping requests.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterMappingReadsAreAnsweredForTheMappedRegister(): void {
+		$registers = $this->registersController(
+			registers: new JSONResponse(['results' => [['id' => 27, 'title' => 'dossiq']]]),
+			schemas: new JSONResponse(['results' => [['id' => 172, 'title' => 'Zaak']], 'total' => 1])
+		);
+		$answers   = $this->reads(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '27']])),
+				'OCA\OpenRegister\Controller\RegistersController' => $registers,
+			]
+		)->answers();
+
+		$this->assertSame(
+			expected: ['results' => [['id' => 27, 'title' => 'dossiq']]],
+			actual: $answers['/apps/openregister/api/registers']
+		);
+		$this->assertSame(
+			expected: ['results' => [['id' => 172, 'title' => 'Zaak']], 'total' => 1],
+			actual: $answers['/apps/openregister/api/registers/27/schemas']
+		);
+		$this->assertSame(expected: ['27'], actual: $registers->schemaReads);
+	}//end testTheRegisterMappingReadsAreAnsweredForTheMappedRegister()
+
+	/**
+	 * Without a mapped register only the list is answered; the schemas are not read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAMappedRegisterOnlyTheListIsAnswered(): void {
+		$registers = $this->registersController(
+			registers: new JSONResponse(['results' => []]),
+			schemas: new JSONResponse(['results' => []])
+		);
+		$answers   = $this->reads(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '']])),
+				'OCA\OpenRegister\Controller\RegistersController' => $registers,
+			]
+		)->answers();
+
+		$this->assertSame(
+			expected: ['/apps/dossiq/api/settings', '/apps/openregister/api/registers'],
+			actual: array_keys($answers)
+		);
+		$this->assertSame(expected: [], actual: $registers->schemaReads);
+	}//end testWithoutAMappedRegisterOnlyTheListIsAnswered()
+
+	/**
+	 * A register that does not exist (404) leaves its schemas for the page, which falls back to the expanded register.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRegisterLeavesItsSchemasForThePage(): void {
+		$answers = $this->reads(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => 'gone']])),
+				'OCA\OpenRegister\Controller\RegistersController' => $this->registersController(
+					registers: new JSONResponse(['results' => []]),
+					schemas: new JSONResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND)
+				),
+			]
+		)->answers();
+
+		$this->assertArrayHasKey(key: '/apps/openregister/api/registers', array: $answers);
+		$this->assertArrayNotHasKey(key: '/apps/openregister/api/registers/gone/schemas', array: $answers);
+	}//end testAMissingRegisterLeavesItsSchemasForThePage()
+
+	/**
+	 * Without OpenRegister (its controller cannot be built) nothing of it is answered and dossiq's own reads still are.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterOnlyDossiqsReadsAreAnswered(): void {
+		$answers = $this->reads(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => '27']])),
+			]
+		)->answers();
+
+		$this->assertSame(expected: ['/apps/dossiq/api/settings'], actual: array_keys($answers));
+	}//end testWithoutOpenRegisterOnlyDossiqsReadsAreAnswered()
 }//end class
