@@ -148,4 +148,25 @@ test.describe('The handler answers a resident from the case', () => {
 		const sent = await entriesOfKind(request, 'portaalbericht')
 		expect(sent.some((row: any) => row.visibility === 'public')).toBe(true)
 	})
+
+	// REQ-PORTAL-RT-01: the reply is listed on the case's contact tab. The
+	// Contact tab's thread (board DqZaakContact) reads the portal messages
+	// beside the contact moments (decision 29 Nov 2026, option b), so the
+	// resident's question and the handler's answer both show, each once.
+	// @e2e openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	test('the contact tab lists the resident question and the answer once each', async ({
+		page,
+	}) => {
+		await page.goto(`/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await openCaseTab(page, /^(Contact)\b/)
+
+		const thread = page.getByTestId('cn-conversation-thread').first()
+		const messages = thread.getByTestId('cn-conversation-message')
+		await expect(
+			messages.filter({ hasText: 'When will I hear back?' }),
+		).toHaveCount(1, PAGE_LOAD)
+		await expect(
+			messages.filter({ hasText: 'Within two weeks.' }),
+		).toHaveCount(1, PAGE_LOAD)
+	})
 })
