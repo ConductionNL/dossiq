@@ -3032,3 +3032,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `documentLinks()`, with the same arguments and assertions). Own tests in
         `tests/Unit/Controller/Support/ZrcDocumentLinkSyncTest` (2), the refusal one seen red with the unsearchable
         check dropped.
+  - [x] 8gq `ZrcController` (the same five class-level suppressions; 1,387 lines). The store side of a create leaves it:
+        the enriched body mapped to the English object through the resource's inbound mapping, the save in the register
+        and schema the mapping names (the uuid read from the saved row's id, else its @self id, else empty), and the
+        saved object mapped back to its ZGW shape (now through `MapsZgwRows::outboundRows()`, the one copy of that
+        mapping, which gate-122 found duplicated). `inboundCreateData()`, `saveCreatedObject()` and `mapCreatedOut()`
+        move to `Controller/Support/ZrcCreateStore` (one constructor parameter, the ZGW service), built on
+        first use; the controller drops its ObjectFindTarget and ObjectSaveOptions imports. 1,387 lines to 1,353.
+        Characterisation, green on the old controller first and unchanged after: `ZrcControllerCoverageTest` and
+        `ZrcCreateGuardsTest` (creates through `create()`), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,162). Own test: `tests/Unit/Controller/Support/ZrcCreateStoreTest` (2), seen
+        red with the @self id fallback dropped.
+  - [x] 8gr `ZrcController` (the same five class-level suppressions; 1,353 lines). The checks before a zaak's besluiten
+        list leave it for the helper that already read and mapped them: without a reachable store the list is the
+        service's 503, without a besluiten mapping a 404 "Besluit mapping not configured", else the besluiten of the
+        zaak. They move unchanged into `Controller/Support/ZrcCaseDecisions::decisionsOfCase()`; the JWT check stays
+        with `zaakbesluitenIndex()`. 1,353 lines to 1,346. Characterisation, green on the old controller first and
+        unchanged after: `ZrcControllerContractTest` (the 503 and the 404 through `zaakbesluitenIndex()`),
+        `ZrcCaseListsTest` (the list and its 500), and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites
+        (3,163). Own test in `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (1), seen red with the mapping check
+        dropped.

@@ -36,6 +36,7 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
+use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
@@ -47,8 +48,6 @@ use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -130,6 +129,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcCreateChecks|null
 	 */
 	private ?ZrcCreateChecks $createChecks = null;
+
+	/**
+	 * The store side of a create, built on first use.
+	 *
+	 * @var ZrcCreateStore|null
+	 */
+	private ?ZrcCreateStore $createStore = null;
 
 	/**
 	 * Constructor.
@@ -272,6 +278,8 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createFromBody(ZrcCreateRun $create): JSONResponse {
 		$saved = $this->saveCreate(create: $create);
@@ -282,7 +290,7 @@ class ZrcController extends ZgwController {
 		[$objectData, $objectUuid] = $saved;
 
 		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $create->resource);
-		$mapped = $this->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
+		$mapped = $this->createStore()->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
 		if ($create->resource === 'zaakinformatieobjecten') {
 			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);
 		}
@@ -306,16 +314,18 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse|array{0: array, 1: mixed} The refusal of a side effect, or the saved object data and its uuid.
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
-		$englishData = $this->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
+		$englishData = $this->createStore()->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
 
 		$beforeSave = $this->createChecks()->saveRefusal(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
 		if ($beforeSave !== null) {
 			return $beforeSave;
 		}
 
-		[$objectData, $objectUuid] = $this->saveCreatedObject(englishData: $englishData, mappingConfig: $create->mappingConfig);
+		[$objectData, $objectUuid] = $this->createStore()->saveCreatedObject(englishData: $englishData, mappingConfig: $create->mappingConfig);
 
 		$afterSave = $this->afterCreateSave(create: $create, objectUuid: (string)$objectUuid, objectData: $objectData);
 		if ($afterSave !== null) {
@@ -324,63 +334,6 @@ class ZrcController extends ZgwController {
 
 		return [$objectData, $objectUuid];
 	}//end saveCreate()
-
-	/**
-	 * The enriched body mapped to the English object.
-	 *
-	 * @param array $body The enriched body.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array The mapped object.
-	 */
-	private function inboundCreateData(array $body, array $mappingConfig): array {
-		return $this->zgwService->applyInboundMapping(
-			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig
-		);
-	}//end inboundCreateData()
-
-	/**
-	 * Save a new object and read back its data and uuid.
-	 *
-	 * @param array $englishData The mapped object.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array{0: array, 1: mixed} The saved object data and its uuid.
-	 */
-	private function saveCreatedObject(array $englishData, array $mappingConfig): array {
-		$objectData = $this->objectToArray(
-			row: $this->zgwService->getObjectService()->saveObject(
-				object: $englishData,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: $mappingConfig['sourceRegister'],
-						schema: $mappingConfig['sourceSchema']
-					))
-			)
-		);
-		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
-
-		return [$objectData, $objectUuid];
-	}//end saveCreatedObject()
-
-	/**
-	 * Map a created object back to its ZGW shape.
-	 *
-	 * @param array $objectData The saved object.
-	 * @param array $mappingConfig The resource mapping.
-	 * @param string $baseUrl The collection URL.
-	 *
-	 * @return array The ZGW resource.
-	 */
-	private function mapCreatedOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
-			objectData: $objectData,
-			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
-			mappingConfig: $mappingConfig,
-			baseUrl: $baseUrl
-		);
-	}//end mapCreatedOut()
 
 	/**
 	 * Why this consumer may not create this resource now, or null.
@@ -921,6 +874,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
@@ -929,19 +883,7 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
-		if ($mappingConfig === null) {
-			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
-			zaakUuid: $zaakUuid,
-			mappingConfig: $mappingConfig
-		);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 
 	/**
@@ -1369,6 +1311,21 @@ class ZrcController extends ZgwController {
 
 		return $this->createChecks;
 	}//end createChecks()
+
+	/**
+	 * The store side of a create, built on first use.
+	 *
+	 * @return ZrcCreateStore
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function createStore(): ZrcCreateStore {
+		if ($this->createStore === null) {
+			$this->createStore = new ZrcCreateStore(zgwService: $this->zgwService);
+		}
+
+		return $this->createStore;
+	}//end createStore()
 
 	/**
 	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
