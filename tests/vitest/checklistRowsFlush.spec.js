@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqVthInstellingen Inspectiechecklists: the rows start at the card's content
+ * DqVthSettings Inspectiechecklists: the rows start at the card's content
  * edge (live: 12px further in), under a line that closes the title off.
  *
  * @spec openspec/specs/vth-checklists-as-rows/spec.md

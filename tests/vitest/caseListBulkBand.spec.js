@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaken, DqZakenSorteren, DqFilterBeheren and DqWerkbord draw the bulk band
+ * DqCases, DqCasesSort, DqManageFilters and DqWorkBoard draw the bulk band
  * ("Met de geselecteerde zaken") before anything is selected, its buttons
  * waiting for a selection. The case list asks the library for that
  * (`bulkBandAlways`) in both structure profiles.

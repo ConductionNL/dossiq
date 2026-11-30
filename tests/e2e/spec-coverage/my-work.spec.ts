@@ -90,7 +90,7 @@ test.describe('My Work spec coverage', () => {
 	}
 
 	// @e2e openspec/specs/my-work/spec.md#one-list-most-urgent-first
-	// Board DqAanMijToegewezen (built, layout match 0 %, compdiff r45) draws
+	// Board DqAssignedToMe (built, layout match 0 %, compdiff r45) draws
 	// the list as cards, with Table, Cards, Board and Map in the view choice
 	// and Cards selected; the same cases as a table are one click away.
 	test('opens as one list of cards, most urgent first, with the table one click away', async ({ page }) => {

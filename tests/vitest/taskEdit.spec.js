@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTaak "Bewerken": the library's tasks source offers Edit on an open task
+ * DqTask "Bewerken": the library's tasks source offers Edit on an open task
  * and saves it through the engine's PATCH, which decides who may. dossiq
  * leaves that verb to the engine (no app route stands in for it, no header
  * action shadows it) and words the history line the edit leaves.

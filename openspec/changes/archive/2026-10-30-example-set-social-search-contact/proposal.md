@@ -3,9 +3,9 @@
 ## Why
 
 Three boards draw example data the shipped data did not hold:
-- DqSociaalDomein: the jeugdwet case's legal basis ("Jeugdwet artikel 2.3"), who reported it ("Huisarts, met toestemming
+- DqSocialDomain: the jeugdwet case's legal basis ("Jeugdwet artikel 2.3"), who reported it ("Huisarts, met toestemming
   van de ouders"), its regisseur (Fatma Kaya, jeugdteam) and a deadline about five weeks after receipt.
-- DqZoekresultaten: a saved search for "Lindelaan" with its count alert at 12.
+- DqSearchResults: a saved search for "Lindelaan" with its count alert at 12.
 - DqContact: the portal resident Sanne de Vries as a contact.
 
 ## What changes

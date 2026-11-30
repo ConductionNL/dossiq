@@ -394,7 +394,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The board look (DqZaakContact "Live gesprek"): each conversation as one
+/* The board look (DqCaseContact "Live gesprek"): each conversation as one
    56px row, its subject and meta line on the normal line beside the badge,
    which centres on both, and the footnote 12px under the list. */
 .cn-look-board .case-conversations__record {

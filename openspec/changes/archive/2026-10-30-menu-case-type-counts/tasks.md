@@ -1,7 +1,7 @@
 # Tasks: menu-case-type-counts
 
 Kind: code. Stacked on `case-type-handling-teams` (dossiq#3532), which stacks
-on `case-types-in-my-menu` (dossiq#3530). Board canon: `DqPersoonlijkeInstellingen`.
+on `case-types-in-my-menu` (dossiq#3530). Board canon: `DqPersonalSettings`.
 
 ## 1. Backend
 

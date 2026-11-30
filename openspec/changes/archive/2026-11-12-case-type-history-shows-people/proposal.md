@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype "Historie" draws who changed the case type: "Versie 4 gepubliceerd, Lars de Koning · 2 okt" and "Varianten gewijzigd, Lars de Koning · 30 sep". Live listed the edits System leaves on every window refresh, upgrade and daily example-set refresh (12 on the dev instance, among them the daily shift of the set's relative dates), so the people's entries fell below the five shown. nextcloud-vue already hides updates that changed nothing; these System edits do change values, so they stayed.
+Board DqCaseType "Historie" draws who changed the case type: "Versie 4 gepubliceerd, Lars de Koning · 2 okt" and "Varianten gewijzigd, Lars de Koning · 30 sep". Live listed the edits System leaves on every window refresh, upgrade and daily example-set refresh (12 on the dev instance, among them the daily shift of the set's relative dates), so the people's entries fell below the five shown. nextcloud-vue already hides updates that changed nothing; these System edits do change values, so they stayed.
 
 ## What changes
 

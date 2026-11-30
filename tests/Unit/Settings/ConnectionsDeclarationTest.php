@@ -461,7 +461,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	/**
 	 * Kadaster (BRK) and WOZ is off while its source is "None": the mode `log`
 	 * sends no request outside, so integriq reads the row as switched off
-	 * rather than as configured (DqInstellingen "Uit").
+	 * rather than as configured (DqSettings "Uit").
 	 *
 	 * @return void
 	 */

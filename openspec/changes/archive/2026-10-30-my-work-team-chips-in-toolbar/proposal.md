@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqAanMijToegewezen draws "Werkverdeling van het team" and its hint under the header, and the team's name chips
+Board DqAssignedToMe draws "Werkverdeling van het team" and its hint under the header, and the team's name chips
 ("Pieter Jansen (u) 7", "Anouk Bakker 9", ...) on the toolbar row before Filter and the view switch. The covering filter
 ("Inclusief werk waarvoor u waarneemt") shows only as a chip on the Active line. Live drew the name chips in the heading
 block and the covering filter as a tab on the toolbar row as well (r25: 7 toolbar controls where the board draws 10).

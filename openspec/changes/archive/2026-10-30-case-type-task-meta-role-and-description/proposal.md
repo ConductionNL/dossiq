@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype draws each task card on Fasen en taken with a line that says who does it and how long it takes
+Board DqCaseType draws each task card on Fasen en taken with a line that says who does it and how long it takes
 ("Intaker · 5 werkdagen"), or, for a task without a term, what it is ("Automatisch, bericht aan de aanvrager", "Alleen
 in de variant Met welstand"). Live drew the Nextcloud group and "0 werkdagen" on every card
 ("zuiddrecht-vergunningen · 5 werkdagen", "0 werkdagen"), so the cards were one line where the board wraps to two, and

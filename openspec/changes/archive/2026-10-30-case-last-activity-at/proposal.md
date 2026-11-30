@@ -2,7 +2,7 @@
 
 ## Why
 
-The stalled-cases card (DqDashboard, DqMijnTeam "Vastgelopen zaken") sorted by `@self.updated`, and `daysSinceActivity`
+The stalled-cases card (DqDashboard, DqMyTeam "Vastgelopen zaken") sorted by `@self.updated`, and `daysSinceActivity`
 counted from it. The nightly rematerialisation and an example-set refresh re-save every case, so no case ever looked
 stalled, and only cases nothing re-saved floated up.
 

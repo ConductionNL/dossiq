@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The AWB term definitions table keeps its column heads on one line, as board
- * DqBeheerGeavanceerd draws them. A head that may wrap ("Gesloten dag") asks
+ * DqAdminAdvanced draws them. A head that may wrap ("Gesloten dag") asks
  * for less room under the auto table layout, so its column got 130 against
  * 140 and "Verschuift van een gesloten dag" wrapped to three lines: rows 71.4
  * against 55. Probed on :8080 with the rule injected: columns as drawn, 55.

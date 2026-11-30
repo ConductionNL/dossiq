@@ -14,7 +14,7 @@ A case page SHALL find the family plan through the plan's `caseId`, show the pla
 draw the plan card from that plan. A case without a plan SHALL show a plan without goals; an unreadable register
 SHALL show an error, not an empty plan.
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **GIVEN** the Jeugdwet example case and a gezinsplan with `caseId` that case and status `in_opbouw`
 - **THEN** De melding reads "Gezinsplan: In opbouw"

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype's Versies card reads "Versie 4, 2 okt 2026 · 31 lopende zaken":
+ * DqCaseType's Versies card reads "Versie 4, 2 okt 2026 · 31 lopende zaken":
  * per version, the cases that run on it and are not finished.
  */
 
@@ -16,7 +16,7 @@ const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id 
 const versions = page.config.sideColumn.find((card) => card.id === 'side-case-type-versions').content
 const nl = read('l10n/nl.json').translations
 
-describe('case type versions with their running cases (DqZaaktype)', () => {
+describe('case type versions with their running cases (DqCaseType)', () => {
 	it('counts the unfinished cases of each version', () => {
 		expect(versions.aggregates.runningCases).toEqual({
 			register: 'dossiq',
@@ -29,7 +29,7 @@ describe('case type versions with their running cases (DqZaaktype)', () => {
 
 	it('reads date · n lopende zaken, and geen lopende zaken at zero', () => {
 		// A draft has no validFrom yet and reads only its last change (draft-version-date): it has no running cases,
-		// so DqZaaktypeOverzicht's "Concept, gewijzigd 7 okt" carries no count.
+		// so DqCaseTypeOverview's "Concept, gewijzigd 7 okt" carries no count.
 		expect(versions.meta.parts).toEqual([['{validFrom|date} · {runningCases}', 'Draft, changed {versionDate|date}']])
 		const text = versions.aggregates.runningCases.text
 		expect([nl[text.zero], nl[text.one], nl[text.other]]).toEqual(['geen lopende zaken', '{count} lopende zaak', '{count} lopende zaken'])

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Files list's Visible to column (board DqDocumentenBeheer): everyone on
+ * The Files list's Visible to column (board DqManageDocuments): everyone on
  * the case, unless the document carries an access exception, which then
  * names its people and groups.
  *

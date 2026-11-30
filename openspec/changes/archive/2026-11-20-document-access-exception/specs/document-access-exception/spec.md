@@ -78,7 +78,7 @@ document.
 
 ### Requirement: the "Who can see this" card shows the exception and changes it
 
-The Files tab MUST show, as board DqDocumentenBeheer draws it, a "Wie mag dit zien" list with a "Zichtbaar voor"
+The Files tab MUST show, as board DqManageDocuments draws it, a "Wie mag dit zien" list with a "Zichtbaar voor"
 column per document ("Iedereen op de zaak", or the people and groups of the exception), and per document a
 "Wie mag dit zien: <document>" card with the rows Standaard (who sees it without an exception: "Iedereen op de
 zaak"), Uitzondering (the named people and groups) and Reden, and the action "Uitzondering wijzigen", which opens a

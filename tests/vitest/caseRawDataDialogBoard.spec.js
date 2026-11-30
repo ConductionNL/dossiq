@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Ruwe gegevens as board DqZaakDialogen draws it: the subtitle once, the
+ * Ruwe gegevens as board DqCaseDialogs draws it: the subtitle once, the
  * line on who it is for and that opening it is logged, and Annuleren beside
  * Kopiëren, which puts the JSON on the clipboard.
  *
@@ -33,7 +33,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: defineComponent({ name: 
 const { default: CaseRawDataDialog } = await import('../../src/dialogs/CaseRawDataDialog.vue')
 const dutch = (key) => nl.translations[key] || key
 
-describe('Ruwe gegevens against DqZaakDialogen', () => {
+describe('Ruwe gegevens against DqCaseDialogs', () => {
 	it('says the subtitle once, names who it is for, and copies the JSON', async () => {
 		const writeText = vi.fn(() => Promise.resolve())
 		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })

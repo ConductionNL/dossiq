@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"board": "DqCatalogus",
+		"board": "DqCatalogue",
 		"why": "The things a case type is built from, each its own entry under Advanced, case types first (Ruben, 23 October 2026: the catalogue is no navigation level). Case types and Attributes are entries of the manifest; this fragment adds Templates and Object types. Object types keeps what only the catalogue page offered: the object types table, Download and New object type. The case type folders are the Case types page's own folder sidebar, the Store card's items are the Marketplace page, and /settings/catalogue redirects (src/utils/manifestRoutes.js)."
 	},
 	"menu": [

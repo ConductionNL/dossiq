@@ -118,7 +118,7 @@ const tabs = () => widget('case-panels').content.tabs
  * The ceiling is fifteen on that reason, and the next tab writes its own.
  *
  * Synced from is the sixteenth (integriq record-provenance-tab, board
- * integriq/IqGesynchroniseerdVan). It answers where a case came from when a
+ * integriq/IqSynchronisedFrom). It answers where a case came from when a
  * synchronization wrote it: the source system, the record there, the last
  * synchronization and who owns the fields. No other tab can say it, because
  * dossiq does not know; integriq does. Like Review it is conditional: it shows
@@ -312,7 +312,7 @@ describe('the surfaces that read in exactly one chrome', () => {
 		// price of the tab, and it is the price on purpose.
 		//
 		// `assistant` arrived with ai-features-on-the-case-consume-hermiq
-		// (board DqZaakAssistent): the AI features the case type switched on,
+		// (board DqCaseAssistant): the AI features the case type switched on,
 		// a run on a case document with a refusal in words, and the report
 		// group. No strip widget reads any of that, so it duplicates nothing.
 		expect(caseDetail().sidebar.tabs.map((tab) => tab.id)).toEqual([

@@ -42,12 +42,12 @@ final class CanonicalValue {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
-	public static function formOf(mixed $value): mixed {
+	public function formOf(mixed $value): mixed {
 		if (is_array($value) === false) {
 			return $value;
 		}
 
-		$canonical = array_map(static fn (mixed $item): mixed => self::formOf(value: $item), $value);
+		$canonical = array_map(fn (mixed $item): mixed => $this->formOf(value: $item), $value);
 		if (array_is_list($canonical) === false) {
 			ksort($canonical, SORT_STRING);
 		}

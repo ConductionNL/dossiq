@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaak: the open Lindelaan Woo request has a location, so
+ * Example data for DqCase: the open Lindelaan Woo request has a location, so
  * its Locaties card draws one point with the address under the map.
  *
  * @category Test

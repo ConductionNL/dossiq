@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The features and roadmap page in its board look (DqFunctionaliteiten): the
+ * The features and roadmap page in its board look (DqFeatures): the
  * line under the title names the page, the version and how often it changes,
  * and the notice under the groups points to the comparison on conduction.nl.
  */

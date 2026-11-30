@@ -267,7 +267,7 @@ fail the handover or the fan-out. Picking the case up SHALL clear the note.
 The team queue row SHALL draw the case's `routingNote` under its meta line, in the reader's language, in the error tone for
 level `error`. A case without a note SHALL read as before.
 
-#### Scenario: Board DqTeamwachtrij
+#### Scenario: Board DqTeamQueue
 
 - **GIVEN** case 2026-4864 with a refused handover
 - **WHEN** the team queue opens

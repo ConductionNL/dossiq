@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!--
-	Register a notice of default, the case page header action (boards DqZaak
-	and DqTermijnen). The handler records the day the notice came in, how and
+	Register a notice of default, the case page header action (boards DqCase
+	and DqDeadlines). The handler records the day the notice came in, how and
 	who sent it. The server looks up the case's statutory decision term, refuses
 	a notice while that term still runs (and stores nothing), and otherwise
 	starts the accruing amount. Every verdict is the server's; the dialog only

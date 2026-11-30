@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakContact draws "Opslaan als concept" beside "Versturen" under the answer
+DqCaseContact draws "Opslaan als concept" beside "Versturen" under the answer
 to the resident (coordinator decision 24 Oct). A handler who starts an answer
 and is called away keeps it on the case, across a reload or another device.
 

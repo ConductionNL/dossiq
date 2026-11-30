@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakAssistent draws a "Macro's" card with two macros: "Woo-verzoek afronden" (status to Besluit, the Publiceren task)
+DqCaseAssistant draws a "Macro's" card with two macros: "Woo-verzoek afronden" (status to Besluit, the Publiceren task)
 and "Opschorten voor aanvulling" (suspend the term, the message Aanvullende gegevens). The card (nextcloud-vue
 `macros`) lists the macros the case schema declares, and it declared none.
 

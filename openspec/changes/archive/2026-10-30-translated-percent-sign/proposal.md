@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDoorlooptijd's Monthly SLA trend card showed "Report generation failed", and the page's CSV download failed too.
+DqLeadTime's Monthly SLA trend card showed "Report generation failed", and the page's CSV download failed too.
 Nextcloud runs every translated text through vsprintf(), also when no parameters are passed, so a bare `%` in a
 translated text ("SLA Compliance %", "Within the norm (%)") throws and takes the whole response with it.
 

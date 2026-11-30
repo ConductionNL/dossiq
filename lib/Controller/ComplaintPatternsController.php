@@ -3,7 +3,7 @@
 /**
  * Dossiq ComplaintPatternsController.
  *
- * The complaint patterns of a quarter (board DqProcesanalyse, "Klachten:
+ * The complaint patterns of a quarter (board DqProcessAnalysis, "Klachten:
  * terugkerende patronen"), as JSON or as the PDF system report.
  *
  * @category Controller

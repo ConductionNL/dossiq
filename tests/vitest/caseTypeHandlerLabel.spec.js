@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein: the report card names the handler "Regisseur" for a
+ * Board DqSocialDomain: the report card names the handler "Regisseur" for a
  * Jeugdwet case and "Behandelaar" elsewhere, from the case type's configuration.
  *
  * @spec openspec/changes/archive/2026-11-28-case-type-handler-label/specs/case-types/spec.md#requirement-a-case-type-names-its-handler

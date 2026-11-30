@@ -13,7 +13,7 @@ requested case type only when one is given. A phase the case type never passes S
 language. It SHALL refuse a reader outside the controller, beheerder or admin groups, an unknown `format` and an
 unknown `statistic` before reading anything.
 
-#### Scenario: DqProcesanalyse Downloaden
+#### Scenario: DqProcessAnalysis Downloaden
 
 - **GIVEN** the Procesanalyse page with "Mediaan" chosen
 - **WHEN** the reader activates "Downloaden"

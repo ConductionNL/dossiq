@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqOrganisatie's side column has "Open tickets" under "Lopende zaken":
+ * Board DqOrganisation's side column has "Open tickets" under "Lopende zaken":
  * the organisation's first open pipelinq ticket, drawn as the open case is.
  *
  * @spec openspec/changes/archive/2026-11-28-organisation-side-open-ticket/specs/party-pages/spec.md#requirement-the-organisation-page-shows-its-open-ticket-beside-its-open-case
@@ -18,7 +18,7 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 
 const side = config.sideColumn
 const tickets = config.widgets.find((widget) => widget.id === 'contact-open-tickets')
 
-describe('organisation side open ticket (DqOrganisatie)', () => {
+describe('organisation side open ticket (DqOrganisation)', () => {
 	const card = side.find((widget) => widget.id === 'side-open-ticket')
 
 	it('comes right after the open case', () => {

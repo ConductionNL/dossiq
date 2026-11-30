@@ -2,7 +2,7 @@
 
 ## Why
 
-The location dialog lists the organisation's map layers (`wmsLayer`) beside the map. The Zuiddrecht example set held none, so the dialog read "No map layers are set up yet" where board DqZaakLocatie shows the aerial photo and the land-use plan, both on (COMPDIFF DqZaakLocatie, 23 Oct). A PDOK WMS layer would also have drawn blank: a WMS tile is an image, and dossiq's map policy allowed only the base-map tile hosts as image sources. A layer stored with type "WFS" (the schema's enum) was drawn as WMS, because the dialog compared it with lower-case "wfs".
+The location dialog lists the organisation's map layers (`wmsLayer`) beside the map. The Zuiddrecht example set held none, so the dialog read "No map layers are set up yet" where board DqCaseLocation shows the aerial photo and the land-use plan, both on (COMPDIFF DqCaseLocation, 23 Oct). A PDOK WMS layer would also have drawn blank: a WMS tile is an image, and dossiq's map policy allowed only the base-map tile hosts as image sources. A layer stored with type "WFS" (the schema's enum) was drawn as WMS, because the dialog compared it with lower-case "wfs".
 
 ## What changes
 

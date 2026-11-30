@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The lifecycle menu lists its acts in the order of board DqVolgendeStap, each with its icon.
+ * The lifecycle menu lists its acts in the order of board DqNextStep, each with its icon.
  *
  * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
  */

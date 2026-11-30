@@ -9,7 +9,7 @@ A handler can only ask an applicant for missing information through the API. `re
 - A case-page action "Aanvulling vragen" opens a form that collects the missing items (one per line), the recipient, the term the applicant gets (within the case type's declared limits, REQ-TERM-066), the pause reason and the rationale, and posts them to the existing endpoint.
 - The form tells the handler, before they send, that the summary and the list of missing items go to the applicant, and that the term is suspended once the letter has gone out.
 - A refusal from the act (no running term, a request already open, a send that failed) is shown as the server's sentence. The form shows no success state of its own.
-- The board `DqAanvullingVragen` is drawn first (design backlog, decision 157). Until Ruben approves it, the UI tasks wait (decision 162).
+- The board `DqRequestAdditionalInfo` is drawn first (design backlog, decision 157). Until Ruben approves it, the UI tasks wait (decision 162).
 
 ## Out of scope
 

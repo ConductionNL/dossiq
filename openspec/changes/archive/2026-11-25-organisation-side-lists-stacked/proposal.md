@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie draws the "Lopende zaken" and "Open tickets" side cards as a short list: the row 10px under the title,
+Board DqOrganisation draws the "Lopende zaken" and "Open tickets" side cards as a short list: the row 10px under the title,
 with no rule and no row padding. Live put the case 17.7px down (r26a), behind a side hairline and 10px row padding.
 
 ## What changes

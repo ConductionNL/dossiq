@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The board's example tender carries the bids, scores and questions board DqAanbesteding draws
+ * The board's example tender carries the bids, scores and questions board DqTender draws
  *
  * "Groenonderhoud 2027 tot 2030" is the tender the board draws: five bids on the
  * tender itself (one lot, no sub-cases) from five suppliers, two of three

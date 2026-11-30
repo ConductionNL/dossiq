@@ -128,7 +128,7 @@ describe('the contact 360 shows documents', () => {
 	})
 
 	it.each(PAGES)('%s reaches the documents through its Files tab', (id) => {
-		// DqContact / DqOrganisatie: the panels are tabs, and the layout holds
+		// DqContact / DqOrganisation: the panels are tabs, and the layout holds
 		// the strip alone. The documents list is a tab, never a grid row of
 		// its own, so there is no gap to leave.
 		const config = page(id).config

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board dossiq/DqContracten draws the procurement lists as one set of tabs: Contracten, Leveranciers and
+Board dossiq/DqContracts draws the procurement lists as one set of tabs: Contracten, Leveranciers and
 Portaalaccounts. The Contracts and Suppliers pages linked each other, but not the supplier portal accounts, and the
 accounts page (`SupplierUsers`, admin only) linked neither back.
 

@@ -9,7 +9,7 @@ The deadline report pages: the description names the week shown, and the quarter
 
 The quarterly report SHALL carry `summaryRows`: one row with `period`, `quarter`, `year`, `decided` (terms met or
 missed), `withinTerm` (terms met) and `share` (the whole percentage met), and no row when nothing was decided.
-DqTermijnen SHALL draw it under the quarterly table as "Kwartaal {quarter} van {year}: {decided} zaken beslist,
+DqDeadlines SHALL draw it under the quarterly table as "Kwartaal {quarter} van {year}: {decided} zaken beslist,
 {withinTerm} binnen de wettelijke of verlengde termijn ({share} %)."
 
 #### Scenario: three of four decided terms met
@@ -19,7 +19,7 @@ DqTermijnen SHALL draw it under the quarterly table as "Kwartaal {quarter} van {
 
 ### Requirement: The deadline page names the week
 
-The TermijnDashboard description SHALL read "{today|week} · all teams" ("Week 43 · alle teams", as board DqTermijnen draws it).
+The TermijnDashboard description SHALL read "{today|week} · all teams" ("Week 43 · alle teams", as board DqDeadlines draws it).
 
 #### Scenario: the deadline page in week 43
 

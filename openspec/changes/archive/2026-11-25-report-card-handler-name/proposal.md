@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein's De melding card names the handler ("Fatma Kaya"). The card read `assignee` as text, so it
+Board DqSocialDomain's De melding card names the handler ("Fatma Kaya"). The card read `assignee` as text, so it
 showed the Nextcloud user id ("fatma.kaya").
 
 ## What changes

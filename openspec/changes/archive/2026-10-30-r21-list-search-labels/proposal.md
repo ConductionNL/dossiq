@@ -4,10 +4,10 @@
 
 Two lists in the simple profile read differently from their boards:
 
-- DqTaken: the search field said "Zoeken..." (the library default) where the board says "Zoek op taak of
+- DqTasks: the search field said "Zoeken..." (the library default) where the board says "Zoek op taak of
   zaaknummer", and the due column said "Termijn" where the board says "Deadline". The column used the "Deadline"
   string, which this app translates as "Termijn" for cases.
-- DqZaaktypen: the search field said "Zoeken in deze lijst" where the board says "Zoek een zaaktype".
+- DqCaseTypes: the search field said "Zoeken in deze lijst" where the board says "Zoek een zaaktype".
 
 ## What changes
 

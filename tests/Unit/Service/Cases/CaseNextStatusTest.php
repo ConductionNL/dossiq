@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DqTaak: the status a case moves to next, from its case type's order.
+ * DqTask: the status a case moves to next, from its case type's order.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

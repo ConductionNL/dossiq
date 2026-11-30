@@ -181,7 +181,7 @@ describe('the cases list', () => {
 		for (const key of keys) {
 			expect(caseFields.has(key), key).toBe(true)
 		}
-		// DqZaken's "Zaak" column: the title, and "2026-0061 · M. de Graaf"
+		// DqCases's "Zaak" column: the title, and "2026-0061 · M. de Graaf"
 		// under it (nextcloud-vue 2.64.0 column `secondary`).
 		const title = simple.columns.find((column) => column.key === 'title')
 		expect(title).toMatchObject({
@@ -200,7 +200,7 @@ describe('the cases list', () => {
 		}
 	})
 
-	it('wraps the title, the type and the team over lines at the board widths, as DqZaken draws them', () => {
+	it('wraps the title, the type and the team over lines at the board widths, as DqCases draws them', () => {
 		const byKey = Object.fromEntries(simple.columns.map((column) => [column.key, column]))
 		// The board's widths, except that Type holds a one-word case type
 		// ("Omgevingsvergunning") without breaking it and Deadline holds its
@@ -248,7 +248,7 @@ describe('the cases list', () => {
 	})
 
 	it('shows its title and the count of rows, as the design does', () => {
-		// DqZaken: "Alle zaken" over "48 ...". The page title is the menu
+		// DqCases: "Alle zaken" over "48 ...". The page title is the menu
 		// label, and `{total}` is the total of the view the list shows.
 		expect(page(builtSimple, 'Cases').title).toBe('All cases')
 		expect(simple.showTitle).toBe(true)
@@ -263,7 +263,7 @@ describe('the cases list', () => {
 		expect(before.showViewToggle).toBeUndefined()
 	})
 
-	it('shows a filter funnel on every column, as DqZaken draws them on Zaak, Type, Status, Behandelaar, Team and Termijn', () => {
+	it('shows a filter funnel on every column, as DqCases draws them on Zaak, Type, Status, Behandelaar, Team and Termijn', () => {
 		// The board is the canon (case-search-and-lists, REQ-CSL-07). The
 		// library draws the funnels unless the page sets `headerFilters: false`
 		// or a column sets `filterable: false`, so neither may appear here.
@@ -295,7 +295,7 @@ describe('the cases list', () => {
 		)
 	})
 
-	it('opens New case as the board\'s two-column form with the duplicate check (DqNieuweZaak)', () => {
+	it('opens New case as the board\'s two-column form with the duplicate check (DqNewCase)', () => {
 		const button = simple.headerButtons.find((entry) => entry.label === 'New case')
 		const form = simple.headerActions.find((entry) => entry.id === button.action)
 		expect(form).toMatchObject({
@@ -310,7 +310,7 @@ describe('the cases list', () => {
 		expect(simple.headerButtons.find((entry) => entry.action === 'actions-menu').items).toContain('import')
 	})
 
-	it('draws the map with its numbered list and keeps the full profile\'s map (DqZakenKaart)', () => {
+	it('draws the map with its numbered list and keeps the full profile\'s map (DqCasesMap)', () => {
 		expect(simple.mapConfig.list).toMatchObject({ title: '{title}' })
 		// The second line is the case address, falling back to the identifier.
 		expect(simple.mapConfig.list.sub).toContain('{identifier}')
@@ -409,7 +409,7 @@ describe('the landing page', () => {
 		expect(simple.config.widgets).toEqual([])
 		expect(simple.config.greeting).toBe('first')
 		expect(simple.config.showActionsMenu).toBe(false)
-		// DqMijnWerk draws the greeting and the date and nothing after them.
+		// DqMyWork draws the greeting and the date and nothing after them.
 		expect(simple.config.description).toBe('')
 		const order = [...mine.layout]
 			.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
@@ -462,7 +462,7 @@ describe('the landing page', () => {
 		expect(simple.config.defaultView).toBe('mine')
 	})
 
-	it('changes My team only where DqMijnTeam differs: the stalled cases and the team queue as rows', () => {
+	it('changes My team only where DqMyTeam differs: the stalled cases and the team queue as rows', () => {
 		const team = (built) => pageView(page(built, 'MyWorkHome'), 'team')
 		expect(team(builtFull)).toEqual(pageView(original('MyWorkHome'), 'team'))
 		// The stalled-cases and team-queue rows are held in landingViews.spec.js;
@@ -474,7 +474,7 @@ describe('the landing page', () => {
 
 	it('keeps My archival reviews, which the design has no stand-in for, as the manifest declares it', () => {
 		const base = pageView(original('MyWorkHome'), 'mine').widgets
-		// The simple profile adds the board's subtitle (DqMijnWerk "Mijn archiefbeoordelingen").
+		// The simple profile adds the board's subtitle (DqMyWork "Mijn archiefbeoordelingen").
 		const { subtitle, ...kept } = widget('archival-reviews')
 		expect(subtitle).toBe('Archival decisions waiting for your signature')
 		expect(kept).toEqual(
@@ -484,7 +484,7 @@ describe('the landing page', () => {
 	})
 
 	it('draws the cases you follow as rows, and loses nothing the table had', () => {
-		// DqMijnWerk: the title, the case number under it, the status as a
+		// DqMyWork: the title, the case number under it, the status as a
 		// pill, "Alles bekijken" in the card header. Everything the full
 		// profile's table does is still here: the same lens, the same two
 		// fields, a row that opens the case, the link to the whole list and
@@ -682,7 +682,7 @@ describe('the landing page', () => {
 	})
 
 	it('rules above the first case row as well, as the boards draw their case lists', () => {
-		// DqDashboard, DqMijnWerk and DqMijnTeam draw a hairline above every
+		// DqDashboard, DqMyWork and DqMyTeam draw a hairline above every
 		// row of Vastgelopen zaken and Zaken die u volgt, the first included
 		// (nextcloud-vue record-list ruleAbove).
 		const dashboard = page(builtSimple, 'Dashboard').config.widgets
@@ -691,20 +691,20 @@ describe('the landing page', () => {
 		}
 		expect(widget('followed-cases').content.ruleAbove).toBe(true)
 		expect(widget('stalled-cases').content.ruleAbove).toBe(true)
-		// DqMijnWerk Verder werken too (design-system #393).
+		// DqMyWork Verder werken too (design-system #393).
 		expect(widget('simple-continue').content.ruleAbove).toBe(true)
-		// The status pills take their status type's colour (DqMijnWerk "In behandeling" purple).
+		// The status pills take their status type's colour (DqMyWork "In behandeling" purple).
 		expect(widget('simple-continue').content.pill.colorField).toBe('status.colour')
 		expect(widget('followed-cases').content.pill.colorField).toBe('status.colour')
-		// DqMijnTeam Wachtrij van uw team too.
+		// DqMyTeam Wachtrij van uw team too.
 		expect(widget('your-teams-queue').content.ruleAbove).toBe(true)
-		// DqMijnTeam "Oppakken" is the outlined row action (nextcloud-vue 24t1o opt-in).
+		// DqMyTeam "Oppakken" is the outlined row action (nextcloud-vue 24t1o opt-in).
 		expect(widget('your-teams-queue').content.rowAction.variant).toBe('outlined')
 	})
 
 	it('ends a Verder werken row with the chevron, and only that list among the dashboard lists', () => {
-		// DqMijnWerk draws a chevron after the time on each Verder werken row; no
-		// other list on DqMijnWerk, DqMijnTeam, DqDashboard or DqDagAfsluiten
+		// DqMyWork draws a chevron after the time on each Verder werken row; no
+		// other list on DqMyWork, DqMyTeam, DqDashboard or DqCloseDay
 		// does. The board look hides a dashboard row's chevron unless the list
 		// asks for it (nextcloud-vue record-list `chevron: true`).
 		expect(widget('simple-continue').content.chevron).toBe(true)
@@ -714,7 +714,7 @@ describe('the landing page', () => {
 	})
 
 	it('shows recent activity without tag changes, each item in the tone of its app', () => {
-		// DqMijnWerk Recente activiteit: a reaction primary, a publication
+		// DqMyWork Recente activiteit: a reaction primary, a publication
 		// green, a handover grey; tag changes are not work.
 		const content = widget('simple-recent-activity').content
 		expect(content.excludeApps).toEqual(['systemtags'])
@@ -755,7 +755,7 @@ describe('the landing page', () => {
 		expect(caseFields.has('identifier')).toBe(true)
 		expect(caseFields.has('caseType')).toBe(true)
 		// When the reader opened it, from the lens, not the case's own change,
-		// said as DqMijnWerk does: "10 min geleden", "vanochtend", "vrijdag"
+		// said as DqMyWork does: "10 min geleden", "vanochtend", "vrijdag"
 		// (nextcloud-vue relative-ago-formatter).
 		expect(cont.content.trailing).toEqual(['{@self.viewedAt|ago}'])
 		// An unavailable lens says why, in the same words as the full tile.
@@ -785,7 +785,7 @@ describe('the landing page', () => {
 	})
 
 	it('names ONE case in First today, through the library banner, with the case page as the primary act', () => {
-		// DqMijnWerk: "Vandaag eerst" names the case furthest past its
+		// DqMyWork: "Vandaag eerst" names the case furthest past its
 		// deadline: the first row of the ordered query is the banner's subject.
 		const card = widget('simple-first-today')
 		expect(card.type).toBe('banner')
@@ -855,7 +855,7 @@ describe('the landing page', () => {
 		}
 	})
 
-	it('counts the cases in the steps title, as DqMijnWerk does', () => {
+	it('counts the cases in the steps title, as DqMyWork does', () => {
 		// "Mijn 14 zaken per stap": `{count}` is the total the bar reports
 		// under headerCount (nextcloud-vue widget-title-count).
 		const bar = widget('simple-per-step')
@@ -926,7 +926,7 @@ describe('the landing page', () => {
 		})
 	})
 
-	// DqMijnWerk draws each link pill with the icon of the menu entry it
+	// DqMyWork draws each link pill with the icon of the menu entry it
 	// stands in for, so the pill reads as that entry.
 	it('draws each view link with the icon of the menu entry it replaces', () => {
 		const entries = []
@@ -984,7 +984,7 @@ describe('the built simple manifest', () => {
 })
 
 describe('the case type list', () => {
-	// DqZaaktypen: Downloaden, Acties and the primary button in the header, and
+	// DqCaseTypes: Downloaden, Acties and the primary button in the header, and
 	// a Status pill beside the version, and a count on every lens (nextcloud-vue
 	// 2.81.0 counts the `supersededBy: IS NULL` filter right; before it answered
 	// 0 on every lens).
@@ -1006,9 +1006,9 @@ describe('the case type list', () => {
 		// A Dutch reader saw "38 case types": the key was in the manifest and
 		// in no catalogue, so the library drew it as written.
 		const nl = JSON.parse(read('l10n', 'nl.json')).translations
-		// DqZaaktypen: "14 zaaktypen · 9 meegeleverd, 5 eigen".
+		// DqCaseTypes: "14 zaaktypen · 9 meegeleverd, 5 eigen".
 		expect(nl[list.config.headerMeta]).toBe('{total} zaaktypen · {count:shipped} meegeleverd, {count:own} eigen')
-		// DqZaaktypen draws the field as "Zoek een zaaktype".
+		// DqCaseTypes draws the field as "Zoek een zaaktype".
 		expect(nl[list.config.searchPlaceholder]).toBe('Zoek een zaaktype')
 	})
 
@@ -1020,7 +1020,7 @@ describe('the case type list', () => {
 		})
 	})
 
-	it('names each case type shipped or own under its title, as DqZaaktypen does ("Meegeleverd · Woo")', () => {
+	it('names each case type shipped or own under its title, as DqCaseTypes does ("Meegeleverd · Woo")', () => {
 		const nl = JSON.parse(read('l10n', 'nl.json')).translations
 		const title = list.config.columns.find((column) => column.key === 'title')
 		expect(title.secondary).toBe('{@self.owner} · {subject}')

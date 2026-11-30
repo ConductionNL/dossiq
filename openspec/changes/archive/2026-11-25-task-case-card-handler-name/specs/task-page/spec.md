@@ -12,7 +12,7 @@
 
 The Case card on a task page SHALL name the case's handler by display name.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** a task on a case handled by Pieter Jansen
 - **THEN** the Case card reads "Behandelaar Pieter Jansen · termijn van de zaak ..."

@@ -3,7 +3,7 @@
 /**
  * Withdraw a consent recorded on a case.
  *
- * The board DqSociaalDomein draws "Intrekken" on every valid row of the case's
+ * The board DqSocialDomain draws "Intrekken" on every valid row of the case's
  * consents and on the side card. A withdrawal ends the consent today: it sets
  * `withdrawn` and moves `validTo` to today when it ran later or not at all, so
  * the row reads "ingetrokken op <date>" and CaseTransferConsentGate refuses the

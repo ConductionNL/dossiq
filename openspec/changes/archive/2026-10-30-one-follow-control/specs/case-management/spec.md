@@ -91,7 +91,7 @@ The Cases index SHALL offer a Following chip and a Recently opened chip, each na
 
 ### Requirement: You star a case and it stays starred for you alone (REQ-FAV-01)
 
-**Reason**: Following and favourites are one feature (Ruben, 9 October 2026, on DqMijnWerk; OpenRegister `merge-follow-and-favourites`). A star is now a follow with notifications off, and who follows a case is visible to whoever may update it.
+**Reason**: Following and favourites are one feature (Ruben, 9 October 2026, on DqMyWork; OpenRegister `merge-follow-and-favourites`). A star is now a follow with notifications off, and who follows a case is visible to whoever may update it.
 
 **Migration**: OpenRegister moves every star into its follows with notifications off. The star on the case page, the Favourites chip, the tile and the row action are replaced by REQ-CM-40 and REQ-FAV-03.
 

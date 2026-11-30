@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * r31 DqBeheerGeavanceerd: the AWB term definitions are one table, the
+ * r31 DqAdminAdvanced: the AWB term definitions are one table, the
  * first-run titles read in the text ink, and a present badge is a light fill.
  *
  * @spec openspec/specs/admin-settings/spec.md

@@ -18,7 +18,7 @@ The Rules tab SHALL draw "Rules on the case" as a titled card with one row per r
 or by its kind, with one line saying what it does and a pill (Calculated, On, Off), and SHALL keep trying a rule
 against a case behind a disclosure.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **GIVEN** the Rules tab of a case type
 - **THEN** the deadline calculation reads "Uiterste datum" with its first descriptive sentence and "Berekend", and no

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqMijnWerk "Termijnen deze week": each deadline reads "2026-4837 · Woo",
+ * DqMyWork "Termijnen deze week": each deadline reads "2026-4837 · Woo",
  * the case number and the case type's short name, read through the case
  * type (its title when it has no short name).
  *

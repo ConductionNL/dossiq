@@ -4,7 +4,7 @@
  *
  * The Cases list in the simple profile says "{shown} van {total} lopende
  * zaken" (open cases), so it opens on the open cases: isFinalStatus false as a
- * removable default filter ("Status: lopend" on the Active line, board DqZaken).
+ * removable default filter ("Status: lopend" on the Active line, board DqCases).
  * On :8080 (REFRESH-3) /apps/dossiq/cases listed closed cases (Aanleg fietspad
  * Lindelaan, Melding kapot speeltoestel Oosthavenplein, both isFinalStatus
  * true) under that line, because its default lens "All" filters drafts and

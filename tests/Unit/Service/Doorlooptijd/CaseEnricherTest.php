@@ -134,7 +134,7 @@ class CaseEnricherTest extends TestCase {
 
 	/**
 	 * The term a case had, start to deadline in days: the norm the
-	 * processing-time chart draws (DqDoorlooptijd "norm 28 dagen").
+	 * processing-time chart draws (DqLeadTime "norm 28 dagen").
 	 *
 	 * @return void
 	 */

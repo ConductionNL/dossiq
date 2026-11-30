@@ -4,7 +4,7 @@
  * The SPA page hands the bundle the app config its lists resolve `@config.<key>` against.
  *
  * The contacts and organisations lists open on the municipality's own city
- * ("Woonplaats: Zuiddrecht", boards DqContacten and DqOrganisaties). The city
+ * ("Woonplaats: Zuiddrecht", boards DqContacts and DqOrganisations). The city
  * is an admin setting, and the library reads it off the `config` initial
  * state as `@config.municipalityCity`.
  *
@@ -108,7 +108,7 @@ final class DashboardControllerAppConfigTest extends TestCase {
 
 	/**
 	 * The page provides the resident portal's name portaliq holds, so a line
-	 * about a message sent there names it ("via Mijn Zuiddrecht", DqZaakContact).
+	 * about a message sent there names it ("via Mijn Zuiddrecht", DqCaseContact).
 	 *
 	 * @return void
 	 */

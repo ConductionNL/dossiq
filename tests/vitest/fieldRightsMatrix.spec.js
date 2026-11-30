@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeVelden "Wie wat ziet en invult, per rol en status": the field
+ * DqCaseTypeFields "Wie wat ziet en invult, per rol en status": the field
  * rights as a matrix of fields by status, over the stored rules.
  *
  * @spec openspec/specs/case-types/spec.md

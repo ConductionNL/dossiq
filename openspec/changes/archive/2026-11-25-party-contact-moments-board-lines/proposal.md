@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie draw each row of Laatste contactmomenten with a meta line
+Boards DqContact and DqOrganisation draw each row of Laatste contactmomenten with a meta line
 "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0070" and put the count, "3 in totaal", at the right of the card
 title. The pages show only the moment ("4 okt, 10:52") and the count as a subtitle under the title.
 

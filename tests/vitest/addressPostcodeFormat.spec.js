@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqContact "Woonadres" and the contact card, DqOrganisatie "KvK en adres":
+ * DqContact "Woonadres" and the contact card, DqOrganisation "KvK en adres":
  * a postcode is stored as the registers keep it ("2999AA") and written as
  * people read it ("2999 AA"), through the facts `postcode` format.
  *

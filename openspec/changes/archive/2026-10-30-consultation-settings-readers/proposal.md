@@ -2,7 +2,7 @@
 
 ## Summary
 
-Adviseringsbeheer (admin, Systeem tab, board DqBeheerinstellingen) saves four settings that nothing read (ConfigKeys said so). Settings that do nothing must not ship (coordinator, 24 Oct). Each one now has a reader:
+Adviseringsbeheer (admin, Systeem tab, board DqAdminSettings) saves four settings that nothing read (ConfigKeys said so). Settings that do nothing must not ship (coordinator, 24 Oct). Each one now has a reader:
 
 - **Default term** (`consultation_default_deadline_days`, 28): an advice request created without a deadline gets today plus that many days.
 - **Warning offset** (`consultation_warning_offset_days`, 5): `GET /api/consultations/due-soon` lists the open advice requests whose deadline falls within that many days. The n8n deadline monitor reads it instead of its hard-coded T+5.

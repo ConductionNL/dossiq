@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Rules tab (DqZaaktypeRegels) asks for everything it shows at once. One
+ * The Rules tab (DqCaseTypeRules) asks for everything it shows at once. One
  * read after the other took about 17 seconds on :8080, so the tab showed a
  * spinner for longer than anyone waits.
  *

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqVthInstellingen's inspection checklists: Brandveiligheid
+ * Example data for DqVthSettings's inspection checklists: Brandveiligheid
  * version 3, Bouwtoezicht oplevering version 2 and an Asbest concept.
  *
  * @category Test

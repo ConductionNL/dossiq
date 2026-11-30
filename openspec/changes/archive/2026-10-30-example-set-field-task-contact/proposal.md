@@ -3,9 +3,9 @@
 ## Why
 
 Three boards draw example data the Zuiddrecht set did not hold:
-- DqInspectie: the inspections an inspector has today (one done, one under way, two planned). Pieter had none, so the Today frame was empty.
-- DqTaak: a task with a Checklist card ("2 van 4 klaar") and priority Hoog. No example task had a checklist.
-- DqZaakContact: a conversation with the resident over more than one channel. Henk Bakker's parking permit case had one call.
+- DqInspection: the inspections an inspector has today (one done, one under way, two planned). Pieter had none, so the Today frame was empty.
+- DqTask: a task with a Checklist card ("2 van 4 klaar") and priority Hoog. No example task had a checklist.
+- DqCaseContact: a conversation with the resident over more than one channel. Henk Bakker's parking permit case had one call.
 
 ## What changes
 

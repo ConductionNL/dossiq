@@ -95,7 +95,7 @@ test.describe('GIS integration spec coverage', () => {
 		// feature with `L.circleMarker`, an SVG path in the overlay pane.
 		// The page counts the located cases before it draws them; wait for that
 		// line, or a pin count can be read while the pins are still arriving.
-		// On the simple profile (board DqZakenKaart) the title line gives the
+		// On the simple profile (board DqCasesMap) the title line gives the
 		// count and nextcloud-vue adds how many have an address on the map:
 		// "3 of 3 open cases in your teams · 2 with an address on the map". The
 		// full profile's Cases mapConfig.count reads "Showing {located} of

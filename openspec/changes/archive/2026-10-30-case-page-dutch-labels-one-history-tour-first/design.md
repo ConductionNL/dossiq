@@ -18,7 +18,7 @@ hidden, so there the label stays and is translated.
 
 ## Rename, do not remove, the sidebar trail
 
-DqZaakHistorie keeps a history tab in the strip and points to the full audit
+DqCaseHistory keeps a history tab in the strip and points to the full audit
 trail in the sidebar. Removing the sidebar tab would take the change history
 off the page, which row A05 and REQ-TL-10 keep there. So the trail gets its own
 name, on the case page only; the other detail pages keep History because they

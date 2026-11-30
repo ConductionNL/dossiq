@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaaktype and DqZaaktypeOverzicht: Omgevingsvergunning
+ * Example data for DqCaseType and DqCaseTypeOverview: Omgevingsvergunning
  * regulier in five versions (1 to 3 frozen, 4 active, 5 a draft), and the
  * terms the Termijnen card shows (8 weeks, one extension of 6 weeks, a
  * penalty on a late decision, at most 4 weeks of suspension).

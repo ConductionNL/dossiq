@@ -610,7 +610,7 @@ export async function tickCheckbox(checkbox: Locator): Promise<void> {
 /**
  * The option of one act in the case's "What you can do with this case" dialog.
  *
- * The dialog draws its acts as choice rows (board DqVolgendeStap,
+ * The dialog draws its acts as choice rows (board DqNextStep,
  * CnChoiceCards): one radio per act, valued `<kind>:<id>`, disabled with its
  * reason when the case does not allow it now. It replaced the per-act buttons
  * (`case-act-button-<id>`) the specs used to click.

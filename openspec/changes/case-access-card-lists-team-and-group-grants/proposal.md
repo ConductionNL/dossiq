@@ -7,7 +7,7 @@ depends_on: [people-tab-access-card]
 
 ## Why
 
-Board DqZaakBetrokkenen (https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBetrokkenen)
+Board DqCaseParties (https://identity.conduction.nl/screens/board?id=dossiq/DqCaseParties)
 ends the Betrokkenen tab with a Toegang card. Next to the access links, which
 `people-tab-access-card` (branch `feat/r43-people-tab-access-card`) already lists, the board
 draws the teams and groups that can open the case:

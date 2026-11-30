@@ -26,7 +26,7 @@
 			</template>
 		</NcEmptyContent>
 
-		<!-- The library's list rows (board DqVthInstellingen): the name over its
+		<!-- The library's list rows (board DqVthSettings): the name over its
 		     version and size, the state as a status pill, Edit and Delete in the
 		     row's menu. -->
 		<div v-if="!loading" class="checklists-tab__list">
@@ -405,7 +405,7 @@ export default {
 	margin-bottom: 16px;
 }
 
-/* DqVthInstellingen: the rows start at the card's content edge, under a
+/* DqVthSettings: the rows start at the card's content edge, under a
    line that closes the list off from the title. */
 .checklists-tab__list {
 	display: flex;

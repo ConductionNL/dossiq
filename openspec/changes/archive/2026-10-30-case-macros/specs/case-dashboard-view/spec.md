@@ -15,7 +15,7 @@ for supplementary information" (the term suspended under the case type's rules, 
 Aanvullende gegevens), each bound by name to a manual flow the schema declares. Every step that changes the case SHALL
 carry a label written for people.
 
-#### Scenario: DqZaakAssistent
+#### Scenario: DqCaseAssistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the Macro's card lists "Woo-verzoek afronden" and "Opschorten voor aanvulling"

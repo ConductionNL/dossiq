@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakAssistent: the assistant beside the AI oversight tab is a card
+ * DqCaseAssistant: the assistant beside the AI oversight tab is a card
  * titled Assistant with a Hermiq pill, a line on what it sees and an Ask
  * button (nextcloud-vue ai-chat in a titled card).
  */

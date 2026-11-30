@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeVelden draws the Fields tab as the fields editor and the field
+ * DqCaseTypeFields draws the Fields tab as the fields editor and the field
  * rights only. The case type form, the raw terms and the case list columns
  * stay on the page, on a Properties tab under the tab strip's Actions menu,
  * and the written terms' Edit opens that tab.
@@ -30,7 +30,7 @@ const tabs = widget('case-type-panels').content.tabs
 const tab = (id) => tabs.find((item) => item.id === id)
 const idsOf = (entry) => entry.widgetIds || [entry.widgetId]
 
-describe('the case type Fields tab (DqZaaktypeVelden)', () => {
+describe('the case type Fields tab (DqCaseTypeFields)', () => {
 	it('holds the fields editor, the field rights, the forms and receipt and the package', () => {
 		expect(idsOf(tab('fields'))).toEqual(['case-type-fields-editor', 'case-type-field-rules', 'case-type-forms-receipt', 'case-type-package'])
 	})

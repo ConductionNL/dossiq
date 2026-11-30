@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerGeavanceerd Mandaatmatrix: a mandate decision is named by its
+ * DqAdminAdvanced Mandaatmatrix: a mandate decision is named by its
  * decisionName, the field the mandateDecision schema carries, not by its uuid.
  *
  * @spec exclude a label fallback on an existing table; no requirement covers the row name

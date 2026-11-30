@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakContact draws an e-mail with "Onderwerp: Aanvulling op Woo-verzoek 2026-0110" above its text, and a grey line under some messages: "Samengevat door Pieter Jansen, verzoek samen opgenomen", "Ontvangstbevestiging, automatisch verstuurd", "Binnengekomen op het Woo-postvak, 1 bijlage". The contactmoment schema had only `summary`, so the conversation could show none of it (DQ-DATA, pre-r32).
+DqCaseContact draws an e-mail with "Onderwerp: Aanvulling op Woo-verzoek 2026-0110" above its text, and a grey line under some messages: "Samengevat door Pieter Jansen, verzoek samen opgenomen", "Ontvangstbevestiging, automatisch verstuurd", "Binnengekomen op het Woo-postvak, 1 bijlage". The contactmoment schema had only `summary`, so the conversation could show none of it (DQ-DATA, pre-r32).
 
 ## What changes
 

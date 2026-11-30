@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqInspectie: the day's inspections read "09:30 · <checklist>" with the
+ * Board DqInspection: the day's inspections read "09:30 · <checklist>" with the
  * state as a toned word (Klaar green, Bezig blue, Gepland neutral), the outbox
  * says Wacht (amber) or Conflict (red), and the running checklist opens at its
  * first open question, keeping where each answer was given.

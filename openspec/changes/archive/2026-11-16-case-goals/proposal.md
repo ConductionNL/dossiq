@@ -1,7 +1,7 @@
 # A case has goals: what the requester wants to change
 
 ## Why
-DqZaak and DqZaakMeer draw the Zaakplan card ending in a row "**Doelen** nog geen doelen: wat wil de verzoeker dat er
+DqCase and DqCaseMore draw the Zaakplan card ending in a row "**Doelen** nog geen doelen: wat wil de verzoeker dat er
 verandert?" with "+ Doel toevoegen" at its end. dossiq has goals only inside the social domain's family plan
 (`casePlanGoal` under a `gezinsplan`, CasePlanGoals). A Woo request, a permit or a complaint cannot carry one, so the
 row the board draws has nothing behind it (r34, Zaakplan structure, and every card under it 29px high).

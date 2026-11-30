@@ -107,6 +107,7 @@ def build_case_type(spec, colours):
         'remedy': spec.get('remedy', REMEDY_NONE),
     }
     case_type.update(spec.get('extra', {}))
+    case_type.update(case_page(key, spec, status_ids))
 
     props = []
     for order, p in enumerate(spec.get('properties', []), start=1):
@@ -160,9 +161,62 @@ def build_case_type(spec, colours):
             'documentTypes': docs, 'resultTypes': results}, flow
 
 
+def case_page(key, spec, status_ids):
+    """The case page keys of a case type: its transition buttons, header row, primary button and tabs.
+
+    A button is (id, label, target status name, reason label or None, icon or None). Its `to` is the target's status id,
+    so the case page offers it whenever a move into that status is open; a reason label asks for a required reason first.
+    """
+    page = {}
+    buttons = spec.get('buttons', [])
+    targets = {t[1] for t in spec['transitions']}
+    if buttons:
+        page['transitionActions'] = []
+        for button_id, label, target, reason, icon in buttons:
+            if target not in status_ids or target not in targets:
+                raise SystemExit(f"{key}: button '{button_id}' leads to '{target}', which no transition reaches")
+            row = {'id': button_id, 'label': label, 'to': status_ids[target]}
+            if reason:
+                row['reason'] = {'label': reason, 'required': True}
+            if icon:
+                row['icon'] = icon
+            page['transitionActions'].append(row)
+    ids = {b[0] for b in buttons}
+    for button_id in spec.get('header', []) + ([spec['primary']] if spec.get('primary') else []):
+        if button_id not in ids:
+            raise SystemExit(f"{key}: header names '{button_id}', which is not one of its buttons")
+    if spec.get('header'):
+        page['headerActions'] = list(spec['header'])
+    if spec.get('primary'):
+        page['primaryAction'] = spec['primary']
+    if spec.get('tabs'):
+        page['tabs'] = list(spec['tabs'])
+    return page
+
+
+# The tabs a registration case shows: the boards draw overview, files, tasks and history.
+REGISTRATION_TABS = ('overview', 'case-files', 'case-tasks-card', 'case-timeline-panel')
+
+
+def registration_buttons(done, confirm_label):
+    """The header of a registration case: ask for a supplement, refuse, and confirm the registration as primary."""
+    return {
+        'buttons': [('ask-supplement', 'Aanvulling vragen', 'Wacht op aanvulling', 'Welke aanvulling is nodig?', None),
+                    ('refuse', 'Weigeren (Hrb 5)', 'Geweigerd', 'Grond voor weigering', None),
+                    ('confirm-registration', confirm_label, done, None, 'Check')],
+        'header': ['ask-supplement', 'refuse'],
+        'primary': 'confirm-registration',
+        'tabs': list(REGISTRATION_TABS),
+    }
+
+
+# Date fields every case carries itself, so a guard may name them next to the case type's own properties.
+CASE_FIELDS = {'deadline', 'deadlineOpensAt', 'startDate'}
+
+
 def check_references(key, label, guards, actions, props, docs, roles):
     """Refuse a guard or action that names something this case type does not carry."""
-    names = {'field': {p['name'] for p in props}, 'documentType': {d['name'] for d in docs},
+    names = {'field': {p['name'] for p in props} | CASE_FIELDS, 'documentType': {d['name'] for d in docs},
              'roleName': {r['name'] for r in roles}}
     for entry in guards + actions:
         for field, known in names.items():

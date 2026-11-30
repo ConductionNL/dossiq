@@ -9,7 +9,7 @@
 
 The quarterly report SHALL carry `summaryRows`: one row with `period`, `quarter`, `year`, `decided` (terms met or
 missed), `withinTerm` (terms met) and `share` (the whole percentage met), and no row when nothing was decided.
-DqTermijnen SHALL draw it under the quarterly table as "Kwartaal {quarter} van {year}: {decided} zaken beslist,
+DqDeadlines SHALL draw it under the quarterly table as "Kwartaal {quarter} van {year}: {decided} zaken beslist,
 {withinTerm} binnen de wettelijke of verlengde termijn ({share} %)."
 
 #### Scenario: three of four decided terms met
