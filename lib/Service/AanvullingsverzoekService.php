@@ -418,7 +418,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	}//end caseTypeOf()
 
 	/**
-	 * The case row the letter is sent on, or [] when it cannot be read.
+	 * The case row the letter is sent on, or [] when there is none to read.
 	 *
 	 * The sender picks the requester's channel from it (portal subject,
 	 * digital post, paper); without it a request on a portal case found no
@@ -434,21 +434,18 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	protected function caseRowOf(string $caseId): array {
-		try {
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			if ($schema === '') {
-				return [];
-			}
-
-			$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
-		} catch (Throwable) {
-			// Not logged here: the same read for the portal subject already
-			// says so, and the letter still goes out on the case id.
+		// No register or no case schema configured: there is no row to read,
+		// and the letter still goes out on the case id. Checked up front, not
+		// caught: a store that is there but fails is not a missing row, and
+		// the ask then stops before any letter leaves.
+		$objectService = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue('case_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
 			return [];
 		}
 
-		return is_array($case) === true ? $case : [];
+		return ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
 	}//end caseRowOf()
 
 	/**
