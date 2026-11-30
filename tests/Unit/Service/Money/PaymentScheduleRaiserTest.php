@@ -363,4 +363,111 @@ class PaymentScheduleRaiserTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $this->raiser->raiseDue(new DateTimeImmutable(datetime: '2026-05-01')));
 		$this->assertSame(expected: [0, 200], actual: array_column($this->objects->findCalls, 'offset'));
 	}
+
+	/**
+	 * An advance raises the case's earliest open instalment across its decisions now, due today.
+	 *
+	 * @return void
+	 */
+	public function testAnAdvanceRaisesTheEarliestOpenInstalmentNowAndSavesIt(): void {
+		$this->objects->rows = [
+			$this->decision(instalments: [
+				['dueOn' => '2026-03-01', 'amountCents' => 50000, 'label' => 'Paid', 'payableId' => 'pay-1'],
+				['dueOn' => '2026-09-01', 'amountCents' => 70000, 'label' => 'Later'],
+			]),
+			$this->decision(instalments: [
+				['dueOn' => '2026-06-01', 'amountCents' => 0, 'label' => 'Empty'],
+				['dueOn' => '2026-07-01', 'amountCents' => 90000, 'label' => 'Blocked', 'condition' => 'report'],
+				['dueOn' => '2026-08-01', 'amountCents' => 80000, 'label' => 'Next'],
+			], id: 'd-2'),
+		];
+
+		$this->payouts->expects($this->once())
+			->method('request')
+			->with($this->callback(callback: static fn (array $payout): bool => $payout['amountCents'] === 80000
+				&& $payout['dueOn'] === '2026-05-01'
+				&& $payout['reference'] === 'BES-d-2-3'
+				&& $payout['correlationId'] === 'd-2'))
+			->willReturn(['payableId' => 'pay-8', 'state' => 'open']);
+
+		$raised = $this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
+
+		$this->assertSame(
+			expected: [
+				'decisionId' => 'd-2', 'instalment' => 3, 'label' => 'Next',
+				'amountCents' => 80000, 'plannedOn' => '2026-08-01', 'payableId' => 'pay-8',
+			],
+			actual: $raised
+		);
+		$this->assertSame(expected: 'case-1', actual: $this->objects->findCalls[0]['filters']['caseId']);
+		$this->assertCount(expectedCount: 1, haystack: $this->objects->saves);
+		$saved = $this->objects->saves[0]['object']['paymentSchedule']['instalments'][2];
+		$this->assertSame(expected: 'pay-8', actual: $saved['payableId']);
+		$this->assertSame(expected: '2026-05-01', actual: $saved['raisedAt']);
+		$this->assertSame(expected: '2026-08-01', actual: $saved['dueOn'], message: 'the planned date stays on the schedule');
+	}
+
+	/**
+	 * A raised instalment is not raised again by the daily run.
+	 *
+	 * @return void
+	 */
+	public function testTheDailyRunDoesNotRaiseAnAdvancedInstalmentAgain(): void {
+		$this->objects->rows = [
+			$this->decision(instalments: [
+				['dueOn' => '2026-04-01', 'amountCents' => 80000, 'label' => 'Advanced', 'payableId' => 'pay-8', 'raisedAt' => '2026-03-01'],
+			]),
+		];
+		$this->payouts->expects($this->never())->method('request');
+
+		$this->assertSame(expected: 0, actual: $this->raiser->raiseDue(new DateTimeImmutable(datetime: '2026-05-01')));
+	}
+
+	/**
+	 * A case with no open instalment raises and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAdvanceWithNothingOpenAnswersNull(): void {
+		$this->objects->rows = [
+			$this->decision(instalments: [['dueOn' => '2026-03-01', 'amountCents' => 50000, 'payableId' => 'pay-1']]),
+		];
+		$this->payouts->expects($this->never())->method('request');
+
+		$this->assertNull(actual: $this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01')));
+		$this->assertSame(expected: [], actual: $this->objects->saves);
+	}
+
+	/**
+	 * Finance not answering leaves the instalment open and says so.
+	 *
+	 * @return void
+	 */
+	public function testAnAdvanceFinanceDoesNotAnswerThrowsAndSavesNothing(): void {
+		$this->objects->rows = [$this->decision(instalments: [['dueOn' => '2026-08-01', 'amountCents' => 80000]])];
+		$this->payouts->method('request')->willReturn(null);
+
+		try {
+			$this->raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
+			$this->fail(message: 'An unanswered advance must throw.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'No finance app answered the payout.', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->objects->saves);
+	}
+
+	/**
+	 * Without OpenRegister an advance throws.
+	 *
+	 * @return void
+	 */
+	public function testAnAdvanceWithoutAnObjectServiceThrows(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$raiser = new PaymentScheduleRaiser(settings: $settings, payouts: $this->payouts, logger: $this->logger);
+
+		$this->expectException(exception: RuntimeException::class);
+		$raiser->advanceNext('case-1', new DateTimeImmutable(datetime: '2026-05-01'));
+	}
 }

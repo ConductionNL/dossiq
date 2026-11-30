@@ -6,8 +6,9 @@
  * Split out of {@see \OCA\Dossiq\Controller\ZrcController}: the stored
  * besluiten whose `case` is the zaak, each mapped outbound to a BRC besluit
  * with its URL, or a 500 that does not leak its message when they cannot be
- * read. Bodies moved unchanged. The JWT, store and mapping checks before
- * these stay with the controller.
+ * read. Bodies moved unchanged. The store and mapping checks before them
+ * moved here too (method-decomposition 8gr); the JWT check stays with the
+ * controller.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -31,6 +32,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -54,6 +56,31 @@ class ZrcCaseDecisions {
 		private readonly IRequest $request,
 	) {
 	}//end __construct()
+
+	/**
+	 * The besluiten of a zaak, once the store is reachable and the besluiten mapping is there.
+	 *
+	 * A 503 when OpenRegister is not wired up, a 404 when no besluiten mapping
+	 * is configured, else the besluiten of the zaak.
+	 *
+	 * @param string $zaakUuid The zaak UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function decisionsOfCase(string $zaakUuid): JSONResponse {
+		if ($this->zgwService->getObjectService() === null) {
+			return $this->zgwService->unavailableResponse();
+		}
+
+		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
+		if ($mappingConfig === null) {
+			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->decisionsOfCaseResponse(zaakUuid: $zaakUuid, mappingConfig: $mappingConfig);
+	}//end decisionsOfCase()
 
 	/**
 	 * The besluiten of a zaak as a response, or a 500 when they cannot be read.

@@ -112,7 +112,7 @@ class CaseRemedy {
 	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
 	 *         The declaration.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
 	 */
 	public function declarationOf(string $caseId): array {
 		return $this->declaration->declarationFor(caseType: $this->caseTypeOf(caseId: $caseId));

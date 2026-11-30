@@ -107,6 +107,14 @@ function urgencyInput(section: Locator, key: string): Locator {
 async function openMyWork(page: Page): Promise<void> {
 	await page.goto(`/index.php/apps/dossiq${CasesSavedView('my-work')}`)
 	await dismissSupportDialog(page)
+	// Narrowed to this run's two cases through the page's own search box (the
+	// saved view does not take `_search` from the URL). Assigned to me holds
+	// every case the account was ever given, 20 to a page: on a used instance
+	// (55 on a live rig, 30 Nov) the low card sorted onto page two.
+	const search = page.getByRole('searchbox').first()
+	await expect(search).toBeVisible({ timeout: 60_000 })
+	await search.fill(`${RUN_PREFIX} queue urgency`)
+	await search.press('Enter')
 	await expect(page.locator('.cn-object-card', { hasText: HIGH })).toBeVisible({
 		timeout: 60_000,
 	})

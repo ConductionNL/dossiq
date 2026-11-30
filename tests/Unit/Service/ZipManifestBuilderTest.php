@@ -317,6 +317,50 @@ class ZipManifestBuilderTest extends TestCase {
 	}//end testADocumentOnTheCaseIsReadFromItsFileById()
 
 	/**
+	 * A file whose owner's mount is not set up in this request is read through
+	 * the owner's folder: the root lookup answers null for it (live, NC 34:
+	 * the first file of a case's OpenRegister folder was left out of the ZIP).
+	 *
+	 * @return void
+	 */
+	public function testAFileTheRootCannotSeeYetIsReadThroughItsOwnersFolder(): void {
+		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents->method('getContent')->willThrowException(new \RuntimeException(message: 'not in the record folder'));
+		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+		$file->method('getContent')->willReturn('bytes-of-the-first-file');
+		$ownerFolder = $this->createMock(originalClassName: \OCP\Files\Folder::class);
+		$ownerFolder->method('getFirstNodeById')->willReturnMap([[42, $file]]);
+		$root = $this->createMock(originalClassName: \OCP\Files\IRootFolder::class);
+		$root->method('getFirstNodeById')->willReturn(null);
+		$root->method('getUserFolder')->willReturnMap([['openregister', $ownerFolder]]);
+		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner->method('getUID')->willReturn('openregister');
+		$mount = $this->createMock(originalClassName: \OCP\Files\Config\ICachedMountFileInfo::class);
+		$mount->method('getUser')->willReturn($owner);
+		$mountCache = $this->createMock(originalClassName: \OCP\Files\Config\IUserMountCache::class);
+		$mountCache->method('getMountsForFileId')->willReturnMap([[42, null, [$mount]]]);
+		$builder = new ZipManifestBuilder(
+			documentService: $documents,
+			accessGuard: $this->guard,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			rootFolder: $root,
+			mountCache: $mountCache
+		);
+		$docs = [
+			['id' => 'inf-1', 'fileName' => 'zip-1.pdf', 'fileId' => 42, 'vertrouwelijkheidaanduiding' => 'openbaar'],
+		];
+
+		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'ziptest-');
+		$this->tmpPaths[] = $path;
+		$builder->buildZip(targetPath: $path, user: $this->internUser(), documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
+
+		$zip = new \ZipArchive();
+		$zip->open(filename: $path);
+		$this->assertSame(expected: 'bytes-of-the-first-file', actual: $zip->getFromName(name: 'zip-1.pdf'));
+		$zip->close();
+	}//end testAFileTheRootCannotSeeYetIsReadThroughItsOwnersFolder()
+
+	/**
 	 * Duplicate filenames are de-duplicated within the archive.
 	 *
 	 * @return void

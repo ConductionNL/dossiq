@@ -98,6 +98,13 @@ test.describe('Dashboard', () => {
 	})
 })
 
+/**
+ * The Cases index's add button. It says New case, the same words as the
+ * dashboard's header action for the same act (REQ-FCF-001, #7460; board
+ * DqZaken 'Nieuwe zaak').
+ */
+const NEW_CASE = /^(New case|Nieuwe zaak)$/
+
 test.describe('Cases page', () => {
 	// @e2e openspec/specs/case-management/spec.md#cases-index-page-renders-list-shell
 	test('renders list view with correct controls', async ({ page }) => {
@@ -110,7 +117,7 @@ test.describe('Cases page', () => {
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			page.getByRole('button', { name: NEW_CASE }),
 		).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
@@ -139,7 +146,7 @@ test.describe('Cases page', () => {
 		// CnIndexPage labels the create button "Add <SchemaTitle>" when the
 		// schema title resolves, "Add Item" otherwise — match either.
 		await page
-			.getByRole('button', { name: /^Add (Item|Case|Task)$/ })
+			.getByRole('button', { name: NEW_CASE })
 			.click({ timeout: 30_000 })
 		// The dialog ROOT, not the phase div carrying the testid: NcDialog puts
 		// its buttons in a footer slot beside that div, so a locator scoped to
@@ -163,7 +170,7 @@ test.describe('Cases page', () => {
 
 	test('sidebar has search and filter controls', async ({ page }) => {
 		await navTo(page, /^(All cases|Alle zaken)$/)
-		await page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }).click()
+		await page.getByRole('button', { name: NEW_CASE }).click()
 		await page.getByRole('button', { name: 'Cancel' }).click()
 		// Sidebar should have filter comboboxes
 		const sidebar = page.locator('[role="complementary"], .app-sidebar')
@@ -324,13 +331,15 @@ test.describe('Tasks page', () => {
 		// zero-size chrome that is still in the accessibility tree, so
 		// "invisible" would pass against a button that is merely collapsed.
 		await expect(
-			page.getByRole('button', { name: /^Add (Item|Case|Task)$/ }),
+			// Scoped to the page's main region: the app navigation's global
+			// "New case" button sits beside every page and is not this list's Add.
+			page.getByRole('main').getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
-		// The list's own search field, "Search in this list".
-		await expect(page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst)/)).toBeAttached()
+		// The list's own search field ("Search by task or case number" now).
+		await expect(page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst|Search by task or case number|Zoek op taak of zaaknummer)/)).toBeAttached()
 		await clearDefaultDueChip(page)
 
 		// 🔴 AND THE ROW ITSELF, WHICH IS THE HALF THIS TEST USED TO SKIP.
@@ -359,9 +368,10 @@ test.describe('Tasks page', () => {
 		// and fits on one page (19 rows when measured). The columns are the
 		// source's and identical under every lens, so narrowing changes which
 		// rows are read, never what a row is made of.
-		// The lens is a quick-filter chip now, labelled as board DqTaken draws
-		// it: "My cases" (scope=assigned, open).
-		await page.getByRole('button', { name: /^(My cases|Mijn zaken)$/ }).click()
+		// The lens is a quick-filter chip now, labelled "My tasks" (scope=assigned,
+		// open; run live 30 Nov 2026, earlier "My cases"), with its count in the
+		// chip's name ("My tasks 1"), so only the start of the name is anchored.
+		await page.getByRole('button', { name: /^(My tasks|Mijn taken|My cases|Mijn zaken)\b/ }).click()
 		await page.getByRole('button', { name: 'Table' }).click()
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
@@ -382,7 +392,7 @@ test.describe('Tasks page', () => {
 			)
 
 		await expect(
-			await cell(/^(Task|Taak)$/),
+			await cell(/^(Task|Taak)\b/),
 			'the row names the task',
 		).toContainText(taskTitle)
 		// 🔴 THE SUBJECT CELL IS THE SIBLING TEST'S CLAIM, AND IT IS DARK
@@ -397,21 +407,21 @@ test.describe('Tasks page', () => {
 		// add coverage, so this test reads the five facts that do resolve and
 		// leaves the sixth where it already lives.
 		await expect(
-			await cell(/^(State|Status)$/),
+			await cell(/^(State|Status)\b/),
 			'the row shows the state the task was seeded in',
 		).toHaveText(/^\s*(Available|Beschikbaar)\s*$/)
 		await expect(
-			await cell(/^(Priority|Prioriteit)$/),
+			await cell(/^(Priority|Prioriteit)\b/),
 			'the row shows the priority the task was seeded with',
 		).toHaveText(/^\s*(High|Hoog)\s*$/)
 		// `taskDueLabel` returns '' for a task with no `dueAt`, so a cell
 		// carrying a number is a due date that resolved rather than chrome.
 		await expect(
-			await cell(/^(Due|Deadline|Vervaldatum)$/),
+			await cell(/^(Due|Deadline|Vervaldatum)\b/),
 			'the row counts down to the due date it was seeded with',
 		).toHaveText(/\d/)
 		await expect(
-			await cell(/^(Assignee|Toegewezen aan)$/),
+			await cell(/^(Assignee|Case handler|Behandelaar|Toegewezen aan)\b/),
 			'the row names who holds the task',
 		).toContainText(ME)
 	})
@@ -450,7 +460,9 @@ test.describe('Tasks page', () => {
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
 		const header = table.getByRole('columnheader', {
-			name: /^(Subject|Onderwerp)$/,
+			// The header carries its column-filter button beside the label
+			// ("Subject Filter by Subject"), so only the start is anchored.
+			name: /^(Subject|Onderwerp)\b/,
 		})
 		await expect(header).toBeVisible()
 		const index = await header.evaluate((th) =>
@@ -473,7 +485,10 @@ test.describe('Tasks page', () => {
 		// is that a reader sees which case the task belongs to.
 		const seededRow = table.locator('tbody tr').filter({ hasText: taskTitle })
 		await expect(seededRow).toHaveCount(1, { timeout: 20_000 })
-		await expect(seededRow.locator(`td:nth-child(${index + 1})`)).toHaveText(
+		// The cell draws the case number under its title (run live 30 Nov
+		// 2026: "<title><case number>"), so the title is contained, not the
+		// whole text; the uuid loop above still refuses a raw id.
+		await expect(seededRow.locator(`td:nth-child(${index + 1})`)).toContainText(
 			taskCaseTitle,
 			{ timeout: 20_000 },
 		)

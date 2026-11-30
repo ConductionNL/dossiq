@@ -35,7 +35,9 @@ use OCA\Dossiq\Kernel\Contracts\PaymentScheduleRaiserInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -79,6 +81,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
+	#[Override]
 	public function raiseDue(DateTimeImmutable $today): int {
 		$objectService = $this->settings->getObjectService();
 		if ($objectService === null) {
@@ -102,6 +105,112 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 
 		return $raised;
 	}//end raiseDue()
+
+	/**
+	 * Raise the case's next open instalment now, ahead of its due date.
+	 *
+	 * The next open instalment is the unraised one with the earliest due date
+	 * across the case's decisions, among those with an amount and no unmet
+	 * condition. It goes to finance through the same path as the daily run,
+	 * due today, and its payable id is written back, so the daily run never
+	 * raises it a second time.
+	 *
+	 * @param string            $caseId The case uuid.
+	 * @param DateTimeImmutable $today  The day the advance counts as.
+	 *
+	 * @return array{decisionId: string, instalment: int, label: string, amountCents: int, plannedOn: string, payableId: string}|null
+	 *         The raised instalment, or null when none is open.
+	 *
+	 * @throws RuntimeException When OpenRegister or the finance app is unavailable, or finance refuses the payout.
+	 *
+	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 */
+	#[Override]
+	public function advanceNext(string $caseId, DateTimeImmutable $today): ?array {
+		$objectService = $this->settings->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available');
+		}
+
+		$next = $this->nextOpen(objectService: $objectService, caseId: $caseId);
+		if ($next === null) {
+			return null;
+		}
+
+		[$decision, $index] = $next;
+		$schedule   = (array)$decision['paymentSchedule'];
+		$instalment = (array)$schedule['instalments'][$index];
+		$payable    = $this->raise(
+			decision: $decision,
+			schedule: $schedule,
+			instalment: array_merge($instalment, ['dueOn' => $today->format('Y-m-d')]),
+			index: (int)$index
+		);
+		if ($payable === null) {
+			throw new RuntimeException('No finance app answered the payout.');
+		}
+
+		$schedule['instalments'][$index]['payableId'] = $payable['payableId'];
+		$schedule['instalments'][$index]['raisedAt']  = $today->format('Y-m-d');
+		$decision['paymentSchedule'] = $schedule;
+		$this->saveSchedule(objectService: $objectService, decision: $decision);
+
+		return [
+			'decisionId'  => (string)($decision['id'] ?? $decision['uuid'] ?? ''),
+			'instalment'  => (int)$index + 1,
+			'label'       => (string)($instalment['label'] ?? ''),
+			'amountCents' => (int)$instalment['amountCents'],
+			'plannedOn'   => substr((string)($instalment['dueOn'] ?? ''), 0, 10),
+			'payableId'   => (string)$payable['payableId'],
+		];
+	}//end advanceNext()
+
+	/**
+	 * The case's open instalment with the earliest due date, with its decision.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $caseId        The case uuid.
+	 *
+	 * @return array{0: array<string, mixed>, 1: int|string}|null The decision and the instalment's position, or null.
+	 */
+	private function nextOpen(object $objectService, string $caseId): ?array {
+		$next   = null;
+		$nextOn = '';
+		$rows   = $objectService->findAll(
+			[
+				'filters' => ['register' => AppIdentity::REGISTER_SLUG, 'schema' => self::DECISION_SCHEMA, 'caseId' => $caseId],
+				'limit' => self::PAGE_SIZE,
+				'offset' => 0,
+			]
+		);
+		foreach ((array)$rows as $row) {
+			$decision = $this->rowNormaliser->normalise(row: $row)['data'];
+			foreach ((array)($decision['paymentSchedule']['instalments'] ?? []) as $index => $instalment) {
+				$dueOn = substr((string)($instalment['dueOn'] ?? ''), 0, 10);
+				if ($this->isOpen(instalment: (array)$instalment) === true && ($next === null || $dueOn < $nextOn)) {
+					$next   = [$decision, $index];
+					$nextOn = $dueOn;
+				}
+			}
+		}
+
+		return $next;
+	}//end nextOpen()
+
+	/**
+	 * Whether an instalment can still be raised: unraised, with an amount and no unmet condition.
+	 *
+	 * @param array<string, mixed> $instalment The instalment.
+	 *
+	 * @return bool
+	 */
+	private function isOpen(array $instalment): bool {
+		if ((string)($instalment['dueOn'] ?? '') === '' || (string)($instalment['payableId'] ?? '') !== '' || (int)($instalment['amountCents'] ?? 0) <= 0) {
+			return false;
+		}
+
+		return (string)($instalment['condition'] ?? '') === '' || ($instalment['conditionMet'] ?? false) === true;
+	}//end isOpen()
 
 	/**
 	 * Raise the due instalments of one decision and save what was raised.
@@ -225,16 +334,11 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 * @return bool
 	 */
 	private function isDue(array $instalment, DateTimeImmutable $today): bool {
-		$dueOn = (string)($instalment['dueOn'] ?? '');
-		if ($dueOn === '' || (string)($instalment['payableId'] ?? '') !== '' || (int)($instalment['amountCents'] ?? 0) <= 0) {
+		if ($this->isOpen(instalment: $instalment) === false) {
 			return false;
 		}
 
-		if ((string)($instalment['condition'] ?? '') !== '' && ($instalment['conditionMet'] ?? false) !== true) {
-			return false;
-		}
-
-		return substr($dueOn, 0, 10) <= $today->format('Y-m-d');
+		return substr((string)$instalment['dueOn'], 0, 10) <= $today->format('Y-m-d');
 	}//end isDue()
 
 	/**

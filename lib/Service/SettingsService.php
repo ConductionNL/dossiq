@@ -276,6 +276,18 @@ class SettingsService implements SettingsServiceInterface {
 	}//end getObjectGrantResolver()
 
 	/**
+	 * Lazily resolve OpenRegister's party role service, which writes the party
+	 * links of an object. Callers MUST handle null.
+	 *
+	 * @return object|null OpenRegister's PartyRoleService, or null when unavailable.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
+	 */
+	public function getPartyRoleService(): ?object {
+		return $this->openRegister->partyRoleService();
+	}//end getPartyRoleService()
+
+	/**
 	 * Lazily resolve OpenRegister's FileService for in-process file attachment.
 	 *
 	 * ADR-084 publishes `ObjectServiceInterface` — 25 methods — and **none of
