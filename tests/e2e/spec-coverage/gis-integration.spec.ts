@@ -95,20 +95,23 @@ test.describe('GIS integration spec coverage', () => {
 		// feature with `L.circleMarker`, an SVG path in the overlay pane.
 		// The page counts the located cases before it draws them; wait for that
 		// line, or a pin count can be read while the pins are still arriving.
+		// The line is the Cases mapConfig.count: "Showing {located} of {total}
+		// located cases".
 		await expect(
-			page.getByText(/\b2 (with an address|met een adres)\b/),
+			page.getByText(/\bShowing 2 of 3 located cases\b|\b2 van de 3\b/),
 			'two of the three cases have a location',
 		).toBeVisible({ timeout: 15_000 })
-		// The map draws a point as a pin and a shape as a path, so the two
-		// located cases are one of each, and the unlocated one adds neither.
+		// Two drawn features, one per located case, and nothing for the case
+		// without a place. With the Cases mapConfig.markerColor a point is drawn
+		// as a coloured circle (an SVG path, like the polygon) rather than an
+		// icon pin, so the features are counted across both panes.
+		const drawn = page.locator(
+			'.leaflet-marker-pane .leaflet-marker-icon, .leaflet-overlay-pane path.leaflet-interactive',
+		)
 		await expect(
-			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
-			'the point case is drawn as one pin, and the unlocated case adds none',
-		).toHaveCount(1, { timeout: 15_000 })
-		await expect(
-			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
-			'the polygon case is drawn as one shape',
-		).toHaveCount(1, { timeout: 15_000 })
+			drawn,
+			'the two located cases are drawn, and the unlocated case adds nothing',
+		).toHaveCount(2, { timeout: 15_000 })
 	})
 
 	// @e2e openspec/specs/gis-integration/spec.md#the-case-map-renders-the-cases-index-in-map-view
