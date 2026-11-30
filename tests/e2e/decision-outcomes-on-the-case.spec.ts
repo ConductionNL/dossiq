@@ -53,6 +53,33 @@ const DECIDIQ_ABSENT =
 /** Server-made rows this spec leaves behind and removes itself. */
 const serverMade: Array<[string, string]> = []
 
+/** Governance bodies this spec seeded in decidiq, removed in afterAll. */
+const decidiqBodies: string[] = []
+
+const DECIDIQ_BODIES = '/index.php/apps/openregister/api/objects/decidiq/governance-body'
+
+/**
+ * Seed a decidiq governance body in the `operations` domain, where the
+ * assigned approver may decide without a vote. The gate names it, so the
+ * decision dossiq raises resolves to that domain instead of decidiq's
+ * fail-closed restricted one (approval-gates-name-their-governance-body).
+ *
+ * @param api   Authenticated request context.
+ * @param token CSRF request-token.
+ * @return The body's id.
+ */
+async function operationsBody(api: APIRequestContext, token: string): Promise<string> {
+	const res = await api.post(DECIDIQ_BODIES, {
+		headers: { ...headers(token), 'OCS-APIRequest': 'true' },
+		data: { name: `${RUN_PREFIX} teamleiders`, bodyType: 'operational', domain: 'operations' },
+	})
+	expect(res.ok(), `Seeding the decidiq governance body answered ${res.status()}: ${await res.text()}`).toBeTruthy()
+	const id = objectId(await res.json())
+	decidiqBodies.push(id)
+
+	return id
+}
+
 /**
  * Whether an app is enabled on the instance under test.
  *
@@ -87,6 +114,11 @@ test.describe('decision outcomes on the case', () => {
 		for (const [schema, id] of serverMade.reverse()) {
 			await tryDeleteObject(request, token, schema, id)
 		}
+		for (const id of decidiqBodies) {
+			await request.delete(`${DECIDIQ_BODIES}/${id}`, {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			})
+		}
 		await cleanupRunObjects(request, token)
 	})
 
@@ -99,6 +131,12 @@ test.describe('decision outcomes on the case', () => {
 	 */
 	async function gatedCase(request: APIRequestContext, token: string) {
 		const machine = await seedStateMachine(request, token)
+		// The body that decides the approval, when decidiq is here to hold one.
+		// Without it decidiq keeps the decision in its restricted domain and
+		// nobody can decide it (FINISH-ORDER DECISIONS 30 Nov 2026 03:50Z).
+		const governanceBody = (await appEnabled(request, 'decidiq'))
+			? await operationsBody(request, token)
+			: ''
 		await updateObject(request, token, 'caseType', machine.caseTypeId, {
 			approvalGates: [
 				{
@@ -109,6 +147,7 @@ test.describe('decision outcomes on the case', () => {
 					// answers 503 'could not reach the approval service'.
 					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
+					governanceBody,
 				},
 			],
 		})
@@ -137,6 +176,7 @@ test.describe('decision outcomes on the case', () => {
 			(await showObject(request, 'case', caseId)).caseType,
 		)
 		expect(stored.approvalGates?.[0]?.act).toBe('t1')
+		expect(stored.approvalGates?.[0]).toHaveProperty('governanceBody')
 
 		// Offered, and blocked with the approval named, on the list the acts
 		// dialog reads.

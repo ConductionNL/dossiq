@@ -52,13 +52,47 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['act' => 'close', 'decisionType' => 'dt-close', 'label' => 'Sluiten'],
-				['act' => 'reopen', 'decisionType' => 'dt-reopen', 'label' => 'dt-reopen'],
-				['act' => 'extend', 'decisionType' => 'dt-extend', 'label' => 'dt-extend'],
+				['act' => 'close', 'decisionType' => 'dt-close', 'label' => 'Sluiten', 'governanceBody' => ''],
+				['act' => 'reopen', 'decisionType' => 'dt-reopen', 'label' => 'dt-reopen', 'governanceBody' => ''],
+				['act' => 'extend', 'decisionType' => 'dt-extend', 'label' => 'dt-extend', 'governanceBody' => ''],
 			],
 			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
 		);
 	}//end testDeclaredOnKeepsEnabledRowsWithAnAct()
+
+	/**
+	 * A gate names the governance body that decides its approval, trimmed.
+	 *
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAGateNamesItsGovernanceBody(): void {
+		$caseType = [
+			ApprovalGateDeclaration::DECLARATION => [
+				['act' => 'close', 'decisionType' => 'dt-1', 'governanceBody' => ' b-ops '],
+				['act' => 'reopen', 'decisionType' => 'dt-2', 'governanceBody' => ['id' => 'b-ops']],
+			],
+		];
+
+		$this->assertSame(
+			expected: 'b-ops',
+			actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'close')['governanceBody']
+		);
+
+		$this->assertSame(
+			expected: '',
+			actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'reopen')['governanceBody'],
+			message: 'only a string names a body'
+		);
+		$this->assertSame(
+			expected: '',
+			actual: ApprovalGateDeclaration::gateFor(
+				caseType: [ApprovalGateDeclaration::DECLARATION => [['act' => 'close']]],
+				act: 'close'
+			)['governanceBody']
+		);
+	}//end testAGateNamesItsGovernanceBody()
 
 	/**
 	 * A declaration stored as a JSON string is read like a list.
@@ -69,7 +103,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 		$caseType = [ApprovalGateDeclaration::DECLARATION => '[{"act":"close","decisionType":"dt-1","label":"Close"}]'];
 
 		$this->assertSame(
-			expected: [['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'Close']],
+			expected: [['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'Close', 'governanceBody' => '']],
 			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
 		);
 	}//end testDeclaredOnReadsAJsonString()

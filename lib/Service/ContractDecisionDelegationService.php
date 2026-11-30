@@ -277,6 +277,8 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 * @return string The decidesk decisionRef (UUID) to persist on the case.
 	 *
 	 * @throws RuntimeException When decidesk is unavailable or the Decision could not be created.
+	 *
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
 	 */
 	private function dispatchFilled(DelegatedDecisionRequest $request, array $fill): string {
 		$subject = $fill['subject'];
@@ -291,6 +293,14 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 			'title' => (string)($subject['subjectLabel'] ?? ''),
 			'context' => $fill['context'],
 		];
+
+		// The governance body that decides it, when the caller names one: decidiq
+		// resolves the decision's domain from it (decidiq REQ-DDE-009). None named
+		// sends none, and decidiq keeps the decision fail-closed.
+		$body = ($fill['context']['governanceBody'] ?? '');
+		if (is_string($body) === true && trim($body) !== '') {
+			$request->payload['governanceBody'] = trim($body);
+		}
 
 		return $this->dispatchDecisionRequest(request: $request);
 	}//end dispatchFilled()

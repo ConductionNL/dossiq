@@ -58,13 +58,21 @@ class ApprovalRequestTest extends TestCase {
 	private string $askedType = '';
 
 	/**
+	 * The payload decidiq was sent.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $askedPayload = [];
+
+	/**
 	 * The service over a decidiq that answers with an id, or not at all.
 	 *
 	 * @param string|null $answer The decision id decidiq answers, null for no listener.
+	 * @param string      $body   The governance body the gate names.
 	 *
 	 * @return ApprovalRequest The service.
 	 */
-	private function requestOver(?string $answer): ApprovalRequest {
+	private function requestOver(?string $answer, string $body = ''): ApprovalRequest {
 		$store = $this->createMock(originalClassName: CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'title' => 'Dakkapel', 'caseType' => 'ct-omgeving']);
 		$store->method('saveCase')->willReturnCallback(
@@ -78,7 +86,12 @@ class ApprovalRequestTest extends TestCase {
 		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn([
 			ApprovalGateDeclaration::DECLARATION => [
-				['act' => 'send-besluit', 'decisionType' => 'besluit-approval', 'label' => 'Approval by the teamleider'],
+				[
+					'act' => 'send-besluit',
+					'decisionType' => 'besluit-approval',
+					'label' => 'Approval by the teamleider',
+					'governanceBody' => $body,
+				],
 			],
 		]);
 
@@ -90,6 +103,7 @@ class ApprovalRequestTest extends TestCase {
 				}
 
 				$this->askedType = $event->getDecisionType();
+				$this->askedPayload = $event->getPayload();
 				$event->setHandled(true);
 				$event->setDecisionId($answer);
 			}
@@ -121,6 +135,32 @@ class ApprovalRequestTest extends TestCase {
 			actual: ApprovalGateDeclaration::referenceFor(case: $this->saved, act: 'send-besluit'),
 		);
 	}//end testAskingLinksTheDecidiqDecisionToTheAct()
+
+	/**
+	 * The governance body the gate names travels with the raise.
+	 *
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheRaiseNamesTheGatesGovernanceBody(): void {
+		$this->requestOver(answer: 'dec-7f3c', body: 'b-ops')->raise(caseId: 'case-1', act: 'send-besluit', userId: 'behandelaar');
+
+		self::assertSame(expected: 'b-ops', actual: $this->askedPayload['governanceBody'] ?? null);
+	}//end testTheRaiseNamesTheGatesGovernanceBody()
+
+	/**
+	 * A gate naming no body sends none, so decidiq keeps the decision fail-closed.
+	 *
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAGateWithoutABodySendsNone(): void {
+		$this->requestOver(answer: 'dec-7f3c')->raise(caseId: 'case-1', act: 'send-besluit', userId: 'behandelaar');
+
+		self::assertArrayNotHasKey(key: 'governanceBody', array: $this->askedPayload);
+	}//end testAGateWithoutABodySendsNone()
 
 	/**
 	 * An act that is not gated has nothing to ask for.

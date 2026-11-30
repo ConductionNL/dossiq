@@ -84,9 +84,10 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 *
-	 * @return array<int, array{act: string, decisionType: string, label: string}> The active gates.
+	 * @return array<int, array{act: string, decisionType: string, label: string, governanceBody: string}> The active gates.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
 	 */
 	public static function declaredOn(array $caseType): array {
 		$gates = [];
@@ -107,11 +108,30 @@ final class ApprovalGateDeclaration {
 				'act' => $act,
 				'decisionType' => $decisionType,
 				'label' => $label,
+				'governanceBody' => self::bodyOf(row: $row),
 			];
 		}//end foreach
 
 		return $gates;
 	}//end declaredOn()
+
+	/**
+	 * The decidiq governance body a gate row names, or '' when it names none.
+	 *
+	 * Only a string is a body id; anything else names none, so the raise stays
+	 * fail-closed in decidiq rather than sending a value decidiq cannot read.
+	 *
+	 * @param array<mixed> $row The stored gate row.
+	 *
+	 * @return string The governance body id, trimmed, or ''.
+	 *
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
+	 */
+	private static function bodyOf(array $row): string {
+		$body = ($row['governanceBody'] ?? '');
+
+		return is_string($body) === true ? trim($body) : '';
+	}//end bodyOf()
 
 	/**
 	 * The gate on one act, or an empty array when that act is not gated.
@@ -123,7 +143,7 @@ final class ApprovalGateDeclaration {
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 * @param string               $act      The act being asked about.
 	 *
-	 * @return array{act: string, decisionType: string, label: string}|array{} The gate, or [].
+	 * @return array{act: string, decisionType: string, label: string, governanceBody: string}|array{} The gate, or [].
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */

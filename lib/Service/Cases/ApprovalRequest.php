@@ -107,7 +107,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 * @param array<string, mixed> $case The case.
 	 * @param string               $act  The gated act.
 	 *
-	 * @return array{act: string, decisionType: string, label: string} The gate.
+	 * @return array{act: string, decisionType: string, label: string, governanceBody: string} The gate.
 	 *
 	 * @throws RefusedException When the act is not gated.
 	 *
@@ -131,13 +131,18 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 * Raise the decidiq decision the gate waits on.
 	 *
 	 * @param array<string, mixed> $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
+	 * @param array{act: string, decisionType: string, label: string, governanceBody: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
 	 *
 	 * @return string The decision reference.
+	 *
+	 * The governance body the gate names travels with the raise, so decidiq
+	 * resolves the decision's domain from it; a gate naming none leaves the
+	 * decision in decidiq's fail-closed restricted domain.
 	 *
 	 * @throws RefusedException When decidiq cannot be reached.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md
 	 */
 	private function raiseDecision(array $case, array $request): string {
 		['caseId' => $caseId, 'userId' => $userId] = $request;
@@ -151,7 +156,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 					'subjectId' => $caseId,
 					'subjectLabel' => $request['label'] . ': ' . trim((string)($case['title'] ?? $caseId)),
 				],
-				context: ['actorId' => $userId, 'act' => $request['act']],
+				context: ['actorId' => $userId, 'act' => $request['act'], 'governanceBody' => $request['governanceBody']],
 			);
 		} catch (RuntimeException $e) {
 			throw RefusedException::indeterminate(

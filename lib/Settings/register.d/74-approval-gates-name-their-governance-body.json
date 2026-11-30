@@ -1,0 +1,23 @@
+{
+	"_note": "approval-gates-name-their-governance-body: an approval gate names the decidiq governance body that decides its approval, and the raise sends it, so decidiq resolves the decision's domain from that body instead of its fail-closed restricted one (FINISH-ORDER DECISIONS 30 Nov 2026 03:50Z, option (a)). A gate naming none keeps the fail-closed refusal.",
+	"_spec": "openspec/changes/approval-gates-name-their-governance-body/specs/besluitvorming-leaf/spec.md",
+	"components": {
+		"schemas": {
+			"caseType": {
+				"properties": {
+					"approvalGates": {
+						"items": {
+							"properties": {
+								"governanceBody": {
+									"type": "string",
+									"title": "Governance body that decides it",
+									"description": "The id of the decidiq governance body that decides this approval. decidiq takes the decision's domain, and so who may decide it, from this body. Empty leaves the approval in decidiq's restricted domain, where nobody can decide it and the refusal says the body is missing."
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
