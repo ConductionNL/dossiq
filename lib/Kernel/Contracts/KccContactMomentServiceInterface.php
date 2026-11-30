@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -32,8 +33,6 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
  * @author   Conduction b.v. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
- *
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $isPrivileged is the cross-agent/own-record scoping flag of the implementation.
  *
  * @spec exclude Structural contract, no functional requirement.
  */
@@ -46,14 +45,13 @@ interface KccContactMomentServiceInterface {
 	 * (kccAgentRef) to prevent IDOR-style enumeration.
 	 *
 	 * @param array<string, mixed> $filters Optional channel/outcome/team filters.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see all moments.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<int, array<string, mixed>> The contact moments.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function list(array $filters, string $agentId, bool $isPrivileged = false): array;
+	public function list(array $filters, KccCaller $caller): array;
 
 	/**
 	 * Persist a new contact moment.
@@ -73,8 +71,7 @@ interface KccContactMomentServiceInterface {
 	 * Find a single contact moment, enforcing ownership for non-privileged callers.
 	 *
 	 * @param string $id The contact moment id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see any moment.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<string, mixed> The contact moment.
 	 *
@@ -82,7 +79,7 @@ interface KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function get(string $id, string $agentId, bool $isPrivileged = false): array;
+	public function get(string $id, KccCaller $caller): array;
 
 	/**
 	 * Update an existing contact moment owned by the agent.
@@ -93,8 +90,7 @@ interface KccContactMomentServiceInterface {
 	 *
 	 * @param string $id The contact moment id.
 	 * @param array<string, mixed> $data The fields to update.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller bypasses ownership.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<string, mixed> The updated contact moment.
 	 *
@@ -102,18 +98,17 @@ interface KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
-	public function update(string $id, array $data, string $agentId, bool $isPrivileged = false): array;
+	public function update(string $id, array $data, KccCaller $caller): array;
 
 	/**
 	 * Find related contact moments for the same customer.
 	 *
 	 * @param string $id The reference contact moment id.
-	 * @param string $agentId The authenticated agent's user id.
-	 * @param bool $isPrivileged Whether the caller may see any moment.
+	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
 	 *
 	 * @return array<int, array<string, mixed>> Related contact moments.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
-	public function related(string $id, string $agentId, bool $isPrivileged = false): array;
+	public function related(string $id, KccCaller $caller): array;
 }//end interface
