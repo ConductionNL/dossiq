@@ -45,8 +45,9 @@ function strings() {
 		links.emptyText,
 		links.errorText,
 		card.content.footnote,
-		...grants.meta.cases.map((entry) => entry.text),
+		...grants.meta.cases.flatMap((entry) => [].concat(entry.text)),
 		grants.pill.label,
+		...grants.pill.cases.map((entry) => entry.label),
 		grants.emptyText,
 		grants.refusalText,
 		grants.errorText,
@@ -75,7 +76,13 @@ function originLine(row) {
 		}
 	}
 	const found = grants.meta.cases.find((entry) => holds(entry.when))
-	return found && nl[found.text].replace(/\{([\w.]+)\}/g, (match, key) => key.split('.').reduce((node, part) => node?.[part], row))
+	if (!found) {
+		return undefined
+	}
+	// A list of texts is candidates: the first whose tokens all fill.
+	const value = (key) => key.split('|')[0].split('.').reduce((node, part) => node?.[part], row)
+	const text = [].concat(found.text).find((candidate) => [...candidate.matchAll(/\{([\w.|]+)\}/g)].every(([, key]) => value(key) !== null && value(key) !== undefined && value(key) !== ''))
+	return text && nl[text].replace(/\{([\w.|]+)\}/g, (match, key) => (key.includes('|') ? `<${key.split('|')[1]}>` : value(key)))
 }
 
 describe('the Toegang card', () => {
@@ -152,25 +159,35 @@ describe('the Toegang card\'s grant rows', () => {
 		expect(grants.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service'] })
 	})
 
-	it('says where each grant came from, as the board draws it', () => {
-		expect(originLine({ origin: 'rule', matchedOn: ['caseType'], role: null })).toBe('via het zaaktype')
-		expect(originLine({ origin: 'rule', matchedOn: [], role: 'behandelaar' })).toBe('via de rol behandelaar')
-		expect(originLine({ origin: 'rule', matchedOn: [], role: null })).toBe('via een regel op alle zaken')
-		expect(originLine({ origin: 'shared', sharedBy: { id: 'pjansen', displayName: 'Pieter Jansen' } })).toBe('gedeeld door Pieter Jansen')
-		expect(originLine({ origin: 'shared', sharedBy: { id: 'weg', displayName: null } })).toBe('gedeeld door een oud-gebruiker')
-		expect(originLine({ origin: 'inherited', sharedBy: { id: 'pjansen', displayName: 'Pieter Jansen' } })).toBe('via de hoofdzaak, gedeeld door Pieter Jansen')
-		expect(originLine({ origin: 'inherited', sharedBy: { id: 'weg', displayName: null } })).toBe('via de hoofdzaak, gedeeld door een oud-gebruiker')
-		expect(originLine({ origin: 'owner' })).toBe('eigenaar van de zaak')
+	it('says what each holder may do and where the grant came from, as the board draws it', () => {
+		const edit = ['read', 'update']
+		const read = ['read']
+		expect(originLine({ origin: 'rule', matchedOn: ['caseType'], role: null, verbs: edit })).toBe('Lezen en wijzigen · via het zaaktype')
+		expect(originLine({ origin: 'rule', matchedOn: ['caseType'], role: null, verbs: read })).toBe('Lezen · via het zaaktype')
+		expect(originLine({ origin: 'rule', matchedOn: [], role: 'behandelaar', verbs: edit })).toBe('Lezen en wijzigen · via de rol behandelaar')
+		expect(originLine({ origin: 'rule', matchedOn: [], role: null, verbs: read })).toBe('Lezen · via een regel op alle zaken')
+		expect(originLine({ origin: 'shared', verbs: read, sharedBy: { id: 'pjansen', displayName: 'Pieter Jansen' }, sharedAt: '2026-10-06T09:00:00+00:00' })).toBe('Lezen · gedeeld door Pieter Jansen op <date>')
+		expect(originLine({ origin: 'shared', verbs: read, sharedBy: { id: 'pjansen', displayName: 'Pieter Jansen' }, sharedAt: null })).toBe('Lezen · gedeeld door Pieter Jansen')
+		expect(originLine({ origin: 'shared', verbs: read, sharedBy: { id: 'weg', displayName: null } })).toBe('Lezen · gedeeld door een oud-gebruiker')
+		expect(originLine({ origin: 'inherited', verbs: edit, sharedBy: { id: 'pjansen', displayName: 'Pieter Jansen' } })).toBe('Lezen en wijzigen · via de hoofdzaak, gedeeld door Pieter Jansen')
+		expect(originLine({ origin: 'inherited', verbs: read, sharedBy: { id: 'weg', displayName: null } })).toBe('Lezen · via de hoofdzaak, gedeeld door een oud-gebruiker')
+		expect(originLine({ origin: 'owner', verbs: edit })).toBe('Lezen en wijzigen · eigenaar van de zaak')
 	})
 
 	it('reads the English source the same way', () => {
-		const texts = grants.meta.cases.map((entry) => entry.text)
-		expect(texts).toContain('via the case type')
-		expect(texts).toContain('shared by {sharedBy.displayName}')
+		const texts = grants.meta.cases.flatMap((entry) => [].concat(entry.text))
+		expect(texts).toContain('Read and edit · via the case type')
+		expect(texts).toContain('Read · shared by {sharedBy.displayName} on {sharedAt|date}')
 	})
 
-	it('shows when a share ends, and its own text for nobody, a refusal and a failure', () => {
-		expect(grants.pill).toEqual({ cases: [], label: 'Expires {expiresAt|date}', variant: 'warning' })
+	it('shows until when a share runs and that the rest is fixed, and its own text for nobody, a refusal and a failure', () => {
+		expect(grants.pill).toEqual({
+			cases: [{ when: { field: 'expiresAt', op: 'empty' }, label: 'Fixed', variant: 'default' }],
+			label: 'Until {expiresAt|date}',
+			variant: 'warning',
+		})
+		expect(nl[grants.pill.label]).toBe('Tot {expiresAt|date}')
+		expect(nl.Fixed).toBe('Vast')
 		expect(nl[grants.emptyText]).toBe('Niemand anders heeft toegang tot deze zaak')
 		expect(nl[grants.refusalText]).toBe('Alleen de mensen aan wie deze zaak is toegewezen zien wie toegang heeft')
 		expect(nl[grants.errorText]).toBe('Kon niet lezen wie toegang heeft')
