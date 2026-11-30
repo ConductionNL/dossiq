@@ -39,7 +39,7 @@ final class FilledValue {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public static function isFilled(mixed $value): bool {
+	public function isFilled(mixed $value): bool {
 		if (is_string($value) === true) {
 			return trim($value) !== '';
 		}
