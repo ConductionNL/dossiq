@@ -36,7 +36,6 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
 use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -101,7 +100,6 @@ class BrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, found before the local schema (REQ-BRC-023).
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -110,7 +108,6 @@ class BrcController extends ZgwController {
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
@@ -445,8 +442,11 @@ class BrcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function missingDecisionRefusal(string $resource, string $uuid): ?JSONResponse {
-		if ($resource === 'besluiten' && $this->decisionMapping(uuid: $uuid, mappingConfig: []) !== []) {
-			return null;
+		if ($resource === 'besluiten') {
+			$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
+			if ($mappingConfig !== null && $this->decisionMapping(uuid: $uuid, mappingConfig: $mappingConfig) !== $mappingConfig) {
+				return null;
+			}
 		}
 
 		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
@@ -465,12 +465,8 @@ class BrcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function decisionMapping(string $uuid, array $mappingConfig): array {
-		if ($this->besluitRecords === null) {
-			return $mappingConfig;
-		}
-
 		try {
-			return $this->besluitRecords->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig);
+			return $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig)?->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig) ?? $mappingConfig;
 		} catch (\Throwable) {
 			return $mappingConfig;
 		}

@@ -142,7 +142,6 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		};
 
 		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
-		$records->method('readsBeside')->willReturn(true);
 		$records->method('pageOverBothStores')->willReturnCallback(
 			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
 				$local = $localSearch(['case' => $filters['case'], '_limit' => $limit - 1, '_offset' => 0]);
@@ -152,11 +151,12 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		);
 
 		$zgw = $this->zgw(store: $store);
+		$zgw->method('decidiqBesluiten')->willReturn($records);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
 		);
 
-		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), besluitRecords: $records))
+		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
 			->decisionsOfCaseResponse(zaakUuid: 'zaak-1', mappingConfig: self::MAPPING);
 
 		$this->assertSame(

@@ -358,6 +358,21 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 	}//end testAnotherResourceReadsTheLocalSchemaAlone()
+
+	/**
+	 * The BRC's own routes get decidiq's besluiten only for a mapping that reads decidiq beside its schema.
+	 *
+	 * @return void
+	 */
+	public function testDecidiqBesluitenAreOfferedForALocalMappingOnly(): void {
+		$beside = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$beside->method('readsBeside')->willReturn(true);
+		$own = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$own->method('readsBeside')->willReturn(false);
+
+		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
+		self::assertNull(actual: $this->service(records: $own)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
+	}//end testDecidiqBesluitenAreOfferedForALocalMappingOnly()
 }//end class
 
 /**

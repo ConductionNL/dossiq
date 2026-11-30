@@ -301,6 +301,24 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getObjectService()
 
 	/**
+	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
+		$records = ($this->besluitRecords ?? null);
+		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
+			return null;
+		}
+
+		return $records;
+	}//end decidiqBesluiten()
+
+	/**
 	 * Get the OpenRegister ConsumerMapper.
 	 *
 	 * @return object|null

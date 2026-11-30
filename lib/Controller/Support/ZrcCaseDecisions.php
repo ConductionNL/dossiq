@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -58,12 +57,10 @@ class ZrcCaseDecisions {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the besluit URL.
-	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, listed first (REQ-BRC-023).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
-		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 	}//end __construct()
 
@@ -122,12 +119,13 @@ class ZrcCaseDecisions {
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
 		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
-		if ($this->besluitRecords === null || $this->besluitRecords->readsBeside(mappingConfig: $mappingConfig) === false) {
+		$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+		if ($records === null) {
 			return ($local(['case' => $zaakUuid])['results'] ?? []);
 		}
 
 		// REQ-BRC-023: a besluit the BRC wrote to decidiq belongs to the zaak as well.
-		return $this->besluitRecords->pageOverBothStores(
+		return $records->pageOverBothStores(
 			filters: ['case' => $zaakUuid],
 			offset: 0,
 			limit: self::DECISIONS_PER_CASE,
