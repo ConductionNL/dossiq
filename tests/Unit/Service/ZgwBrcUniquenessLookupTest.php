@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,10 +58,15 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $answer        The search result, or null to throw.
 	 * @param array<string, mixed>      $mappingConfig The mapping config.
+	 * @param DecidiqBesluitRecords|null $besluitRecords decidiq's besluiten, counted beside the store.
 	 *
 	 * @return ZgwBrcRulesService
 	 */
-	private function rules(?array $answer, array $mappingConfig = ['sourceRegister' => '1', 'sourceSchema' => '2']): ZgwBrcRulesService {
+	private function rules(
+		?array $answer,
+		array $mappingConfig = ['sourceRegister' => '1', 'sourceSchema' => '2'],
+		?DecidiqBesluitRecords $besluitRecords = null
+	): ZgwBrcRulesService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturn('schema-x');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -69,7 +75,12 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 				$this->warnings[] = $message;
 			}
 		);
-		$service = new ZgwBrcRulesService(logger: $logger, settingsService: $settings, fieldValidator: new FieldValidator());
+		$service = new ZgwBrcRulesService(
+			logger: $logger,
+			settingsService: $settings,
+			fieldValidator: new FieldValidator(),
+			besluitRecords: $besluitRecords
+		);
 
 		$store = new class ($answer, $this->asked) {
 			/**
@@ -188,4 +199,42 @@ class ZgwBrcUniquenessLookupTest extends TestCase {
 		self::assertTrue($result['valid']);
 		self::assertSame(['brc-002: Could not check besluit identificatie uniqueness: search down'], $this->warnings);
 	}//end testAFailedLookupIsLoggedAndPasses()
+	/**
+	 * An identificatie a besluit in decidiq already carries is taken (REQ-BRC-023); decidiq is asked under the same filters.
+	 *
+	 * @return void
+	 */
+	public function testAnIdentificatieDecidiqHoldsIsTaken(): void {
+		$asked = [];
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->method('page')->willReturnCallback(
+			static function (array $filters, int $offset, int $limit) use (&$asked): array {
+				$asked[] = [$filters, $offset, $limit];
+				return ['results' => [], 'total' => 1];
+			}
+		);
+
+		$taken = $this->rules(answer: ['total' => 0], besluitRecords: $records)
+			->rulesBesluitenCreate(body: ['identificatie' => 'B-1', 'verantwoordelijkeOrganisatie' => '123456789']);
+
+		self::assertFalse(condition: $taken['valid']);
+		self::assertSame(expected: 400, actual: $taken['status']);
+		self::assertSame(expected: [[['title' => 'B-1', 'responsibleOrganisation' => '123456789'], 0, 0]], actual: $asked);
+	}//end testAnIdentificatieDecidiqHoldsIsTaken()
+
+	/**
+	 * A mapping onto decidiq's own schema is not counted twice.
+	 *
+	 * @return void
+	 */
+	public function testAMappingOntoDecidiqIsNotCountedTwice(): void {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(false);
+		$records->expects(self::never())->method('page');
+
+		$free = $this->rules(answer: ['total' => 0], besluitRecords: $records)->rulesBesluitenCreate(body: ['identificatie' => 'B-1']);
+
+		self::assertTrue(condition: $free['valid']);
+	}//end testAMappingOntoDecidiqIsNotCountedTwice()
 }//end class
