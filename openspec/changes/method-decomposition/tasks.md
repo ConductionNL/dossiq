@@ -3346,3 +3346,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         loops it. Nothing else changed: same constructor (none), same caller (`ServiceRegistrar`), same aliases.
         phpmd: no finding under either ruleset with both suppressions gone. Own test:
         `tests/Unit/Service/ContractBindingsTest` (every contract bound once, to a class that implements it), seen red with one binding pointed at the wrong class.
+  - [x] 8ct1 `CaseActsController` (1 class-level suppression: TooManyPublicMethods, ten routed endpoints and the
+        constructor against 10). Archiving and taking a case back out of the archive move to the new
+        `Controller/CaseArchiveController` (`archive`, `unarchive`, and `tellRequester()`, the one act that tells the
+        requester afterwards, so the requester notice is that controller's collaborator only); the URLs stay, the
+        route names become `caseArchive#archive` and `caseArchive#unarchive`. The session check, the two per-case
+        guards and the answer of an act (refusal by its status and rule, failure a 500 with a fixed sentence) move
+        unchanged to `Controller/Support/CaseActCalls` (`reader()`, `mayAct()`, `guarded()`, `answered()`,
+        `translated()`), which both controllers take, so each constructor drops to four parameters (was eight). The
+        acts controller keeps the menu read, the archive checklist and the seven other acts: nine public methods
+        with the constructor, so the suppression goes (`@SuppressWarnings(PHPMD.*)` lines in `lib/` 154 to 153).
+        One visible difference: a refusal is logged as `CaseActCalls: case act refused` (the trait names the class
+        it runs in). phpmd: no finding on the three files under both rulesets. Characterisation, green on the old
+        controller first and unchanged after but for how the controller is built: `CaseActsControllerContractTest`
+        (13; its archive refusal now through the archive controller over the same calls),
+        `CaseActsArchiveNoticeTest` (5) and `CaseActsReaderGoldenTest` (5). Own tests:
+        `tests/Unit/Controller/CaseArchiveControllerTest` (the two archive routes keep their URLs on their own
+        controller and every `caseActs#`/`caseArchive#` route is a public method of its controller and the other
+        way round; seen red with `unarchive` left on `caseActs#`) and
+        `tests/Unit/Controller/Support/CaseActCallsTest` (3: the guard runs before the act, the reader, a refusal
+        and a failure answered).
