@@ -813,8 +813,8 @@ class PortalContributionProviderTest extends TestCase {
 			actual: array_column($contribution['pages'], 'id')
 		);
 		$this->assertSame(
-			['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)'],
-			array_column($contribution['pages'], 'label')
+			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)'],
+			actual: array_column($contribution['pages'], 'label')
 		);
 		foreach ($contribution['pages'] as $page) {
 			$this->assertSame('Mijn zaken en verzoeken', $page['group']);
