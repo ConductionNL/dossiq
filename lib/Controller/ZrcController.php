@@ -651,6 +651,45 @@ class ZrcController extends ZgwController {
 	}//end zoek()
 
 	/**
+	 * Get audit trail for a resource.
+	 *
+	 * @param string $resource The ZGW resource name
+	 * @param string $uuid The resource UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @NoCSRFRequired
+	 * @PublicPage
+	 * @CORS
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
+	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
+		return $this->audittrailList(resource: $resource, uuid: $uuid);
+	}//end audittrailIndex()
+
+	/**
+	 * Get a specific audit trail entry.
+	 *
+	 * @param string $resource The ZGW resource name
+	 * @param string $uuid The resource UUID
+	 * @param string $auditUuid The audit trail entry UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @NoCSRFRequired
+	 * @PublicPage
+	 * @CORS
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
+	public function audittrailShow(string $resource, string $uuid, string $auditUuid): JSONResponse {
+		return $this->audittrailEntry(resource: $resource, uuid: $uuid, auditUuid: $auditUuid);
+	}//end audittrailShow()
+
+	/**
 	 * Build a permission denied response (zrc-006/zrc-007).
 	 *
 	 * @return JSONResponse

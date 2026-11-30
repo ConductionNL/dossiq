@@ -3,10 +3,10 @@
 /**
  * Dossiq ZRC nested routes controller
  *
- * The Zaken API routes nested under a resource: the zaakeigenschappen and the
- * besluiten of one zaak, and the audit trail of any Zaken resource. They left
- * ZrcController, which keeps the list, read, write, delete and search routes
- * of every Zaken resource (method-decomposition slice 8zr4). The
+ * The Zaken API routes nested under a zaak: its zaakeigenschappen and its
+ * besluiten. They left ZrcController, which keeps the list, read, write,
+ * delete, search and audit trail routes of every Zaken resource
+ * (method-decomposition slice 8zr4). The
  * zaakeigenschappen routes still run ZrcController's own path, so their
  * checks, mapping and answers are the zaak resource's.
  *
@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -40,22 +39,13 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
 /**
- * Serves the Zaken API routes nested under a zaak or a Zaken resource.
+ * Serves the Zaken API routes nested under a zaak.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class ZrcNestedController extends ZgwController {
-	use GuardsZgwRequests;
-
-	/**
-	 * The ZGW API group for this controller.
-	 *
-	 * @var string
-	 */
-	private const ZGW_API = 'zaken';
-
 	/**
 	 * The resource the zaakeigenschappen routes address.
 	 *
@@ -219,50 +209,11 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
-		$authError = $this->requireValidJwt();
+		$authError = $this->zgwService->validateJwtAuth($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
 
 		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
-
-	/**
-	 * Get audit trail for a resource.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid     The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
-		return $this->audittrailList(resource: $resource, uuid: $uuid);
-	}//end audittrailIndex()
-
-	/**
-	 * Get a specific audit trail entry.
-	 *
-	 * @param string $resource  The ZGW resource name
-	 * @param string $uuid      The resource UUID
-	 * @param string $auditUuid The audit trail entry UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function audittrailShow(string $resource, string $uuid, string $auditUuid): JSONResponse {
-		return $this->audittrailEntry(resource: $resource, uuid: $uuid, auditUuid: $auditUuid);
-	}//end audittrailShow()
 }//end class

@@ -6,7 +6,7 @@
  * The routes nested under a Zaken resource left ZrcController for their own
  * controller (method-decomposition slice 8zr4). These tests pin that every
  * Zaken route still names a public method of the controller it points at, and
- * that the audit trail is answered for the Zaken register.
+ * that a zaakeigenschap runs the Zaken controller's own path.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -99,7 +99,7 @@ class ZrcNestedControllerTest extends TestCase {
 	public function testEveryZakenRouteReachesAMethodOfItsController(): void {
 		$this->assertSame(
 			expected: [
-				'audittrailIndex', 'audittrailShow', 'zaakbesluitenIndex',
+				'zaakbesluitenIndex',
 				'zaakeigenschappenCreate', 'zaakeigenschappenDestroy', 'zaakeigenschappenIndex',
 				'zaakeigenschappenPatch', 'zaakeigenschappenShow', 'zaakeigenschappenUpdate',
 			],
@@ -110,7 +110,7 @@ class ZrcNestedControllerTest extends TestCase {
 			actual: $this->ownPublicMethods(class: ZrcNestedController::class)
 		);
 		$this->assertSame(
-			expected: ['create', 'destroy', 'index', 'patch', 'show', 'update', 'zoek'],
+			expected: ['audittrailIndex', 'audittrailShow', 'create', 'destroy', 'index', 'patch', 'show', 'update', 'zoek'],
 			actual: $this->routedMethods(prefix: 'zrc')
 		);
 		$this->assertSame(
@@ -120,18 +120,16 @@ class ZrcNestedControllerTest extends TestCase {
 	}//end testEveryZakenRouteReachesAMethodOfItsController()
 
 	/**
-	 * The audit trail of a Zaken resource is asked of the zaken register once the token is valid.
+	 * A zaakeigenschap route runs the Zaken controller's own path for the zaakeigenschappen resource.
 	 *
 	 * @return void
 	 */
-	public function testTheAuditTrailIsAnsweredForTheZakenRegister(): void {
+	public function testAZaakeigenschapRunsTheZakenPath(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('validateJwtAuth')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
-		$entry = new JSONResponse(data: ['entry']);
-		$zgw->expects($this->once())->method('handleAudittrailIndex')->with($request, 'zaken', 'statussen', 's-1')->willReturn($list);
-		$zgw->expects($this->once())->method('handleAudittrailShow')->with($request, 'zaken', 'statussen', 's-1', 'a-1')->willReturn($entry);
+		$zgw->expects($this->once())->method('handleIndex')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
 
 		$nested = new ZrcNestedController(
 			request: $request,
@@ -146,7 +144,6 @@ class ZrcNestedControllerTest extends TestCase {
 			),
 		);
 
-		$this->assertSame(expected: $list, actual: $nested->audittrailIndex(resource: 'statussen', uuid: 's-1'));
-		$this->assertSame(expected: $entry, actual: $nested->audittrailShow(resource: 'statussen', uuid: 's-1', auditUuid: 'a-1'));
-	}//end testTheAuditTrailIsAnsweredForTheZakenRegister()
+		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));
+	}//end testAZaakeigenschapRunsTheZakenPath()
 }//end class

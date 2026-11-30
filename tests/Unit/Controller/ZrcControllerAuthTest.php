@@ -27,7 +27,6 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Controller\ZrcController;
-use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\ZgwService;
@@ -47,7 +46,6 @@ use PHPUnit\Framework\TestCase;
  * validation now enforces authentication.
  *
  * @covers \OCA\Dossiq\Controller\ZrcController
- * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class ZrcControllerAuthTest extends TestCase {
@@ -129,15 +127,6 @@ class ZrcControllerAuthTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The nested routes controller over the controller under test (slice 8zr4).
-	 *
-	 * @return ZrcNestedController
-	 */
-	private function nested(): ZrcNestedController {
-		return new ZrcNestedController(request: $this->request, zgwService: $this->zgwService, zaken: $this->controller);
-	}//end nested()
-
-	/**
 	 * Test that index() returns 401 when no Authorization header is present.
 	 *
 	 * @return void
@@ -212,7 +201,7 @@ class ZrcControllerAuthTest extends TestCase {
 
 		$this->zgwService->expects($this->never())->method('handleAudittrailIndex');
 
-		$response = $this->nested()->audittrailIndex(resource: 'zaken', uuid: 'some-uuid');
+		$response = $this->controller->audittrailIndex(resource: 'zaken', uuid: 'some-uuid');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 	}//end testAudittrailIndexReturns401WhenUnauthenticated()
@@ -231,7 +220,7 @@ class ZrcControllerAuthTest extends TestCase {
 
 		$this->zgwService->expects($this->never())->method('handleAudittrailShow');
 
-		$response = $this->nested()->audittrailShow(
+		$response = $this->controller->audittrailShow(
 			resource: 'zaken',
 			uuid: 'some-uuid',
 			auditUuid: 'audit-uuid'
