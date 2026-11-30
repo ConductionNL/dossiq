@@ -35,9 +35,8 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { getRequestToken, RUN_PREFIX } from '../helpers/fixtures.ts'
-import { loadAllAdminSections } from '../helpers/nav.ts'
+import { openAdminTab } from '../helpers/nav.ts'
 
-const ADMIN_SETTINGS_URL = '/settings/admin/dossiq'
 const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
 
 /**
@@ -111,20 +110,9 @@ async function restore(page: Page, original: Record<string, string>): Promise<vo
  * @param page The page under test.
  */
 async function openKccSection(page: Page): Promise<void> {
-	// The dossiq admin settings page mounts many heavy sections (ZGW, VTH,
-	// Map Layers, AI, …); waiting for the full `load` event races past the
-	// test timeout. `domcontentloaded` is enough: the KCC fields are
-	// asserted explicitly.
-	await page.goto(ADMIN_SETTINGS_URL, {
-		waitUntil: 'domcontentloaded',
-		timeout: 60_000,
-	})
-	await expect(page).not.toHaveURL(/login/, { timeout: 10000 })
-
-	// The admin settings page renders its sections progressively; the KCC
-	// section is near the bottom and only mounts once scrolled near, so load
-	// every section into the DOM before asserting.
-	await loadAllAdminSections(page)
+	// The KCC section is on the admin page's Advanced tab
+	// (admin-settings-tabs); a tab mounts its sections once selected.
+	await openAdminTab(page, /^(Advanced|Geavanceerd)/)
 	const heading = page
 		.getByRole('heading', { name: /KCC-werkplek Integration/i })
 		.first()
@@ -179,10 +167,12 @@ test.describe('kcc-werkplek-zaaksysteem-bridge spec coverage', () => {
 			await saveKcc(page)
 
 			const after = await storedConfig(page)
+			// Compared as numbers: the number field stores 0.60 as 0.6, so a
+			// draw on a whole tenth (0.60, 0.70, 0.80) failed as a string.
 			expect(
-				after.identification_score_threshold,
+				Number(after.identification_score_threshold),
 				'the identification threshold the admin typed is the one stored',
-			).toBe(threshold)
+			).toBe(Number(threshold))
 			expect(
 				JSON.parse(String(after.sentiment_trigger_words || '[]')),
 				'the trigger words the admin typed are the ones stored, one per line',

@@ -47,6 +47,27 @@ describe('the readiness declaration', () => {
 		}
 	})
 
+	it('leads every item to a screen that exists, on the tab that satisfies it', () => {
+		// The admin page keeps its open tab in the fragment (tabInFragment), so
+		// `/index.php/settings/admin/dossiq#<tab>` must name a declared tab.
+		// `/settings#case-email` named none and landed on personal settings.
+		const tabIds = [...adminRoot.matchAll(/\{ id: '([a-z-]+)', label: this\.t\('dossiq'/g)].map((m) => m[1])
+		expect(tabIds).toContain('general')
+		for (const item of readiness.items) {
+			expect(item.screen, `${item.id} is not an /index.php address`).toMatch(/^\/index\.php\//)
+			const own = item.screen.match(/^\/index\.php\/settings\/admin\/dossiq#(.+)$/)
+			if (own) {
+				expect(tabIds, `${item.id} names tab #${own[1]}, which the admin page does not declare`).toContain(own[1])
+			}
+		}
+		const screens = Object.fromEntries(readiness.items.map((item) => [item.id, item.screen]))
+		expect(screens['mail-account']).toBe('/index.php/settings/admin/dossiq#system')
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-system>'))
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeLessThan(adminRoot.indexOf('<template #tab-integrations>'))
+		expect(adminRoot.indexOf('id="section-role-acts"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-advanced>'))
+		expect(adminRoot.indexOf('id="section-working-days"')).toBeLessThan(adminRoot.indexOf('<template #tab-system>'))
+	})
+
 	it('lives outside the manifest, because the v2 schema forbids the key', () => {
 		// additionalProperties:false holds at the top level and on `setup`, in
 		// all three copies that matter. A readiness block in the manifest would

@@ -11,9 +11,24 @@
       "substitution": {
         "slug": "substitution",
         "icon": "AccountSwitchOutline",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "searchable": false,
         "title": "Substitution",
+        "authorization": {
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
+          "read": [
+            {"group": "authenticated", "match": {"absentee": "$userId"}},
+            {"group": "authenticated", "match": {"substitute": "$userId"}},
+            {"group": "authenticated", "match": {"createdBy": "$userId"}},
+            "dossiq-background-service"
+          ],
+          "update": [
+            {"group": "authenticated", "match": {"absentee": "$userId"}},
+            {"group": "authenticated", "match": {"substitute": "$userId"}},
+            {"group": "authenticated", "match": {"createdBy": "$userId"}},
+            "dossiq-background-service"
+          ]
+        },
         "description": "Vervanging/waarneming registration: who covers an absent handler's workload, when, and for what scope. Domain data on top of OpenRegister RBAC; grants no permissions of its own (handler-vervanging-waarneming spec).",
         "type": "object",
         "required": ["absentee", "substitute", "startDate", "endDate", "scope", "reason", "status"],

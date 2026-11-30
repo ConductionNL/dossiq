@@ -127,7 +127,8 @@ test.describe('The simple structure', () => {
 		page,
 	}) => {
 		await page.goto('/apps/dossiq/')
-		const link = page.getByRole('button', {
+		// REQ-PNDG-009: My work offers LINKS to the pages that left the menu.
+		const link = page.getByRole('link', {
 			name: /^(Your queue|Jouw wachtrij)$/i,
 		})
 		await expect(link.first()).toBeVisible({ timeout: 60_000 })
@@ -138,7 +139,7 @@ test.describe('The simple structure', () => {
 		await page.goto('/apps/dossiq/end-of-day')
 		await expect(page).toHaveURL(/\/end-of-day/)
 		await expect(
-			page.getByText(/Close out your day|Sluit je dag af/i).first(),
+			page.getByText(/Close out your day|Close the day|Sluit je dag af|Sluit de dag af/i).first(),
 		).toBeVisible({ timeout: 60_000 })
 	})
 })

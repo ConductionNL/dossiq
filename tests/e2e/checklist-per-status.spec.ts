@@ -336,15 +336,21 @@ function stageReason(page: Page, statusId: string) {
 }
 
 /**
- * The clickable element of one stage. The case page draws its stages as bars
- * (CnStagesWidget `bars`): a stage the case can move to is a `<button>` label
- * carrying the stage testid and, when refused, `aria-disabled="true"`.
+ * The clickable element of one stage: its timeline row, which carries
+ * `aria-disabled="true"` when the move is refused.
  *
  * @param page     The Playwright page.
  * @param statusId The statusType uuid the move leads to.
  */
 function stageControl(page: Page, statusId: string) {
-	return page.getByTestId(`cn-stages-widget-stage-${statusId}`)
+	// The suite's baseline is menu_structure=full (ci-seed.sh), where the case
+	// page draws the vertical timeline (CnTimelineStages): the stage ROW
+	// carries `aria-disabled` and takes the click, and the stage testid sits
+	// on the label inside it.
+	return page
+		.getByTestId('cn-stages-widget')
+		.locator('.cn-timeline-stages__stage')
+		.filter({ has: page.getByTestId(`cn-stages-widget-stage-${statusId}`) })
 }
 
 /**
