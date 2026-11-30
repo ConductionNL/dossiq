@@ -3019,3 +3019,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller first and unchanged after: `ZrcCreateGuardsTest`, `ZrcControllerCoverageTest`,
         `DeelzaakValidateCreateGoldenTest`, and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites. Own test:
         `tests/Unit/Controller/Support/ZrcCreateChecksTest` (4), seen red with the zaken.heropenen check dropped.
+  - [x] 8gp `ZrcController` (the same five class-level suppressions; 1,446 lines). The DRC side of a zaak delete leaves
+        it: before the zaak goes, the OIO of each of its ZaakInformatieObjecten is sync-deleted page by page (zrc-005b),
+        and a ZIO mapping that is configured but cannot be searched refuses the delete with the 409
+        `zaakinformatieobject-mapping-unsearchable` instead of leaving every OIO behind as an orphan (zrc-023); no ZIO
+        mapping at all lets the delete go on. `syncDeleteOiosBeforeCaseDelete()` and `unsearchableZioRefusal()` move
+        unchanged to `Controller/Support/ZrcDocumentLinkSync`, which already holds the paged OIO cascade, so the
+        controller's thin `syncDeleteOiosOfCase()` wrapper goes; the helper takes the controller's IL10N as a third
+        constructor parameter for the refusal's text. 1,446 lines to 1,387. Characterisation, green on the old
+        controller first and unchanged after: `ZrcDestroyCascadeScopeTest` (the 409 through `destroy('zaken', …)`),
+        `ZrcControllerCoverageTest` (its reflected calls of the two moved methods now reach the controller's
+        `documentLinks()`, with the same arguments and assertions). Own tests in
+        `tests/Unit/Controller/Support/ZrcDocumentLinkSyncTest` (2), the refusal one seen red with the unsearchable
+        check dropped.
