@@ -216,10 +216,14 @@ final class FirstResponseOutcomeStoreTest extends TestCase {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	public function testTheWriteRunsAsASystemOperation(): void {
-		$this->outcome()->record('case-7', new DateTimeImmutable('2026-09-09'), new DateTimeImmutable('2026-09-14T09:00:00+02:00'));
+		$this->outcome()->record(
+			caseId: 'case-7',
+			due: new DateTimeImmutable('2026-09-09'),
+			sent: new DateTimeImmutable('2026-09-14T09:00:00+02:00')
+		);
 
-		$this->assertSame(['case-7'], $this->systemPatches);
-		$this->assertFalse($this->inSystem);
+		$this->assertSame(expected: ['case-7'], actual: $this->systemPatches);
+		$this->assertFalse(condition: $this->inSystem);
 	}//end testTheWriteRunsAsASystemOperation()
 
 	/**
