@@ -41,6 +41,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "defaultUrgency": "high",
       "defaultImpact": "high"
     },
@@ -82,7 +83,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "b9b3fc4d-3cf6-5ac2-a4ca-4c600dacb298",
@@ -122,7 +124,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "0dd158ab-312b-5831-98a6-fec9f13ebd98",
@@ -162,7 +165,8 @@
         "id": "objection",
         "label": "Beroep registreren",
         "description": "Pas na de bekendgemaakte beschikking. Maakt een beroepszaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "a2ff7803-8775-5c78-9050-3f4af45ec426",
@@ -197,6 +201,7 @@
       "remedy": {
         "enabled": false
       },
+      "stepProgress": true,
       "defaultUrgency": "high"
     },
     {
@@ -230,7 +235,8 @@
       ],
       "remedy": {
         "enabled": false
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "1b0c3ce0-bbff-544e-bbf7-65f9e990291b",
@@ -263,7 +269,8 @@
       ],
       "remedy": {
         "enabled": false
-      }
+      },
+      "stepProgress": true
     }
   ],
   "propertyDefinitions": [
