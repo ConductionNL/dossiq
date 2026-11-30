@@ -66,7 +66,7 @@ class RemedyLodgingTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => $remedyCaseType]);
 
-		$this->links = $this->createMock(RoleLinkServiceInterface::class);
+		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn($role);
 
 		return new RemedyLodging(
@@ -86,7 +86,12 @@ class RemedyLodgingTest extends TestCase {
 	public function testAnObjectionOpensItsOwnCase(): void {
 		$lodging = $this->lodging();
 		$this->links->expects($this->once())->method('link')
-			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['grounds'] === 'Onevenredig' && $p['isTimely'] === true))
+			->with(
+				'bezwaar-1',
+				'contests',
+				'decision-1',
+				$this->callback(callback: static fn (array $p): bool => $p['grounds'] === 'Onevenredig' && $p['isTimely'] === true)
+			)
 			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'Onevenredig']);
@@ -167,12 +172,12 @@ class RemedyLodgingTest extends TestCase {
 
 		try {
 			$lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'x']);
-			$this->fail('a remedy case without its objection was answered as lodged');
+			$this->fail(message: 'a remedy case without its objection was answered as lodged');
 		} catch (RuntimeException $e) {
-			$this->assertSame('The remedy case type declares no role that contests a decision.', $e->getMessage());
+			$this->assertSame(expected: 'The remedy case type declares no role that contests a decision.', actual: $e->getMessage());
 		}
 
-		$this->assertSame(['bezwaar-1'], $this->objects->deleted);
+		$this->assertSame(expected: ['bezwaar-1'], actual: $this->objects->deleted);
 	}//end testARemedyCaseTypeWithoutAContestingRoleLeavesNoCase()
 
 	/**
@@ -204,7 +209,7 @@ class RemedyLodgingTest extends TestCase {
 		$lodging = new RemedyLodging(
 			settingsService: $this->createMock(\OCA\Dossiq\Service\SettingsService::class),
 			caseRemedy: $this->createMock(\OCA\Dossiq\Service\Beschikking\CaseRemedy::class),
-			links: $this->createMock(RoleLinkServiceInterface::class),
+			links: $this->createMock(originalClassName: RoleLinkServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),
 			timerService: $timer,
@@ -223,7 +228,7 @@ class RemedyLodgingTest extends TestCase {
 	public function testALateObjectionIsRegisteredAndMarked(): void {
 		$lodging = $this->lodging();
 		$this->links->expects($this->once())->method('link')
-			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['isTimely'] === false))
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(callback: static fn (array $p): bool => $p['isTimely'] === false))
 			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-2']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2026-12-21', 'receivedChannel' => 'balie', 'grounds' => 'x']);

@@ -43,6 +43,11 @@ use RuntimeException;
 class RemedyLodgingFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
+	/**
+	 * Links the remedy case to the decision.
+	 *
+	 * @var RoleLinkServiceInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
 	private RoleLinkServiceInterface $links;
 
 	private LoggerInterface $logger;
@@ -57,7 +62,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 		$remedy = $this->createMock(CaseRemedy::class);
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => $termDays, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']);
 
-		$this->links   = $this->createMock(RoleLinkServiceInterface::class);
+		$this->links   = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -132,7 +137,7 @@ class RemedyLodgingFailuresTest extends TestCase {
 	public function testARemedyWithoutATermIsAlwaysTimely(): void {
 		$lodging = $this->lodging($this->objects(), termDays: 0);
 		$this->links->expects($this->once())->method('link')
-			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['isTimely'] === true))
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(callback: static fn (array $p): bool => $p['isTimely'] === true))
 			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$this->assertTrue($lodging->lodge('woo-1', ['receivedDate' => '2030-01-01', 'receivedChannel' => 'brief', 'grounds' => 'x'])['isTimely']);

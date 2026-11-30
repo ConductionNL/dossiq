@@ -173,11 +173,11 @@ class RoleLinkServiceTest extends TestCase {
 		);
 
 		$record = array_values($this->store->all(schema: 'review'))[0];
-		self::assertSame('G', $record['grounds']);
-		self::assertNotSame('forged-id', ($record['id'] ?? null));
-		self::assertNotSame('forged-uuid', ($record['uuid'] ?? null));
-		self::assertArrayNotHasKey('status', $record);
-		self::assertNotSame('mallory', ($record['@self']['owner'] ?? null));
+		self::assertSame(expected: 'G', actual: $record['grounds']);
+		self::assertNotSame(expected: 'forged-id', actual: ($record['id'] ?? null));
+		self::assertNotSame(expected: 'forged-uuid', actual: ($record['uuid'] ?? null));
+		self::assertArrayNotHasKey(key: 'status', array: $record);
+		self::assertNotSame(expected: 'mallory', actual: ($record['@self']['owner'] ?? null));
 	}//end testTheRecordTakesNoIdentityOrStatusFromTheCaller()
 
 	/**
@@ -187,8 +187,8 @@ class RoleLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoleToADecisionIsFoundByItsSchema(): void {
-		self::assertSame('reviews', $this->service->roleTo(caseId: 'case-c', targetSchema: 'decision_schema'));
-		self::assertNull($this->service->roleTo(caseId: 'case-c', targetSchema: 'complaint_schema'));
+		self::assertSame(expected: 'reviews', actual: $this->service->roleTo(caseId: 'case-c', targetSchema: 'decision_schema'));
+		self::assertNull(actual: $this->service->roleTo(caseId: 'case-c', targetSchema: 'complaint_schema'));
 	}//end testTheRoleToADecisionIsFoundByItsSchema()
 
 	/**

@@ -70,7 +70,7 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			$remedy + ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => 'bezwaar-type']
 		);
 
-		$this->links = $this->createMock(RoleLinkServiceInterface::class);
+		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
 		$this->links->method('roleTo')->willReturn('contests');
 
 		return new RemedyLodging(
@@ -168,7 +168,12 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 		$lodging            = $this->lodging(objects: $objects, dates: $dates);
 		$today              = $dates->today()->format('Y-m-d');
 		$this->links->expects($this->once())->method('link')
-			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(static fn (array $p): bool => $p['receivedDate'] === $today && $p['isTimely'] === true))
+			->with(
+				'bezwaar-1',
+				'contests',
+				'decision-1',
+				$this->callback(callback: static fn (array $p): bool => $p['receivedDate'] === $today && $p['isTimely'] === true)
+			)
 			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
 
 		$answer = $lodging->lodge('woo-1', ['receivedChannel' => 'balie', 'grounds' => 'x']);
