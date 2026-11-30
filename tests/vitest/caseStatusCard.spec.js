@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case Status card says where the case stands in one line, with the time
- * in the status under it, as DqZaak draws it; the withheld moves stay off it.
+ * in the status under it, as DqCase draws it; the withheld moves stay off it.
  */
 
 import fs from 'fs'

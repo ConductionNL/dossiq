@@ -146,7 +146,7 @@ test.describe('Doorlooptijd page render', () => {
 				name: /^(Lead time|Doorlooptijd)$/,
 				level: 1,
 			}),
-			'the doorlooptijd page must render its title as board DqDoorlooptijd draws it',
+			'the doorlooptijd page must render its title as board DqLeadTime draws it',
 		).toBeVisible({ timeout: 15000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 		// AND the body renders its widgets, not chrome alone: the same grid

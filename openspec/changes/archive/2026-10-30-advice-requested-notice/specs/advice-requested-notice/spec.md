@@ -8,7 +8,7 @@ In the simple profile, the case page's side column SHALL open with a notice whil
 status `requested` points at the case. The notice SHALL read "Advies gevraagd" and name the soonest due request's
 advisor and answer date, and say that closing waits until then. Without an open request it SHALL not show.
 
-#### Scenario: DqZaak "Advies gevraagd"
+#### Scenario: DqCase "Advies gevraagd"
 
 - **GIVEN** a case with an open advice request to Mobiliteit en verkeer, due 10 October
 - **THEN** the side column opens with "Advies gevraagd aan Mobiliteit en verkeer. Antwoord uiterlijk 10 oktober.

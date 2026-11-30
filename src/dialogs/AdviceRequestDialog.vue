@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   Ask a colleague or an outside body for advice on this case (board
-  DqZaakBesluiten, "Advies vragen").
+  DqCaseDecisions, "Advies vragen").
 
   Internal advice names a person in this Nextcloud; external advice names the
   organisation, typed in. The answer date starts two weeks from today. The

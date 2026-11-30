@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqArchiveren r34: the archive dialog draws the "let the requester know"
+ * DqArchive r34: the archive dialog draws the "let the requester know"
  * checkbox after the reason and the read-only note, and the destruction
  * date as a date, in both the full and the simple case page. The order needs
  * nextcloud-vue fix/r34-action-dialog-archive-rhythm (`fieldsAfterNote`);

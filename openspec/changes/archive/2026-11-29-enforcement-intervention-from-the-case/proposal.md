@@ -2,7 +2,7 @@
 
 ## Why
 
-Row 7.10 (pick an enforcement intervention from the national enforcement strategy matrix and record overrides). The configuration is shipped: packages `lhs-matrix` and `lhs-intervention` (decision 204) seed the grid cells and the stored decision table, and `LhsController` answers `POST /api/lhs/recommend` and `POST /api/lhs/override`. The changes `lhs-packages` and `lhs-advice-notice` are fully ticked. But nothing a handler opens calls those two routes: on development `a5c9b4153` no file under `src/` names them, and the `LhsRecommendations` pages sit under settings, read-only, with no menu entry. Board DqHandhaving draws the step on the case.
+Row 7.10 (pick an enforcement intervention from the national enforcement strategy matrix and record overrides). The configuration is shipped: packages `lhs-matrix` and `lhs-intervention` (decision 204) seed the grid cells and the stored decision table, and `LhsController` answers `POST /api/lhs/recommend` and `POST /api/lhs/override`. The changes `lhs-packages` and `lhs-advice-notice` are fully ticked. But nothing a handler opens calls those two routes: on development `a5c9b4153` no file under `src/` names them, and the `LhsRecommendations` pages sit under settings, read-only, with no menu entry. Board DqEnforcement draws the step on the case.
 
 ## What changes
 

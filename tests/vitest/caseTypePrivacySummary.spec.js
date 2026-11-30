@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeOverzicht draws a Privacy card on the Overview tab: Doel,
+ * DqCaseTypeOverview draws a Privacy card on the Overview tab: Doel,
  * Grondslag, Categorieën and Bewaartermijn, and under them "Telt mee in het
  * register van verwerkingen." The editable personal data card stays on the
  * Privacy tab.
@@ -19,7 +19,7 @@ const tabs = page.configAppend.widgets.find((widget) => widget.id === 'case-type
 const summary = page.configAppend.widgets.find((widget) => widget.id === 'case-type-privacy-summary')
 const nl = read('l10n/nl.json').translations
 
-describe('case type privacy summary (DqZaaktypeOverzicht)', () => {
+describe('case type privacy summary (DqCaseTypeOverview)', () => {
 	it('stands on the Overview tab; the Privacy tab keeps the editable card', () => {
 		const overview = tabs.find((tab) => tab.id === 'overview')
 		expect(overview.widgetIds).toContain('case-type-privacy-summary')

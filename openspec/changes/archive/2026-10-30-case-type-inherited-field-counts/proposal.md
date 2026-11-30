@@ -2,7 +2,7 @@
 
 ## Why
 
-Board dossiq/DqZaaktypeVelden draws a Moedertype card beside the Fields tab: Erft van Omgevingsvergunning, Geërfde velden
+Board dossiq/DqCaseTypeFields draws a Moedertype card beside the Fields tab: Erft van Omgevingsvergunning, Geërfde velden
 6 van 14, Overschreven Geen. The case type's blueprint knows which fields came from a parent but did not count them, and
 the card showed only the parent.
 

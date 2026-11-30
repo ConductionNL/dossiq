@@ -312,7 +312,7 @@ export default {
 		},
 
 		/**
-		 * What to call a channel column, as board DqPersoonlijkeInstellingen
+		 * What to call a channel column, as board DqPersonalSettings
 		 * does: "In Nextcloud" and "Per e-mail".
 		 *
 		 * @param {string} id The channel id.
@@ -439,7 +439,7 @@ export default {
 	gap: 16px;
 }
 
-/* DqPersoonlijkeInstellingen: the domain select runs the section's width and
+/* DqPersonalSettings: the domain select runs the section's width and
    stands 18px above the matrix (its 2px ring and the 16px gap), so NcSelect's
    4px bottom margin goes. */
 .notification-routing__scope :deep(.v-select.select) {

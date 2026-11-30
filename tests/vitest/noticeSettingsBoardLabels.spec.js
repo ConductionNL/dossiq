@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Notices section of the personal settings dialog, as board
- * DqPersoonlijkeInstellingen draws it: the domain picker is labelled
+ * DqPersonalSettings draws it: the domain picker is labelled
  * "Meldingsdomein" and always holds a domain (no clear button, r23 measured
  * "Selectie wissen" extra on live), and the matrix groups read in the
  * reader's language: live showed the register's English "Work digest".
@@ -68,7 +68,7 @@ beforeEach(() => {
 	fetchPreferences.mockResolvedValue(ENTRIES)
 })
 
-describe('the Notices section on board DqPersoonlijkeInstellingen', () => {
+describe('the Notices section on board DqPersonalSettings', () => {
 	it('labels the domain picker "Meldingsdomein" and offers no clear button', async () => {
 		const picker = (await mountSection()).findAllComponents(Select)[0]
 		expect(picker.props('inputLabel')).toBe('«Notification domain»')

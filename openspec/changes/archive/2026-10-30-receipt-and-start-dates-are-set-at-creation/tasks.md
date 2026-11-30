@@ -22,7 +22,7 @@
   `startDate`, and the e2e spec asserts it is absent. The case page's EDIT
   form keeps it, so a start date can still be corrected.
 - [x] 3.3 Design system: drop Startdatum and Ontvangen op from the
-  DqNieuweZaak board. Done in ConductionNL/design-system#209.
+  DqNewCase board. Done in ConductionNL/design-system#209.
 - [x] 4.1 `IntakeTermStartListener` sets the stamp and the dates on
   `ObjectCreatingEvent`, registered above OpenRegister's calculations
   (D-7). `tests/Unit/Listener/IntakeTermStartListenerTest.php`,

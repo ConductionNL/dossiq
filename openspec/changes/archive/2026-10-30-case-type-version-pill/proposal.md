@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqZaaktype, DqZaaktypeOverzicht and DqZaaktypeVelden draw the case type's status pill as "Versie 4
+Boards DqCaseType, DqCaseTypeOverview and DqCaseTypeFields draw the case type's status pill as "Versie 4
 gepubliceerd" (green) or "Versie 5 concept" (amber). The page said "Gepubliceerd" or "Concept" without the version.
 
 ## What changes

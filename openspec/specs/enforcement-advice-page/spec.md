@@ -1,11 +1,11 @@
 # enforcement-advice-page Specification
 
 ## Purpose
-The enforcement advice page carries the layout board dossiq/DqHandhaving draws.
+The enforcement advice page carries the layout board dossiq/DqEnforcement draws.
 
 ## Requirements
 
-### Requirement: The enforcement advice page follows board DqHandhaving
+### Requirement: The enforcement advice page follows board DqEnforcement
 
 The `LhsRecommendationDetail` page SHALL set `follow: false`, SHALL show the recommendation and the deviation as side
 cards after the Case and Violation class cards, SHALL keep every field the former data panels showed, and SHALL title

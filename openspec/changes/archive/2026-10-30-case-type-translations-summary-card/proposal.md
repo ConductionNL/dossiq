@@ -2,7 +2,7 @@
 
 ## Why
 
-r25b on :8080, DqZaaktypeOverzicht: the Vertalingen summary drew bare beside the Privacy card, without a card or the
+r25b on :8080, DqCaseTypeOverview: the Vertalingen summary drew bare beside the Privacy card, without a card or the
 title "Vertalingen", and with no Bewerken button.
 
 ## What changes

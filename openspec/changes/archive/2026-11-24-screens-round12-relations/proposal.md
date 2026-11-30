@@ -2,7 +2,7 @@
 
 ## Why
 
-The boards DqContacten, DqContact, DqOrganisaties and DqOrganisatie are the
+The boards DqContacts, DqContact, DqOrganisations and DqOrganisation are the
 canon for the relations screens. The live pages carried the right records but
 not the board's list setup: no count line, no quick filters, no masked BSN, no
 addresses under the names, and no History on the record pages. The pages are

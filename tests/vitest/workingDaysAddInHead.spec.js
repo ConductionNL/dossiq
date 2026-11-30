@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqInstellingenAlgemeen "Werkdagen en feestdagen" draws Dag toevoegen in the
+ * DqSettingsGeneral "Werkdagen en feestdagen" draws Dag toevoegen in the
  * card head, beside the title. The section's actions open the calendar's own
  * Add day, and the calendar leaves its button out.
  */

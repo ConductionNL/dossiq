@@ -103,7 +103,7 @@ describe('CaseConversationsPanel on a manifest card', () => {
 	})
 })
 
-describe('a held conversation as DqZaakContact "Live gesprek" draws it', () => {
+describe('a held conversation as DqCaseContact "Live gesprek" draws it', () => {
 	beforeEach(() => {
 		mockGet.mockReset()
 		mockGet.mockResolvedValue({ data: { available: true } })

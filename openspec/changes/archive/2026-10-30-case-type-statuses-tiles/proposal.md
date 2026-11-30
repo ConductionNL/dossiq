@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeOverzicht draws the Statussen card as two columns of framed tiles, each with the status's colour dot,
+Board DqCaseTypeOverview draws the Statussen card as two columns of framed tiles, each with the status's colour dot,
 its name and what it marks at the end ("Start", "Termijn opgeschort", "Eind"), with a line under them: colour and
 order apply in lists, on the workboard and in the portal. The live card drew tall cards with a bold name and an "End"
 pill only, and no colour.

@@ -5,7 +5,7 @@
   A wizard that writes one record on the case and, when the action asks for it,
   a follow-up task. The steps, the fields, what prefills them and the task are
   the action's `props` in the manifest, so a procedure is configuration here
-  (board DqHandhaving "Handhaving starten").
+  (board DqEnforcement "Handhaving starten").
 
   It reads the case from the route, because an open-modal action forwards its
   props verbatim.

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqVolgendeStap: the Opschorten form has "De zaak komt terug op" as a
+ * Board DqNextStep: the Opschorten form has "De zaak komt terug op" as a
  * date the handler can change (coordinator, 24 Oct), prefilled from the days
  * the applicant is given; a chosen date sets the days, so the suspend API
  * keeps taking days. The reason and the days sit side by side.

@@ -1,3 +1,3 @@
 # Screens
 
-- dossiq/DqTaak https://identity.conduction.nl/screens/board?id=dossiq/DqTaak
+- dossiq/DqTask https://identity.conduction.nl/screens/board?id=dossiq/DqTask

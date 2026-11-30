@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case Files tab asks the files browser for the board's Add files button,
- * the drop state on the list and the hint under it (DqZaakDocumenten,
- * DqZaakDocumentenSlepen). The words are the library's, so the manifest names
+ * the drop state on the list and the hint under it (DqCaseDocuments,
+ * DqCaseDocumentsDrag). The words are the library's, so the manifest names
  * none: a label declared here would reach the component untranslated.
  *
  * @spec openspec/specs/case-dashboard-view/spec.md

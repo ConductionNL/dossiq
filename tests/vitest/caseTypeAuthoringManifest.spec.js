@@ -396,7 +396,7 @@ describe('the Case types index shows one row per case type', () => {
 		expect(current.filter).toEqual({ supersededBy: 'IS NULL' })
 	})
 
-	it('counts All, Published and Draft as board DqZaaktypen draws them', () => {
+	it('counts All, Published and Draft as board DqCaseTypes draws them', () => {
 		const tabs = chips().filter((chip) => chip.showCount === true)
 		expect(tabs.map((chip) => [chip.label, chip.filter.isDraft])).toEqual([['All', undefined], ['Published', false], ['Draft', true]])
 		expect(tabs.every((chip) => chip.filter.supersededBy === 'IS NULL')).toBe(true)

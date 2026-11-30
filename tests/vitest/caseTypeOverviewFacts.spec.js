@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypeOverzicht: the Gegevens card ends with the Iv3 task field,
+ * Board DqCaseTypeOverview: the Gegevens card ends with the Iv3 task field,
  * the colour and icon and the queue thresholds, the Versies card explains
  * the download, the Statussen card carries both notes, and the rule rows can
  * name the messages their case type holds.

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The field rights matrix sorts by field from its Field head and filters each
- * role column on the states it holds, as DqZaaktypeVelden draws a chevron
+ * role column on the states it holds, as DqCaseTypeFields draws a chevron
  * and a funnel on its heads (r31 gapBelowTitle 41 vs 43.8 came from the
  * board's 22px head controls the live heads lacked).
  *

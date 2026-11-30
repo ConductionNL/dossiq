@@ -37,7 +37,7 @@ import {
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /**
- * The five tabs boards DqZaak and DqZaakMeer draw (REQ-CDV-16), English or
+ * The five tabs boards DqCase and DqCaseMore draw (REQ-CDV-16), English or
  * Dutch by the test user's language; a tab may carry its count ("Bestanden 7").
  * Every other panel is listed under More.
  */
@@ -364,7 +364,7 @@ test.describe('Case header — identity, trail and tab order', () => {
 		expect(labels).toHaveLength(WORK_TABS.length)
 		labels.forEach((label, index) => expect(label).toMatch(WORK_TABS[index]))
 		// The other panels wait under the strip's Actions menu: a board strip
-		// lists its overflow tabs there (DqZaakMeer), not under a More button.
+		// lists its overflow tabs there (DqCaseMore), not under a More button.
 		const actions = strip.getByRole('button', { name: /^(Actions|Acties)$/ })
 		await expect(actions).toBeVisible()
 		await actions.click()

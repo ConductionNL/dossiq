@@ -2,7 +2,7 @@
  * The case surfaces that read and act through pipelinq, over dossiq's
  * PipelinqCaseController, plus the pure helpers that turn its answers into
  * the sentences the boards DqZaakContactmomenten, DqZaakPartijen and
- * DqZaaktype show.
+ * DqCaseType show.
  *
  * WHY DOSSIQ ROUTES AND NOT PIPELINQ'S. The PHP consumers hold the rules: an
  * absent pipelinq answered apart from an empty one, an uncomputable figure

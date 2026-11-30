@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The case schema ships the two macros the board DqZaakAssistent draws, as
+ * The case schema ships the two macros the board DqCaseAssistant draws, as
  * declared actions bound to manual flows the same schema declares by name, so
  * the library macros card lists them on every case.
  *

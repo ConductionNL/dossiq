@@ -124,7 +124,7 @@ fallback for an instance without pipelinq, and SHALL NOT be offered beside
 pipelinq's. On the case (board DqZaakPartijen) the Roles section SHALL list the
 kinds the case's type accepts, in declared order and saying who answered, and
 SHALL mark a party whose kind the type does not accept. On the case type (board
-DqZaaktype) an admin SHALL declare the accepted kinds and their order.
+DqCaseType) an admin SHALL declare the accepted kinds and their order.
 
 #### Scenario: A subsidy case type declares two kinds
 @e2e tests/e2e/parties-and-contact-moments-consume-pipelinq.spec.ts

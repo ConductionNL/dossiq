@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqCatalogus draws a line under the Objecttypen title, on what is now the
+ * DqCatalogue draws a line under the Objecttypen title, on what is now the
  * Object types page. A dashboard card draws its definition's `subtitle`; a
  * `description` drew nothing.
  */
@@ -17,7 +17,7 @@ const widgets = read('src/manifest.d/64-catalogue.json').pages[0].config.widgets
 const nl = read('l10n/nl.json').translations
 const widget = (id) => widgets.find((entry) => entry.id === id)
 
-describe('the catalogue card subtitles (DqCatalogus)', () => {
+describe('the catalogue card subtitles (DqCatalogue)', () => {
 	it.each([
 		['catalogue-object-types', 'Objecten die u aan zaken koppelt; eigenschappen beheert u hier'],
 	])('%s draws its line as a subtitle', (id, text) => {

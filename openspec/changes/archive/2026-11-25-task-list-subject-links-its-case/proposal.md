@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaken draws a task's subject as a link to its case, with the case number under it ("Bezwaar parkeerboete
+Board DqTasks draws a task's subject as a link to its case, with the case number under it ("Bezwaar parkeerboete
 Havenstraat" over "2026-0074"). The list showed the subject as plain text without a number.
 
 ## What changes

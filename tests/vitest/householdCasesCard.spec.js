@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqSociaalDomein's "Andere zaken van dit huishouden": the household's cases
+ * DqSocialDomain's "Andere zaken van dit huishouden": the household's cases
  * in this domain the reader may open, and another domain's cases only after
  * "Opzoeken in andere domeinen" on a chosen ground, with nothing but whether
  * one exists and who to call.
@@ -41,7 +41,7 @@ const card = widgets.find((widget) => widget.id === 'case-household-cases-card')
 const nl = read('l10n/nl.json').translations
 
 
-describe('the household card (DqSociaalDomein)', () => {
+describe('the household card (DqSocialDomain)', () => {
 	it('stands on the Overview after the report, where the report stands', () => {
 		const overview = simple.configPatch.widgets['case-panels'].content.tabs.find((tab) => tab.label === 'Overview').widgetIds
 		expect(overview.indexOf('case-household-cases-card')).toBe(overview.indexOf('case-summary') + 1)

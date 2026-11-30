@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The organisations list opens sorted by its Name column, so the header
- * shows the sort (DqOrganisaties draws "Naam" as the sorted column). A
+ * shows the sort (DqOrganisations draws "Naam" as the sorted column). A
  * client-side `defaultSort` orders the rows but leaves the header unsorted.
  *
- * @spec exclude board sort state of one list (DqOrganisaties), configuration only
+ * @spec exclude board sort state of one list (DqOrganisations), configuration only
  */
 
 import fs from 'fs'

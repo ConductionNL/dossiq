@@ -18,8 +18,8 @@ a new user's first load.
   The third is a sentence the server wrote in English and the dialog shows as
   it arrives.
 - N-6: the case page showed two "Geschiedenis" tabs. The simple profile names
-  the timeline tab in the strip History, as DqZaak draws it ("Historie"), and the
-  sidebar named the audit trail History as well. DqZaakHistorie keeps both: the
+  the timeline tab in the strip History, as DqCase draws it ("Historie"), and the
+  sidebar named the audit trail History as well. DqCaseHistory keeps both: the
   history in the strip, and "Volledige audit trail in de zijbalk".
 - N-7: a new user got the "Steun Dossiq" support note on the first load and the
   welcome tour only on the next. CnAppRoot holds the tour while the support note
@@ -33,7 +33,7 @@ a new user's first load.
   translates a countdown widget's `label`. `caseCreateForm.js` translates its
   requester label.
 - The simple profile drops the countdown's own label in the side column: the
-  card is already headed Termijn by the widget title, as DqZaak draws it.
+  card is already headed Termijn by the widget title, as DqCase draws it.
 - `LifecycleActorGate` words its three refusals through `IL10N`, with Dutch in
   the catalogue.
 - The sidebar tab over the audit trail on the case page is called "Audit trail"

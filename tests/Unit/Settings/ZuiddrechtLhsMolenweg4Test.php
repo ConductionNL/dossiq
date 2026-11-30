@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqHandhaving: an LHS recommendation on Molenweg 4, made
+ * Example data for DqEnforcement: an LHS recommendation on Molenweg 4, made
  * by Lars de Koning against the shipped matrix, advising a penalty
  * order for a serious violation.
  *

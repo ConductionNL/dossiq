@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTermijnen "Op tijd beslist per zaaktype" and DqDoorlooptijd "Binnen de
+ * DqDeadlines "Op tijd beslist per zaaktype" and DqLeadTime "Binnen de
  * norm per zaaktype" draw the wide share list (220px labels, a 90px value
  * column, 12px bars 12px apart); the dashboards' status and type counts keep
  * the compact list.

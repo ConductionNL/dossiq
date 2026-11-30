@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeVelden's Velden table ends in Herkomst ("Eigen veld", "Geërfd van Omgevingsvergunning") and In de
+Board DqCaseTypeFields's Velden table ends in Herkomst ("Eigen veld", "Geërfd van Omgevingsvergunning") and In de
 lijst (whether the case list shows the field), and lists the inherited fields beside the type's own. The table listed
 only the own fields and had neither column (coordinator decision, 23 Oct: build it on the library).
 

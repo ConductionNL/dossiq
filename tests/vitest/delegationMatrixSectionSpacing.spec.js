@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Mandaatmatrix card spaced as DqBeheerGeavanceerd draws it: 14px under
+ * The Mandaatmatrix card spaced as DqAdminAdvanced draws it: 14px under
  * the section picker and 14px between the buttons and the table.
  */
 import { readFileSync } from 'node:fs'
@@ -18,7 +18,7 @@ function rule(style, selector) {
 	return m ? m[1] : ''
 }
 
-describe('the Mandaatmatrix card against DqBeheerGeavanceerd', () => {
+describe('the Mandaatmatrix card against DqAdminAdvanced', () => {
 	it('stands the section body 14px under the picker', () => {
 		const style = styleOf('../../src/views/settings/tabs/DelegationMatrixTab.vue')
 		expect(rule(style, '.mandaat-matrix-tab__body')).toContain('margin-top: 18px;')

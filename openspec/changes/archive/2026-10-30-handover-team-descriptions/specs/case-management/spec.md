@@ -17,7 +17,7 @@ A team in the hand-over list says what it does.
 An organisation role SHALL be able to carry a short description, and the hand-over dialog SHALL show it under the team
 whose Nextcloud group the role names.
 
-#### Scenario: DqOverdragen
+#### Scenario: DqHandOver
 
 - **WHEN** the organisation role for group "Juridische zaken" carries "bezwaar, beroep en Woo-advies"
 - **THEN** the team reads that line, after its member count where the viewer may read it

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaken, DqZakenSorteren and DqFilterInMenu: the bulk band reads "Met de
+ * DqCases, DqCasesSort and DqFilterInMenu: the bulk band reads "Met de
  * geselecteerde zaken". The case list names the plural (`bulkNoun`), which
  * dossiq's catalogue translates.
  *

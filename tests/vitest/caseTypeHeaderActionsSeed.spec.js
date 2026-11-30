@@ -92,7 +92,7 @@ describe('the shipped case types declare only ids the case page declares', () =>
 		expect(unknown).toEqual([])
 	})
 
-	it('promotes settling the grant on the shipped grant case type (board DqSubsidie: Adopt)', () => {
+	it('promotes settling the grant on the shipped grant case type (board DqGrant: Adopt)', () => {
 		const caseType = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
 		expect(caseType.primaryAction).toBe('grant-settle')
 		expect(declared.has('grant-settle')).toBe(true)

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case history reads in the reader's language (DqZaakHistorie): every
+ * The case history reads in the reader's language (DqCaseHistory): every
  * kind chip and every fixed term sentence has an English source with a Dutch
  * translation, in the simple and the full layout alike, and the words the
  * boards draw stand where the film audit found other ones.
@@ -64,7 +64,7 @@ describe('the case history in the reader\'s language', () => {
 	})
 
 	/** @spec openspec/changes/archive/2026-11-28-history-note-card/specs/case-page/spec.md */
-	it('titles the card Historie van de zaak under the board\'s subtitle (DqZaakHistorie)', () => {
+	it('titles the card Historie van de zaak under the board\'s subtitle (DqCaseHistory)', () => {
 		for (const content of contents) {
 			expect(content.title).toBe('History of the case')
 			expect(nl[content.title]).toBe('Historie van de zaak')

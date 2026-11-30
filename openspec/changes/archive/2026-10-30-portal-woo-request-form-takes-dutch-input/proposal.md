@@ -26,4 +26,4 @@ Portaliq keeps a declared `input` hint on an endpoint action only after its own 
 
 ## Screens
 
-WooVerzoek (`screens-src/zuiddrecht/`): the period step asks dates as day, month and year. No layout change.
+WooRequest (`screens-src/zuiddrecht/`): the period step asks dates as day, month and year. No layout change.

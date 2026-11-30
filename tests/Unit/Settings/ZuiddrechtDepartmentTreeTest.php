@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqAfdelingen: the Zuiddrecht departments as organisation
+ * Example data for DqDepartments: the Zuiddrecht departments as organisation
  * roles, each naming its Nextcloud group and its parent role, so the
  * departments pane nests them as the board draws.
  *

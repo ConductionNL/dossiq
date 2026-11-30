@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSubsidie draws a grant case's settlement (Vaststelling) on the
+ * Board DqGrant draws a grant case's settlement (Vaststelling) on the
  * Overview tab. A settlement hangs off the execution, which hangs off the
  * application, two references away from the case, so the card reads
  * GET /api/cases/{caseId}/settlements, where the server walks that chain.

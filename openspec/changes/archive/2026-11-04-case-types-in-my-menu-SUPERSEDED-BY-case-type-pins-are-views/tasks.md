@@ -1,6 +1,6 @@
 # Tasks: case-types-in-my-menu
 
-Kind: code. Board canon: DqZijbalk and DqPersoonlijkeInstellingen
+Kind: code. Board canon: DqSidebar and DqPersonalSettings
 (design-system#152).
 
 ## 1. Backend
@@ -49,7 +49,7 @@ Kind: code. Board canon: DqZijbalk and DqPersoonlijkeInstellingen
   before 2.100.0; dossiq requires ^2.126.0, so the "My case types" caption's
   `href` from `ManifestController` is the pencil link now.
 - [ ] 4.2 The open-case count beside each case type on the board
-  (DqPersoonlijkeInstellingen draws "Zaaktype Woo-verzoek · 19 open zaken").
+  (DqPersonalSettings draws "Zaaktype Woo-verzoek · 19 open zaken").
   (not run: a case holds the uuid of the case type VERSION it was opened on, and
   the picker offers current versions only, so the count has to span every version
   of a case type. How OpenRegister answers a scalar `caseType` filter given a list

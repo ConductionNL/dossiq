@@ -101,7 +101,7 @@ test.describe('Dashboard', () => {
 /**
  * The Cases index's add button. It says New case, the same words as the
  * dashboard's header action for the same act (REQ-FCF-001, #7460; board
- * DqZaken 'Nieuwe zaak').
+ * DqCases 'Nieuwe zaak').
  */
 const NEW_CASE = /^(New case|Nieuwe zaak)$/
 
@@ -221,7 +221,7 @@ test.describe('Tasks page', () => {
 	}
 
 	/**
-	 * Remove the default "this month's deadlines" chip board DqTaken opens
+	 * Remove the default "this month's deadlines" chip board DqTasks opens
 	 * the list with, so a task due later shows.
 	 *
 	 * @param page The page.
@@ -235,7 +235,7 @@ test.describe('Tasks page', () => {
 
 	/**
 	 * A due date far enough out that the inbox's `-dueAt` sort keeps this
-	 * file's own task on page one. Board DqTaken opens the list on this
+	 * file's own task on page one. Board DqTasks opens the list on this
 	 * month's deadlines (a removable "Due by: 1 through <month end>" chip),
 	 * so each test removes that chip first (`clearDefaultDueChip`).
 	 *
@@ -606,7 +606,7 @@ test.describe('Assigned to me view', () => {
 test.describe('Doorlooptijd page', () => {
 	// @e2e openspec/specs/doorlooptijd-dashboard/spec.md#doorlooptijd-page-renders-heading
 	test('renders processing time analytics', async ({ page }) => {
-		// Board DqDoorlooptijd: the title, four figures, the average per
+		// Board DqLeadTime: the title, four figures, the average per
 		// month and the share within the norm; its header has a Download and
 		// no way back to the dashboard beside the menu's own entry.
 		await navToRoute(page, '/doorlooptijd')

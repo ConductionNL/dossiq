@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqContracten opens with "Status: actief en verlopend" as a removable chip:
+ * DqContracts opens with "Status: actief en verlopend" as a removable chip:
  * active and ending contracts, a default filter the person can clear, named
  * as the board names it.
  */
@@ -17,7 +17,7 @@ const contracts = read('src/manifest.d/70-privacy-and-procurement.json').pages.f
 const status = read('lib/Settings/register.d/96-supplier-contract-status.json').components.schemas.supplierContract.properties.status
 const nl = read('l10n/nl.json').translations
 
-describe('the contracts default filter (DqContracten)', () => {
+describe('the contracts default filter (DqContracts)', () => {
 	it('opens on the active and ending contracts, as the board does', () => {
 		expect(contracts.config.defaultFilters.status).toEqual(['active', 'ending'])
 		contracts.config.defaultFilters.status.forEach((value) => expect(status.enum).toContain(value))

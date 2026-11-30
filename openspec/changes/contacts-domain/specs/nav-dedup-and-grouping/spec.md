@@ -12,7 +12,7 @@ page. The effective top level SHALL count Dashboard, My work and Contacts,
 which stays inside the ADR-097 ceiling of six. This is the full structure
 (`menu_structure` = `full`). In the default simple structure (REQ-PNDG-007)
 Contacts stands with Organisations under the Relations caption, as board
-DqZijbalk draws it.
+DqSidebar draws it.
 
 #### Scenario: Contacts is a top-level entry
 @e2e tests/e2e/contacts-domain.spec.ts

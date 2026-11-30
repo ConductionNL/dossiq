@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqCatalogus: the cases about a tree, a play item or a
+ * Example data for DqCatalogue: the cases about a tree, a play item or a
  * market pitch link that object in OpenRegister's public-space register, so
  * the object type catalogue lists Boom, Speeltoestel and Standplaats with the
  * schema behind each.

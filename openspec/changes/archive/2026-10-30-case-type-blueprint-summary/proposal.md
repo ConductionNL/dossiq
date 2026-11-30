@@ -3,7 +3,7 @@
 ## Why
 
 "Statuses, results and attributes" on the case type's Statuses tab drew three bare lists with no card around them, at
-the foot of the tab. Board DqZaaktypeStatussen draws a titled card, "What this case type offers, also what it inherits
+the foot of the tab. Board DqCaseTypeStatuses draws a titled card, "What this case type offers, also what it inherits
 from its parent type" under the title, that leads with numbers: "6, of which 2 final", "3", "14 fields, 6 inherited
 from Omgevingsvergunning".
 

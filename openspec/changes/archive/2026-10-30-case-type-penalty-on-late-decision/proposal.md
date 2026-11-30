@@ -2,7 +2,7 @@
 
 ## Why
 
-Board dossiq/DqZaaktype's Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja, na een ingebrekestelling". The
+Board dossiq/DqCaseType's Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja, na een ingebrekestelling". The
 case type had no field for it, so the card could not say whether a late decision costs a penalty (Wet dwangsom bij niet
 tijdig beslissen).
 

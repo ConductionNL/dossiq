@@ -1,5 +1,5 @@
 {
-  "_note": "screens-round12-enforcement-advice, board DqHandhaving: the advice page shows the matrix inputs and the intervention in words, not as stored codes. Labels only; the stored values do not change. Version moves so an existing instance re-imports the schema.",
+  "_note": "screens-round12-enforcement-advice, board DqEnforcement: the advice page shows the matrix inputs and the intervention in words, not as stored codes. Labels only; the stored values do not change. Version moves so an existing instance re-imports the schema.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."

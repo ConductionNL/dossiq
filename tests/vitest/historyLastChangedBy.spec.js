@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqContact and DqOrganisatie "Historie": "Laatst gewijzigd op 3 oktober door
+ * DqContact and DqOrganisation "Historie": "Laatst gewijzigd op 3 oktober door
  * Pieter Jansen". The page reads who changed the record last
  * (`recordLastChange`) and the side card names them.
  */

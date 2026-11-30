@@ -12,6 +12,6 @@
 
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **THEN** the BSN head is a plain label

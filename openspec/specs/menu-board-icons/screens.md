@@ -1,5 +1,5 @@
 # Screens
 
-- dossiq/DqZijbalk dossiq zijbalk https://identity.conduction.nl/screens/board?id=dossiq/DqZijbalk
+- dossiq/DqSidebar dossiq zijbalk https://identity.conduction.nl/screens/board?id=dossiq/DqSidebar
 
 Components: CnAppNav

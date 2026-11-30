@@ -3,7 +3,7 @@
 ## Why
 
 The New case form on the Cases page showed the schema's data-model descriptions as helper lines ("Verwijzing naar het
-zaaktype", "Nextcloud-gebruikers-id van de primaire behandelaar") and confirmed with "Aanmaken". The DqNieuweZaak board
+zaaktype", "Nextcloud-gebruikers-id van de primaire behandelaar") and confirmed with "Aanmaken". The DqNewCase board
 draws helper lines written for the person filling the form in, none under Title, Requester, Description, Assigned to
 and Confidentiality, and "Zaak aanmaken" on the button.
 

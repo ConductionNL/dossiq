@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaaktypeVelden: Omgevingsvergunning declares the six
+ * Example data for DqCaseTypeFields: Omgevingsvergunning declares the six
  * fields its child Omgevingsvergunning regulier inherits, and the set's
  * omgevingsvergunning cases answer the required ones.
  *

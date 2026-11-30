@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Zaak bewerken as board DqZaakDialogen draws it: the line under the title
+ * Zaak bewerken as board DqCaseDialogs draws it: the line under the title
  * ("De velden van de zaak. Status en termijn wijzigt u via Volgende stap."),
  * Behandelaar right after Zaaktype, and the requester asked as Verzoeker.
  *
@@ -32,7 +32,7 @@ function formOrder() {
 	return [...config.includeFields].sort((a, b) => (order(a) - order(b)) || a.localeCompare(b))
 }
 
-describe('Zaak bewerken against DqZaakDialogen', () => {
+describe('Zaak bewerken against DqCaseDialogs', () => {
 	it('is titled Zaak bewerken while the header button keeps Bewerken', () => {
 		expect(dutch(config.editTitle)).toBe('Zaak bewerken')
 		expect(config.editLabel ?? '').toBe('')

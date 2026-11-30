@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaaktype, DqZaaktypeOverzicht and DqZaaktypeVelden draw the case type "Omgevingsvergunning regulier":
+DqCaseType, DqCaseTypeOverview and DqCaseTypeFields draw the case type "Omgevingsvergunning regulier":
 - a child of Omgevingsvergunning;
 - a draft fifth version;
 - fields marked "Geërfd van Omgevingsvergunning" beside one field of its own.

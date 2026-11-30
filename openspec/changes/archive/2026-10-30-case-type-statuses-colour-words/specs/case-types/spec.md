@@ -16,7 +16,7 @@ The Statuses table says a status's colour in words.
 
 The Statuses table on a case type SHALL show each status's list colour as its translated palette name in plain text.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **WHEN** an administrator opens the Statuses tab
 - **THEN** the colour column reads Blauw, Oranje, Paars, Groenblauw, Groen, Rood as plain words

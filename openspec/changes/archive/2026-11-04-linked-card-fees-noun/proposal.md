@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaak "Gekoppeld" (r41) closes with "Leges en betalingen, contract en projecten: niets gekoppeld", as `openspec/specs/case-linked-card/spec.md` already requires. Live read "Financiële documenten, contract en projecten: niets gekoppeld": the card takes each leaf's own noun, and shillinq's finance leaf, which serves every app, calls itself "financial documents".
+Board DqCase "Gekoppeld" (r41) closes with "Leges en betalingen, contract en projecten: niets gekoppeld", as `openspec/specs/case-linked-card/spec.md` already requires. Live read "Financiële documenten, contract en projecten: niets gekoppeld": the card takes each leaf's own noun, and shillinq's finance leaf, which serves every app, calls itself "financial documents".
 
 ## What changes
 

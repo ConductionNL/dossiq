@@ -1779,7 +1779,7 @@ The case type Overview tab SHALL show one row per language the register declares
 translated and not out of date, and a pill that says the language is complete or how many labels it misses. Edit SHALL
 open the Translations tab, which keeps the editor.
 
-#### Scenario: DqZaaktypeOverzicht
+#### Scenario: DqCaseTypeOverview
 
 - **GIVEN** a case type with two translatable labels, Dutch the source and one current English label
 - **THEN** the Overview tab reads "Nederlands … Compleet" and "Engels 1 van 2 labels … 1 ontbreken"
@@ -1827,7 +1827,7 @@ flagged exportable (`configuration.exportable`), so the Actions menu offers
 The case type blueprint SHALL count its fields: all of them, those a parent type gave, and those the type overrides by
 declaring a row with the same name as a parent's. The parent type card SHALL show those counts for a type with a parent.
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **GIVEN** Omgevingsvergunning regulier, a child of Omgevingsvergunning, with 14 fields of which 6 come from the parent and none replace a parent's
 - **THEN** the card reads "Erft van Omgevingsvergunning", "Geërfde velden 6 van 14", "Overschreven 0"
@@ -1838,7 +1838,7 @@ A case type SHALL be able to say whether a late decision costs the applicant a p
 The terms endpoint SHALL answer it as a sentence that names the notice of default the penalty waits on, and the
 Termijnen card SHALL show it.
 
-#### Scenario: DqZaaktype
+#### Scenario: DqCaseType
 
 - **GIVEN** a case type with `penaltyOnLateDecision: true`
 - **THEN** its Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja, na een ingebrekestelling"
@@ -1846,7 +1846,7 @@ Termijnen card SHALL show it.
 ### Requirement: The Fields tab draws the board's cards
 
 The case type page's Fields tab SHALL hold the fields editor and the field rights only. The raw terms SHALL be
-edited from the Termijnen card on Fasen en taken, as board DqZaaktype draws it; there is no Properties tab.
+edited from the Termijnen card on Fasen en taken, as board DqCaseType draws it; there is no Properties tab.
 
 #### Scenario: Opening the Fields tab
 
@@ -1936,7 +1936,7 @@ The Statuses tab SHALL subtitle Statuses and Results with what each list is for,
 SHALL list a status by name, list colour, whether it is final and its public label, and SHALL show a result's retention
 period in words.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **GIVEN** the Statuses tab of a case type
 - **THEN** Statuses reads "Volgorde, kleur en wat de aanvrager ziet" under its title with "Status toevoegen", and a
@@ -1948,7 +1948,7 @@ The case type blueprint SHALL render as a titled card that states the number of 
 number of results, and the number of attributes with how many are inherited and from which parent, and SHALL keep every
 row reachable in the same card.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **GIVEN** a case type with 6 statuses of which 2 final, 3 results and 14 attributes of which 6 inherited
 - **THEN** the card reads "6, waarvan 2 eindstatussen", "3" and "14 velden, 6 geërfd van Omgevingsvergunning"
@@ -1959,7 +1959,7 @@ The Rules tab SHALL draw "Rules on the case" as a titled card with one row per r
 or by its kind, with one line saying what it does and a pill (Calculated, On, Off), and SHALL keep trying a rule
 against a case behind a disclosure.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **GIVEN** the Rules tab of a case type
 - **THEN** the deadline calculation reads "Uiterste datum" with its first descriptive sentence and "Berekend", and no
@@ -1996,7 +1996,7 @@ dialog; on a draft it SHALL end with "Publiceren".
 
 The Termijnen card SHALL list the decision term, then the penalty on a late decision, then the suspension.
 
-#### Scenario: DqZaaktype
+#### Scenario: DqCaseType
 
 - **THEN** the card reads Beslistermijn, Dwangsom bij niet tijdig beslissen, Opschorten
 
@@ -2016,7 +2016,7 @@ voor zaken" when there are none. "Regel toevoegen" in its header SHALL open the 
 The Berichten aan de aanvrager card SHALL be drawn as the board's card table and SHALL end with the opt-out note in an
 info box.
 
-#### Scenario: DqZaaktype
+#### Scenario: DqCaseType
 
 - **THEN** Moment, Kanaal, Bericht read as a header band over 40px rows, and the note sits in a blue box
 
@@ -2025,7 +2025,7 @@ info box.
 The Overview tab's translations summary SHALL be a card titled Vertalingen with a Bewerken button that opens the
 Translations tab.
 
-#### Scenario: DqZaaktypeOverzicht
+#### Scenario: DqCaseTypeOverview
 
 - **THEN** Vertalingen sits beside Privacy as a card, its rows Nederlands and English inside it
 
@@ -2045,7 +2045,7 @@ The Fields tab SHALL show "Wie wat ziet en invult, per rol en status" as a matri
 per field a rule names or a status requires; a cell SHALL say Verplicht, the roles that lose the field or may only
 read it, or Bewerken when nothing restricts it.
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **THEN** Bouwkosten reads "Verplicht" under Ontvangen and "Alleen lezen voor Intaker" under In behandeling
 
@@ -2054,7 +2054,7 @@ read it, or Bewerken when nothing restricts it.
 The Rules tab SHALL start the reads of the rule vocabulary, the case schema, the rule inventory, the case type, its
 blueprint and its document type, message template and role lists before any of them answers.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **WHEN** an administrator opens the Rules tab of a case type
 - **THEN** all reads are under way at once, and the rows show once the slowest has answered
@@ -2063,7 +2063,7 @@ blueprint and its document type, message template and role lists before any of t
 
 The Statuses table on a case type SHALL show each status's list colour as its translated palette name in plain text.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **WHEN** an administrator opens the Statuses tab
 - **THEN** the colour column reads Blauw, Oranje, Paars, Groenblauw, Groen, Rood as plain words
@@ -2073,7 +2073,7 @@ The Statuses table on a case type SHALL show each status's list colour as its tr
 The blueprint summary card SHALL draw its facts as a label column as wide as the longest label, left aligned, beside the
 values, 8px 16px apart, without an inset of its own inside the card.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **WHEN** an administrator opens the Statussen tab
 - **THEN** "Statussen", "Resultaten" and "Kenmerken" start at the card's inset with their values beside them
@@ -2083,7 +2083,7 @@ values, 8px 16px apart, without an inset of its own inside the card.
 The Statussen and Resultaten tables SHALL draw their names as links without an underline (14px, the link colour), the
 Statussen names with a dot in the status colour, and the archival action in sentence case.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **WHEN** an administrator opens the Statussen tab
 - **THEN** "Ontvangen" has a blue dot and reads in the link colour without an underline, and a result's archival
@@ -2094,7 +2094,7 @@ Statussen names with a dot in the status colour, and the archival action in sent
 The Rules tab SHALL be headed "Rules on the case" with its line, and SHALL offer "Add rule" at the start under the
 heading, with a plus.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **WHEN** an administrator opens the Rules tab
 - **THEN** it reads "Regels op de zaak", the line under it, and "Regel toevoegen" with a plus under that
@@ -2103,7 +2103,7 @@ heading, with a plus.
 
 Every title and line the Rules tab shows for the case schema's rules SHALL have a Dutch translation.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **WHEN** an administrator opens the Rules tab in Dutch
 - **THEN** a row reads "Dagen te laat" with "Berekend uit de zaak, bij elk opslaan." under it, not "Days overdue"
@@ -2128,7 +2128,7 @@ A package install SHALL read and write the rows it ships past the caller's acces
 
 The jeugdwet package SHALL give its case type the colour teal.
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **THEN** the "Melding Jeugdwet" type pill is teal
 
@@ -2172,7 +2172,7 @@ term, its description, or its role when it has none. The Nextcloud group SHALL s
 The field rights matrix SHALL set its heads and cells at the normal line height, vertically centred, pad its body cells
 11px 12px, and draw the field name in weight 400 on the card's own ground.
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **GIVEN** the matrix with five columns whose heads wrap to five lines
 - **WHEN** the Fields tab is drawn
@@ -2180,9 +2180,9 @@ The field rights matrix SHALL set its heads and cells at the normal line height,
 
 ### Requirement: The case type Historie card draws compact rows
 
-The side card Historie of a case type SHALL draw its stacked rows compact, 10px above and below, as DqZaaktype draws them.
+The side card Historie of a case type SHALL draw its stacked rows compact, 10px above and below, as DqCaseType draws them.
 
-#### Scenario: DqZaaktype Historie
+#### Scenario: DqCaseType Historie
 
 - **GIVEN** the case type page on Fasen en taken in the board look
 - **WHEN** its Historie card lists "Versie 4 gepubliceerd" with "Lars de Koning · 2 okt"
@@ -2193,7 +2193,7 @@ The side card Historie of a case type SHALL draw its stacked rows compact, 10px 
 The case type fields table SHALL draw a sort control and a filter on its "In the list" column, as on its other columns.
 Field names SHALL keep their words whole without giving up that filter (the reorder grip's width is held by nc-vue).
 
-#### Scenario: DqZaaktypeVelden
+#### Scenario: DqCaseTypeFields
 
 - **GIVEN** the Fields tab of a case type
 - **WHEN** the Velden table is drawn
@@ -2233,7 +2233,7 @@ The app SHALL answer `GET /api/packages` with every shipped package, its version
 
 The side History card of a case type SHALL leave out the entries System wrote (refreshes, upgrades, example-set upkeep). The case type's All history tab SHALL keep every entry.
 
-#### Scenario: DqZaaktype after a window refresh
+#### Scenario: DqCaseType after a window refresh
 - GIVEN Lars de Koning published version 4 and changed the variants, and the daily refresh saved the case type as System since
 - WHEN the case type opens on Fasen en taken
 - THEN its History card lists "Versie 4 gepubliceerd" and "Varianten gewijzigd" by Lars de Koning, and no System edit
@@ -2762,7 +2762,7 @@ The Rules tab SHALL list the case type's rules as "Als … / dan …" rows with 
 fields, and "Regel toevoegen" SHALL add one through a form that offers this case type's own fields, tasks, variants,
 document types and message templates.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **GIVEN** the Omgevingsvergunning case type with three rules
 - **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"
@@ -2800,7 +2800,7 @@ without a scope. The Rules tab SHALL ask for its own case type's rules.
 A case type MAY declare `handlerLabel`. The case's report card SHALL label its handler row with it, and with
 "Behandelaar" when the case type declares none.
 
-#### Scenario: DqSociaalDomein
+#### Scenario: DqSocialDomain
 
 - **GIVEN** the Melding Jeugdwet case type with `handlerLabel: "Regisseur"`
 - **THEN** De melding reads "Regisseur: Fatma Kaya"
@@ -2821,7 +2821,7 @@ and update every Woo request case, assigned or not, and SHALL NOT delete one.
 
 ### Requirement: A case type a package placed reads as shipped
 
-A case type written by a case definition package SHALL carry `shipped: true` and `package` set to the package id, so the case types list (board DqZaaktypen) can offer the quick filter Shipped and each row can read Shipped or Own. A case type the organisation makes, and every copy of a shipped case type, SHALL carry `shipped: false` and an empty `package`. A package that adopts a case type the organisation already had SHALL NOT mark it shipped.
+A case type written by a case definition package SHALL carry `shipped: true` and `package` set to the package id, so the case types list (board DqCaseTypes) can offer the quick filter Shipped and each row can read Shipped or Own. A case type the organisation makes, and every copy of a shipped case type, SHALL carry `shipped: false` and an empty `package`. A package that adopts a case type the organisation already had SHALL NOT mark it shipped.
 
 #### Scenario: A package places a case type
 @e2e exclude a package install has no UI step to drive; proven by tests/Unit/Service/CaseDefinition/PackageWriterGoldenTest.php

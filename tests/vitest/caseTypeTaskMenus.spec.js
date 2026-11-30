@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype's Fasen en taken card ends every task in a "···" menu. A task
+ * DqCaseType's Fasen en taken card ends every task in a "···" menu. A task
  * is edited on the case type's flow page, so the menu offers that.
  */
 
@@ -16,7 +16,7 @@ const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id 
 const board = page.configAppend.widgets.find((widget) => widget.id === 'case-type-phase-board').content
 const nl = read('l10n/nl.json').translations
 
-describe('the per-task menus (DqZaaktype)', () => {
+describe('the per-task menus (DqCaseType)', () => {
 	it('puts each task\'s actions in one menu', () => {
 		expect(board.itemActionsMenu).toBe(true)
 	})

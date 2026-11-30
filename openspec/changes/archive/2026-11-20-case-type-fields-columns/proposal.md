@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktypeVelden's Velden table reads Veld, Soort, Invullen, Herkomst, In de lijst: the field, the kind of
+Board DqCaseTypeFields's Velden table reads Veld, Soort, Invullen, Herkomst, In de lijst: the field, the kind of
 answer in words ("Keuzelijst, 6 opties", "Ja of nee, berekend", "Datum") and how it is filled in (Verplicht, Alleen
 lezen). The live table read Field, Category, Type, Required with the raw type code and a tick.
 

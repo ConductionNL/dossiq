@@ -87,7 +87,7 @@ describe('the rendered notes tab keeps notes in dossiq', () => {
 })
 
 describe('the case notes add form', () => {
-	it('waits behind "Add note", as DqZaakEmail draws it (nextcloud-vue notes-tab-composer-button)', () => {
+	it('waits behind "Add note", as DqCaseEmail draws it (nextcloud-vue notes-tab-composer-button)', () => {
 		expect(notesPanel.props.composer).toBe('button')
 	})
 })

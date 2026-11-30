@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The attribute catalogue a case type picks its fields from (board
- * DqZaaktypeVelden, "Attribuut kiezen uit de catalogus").
+ * DqCaseTypeFields, "Attribuut kiezen uit de catalogus").
  *
  * @spec openspec/specs/property-definition-management/spec.md
  */

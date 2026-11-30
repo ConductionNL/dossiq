@@ -12,7 +12,7 @@ note: >-
   with reasons recorded in the archived change tasks.md.
 status-note: >-
   2026-07-07 (move-portals-to-portaliq, ADR-046, procest#162): the in-app
-  citizen portal VIEWS (MijnZaken/MijnNotificaties + the four forms) and their
+  citizen portal VIEWS (MyCases/MijnNotificaties + the four forms) and their
   nav/routes/manifest fragment are RETIRED — the citizen surface moved to the
   shared Portaliq portal as the `citizen` audience of
   PortalContributionProvider (case→portaalSubject, portaalBericht inbox,
@@ -129,7 +129,7 @@ REQ-POR-004: Upon login, the system SHALL retrieve all cases from Dossiq where t
 #### Scenario: No cases for a citizen
 - **GIVEN** a burger with BSN 999999999 has no active cases in Dossiq
 - **WHEN** she logs in and navigates to "Mijn zaken"
-- **THEN** the portal displays the message of the board `MijnZaken`: "U heeft nog geen zaken."
+- **THEN** the portal displays the message of the board `MyCases`: "U heeft nog geen zaken."
 
 ### Requirement: Document access control — only citizen-addressable documents
 

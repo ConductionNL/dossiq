@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype's Gegevens card ends in "Lopende zaken 43"; the card stopped at the handling teams.
+Board DqCaseType's Gegevens card ends in "Lopende zaken 43"; the card stopped at the handling teams.
 
 ## What changes
 

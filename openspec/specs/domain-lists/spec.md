@@ -5,7 +5,7 @@ status-note: Synced 2026-11-24 from the archived change screens-round12-domain-l
 # domain-lists Specification
 
 ## Purpose
-Lists the boards DqPrivacy and DqContracten draw over existing records: the open data subject requests (cases carrying `dataSubjectRequestType`), and the municipality's supplier contracts and suppliers, as configured index pages with no procedure code.
+Lists the boards DqPrivacy and DqContracts draw over existing records: the open data subject requests (cases carrying `dataSubjectRequestType`), and the municipality's supplier contracts and suppliers, as configured index pages with no procedure code.
 
 ## Requirements
 
@@ -34,9 +34,9 @@ pending). `supplierContract.status` SHALL be one of active,
 renewal-decision, termination-decision and ending.
 
 #### Scenario: A contract waiting on a renewal decision
-@e2e exclude measured against board DqContracten by the round 12 pixel check, not an e2e flow
+@e2e exclude measured against board DqContracts by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a contract with status renewal-decision
 - **WHEN** you open Contracts and pick Decision needed
-- **THEN** the list SHALL show that contract under the chip "Besluit nodig", as the board DqContracten draws it
+- **THEN** the list SHALL show that contract under the chip "Besluit nodig", as the board DqContracts draws it
 - **AND** the list SHALL say that renewing and ending are decisions dossiq asks for in decidiq

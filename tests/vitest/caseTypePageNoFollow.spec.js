@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case type page draws no Follow toggle (boards DqZaaktypeOverzicht,
- * DqZaaktype, DqZaaktypeVelden).
+ * The case type page draws no Follow toggle (boards DqCaseTypeOverview,
+ * DqCaseType, DqCaseTypeFields).
  *
  * @spec openspec/specs/case-type-page-no-follow/spec.md#requirement-the-case-type-page-has-no-follow-control
  */

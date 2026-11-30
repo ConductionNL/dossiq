@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case page cards the redrawn boards of 3 November add: the family plan's
- * Doel toevoegen and its seeded goals (DqSociaalDomein), Volledigheid van de
- * aanvraag (DqZaakDocumenten), Labels and Toegang (DqZaak), the milestone note
- * (DqZaakTaken), Projecten and the relation line (DqZaakGerelateerd), Soort en
- * actie (DqZaakAssistent) and the archive marking (DqZaakArchivering).
+ * Doel toevoegen and its seeded goals (DqSocialDomain), Volledigheid van de
+ * aanvraag (DqCaseDocuments), Labels and Toegang (DqCase), the milestone note
+ * (DqCaseTasks), Projecten and the relation line (DqCaseRelated), Soort en
+ * actie (DqCaseAssistant) and the archive marking (DqCaseArchiving).
  */
 
 import { onTab } from '@conduction/nextcloud-vue/src/utils/detailActionModel.js'
@@ -24,7 +24,7 @@ const tabs = page.configPatch.widgets['case-panels'].content.tabs
 const tab = (label) => tabs.find((entry) => entry.label === label)
 const examples = (file) => read(`lib/Settings/packages/jeugdwet/examples/${file}`)
 
-describe('the family plan (DqSociaalDomein)', () => {
+describe('the family plan (DqSocialDomain)', () => {
 	const plan = page.configPatch.widgets['goal-plan']
 
 	it('adds a goal to the plan of this case from the card header', () => {
@@ -55,7 +55,7 @@ describe('the family plan (DqSociaalDomein)', () => {
 	})
 })
 
-describe('the completeness of the application (DqZaakDocumenten)', () => {
+describe('the completeness of the application (DqCaseDocuments)', () => {
 	const card = widget('case-completeness-card')
 
 	it('stands between the files and the refusal grounds', () => {
@@ -70,7 +70,7 @@ describe('the completeness of the application (DqZaakDocumenten)', () => {
 		expect(evaluateVisibleWhenLocal(card.content.done, { present: false })).toBe(false)
 	})
 
-	it('draws the completeness rows with their source, "ontbreekt" and the verdict pill (DqZaakDocumenten)', () => {
+	it('draws the completeness rows with their source, "ontbreekt" and the verdict pill (DqCaseDocuments)', () => {
 		expect(card.content).toMatchObject({ meta: '{evidence}', metaAt: 'end', missingText: 'missing' })
 		expect(card.content.headerPillFrom).toEqual({ path: 'verdict', labels: { incomplete: 'Not admissible yet' }, colorMap: { incomplete: 'warning' } })
 	})
@@ -81,7 +81,7 @@ describe('the completeness of the application (DqZaakDocumenten)', () => {
 	})
 })
 
-describe('the case overview (DqZaak)', () => {
+describe('the case overview (DqCase)', () => {
 	it('lists the labels last among the case details, editable as free words', () => {
 		const details = widget('case-details').content
 		expect(details.include[details.include.length - 1]).toBe('tags')
@@ -98,13 +98,13 @@ describe('the case overview (DqZaak)', () => {
 })
 
 describe('the case tabs', () => {
-	it('notes under What comes next how milestones count (DqZaakTaken)', () => {
+	it('notes under What comes next how milestones count (DqCaseTasks)', () => {
 		const planned = widget('case-planned-actions-card').content
 		expect(planned.footnoteVariant).toBe('info')
 		expect(planned.footnote).toMatch(/^A milestone that depends on another part/)
 	})
 
-	it('places planninq\'s projects after the sub-cases and names the relation of a linked case (DqZaakGerelateerd)', () => {
+	it('places planninq\'s projects after the sub-cases and names the relation of a linked case (DqCaseRelated)', () => {
 		const related = tab('Related').widgetIds
 		expect(related.indexOf('case-projects-card')).toBe(related.indexOf('case-sub-cases-card') + 1)
 		expect(widget('case-projects-card')).toMatchObject({ type: 'integration', integrationId: 'planninq-projects' })
@@ -120,7 +120,7 @@ describe('the case tabs', () => {
 		expect(chat.content.noteFrom.text).toContain('{provider}, {location}')
 	})
 
-	it('names the kind of each assistant suggestion (DqZaakAssistent)', () => {
+	it('names the kind of each assistant suggestion (DqCaseAssistant)', () => {
 		const columns = widget('case-ai-activity').content.columns
 		expect(columns[2]).toMatchObject({ key: 'advisoryContext.suggestionType', label: 'Kind and action' })
 		expect(columns[2].secondary).toBe('advisoryContext.action')
@@ -128,7 +128,7 @@ describe('the case tabs', () => {
 	})
 })
 
-describe('the archive marking (DqZaakArchivering)', () => {
+describe('the archive marking (DqCaseArchiving)', () => {
 	const banner = widget('case-archive-mismatch')
 
 	it('closes the Archiving tab with the marking and the disagreement', () => {

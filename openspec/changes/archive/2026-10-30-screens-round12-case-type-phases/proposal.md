@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype's Fasen en taken tab draws each phase of a case type with the
+Board DqCaseType's Fasen en taken tab draws each phase of a case type with the
 tasks it runs (role, lead time) and a box of acts available in every phase. The
 tasks live in the active workflow definition's `steps`, a JSON-encoded string
 no declarative widget can read or group, and a child type takes its phases from

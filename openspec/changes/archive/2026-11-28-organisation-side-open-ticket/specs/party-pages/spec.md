@@ -14,7 +14,7 @@ With pipelinq installed, the organisation page's side column SHALL show "Open ti
 with the organisation's first open ticket: its title, type, status pill and term. Without pipelinq it SHALL NOT show
 the card.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"

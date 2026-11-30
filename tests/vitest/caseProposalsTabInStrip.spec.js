@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PtVoorstelBeoordelen: the Proposals tab is there for a reader who may
+ * Board PtReviewProposal: the Proposals tab is there for a reader who may
  * review proposals on the case or propose a change on it (decision 30 Nov
  * 02:45Z, option a). It asks portaliq's context route about this case, so it is
  * absent without either right and without portaliq; its count comes from the
- * reviewer queue. The strip keeps the five tabs of board DqZaak, so with five
+ * reviewer queue. The strip keeps the five tabs of board DqCase, so with five
  * places Proposals is listed under More.
  */
 
@@ -46,7 +46,7 @@ describe('the Proposals tab on the simple case page', () => {
 	const labels = content.tabs.map((tab) => tab.label)
 	const proposals = content.tabs.find((tab) => tab.widgetId === 'case-change-proposals')
 
-	it('comes after the tabs of DqZaak and DqZaakEmail, which keep their places', () => {
+	it('comes after the tabs of DqCase and DqCaseEmail, which keep their places', () => {
 		const always = content.tabs.filter((tab) => !tab.visibleWhen && !tab.overflow).map((tab) => tab.label)
 		expect(always).toEqual(['Overview', 'Files', 'Contact', 'Tasks', 'Email', 'History', 'Assistant'])
 		expect(content.maxVisibleTabs).toBe(always.length)

@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDocumenten draws every document of a case that reviews its documents
+DqCaseDocuments draws every document of a case that reviews its documents
 with its verdict ("Openbaar", "Deels openbaar", "Niet openbaar", "Nog
 beoordelen") and a "Beoordelen" button, primary while the document is still
 open. The Files tab reads its rows from the dossier listing, which carried

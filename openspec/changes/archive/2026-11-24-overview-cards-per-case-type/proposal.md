@@ -2,7 +2,7 @@
 
 ## Why
 
-The domain boards (DqBezwaar, DqSociaalDomein) draw only their own cards on
+The domain boards (DqBezwaar, DqSocialDomain) draw only their own cards on
 the Overview tab; the case page added the generic request, case data,
 priority, locations, plan, term, flows and hours cards under them. A domain
 page is case type configuration (Ruben, 18 October 2026), like the side cards.

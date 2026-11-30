@@ -9,7 +9,7 @@ depends_on:
 
 ## Summary
 
-The case types overview (board DqZaaktypen) shows the case types per package that placed them, each section headed by the package's title, summary, count and version, with the organisation's own case types last. Each row names its steps and its fee.
+The case types overview (board DqCaseTypes) shows the case types per package that placed them, each section headed by the package's title, summary, count and version, with the organisation's own case types last. Each row names its steps and its fee.
 
 ## What changes
 

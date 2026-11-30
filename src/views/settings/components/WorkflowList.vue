@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  The List view of a case type's flow (board DqZaaktypeFlow): the trigger
+  The List view of a case type's flow (board DqCaseTypeFlow): the trigger
   first, then every status and its steps in order, numbered, each with its
   kind pill. It reads the same statuses and steps the canvas draws and only
   emits; WorkflowEditor writes every change through the workflow store, so a

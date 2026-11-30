@@ -207,7 +207,7 @@ also told what to do instead.
 - **THEN** the system SHALL reject the PATCH with HTTP 409
 - **AND** the response SHALL include a message that a correction must be started
   instead: a wijzigingsbeschikking with its own number, as the board
-  DqZaakBesluiten draws "Correctie starten"
+  DqCaseDecisions draws "Correctie starten"
 
 #### Scenario: The generic object API is refused the same edit
 

@@ -98,7 +98,7 @@ A case SHALL carry two named seats: the handler doing the work, which
 remains `assignee`, and a coordinator answerable for it, bound as a role
 on the case rather than a second assignee field. Both SHALL be assignable,
 both SHALL be searchable, and both SHALL be shown on the case's people
-panel, as board DqZaakBetrokkenen draws them: the handler in the Zetels card
+panel, as board DqCaseParties draws them: the handler in the Zetels card
 (Behandelaar), the coordinator under Partijen with the role, so there is one
 place to look for everyone on the case. The Zetels card SHALL NOT repeat the
 coordinator.

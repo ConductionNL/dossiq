@@ -190,7 +190,7 @@ class MdmAnnotationsTest extends TestCase {
 
 		// The permit application reference is proof on its own (a DSO
 		// re-delivery). The same requester is not (coordinator decision 26 Oct,
-		// DqNieuweZaakDubbel): two requests by one person are two requests
+		// DqNewCaseDuplicate): two requests by one person are two requests
 		// unless their titles look alike. OpenRegister leaves a rule out when
 		// neither case holds its field, so on a case without a permit
 		// reference the requester and the title rules make the whole score.

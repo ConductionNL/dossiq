@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakBetrokkenen draws "Geen geheimhouding" under Sanne de Vries in the Roles section. Secrecy is an indicator on the party record (`geheimhouding`, effect `refuse-publication`), so a person without it has no secrecy, but nothing said so.
+DqCaseParties draws "Geen geheimhouding" under Sanne de Vries in the Roles section. Secrecy is an indicator on the party record (`geheimhouding`, effect `refuse-publication`), so a person without it has no secrecy, but nothing said so.
 
 ## What changes
 

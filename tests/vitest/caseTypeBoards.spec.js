@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case type page as boards DqZaaktype, DqZaaktypeOverzicht and
- * DqZaaktypeVelden draw it, in the simple structure profile: the tab strip,
+ * The case type page as boards DqCaseType, DqCaseTypeOverview and
+ * DqCaseTypeFields draw it, in the simple structure profile: the tab strip,
  * the four cards of Phases and tasks, the workflow canvas on a page of its
  * own, the variants, the terms in words and the side facts as labels.
  *
@@ -63,7 +63,7 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 		]))
 	})
 
-	it('opens the workflow canvas on its own page from the buttons under the card\'s subtitle (DqZaaktype)', () => {
+	it('opens the workflow canvas on its own page from the buttons under the card\'s subtitle (DqCaseType)', () => {
 		const board = widget('case-type-phase-board')
 		expect(board.headerLink).toBeUndefined()
 		expect(board.content.groupAction).toBeUndefined()
@@ -166,7 +166,7 @@ describe('the side column (nextcloud-vue 24p)', () => {
 	})
 })
 
-describe('the choice list beside Fields (DqZaaktypeVelden, nextcloud-vue side-card-follows-row)', () => {
+describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-card-follows-row)', () => {
 	const card = detail.config.sideColumn.find((entry) => entry.id === 'side-case-type-choice-list')
 	const fieldsEditor = detail.config.widgets.find((entry) => entry.id === 'case-type-fields-editor')
 

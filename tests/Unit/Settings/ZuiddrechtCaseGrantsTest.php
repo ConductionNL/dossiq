@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for DqZaakBetrokkenen: the share the Toegang card lists on the Lindelaan Woo case.
+ * Example data for DqCaseParties: the share the Toegang card lists on the Lindelaan Woo case.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

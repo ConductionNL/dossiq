@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqDocumentGenereren: a required fill the case lacks stays in the card
+ * Board DqGenerateDocument: a required fill the case lacks stays in the card
  * with a Verplicht pill and "still to fill in", the dialog says the draft waits
  * for it, and the template's own notes follow.
  *

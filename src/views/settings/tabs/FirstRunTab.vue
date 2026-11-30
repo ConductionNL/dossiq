@@ -138,7 +138,7 @@ export default {
 }
 
 /* A bordered list with a status badge at the end of each row, as board
-   DqBeheerGeavanceerd "Eerste keer" draws it. */
+   DqAdminAdvanced "Eerste keer" draws it. */
 .first-run-tab__list {
 	list-style: none;
 	margin: 0;

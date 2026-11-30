@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTermijnen Kwartaalrapport: the case types read in full
+ * DqDeadlines Kwartaalrapport: the case types read in full
  * ("Omgevingsvergunning kleine bouwactiviteit") and the table scrolls, as
  * the board draws it, instead of cutting the first column to fit.
  *

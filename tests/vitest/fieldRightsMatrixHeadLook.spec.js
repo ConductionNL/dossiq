@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The field rights matrix draws its heads as DqZaaktypeVelden does: 14px
+ * The field rights matrix draws its heads as DqCaseTypeFields does: 14px
  * text, the sort label square at the font's normal line height, the funnel
  * with a 4px radius; its rows 11px high padded, the field name plain. Read
  * from the component's style block.

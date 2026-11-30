@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case page's Zaakgegevens as DqZaak draws them: dates as "3 okt 2026",
+ * The case page's Zaakgegevens as DqCase draws them: dates as "3 okt 2026",
  * an empty result, parent case and elsewhere-handled in words, and the
  * archive status as words, not the stored code. Read from the layout.
  *

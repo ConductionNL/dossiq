@@ -4,7 +4,7 @@
  * Dossiq CaseChangesFeed.
  *
  * What other people changed on cases since a moment, for a board that keeps
- * itself up to date (board DqWerkbord, "Zojuist bijgewerkt door Anouk
+ * itself up to date (board DqWorkBoard, "Zojuist bijgewerkt door Anouk
  * Bakker").
  *
  * @category Service

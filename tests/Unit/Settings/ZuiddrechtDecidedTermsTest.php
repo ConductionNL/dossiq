@@ -3,8 +3,8 @@
 /**
  * The Zuiddrecht set decides terms in the current quarter.
  *
- * DqTermijnen's "Op tijd beslist" and "Op tijd beslist per zaaktype",
- * DqDoorlooptijd's norm line and the quarter line under the quarterly report
+ * DqDeadlines's "Op tijd beslist" and "Op tijd beslist per zaaktype",
+ * DqLeadTime's norm line and the quarter line under the quarterly report
  * read terms that were decided. The set had none, so every one of them read
  * empty. These cases closed recently, each with its statutory term completed,
  * across five case types, one of them late.

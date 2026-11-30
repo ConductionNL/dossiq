@@ -17,7 +17,7 @@ handler sees on opening the app, that is the other file.
 My Work is the personal starting point for a case handler: the list of cases
 assigned to the signed-in user. It answers the daily question "what is on my
 plate?" by scoping the standard case index to `assignee == currentUser` and
-rendering it as one list sorted on urgency, as board DqAanMijToegewezen draws
+rendering it as one list sorted on urgency, as board DqAssignedToMe draws
 it.
 
 It is one of three surfaces in the My work group, and each answers a different
@@ -77,7 +77,7 @@ list contents are not assertable without pre-seeded per-user data.
 
 - GIVEN Jan is viewing My Work
 - THEN the cases MUST show as one list of cards sorted on urgency, the most
-  urgent first, as board DqAanMijToegewezen draws it (Cards selected in the
+  urgent first, as board DqAssignedToMe draws it (Cards selected in the
   view choice of Table, Cards, Board and Map); the same list as a table is one
   click away under Table
 - AND the line under the title MUST say how many cases are on Jan's name and
@@ -87,7 +87,7 @@ list contents are not assertable without pre-seeded per-user data.
 ### Requirement: Row Display [MVP]
 
 Each case row MUST present the case in human-readable form, as board
-DqAanMijToegewezen draws it.
+DqAssignedToMe draws it.
 
 @e2e exclude Requires an assigned case with a case type + status; row field
 rendering is data-dependent.

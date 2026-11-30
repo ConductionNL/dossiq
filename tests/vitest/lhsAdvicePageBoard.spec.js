@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The enforcement advice page as board DqHandhaving draws it: no Follow
+ * The enforcement advice page as board DqEnforcement draws it: no Follow
  * control, the recommendation and the deviation as side cards, and the
  * history card titled as on every other record page.
  *
- * @spec openspec/specs/enforcement-advice-page/spec.md#requirement-the-enforcement-advice-page-follows-board-dqhandhaving
+ * @spec openspec/specs/enforcement-advice-page/spec.md#requirement-the-enforcement-advice-page-follows-board-dqenforcement
  */
 
 import fs from 'fs'
@@ -28,7 +28,7 @@ function readJson(file) {
 const page = readJson('src/manifest.json').pages.find((entry) => entry.id === 'LhsRecommendationDetail')
 const nl = readJson('l10n/nl.json').translations
 
-describe('enforcement advice page (DqHandhaving)', () => {
+describe('enforcement advice page (DqEnforcement)', () => {
 	it('draws no Follow control', () => {
 		expect(page.config.follow).toBe(false)
 	})
@@ -76,7 +76,7 @@ describe('enforcement advice page (DqHandhaving)', () => {
 	})
 })
 
-describe('the Wat nu? button on the enforcement advice (DqHandhaving)', () => {
+describe('the Wat nu? button on the enforcement advice (DqEnforcement)', () => {
 	const stages = page.config.nextStep.stages
 
 	it('follows the intervention the advice settles on', () => {
@@ -100,7 +100,7 @@ describe('the Wat nu? button on the enforcement advice (DqHandhaving)', () => {
 	})
 })
 
-describe('the Historie card on the enforcement advice (DqHandhaving)', () => {
+describe('the Historie card on the enforcement advice (DqEnforcement)', () => {
 	const history = page.config.sideColumn.find((card) => card.id === 'side-history')
 
 	it('lists what happened, not who opened the advice', () => {

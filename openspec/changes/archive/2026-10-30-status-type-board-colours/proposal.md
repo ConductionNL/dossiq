@@ -31,7 +31,7 @@ r19: "In behandeling" purple on 31 board pills, grey or orange live).
 Statuses the boards do not draw follow the boards' pattern by what they mean. In progress is purple, not blue: the
 boards draw it purple on 31 pills and blue on none.
 
-Board conflicts, decided by majority: Gepubliceerd green on 12 pills against teal on 1 (DqArchiveren); Advies ontvangen
+Board conflicts, decided by majority: Gepubliceerd green on 12 pills against teal on 1 (DqArchive); Advies ontvangen
 teal and green once each on DqBezwaar (Advies uitgebracht takes teal, as a decision step); Afgehandeld, Wacht op inwoner
 and Gepubliceerd drawn white on a filter chip on 6 boards, which is a chip and not a status tone.
 

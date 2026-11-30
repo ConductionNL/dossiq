@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Jeugdwet example case's four files, as DqSociaalDomein counts them
+ * The Jeugdwet example case's four files, as DqSocialDomain counts them
  * ("Bestanden 4"): the GP's report, the medical report Fatma Kaya opened, the
  * parents' consent and her note of the talk with the parents.
  *

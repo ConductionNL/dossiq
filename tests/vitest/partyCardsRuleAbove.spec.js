@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie rule a line under the title of Zaken,
+ * Boards DqContact and DqOrganisation rule a line under the title of Zaken,
  * Tickets and Laatste contactmomenten, above the first row.
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-a-partys-list-cards-rule-above-their-first-row

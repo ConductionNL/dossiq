@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktype, Fasen en taken: the tab opens with the case type's phases,
+ * Board DqCaseType, Fasen en taken: the tab opens with the case type's phases,
  * each with the tasks its workflow runs, read from the phases endpoint (the
  * steps are a JSON string no declarative list can group), then the terms,
  * the messages and the blueprint as before, so nothing that tab showed is lost.

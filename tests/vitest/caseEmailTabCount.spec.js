@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakEmail draws the email tab as "E-mail 3": the mail linked to the
+ * DqCaseEmail draws the email tab as "E-mail 3": the mail linked to the
  * case, as the mail panel on that tab lists it.
  */
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The connections table on the Integraties tab as DqInstellingen draws it:
+ * The connections table on the Integraties tab as DqSettings draws it:
  * Koppeling, Bron, Status, Laatste contact.
  *
  * @spec openspec/specs/admin-settings/spec.md

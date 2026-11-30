@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktype, Fasen en taken: a task card with a term reads its role and
+ * Board DqCaseType, Fasen en taken: a task card with a term reads its role and
  * the term ("Intaker · 5 werkdagen"), one without a term reads its description
  * ("Automatisch, bericht aan de aanvrager"). The parts are filled as the
  * grouped cards fill them: a part whose `when` does not hold, or whose token

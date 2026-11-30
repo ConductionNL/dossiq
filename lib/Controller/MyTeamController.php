@@ -4,7 +4,7 @@
  * Dossiq My Team Controller
  *
  * Answers the current user's primary team, for the `@myTeam` filter token the
- * team queue opens on (board DqTeamwachtrij).
+ * team queue opens on (board DqTeamQueue).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

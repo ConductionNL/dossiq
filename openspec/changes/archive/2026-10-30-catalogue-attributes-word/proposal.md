@@ -2,8 +2,8 @@
 
 ## Why
 
-Board DqCatalogus names the attributes folder "Attributen". The key "Attributes" reads "Kenmerken" in Dutch, and
-board DqZaaktypeStatussen keeps "Kenmerken" for the fields a case type offers (the blueprint card), so one translation
+Board DqCatalogue names the attributes folder "Attributen". The key "Attributes" reads "Kenmerken" in Dutch, and
+board DqCaseTypeStatuses keeps "Kenmerken" for the fields a case type offers (the blueprint card), so one translation
 cannot serve both (coordinator decision, 23 Oct).
 
 ## What changes

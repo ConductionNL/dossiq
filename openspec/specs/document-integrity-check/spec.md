@@ -18,7 +18,7 @@ A daily job MUST hash each stored document's file again, a batch per run, compar
 
 The file's checksum card MUST show the time of the last check and its outcome in words, the outcome in the error tone when the file changed or is gone.
 
-#### Scenario: DqDocumentenBeheer
+#### Scenario: DqManageDocuments
 - GIVEN a document checked this morning at 06:00 and unchanged
 - THEN the card reads "Laatst gecontroleerd: vandaag, 06.00" and "Ongewijzigd"
 

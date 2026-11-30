@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktypen: every column has the board's width, the name 439px so a
+ * Board DqCaseTypes: every column has the board's width, the name 439px so a
  * case type's name and line are not cut off, and the footer says the page size.
  *
  * @spec openspec/specs/case-types/spec.md
@@ -16,7 +16,7 @@ const config = layout.pages.find((p) => p.id === 'CaseTypes').config
 describe('the case type list', () => {
 	it('gives every column the width the board draws, the name 439px', () => {
 		// Without a width the fixed table gave the name 18% and cut names and
-		// sublines (#7426, vth-cases-run-end-to-end 4.3): DqZaaktypen draws it 439px.
+		// sublines (#7426, vth-cases-run-end-to-end 4.3): DqCaseTypes draws it 439px.
 		const width = Object.fromEntries(config.columns.map((c) => [c.key, c.width]))
 		expect(width).toEqual({ title: '439px', category: '149px', processingDeadline: '158px', version: '115px', isDraft: '130px' })
 	})

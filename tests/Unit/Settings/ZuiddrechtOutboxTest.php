@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqInspectie: Pieter's outbox. Three changes wait to be
+ * Example data for DqInspection: Pieter's outbox. Three changes wait to be
  * synchronised, two pending and one in conflict, each named in words by
  * its label ("Molenweg 4, checklist").
  *
@@ -57,7 +57,7 @@ class ZuiddrechtOutboxTest extends TestCase {
 	}//end testThreeLabelledChangesWait()
 
 	/**
-	 * The morning's synchronisation, at 07:42, dates the phones' offline line (DqInspectie).
+	 * The morning's synchronisation, at 07:42, dates the phones' offline line (DqInspection).
 	 *
 	 * @return void
 	 */

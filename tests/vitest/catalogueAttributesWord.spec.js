@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The attributes entry under Advanced (the catalogue's former folder) reads
- * "Attributen", while the case type blueprint (DqZaaktypeStatussen) keeps
+ * "Attributen", while the case type blueprint (DqCaseTypeStatuses) keeps
  * "Kenmerken" for the fields a type offers. The entry reads its own key,
  * English "Attributes" either way.
  *

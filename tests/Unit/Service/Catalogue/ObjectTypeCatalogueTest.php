@@ -130,7 +130,7 @@ final class ObjectTypeCatalogueTest extends TestCase {
 	/**
 	 * With the case schema configured, each type says in how many distinct
 	 * case types it is used: the case types of the cases that link it (board
-	 * DqCatalogus "Gebruikt in 3 zaaktypen").
+	 * DqCatalogue "Gebruikt in 3 zaaktypen").
 	 *
 	 * @return void
 	 */

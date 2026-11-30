@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype "Berichten aan de aanvrager": the case type's messages as a
+ * DqCaseType "Berichten aan de aanvrager": the case type's messages as a
  * table of when each goes out, how, and which message, with the opt-out line
  * under it. The template editor stays on the page, on a Message templates
  * tab under the tab strip's Actions menu, and Add a message opens it.
@@ -24,7 +24,7 @@ const tab = (id) => tabs.find((entry) => entry.id === id)
 const schema = readJson('lib', 'Settings', 'register.d', '99-email-template-moment-and-channel.json').components.schemas.emailTemplate
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('Messages to the applicant (DqZaaktype)', () => {
+describe('Messages to the applicant (DqCaseType)', () => {
 	const messages = widget('case-type-messages')
 
 	it('lists the active templates of this case type as Moment, Channel, Message', () => {

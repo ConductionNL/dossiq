@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqInspectie shows what an inspector sees on the phone: the day's
+Board DqInspection shows what an inspector sees on the phone: the day's
 inspections available offline, the checklist in progress, and the changes
 waiting to synchronise. The records exist (`fieldInspection`,
 `inspectionChecklistRun`, `syncQueue`); no page showed them together.

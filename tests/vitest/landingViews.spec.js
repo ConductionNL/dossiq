@@ -78,7 +78,7 @@ describe('the landing page in the full structure', () => {
 			['team', 'My team'],
 		])
 		expect(home.config.defaultView).toBe('mine')
-		// DqMijnWerk and DqMijnTeam name the switch "Weergave".
+		// DqMyWork and DqMyTeam name the switch "Weergave".
 		expect(home.config.viewsLabel).toBe('Display')
 	})
 
@@ -118,7 +118,7 @@ describe('the landing page in the full structure', () => {
 		}
 		// The team queue asks what the dashboard's own preset asks: the team
 		// queue view's filter narrowed to the reader's own teams
-		// (my-teams-queue). DqMijnTeam draws it as rows with a Pick up
+		// (my-teams-queue). DqMyTeam draws it as rows with a Pick up
 		// button, so its columns and row actions are its own.
 		const preset = dashboard.config.userWidgets.find(
 			(item) => item.id === 'your-teams-queue',
@@ -134,7 +134,7 @@ describe('the landing page in the full structure', () => {
 		expect(team[0].content.columns[0].secondary).toContain('{deadline|date}')
 	})
 
-	it('fits the team cards to their content, as DqMijnTeam draws them', () => {
+	it('fits the team cards to their content, as DqMyTeam draws them', () => {
 		// A grid that floats keeps every card on its row, so a card that
 		// shrinks would leave a band under it; this one packs upward.
 		expect(home.config.gridFloat).toBe(false)
@@ -154,7 +154,7 @@ describe('My team in the simple structure', () => {
 	const team = pageView(page(builtSimple.pages, 'MyWorkHome'), 'team')
 	const fullTeam = pageView(home, 'team')
 
-	it('draws the stalled cases as DqMijnTeam\'s rows: title, number and handler, days idle at the end, no chevron', () => {
+	it('draws the stalled cases as DqMyTeam\'s rows: title, number and handler, days idle at the end, no chevron', () => {
 		const stalled = team.widgets.find((widget) => widget.id === 'stalled-cases')
 		const table = dashboard.config.widgets.find((widget) => widget.id === 'stalled-cases')
 		expect(stalled.type).toBe('record-list')
@@ -176,7 +176,7 @@ describe('My team in the simple structure', () => {
 		expect(stalled.headerLink).toEqual({ label: 'View all', route: name, ...rest })
 	})
 
-	it('draws the team queue as DqMijnTeam\'s rows: number, case type and deadline, Pick up at the end', () => {
+	it('draws the team queue as DqMyTeam\'s rows: number, case type and deadline, Pick up at the end', () => {
 		const queue = team.widgets.find((widget) => widget.id === 'your-teams-queue')
 		const full = fullTeam.widgets.find((widget) => widget.id === 'your-teams-queue')
 		expect(queue.type).toBe('record-list')
@@ -208,7 +208,7 @@ describe('My team in the simple structure', () => {
 
 describe('My work in the simple structure keeps the board\'s side column', () => {
 	it('draws the side cards 320px wide and the cards beside them in the rest, the tiles untouched', () => {
-		// DqMijnWerk: Mijn taken and Recente activiteit 320px, Termijnen deze
+		// DqMyWork: Mijn taken and Recente activiteit 320px, Termijnen deze
 		// week, per stap and Verder werken filling the rest; the four counts and
 		// the two half-width cards keep their twelve shares.
 		const mine = pageView(page(builtSimple.pages, 'MyWorkHome'), 'mine')
@@ -234,7 +234,7 @@ describe('My work in the simple structure keeps the board\'s side column', () =>
 		expect(tracks['archival-reviews']).toBeUndefined()
 	})
 
-	it('fits every card under First today to its content, as DqMijnWerk draws them', () => {
+	it('fits every card under First today to its content, as DqMyWork draws them', () => {
 		// The board's counts are 110px, not two grid rows (136), and each card
 		// below ends where its content ends, so the next one closes up.
 		expect(page(builtSimple.pages, 'MyWorkHome').config.gridFloat).toBe(false)

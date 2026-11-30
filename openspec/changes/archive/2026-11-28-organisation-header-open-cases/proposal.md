@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie names the open cases in the header line, "Organisaties / Buurtvereniging Oost · 1 lopende zaak",
+Board DqOrganisation names the open cases in the header line, "Organisaties / Buurtvereniging Oost · 1 lopende zaak",
 where the page drew a purple pill "1 lopende zaak" beside the legal form (as DqContact does, and keeps doing).
 
 ## What changes

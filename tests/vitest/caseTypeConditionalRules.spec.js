@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type's own conditional rules on the Rules tab, as board
- * DqZaaktypeRegels draws them: "Als … / dan …" rows with an On or Off pill
+ * DqCaseTypeRules draws them: "Als … / dan …" rows with an On or Off pill
  * above the calculated fields, "Regel toevoegen" opening a form over this
  * type's own fields, and the form writing the stored rule shape.
  *

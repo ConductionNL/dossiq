@@ -181,7 +181,7 @@ export default {
 }
 
 /* The state reads as a pill and the row's buttons are 34px, as board
-   DqBeheerGeavanceerd "ZGW-API-koppeling" draws them. */
+   DqAdminAdvanced "ZGW-API-koppeling" draws them. */
 .zgw-mapping-settings__actions :deep(.button-vue) {
 	min-height: 34px;
 	height: 34px;

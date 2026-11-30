@@ -4,7 +4,7 @@
  *
  * The admin Koppelingen table shows dossiq's connection declarations, which
  * integriq stores in English as written, through the app's translate. Every
- * title and description therefore needs a Dutch entry, or DqInstellingen
+ * title and description therefore needs a Dutch entry, or DqSettings
  * reads English rows.
  *
  * @spec openspec/specs/admin-settings/spec.md

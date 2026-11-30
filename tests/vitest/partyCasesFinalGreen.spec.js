@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie draw a case's status pill in its status
+ * Boards DqContact and DqOrganisation draw a case's status pill in its status
  * type's colour: "Afgehandeld" green, "Besluitvorming" teal.
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-a-case-pill-takes-its-status-types-colour

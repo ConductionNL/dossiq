@@ -1,6 +1,6 @@
 # Tasks: configurable-queue-urgency
 
-Kind: code. Decision of 2026-10-09 on board `dossiq/DqAanMijToegewezen`.
+Kind: code. Decision of 2026-10-09 on board `dossiq/DqAssignedToMe`.
 Overlap: the term engine lane edits `businessDaysBetween` and
 `nearestActiveTermDeadline` in `lib/Service/WorkQueueService.php`. Neither
 method is edited here.

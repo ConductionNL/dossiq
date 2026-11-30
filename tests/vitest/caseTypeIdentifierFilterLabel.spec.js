@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqPersoonlijkeInstellingen "Weergaven in mijn menu": the Woo-verzoeken view
+ * DqPersonalSettings "Weergaven in mijn menu": the Woo-verzoeken view
  * filters on the case type's identifier. The Cases page names the case type
  * that value identifies, so the menu reads "Zaaktype Woo-verzoek".
  *

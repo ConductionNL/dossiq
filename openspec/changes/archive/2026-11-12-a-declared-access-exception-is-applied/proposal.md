@@ -2,7 +2,7 @@
 
 ## Why
 
-DqDocumentenBeheer: the board restricts Offerte herplant essen.pdf to "Alleen Pieter Jansen en team Vergunningen" (reason: Bedrijfsgevoelige prijzen). Only DocumentAccessExceptionWriter could apply an exception, because applying one is more than storing it: the history gains an entry, the readers OpenRegister tests (`restricted`, `accessUsers`, `accessGroups`, `accessHandlers`) are derived, and the file is restricted in OpenRegister. An example set or an import can store `accessException` (as a system write), but nothing applied it, so a set could not carry one.
+DqManageDocuments: the board restricts Offerte herplant essen.pdf to "Alleen Pieter Jansen en team Vergunningen" (reason: Bedrijfsgevoelige prijzen). Only DocumentAccessExceptionWriter could apply an exception, because applying one is more than storing it: the history gains an entry, the readers OpenRegister tests (`restricted`, `accessUsers`, `accessGroups`, `accessHandlers`) are derived, and the file is restricted in OpenRegister. An example set or an import can store `accessException` (as a system write), but nothing applied it, so a set could not carry one.
 
 ## What changes
 

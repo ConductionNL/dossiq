@@ -2,7 +2,7 @@
 
 ## Why
 
-DqAfdelingen draws the Zuiddrecht departments as a tree:
+DqDepartments draws the Zuiddrecht departments as a tree:
 - Gemeente Zuiddrecht at the top;
 - under it Fysiek domein (with Vergunningen, Toezicht en handhaving and Buitenruimte), Sociaal domein (with Jeugdteam and Werk en inkomen), Bedrijfsvoering, and Informatie en Woo.
 

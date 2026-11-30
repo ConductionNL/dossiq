@@ -11,7 +11,7 @@ Following and favourites become one feature in dossiq: Volgen. The star on the c
 
 ## Why
 
-Ruben, reviewing the board DqMijnWerk on 9 October 2026: "Following cases is complicated; let us merge following and favourites into one feature." A handler met a star and a bell on the same case page, two chips and two tiles for one question: which cases do I keep an eye on. OpenRegister makes the platform side of the decision in `merge-follow-and-favourites` (one table, a `notify` switch per follow, favourites moved in as quiet follows, assignment follows). This change is dossiq's half.
+Ruben, reviewing the board DqMyWork on 9 October 2026: "Following cases is complicated; let us merge following and favourites into one feature." A handler met a star and a bell on the same case page, two chips and two tiles for one question: which cases do I keep an eye on. OpenRegister makes the platform side of the decision in `merge-follow-and-favourites` (one table, a `notify` switch per follow, favourites moved in as quiet follows, assignment follows). This change is dossiq's half.
 
 ## What changes
 

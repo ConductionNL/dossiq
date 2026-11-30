@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZakenSorteren draws the side panel's "Sorteren op" with Termijn chosen, over Zaak, Behandelaar and Laatst
+Board DqCasesSort draws the side panel's "Sorteren op" with Termijn chosen, over Zaak, Behandelaar and Laatst
 gewijzigd, and the line "Nu: op termijn, oplopend". Live offered only Urgentie and Nieuwste: the list's own deadline
 order matched neither, so the select stood empty and the line named the raw field ("Huidige volgorde: deadline,
 oplopend").

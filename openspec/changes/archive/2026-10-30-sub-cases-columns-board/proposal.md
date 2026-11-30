@@ -1,4 +1,4 @@
-# The sub-cases table as DqZaakGerelateerd draws it
+# The sub-cases table as DqCaseRelated draws it
 
 ## Why
 r29 (25 Oct, example set reinstalled) drew the sub-cases' status as the status type's uuid ("3c0f5a00...") and the handler as a uid ("pieter") under "Toegewezen aan". It also had no footnote. The board draws the status name as a toned pill, the handler under "Behandelaar", and "Een deelzaak is een zaak, ..." under the table.

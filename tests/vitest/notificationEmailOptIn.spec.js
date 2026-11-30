@@ -4,7 +4,7 @@
  *
  * E-mail is an opt-in channel on dossiq's notifications (Ruben, 25 October
  * 2026): off until a person switches it on. The personal settings draw one
- * column per channel the platform declares, as board DqPersoonlijkeInstellingen
+ * column per channel the platform declares, as board DqPersonalSettings
  * does ("In Nextcloud", "Per e-mail").
  *
  * @spec openspec/specs/case-management/spec.md#requirement-a-person-can-switch-e-mail-on-per-notification

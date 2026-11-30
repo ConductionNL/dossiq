@@ -31,7 +31,7 @@ use Psr\Log\NullLogger;
 /**
  * The package installer stamps a row with its schema's id (165); the screen
  * asks by slug (caseType). On :8080 every installed package therefore read
- * "none of them came from a starter set" (r31 DqBeheerGeavanceerd).
+ * "none of them came from a starter set" (r31 DqAdminAdvanced).
  */
 class ShippedLedgerSchemaSlugTest extends TestCase {
 

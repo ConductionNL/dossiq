@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein draws the side column of a social domain case as: the
+Board DqSocialDomain draws the side column of a social domain case as: the
 "Bijzondere persoonsgegevens" notice, "Toestemming" as label-left facts (Doel,
 Gegeven door, Vastgelegd, Geldig tot), "Wie" as rows behind initials ("FK Fatma
 Kaya, regisseur"), "Historie", and "Status" last. Live put Status first, drew the

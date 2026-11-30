@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqInspectie, the sync frame: under the outbox, the open conflict reads
+ * Board DqInspection, the sync frame: under the outbox, the open conflict reads
  * "Conflict: welke tekst houdt u?", the text on this device and the text at
  * the office, with "Deze houden" and "Die van kantoor". The buttons wait for
  * the resolve endpoint's capability, and the example set carries the board's

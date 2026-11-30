@@ -10,7 +10,7 @@ The LHS matrix names its rows and columns the way the advice refers to them.
 The LHS advice matrix SHALL label behaviour rows with their number (1 to 4) and consequence columns with their letter
 (A onward), followed by the word.
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a handler opens an LHS advice
 - **THEN** the rows read "Gedrag 1: welwillend" to "Gedrag 4: crimineel" and the columns "Gevolg A: gering",
@@ -20,7 +20,7 @@ The LHS advice matrix SHALL label behaviour rows with their number (1 to 4) and 
 
 The LHS advice page SHALL size the matrix card to its content, with no empty band above or below the matrix.
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a handler opens an LHS advice
 - **THEN** the matrix starts right under the card's subtitle and the card ends under its last row
@@ -30,7 +30,7 @@ The LHS advice page SHALL size the matrix card to its content, with no empty ban
 The LHS advice page SHALL show, under the matrix, an info notice naming the recommended intervention in bold and the
 matrix version, behaviour row and consequence column it came from.
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a handler opens an advice of last onder dwangsom at gedrag 2 and gevolg C from matrix version 2
 - **THEN** the notice reads "Advies: Last onder dwangsom" in bold and "Uitkomst van de beslistabel, versie 2, met gedrag
@@ -41,7 +41,7 @@ matrix version, behaviour row and consequence column it came from.
 An LHS recommendation's severity SHALL offer gering, aanzienlijk, ernstig and zeer_ernstig, each with a label, and the
 advice matrix SHALL label the fourth column "Gevolg D: zeer ernstig".
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a matrix holds the zeer_ernstig column
 - **THEN** the advice page draws it as "Gevolg D: zeer ernstig"
@@ -51,7 +51,7 @@ advice matrix SHALL label the fourth column "Gevolg D: zeer ernstig".
 The LHS advice matrix SHALL give its row labels a 170px column, and its notice SHALL name the intervention in lower case
 mid-sentence.
 
-#### Scenario: DqHandhaving
+#### Scenario: DqEnforcement
 
 - **WHEN** a handler opens an advice of last onder dwangsom
 - **THEN** the notice reads "Advies: last onder dwangsom" and the cells start after a 170px label column

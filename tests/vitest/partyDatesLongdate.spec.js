@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie write side-card dates with the month
+ * Boards DqContact and DqOrganisation write side-card dates with the month
  * spelled out: "Laatst gewijzigd op 3 oktober", "bij het contactmoment van 4 oktober".
  *
  * @spec openspec/changes/archive/2026-11-28-party-dates-longdate/specs/party-pages/spec.md#requirement-a-partys-side-cards-spell-the-month-out

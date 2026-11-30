@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Rules tab's rows read in Dutch (DqZaaktypeRegels): a calculated field
+ * The Rules tab's rows read in Dutch (DqCaseTypeRules): a calculated field
  * without a schema title ("Days overdue") and the engine's own kind lines
  * ("Derives a value ...") have a Dutch catalogue entry, as do the case
  * schema's first sentences shown under a title.

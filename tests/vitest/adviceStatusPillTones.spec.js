@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case's advice requests draw their status in tone, as DqZaakBesluiten
+ * The case's advice requests draw their status in tone, as DqCaseDecisions
  * does: an open request amber, a received answer green, an expired one red.
  *
- * @spec exclude board tone of the advice status pills (DqZaakBesluiten), configuration only
+ * @spec exclude board tone of the advice status pills (DqCaseDecisions), configuration only
  */
 
 import fs from 'fs'

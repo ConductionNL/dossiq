@@ -79,7 +79,7 @@ describe('the approval field is declared where the rows are', () => {
 	const files = (detail.config.widgets || []).find((w) => w.id === 'case-files')
 	const cards = (files.props || files.content || {}).sideCards || []
 
-	// DqDocumentenBeheer: the marker moved from a column into the selected
+	// DqManageDocuments: the marker moved from a column into the selected
 	// file's Document details card.
 	it('declares an Approval field over the marker, with its formatter', () => {
 		const field = cards.flatMap((card) => card.fields || []).find((f) => f.key === 'approvalMarker')

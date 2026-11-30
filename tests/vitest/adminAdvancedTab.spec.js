@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin page's Geavanceerd tab (coordinator decision 24 Oct, board
- * DqBeheerGeavanceerd): the settings set once or by a specialist leave System
+ * DqAdminAdvanced): the settings set once or by a specialist leave System
  * and Integrations, which then end as their boards draw them, and keep every
  * feature one tab further.
  *

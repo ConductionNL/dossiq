@@ -2,7 +2,7 @@
 
 ## Why
 
-The enforcement advice page (`/settings/lhs-recommendations/:id`) differed from board dossiq/DqHandhaving in three
+The enforcement advice page (`/settings/lhs-recommendations/:id`) differed from board dossiq/DqEnforcement in three
 places that configuration decides:
 
 - the header carried the library's automatic Follow toggle and follower count, which the board does not draw;

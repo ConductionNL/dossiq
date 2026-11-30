@@ -2,7 +2,7 @@
 
 ## Why
 
-The board DqContracten draws the procurement contracts list with six contracts
+The board DqContracts draws the procurement contracts list with six contracts
 from six suppliers, each with a status: active, a renewal or a termination
 waiting on a decision in decidiq, or ended and winding down. The Zuiddrecht set
 holds no supplier contracts, and the five on a development instance carry no

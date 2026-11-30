@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqSociaalDomein Gezinsplan: a goal's interventions are plain rows.
+ * Board DqSocialDomain Gezinsplan: a goal's interventions are plain rows.
  *
  * @spec openspec/specs/case-management/spec.md
  */

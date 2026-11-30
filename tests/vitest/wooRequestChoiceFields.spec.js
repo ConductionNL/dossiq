@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqNieuweZaak: the Woo request asks the requester's kind and the form of
+ * DqNewCase: the Woo request asks the requester's kind and the form of
  * delivery as choices, as the board draws them (Gewenste vorm "Digitaal",
  * Soort verzoeker "Burger"), not as free text.
  */

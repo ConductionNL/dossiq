@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqVthInstellingen draws the DSO activity and the fee rule names in the
+ * DqVthSettings draws the DSO activity and the fee rule names in the
  * table's regular weight ("Bouwen van een bouwwerk"), not as strong cells
  * (r26d: cell weight 500 vs 400).
  *

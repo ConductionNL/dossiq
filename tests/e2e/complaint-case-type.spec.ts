@@ -9,7 +9,7 @@
  *    received on Monday 1 March 2021 carries a statutory term ending 12 April
  *    (Awb 9:11 lid 1, six weeks, `P42D`), read through
  *    `GET /api/cases/{caseId}/terms`, and the Complaints view of the Cases list
- *    (`complaints` in lib/Settings/case-type-views.json, board DqKlachten)
+ *    (`complaints` in lib/Settings/case-type-views.json, board DqComplaints)
  *    shows it. The same journey as
  *    tests/integration/klacht-behandeling.postman_collection.json, plus the list.
  *  - The hearing is a session on the case: the case type declares the session
@@ -99,7 +99,7 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 		expect(String(statutory.startDate).slice(0, 10), 'counted from the receipt').toBe(TERM_START)
 		expect(String(statutory.endDate).slice(0, 10), 'six weeks later').toBe(TERM_END)
 
-		// Board DqKlachten's list is the Complaints view of the Cases list.
+		// Board DqComplaints's list is the Complaints view of the Cases list.
 		await page.goto(`/index.php/apps/${REGISTER}${CasesSavedView('complaints')}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await expect(page.getByText(title).first(), 'the complaint list shows the new complaint').toBeVisible({

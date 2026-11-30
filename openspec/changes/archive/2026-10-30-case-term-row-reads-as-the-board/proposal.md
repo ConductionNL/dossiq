@@ -1,7 +1,7 @@
 # Termijn en betaling reads as the board
 
 ## Why
-DqZaak draws "Wettelijke termijn: 4 weken, te verdagen met 2" and "Laatst gecontroleerd". Live drew "Wettelijke behandeltermijn: P28D" and "Betaalstatus gecontroleerd op". The board is canon.
+DqCase draws "Wettelijke termijn: 4 weken, te verdagen met 2" and "Laatst gecontroleerd". Live drew "Wettelijke behandeltermijn: P28D" and "Betaalstatus gecontroleerd op". The board is canon.
 
 ## What changes
 - The case gains `statutoryExtension` (case 1.55.0), its type's extension period, materialised beside `statutoryTerm`.

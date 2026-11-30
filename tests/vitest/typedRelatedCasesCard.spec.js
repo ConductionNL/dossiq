@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd opens with "Gerelateerde zaken": the case's typed peer
+ * DqCaseRelated opens with "Gerelateerde zaken": the case's typed peer
  * relations grouped by what they are to this case ("Onderwerp van deze
  * zaak", "Wacht op"), each with the other case's initials, number, case type
  * and handler and its status.
@@ -23,7 +23,7 @@ const relationTypes = fs.readFileSync(path.join(ROOT, 'lib/Service/CaseRelationS
 	.match(/RELATION_TYPES = \[([^\]]*)\]/)[1].match(/'([^']+)'/g).map((quoted) => quoted.slice(1, -1))
 const roles = read('lib/Settings/dossiq_register.json').components.schemas.statusType.properties.role.enum
 
-describe('the related cases card (DqZaakGerelateerd)', () => {
+describe('the related cases card (DqCaseRelated)', () => {
 	it('opens the Related tab', () => {
 		expect(tabs.find((tab) => tab.label === 'Related').widgetIds[0]).toBe('case-related-cases-card')
 	})
