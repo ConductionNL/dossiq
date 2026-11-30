@@ -110,3 +110,21 @@ describe('Teksten en toegang', () => {
 		expect(field.rows).toBeUndefined()
 	})
 })
+
+// @spec openspec/specs/admin-settings/spec.md
+describe('the house style fields follow thematiq', () => {
+	const keys = (roots) => houseStyleFields(t, roots).map((field) => field.key)
+
+	it('offers the theme and the other logo where thematiq is installed', () => {
+		expect(keys({ dossiq: '/apps/dossiq', thematiq: '/apps/thematiq' })).toEqual(
+			expect.arrayContaining(['theme', 'logo']),
+		)
+	})
+
+	it('leaves both out where thematiq is not installed, and keeps the rest', () => {
+		const without = keys({ dossiq: '/apps/dossiq' })
+		expect(without).not.toContain('theme')
+		expect(without).not.toContain('logo')
+		expect(without).toEqual(expect.arrayContaining(['municipality_city', 'staff_app_name']))
+	})
+})

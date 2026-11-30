@@ -44,9 +44,11 @@ use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
+use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Service\TermijnTimerService;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,6 +87,9 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 * @param LoggerInterface          $logger    Logger.
 	 * @param TermijnTimerService|null $timerService The working calendar the
 	 *                                               proposed end date is rolled on.
+	 * @param IUserSession|null        $userSession  Who moved the term, when a person did.
+	 * @param BackgroundServiceAccount|null $serviceAccount The account a move
+	 *                                               without a session is offered as.
 	 */
 	public function __construct(
 		private readonly CaseRelationStore $store,
@@ -93,6 +98,8 @@ class DependentTermOffer implements DependentTermOfferInterface {
 		private readonly EngineTaskGateway $tasks,
 		private readonly LoggerInterface $logger,
 		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?IUserSession $userSession = null,
+		private readonly ?BackgroundServiceAccount $serviceAccount = null,
 	) {
 	}//end __construct()
 
@@ -439,7 +446,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	private function writeOffer(TermMove $move, array $dependent): string {
 		$task = $this->followTask(move: $move, dependent: $dependent);
 		try {
-			return $this->tasks->mirrorImport(task: $task, caseId: $dependent['caseId'], actor: null);
+			return $this->tasks->mirrorImport(task: $task, caseId: $dependent['caseId'], actor: $this->offeringActor());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the moved term of "' . $move->sourceCaseId . '" could not be offered to "'
@@ -449,6 +456,34 @@ class DependentTermOffer implements DependentTermOfferInterface {
 			return '';
 		}
 	}//end writeOffer()
+
+	/**
+	 * Who the offer is written as.
+	 *
+	 * OpenRegister's task engine refuses a create with no acting identity
+	 * ("Verb 'create' denied: no acting identity"), so an offer written with
+	 * a null actor never landed and the waiting case was never asked. The move
+	 * runs in the request of the person who moved the term, so that person is
+	 * the actor; a move without a session (a scheduled roll) is offered as
+	 * dossiq's background service account. Null only when neither exists.
+	 *
+	 * @return string|null The acting user id, or null.
+	 *
+	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
+	 */
+	private function offeringActor(): ?string {
+		$uid = trim((string)$this->userSession?->getUser()?->getUID());
+		if ($uid !== '') {
+			return $uid;
+		}
+
+		$service = trim((string)$this->serviceAccount?->configuredUserId());
+		if ($service !== '') {
+			return $service;
+		}
+
+		return null;
+	}//end offeringActor()
 
 	/**
 	 * The engine task one offer is.

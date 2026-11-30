@@ -123,6 +123,45 @@ class RoundRobinStrategyCursorTest extends TestCase {
 	}//end testACursorPastThePoolWraps()
 
 	/**
+	 * A case type uuid and a roleType uuid make a key IAppConfig refuses, so
+	 * it is hashed to a fixed length, and a team still gets its own cursor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
+	 */
+	public function testAUuidPairIsHashedUnderTheKeyLimit(): void {
+		$keys = [];
+		$this->config->method('getValueInt')->willReturnCallback(
+			function (string $app, string $key) use (&$keys): int {
+				$keys[] = $key;
+				return 0;
+			}
+		);
+		$this->config->method('setValueInt')->willReturn(true);
+
+		$caseType = '4db8e865-4069-451b-8167-b1d95f5d174d';
+		$roleType = 'd3b87bd0-cd6b-402a-8831-44a4c8e2b5b2';
+		$roles = [
+			['roleType' => $roleType, 'participant' => 'aad', 'team' => 'zuid'],
+			['roleType' => $roleType, 'participant' => 'bea', 'team' => 'zuid'],
+		];
+		$strategy = $this->strategy();
+		$strategy->resolve(['roleType' => $roleType], ['caseType' => $caseType], $roles);
+		$strategy->resolve(['roleType' => $roleType], ['caseType' => $caseType], $roles);
+		$strategy->resolve(['roleType' => $roleType, 'team' => 'zuid'], ['caseType' => $caseType], $roles);
+
+		self::assertCount(3, $keys);
+		foreach ($keys as $key) {
+			self::assertLessThanOrEqual(64, strlen($key), $key);
+			self::assertStringStartsWith('routing.rr.', $key);
+		}
+
+		self::assertSame($keys[0], $keys[1], 'the same rule keeps one cursor');
+		self::assertNotSame($keys[0], $keys[2], 'a team rule keeps its own cursor');
+	}//end testAUuidPairIsHashedUnderTheKeyLimit()
+
+	/**
 	 * A rule without a role type, or a pool without members, touches no cursor.
 	 *
 	 * @return void

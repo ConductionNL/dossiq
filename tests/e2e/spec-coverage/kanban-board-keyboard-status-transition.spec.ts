@@ -319,7 +319,22 @@ test.describe('Cases board keyboard status transition', () => {
 		// Playwright's dragTo drives it.
 		const target = column(page, IN_PROGRESS)
 		await target.scrollIntoViewIfNeeded()
-		await card.dragTo(target)
+		// The board's drag is HTML5 drag and drop: dragstart on the card, drop
+		// on the column. Dispatched as events with one shared DataTransfer, and
+		// a pause after dragstart, which is when the board asks the engine
+		// where this card may go.
+		const dataTransfer = await page.evaluateHandle(() => new DataTransfer())
+		await card.dispatchEvent('dragstart', { dataTransfer })
+		await page.waitForTimeout(1500)
+		await target.dispatchEvent('dragenter', { dataTransfer })
+		await target.dispatchEvent('dragover', { dataTransfer })
+		await target.dispatchEvent('drop', { dataTransfer })
+		await card.dispatchEvent('dragend', { dataTransfer }).catch(() => {})
+		const refusal = page.locator('[role="alert"]').filter({ hasText: /cannot move/ })
+		expect(
+			await refusal.allInnerTexts(),
+			'the board must not refuse the move',
+		).toEqual([])
 
 		await expectStoredStatus(
 			dragCaseId,
