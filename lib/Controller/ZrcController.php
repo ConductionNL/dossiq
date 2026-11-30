@@ -41,6 +41,7 @@ use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
+use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -136,6 +137,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcCreateStore|null
 	 */
 	private ?ZrcCreateStore $createStore = null;
+
+	/**
+	 * The answer of a zaak-document join, built on first use.
+	 *
+	 * @var ZrcJoinAnswer|null
+	 */
+	private ?ZrcJoinAnswer $joinAnswer = null;
 
 	/**
 	 * Constructor.
@@ -413,9 +421,11 @@ class ZrcController extends ZgwController {
 	 * @param ZrcCreateRun $create The body as received and the body after the rules ran.
 	 *
 	 * @return array The enriched answer.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
-		$mapped = $this->enrichZioResponse(mapped: $mapped, body: $create->body);
+		$mapped = $this->joinAnswer()->enrichZioResponse(mapped: $mapped, body: $create->body);
 
 		$caseUrl = $this->createChecks()->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
 		$ioUrl = $create->originalBody['informatieobject'] ?? ($create->body['informatieobject'] ?? '');
@@ -612,6 +622,8 @@ class ZrcController extends ZgwController {
 	 * @param JSONResponse $response The shared handler's answer.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function enrichUpdated(string $resource, string $uuid, JSONResponse $response): JSONResponse {
 		if ($response->getStatus() !== Http::STATUS_OK) {
@@ -619,7 +631,7 @@ class ZrcController extends ZgwController {
 		}
 
 		if ($resource === 'zaakinformatieobjecten') {
-			return $this->enrichZioJsonResponse(response: $response);
+			return $this->joinAnswer()->enrichZioJsonResponse(response: $response);
 		}
 
 		if ($resource === 'zaken') {
@@ -874,6 +886,7 @@ class ZrcController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
@@ -882,19 +895,7 @@ class ZrcController extends ZgwController {
 			return $authError;
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
-		}
-
-		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
-		if ($mappingConfig === null) {
-			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
-			zaakUuid: $zaakUuid,
-			mappingConfig: $mappingConfig
-		);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 
 	/**
@@ -1092,47 +1093,6 @@ class ZrcController extends ZgwController {
 
 		return $this->caseRemoval()->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
 	}//end caseDeleteRefusal()
-
-	/**
-	 * Enrich a ZaakInformatieObject outbound-mapped array with aardRelatieWeergave and registratiedatum.
-	 *
-	 * @param array $mapped The outbound-mapped data
-	 * @param array $body The enriched request body (from business rules)
-	 *
-	 * @return array The enriched mapped data
-	 */
-	private function enrichZioResponse(array $mapped, array $body): array {
-		// Zrc-004a: aardRelatieWeergave is always "Hoort bij, omgekeerd: kent".
-		$mapped['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
-
-		// Zrc-004a: registratiedatum from the enriched body (set by business rules).
-		if (isset($body['registrationDate']) === true
-			&& isset($mapped['registratiedatum']) === false
-		) {
-			$mapped['registratiedatum'] = $body['registrationDate'];
-		}
-
-		return $mapped;
-	}//end enrichZioResponse()
-
-	/**
-	 * Enrich a ZaakInformatieObject JSONResponse with aardRelatieWeergave (zrc-004b/c).
-	 *
-	 * Used for update/patch responses where we intercept the JSONResponse from handleUpdate.
-	 *
-	 * @param JSONResponse $response The response to enrich
-	 *
-	 * @return JSONResponse The enriched response
-	 */
-	private function enrichZioJsonResponse(JSONResponse $response): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === true) {
-			$data['aardRelatieWeergave'] = 'Hoort bij, omgekeerd: kent';
-			$response->setData($data);
-		}
-
-		return $response;
-	}//end enrichZioJsonResponse()
 
 	/**
 	 * Set relevanteAndereZaken on a single-zaak (show/update/patch) response.
@@ -1337,6 +1297,21 @@ class ZrcController extends ZgwController {
 
 		return $this->createStore;
 	}//end createStore()
+
+	/**
+	 * The answer of a zaak-document join, built on first use.
+	 *
+	 * @return ZrcJoinAnswer
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function joinAnswer(): ZrcJoinAnswer {
+		if ($this->joinAnswer === null) {
+			$this->joinAnswer = new ZrcJoinAnswer();
+		}
+
+		return $this->joinAnswer;
+	}//end joinAnswer()
 
 	/**
 	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
