@@ -902,7 +902,7 @@ $extra = [
     ['name' => 'caseReplyDraft#show', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'GET'],
     ['name' => 'caseReplyDraft#save', 'url' => '/api/cases/{id}/reply-draft', 'verb' => 'PUT'],
     // The Contact tab's thread: contact moments and portal messages with the resident (REQ-PORTAL-RT-01).
-    ['name' => 'caseResidentThread#index', 'url' => '/api/cases/{id}/resident-thread', 'verb' => 'GET'],
+    ['name' => 'caseResidentThread#thread', 'url' => '/api/cases/{id}/resident-thread', 'verb' => 'GET'],
     ['name' => 'documentReview#relevance', 'url' => '/api/cases/{id}/review/documents/{documentRef}/relevance', 'verb' => 'POST'],
     ['name' => 'documentReview#batches',     'url' => '/api/cases/{id}/review/batches', 'verb' => 'GET'],
     ['name' => 'documentReview#createBatch', 'url' => '/api/cases/{id}/review/batches', 'verb' => 'POST'],

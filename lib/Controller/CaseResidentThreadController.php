@@ -6,6 +6,7 @@
  * @category Controller
  * @package  OCA\Dossiq\Controller
  * @author   Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  * @spec     openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
@@ -38,15 +39,15 @@ class CaseResidentThreadController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest           $request The request.
-	 * @param CaseResidentThread $thread  The thread, read for the signed-in reader.
 	 * @param IL10N              $l10n    The translations.
+	 * @param CaseResidentThread $thread  The thread, read for the signed-in reader.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseResidentThread $thread,
 		private readonly IL10N $l10n,
+		private readonly CaseResidentThread $thread,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -61,15 +62,14 @@ class CaseResidentThreadController extends Controller {
 	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	#[NoAdminRequired]
-	public function index(string $id): JSONResponse {
+	public function thread(string $id): JSONResponse {
 		$rows = $this->thread->forReader(caseId: $id);
-		if ($rows === null) {
-			return new JSONResponse(
-				['error' => 'no-case-access', 'message' => $this->l10n->t('You do not have access to this case')],
-				Http::STATUS_FORBIDDEN
-			);
+		if (is_array($rows) === true) {
+			return new JSONResponse(['results' => $rows]);
 		}
 
-		return new JSONResponse(['results' => $rows]);
-	}//end index()
+		$refusal = $this->l10n->t('You do not have access to this case');
+
+		return new JSONResponse(['error' => 'no-case-access', 'message' => $refusal], Http::STATUS_FORBIDDEN);
+	}//end thread()
 }//end class

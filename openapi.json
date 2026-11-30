@@ -12695,7 +12695,7 @@
         },
         "/cases/{id}/resident-thread": {
             "get": {
-                "operationId": "case-resident-thread-index",
+                "operationId": "case-resident-thread-thread",
                 "summary": "The contact moments and portal messages of the case: `{results: [...]}`",
                 "description": "The contact moments and portal messages of the case: `{results: [...]}`. A portal message is answered in the contact moment's words (direction, notificationChannel webformulier, startTime, message, subject, attachmentCount); a handler message already logged as a contact moment is answered once. Needs a signed-in Nextcloud user who may read the case.",
                 "tags": [
