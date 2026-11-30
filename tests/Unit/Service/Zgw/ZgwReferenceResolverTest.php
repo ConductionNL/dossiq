@@ -237,7 +237,6 @@ class ZgwReferenceResolverTest extends TestCase {
 		return new ZgwReferenceResolver(
 			results: new ZgwRuleResults(logger: $this->logger),
 			lookups: $lookups,
-			settingsService: $settings,
 			fieldValidator: new FieldValidator(),
 			logger: $this->logger
 		);

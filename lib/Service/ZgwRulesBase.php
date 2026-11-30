@@ -120,7 +120,6 @@ abstract class ZgwRulesBase {
 		$this->references = new ZgwReferenceResolver(
 			results: $this->results,
 			lookups: $this->lookups,
-			settingsService: $settingsService,
 			fieldValidator: $fieldValidator,
 			logger: $logger
 		);

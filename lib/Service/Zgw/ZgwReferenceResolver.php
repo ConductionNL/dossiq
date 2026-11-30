@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\FieldValidator;
-use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 
@@ -58,15 +57,13 @@ class ZgwReferenceResolver {
 	 * Constructor.
 	 *
 	 * @param ZgwRuleResults  $results         Builds the refusals.
-	 * @param ZgwRuleLookups  $lookups         Reads the store in the request's context.
-	 * @param SettingsService $settingsService Names the schema of each type.
+	 * @param ZgwRuleLookups  $lookups         Reads the store and the schema settings in the request's context.
 	 * @param FieldValidator  $fieldValidator  Reads UUIDs and URLs.
 	 * @param LoggerInterface $logger          Notes a document that is not held here.
 	 */
 	public function __construct(
 		private readonly ZgwRuleResults $results,
 		private readonly ZgwRuleLookups $lookups,
-		private readonly SettingsService $settingsService,
 		private readonly FieldValidator $fieldValidator,
 		private readonly LoggerInterface $logger,
 	) {
@@ -160,7 +157,7 @@ class ZgwReferenceResolver {
 	 */
 	private function storedTypeError(array $type, string $fieldName): ?array {
 		$register = $this->lookups->register();
-		$schema = $this->settingsService->getConfigValue(key: $type['schemaKey']);
+		$schema = $this->lookups->schemaOf(schemaKey: $type['schemaKey']);
 
 		if (empty($register) === true || empty($schema) === true) {
 			return null;
@@ -267,7 +264,7 @@ class ZgwReferenceResolver {
 	private function probeLocalInformatieobject(string $ioUuid): void {
 		$objectService = $this->lookups->objectService();
 		$register = $this->lookups->register();
-		$docSchema = $this->settingsService->getConfigValue(key: 'document_schema');
+		$docSchema = $this->lookups->schemaOf(schemaKey: 'document_schema');
 		if ($objectService === null || $register === '' || $docSchema === '') {
 			return;
 		}
