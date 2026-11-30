@@ -513,7 +513,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function payFeeAction(): array {
 		return [
@@ -548,8 +548,8 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
 	 */
 	private function feeStatusAction(): array {
 		return [

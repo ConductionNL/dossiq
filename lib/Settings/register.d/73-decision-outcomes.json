@@ -26,6 +26,11 @@
 									"title": "What the approval is called",
 									"description": "The name the refusal uses, for example Approval by the teamleider. Empty falls back to the decision type."
 								},
+								"governanceBody": {
+									"type": "string",
+									"title": "Governance body",
+									"description": "The decidiq governance body (uuid) whose domain policy decides this approval, for example the teamleiders' body in the operations domain. Sent with the approval request; decidiq decides the walk under that body's domain. A gate that names none is refused when asked for, with the missing body named: decidiq would file it under the restricted domain, where nothing can be decided (decision 30 Nov 2026)."
+								},
 								"enabled": {
 									"type": "boolean",
 									"default": true,
