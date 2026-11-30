@@ -2946,3 +2946,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Controller/Support/ZrcRelatedCasesUnitTest` (2), seen red with `access_denied` no longer refusing.
         `tests/Unit/Controller` and `tests/Unit/Service/Zgw` green after; `tests/Unit/Architecture` fails only its
         inherited time-zone test.
+  - [x] 8gj `DrcController` (CouplingBetweenObjects 17 against 13, class-level suppression). Its constructor built the
+        seven act helpers under `Controller/Support` (reference rules, locks, update, upload in parts, create, removal,
+        download) over one `MappedObjectCalls`, and the class named every one of them. They are built in the same order
+        by `Controller/Support/DrcDocumentActs` and reached through its accessors, so the controller couples to the
+        holder only: 17 to 11, and the coupling suppression goes (`phpmd.suppressWarnings` back to the 162 baseline).
+        No act body changes. Characterisation, green on the old controller first and unchanged after: every `Drc*`
+        controller suite and `ZgwRateLimitTest` (178). Own test: `tests/Unit/Controller/Support/DrcDocumentActsTest`
+        (2: one helper per act, built once; the create reads the holder's upload in parts, the removal its reference
+        rules, every helper the one MappedObjectCalls), seen red with the create given an upload of its own.
