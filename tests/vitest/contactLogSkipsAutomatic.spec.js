@@ -38,6 +38,9 @@ describe('automatic contact moments stay out of the contact log', () => {
 	})
 
 	it('keeps every moment, the receipt too, in the conversation', () => {
-		expect(widget('case-resident-thread').content.source.filter).toEqual({ case: '@objectId' })
+		// The thread reads the case's contact moments (case filter only, so the
+		// receipt stays) and its portal messages through one endpoint
+		// (CaseResidentThread, REQ-PORTAL-RT-01).
+		expect(widget('case-resident-thread').content.source).toEqual({ url: '/apps/dossiq/api/cases/@objectId/resident-thread', responsePath: 'results' })
 	})
 })
