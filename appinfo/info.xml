@@ -957,6 +957,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 that has none. Runs once; a fresh install has no rows.
             -->
             <step>OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation</step>
+            <step>OCA\Dossiq\Repair\ReportTemplatesConnection</step>
         </post-migration>
         <!--
             FRESH INSTALL. Nextcloud does NOT run post-migration on a first install:
