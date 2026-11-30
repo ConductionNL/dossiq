@@ -1,0 +1,265 @@
+<?php
+
+/**
+ * A co-applicant named on the portal is seated on the received case.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\People
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-named-on-the-portal-is-seated-on-the-case-req-portal-032
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\People;
+
+use OCA\Dossiq\Service\People\CoApplicantSeat;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Tests for CoApplicantSeat.
+ */
+class CoApplicantSeatTest extends TestCase {
+
+	/**
+	 * The in-memory register.
+	 *
+	 * @var InMemoryRegister
+	 */
+	private InMemoryRegister $store;
+
+	/**
+	 * Messages logged, any level.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $logged = [];
+
+	/**
+	 * The received joint case.
+	 */
+	private const CASE = [
+		'id' => 'case-1',
+		'caseType' => 'ct-joint',
+		'portalSubject' => 'subject-ref-anna',
+		'coApplicantSubject' => 'subject-ref-bram',
+		'coApplicantName' => ' Bram de Vries ',
+	];
+
+	/**
+	 * Seed the role types: a co-applicant one of another case type, an instance-wide one, and the case type's own.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->store = new InMemoryRegister();
+		$this->store->seed(schema: 'roleType', uuid: 'rt-other', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator', 'caseType' => 'ct-other']);
+		$this->store->seed(schema: 'roleType', uuid: 'rt-any', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator']);
+		$this->store->seed(schema: 'roleType', uuid: 'rt-joint', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator', 'caseType' => 'ct-joint']);
+		$this->store->seed(schema: 'roleType', uuid: 'rt-stakeholder', row: ['name' => 'Belanghebbende', 'genericRole' => 'stakeholder', 'caseType' => 'ct-joint']);
+	}//end setUp()
+
+	/**
+	 * The named partner sits on the case type's own co-applicant role type, under the subject portaliq wrote.
+	 *
+	 * @return void
+	 */
+	public function testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType(): void {
+		$id = $this->seat()->seat(case: self::CASE);
+
+		$roles = $this->store->all(schema: 'role');
+		self::assertCount(1, $roles);
+		self::assertNotSame('', $id);
+		self::assertSame('rt-joint', $roles[0]['roleType']);
+		self::assertSame('case-1', $roles[0]['case']);
+		self::assertSame('subject-ref-bram', $roles[0]['portalSubject']);
+		self::assertSame('subject:subject-ref-bram', $roles[0]['participant']);
+		self::assertSame('Bram de Vries', $roles[0]['name']);
+	}//end testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType()
+
+	/**
+	 * A case type without a role type of its own uses the instance-wide one, and an unnamed partner gets the default name.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeWithoutItsOwnRoleTypeUsesTheInstanceWideOne(): void {
+		$this->seat()->seat(case: ['caseType' => ['id' => 'ct-plain'], 'coApplicantName' => '   '] + self::CASE);
+
+		$roles = $this->store->all(schema: 'role');
+		self::assertSame('rt-any', $roles[0]['roleType']);
+		self::assertSame(CoApplicantSeat::DEFAULT_NAME, $roles[0]['name']);
+	}//end testACaseTypeWithoutItsOwnRoleTypeUsesTheInstanceWideOne()
+
+	/**
+	 * Hearing the receipt again finds the seat and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testASeatThatExistsIsNotWrittenAgain(): void {
+		$first  = $this->seat()->seat(case: self::CASE);
+		$second = $this->seat()->seat(case: self::CASE);
+
+		self::assertSame($first, $second);
+		self::assertCount(1, $this->store->all(schema: 'role'));
+	}//end testASeatThatExistsIsNotWrittenAgain()
+
+	/**
+	 * Without any co-applicant role type nobody is seated, and the log says why.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACoApplicantRoleTypeNobodyIsSeated(): void {
+		unset($this->store->rows['roleType']['rt-any'], $this->store->rows['roleType']['rt-joint']);
+
+		self::assertSame('', $this->seat()->seat(case: ['caseType' => 'ct-plain'] + self::CASE));
+		self::assertSame([], $this->store->all(schema: 'role'));
+		self::assertStringContainsString('declares no co-applicant role type', implode("\n", $this->logged));
+	}//end testWithoutACoApplicantRoleTypeNobodyIsSeated()
+
+	/**
+	 * A case that names nobody, or lacks its id or case type, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testACaseThatNamesNobodyWritesNothing(): void {
+		self::assertSame('', $this->seat()->seat(case: ['coApplicantSubject' => '  '] + self::CASE));
+		self::assertSame('', $this->seat()->seat(case: ['id' => ''] + self::CASE));
+		self::assertSame('', $this->seat()->seat(case: ['caseType' => ''] + self::CASE));
+		self::assertSame('', $this->seat(objectService: null)->seat(case: self::CASE));
+		self::assertSame([], $this->store->all(schema: 'role'));
+	}//end testACaseThatNamesNobodyWritesNothing()
+
+	/**
+	 * The seat is written as the system: a resident's session may not write role rows.
+	 *
+	 * @return void
+	 */
+	public function testTheSeatIsWrittenAsTheSystem(): void {
+		$store = new class extends InMemoryRegister {
+			/**
+			 * Whether the operation ran inside runAsSystem.
+			 *
+			 * @var bool
+			 */
+			public bool $asSystem = false;
+
+			/**
+			 * Saves made outside the system context.
+			 *
+			 * @var int
+			 */
+			public int $userSaves = 0;
+
+			/**
+			 * Run as the system.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->asSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->asSystem = false;
+				}
+			}//end runAsSystem()
+
+			/**
+			 * Count a save outside the system context, then save.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param ObjectSaveOptions    $options The target.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->asSystem === false) {
+					$this->userSaves++;
+				}
+
+				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}//end saveObject()
+		};
+		$store->rows = $this->store->rows;
+
+		$this->seat(objectService: $store)->seat(case: self::CASE);
+
+		self::assertCount(1, $store->all(schema: 'role'));
+		self::assertSame(0, $store->userSaves);
+	}//end testTheSeatIsWrittenAsTheSystem()
+
+	/**
+	 * A store that throws leaves nothing seated and logs a warning instead of breaking the receipt.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreSeatsNobodyAndSaysSo(): void {
+		$store = new class extends InMemoryRegister {
+			/**
+			 * Refuse every save.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param ObjectSaveOptions    $options The target.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('refused');
+			}//end saveObject()
+		};
+		$store->rows = $this->store->rows;
+
+		self::assertSame('', $this->seat(objectService: $store)->seat(case: self::CASE));
+		self::assertStringContainsString('could not be seated', implode("\n", $this->logged));
+	}//end testAFailingStoreSeatsNobodyAndSaysSo()
+
+	/**
+	 * The service over an ObjectService (the in-memory register unless given; null for none).
+	 *
+	 * @param object|null|false $objectService The ObjectService, null for none, false for the default store.
+	 *
+	 * @return CoApplicantSeat
+	 */
+	private function seat(object|null|false $objectService = false): CoApplicantSeat {
+		$service = $objectService;
+		if ($objectService === false) {
+			$service = $this->store;
+		}
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($service);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static function (string $key, string $default = ''): string {
+				$map = ['register' => 'dossiq', 'case_schema' => 'case', 'role_schema' => 'role', 'role_type_schema' => 'roleType'];
+				return ($map[$key] ?? $default);
+			}
+		);
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		foreach (['info', 'warning'] as $level) {
+			$logger->method($level)->willReturnCallback(
+				function (string|\Stringable $message): void {
+					$this->logged[] = (string)$message;
+				}
+			);
+		}
+
+		return new CoApplicantSeat(settingsService: $settings, logger: $logger);
+	}//end seat()
+}//end class

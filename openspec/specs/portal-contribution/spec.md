@@ -1192,3 +1192,28 @@ A role row's `genericRole` MUST be copied from its role type's `genericRole` in 
 - WHEN the row is stored
 - THEN it carries no `genericRole` and a warning is logged
 - @e2e exclude pre-persist hook, covered by PHPUnit `RoleGenericRoleStampListenerTest`
+
+### Requirement: A co-applicant named on the portal is seated on the case (REQ-PORTAL-032)
+
+When a case is received (created outside draft, or a draft sent) carrying `coApplicantSubject`, Dossiq MUST seat that subject on the case as a role row of the case type's role type whose `genericRole` is `co_initiator` (an instance-wide `co_initiator` role type without a case type when the case type has none of its own), with `portalSubject` the subject, `participant` `subject:<subject>`, and `name` the case's `coApplicantName` or "Mede-aanvrager". The value is written by portaliq's `namedResident` step (portaliq REQ-RSP-017), which provisions the co-applicant's own DigiD account from the number the applicant typed and never hands that number on, so Dossiq MUST NOT receive or store the co-applicant's BSN (decision 2026-11-30T13:05Z, option a). The row MUST be written as the system, MUST be written once however often the receipt is heard, and MUST NOT be written when the case type has no `co_initiator` role type. A failure MUST NOT stop the receipt. The co-applicant reaches the case through "Gedeelde zaken" (REQ-PORTAL-031) only after signing in with their own DigiD, because the provisioned account stays pending until then.
+
+#### Scenario: the named partner is seated
+
+- GIVEN a joint case received with `coApplicantSubject` `subject-ref-bram` and `coApplicantName` "Bram de Vries", whose case type declares role type "Mede-aanvrager" (generic role `co_initiator`)
+- WHEN the receipt is heard
+- THEN the case has one role row of "Mede-aanvrager" with `portalSubject` `subject-ref-bram`, `participant` `subject:subject-ref-bram` and name "Bram de Vries"
+- @e2e exclude needs two DigiD dev sessions; covered by PHPUnit `CoApplicantSeatTest::testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType`
+
+#### Scenario: hearing the receipt twice seats once
+
+- GIVEN the case already carries that role row
+- WHEN the receipt is heard again
+- THEN no second row is written
+- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testASeatThatExistsIsNotWrittenAgain`
+
+#### Scenario: a case type without a co-applicant role seats nobody
+
+- GIVEN no role type of generic role `co_initiator` for the case type or the instance
+- WHEN a case naming a co-applicant is received
+- THEN no role row is written and the case is stored as received
+- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testWithoutACoApplicantRoleTypeNobodyIsSeated`

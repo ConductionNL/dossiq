@@ -1,0 +1,28 @@
+{
+  "_note": "co-applicant named on the portal (REQ-PORTAL-032; decision 2026-11-30T13:05Z option a): portaliq's namedResident step swaps the citizen service number the applicant typed for the co-applicant's own pseudonymous portal subject and writes it here; CoApplicantSeatListener seats it on the received case as a co_initiator role row, the row 'Gedeelde zaken' joins over (REQ-PORTAL-031). Dossiq never receives the number. case 1.66.0.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.66.0",
+        "properties": {
+          "coApplicantSubject": {
+            "type": "string",
+            "visible": false,
+            "title": "Co-applicant portal subject",
+            "description": "Pseudonymous, one-way portal subject reference (never a raw BSN/KvK) of the co-applicant the resident named when filing this case on the portal, written by portaliq's namedResident step from the number the resident typed. On receipt Dossiq seats it on the case as a role row of the case type's co_initiator role type, so the co-applicant reads the case under 'Gedeelde zaken' after signing in with their own DigiD. Empty for a case nobody shares."
+          },
+          "coApplicantName": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Co-applicant name",
+            "description": "The co-applicant's name as the resident typed it when filing the case on the portal; the name of the co-applicant's role row."
+          }
+        }
+      }
+    }
+  }
+}
