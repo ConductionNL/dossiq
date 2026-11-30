@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use RuntimeException;
  * the one DecidiqDecisionStore writes and BesluitMigrationService migrates with,
  * so a besluit reads the same whichever way it reached decidiq.
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
 class DecidiqBesluitRecords {
 
@@ -112,9 +112,9 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return bool True when the BRC reads decidiq first
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function available(): bool {
+	private function available(): bool {
 		return $this->schemaId() !== '';
 	}//end available()
 
@@ -125,9 +125,9 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return bool True when the local store and decidiq's are one and the same
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function isDecidiqSchema(string $schema): bool {
+	private function isDecidiqSchema(string $schema): bool {
 		$own = $this->schemaId();
 
 		return $own !== '' && $schema === $own;
@@ -140,7 +140,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return array<string, mixed>|null The besluit in the BRC's field names
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function find(string $uuid): ?array {
 		$decision = $this->findDecision(uuid: $uuid);
@@ -150,6 +150,43 @@ class DecidiqBesluitRecords {
 
 		return $this->store->asBesluit(decision: $decision);
 	}//end find()
+
+	/**
+	 * Whether a besluiten mapping reads decidiq beside its own schema: decidiq is
+	 * present and the mapping does not already point at decidiq's schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return bool True when a lookup must ask decidiq as well as the mapped schema
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function readsBeside(array $mappingConfig): bool {
+		return $this->available() === true
+			&& $this->isDecidiqSchema(schema: (string) ($mappingConfig['sourceSchema'] ?? '')) === false;
+	}//end readsBeside()
+
+	/**
+	 * The mapping that reaches the besluit under this UUID: decidiq's register and
+	 * schema when decidiq holds it, else the given (local) mapping unchanged.
+	 *
+	 * The BRC's own delete and audit trail routes find a besluit by mapping; a
+	 * besluit the BRC wrote to decidiq (REQ-BRC-022) is not in the local schema.
+	 *
+	 * @param string               $uuid          The besluit UUID.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping (`sourceRegister`, `sourceSchema`).
+	 *
+	 * @return array<string, mixed> The mapping to find the besluit with
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function mappingFor(string $uuid, array $mappingConfig): array {
+		if ($this->readsBeside(mappingConfig: $mappingConfig) === false || $this->findDecision(uuid: $uuid) === null) {
+			return $mappingConfig;
+		}
+
+		return array_merge($mappingConfig, ['sourceRegister' => self::REGISTER, 'sourceSchema' => $this->schemaId()]);
+	}//end mappingFor()
 
 	/**
 	 * Store a corrected besluit over the decision decidiq holds under this UUID.
@@ -164,7 +201,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @throws RuntimeException When decidiq holds no such besluit or OpenRegister is absent
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function save(string $uuid, array $besluit): array {
 		$decision = $this->findDecision(uuid: $uuid);
@@ -193,7 +230,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int} The besluiten and their total
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(array $filters, int $offset, int $limit): array {
 		$params = array_merge(
@@ -232,7 +269,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return array{results: array<int, mixed>, total: int} The window and the total over both stores
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function pageOverBothStores(array $filters, int $offset, int $limit, callable $localSearch): array {
 		$decidiq = $this->page(filters: $filters, offset: $offset, limit: $limit);
@@ -285,7 +322,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return string[] The local UUIDs
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function migratedSources(): array {
 		$sources = [];
@@ -367,7 +404,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return array<string, mixed> The decision fields
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function asDecisionFields(array $besluit): array {
 		$fields = [];
@@ -392,7 +429,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @return array<string, mixed> The filters for decidiq
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function asDecisionFilters(array $filters): array {
 		$mapped = [];

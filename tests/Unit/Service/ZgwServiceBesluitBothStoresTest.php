@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://conduction.nl
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\ZgwService
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
 final class ZgwServiceBesluitBothStoresTest extends TestCase {
 
@@ -136,8 +136,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 */
 	private function records(bool $available = true): DecidiqBesluitRecords {
 		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
-		$records->method('available')->willReturn($available);
-		$records->method('isDecidiqSchema')->willReturn(false);
+		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {
 				self::IN_DECIDIQ => ['id' => self::IN_DECIDIQ, 'title' => 'Besluit in decidiq'],
@@ -351,13 +350,28 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 */
 	public function testAnotherResourceReadsTheLocalSchemaAlone(): void {
 		$records = $this->records();
-		$records->expects(self::never())->method('available');
+		$records->expects(self::never())->method('readsBeside');
 		$records->expects(self::never())->method('find');
 
 		$response = $this->service(records: $records)->handleShow($this->request(uuid: self::LOCAL), 'besluiten', 'besluitinformatieobjecten', self::LOCAL);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 	}//end testAnotherResourceReadsTheLocalSchemaAlone()
+
+	/**
+	 * The BRC's own routes get decidiq's besluiten only for a mapping that reads decidiq beside its schema.
+	 *
+	 * @return void
+	 */
+	public function testDecidiqBesluitenAreOfferedForALocalMappingOnly(): void {
+		$beside = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$beside->method('readsBeside')->willReturn(true);
+		$own = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$own->method('readsBeside')->willReturn(false);
+
+		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
+		self::assertNull(actual: $this->service(records: $own)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
+	}//end testDecidiqBesluitenAreOfferedForALocalMappingOnly()
 }//end class
 
 /**
