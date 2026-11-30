@@ -20,10 +20,7 @@ use OCA\Dossiq\Service\Money\CasePaymentReader;
 use OCA\Dossiq\Service\Money\UnpaidCaseGate;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCP\IL10N;
-use OCP\IUser;
-use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -161,81 +158,4 @@ class CaseActionListTest extends TestCase {
 		$this->assertSame('', $this->list()->whyPaymentBlocks(['caseType' => ['id' => 'ct-1']], 'case-1'));
 		$this->assertSame($actions, $this->list()->honourPaymentRule($actions, ['caseType' => 'ct-1'], 'case-1'));
 	}//end testACaseTypeWithoutAPaymentRuleBlocksNothingAndReadsNoPayments()
-
-	/**
-	 * A team member on an unclaimed case: every move blocked, saying to claim it first.
-	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
-	 */
-	public function testAReaderWhoIsNotTheHandlerIsToldToClaimTheCaseFirst(): void {
-		$bob = $this->createMock(IUser::class);
-		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->with('bob')->willReturn($bob);
-		$access = $this->createMock(CaseAccessGuardInterface::class);
-		$access->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $bob)->willReturn(false);
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
-		$list = new CaseActionList($this->results, $this->home, $this->caseTypes, $this->unpaid, $this->payments, $l10n, $access, $users);
-
-		$this->assertSame(
-			[
-				['action' => 'a', 'blocked' => true, 'description' => 'NL: Claim this case first: only its handler acts on it.'],
-				['action' => 'b', 'blocked' => true, 'description' => 'NL: Claim this case first: only its handler acts on it.'],
-			],
-			$list->honourClaim([['action' => 'a', 'blocked' => false], ['action' => 'b', 'blocked' => true, 'description' => 'guard']], ['assignee' => ''], 'case-1', 'bob')
-		);
-	}//end testAReaderWhoIsNotTheHandlerIsToldToClaimTheCaseFirst()
-
-	/**
-	 * The case's own handler is let through on the payload, without asking the guard.
-	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
-	 */
-	public function testTheHandlerKeepsTheMovesWithoutAnotherRead(): void {
-		$users = $this->createMock(IUserManager::class);
-		$users->expects($this->never())->method('get');
-		$access = $this->createMock(CaseAccessGuardInterface::class);
-		$access->expects($this->never())->method('hasCaseMutationAccess');
-		$list = new CaseActionList($this->results, $this->home, $this->caseTypes, $this->unpaid, $this->payments, null, $access, $users);
-		$actions = [['action' => 'a', 'blocked' => false]];
-
-		$this->assertSame($actions, $list->honourClaim($actions, ['assignee' => 'bob'], 'case-1', 'bob'));
-	}//end testTheHandlerKeepsTheMovesWithoutAnotherRead()
-
-	/**
-	 * Whoever the guard lets act (an administrator) keeps the moves; no caller or no guard changes nothing.
-	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
-	 */
-	public function testWhoeverMayActOrNoCallerLeavesTheMovesAlone(): void {
-		$admin = $this->createMock(IUser::class);
-		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->with('admin')->willReturn($admin);
-		$access = $this->createMock(CaseAccessGuardInterface::class);
-		$access->method('hasCaseMutationAccess')->with('case-1', $admin)->willReturn(true);
-		$list = new CaseActionList($this->results, $this->home, $this->caseTypes, $this->unpaid, $this->payments, null, $access, $users);
-		$actions = [['action' => 'a', 'blocked' => false]];
-
-		$this->assertSame($actions, $list->honourClaim($actions, ['assignee' => 'bob'], 'case-1', 'admin'));
-		$this->assertSame($actions, $list->honourClaim($actions, ['assignee' => 'bob'], 'case-1', null));
-		$this->assertSame($actions, $this->list()->honourClaim($actions, ['assignee' => 'bob'], 'case-1', 'carol'));
-	}//end testWhoeverMayActOrNoCallerLeavesTheMovesAlone()
-
-	/**
-	 * A caller the user manager does not know is not the handler: claim it first, in English without a translator.
-	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
-	 */
-	public function testAnUnknownCallerIsToldToClaimTheCaseFirst(): void {
-		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->willReturn(null);
-		$access = $this->createMock(CaseAccessGuardInterface::class);
-		$access->expects($this->never())->method('hasCaseMutationAccess');
-		$list = new CaseActionList($this->results, $this->home, $this->caseTypes, $this->unpaid, $this->payments, null, $access, $users);
-
-		$this->assertSame(
-			[['action' => 'a', 'blocked' => true, 'description' => 'Claim this case first: only its handler acts on it.']],
-			$list->honourClaim([['action' => 'a']], [], 'case-1', 'ghost')
-		);
-	}//end testAnUnknownCallerIsToldToClaimTheCaseFirst()
 }//end class

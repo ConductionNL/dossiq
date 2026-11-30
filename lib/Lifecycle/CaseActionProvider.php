@@ -34,7 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -120,7 +119,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 	 *
 	 * @param StatusTransitionServiceInterface $transitionEngine The single reader of a case's available moves.
 	 * @param OpenRegisterGrantsGatewayInterface $grants The reader of OpenRegister's effective grants.
-	 * @param ExternalHomeInterface $externalHome Whether the work on this case happens in another application.
+	 * @param CaseClaimRule $claim Blocks the moves for a reader who is not the case's handler.
 	 * @param CaseActionList $actions The acts a case offers, and what blocks them.
 	 * @param LoggerInterface $logger Logger for provider diagnostics.
 	 *
@@ -130,7 +129,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 	public function __construct(
 		private readonly StatusTransitionServiceInterface $transitionEngine,
 		private readonly OpenRegisterGrantsGatewayInterface $grants,
-		private readonly ExternalHomeInterface $externalHome,
+		private readonly CaseClaimRule $claim,
 		private readonly CaseActionList $actions,
 		private readonly LoggerInterface $logger,
 	) {
@@ -209,7 +208,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 		// A reader who is not the case's handler (a team member on an
 		// unclaimed case): every move blocked with "claim it first". Last, so
 		// its sentence is the one shown: nothing else can be done before it.
-		return $this->actions->honourClaim(actions: $actions, object: $object, caseId: $caseId, userId: $caller);
+		return $this->claim->blockUnlessHandler(actions: $actions, object: $object, caseId: $caseId, userId: $caller);
 	}//end availableActions()
 
 	/**
@@ -421,7 +420,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function refuseBlockedMove(array $object, string $caseId): void {
-		$elsewhere = $this->externalHome->whereTheWorkIs(case: $object);
+		$elsewhere = $this->actions->whereTheWorkIs(object: $object);
 		if ($elsewhere !== '') {
 			throw new RuntimeException($elsewhere);
 		}

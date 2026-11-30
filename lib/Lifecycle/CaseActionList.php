@@ -43,7 +43,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseResultWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
@@ -51,7 +50,6 @@ use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
 use OCA\Dossiq\Service\Transitions\CaseTypeOfCase;
 use OCP\IL10N;
-use OCP\IUserManager;
 
 /**
  * The acts a case offers, and what blocks them.
@@ -85,8 +83,6 @@ class CaseActionList {
 	 * @param UnpaidCaseGateInterface    $unpaidCases  Whether an unpaid case proceeds.
 	 * @param CasePaymentReaderInterface $payments     The live payment state of one case.
 	 * @param IL10N|null        $l10n         Names the closing input; without it the input carries no label.
-	 * @param CaseAccessGuardInterface|null $access Whether the caller may act on the case, not only read it.
-	 * @param IUserManager|null $users        Resolves the caller's uid to the user the guard asks about.
 	 */
 	public function __construct(
 		private readonly CaseResultWriterInterface $resultWriter,
@@ -95,8 +91,6 @@ class CaseActionList {
 		private readonly UnpaidCaseGateInterface $unpaidCases,
 		private readonly CasePaymentReaderInterface $payments,
 		private readonly ?IL10N $l10n=null,
-		private readonly ?CaseAccessGuardInterface $access=null,
-		private readonly ?IUserManager $users=null,
 	) {
 	}//end __construct()
 
@@ -281,6 +275,22 @@ class CaseActionList {
 	}//end resultOptions()
 
 	/**
+	 * Where the work on this case happens, as a sentence, or '' when it happens here.
+	 *
+	 * Public for the write path: {@see CaseActionProvider::execute()} refuses
+	 * a posted move with the same sentence the list blocks it with.
+	 *
+	 * @param array<string, mixed> $object The loaded case payload.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	public function whereTheWorkIs(array $object): string {
+		return $this->externalHome->whereTheWorkIs(case: $object);
+	}//end whereTheWorkIs()
+
+	/**
 	 * Disable the acts that perform work on a case handled elsewhere.
 	 *
 	 * @param list<array<string, mixed>> $actions The moves as published.
@@ -318,51 +328,6 @@ class CaseActionList {
 
 		return self::allBlocked(actions: $actions, sentence: $sentence);
 	}//end honourPaymentRule()
-
-	/**
-	 * Disable the acts of a case the caller may read but not act on: claim it first.
-	 *
-	 * A handling-team member opens an unclaimed case of their team, but only
-	 * its handler acts on it (REQ-ACC-11). The moves stay in the list, BLOCKED
-	 * with the sentence that says to claim the case, the same sentence the act
-	 * menu carries: a move offered as open and then refused by OpenRegister's
-	 * generic permission error teaches the handler nothing.
-	 *
-	 * The case's own assignee is let through on the payload, without a read;
-	 * anyone else is asked of the access guard, which lets an administrator
-	 * through. No caller (the session decides), or no guard wired: the list
-	 * is unchanged.
-	 *
-	 * @param list<array<string, mixed>> $actions The moves as published.
-	 * @param array<string, mixed>       $object  The loaded case payload.
-	 * @param string                     $caseId  The case UUID.
-	 * @param string|null                $userId  The caller's uid, or null when the session decides.
-	 *
-	 * @return list<array<string, mixed>> The moves, blocked when the caller is not the case's handler.
-	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
-	 */
-	public function honourClaim(array $actions, array $object, string $caseId, ?string $userId): array {
-		if ($actions === [] || $userId === null || $this->access === null || $this->users === null) {
-			return $actions;
-		}
-
-		if ((string)($object['assignee'] ?? '') === $userId) {
-			return $actions;
-		}
-
-		$user = $this->users->get($userId);
-		if ($user !== null && $this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === true) {
-			return $actions;
-		}
-
-		$sentence = 'Claim this case first: only its handler acts on it.';
-		if ($this->l10n !== null) {
-			$sentence = $this->l10n->t('Claim this case first: only its handler acts on it.');
-		}
-
-		return self::allBlocked(actions: $actions, sentence: $sentence);
-	}//end honourClaim()
 
 	/**
 	 * Every action blocked, carrying the sentence that says why.
