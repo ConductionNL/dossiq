@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Service\Support\FindsFilesThroughTheirOwner;
 use OCP\Files\Config\IUserMountCache;
-use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -45,6 +45,8 @@ use ZipArchive;
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
  */
 class ZipManifestBuilder {
+	use FindsFilesThroughTheirOwner;
+
 	/**
 	 * Manifest.csv column order.
 	 */
@@ -253,54 +255,13 @@ class ZipManifestBuilder {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	private function contentOf(array $doc, string $infoId, string $fileName): string {
-		$node = $this->fileById(fileId: (int)($doc['fileId'] ?? 0));
+		$node = $this->ownedFileById(rootFolder: $this->rootFolder, mountCache: $this->mountCache, fileId: (int)($doc['fileId'] ?? 0));
 		if ($node !== null) {
 			return $node->getContent();
 		}
 
 		return $this->documentService->getContent(uuid: $infoId, fileName: $fileName);
 	}//end contentOf()
-
-	/**
-	 * The file with this id, or null.
-	 *
-	 * The root lookup only sees mounts already set up in this request, and it
-	 * falls back to the CURRENT user's mounts. A case's files belong to the
-	 * OpenRegister user, so the first one asked for in a request came back null
-	 * and was left out of the ZIP; the ones after it were found only because
-	 * the fallback read had set that mount up by then (live, NC 34: three files
-	 * uploaded, two in the archive). So a file the root cannot see is looked up
-	 * in the folder of the user who owns its mount.
-	 *
-	 * @param int $fileId The Nextcloud file id, 0 when the document names none.
-	 *
-	 * @return File|null The file.
-	 *
-	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 */
-	private function fileById(int $fileId): ?File {
-		if ($fileId <= 0 || $this->rootFolder === null) {
-			return null;
-		}
-
-		$node = $this->rootFolder->getFirstNodeById($fileId);
-		if ($node instanceof File === true) {
-			return $node;
-		}
-
-		if ($this->mountCache === null) {
-			return null;
-		}
-
-		foreach ($this->mountCache->getMountsForFileId($fileId) as $mount) {
-			$owned = $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
-			if ($owned instanceof File === true) {
-				return $owned;
-			}
-		}
-
-		return null;
-	}//end fileById()
 
 	/**
 	 * Compute the unique in-archive entry name for a document.

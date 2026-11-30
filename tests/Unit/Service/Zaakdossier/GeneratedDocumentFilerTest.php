@@ -67,7 +67,7 @@ class GeneratedDocumentFilerTest extends TestCase {
 		);
 
 		$root = $this->createMock(IRootFolder::class);
-		$root->method('getById')->with(41)->willReturn($nodes);
+		$root->method('getFirstNodeById')->with(41)->willReturn(($nodes[0] ?? null));
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('Jan Behandelaar');

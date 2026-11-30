@@ -335,4 +335,42 @@ class DocumentIntegrityVerifierTest extends TestCase {
 
 		self::assertSame(expected: 0, actual: $this->verifierOver(objects: $objects, hashes: [11 => 'aaa'])->verifyNext());
 	}//end testACheckThatCannotBeWrittenIsNotCounted()
+
+	/**
+	 * A file the root cannot see yet (its owner's mount is not set up in this run)
+	 * is hashed through its owner's folder, not reported missing.
+	 *
+	 * @return void
+	 */
+	public function testAFileTheRootCannotSeeYetIsHashedThroughItsOwnersFolder(): void {
+		$objects = $this->objects(rows: [['id' => 'd1', 'fileId' => 11, 'integrity' => ['algorithm' => 'sha256', 'value' => 'aaa']]]);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: $objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			callback: static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'dossier_informatieobject_schema' => 'informatieobject'][$key] ?? $default
+		);
+
+		$file = $this->createMock(originalClassName: File::class);
+		$ownerFolder = $this->createMock(originalClassName: \OCP\Files\Folder::class);
+		$ownerFolder->method('getFirstNodeById')->with(11)->willReturn(value: $file);
+		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root->method('getFirstNodeById')->willReturn(value: null);
+		$root->method('getUserFolder')->with('openregister')->willReturn(value: $ownerFolder);
+		$owner = $this->createMock(originalClassName: \OCP\IUser::class);
+		$owner->method('getUID')->willReturn(value: 'openregister');
+		$mount = $this->createMock(originalClassName: \OCP\Files\Config\ICachedMountFileInfo::class);
+		$mount->method('getUser')->willReturn(value: $owner);
+		$mountCache = $this->createMock(originalClassName: \OCP\Files\Config\IUserMountCache::class);
+		$mountCache->method('getMountsForFileId')->willReturn(value: [$mount]);
+
+		$defaults = $this->createMock(originalClassName: DocumentDefaults::class);
+		$defaults->method('integrityOf')->willReturn(value: ['algorithm' => 'sha256', 'value' => 'aaa', 'date' => 'now']);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueInt')->willReturn(value: 0);
+
+		$verifier = new DocumentIntegrityVerifier(settingsService: $settings, rootFolder: $root, defaults: $defaults, appConfig: $config, mountCache: $mountCache);
+
+		self::assertSame(expected: 1, actual: $verifier->verifyNext());
+		self::assertSame(expected: 'unchanged', actual: $objects->patched['d1']['integrity']['status']);
+	}//end testAFileTheRootCannotSeeYetIsHashedThroughItsOwnersFolder()
 }//end class

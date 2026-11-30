@@ -36,7 +36,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentIntegrityVerifierInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\FindsFilesThroughTheirOwner;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
@@ -49,6 +51,7 @@ use Throwable;
  */
 class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 
+	use FindsFilesThroughTheirOwner;
 	use SearchesObjects;
 
 	/**
@@ -63,6 +66,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * @param IRootFolder      $rootFolder      The files, read as the system.
 	 * @param DocumentDefaults $defaults        Hashes a file the way it was hashed when stored.
 	 * @param IAppConfig       $appConfig       Keeps where the next run starts.
+	 * @param IUserMountCache|null $mountCache  Names the owner of a file the root cannot see yet.
 	 *
 	 * @return void
 	 */
@@ -71,6 +75,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 		private readonly IRootFolder $rootFolder,
 		private readonly DocumentDefaults $defaults,
 		private readonly IAppConfig $appConfig,
+		private readonly ?IUserMountCache $mountCache = null,
 	) {
 	}//end __construct()
 
@@ -232,13 +237,11 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * @param int $fileId The file id.
 	 *
 	 * @return array<string, mixed> The integrity block.
+	 *
+	 * @spec openspec/specs/document-integrity-check/spec.md
 	 */
 	private function firstHashOf(int $fileId): array {
-		$node = null;
-		if ($fileId > 0) {
-			$node = $this->rootFolder->getFirstNodeById(id: $fileId);
-		}
-
+		$node = $this->ownedFileById(rootFolder: $this->rootFolder, mountCache: $this->mountCache, fileId: $fileId);
 		if ($node instanceof File === false) {
 			return [];
 		}
@@ -258,13 +261,11 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 * @param int    $fileId The file id.
 	 *
 	 * @return string `unchanged`, `changed`, `missing`, or `unchecked` when the file is too large to hash.
+	 *
+	 * @spec openspec/specs/document-integrity-check/spec.md
 	 */
 	private function statusOf(string $stored, int $fileId): string {
-		$node = null;
-		if ($fileId > 0) {
-			$node = $this->rootFolder->getFirstNodeById(id: $fileId);
-		}
-
+		$node = $this->ownedFileById(rootFolder: $this->rootFolder, mountCache: $this->mountCache, fileId: $fileId);
 		if ($node instanceof File === false) {
 			return 'missing';
 		}
