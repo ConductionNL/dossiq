@@ -46,7 +46,16 @@ import { dismissSupportDialog } from './nav.ts'
  * panel body IS the tab body.
  */
 export const CASE_PANELS = {
-	data: { tab: /^(Overview|Overzicht)\b/, section: 'cn-section-case-core' },
+	// The case's own fields. Two layouts draw them, so either section answers:
+	// the `full` structure profile has the `case-core` section on the Overview
+	// (`case-data-panel`), and the `simple` profile, the default on a fresh
+	// instance (src/utils/structureProfile.js), draws the same `data` widget as
+	// the Overview's "Case details" card (`case-details` in
+	// src/menu-layout.simple.json, board DqZaak Zaakgegevens), team included.
+	data: {
+		tab: /^(Overview|Overzicht)\b/,
+		section: ['cn-section-case-core', 'cn-tabs-widget-stack-case-details'],
+	},
 	locations: {
 		tab: /^(Overview|Overzicht)\b/,
 		section: 'cn-section-case-location-map',
@@ -154,7 +163,10 @@ export async function openCasePanel(page: Page, panel: CasePanel): Promise<Locat
 	// its own tabpanel, so an unscoped query inside the strip is ambiguous.
 	const open = strip.locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
 	if (!section) return open
-	const body = open.locator(`[data-testid="${section}"]`)
+	// A panel two layouts draw differently names one section per layout; the
+	// one this instance drew answers.
+	const ids: readonly string[] = typeof section === 'string' ? [section] : section
+	const body = open.locator(ids.map((id) => `[data-testid="${id}"]`).join(', ')).first()
 	await expect(
 		body,
 		`the ${panel} section did not render inside its tab`,
