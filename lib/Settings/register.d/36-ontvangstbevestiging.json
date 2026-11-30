@@ -99,10 +99,11 @@
                     "case-received",
                     "case-incomplete",
                     "status-changed",
-                    "case-decided"
+                    "case-decided",
+                    "case-inadmissible"
                   ],
                   "title": "Moment",
-                  "description": "Which moment this entry describes. case-received is the Awb 4:3a acknowledgement of receipt."
+                  "description": "Which moment this entry describes. case-received is the Awb 4:3a acknowledgement of receipt. case-inadmissible tells the applicant an intake ended inadmissible (admissibilityJudgement.moment)."
                 },
                 "template": {
                   "type": "string",

@@ -95,6 +95,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	public function raise(string $caseId, string $act, string $userId): array {
 		$case = $this->foundCase(caseId: $caseId);
 		$gate = $this->gateOf(case: $case, act: $act);
+		$this->refuseWithoutGovernanceBody(gate: $gate);
 
 		$decisionRef = $this->raiseDecision(case: $case, request: $gate + ['caseId' => $caseId, 'userId' => $userId]);
 
@@ -128,10 +129,39 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	}//end gateOf()
 
 	/**
+	 * Refuse a gate that names no governance body.
+	 *
+	 * decidiq decides an approval under its governance body's domain. Raised
+	 * without one it lands in the restricted domain, where it can never be
+	 * decided, and the act would wait forever. So the ask is refused, naming
+	 * the missing body (decision 30 Nov 2026, option a).
+	 *
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string} $gate The gate.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the gate names no governance body.
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 */
+	private function refuseWithoutGovernanceBody(array $gate): void {
+		if (trim((string)($gate['governanceBody'] ?? '')) !== '') {
+			return;
+		}
+
+		throw new RefusedException(
+			rule: 'approval-governance-body-missing',
+			sentence: 'This case type names no governance body for ' . $gate['label']
+				. ', so decidiq could not decide it. Name the governance body on the approval gate of the case type.',
+			status: RefusedException::STATUS_UNPROCESSABLE,
+		);
+	}//end refuseWithoutGovernanceBody()
+
+	/**
 	 * Raise the decidiq decision the gate waits on.
 	 *
 	 * @param array<string, mixed> $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
 	 *
 	 * @return string The decision reference.
 	 *
@@ -152,6 +182,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 					'subjectLabel' => $request['label'] . ': ' . trim((string)($case['title'] ?? $caseId)),
 				],
 				context: ['actorId' => $userId, 'act' => $request['act']],
+				governanceBody: (string)($request['governanceBody'] ?? ''),
 			);
 		} catch (RuntimeException $e) {
 			throw RefusedException::indeterminate(
