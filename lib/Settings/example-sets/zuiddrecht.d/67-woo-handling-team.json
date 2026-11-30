@@ -1,0 +1,17 @@
+{
+	"$comment": "The handling team the Toegang card of DqCaseParties lists on the Lindelaan Woo case as 'Woo en informatie · via het zaaktype' (dossiq change case-access-card-lists-team-and-group-grants, task 4.2; decided 30 Nov 2026 14:45Z: the example set gives its woo-verzoek case type its own handling team, the shipped package stays as it is). The change appends the cast group Woo en informatie (Pieter Jansen and Thomas Kuiper) to `handling.teams` of the woo-verzoek case type, version 2, the one the Lindelaan case runs on. The save of the case type re-projects the handling team rules onto the case schema (CaseTeamAccessListener), so OpenRegister answers the group as a rule row matched on the case type. Removing the set takes the team off again.",
+	"changes": [
+		{
+			"key": "woo-verzoek-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "woo-verzoek",
+				"version": 2
+			},
+			"append": {
+				"handling.teams": "{{cast:woo-en-informatie.gid}}"
+			}
+		}
+	]
+}
