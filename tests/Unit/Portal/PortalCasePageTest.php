@@ -199,7 +199,7 @@ class PortalCasePageTest extends TestCase {
 	public function testEveryCollectionKeepsThePagePortaliqGaveIt(string $audience): void {
 		$pages = $this->pagesById(audience: $audience);
 
-		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'startWooVerzoekAlgemeen'], array_keys($pages));
+		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'], array_keys($pages));
 		$this->assertSame('Berichten', $pages['berichten']['label']);
 		$this->assertSame(
 			[

@@ -337,6 +337,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'mijnZaken' => 'Uw zaak',
 		'berichten' => 'Berichten',
 		'verzoeken' => 'Mijn verzoeken',
+		SharedCaseCollection::ID => 'Gedeelde zaken',
 	];
 
 	/**
@@ -353,6 +354,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'berichten' => 'Berichten',
 		'verzoeken' => 'Verzoeken van uw bedrijf',
 		'lopendeZaken' => 'Lopende zaken van uw bedrijf',
+		SharedCaseCollection::ID => 'Gedeelde zaken',
 	];
 
 	/**

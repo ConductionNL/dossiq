@@ -922,6 +922,132 @@
                 "rowActions": [
                     "changePermitPlate"
                 ]
+            },
+            {
+                "id": "sharedCases",
+                "register": "dossiq",
+                "schema": "case",
+                "via": {
+                    "register": "dossiq",
+                    "schema": "role",
+                    "scopeField": "portalSubject",
+                    "targetField": "case",
+                    "when": {
+                        "field": "genericRole",
+                        "in": [
+                            "co_initiator"
+                        ]
+                    }
+                },
+                "label": "Gedeelde zaken",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "identifier",
+                    "title",
+                    "caseType",
+                    "status",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
+                    "deadline",
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink"
+                ],
+                "columns": [
+                    {
+                        "field": "identifier",
+                        "label": "Zaaknummer",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Onderwerp",
+                        "render": "text"
+                    },
+                    {
+                        "field": "statusPublicLabel",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "resultPublicLabel",
+                        "label": "Uitkomst",
+                        "render": "text"
+                    },
+                    {
+                        "field": "startDate",
+                        "label": "Gestart op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "deadline",
+                        "label": "Uiterlijk klaar op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "termStartsAt",
+                        "label": "Termijn loopt vanaf",
+                        "render": "date"
+                    },
+                    {
+                        "field": "receivedOutsideWorkingHours",
+                        "label": "Ontvangen buiten kantoortijd",
+                        "render": "boolean"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "identifier",
+                        "assignedGroupPublicName",
+                        "title",
+                        "statusPublicLabel",
+                        "statusPublicDescription",
+                        "resultPublicLabel",
+                        "resultPublicDescription",
+                        "startDate",
+                        "endDate",
+                        "deadline",
+                        "receivedAt",
+                        "termStartsAt",
+                        "receivedOutsideWorkingHours",
+                        "wooPublicationUrl"
+                    ]
+                },
+                "fieldConfigs": {
+                    "assignedGroupPublicName": {
+                        "label": "Behandeld door"
+                    },
+                    "statusPublicDescription": {
+                        "label": "Toelichting op de status"
+                    },
+                    "resultPublicDescription": {
+                        "label": "Toelichting op de uitkomst"
+                    },
+                    "endDate": {
+                        "label": "Einddatum"
+                    },
+                    "receivedAt": {
+                        "label": "Ontvangen op"
+                    },
+                    "wooPublicationUrl": {
+                        "label": "Gepubliceerd besluit"
+                    }
+                }
             }
         ],
         "caseCollection": {
@@ -2139,6 +2265,132 @@
                 "rowActions": [
                     "changePermitPlate"
                 ]
+            },
+            {
+                "id": "sharedCases",
+                "register": "dossiq",
+                "schema": "case",
+                "via": {
+                    "register": "dossiq",
+                    "schema": "role",
+                    "scopeField": "portalSubject",
+                    "targetField": "case",
+                    "when": {
+                        "field": "genericRole",
+                        "in": [
+                            "co_initiator"
+                        ]
+                    }
+                },
+                "label": "Gedeelde zaken",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "identifier",
+                    "title",
+                    "caseType",
+                    "status",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
+                    "deadline",
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink"
+                ],
+                "columns": [
+                    {
+                        "field": "identifier",
+                        "label": "Zaaknummer",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Onderwerp",
+                        "render": "text"
+                    },
+                    {
+                        "field": "statusPublicLabel",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "resultPublicLabel",
+                        "label": "Uitkomst",
+                        "render": "text"
+                    },
+                    {
+                        "field": "startDate",
+                        "label": "Gestart op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "deadline",
+                        "label": "Uiterlijk klaar op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "termStartsAt",
+                        "label": "Termijn loopt vanaf",
+                        "render": "date"
+                    },
+                    {
+                        "field": "receivedOutsideWorkingHours",
+                        "label": "Ontvangen buiten kantoortijd",
+                        "render": "boolean"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "identifier",
+                        "assignedGroupPublicName",
+                        "title",
+                        "statusPublicLabel",
+                        "statusPublicDescription",
+                        "resultPublicLabel",
+                        "resultPublicDescription",
+                        "startDate",
+                        "endDate",
+                        "deadline",
+                        "receivedAt",
+                        "termStartsAt",
+                        "receivedOutsideWorkingHours",
+                        "wooPublicationUrl"
+                    ]
+                },
+                "fieldConfigs": {
+                    "assignedGroupPublicName": {
+                        "label": "Behandeld door"
+                    },
+                    "statusPublicDescription": {
+                        "label": "Toelichting op de status"
+                    },
+                    "resultPublicDescription": {
+                        "label": "Toelichting op de uitkomst"
+                    },
+                    "endDate": {
+                        "label": "Einddatum"
+                    },
+                    "receivedAt": {
+                        "label": "Ontvangen op"
+                    },
+                    "wooPublicationUrl": {
+                        "label": "Gepubliceerd besluit"
+                    }
+                }
             }
         ],
         "caseCollection": {

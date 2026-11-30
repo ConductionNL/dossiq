@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.118"
+        "version": "0.20.119"
     },
     "x-openregister": {
         "type": "application",
@@ -4716,7 +4716,7 @@
             "role": {
                 "slug": "role",
                 "icon": "AccountKeyOutline",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:Role",
                 "x-zgw-equivalent": "Rol",
                 "title": "Role",
@@ -4807,6 +4807,30 @@
                         "facetable": true,
                         "description": "Whom this participant acts for on this case. Filled on a role of type Gemachtigde (Awb 2:1) and empty on every other role. It is NOT delegateFrom: that is the start of a delegation window and RoleDelegationResolver reads it as a date, so writing a party uuid into it would make the resolver substitute a delegate at an unparseable moment.",
                         "title": "Represented by"
+                    },
+                    "portalSubject": {
+                        "type": "string",
+                        "facetable": true,
+                        "visible": false,
+                        "title": "Portal subject reference",
+                        "description": "Pseudonymous, one-way portal subject reference (never a raw BSN/KvK) of the resident this role row seats on the case, the same reference a case carries in its own portalSubject. Filled only for a resident who shares the case with its applicant (a co-applicant). The citizen portal's 'Gedeelde zaken' collection reads role rows whose portalSubject is the signed-in resident and whose genericRole is co_initiator, and shows the case each names; any other row grants nothing. Empty on every staff role."
+                    },
+                    "genericRole": {
+                        "type": "string",
+                        "enum": [
+                            "initiator",
+                            "co_initiator",
+                            "handler",
+                            "advisor",
+                            "decision_maker",
+                            "coordinator",
+                            "stakeholder",
+                            "contact"
+                        ],
+                        "facetable": true,
+                        "visible": false,
+                        "title": "Generic role",
+                        "description": "The generic role of this row's role type, copied from the role type on every save of the row (RoleGenericRoleStampListener), never typed. It is on the row because the portal's shared-cases join filters on a field of the join row itself and cannot follow the roleType reference. A value typed into the save is replaced by the role type's own; a role type without a generic role clears it."
                     }
                 }
             },

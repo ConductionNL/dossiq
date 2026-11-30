@@ -710,7 +710,8 @@ class PortalContributionProviderTest extends TestCase {
 		// `vragenAanU` is what the organisation still needs from the resident
 		// (site-resident-portal-design D1), between their cases and their
 		// messages.
-		$this->assertSame(['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen'], $ids);
+		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031), last.
+		$this->assertSame(['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases'], $ids);
 
 		// Three creates and the one update a resident makes on their own
 		// case (dossiq#3152). The two creates that name a case were deferred until Portaliq
@@ -807,9 +808,9 @@ class PortalContributionProviderTest extends TestCase {
 	public function testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections(string $audience): void {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
-		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'startWooVerzoekAlgemeen'], array_column($contribution['pages'], 'id'));
+		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'], array_column($contribution['pages'], 'id'));
 		$this->assertSame(
-			['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Informatie opvragen (Woo-verzoek)'],
+			['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)'],
 			array_column($contribution['pages'], 'label')
 		);
 		foreach ($contribution['pages'] as $page) {
@@ -1211,11 +1212,25 @@ class PortalContributionProviderTest extends TestCase {
 			$schemaSlug = $entry['schema'];
 			$props = $this->propertiesFor($schemaSlug);
 
-			$this->assertArrayHasKey(
-				$entry['scopeField'],
-				$props,
-				"scopeField '{$entry['scopeField']}' must exist on schema '{$schemaSlug}' ({$audience}/{$entry['id']})"
-			);
+			// A via collection is scoped through its join rows: the join's
+			// scope, target and condition fields live on the join schema.
+			if (isset($entry['via']) === true) {
+				$via = $entry['via'];
+				$joinProps = $this->propertiesFor($via['schema']);
+				foreach ([$via['scopeField'], $via['targetField'], ($via['when']['field'] ?? $via['scopeField'])] as $joinField) {
+					$this->assertArrayHasKey(
+						$joinField,
+						$joinProps,
+						"via field '{$joinField}' must exist on schema '{$via['schema']}' ({$audience}/{$entry['id']})"
+					);
+				}
+			} else {
+				$this->assertArrayHasKey(
+					$entry['scopeField'],
+					$props,
+					"scopeField '{$entry['scopeField']}' must exist on schema '{$schemaSlug}' ({$audience}/{$entry['id']})"
+				);
+			}
 
 			foreach (($entry['fields'] ?? []) as $field) {
 				// A mapped answer lands at its path; the path's first name is the schema's field.
