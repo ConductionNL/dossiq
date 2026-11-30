@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\Dossiq\Settings\AdminTabState;
 use OCA\Dossiq\Settings\AdminSettingsReads;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * tab's own defaults for what is not, and registers as a delegated setting.
  *
  * @covers \OCA\Dossiq\Settings\AdminSettings
+ * @covers \OCA\Dossiq\Settings\AdminTabState
  * @uses   \OCA\Dossiq\Settings\AdminSettingsReads
  * @uses   \OCA\Dossiq\Prerequisites
  * @uses   \OCA\Dossiq\Settings\DependencyApps
@@ -53,7 +55,8 @@ class AdminSettingsFormTest extends TestCase {
 	/**
 	 * Render the form over these stored config values.
 	 *
-	 * @param array<string, string> $stored The stored values, by key.
+	 * @param array<string, string>   $stored The stored values, by key.
+	 * @param AdminSettingsReads|null $reads  The page's settings reads.
 	 *
 	 * @return \OCP\AppFramework\Http\TemplateResponse
 	 */
@@ -86,7 +89,12 @@ class AdminSettingsFormTest extends TestCase {
 	 *
 	 * @return AdminSettings
 	 */
-	private function form(IAppManager $appManager, IInitialState $initialState, SettingsService $settingsService, ?AdminSettingsReads $reads=null): AdminSettings {
+	private function form(
+		IAppManager $appManager,
+		IInitialState $initialState,
+		SettingsService $settingsService,
+		?AdminSettingsReads $reads=null
+	): AdminSettings {
 		$serverVersion = (new \ReflectionClass(ServerVersion::class))->newInstanceWithoutConstructor();
 		\Closure::bind(
 			function (): void {
@@ -99,10 +107,12 @@ class AdminSettingsFormTest extends TestCase {
 		return new AdminSettings(
 			appManager: $appManager,
 			initialState: $initialState,
-			settingsService: $settingsService,
-			queueUrgency: new QueueUrgencySettings(settings: $settingsService),
 			serverVersion: $serverVersion,
-			packageTabs: $this->packageTabs(),
+			tabState: new AdminTabState(
+				settingsService: $settingsService,
+				queueUrgency: new QueueUrgencySettings(settings: $settingsService),
+				packageTabs: $this->packageTabs(),
+			),
 			reads: $reads,
 		);
 	}//end form()
@@ -156,15 +166,16 @@ class AdminSettingsFormTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormProvidesTheAnswersOfThePagesSettingsReads(): void {
-		$reads = $this->createMock(AdminSettingsReads::class);
-		$reads->method('answers')->willReturn(['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]]);
+		$answers = ['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]];
+		$reads   = $this->createMock(originalClassName: AdminSettingsReads::class);
+		$reads->method('answers')->willReturn($answers);
 
 		$this->render(stored: [], reads: $reads);
-		self::assertSame(['/apps/dossiq/api/settings' => ['config' => ['register' => 'dossiq']]], $this->provided['settingsReads']);
+		self::assertSame(expected: $answers, actual: $this->provided['settingsReads']);
 
 		$this->provided = [];
 		$this->render(stored: []);
-		self::assertArrayNotHasKey('settingsReads', $this->provided);
+		self::assertArrayNotHasKey(key: 'settingsReads', array: $this->provided);
 	}//end testTheFormProvidesTheAnswersOfThePagesSettingsReads()
 
 	/**

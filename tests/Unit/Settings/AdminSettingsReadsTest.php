@@ -84,7 +84,7 @@ class AdminSettingsReadsTest extends TestCase {
 	 * @return AdminSettingsReads
 	 */
 	private function reads(array $controllers): AdminSettingsReads {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($controllers): object {
 				if (isset($controllers[$id]) === false) {
@@ -105,14 +105,14 @@ class AdminSettingsReadsTest extends TestCase {
 	 */
 	public function testEveryReadThatAnswersIsPassedOnByItsPath(): void {
 		$answers = $this->reads(
-			[
-				SettingsController::class => $this->controller(new JSONResponse(['config' => ['register' => 'dossiq'], 'isAdmin' => true])),
-				BackgroundServiceAccountController::class => $this->controller(new JSONResponse(['userId' => 'svc'])),
-				WidgetAudienceController::class => $this->controller(new JSONResponse(['audiences' => []])),
-				EmailSettingsController::class => $this->controller(new JSONResponse(['email_transport' => 'smtp'])),
-				CaseEmailMatchController::class => $this->controller(new JSONResponse(['email_case_matching_enabled' => 'no'])),
-				AiSettingsController::class => $this->controller(new JSONResponse(['settings' => ['enabled' => false]])),
-				StoreController::class => $this->controller(new JSONResponse(['sources' => []])),
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => ['register' => 'dossiq'], 'isAdmin' => true])),
+				BackgroundServiceAccountController::class => $this->controller(answer: new JSONResponse(['userId' => 'svc'])),
+				WidgetAudienceController::class => $this->controller(answer: new JSONResponse(['audiences' => []])),
+				EmailSettingsController::class => $this->controller(answer: new JSONResponse(['email_transport' => 'smtp'])),
+				CaseEmailMatchController::class => $this->controller(answer: new JSONResponse(['email_case_matching_enabled' => 'no'])),
+				AiSettingsController::class => $this->controller(answer: new JSONResponse(['settings' => ['enabled' => false]])),
+				StoreController::class => $this->controller(answer: new JSONResponse(['sources' => []])),
 			]
 		)->answers();
 
@@ -131,9 +131,9 @@ class AdminSettingsReadsTest extends TestCase {
 	 */
 	public function testARefusedReadIsLeftOut(): void {
 		$answers = $this->reads(
-			[
-				SettingsController::class => $this->controller(new JSONResponse(['config' => []])),
-				BackgroundServiceAccountController::class => $this->controller(
+			controllers: [
+				SettingsController::class => $this->controller(answer: new JSONResponse(['config' => []])),
+				BackgroundServiceAccountController::class => $this->controller(answer: 
 					new JSONResponse(['errorCode' => 'forbidden'], Http::STATUS_FORBIDDEN)
 				),
 			]
@@ -149,10 +149,10 @@ class AdminSettingsReadsTest extends TestCase {
 	 */
 	public function testAFailingReadIsLeftOutAndTheOthersStillAnswer(): void {
 		$answers = $this->reads(
-			[
-				SettingsController::class => $this->controller(new RuntimeException('OpenRegister service is not available.')),
-				WidgetAudienceController::class => $this->controller('not a response'),
-				StoreController::class => $this->controller(new JSONResponse(['sources' => ['a']])),
+			controllers: [
+				SettingsController::class => $this->controller(answer: new RuntimeException('OpenRegister service is not available.')),
+				WidgetAudienceController::class => $this->controller(answer: 'not a response'),
+				StoreController::class => $this->controller(answer: new JSONResponse(['sources' => ['a']])),
 			]
 		)->answers();
 
