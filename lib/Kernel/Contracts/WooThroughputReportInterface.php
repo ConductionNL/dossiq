@@ -40,7 +40,8 @@ interface WooThroughputReportInterface {
 	/**
 	 * The throughput of one Woo case.
 	 *
-	 * @param string $caseId The Woo case UUID.
+	 * @param string       $caseId  The Woo case UUID.
+	 * @param list<string> $without Cases that are gone; their assessments are left out.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
 	 *
@@ -48,13 +49,14 @@ interface WooThroughputReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function forCase(string $caseId): array;
+	public function forCase(string $caseId, array $without = []): array;
 
 	/**
 	 * The throughput across Woo cases over a period of days, both ends included.
 	 *
 	 * @param string $from The first day, Y-m-d.
 	 * @param string $to The last day, Y-m-d.
+	 * @param list<string> $without Cases that are gone; their assessments are left out.
 	 *
 	 * @return array{rows: list<array<string, int|string>>, cases: list<string>, truncated: bool} The report.
 	 *
@@ -62,7 +64,7 @@ interface WooThroughputReportInterface {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function forPeriod(string $from, string $to): array;
+	public function forPeriod(string $from, string $to, array $without = []): array;
 
 	/**
 	 * The rows as CSV, with a header line.

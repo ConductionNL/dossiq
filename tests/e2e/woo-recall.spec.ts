@@ -212,6 +212,9 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 	})
 
 	test.afterAll(async () => {
+		// Sixty documents, their case links and review rows go one delete each: the
+		// test's own budget is too short for that, so the cleanup gets the seed's budget.
+		test.setTimeout(10 * 60_000)
 		// The server-made rows of the case, by id. A stopping rule refuses its delete once
 		// review started (StoppingRuleGuard); the case's cascade takes it with the case.
 		for (const schema of ['recallSample', 'reviewBatch', 'stoppingRule']) {

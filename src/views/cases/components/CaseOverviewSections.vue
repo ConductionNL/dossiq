@@ -49,6 +49,13 @@ import { resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
 export default {
 	name: 'CaseOverviewSections',
 
+	inject: {
+		// The records the detail page's `visibilityContext` read beside the case
+		// (`@context.caseType`), the same row this widget's `visibleWhen` asks.
+		// Null outside a detail page.
+		cnDetailVisibilityRows: { default: null },
+	},
+
 	props: {
 		/** The case, as the detail page loaded it. */
 		objectData: {
@@ -68,7 +75,30 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.declared, this.objectData)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData)
+		},
+
+		/**
+		 * The sections of the case type the page already read for its
+		 * `@context` rows, so the widget sends no read of its own; null when the
+		 * page has no such row (outside a detail page), and the widget reads it.
+		 *
+		 * @return {Array<object>|null} The declared sections, or null.
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+		 */
+		contextSections() {
+			if (!this.cnDetailVisibilityRows) {
+				return null
+			}
+			const rows = this.cnDetailVisibilityRows.value
+			if (!rows || !Object.hasOwn(rows, 'caseType')) {
+				// On their way, or the page names no caseType row: draw nothing yet
+				// when the rows are pending, read it ourselves when none is named.
+				return rows ? null : []
+			}
+			const declared = rows.caseType?.overviewSections
+			return Array.isArray(declared) ? declared : []
 		},
 	},
 
@@ -85,6 +115,20 @@ export default {
 				this.load()
 			},
 		},
+
+		/**
+		 * Read the case type ourselves once the page's rows turn out to name
+		 * no caseType row.
+		 *
+		 * @param {Array<object>|null} value The sections from the page's rows.
+		 * @return {void}
+		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
+		 */
+		contextSections(value) {
+			if (value === null) {
+				this.load()
+			}
+		},
 	},
 
 	methods: {
@@ -97,6 +141,10 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		async load() {
+			if (this.contextSections !== null) {
+				// The page reads the case type for its `@context` rows: share that read.
+				return
+			}
 			const caseType = this.objectData?.caseType
 			const id = typeof caseType === 'object' ? caseType?.id : caseType
 			if (!id) {
