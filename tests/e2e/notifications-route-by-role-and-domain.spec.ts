@@ -26,10 +26,25 @@
  * is never asserted; "the list holds this notification, and it says who decided
  * it" is.
  *
+ * THE SCREEN IS THE SHARED MATRIX (30 Nov 2026). NotificationRoutingSettings
+ * now renders nextcloud-vue's CnNotificationMatrix instead of its own list, so
+ * an entry is a CELL: `[data-testid="cn-nm-cell"]` with `data-event`,
+ * `data-scope` and `data-channel`, its deciding layer in `data-level`
+ * (personal | group | app-default) and in words in `cn-nm-source`. The
+ * per-row "use the setting from my team" button is gone and the matrix has no
+ * clear control yet: a cell switched back to the default stays the reader's
+ * own value. That gap is named in
+ * openspec/changes/notification-settings-on-the-shared-screen/proposal.md,
+ * and the platform's reset (`PUT .../notification-preferences` with
+ * `reset: true`, dossiq's `clearPreference()`) is what hands a value back, so
+ * that is what these tests drive to leave the instance as they found it.
+ *
  * THE PREFERENCE IS REAL STATE ON A SHARED INSTANCE. Every test that writes one
  * clears it again, because a preference left switched off is a notice a later
  * run never receives and cannot explain.
  */
+
+import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
@@ -37,18 +52,71 @@ import { expect, test } from '@playwright/test'
 const PERSONAL_SETTINGS = '/apps/dossiq/#user-settings'
 const DIGEST = 'workDigest-workDigestReady'
 const CASE_ASSIGNED = 'case-caseAssigned'
+// The in-Nextcloud channel: the one every instance has.
+const CHANNEL = 'nc-notification'
+
+/**
+ * One cell of the matrix: an event's global row, on one channel.
+ *
+ * @param page    The page.
+ * @param event   The event id (`<schema>-<notification>`).
+ * @param channel The channel id.
+ * @return The cell locator.
+ */
+function cell(page: Page, event: string, channel = CHANNEL) {
+	return page.locator(
+		`[data-testid="cn-nm-cell"][data-event="${event}"][data-scope=""][data-channel="${channel}"]`,
+	)
+}
+
+/**
+ * Hand the reader's own value back through the platform's reset, the call
+ * dossiq's `clearPreference()` makes.
+ *
+ * @param page         The page.
+ * @param schema       The schema the rule lives on.
+ * @param notification The rule's own key.
+ */
+async function clearOwnValue(page: Page, schema: string, notification: string) {
+	const status = await page.evaluate(async ({ schema, notification }) => {
+		const token = document.head?.dataset?.requesttoken ?? ''
+		const res = await fetch('/index.php/apps/openregister/api/notification-preferences', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json', requesttoken: token },
+			body: JSON.stringify({ schema, notification, reset: true }),
+		})
+		return res.status
+	}, { schema, notification })
+	expect(status, 'the platform refused to hand the value back').toBeLessThan(300)
+}
+
+/**
+ * Switch a cell.
+ *
+ * @param page  The page.
+ * @param event The event id.
+ */
+async function toggle(page: Page, event: string) {
+	await cell(page, event).getByTestId('cn-nm-toggle').click()
+}
 
 test.describe('notifications routed by role and domain', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto(PERSONAL_SETTINGS)
+		await expect(cell(page, CASE_ASSIGNED)).toBeAttached({ timeout: 30_000 })
+	})
+
+	test.afterEach(async ({ page }) => {
+		// A preference left behind is a notice a later run never receives.
+		await clearOwnValue(page, 'case', 'caseAssigned').catch(() => {})
 	})
 
 	test('every notification names the layer that decided it', async ({ page }) => {
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
+		const entry = cell(page, CASE_ASSIGNED)
 
-		await expect(layer).toBeVisible()
+		await expect(entry).toHaveAttribute('data-level', /^(personal|group|app-default)$/)
 		await expect(
-			layer,
+			entry.getByTestId('cn-nm-source'),
 			'a value with no layer beside it is the switch people stop trusting',
 		).not.toHaveText('')
 	})
@@ -56,35 +124,36 @@ test.describe('notifications routed by role and domain', () => {
 	test('switching a notification records it as the reader own value', async ({
 		page,
 	}) => {
-		const toggle = page.getByTestId(
-			`notification-routing-switch-${CASE_ASSIGNED}`,
-		)
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
+		const entry = cell(page, CASE_ASSIGNED)
+		await expect(entry).toHaveAttribute('data-level', 'app-default')
 
-		await toggle.click()
-		await expect(layer).toContainText('You set this')
+		await toggle(page, CASE_ASSIGNED)
+		await expect(entry).toHaveAttribute('data-level', 'personal')
+		await expect(entry.getByTestId('cn-nm-source')).toHaveText('Your choice')
 
-		// Hand it back, so the instance is left as it was found.
-		await page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`).click()
-		await expect(layer).not.toContainText('You set this')
+		// Switched back to the default value it is still the reader's own
+		// choice: the matrix has no clear control (see the header).
+		await toggle(page, CASE_ASSIGNED)
+		await expect(entry).toHaveAttribute('data-level', 'personal')
 	})
 
 	test('handing a notification back reports the layer below again', async ({
 		page,
 	}) => {
-		const toggle = page.getByTestId(
-			`notification-routing-switch-${CASE_ASSIGNED}`,
-		)
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
+		const entry = cell(page, CASE_ASSIGNED)
+		const before = await entry.getByTestId('cn-nm-toggle').isChecked()
 
-		await toggle.click()
-		await expect(layer).toContainText('You set this')
+		await toggle(page, CASE_ASSIGNED)
+		await expect(entry).toHaveAttribute('data-level', 'personal')
 
-		await page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`).click()
-		await expect(
-			page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`),
-			'once the reader has no value of their own, there is nothing to hand back',
-		).toBeHidden()
+		// Handed back through the platform's reset, the cell names the layer
+		// below again, with the value that layer gives.
+		await clearOwnValue(page, 'case', 'caseAssigned')
+		await page.reload()
+		const after = cell(page, CASE_ASSIGNED)
+		await expect(after).toHaveAttribute('data-level', 'app-default', { timeout: 30_000 })
+		await expect(after.getByTestId('cn-nm-source')).toHaveText('Follows the app default')
+		await expect(after.getByTestId('cn-nm-toggle')).toBeChecked({ checked: before })
 	})
 
 	test('the settings can be shown as they apply to one domain', async ({
@@ -94,29 +163,49 @@ test.describe('notifications routed by role and domain', () => {
 		await page.getByRole('option', { name: 'Cases' }).click()
 
 		await expect(
-			page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`),
+			cell(page, CASE_ASSIGNED),
 			'a case notification is in the cases domain, so it is still listed there',
-		).toBeVisible()
+		).toBeAttached()
 	})
 
 	test('the daily digest names its deciding layer too', async ({ page }) => {
-		await expect(page.getByTestId('work-digest-enabled')).toBeVisible()
+		const section = page.locator('#settings-section_work-digest')
 		await expect(
-			page.getByTestId('work-digest-layer'),
+			section.getByText('Send me a daily digest of my open work'),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			section.getByText(
+				/You set this\.|Your team set this\.|Nobody has changed this|keeps the setting here/,
+			),
 			'the digest switch moved onto a notification preference, so it reports a layer like the rest',
-		).not.toHaveText('')
+		).toBeVisible()
 	})
 
 	test('the digest switch and its routed entry agree', async ({ page }) => {
-		const digestEntry = page.getByTestId(`notification-routing-switch-${DIGEST}`)
-		await expect(digestEntry).toBeVisible()
+		const digestEntry = cell(page, DIGEST)
+		await expect(digestEntry).toBeAttached()
 
-		const routed = await digestEntry.isChecked()
-		const own = await page.getByTestId('work-digest-enabled').isChecked()
+		// One switch stored in two places that can disagree is the drift this
+		// change removes: the digest's own read names the same layer as its
+		// routed entry in the matrix.
+		const digest = await page.evaluate(async () => {
+			const token = document.head?.dataset?.requesttoken ?? ''
+			const res = await fetch('/index.php/apps/dossiq/api/personal-queue/digest', {
+				headers: { Accept: 'application/json', requesttoken: token },
+			})
+			return res.ok ? await res.json() : null
+		})
+		expect(digest, 'the digest settings could not be read').not.toBeNull()
 
+		const level = await digestEntry.getAttribute('data-level')
+		const expected: Record<string, string> = {
+			'user-override': 'personal',
+			'group-default': 'group',
+			'schema-default': 'app-default',
+		}
 		expect(
-			own,
+			level,
 			'one switch stored in two places that can disagree is the drift this change removes',
-		).toBe(routed)
+		).toBe(expected[digest.source])
 	})
 })
