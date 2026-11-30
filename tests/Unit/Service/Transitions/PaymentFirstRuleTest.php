@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * Unit tests for PaymentFirstRule.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Transitions
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
+
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
+use OCA\Dossiq\Service\Money\CasePaymentState;
+use OCA\Dossiq\Service\Money\UnpaidCaseGate;
+use OCA\Dossiq\Service\Transitions\PaymentFirstRule;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The engine's own transition route refuses a move the payment rule holds.
+ *
+ * @covers \OCA\Dossiq\Service\Transitions\PaymentFirstRule
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Money\UnpaidCaseGate
+ * @uses \OCA\Dossiq\Service\Money\CasePaymentState
+ *
+ * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
+ */
+class PaymentFirstRuleTest extends TestCase {
+	/**
+	 * The rule over a case type that does or does not require payment, and a live state.
+	 *
+	 * @param bool|null $required The case type's flag; null when the case type cannot be read.
+	 * @param array<string, mixed> $state What the live payment read answers.
+	 * @param bool $expectRead Whether shillinq must be asked at all.
+	 *
+	 * @return PaymentFirstRule
+	 */
+	private function rule(?bool $required, array $state, bool $expectRead=true): PaymentFirstRule {
+		$caseTypes = $this->createMock(CaseTypeReaderInterface::class);
+		$caseTypes->method('paymentRule')->with('type-1')->willReturn(
+			$required === null ? null : ['paymentRequiredBeforeHandling' => $required]
+		);
+
+		$payments = $this->createMock(CasePaymentReaderInterface::class);
+		$payments->expects($expectRead === true ? $this->atMost(1) : $this->never())
+			->method('stateOf')->with('case-1')->willReturn($state);
+
+		return new PaymentFirstRule(
+			caseTypes: $caseTypes,
+			unpaidCases: new UnpaidCaseGate(new CasePaymentState()),
+			payments: $payments,
+		);
+	}//end rule()
+
+	/**
+	 * An outstanding payment on a case type that requires it first is refused, naming the rule.
+	 *
+	 * @return void
+	 */
+	public function testAnOutstandingPaymentIsRefusedNamingTheRule(): void {
+		$rule = $this->rule(required: true, state: ['paymentState' => 'outstanding']);
+
+		try {
+			$rule->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
+			$this->fail('an unpaid case moved on');
+		} catch (RefusedException $e) {
+			$this->assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
+			$this->assertStringContainsString('settled first', $e->getSentence());
+		}
+	}//end testAnOutstandingPaymentIsRefusedNamingTheRule()
+
+	/**
+	 * A case type named as an extended object is read the same as a uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnExtendedCaseTypeIsReadToo(): void {
+		$this->expectException(RefusedException::class);
+
+		$this->rule(required: true, state: ['paymentState' => 'outstanding'])
+			->assertSettled(case: ['caseType' => ['id' => 'type-1']], caseId: 'case-1');
+	}//end testAnExtendedCaseTypeIsReadToo()
+
+	/**
+	 * A paid case proceeds.
+	 *
+	 * @return void
+	 */
+	public function testAPaidCaseProceeds(): void {
+		$this->rule(required: true, state: ['paymentState' => 'paid'])
+			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
+		$this->addToAssertionCount(1);
+	}//end testAPaidCaseProceeds()
+
+	/**
+	 * A case type with no payment rule never asks shillinq and proceeds.
+	 *
+	 * @return void
+	 */
+	public function testNoRuleAsksNothing(): void {
+		$this->rule(required: false, state: [], expectRead: false)
+			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
+		$this->rule(required: null, state: [], expectRead: false)
+			->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
+		$this->addToAssertionCount(2);
+	}//end testNoRuleAsksNothing()
+}//end class
