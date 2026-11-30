@@ -34,9 +34,10 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
+use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
+use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
-use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -45,8 +46,6 @@ use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Support\MapsZgwRows;
-use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -103,6 +102,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcRelatedCases|null
 	 */
 	private ?ZrcRelatedCases $relatedCases = null;
+
+	/**
+	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 *
+	 * @var ZrcCaseRemoval|null
+	 */
+	private ?ZrcCaseRemoval $caseRemoval = null;
 
 	/**
 	 * Constructor.
@@ -1024,59 +1030,11 @@ class ZrcController extends ZgwController {
 			return new JSONResponse(data: ['detail' => 'Besluit mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->decisionsOfCaseResponse(zaakUuid: $zaakUuid, mappingConfig: $mappingConfig);
-	}//end zaakbesluitenIndex()
-
-	/**
-	 * The besluiten of a zaak as a response, or a 500 when they cannot be read.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param array $mappingConfig The besluiten mapping
-	 *
-	 * @return JSONResponse
-	 */
-	private function decisionsOfCaseResponse(string $zaakUuid, array $mappingConfig): JSONResponse {
-		try {
-			$rows = $this->decisionRowsOfCase(zaakUuid: $zaakUuid, mappingConfig: $mappingConfig);
-
-			return new JSONResponse(data: $this->mapDecisionRows(rows: $rows, mappingConfig: $mappingConfig));
-		} catch (\Throwable $e) {
-			return $this->loggedServerError(logPrefix: 'ZRC zaakbesluiten error: ', e: $e);
-		}//end try
-	}//end decisionsOfCaseResponse()
-
-	/**
-	 * The stored besluiten of a zaak.
-	 *
-	 * @param string $zaakUuid      The zaak UUID
-	 * @param array  $mappingConfig The besluiten mapping
-	 *
-	 * @return array The hits, arrays or entities
-	 */
-	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['case' => $zaakUuid],
-			register: $mappingConfig['sourceRegister'],
-			schema: $mappingConfig['sourceSchema']
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCaseResponse(
+			zaakUuid: $zaakUuid,
+			mappingConfig: $mappingConfig
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
-
-		return ($result['results'] ?? []);
-	}//end decisionRowsOfCase()
-
-	/**
-	 * The stored besluiten as BRC besluiten, each with its URL.
-	 *
-	 * @param array $rows          The hits, arrays or entities
-	 * @param array $mappingConfig The besluiten mapping
-	 *
-	 * @return array The mapped besluiten
-	 */
-	private function mapDecisionRows(array $rows, array $mappingConfig): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'besluiten', 'besluiten');
-
-		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
-	}//end mapDecisionRows()
+	}//end zaakbesluitenIndex()
 
 	/**
 	 * Search zaken (POST /zaken/v1/zaken/_zoek).
@@ -1363,7 +1321,7 @@ class ZrcController extends ZgwController {
 			return $deleteError;
 		}
 
-		return $this->caseDestroyed(uuid: $uuid);
+		return $this->caseRemoval()->caseDestroyed(uuid: $uuid);
 	}//end destroyCase()
 
 	/**
@@ -1382,35 +1340,12 @@ class ZrcController extends ZgwController {
 			return $oioRefusal;
 		}
 
-		$this->cleanupRelationsOfDeletedCase(uuid: $uuid);
+		$this->caseRemoval()->cleanupRelationsOfDeletedCase(uuid: $uuid);
 
 		// Cascade delete of sub-resources (rol, status, resultaat, etc.)
 		// is handled by OpenRegister via onDelete: CASCADE in schema definitions.
-		return $this->deleteCaseObject(objectService: $objectService, uuid: $uuid);
+		return $this->caseRemoval()->deleteCaseObject(objectService: $objectService, uuid: $uuid);
 	}//end removeCase()
-
-	/**
-	 * Announce a deleted zaak and answer 204.
-	 *
-	 * @param string $uuid The deleted zaak UUID
-	 *
-	 * @return JSONResponse
-	 */
-	private function caseDestroyed(string $uuid): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');
-		$this->zgwService->publishNotification(
-			self::ZGW_API,
-			'zaken',
-			$baseUrl . '/' . $uuid,
-			'destroy'
-		);
-
-		$this->zgwService->getLogger()->info(
-			'zrc-023: Cascade deleted zaak ' . $uuid . ' with all sub-resources'
-		);
-
-		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
-	}//end caseDestroyed()
 
 	/**
 	 * Delete the OIOs in DRC of a zaak's ZaakInformatieObjecten before the zaak goes (zrc-005b).
@@ -1438,28 +1373,6 @@ class ZrcController extends ZgwController {
 	}//end syncDeleteOiosBeforeCaseDelete()
 
 	/**
-	 * Strip a zaak's entries from the relatedCases of every counterpart before the zaak is deleted.
-	 *
-	 * Related-case-linking: no dangling peer references survive (mirrors the
-	 * deelzaak orphan cleanup). Runs while the case is still readable so its own
-	 * relation list can be dereferenced. A failed cleanup is logged and does not
-	 * stop the delete.
-	 *
-	 * @param string $uuid The zaak UUID
-	 *
-	 * @return void
-	 */
-	private function cleanupRelationsOfDeletedCase(string $uuid): void {
-		try {
-			$this->caseRelationService->cleanupForDeletedCase(caseId: $uuid);
-		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
-				'related-case-linking: relation cleanup failed for deleted zaak ' . $uuid . ': ' . $e->getMessage()
-			);
-		}
-	}//end cleanupRelationsOfDeletedCase()
-
-	/**
 	 * Why this zaak may not be deleted by this consumer, or null (C4).
 	 *
 	 * Needs zaken.verwijderen, a reachable store and mapping, a zaak that
@@ -1484,80 +1397,8 @@ class ZrcController extends ZgwController {
 			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
 		}
 
-		return $this->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
+		return $this->caseRemoval()->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
 	}//end caseDeleteRefusal()
-
-	/**
-	 * Refuse deleting a zaak that cannot be found, or an archived one without the forced-delete scope.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array $mappingConfig The zaken mapping.
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function storedCaseDeleteRefusal(object $objectService, array $mappingConfig, string $uuid): ?JSONResponse {
-		// C4: a find() that throws or answers null is not-found.
-		$caseObj = $this->findCaseOrNull(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
-
-		if ($caseObj === null) {
-			return new JSONResponse(
-				data: ['detail' => 'Not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return $this->archivedCaseDeleteRefusal(caseObj: $caseObj);
-	}//end storedCaseDeleteRefusal()
-
-	/**
-	 * Find a zaak, answering null when the find throws.
-	 *
-	 * @param object $objectService The object service.
-	 * @param array $mappingConfig The zaken mapping.
-	 * @param string $uuid The zaak.
-	 *
-	 * @return mixed The zaak, or null.
-	 */
-	private function findCaseOrNull(object $objectService, array $mappingConfig, string $uuid): mixed {
-		try {
-			$caseObj = $objectService->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
-		} catch (\Throwable $e) {
-			$caseObj = null;
-		}
-
-		return $caseObj;
-	}//end findCaseOrNull()
-
-	/**
-	 * Refuse deleting an archived zaak without the zaken.geforceerd-verwijderen scope.
-	 *
-	 * @param mixed $caseObj The zaak.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function archivedCaseDeleteRefusal(mixed $caseObj): ?JSONResponse {
-		$archiefstatus = ($this->objectToArray(row: $caseObj)['archiefstatus'] ?? '');
-		if ($archiefstatus !== '' && $archiefstatus !== 'nog_te_archiveren'
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
-		) {
-			return new JSONResponse(
-				data: [
-					'detail' => $this->l10n->t('Archived zaken cannot be deleted without the zaken.geforceerd-verwijderen scope.'),
-					'code' => 'permission_denied',
-				],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end archivedCaseDeleteRefusal()
 
 	/**
 	 * Refuse the delete when the OIO cascade cannot even look (zrc-023).
@@ -1593,46 +1434,6 @@ class ZrcController extends ZgwController {
 		);
 	}//end unsearchableZioRefusal()
 
-
-	/**
-	 * Delete the zaak object, translating a refusal (REQ-CM-35, ADR-105).
-	 *
-	 * The case delete guard's refusal is a state conflict (409) rather than a
-	 * malformed request. Any OTHER hook that stopped the delete, and any other
-	 * failure, keeps the generic 400: this claims only the refusal it can name.
-	 *
-	 * @param object $objectService The object store.
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse|null The error, or null when deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CaseHeldException::fromHookErrors() is that exception's named
-	 *  constructor: recognising the refusal body IS deciding whether there is an exception to build.
-	 */
-	private function deleteCaseObject(object $objectService, string $uuid): ?JSONResponse {
-		try {
-			$objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
-			return null;
-		} catch (HookStoppedException $stopped) {
-			$held = CaseHeldException::fromHookErrors(errors: $stopped->getErrors());
-			if ($held !== null) {
-				return new JSONResponse(
-					data: ($held->toResponseBody() + ['detail' => $held->getMessage()]),
-					statusCode: CaseHeldException::STATUS
-				);
-			}
-
-			return new JSONResponse(
-				data: ['detail' => 'Failed to delete case: ' . $stopped->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		} catch (\Throwable $e) {
-			return new JSONResponse(
-				data: ['detail' => 'Failed to delete case: ' . $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}//end try
-	}//end deleteCaseObject()
 
 	/**
 	 * Resolve zaak-closed state and geforceerd scope for an existing resource.
@@ -1876,4 +1677,24 @@ class ZrcController extends ZgwController {
 
 		return $this->documentLinks;
 	}//end documentLinks()
+
+	/**
+	 * The zaak delete's refusals, the delete and its announcement, built on first use.
+	 *
+	 * @return ZrcCaseRemoval
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function caseRemoval(): ZrcCaseRemoval {
+		if ($this->caseRemoval === null) {
+			$this->caseRemoval = new ZrcCaseRemoval(
+				zgwService: $this->zgwService,
+				request: $this->request,
+				l10n: $this->l10n,
+				caseRelationService: $this->caseRelationService
+			);
+		}
+
+		return $this->caseRemoval;
+	}//end caseRemoval()
 }//end class

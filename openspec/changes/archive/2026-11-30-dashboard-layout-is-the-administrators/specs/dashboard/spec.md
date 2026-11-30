@@ -33,7 +33,7 @@ than a refusal.
 - **THEN** they SHALL be offered "Cases you follow" and "Your team's queue"
 - **AND** adding one SHALL put the list on the page for every reader without asking for a register or a schema
 
-@e2e exclude The dialog is nextcloud-vue's (tests/dialogs/CnAddWidgetModalPresets.spec.js, tests/components/CnBuildiqEditButtonPresets.spec.js); dossiq declares the presets, asserted in tests/vitest/dashboardUserLayout.spec.js. A browser run needs an administrator in buildiq edit mode.
+@e2e tests/e2e/dashboard-layout-is-the-administrators.spec.ts
 
 #### Scenario: A reader is offered no add-widget dialog
 

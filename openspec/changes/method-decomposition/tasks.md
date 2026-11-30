@@ -2955,3 +2955,26 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller suite and `ZgwRateLimitTest` (178). Own test: `tests/Unit/Controller/Support/DrcDocumentActsTest`
         (2: one helper per act, built once; the create reads the holder's upload in parts, the removal its reference
         rules, every helper the one MappedObjectCalls), seen red with the create given an upload of its own.
+  - [x] 8gk `ZrcController` (the same five class-level suppressions; 1,879 lines). The delete of a zaak past its scope
+        and store checks leaves it: a zaak that cannot be found (a find that throws or answers null is not-found), an
+        archived zaak without `zaken.geforceerd-verwijderen` (one `nog_te_archiveren` passes), the delete with the case
+        delete guard's refusal answered as its 409 and any other failure as the generic 400 (REQ-CM-35, ADR-105), the
+        relation cleanup that only logs a failure, and the destroy notification with its 204. They move unchanged to
+        `Controller/Support/ZrcCaseRemoval`, built on first use over the controller's ZGW service, request, l10n and
+        relation service; the StaticAccess suppression of `CaseHeldException::fromHookErrors()` moves with it, so the
+        count is unchanged. The controller keeps `destroyCase()`, `removeCase()`, the scope and store checks of
+        `caseDeleteRefusal()`, and the DRC sync (`syncDeleteOiosBeforeCaseDelete()`, `unsearchableZioRefusal()`), which
+        `ZrcControllerCoverageTest` reaches by reflection. It no longer names `CaseHeldException`,
+        `HookStoppedException` or `ObjectDeletion`. 1,879 lines to 1,747. phpmd: no new finding under both rulesets.
+        Characterisation, green on the old controller first and unchanged after: `ZrcDestroyCaseTest`,
+        `ZrcDestroyCascadeScopeTest`, `ZrcShowDestroyTest`, `ZrcControllerCoverageTest`. Own test:
+        `tests/Unit/Controller/Support/ZrcCaseRemovalTest` (4), seen red with `nog_te_archiveren` no longer passing.
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` (3,137) green after.
+  - [x] 8gl `ZrcController` (the same five class-level suppressions; 1,747 lines). The besluiten of a zaak
+        (GET /zaken/{uuid}/besluiten) leave it: the stored besluiten searched by the zaak's uuid in `case`, each mapped
+        outbound with the besluiten base URL, or the 500 that does not carry its message. They move unchanged to
+        `Controller/Support/ZrcCaseDecisions`, over the same `MapsZgwRows` row mapping and error answer; the JWT,
+        store and mapping checks of `zaakbesluitenIndex()` stay. 1,747 lines to 1,700. phpmd: no new finding under both
+        rulesets. Characterisation, green on the old controller first and unchanged after: `ZrcCaseListsTest`,
+        `ZrcControllerContractTest`. Own test: `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (2), seen red (with
+        `ZrcCaseListsTest`) with the search keyed on `zaak` instead of `case`.
