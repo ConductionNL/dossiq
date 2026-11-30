@@ -47,11 +47,11 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
+use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -1184,7 +1184,8 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		$existingData = $this->readExisting(route: $route, mappingConfig: $mappingConfig, operation: $operation);
+		$records      = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
+		$existingData = $this->storedObject()->read(route: $route, mappingConfig: $mappingConfig, operation: $operation, records: $records);
 		if ($existingData instanceof JSONResponse) {
 			return $existingData;
 		}
@@ -1204,52 +1205,15 @@ class ZgwService implements ZgwServiceInterface {
 	}//end writeMapping()
 
 	/**
-	 * The stored object an update or delete acts on, or the answer when it cannot be read.
+	 * The reader of the stored object an update or delete acts on, built on first use.
 	 *
-	 * @param ResourceRoute $route The route: the object uuid, and the resource for the log
-	 * @param array $mappingConfig The ZGW mapping (`sourceRegister`, `sourceSchema`)
-	 * @param string $operation What the request asks (`ZGW delete`), for the log
+	 * @return ZgwStoredObject
 	 *
-	 * @return array|JSONResponse The object as an array, or the 404, 403 or 503 answer
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function readExisting(ResourceRoute $route, array $mappingConfig, string $operation): array|JSONResponse {
-		try {
-			$existing = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
-			$existing ??= $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			return $this->storeFailureResponse(error: $e, operation: $operation, object: $route->objectLabel());
-		}
-
-		return $existing ?? $this->notFoundResponse();
-	}//end readExisting()
-
-	/**
-	 * Find a stored object and serialise it.
-	 *
-	 * @param string $uuid The object uuid
-	 * @param array $mappingConfig The ZGW mapping (`sourceRegister`, `sourceSchema`)
-	 *
-	 * @return array|null The object as an array, or null when the store answered none
-	 */
-	private function findSerialized(string $uuid, array $mappingConfig): ?array {
-		$existingObj = $this->objectService->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
-		if ($existingObj === null) {
-			return null;
-		}
-
-		if (is_array($existingObj) === false) {
-			return $existingObj->jsonSerialize();
-		}
-
-		return $existingObj;
-	}//end findSerialized()
+	private function storedObject(): ZgwStoredObject {
+		return ($this->writeParts['stored'] ??= new ZgwStoredObject(zgw: $this, objectService: $this->objectService));
+	}//end storedObject()
 
 	/**
 	 * Generic destroy (delete) operation for a ZGW resource.
