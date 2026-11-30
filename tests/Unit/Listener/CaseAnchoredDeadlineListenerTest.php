@@ -9,13 +9,15 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -70,14 +72,26 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		],
 		'jaarrekening-kind' => ['id' => 'jaarrekening-kind', 'title' => 'Jaarrekening (kind)', 'parentCaseType' => 'jaarrekening'],
 		'los' => ['id' => 'los', 'title' => 'Los', 'processingDeadline' => 'P8W'],
+		'inschrijving-werkdag' => [
+			'id' => 'inschrijving-werkdag',
+			'title' => 'Inschrijving (werkdag)',
+			'processingDeadline' => 'P5D',
+			'deadlineRule' => [
+				'rollToWorkingDay' => true,
+				'opensAt' => ['anchor' => 'startdatumOnderneming', 'offset' => '-P7D', 'label' => 'Een week voor de start'],
+				'terms' => [['anchor' => 'startdatumOnderneming', 'offset' => 'P7D', 'label' => 'Een week na de start']],
+			],
+		],
 	];
 
 	/**
 	 * Build the listener over a fixed store of case types.
 	 *
+	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
+	 *
 	 * @return CaseAnchoredDeadlineListener The listener.
 	 */
-	private function listener(): CaseAnchoredDeadlineListener {
+	private function listener(?TermijnTimerServiceInterface $calendar = null): CaseAnchoredDeadlineListener {
 		$objectService = new class(self::STORED) {
 			/**
 			 * @param array<string, array<string, mixed>> $stored Case types, keyed by id.
@@ -114,7 +128,8 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 		return new CaseAnchoredDeadlineListener(
 			settingsService: $settings,
 			resolver: new CaseTypeResolver(store: new CaseTypeStore(settingsService: $settings)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class));
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			calendar: $calendar);
 	}//end listener()
 
 	/**
@@ -122,17 +137,18 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload  Its fields.
 	 * @param string               $schemaId Its schema.
+	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
 	 *
 	 * @return ObjectCreatingEvent The event, after the listener ran.
 	 */
-	private function create(array $payload, string $schemaId = 'case-schema-id'): ObjectCreatingEvent {
+	private function create(array $payload, string $schemaId = 'case-schema-id', ?TermijnTimerServiceInterface $calendar = null): ObjectCreatingEvent {
 		$entity = new ObjectEntity();
 		$entity->setObject($payload);
 		$entity->setSchema($schemaId);
 		$entity->setUuid('case-1');
 
 		$event = new ObjectCreatingEvent($entity);
-		$this->listener()->handle($event);
+		$this->listener(calendar: $calendar)->handle($event);
 
 		return $event;
 	}//end create()
@@ -231,6 +247,31 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 
 		$this->listener()->handle(new Event());
 	}//end testEverythingElseIsLeftAlone()
+
+	/**
+	 * A rule with rollToWorkingDay sends its term end through the calendar the listener was given.
+	 *
+	 * @return void
+	 */
+	public function testARollingRuleEndsOnAWorkingDay(): void {
+		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$calendar->expects($this->once())
+			->method('rollTermEndFor')
+			->with(new DateTimeImmutable('2026-12-12'), ['rollToWorkingDay' => true])
+			->willReturn(new DateTimeImmutable('2026-12-14'));
+
+		$data = $this->create(
+			payload: [
+				'caseType' => 'inschrijving-werkdag',
+				'properties' => [['name' => 'startdatumOnderneming', 'value' => '2026-12-05']],
+			],
+			calendar: $calendar
+		)->getModifiedData();
+
+		$this->assertSame(expected: '2026-12-14', actual: $data['deadline']);
+		$this->assertSame(expected: '2026-11-28', actual: $data['deadlineOpensAt']);
+		$this->assertSame(expected: '2026-12-12', actual: $data['deadlineBasis'][1]['countedDate']);
+	}//end testARollingRuleEndsOnAWorkingDay()
 
 	/**
 	 * The rule runs after the inherited deadline and before the statutory term, which still wins.

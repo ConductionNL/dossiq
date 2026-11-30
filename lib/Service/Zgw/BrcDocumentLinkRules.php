@@ -39,6 +39,26 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 	use ReadsLinkedObjects;
 
 	/**
+	 * The besluiten decidiq holds, read before the local besluit schema (REQ-BRC-023).
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $besluitRecords = null;
+
+	/**
+	 * Read a besluit in decidiq before the local besluit schema.
+	 *
+	 * @param DecidiqBesluitRecords|null $records decidiq's besluiten, or null to read the local schema alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function readDecidiqBesluiten(?DecidiqBesluitRecords $records): void {
+		$this->besluitRecords = $records;
+	}//end readDecidiqBesluiten()
+
+	/**
 	 * Rules for creating a BesluitInformatieObject.
 	 *
 	 * Implements brc-003, brc-004, brc-008.
@@ -62,7 +82,8 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 		}
 
 		// Brc-008: Validate informatieobjecttype in besluittype.informatieobjecttypen.
-		$decisionUrl = $body['decision'] ?? '';
+		// The request speaks ZGW: the besluit URL is `besluit`.
+		$decisionUrl = $body['besluit'] ?? '';
 		if ($decisionUrl !== '' && $ioUrl !== '' && $this->objectService !== null) {
 			$iotError = $this->validateBioInformatieobjecttype(
 				decisionUrl: $decisionUrl,
@@ -112,13 +133,44 @@ class BrcDocumentLinkRules extends ZgwRulesBase {
 	 */
 	private function decisionTypeOf(string $decisionUrl): ?array {
 		// Get the besluit to find its besluittype, then the besluittype.
-		$decisionTypeId = $this->getObjectByUrl(url: $decisionUrl, schemaKey: 'decision_schema')['decisionType'] ?? '';
+		$decisionTypeId = $this->decidiqDecisionTypeOf(decisionUrl: $decisionUrl)
+			?? ($this->getObjectByUrl(url: $decisionUrl, schemaKey: 'decision_schema')['decisionType'] ?? '');
 		if (empty($decisionTypeId) === true) {
 			return null;
 		}
 
 		return $this->getObjectByUrl(url: $decisionTypeId, schemaKey: 'decision_type_schema');
 	}//end decisionTypeOf()
+
+	/**
+	 * The besluittype of a besluit decidiq holds, or null when decidiq holds none under the URL's UUID.
+	 *
+	 * A besluit the BRC writes lands in decidiq (REQ-BRC-022), so brc-008 asks decidiq first.
+	 *
+	 * @param string $decisionUrl The besluit URL
+	 *
+	 * @return string|null The besluittype URL, or null to read the local schema
+	 *
+	 * @throws \Throwable When decidiq's store cannot be read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function decidiqDecisionTypeOf(string $decisionUrl): ?string {
+		$uuid = $this->extractUuid(url: $decisionUrl);
+		if ($this->besluitRecords === null || $uuid === null
+			|| $this->besluitRecords->readsBeside(mappingConfig: ($this->mappingConfig ?? [])) === false
+		) {
+			return null;
+		}
+
+		// A failed read is not caught: brc-008 then refuses rather than skips (guards refuse when unsure).
+		$type = ($this->besluitRecords->find(uuid: $uuid)['decisionType'] ?? null);
+		if (is_string($type) === false || $type === '') {
+			return null;
+		}
+
+		return $type;
+	}//end decidiqDecisionTypeOf()
 
 	/**
 	 * Validate the document's documenttype against the besluittype's allowed documenttypes.

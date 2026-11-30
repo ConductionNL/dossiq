@@ -522,7 +522,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 *               progress: array<string, mixed>, rule: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function overviewFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		$context = $this->sources->declarations->caseContext(caseId: $caseId);
