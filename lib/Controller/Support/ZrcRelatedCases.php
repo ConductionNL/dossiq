@@ -320,22 +320,11 @@ class ZrcRelatedCases {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	private function invalidRelationNatureRefusal(int|string $idx): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'type' => 'ValidationError',
-				'code' => 'invalid',
-				'title' => 'Ongeldige invoer.',
-				'status' => 400,
-				'detail' => 'relevanteAndereZaken heeft een onbekende aardRelatie.',
-				'invalidParams' => [
-					[
-						'name' => "relevanteAndereZaken.{$idx}.aardRelatie",
-						'code' => 'invalid_choice',
-						'reason' => 'De aardRelatie is geen vervolg, onderwerp of bijdrage.',
-					],
-				],
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
+		return $this->validationRefusal(
+			detail: 'relevanteAndereZaken heeft een onbekende aardRelatie.',
+			param: "relevanteAndereZaken.{$idx}.aardRelatie",
+			code: 'invalid_choice',
+			reason: 'De aardRelatie is geen vervolg, onderwerp of bijdrage.'
 		);
 	}//end invalidRelationNatureRefusal()
 
@@ -349,22 +338,36 @@ class ZrcRelatedCases {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function unknownRelatedCaseRefusal(int|string $idx): JSONResponse {
+		return $this->validationRefusal(
+			detail: 'relevanteAndereZaken verwijst naar een onbekende zaak.',
+			param: "relevanteAndereZaken.{$idx}.url",
+			code: 'unknown-zaak',
+			reason: 'De zaak-URL verwijst niet naar een bekende lokale zaak.'
+		);
+	}//end unknownRelatedCaseRefusal()
+	/**
+	 * A ZGW validation error (400) naming one invalid parameter.
+	 *
+	 * @param string $detail The error's detail.
+	 * @param string $param  The invalid parameter's name.
+	 * @param string $code   The parameter's error code.
+	 * @param string $reason Why the parameter is invalid.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private function validationRefusal(string $detail, string $param, string $code, string $reason): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'type' => 'ValidationError',
 				'code' => 'invalid',
 				'title' => 'Ongeldige invoer.',
 				'status' => 400,
-				'detail' => 'relevanteAndereZaken verwijst naar een onbekende zaak.',
-				'invalidParams' => [
-					[
-						'name' => "relevanteAndereZaken.{$idx}.url",
-						'code' => 'unknown-zaak',
-						'reason' => 'De zaak-URL verwijst niet naar een bekende lokale zaak.',
-					],
-				],
+				'detail' => $detail,
+				'invalidParams' => [['name' => $param, 'code' => $code, 'reason' => $reason]],
 			],
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
-	}//end unknownRelatedCaseRefusal()
+	}//end validationRefusal()
 }//end class
