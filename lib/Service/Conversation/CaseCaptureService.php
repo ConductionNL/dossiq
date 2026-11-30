@@ -210,7 +210,7 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 			schema: $capture->store['caseDocumentSchema'],
 			object: [
 				'case' => $capture->caseId,
-				'document' => (string)($document['id'] ?? ($document['uuid'] ?? '')),
+				'document' => self::documentReference(document: $document),
 				'title' => $capture->fileName,
 				'description' => $this->captureDescription(mimeType: $capture->mimeType, taskId: $capture->taskId),
 				'registrationDate' => $capture->now,
@@ -223,6 +223,29 @@ class CaseCaptureService implements CaseCaptureServiceInterface {
 
 		return $caseDocument;
 	}//end fileOnCase()
+
+	/**
+	 * How the case document names the stored document.
+	 *
+	 * `caseDocument.document` is declared `format: uri`, so OpenRegister
+	 * refuses a bare uuid there and the capture answered 500. The stored
+	 * object's own address (`@self.uri`) is that uri; a store that gives none
+	 * (an older OpenRegister, a test double) keeps the id it did give.
+	 *
+	 * @param array<string, mixed> $document The stored document.
+	 *
+	 * @return string The uri, else the id.
+	 *
+	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 */
+	private static function documentReference(array $document): string {
+		$uri = trim((string)($document['@self']['uri'] ?? ($document['uri'] ?? '')));
+		if ($uri !== '') {
+			return $uri;
+		}
+
+		return (string)($document['id'] ?? ($document['uuid'] ?? ''));
+	}//end documentReference()
 
 	/**
 	 * The OpenRegister seam and the two schemas a capture is filed through.

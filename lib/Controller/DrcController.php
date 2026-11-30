@@ -29,16 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
-use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
-use OCA\Dossiq\Controller\Support\DrcDocumentCreate;
-use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
-use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
-use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
-use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
+use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -57,9 +50,6 @@ use OCP\IRequest;
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Thirteen: one per route of the Documenten API (the
  *  constructor is the thirteenth phpmd counts), each a guard and a call into a helper.
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Seventeen, and seven of them are the helpers under
- *  Controller/Support this class delegates its acts to (create, update, removal, locks, the upload
- *  in parts, the download and the reference rules), each built here over the one MappedObjectCalls.
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -82,60 +72,11 @@ class DrcController extends ZgwController {
 	private const EIO_RESOURCE = 'enkelvoudiginformatieobjecten';
 
 	/**
-	 * The calls on the object service for an object of a mapped schema.
+	 * The act helpers (create, update, removal, locks, the upload in parts, the download, the reference rules).
 	 *
-	 * @var MappedObjectCalls
+	 * @var DrcDocumentActs
 	 */
-	private readonly MappedObjectCalls $objects;
-
-	/**
-	 * Refuses a delete a document's references forbid, and keeps its usage rights in step.
-	 *
-	 * @var DocumentReferenceRules
-	 */
-	private readonly DocumentReferenceRules $referenceRules;
-
-	/**
-	 * Locks and unlocks a document.
-	 *
-	 * @var DrcDocumentLocks
-	 */
-	private readonly DrcDocumentLocks $locks;
-
-	/**
-	 * Runs a PUT or PATCH of a document.
-	 *
-	 * @var DrcDocumentUpdate
-	 */
-	private readonly DrcDocumentUpdate $documentUpdate;
-
-	/**
-	 * Receives a document's content in parts and lists the parts it waits for.
-	 *
-	 * @var DrcChunkedUpload
-	 */
-	private readonly DrcChunkedUpload $chunkedUpload;
-
-	/**
-	 * Creates a document from a validated ZGW body.
-	 *
-	 * @var DrcDocumentCreate
-	 */
-	private readonly DrcDocumentCreate $documentCreate;
-
-	/**
-	 * Deletes a document or a usage right and cleans up what it leaves behind.
-	 *
-	 * @var DrcDocumentRemoval
-	 */
-	private readonly DrcDocumentRemoval $documentRemoval;
-
-	/**
-	 * Answers a document's stored file.
-	 *
-	 * @var DrcDocumentDownload
-	 */
-	private readonly DrcDocumentDownload $documentDownload;
+	private readonly DrcDocumentActs $acts;
 
 	/**
 	 * Constructor.
@@ -152,24 +93,7 @@ class DrcController extends ZgwController {
 		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->objects          = new MappedObjectCalls();
-		$this->referenceRules   = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
-		$this->locks            = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->documentUpdate   = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->chunkedUpload    = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $this->objects);
-		$this->documentCreate   = new DrcDocumentCreate(
-			zgwService: $zgwService,
-			request: $request,
-			objects: $this->objects,
-			chunkedUpload: $this->chunkedUpload
-		);
-		$this->documentRemoval  = new DrcDocumentRemoval(
-			zgwService: $zgwService,
-			request: $request,
-			referenceRules: $this->referenceRules,
-			objects: $this->objects
-		);
-		$this->documentDownload = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $this->objects);
+		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -279,7 +203,7 @@ class DrcController extends ZgwController {
 		if ($resource === 'gebruiksrechten') {
 			$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
-				$this->referenceRules->markFromCreated(response: $response);
+				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
 
 			return $response;
@@ -313,7 +237,7 @@ class DrcController extends ZgwController {
 		}
 
 		try {
-			return $this->documentCreate->create(resource: $resource, mappingConfig: $mappingConfig);
+			return $this->acts->create()->create(resource: $resource, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->loggedFailure(logPrefix: 'DRC create error: ', e: $e);
 		}//end try
@@ -354,7 +278,7 @@ class DrcController extends ZgwController {
 			&& $response->getStatus() === Http::STATUS_OK
 			&& $this->zgwService->getObjectService() !== null
 		) {
-			$this->chunkedUpload->enrichWithBestandsdelen(response: $response, uuid: $uuid);
+			$this->acts->chunkedUpload()->enrichWithBestandsdelen(response: $response, uuid: $uuid);
 		}
 
 		return $response;
@@ -385,7 +309,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: false);
+			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false);
@@ -416,7 +340,7 @@ class DrcController extends ZgwController {
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentUpdate->update(resource: $resource, uuid: $uuid, partial: true);
+			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
 		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true);
@@ -448,11 +372,11 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten delete — update indicatieGebruiksrecht on EIO.
 		if ($resource === 'gebruiksrechten') {
-			return $this->documentRemoval->destroyGebruiksrecht(uuid: $uuid);
+			return $this->acts->removal()->destroyGebruiksrecht(uuid: $uuid);
 		}
 
 		if ($resource === self::EIO_RESOURCE) {
-			return $this->documentRemoval->destroyEio(uuid: $uuid);
+			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
 		return $this->zgwService->handleDestroy($this->request, self::ZGW_API, $resource, $uuid);
@@ -481,7 +405,7 @@ class DrcController extends ZgwController {
 			return $objectService;
 		}
 
-		return $this->documentDownload->download(uuid: $uuid);
+		return $this->acts->download()->download(uuid: $uuid);
 	}//end download()
 
 	/**
@@ -506,7 +430,7 @@ class DrcController extends ZgwController {
 			return $objectService;
 		}
 
-		return $this->locks->lock(objectService: $objectService, uuid: $uuid);
+		return $this->acts->locks()->lock(objectService: $objectService, uuid: $uuid);
 	}//end lock()
 
 	/**
@@ -531,7 +455,7 @@ class DrcController extends ZgwController {
 			return $objectService;
 		}
 
-		return $this->locks->unlock(objectService: $objectService, uuid: $uuid);
+		return $this->acts->locks()->unlock(objectService: $objectService, uuid: $uuid);
 	}//end unlock()
 
 	/**
@@ -608,7 +532,7 @@ class DrcController extends ZgwController {
 		}
 
 		try {
-			return $this->chunkedUpload->receive(uuid: $uuid, objectService: $objectService, mappingConfig: $mappingConfig);
+			return $this->acts->chunkedUpload()->receive(uuid: $uuid, objectService: $objectService, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->loggedFailure(logPrefix: 'DRC chunk upload error: ', e: $e);
 		}//end try
