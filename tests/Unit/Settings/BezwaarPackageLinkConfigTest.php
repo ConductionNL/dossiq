@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/linked-case-with-a-role/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md
  */
 
 declare(strict_types=1);
@@ -87,8 +87,8 @@ class BezwaarPackageLinkConfigTest extends TestCase {
 
 	/**
 	 * A bezwaar contests a decision: the role writes a follow-up relation to the
-	 * decision's case and opens the objection record with who registered it, as
-	 * BezwaarCreationHook does.
+	 * decision's case and opens the objection record with who registered it (the
+	 * path a lodged remedy takes, RemedyLodging).
 	 *
 	 * @return void
 	 */

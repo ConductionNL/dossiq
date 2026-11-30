@@ -2002,6 +2002,23 @@
 						}
 					},
 					{
+						"id": "side-tender-confidential",
+						"type": "banner",
+						"title": "Bids are confidential",
+						"_note": "DqAanbesteding: the notice under Wie that the bids stay confidential until the award, so only the evaluation team sees the prices and the scores. Shown on a case of a type that runs the tender chain; the tender case type lists it in its sideCards.",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"variant": "warning",
+							"icon": "LockOutline",
+							"lead": "Bids are confidential until the award.",
+							"text": "Only the evaluation team sees the prices and the scores."
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
@@ -2631,6 +2648,7 @@
 									}
 								},
 								{
+									"id": "case-files",
 									"widgetIds": [
 										"case-files",
 										"case-completeness-card",
@@ -2645,6 +2663,7 @@
 									"_labelNote": "DqZaak and every case tab board name this tab \"Bestanden 7\": Files, with the number of files in the case's folder (OpenRegister's file total)."
 								},
 								{
+									"id": "case-resident-thread",
 									"label": "Contact",
 									"countFrom": {
 										"register": "dossiq",
@@ -2664,6 +2683,7 @@
 									"_note": "DqZaakContact: the communication panel's sections as the board's cards, contact moments first, then the receipt confirmation, the live conversation and the customer record from pipelinq."
 								},
 								{
+									"id": "case-tasks-card",
 									"label": "Tasks",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/flow-tasks?objectUuid=@objectId&scope=all",
@@ -2679,6 +2699,7 @@
 									"_note": "DqZaakTaken: the work panel's sections as the board's cards, the tasks first, then what comes next, incidents, appointments and cards."
 								},
 								{
+									"id": "case-email-panel",
 									"label": "Email",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/emails",
@@ -2691,6 +2712,7 @@
 									]
 								},
 								{
+									"id": "case-timeline-panel",
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
@@ -2707,15 +2729,16 @@
 									"label": "Proposals",
 									"visibleWhen": {
 										"appInstalled": "portaliq",
-										"endpoint": "/apps/portaliq/api/proposals?register=dossiq&schema=case&id=@objectId",
-										"field": "proposals",
-										"op": "notEmpty"
+										"endpoint": "/apps/portaliq/api/proposals/context?register=dossiq&schema=case&id=@objectId",
+										"field": "available",
+										"op": "eq",
+										"value": true
 									},
 									"countFrom": {
 										"endpoint": "/apps/portaliq/api/proposals?register=dossiq&schema=case&id=@objectId",
 										"field": "proposals"
 									},
-									"_note": "PtVoorstelBeoordelen: while proposals wait on the case, Proposals is listed under More with their count. It stands after the five tabs of DqZaak (Overview, Documents, Contact, Tasks, Case history), which keep their places in the strip: where the two boards disagree, the dossiq board wins. The question goes to portaliq's own queue route, the one the panel reads, so it answers only for a reader who may review here; without waiting proposals, without the right or without portaliq the tab is absent. Needs the nextcloud-vue release that resolves @objectId in an endpoint condition and counts an endpoint's list, so it lands with that bump: on an older release the condition sends the literal token, fails safe and the tab is absent."
+									"_note": "PtVoorstelBeoordelen: Proposals is listed for a reader who may review proposals on the case or propose a change on it: it asks portaliq's context route (`available`, decision 30 Nov 02:45Z option a), so a colleague who may only propose reaches the form and their own proposals with Intrekken, while the count comes from the reviewer queue (a colleague gets no count, the queue answers them 403). It stands after the five tabs of DqZaak (Overview, Documents, Contact, Tasks, Case history), which keep their places in the strip: where the two boards disagree, the dossiq board wins. Without the right to review or propose, or without portaliq, the tab is absent; on a nextcloud-vue release that does not resolve @objectId in an endpoint condition the condition fails safe and the tab is absent."
 								},
 								{
 									"widgetId": "case-synced-from-panel",
@@ -2747,6 +2770,7 @@
 									"unreadKey": "notes"
 								},
 								{
+									"id": "case-parties-card",
 									"label": "Parties",
 									"icon": "AccountMultipleOutline",
 									"overflow": true,
@@ -2760,6 +2784,7 @@
 									"_note": "DqZaakBetrokkenen: the people panel's sections as the board's cards: the people on the case by role first (Partijen, the contacts tab in a card), the party model (Rollen), the seats, then who may open the case by link (Toegang). Who follows the case is the header's Follow popover only (Ruben, 20 Oct 2026), so the Followers card left this tab."
 								},
 								{
+									"id": "case-decisions-panel",
 									"label": "Decisions",
 									"icon": "Gavel",
 									"overflow": true,
@@ -2772,6 +2797,7 @@
 									"_note": "DqZaakBesluiten: the decisions from decidiq, then the decision letter, the case's decision letters in issue order, and the advice on the case as cards."
 								},
 								{
+									"id": "case-related-cases-card",
 									"label": "Related",
 									"icon": "LinkVariant",
 									"overflow": true,
@@ -2786,6 +2812,7 @@
 									"_note": "DqZaakGerelateerd: the typed related cases first, then the related panel's sections as the board's cards: the parent case, sub-cases and objects, then the programme. The object-type link is a link under the objects (footerLinks, administrators only), as the board draws it, so nothing the panel showed is lost."
 								},
 								{
+									"id": "case-payment-requests",
 									"label": "Fees and payments",
 									"icon": "CashMultiple",
 									"overflow": true,
@@ -2803,6 +2830,7 @@
 									"overflow": true
 								},
 								{
+									"id": "case-archival-panel",
 									"widgetIds": [
 										"case-archival-panel",
 										"case-custody-panel",
@@ -5547,15 +5575,12 @@
 							{ "label": "Record contact", "icon": "PhonePlusOutline", "visibleWhen": { "field": "@self.archived", "op": "empty" }, "action": { "type": "open-modal", "target": "LogContactDialog", "props": { "caseId": "@objectId" } } }
 						],
 						"title": "Conversation with the resident",
-						"_note": "DqZaakContact \"Gesprek met de inwoner\": the contact moments on the case as a thread, oldest first, ours on the right, with the channel on each. Answering opens the portal message dialog with the reply already written, so the answer goes to the resident through the berichtenbox.",
+						"_note": "DqZaakContact \"Gesprek met de inwoner\": the contact moments on the case and the portal messages with the resident (GET /api/cases/{id}/resident-thread, REQ-PORTAL-RT-01, decision 29 Nov option b) as a thread, oldest first, ours on the right, with the channel on each. Answering opens the portal message dialog with the reply already written, so the answer goes to the resident through the berichtenbox.",
 						"content": {
 							"title": "Conversation with the resident",
 							"source": {
-								"register": "dossiq",
-								"schema": "contactmoment",
-								"filter": {
-									"case": "@objectId"
-								}
+								"url": "/apps/dossiq/api/cases/@objectId/resident-thread",
+								"responsePath": "results"
 							},
 							"directionField": "direction",
 							"outValue": "outbound",
@@ -10024,6 +10049,12 @@
 										"case-type-collection",
 										"case-type-list-layout"
 									]
+								},
+								{
+									"id": "case-page",
+									"label": "Case page",
+									"overflow": true,
+									"widgetId": "case-type-case-page"
 								},
 								{
 									"id": "history",

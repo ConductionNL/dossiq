@@ -3353,6 +3353,8 @@
 					"breakpointForWindow": false
 				},
 				"visibilityContext": {"caseType": {"field": "caseType", "register": "dossiq", "schema": "caseType"}, "parentCase": {"field": "parentCase", "register": "dossiq", "schema": "case"}},
+				"_tabsFromNote": "Tabs per case type (KvK demo gap 5, case-type-picks-its-tabs): a case type that lists `tabs` (ids of the case-panels tabs, a tab's `id` else its `widgetId`) shows those tabs in that order and no others; a case type that lists none keeps every tab. Read by nextcloud-vue `tabsFrom`; edit mode shows every tab.",
+				"tabsFrom": "@context.caseType.tabs",
 				"_accessPurposeNote": "The case's own handler opens it without the dialog and handling makes the reader the handler (Ruben, 26 October 2026, access-purpose-handler): checkUrl asks GET /api/cases/{id}/access-purpose first, the roles are app config access_purpose_roles. Purpose logging (Ruben, 20 October 2026): a case whose case type lists special categories of personal data (caseType.specialDataCategories) opens only after the reader states why, and the purpose goes to the case's audit trail with the reader and the time (POST /api/cases/{id}/access-purpose, CaseAccessPurposeService). The options are CaseAccessPurposeService::PURPOSES minus other, which the library adds. Asked once per case per browser session. Needs nextcloud-vue detail-access-purpose; on an older release the key is ignored and the case opens as before.",
 				"_servedLayoutNote": "competitor-parity-2026-09 15.2. The case asks buildiq's buildiq-page-layout leaf for the layout an administrator drew for its case type, and puts the task list where its taskList.panel says: beside the tab strip on the named tabs (side), as a tab of its own after them (tab), or nowhere (none). Without buildiq, or with no layout for the case, the page is exactly this manifest. src/components/case/ServedLayoutDetailPage.js reads it; src/services/servedPageLayout.js moves the task list.",
 				"servedLayout": {
@@ -14720,6 +14722,24 @@
 						}
 					},
 					{
+						"id": "case-type-case-page",
+						"type": "data",
+						"title": "Case page",
+						"icon": "ViewDashboardOutline",
+						"_note": "KvK demo gap 5 (case-type-picks-its-tabs): what a case of this type shows on its page, as configuration of the case type. The data widget's edit dialog is scoped to exactly these fields: the tabs and their order (`tabs`, read by the case page's `tabsFrom`), the side cards (`sideCards`), the header buttons and the primary button (`headerActions`, `primaryAction`). Each is a list of ids the case page declares; an empty list keeps the page's own default. `hideEmpty` stays off, so a case type that declares nothing still shows where to declare it.",
+						"content": {
+							"title": "Case page",
+							"columns": 1,
+							"include": [
+								"tabs",
+								"sideCards",
+								"headerActions",
+								"primaryAction"
+							],
+							"hideEmpty": false
+						}
+					},
+					{
 						"id": "case-type-portal",
 						"type": "custom",
 						"title": "Portal",
@@ -15558,6 +15578,15 @@
 						"gridY": 107,
 						"gridWidth": 12,
 						"gridHeight": 4,
+						"showTitle": true
+					},
+					{
+						"id": "17",
+						"widgetId": "case-type-case-page",
+						"gridX": 0,
+						"gridY": 111,
+						"gridWidth": 12,
+						"gridHeight": 5,
 						"showTitle": true
 					}
 				],
