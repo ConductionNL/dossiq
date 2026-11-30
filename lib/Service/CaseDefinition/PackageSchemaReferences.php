@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDefinition;
 
+use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -103,12 +104,13 @@ class PackageSchemaReferences {
 	 *                                                                           with the reason they are missing.
 	 *
 	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-default-lhs-matrix-ships-as-a-case-definition-package
 	 */
 	public function locate(array $reference): array {
 		['app' => $app, 'registers' => $registers, 'slug' => $slug] = $reference;
 
 		$found = null;
-		if ($this->isInstalled(app: $app) === true) {
+		if ($this->isOwnApp(app: $app) === true || $this->isInstalled(app: $app) === true) {
 			$found = $this->findSchema(registers: $registers, slug: $slug);
 		}
 
@@ -174,6 +176,26 @@ class PackageSchemaReferences {
 
 		return "{$app}'s schema '{$slug}', which register " . implode(' or ', $registers) . ' does not hold here';
 	}//end reason()
+
+	/**
+	 * Whether a reference names this app itself.
+	 *
+	 * Dossiq's own schemas are looked up without asking whether dossiq is
+	 * installed: on the first `occ app:enable dossiq` the install repair steps
+	 * run before Nextcloud records `installed_version`, so IAppManager answers
+	 * that dossiq is not installed while it is installing its shipped packages.
+	 * A package seed that names `{app: dossiq}` (lhs-matrix's cells) was then
+	 * refused, and every fresh install started without the default LHS matrix.
+	 *
+	 * @param string $app The canonical app id the reference names.
+	 *
+	 * @return boolean True for this app.
+	 *
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-default-lhs-matrix-ships-as-a-case-definition-package
+	 */
+	private function isOwnApp(string $app): bool {
+		return $app === Application::APP_ID;
+	}//end isOwnApp()
 
 	/**
 	 * Whether the app is installed, under its id or a former one: a renamed
