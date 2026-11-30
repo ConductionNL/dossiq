@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Controller\Support\SignedIn;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\SerialisedObject;
+use OCA\Dossiq\Middleware\Support\ApiPathAliases;
 use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\Email\AuthenticationResult;
@@ -37,6 +38,7 @@ use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Queue\JsonPreference;
+use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
 use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
@@ -129,6 +131,8 @@ final class StatelessReadersTest extends TestCase {
 			PauseReason::class,
 			WooPublicationSummary::class,
 			ApprovalGateDeclaration::class,
+			ApiPathAliases::class,
+			ConfiguredAdapter::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
