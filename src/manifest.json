@@ -3282,8 +3282,7 @@
 								"offPathField": "offPath"
 							},
 							"currentField": "status",
-							"missedWhenSkipped": "caseType.stepProgress",
-							"label": "position"
+							"missedWhenSkipped": "caseType.stepProgress"
 						},
 						"_note": "step-progress (KvK board DqWerkvoorraad, column Stap). Where the case stands in its case type's statuses: \"Step 4 of 5\" over a dot per status, done, current, missed or todo, through the library `steps` cell (nextcloud-vue CnStepProgress). It reads the same blueprint the case page's stage strip reads, per case, because only a per-case read carries the reached dates that tell a skipped status; a status skipped on a case type with `stepProgress` reads as missed. One small request per row, so the column is hidden by default and a list that wants it shows it: a saved view's `columns`, or the column picker. Not sortable: it names no stored property."
 					},
