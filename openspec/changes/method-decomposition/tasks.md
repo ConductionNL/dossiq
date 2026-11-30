@@ -3072,3 +3072,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         wrappers now reach the controller's `relatedCases()`), `ZrcControllerCoverageTest` (its OIO sync calls reach
         `documentLinks()`, the cached ZIO read still read once), and the `tests/Unit/Controller` and
         `tests/Unit/Service/Zgw` suites (3,165).
+  - [x] 8gu `ZrcController` (the same five class-level suppressions; 1,261 lines). The zaak body pre-check of an update
+        or patch is asked of `ZrcCaseBodyChecks::bodyRefusal()` (8ge) straight from `updateRefusal()`: the
+        `caseBodyRefusal()` step and the `preValidateCaseBody()` pass-through go, and with them the `$isPatch`
+        parameter nothing read (and its PHPMD.UnusedFormalParameter and psalm UnusedParam suppressions);
+        `updateRefusal()` loses it too. No behaviour moves, so no own test. 1,261 lines to 1,230, two methods fewer.
+        Characterisation, green on the old controller first and unchanged after: `ZrcWritePathTest` (a bad
+        communicatiekanaal refused before the update, seen red with the zaak check broken), `ZrcCreateGuardsTest` (its
+        pre-validation cases now ask the controller's `bodyChecks()`, same bodies and assertions), and the
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,165).
