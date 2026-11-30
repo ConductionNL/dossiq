@@ -1,0 +1,61 @@
+{
+  "_note": "deadlines-anchored-on-case-dates (REQ-TERM-ANCHOR-01): a case type may count its cases' deadline from dates on the case instead of startDate + processingDeadline. CaseAnchoredDeadlineListener writes deadline, deadlineOpensAt and deadlineBasis on every save of a case whose type declares deadlineRule. caseType moves to 1.55.0 and case to 1.66.0 so an existing instance re-imports both schemas.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.55.0",
+        "properties": {
+          "deadlineRule": {
+            "type": "object",
+            "title": "Deadline rule",
+            "description": "Count the deadline from dates on the case instead of the start date. terms: a list of {anchor, offset, label}; the deadline is the earliest term whose anchor holds a date. opensAt: optional {anchor, offset, label}, the start of a window. anchor is a case field or the name of a case property holding a date; offset is an ISO 8601 duration, with a leading minus to count back (P8D, P12M, -P7D). Leave empty to count from the start date.",
+            "properties": {
+              "opensAt": {
+                "type": "object",
+                "properties": {
+                  "anchor": {"type": "string"},
+                  "offset": {"type": "string"},
+                  "label": {"type": "string"}
+                }
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "anchor": {"type": "string"},
+                    "offset": {"type": "string"},
+                    "label": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "case": {
+        "version": "1.66.0",
+        "properties": {
+          "deadlineOpensAt": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Deadline window opens",
+            "description": "The first day of the window the case type's deadline rule declares (Y-m-d), empty when it declares none or its anchor date is empty. Written by CaseAnchoredDeadlineListener."
+          },
+          "deadlineBasis": {
+            "type": "array",
+            "readOnly": true,
+            "visible": false,
+            "title": "Deadline basis",
+            "description": "How the case type's deadline rule produced the deadline: one row per edge and term with edge (opens or term), label, anchor, anchorDate, offset, date and decides. Empty without a rule. Written by CaseAnchoredDeadlineListener.",
+            "items": {"type": "object"}
+          }
+        }
+      }
+    }
+  }
+}
