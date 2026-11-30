@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
+use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
@@ -53,6 +54,8 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
 		$expected[] = [ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
+		$expected[] = [ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
 		$expected[] = [ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110];
 		$expected[] = [ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120];
 		foreach (RequestReadsForgetListener::EVENTS as $event) {

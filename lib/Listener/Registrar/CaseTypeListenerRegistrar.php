@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
@@ -143,11 +142,6 @@ class CaseTypeListenerRegistrar {
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,
 				priority: self::INHERITED_DEADLINE_PRIORITY
-			);
-			$context->registerEventListener(
-				event: $event,
-				listener: CaseAnchoredDeadlineListener::class,
-				priority: self::ANCHORED_DEADLINE_PRIORITY
 			);
 		}
 

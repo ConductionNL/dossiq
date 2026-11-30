@@ -2,5 +2,11 @@
   "about": "Files the date-arithmetic audit marks as a statutory term path that do not reach a working calendar yet. An entry names the change that will take the file and says why it is not taken here. An entry without a named change is not an entry: EveryTermOnTheCalendarTest fails on it, because an allowlist without owners is how thirty-two files reached this repository unexamined.",
   "audit": "docs/research/date-arithmetic-audit-2026-09-14.md",
   "measured": "2026-09-18",
-  "entries": []
+  "entries": [
+    {
+      "file": "lib/Service/Term/AnchoredDeadline.php",
+      "change": "deadlines-anchored-on-case-dates",
+      "reason": "The anchored deadline adds a case type's declared ISO period to a date on the case in calendar days, as the Hrw 20 registration window is read; an Algemene termijnenwet roll of the end date is the change's open task, not done in the first slice."
+    }
+  ]
 }
