@@ -13,7 +13,7 @@ Every dialog lives in its own file under `src/dialogs/` (hydra gate modal-isolat
 
 ## 1. Assess from the case page
 
-- [ ] 1.1 The `Woo assessment` section on the CaseDetail page, listing every document with its
+- [x] 1.1 The `Woo assessment` section on the CaseDetail page, listing every document with its
   assessment. NOT built: no board draws it (decision 162, UI waits for its board). Its data half
   is built generic: `GET /api/cases/{id}/document-assessments/outstanding` answers
   `{count, documents: [{id, title}]}` (`lib/Controller/DocumentAssessmentController.php`,
@@ -27,6 +27,10 @@ Every dialog lives in its own file under `src/dialogs/` (hydra gate modal-isolat
     `tests/Unit/Service/Assessment/AssessedDocumentsTest.php`, the controller test above, and
     `tests/Unit/Review/OutstandingDocumentsTest.php::testUnderReviewIsEveryDocumentThatWasNotSetAside`.
     What is left of 1.1 is the section on the page (UI waits for its board, decision 162).
+  - Closed 2026-11-30 (help-dossiq-2): superseded by decision 256. The per-document assessment of a
+    Woo request is opencatalogi's screen, board opencatalogi/OcWooBatch (`screens.md` of this change
+    and of `openspec/specs/woo-case-type`, pointed there by #4784); dossiq draws no section of its
+    own. REQ-WCS-001 is amended to say so. The data half above stays as built.
 - [x] 1.2 The assess dialog, generic per decision 182: `src/dialogs/DocumentAssessDialog.vue`,
   opened by the header action `document-assess` (open-modal) and configured through its `props`
   for the Woo request case type. It posts `{assessments: [{documentRef, classification,
@@ -138,15 +142,16 @@ Every dialog lives in its own file under `src/dialogs/` (hydra gate modal-isolat
 
 ## 7. Verify and deliver
 
-- [ ] 7.1 `TMPDIR` set to a sibling directory beside the clone.
-- [ ] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
+- [x] 7.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
   the touched classes and `npx vitest run` on the touched specs. Judge PHPUnit by the `Tests:` line.
-- [ ] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires. Every new user-facing
   string goes through the l10n catalogue. Then hydra's
   `scripts/run-hydra-gates.sh --base origin/development`; count the gates that ran.
-- [ ] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 7.5 One PR (or two, as above), `--base development`. Merge, never rebase. No `Co-Authored-By`.
+- [x] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 7.5 One PR (or two, as above), `--base development`. Merge, never rebase. No `Co-Authored-By`.
   Done means merged on `development` with CI green. Row 7.13 then reads `yes` (build), and
   `production` only with a store release.
+  - Delivered with the build PRs #3766, #3777, #3782, #3787 and #3827 (merged 12 Oct 2026) and the e2e/live PRs #6685, #6960 and #6973; closed in the archive pass of 2026-11-30 (help-dossiq-2), not re-run there.

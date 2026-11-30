@@ -9,7 +9,7 @@
  * every test mounts it with the props the REAL manifest action carries, and a
  * manifest that stops configuring it fails here rather than on screen.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

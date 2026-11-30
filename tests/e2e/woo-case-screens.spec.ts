@@ -34,7 +34,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/tasks.md#task-3.2
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -230,13 +230,13 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-a-handler-assesses-two-documents
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-two-documents-one-request
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-extend-once-see-the-requester-was-not-told
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#scenario-one-extension-allowed-one-used
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#scenario-extended-and-the-requester-was-not-told
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-everything-is-assessed
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-from-assessment-to-publish-on-screen
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-a-handler-assesses-two-documents
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-two-documents-one-request
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-extend-once-see-the-requester-was-not-told
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#scenario-one-extension-allowed-one-used
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#scenario-extended-and-the-requester-was-not-told
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-everything-is-assessed
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-from-assessment-to-publish-on-screen
 	test('assess all, extend once, decide and publish, through the page only', async ({ page, request }) => {
 		test.setTimeout(journeyBudget(6))
 		const { caseId, titles, documents } = await wooCaseWithDocuments('Stationsweg', 3)
@@ -367,8 +367,8 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		expect(unofferedOf(writes), 'the page wrote to an endpoint none of its actions offers').toEqual([])
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-outstanding-documents-block-the-decision
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-one-document-still-waits
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-outstanding-documents-block-the-decision
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-one-document-still-waits
 	test('one outstanding document blocks the Woo decision and is named', async ({ page }) => {
 		test.setTimeout(journeyBudget(2))
 		const { caseId, titles, documents } = await wooCaseWithDocuments('Halfweg', 2)
@@ -388,7 +388,7 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		await expect(decide.getByTestId('assessment-decision-save')).toBeDisabled()
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-not-on-other-cases
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/woo-case-type/spec.md#scenario-not-on-other-cases
 	test('Assess documents and Woo decision are not offered on another case type', async ({ page }) => {
 		// A throwaway case type of this run stands in for the omgevingsvergunning:
 		// the action is scoped to `caseTypeIdentifier` `woo-verzoek`, and any other type must not show it.

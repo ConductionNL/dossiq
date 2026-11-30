@@ -15,7 +15,7 @@
 	open. A late remedy IS registered (Awb art. 6:11), so that answer is shown
 	before the handler moves on, not hidden behind a navigation.
 
-	@spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 -->
 <template>
 	<NcDialog
@@ -222,12 +222,12 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
 		heading() {
 			return t('dossiq', this.title)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
 		channelOptions() {
 			return this.channels.map((option) => ({
 				id: String(option?.value ?? ''),
@@ -235,7 +235,7 @@ export default {
 			}))
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
 		deadlineDay() {
 			const date = new Date(String(this.lodged?.deadline || ''))
 			return Number.isNaN(date.getTime())
@@ -243,7 +243,7 @@ export default {
 				: date.toLocaleDateString()
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003 */
 		canSave() {
 			return (
 				this.busy === false
@@ -262,7 +262,7 @@ export default {
 		 * Post the lodging once and show what the server answered.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		async save() {
 			this.busy = true
@@ -282,7 +282,7 @@ export default {
 		 * Go to the case the lodging opened.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		open() {
 			const id = String(

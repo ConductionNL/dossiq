@@ -46,9 +46,10 @@ use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
+use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -175,6 +176,20 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwResourceShow|null
 	 */
 	private ?ZgwResourceShow $resourceShow = null;
+
+	/**
+	 * The business rules of a write (built on first use).
+	 *
+	 * @var ZgwWriteRules|null
+	 */
+	private ?ZgwWriteRules $writeRules = null;
+
+	/**
+	 * The delete of one stored object (built on first use).
+	 *
+	 * @var ZgwResourceDestroy|null
+	 */
+	private ?ZgwResourceDestroy $resourceDestroy = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -992,27 +1007,19 @@ class ZgwService implements ZgwServiceInterface {
 	}//end mappingOrRefusal()
 
 	/**
-	 * Ask the business rules about a write.
+	 * The business rules of a write, built on first use.
 	 *
-	 * @param ResourceWrite $write The write, with its body.
-	 * @param RuleFlags     $flags The action and parent state flags.
+	 * @return ZgwWriteRules
 	 *
-	 * @return array The rule result (`valid`, `status`, `enrichedBody`, ...)
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function checkRules(ResourceWrite $write, RuleFlags $flags): array {
-		return $this->businessRulesService->validate(
-			zgwApi: $write->route->api,
-			resource: $write->route->resource,
-			action: $flags->action,
-			body: $write->body,
-			existingObject: $write->existing,
-			objectService: $this->objectService,
-			mappingConfig: $write->mapping,
-			parentCaseTypeDraft: $flags->parentCaseTypeDraft,
-			caseClosed: $flags->caseClosed,
-			hasGeforceerd: $flags->hasGeforceerd
-		);
-	}//end checkRules()
+	private function writeRules(): ZgwWriteRules {
+		if ($this->writeRules === null) {
+			$this->writeRules = new ZgwWriteRules(zgw: $this, rules: $this->businessRulesService, objectService: $this->objectService);
+		}
+
+		return $this->writeRules;
+	}//end writeRules()
 
 	/**
 	 * Validate, store and announce a new object.
@@ -1026,9 +1033,9 @@ class ZgwService implements ZgwServiceInterface {
 		$route = $draft->route;
 		try {
 			$write = $draft->withBody(body: $this->getRequestBody(request: $route->request));
-			$ruleResult = $this->checkRules(write: $write, flags: $flags);
+			$ruleResult = $this->writeRules()->check(write: $write, flags: $flags);
 			if ($ruleResult['valid'] === false) {
-				return $this->ruleRefusal(ruleResult: $ruleResult);
+				return $this->writeRules()->refusal(ruleResult: $ruleResult);
 			}
 
 			return $this->storeCreated(write: $write, ruleResult: $ruleResult);
@@ -1290,9 +1297,9 @@ class ZgwService implements ZgwServiceInterface {
 		$route = $draft->route;
 		try {
 			$write = $draft->withBody(body: $this->getRequestBody(request: $route->request));
-			$ruleResult = $this->checkRules(write: $write, flags: $flags);
+			$ruleResult = $this->writeRules()->check(write: $write, flags: $flags);
 			if ($ruleResult['valid'] === false) {
-				return $this->ruleRefusal(ruleResult: $ruleResult);
+				return $this->writeRules()->refusal(ruleResult: $ruleResult);
 			}
 
 			return $this->storeUpdated(write: $write, data: $this->updatedData(write: $write, ruleResult: $ruleResult + ['patch' => $flags->isPatch()]));
@@ -1399,20 +1406,6 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $englishData;
 	}//end updatedData()
-
-	/**
-	 * The response for a business-rule refusal.
-	 *
-	 * @param array $ruleResult The failed rule result (`status`, `detail`, `invalidParams`)
-	 *
-	 * @return JSONResponse The ZGW validation error
-	 */
-	private function ruleRefusal(array $ruleResult): JSONResponse {
-		return new JSONResponse(
-			data: $this->buildValidationError(ruleResult: $ruleResult),
-			statusCode: $ruleResult['status']
-		);
-	}//end ruleRefusal()
 
 	/**
 	 * The stored object an update or delete acts on, or the answer when it cannot be read.
@@ -1563,35 +1556,23 @@ class ZgwService implements ZgwServiceInterface {
 			return $write;
 		}
 
-		return $this->destroy(write: $write, flags: $flags);
+		return $this->resourceDestroy()->destroy(write: $write, flags: $flags);
 	}//end destroyRoute()
 
 	/**
-	 * Validate and delete a stored object, then announce it.
+	 * The delete of one stored object, built on first use.
 	 *
-	 * @param ResourceWrite $write The write on the stored object.
-	 * @param RuleFlags     $flags The action and parent state flags.
+	 * @return ZgwResourceDestroy
 	 *
-	 * @return JSONResponse The 204, or the refusal
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function destroy(ResourceWrite $write, RuleFlags $flags): JSONResponse {
-		$route = $write->route;
-		try {
-			$ruleResult = $this->checkRules(write: $write, flags: $flags);
-			if ($ruleResult['valid'] === false) {
-				return $this->ruleRefusal(ruleResult: $ruleResult);
-			}
+	private function resourceDestroy(): ZgwResourceDestroy {
+		if ($this->resourceDestroy === null) {
+			$this->resourceDestroy = new ZgwResourceDestroy(zgw: $this, rules: $this->writeRules(), objectService: $this->objectService);
+		}
 
-			$this->objectService->deleteObject(new ObjectDeletion(uuid: $route->uuid));
-		} catch (\Throwable $e) {
-			return $this->storeFailureResponse(error: $e, operation: 'ZGW delete', object: $route->objectLabel());
-		}//end try
-
-		// The object is gone. A notification that fails does not make the delete fail.
-		$this->notifyDeleted(request: $route->request, zgwApi: $route->api, resource: $route->resource, uuid: $route->uuid);
-
-		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
-	}//end destroy()
+		return $this->resourceDestroy;
+	}//end resourceDestroy()
 
 	/**
 	 * Publish the notification of a delete that happened, logging a failure instead of answering it.

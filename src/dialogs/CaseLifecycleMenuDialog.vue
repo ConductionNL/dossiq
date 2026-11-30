@@ -724,7 +724,7 @@ export default {
 		 *
 		 * @param {Array<object>} entries The built menu.
 		 * @return {Array<object>} The entries this page can act on.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		withOwnDialogs(entries) {
 			return entries.filter((entry) => entry.kind !== 'remedy' || String(this.actDialogs?.[entry.id] ?? '') !== '')
@@ -967,7 +967,7 @@ export default {
 		 * @param {object} data The act's response body.
 		 * @param {string} [act] The act that answered.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 		 */
 		sayWhetherTheRequesterWasTold(data, act = '') {
 			const translate = (s) => t('dossiq', s)
