@@ -235,12 +235,13 @@ class ZrcRelatedCasesTest extends TestCase {
 	public function testZgwOnderwerpIsTheCaseLayersSubjectBothWays(): void {
 		$controller = $this->controller(relations: ['c' => [['caseId' => self::UUID_A, 'aardRelatie' => 'subject']]]);
 
-		$this->call($controller, 'applyInboundRelevanteAndereCases', ['caseUuid' => 'c', 'body' => ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_A, 'aardRelatie' => 'onderwerp']]]]);
-		$this->assertSame([['c', self::UUID_A, 'subject']], $this->added);
+		$body = ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_A, 'aardRelatie' => 'onderwerp']]];
+		$this->call(controller: $controller, method: 'applyInboundRelevanteAndereCases', args: ['caseUuid' => 'c', 'body' => $body]);
+		$this->assertSame(expected: [['c', self::UUID_A, 'subject']], actual: $this->added);
 
 		$this->assertSame(
-			[['url' => 'https://nc/zaken/api/v1/zaken/' . self::UUID_A, 'aardRelatie' => 'onderwerp']],
-			$this->call($controller, 'buildRelevanteAndereCases', ['caseData' => ['uuid' => 'c']])
+			expected: [['url' => 'https://nc/zaken/api/v1/zaken/' . self::UUID_A, 'aardRelatie' => 'onderwerp']],
+			actual: $this->call(controller: $controller, method: 'buildRelevanteAndereCases', args: ['caseData' => ['uuid' => 'c']])
 		);
 	}//end testZgwOnderwerpIsTheCaseLayersSubjectBothWays()
 
@@ -255,13 +256,13 @@ class ZrcRelatedCasesTest extends TestCase {
 		$controller = $this->controller(relations: []);
 
 		$refusal = $this->call(
-			$controller,
-			'applyInboundRelevanteAndereCases',
-			['caseUuid' => 'c', 'body' => ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_C, 'aardRelatie' => 'kennis']]]]
+			controller: $controller,
+			method: 'applyInboundRelevanteAndereCases',
+			args: ['caseUuid' => 'c', 'body' => ['relevanteAndereZaken' => [['url' => 'https://z/' . self::UUID_C, 'aardRelatie' => 'kennis']]]]
 		);
 
-		$this->assertSame(400, $refusal->getStatus());
-		$this->assertSame('relevanteAndereZaken.0.aardRelatie', $refusal->getData()['invalidParams'][0]['name']);
-		$this->assertSame('invalid_choice', $refusal->getData()['invalidParams'][0]['code']);
+		$this->assertSame(expected: 400, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'relevanteAndereZaken.0.aardRelatie', actual: $refusal->getData()['invalidParams'][0]['name']);
+		$this->assertSame(expected: 'invalid_choice', actual: $refusal->getData()['invalidParams'][0]['code']);
 	}//end testAnUnknownRelationNatureIsRefusedNotDropped()
 }//end class

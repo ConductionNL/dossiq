@@ -146,9 +146,9 @@ class ZgwPatchMergerTest extends TestCase {
 			mappingConfig: ['zgwResource' => 'zaak', 'reverseMapping' => ['title' => '{{ omschrijving }}']]
 		);
 
-		$this->assertSame('Nieuw', $merged['title']);
-		$this->assertSame(json_encode([['caseId' => 'b', 'aardRelatie' => 'vervolg']]), $merged['relatedCases']);
-		$this->assertSame(['x'], $merged['tags'], 'a real array property still comes back as an array');
+		$this->assertSame(expected: 'Nieuw', actual: $merged['title']);
+		$this->assertSame(expected: json_encode([['caseId' => 'b', 'aardRelatie' => 'vervolg']]), actual: $merged['relatedCases']);
+		$this->assertSame(expected: ['x'], actual: $merged['tags'], message: 'a real array property still comes back as an array');
 	}//end testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings()
 
 	/**

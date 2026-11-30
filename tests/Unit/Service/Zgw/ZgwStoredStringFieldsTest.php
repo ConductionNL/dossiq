@@ -30,21 +30,38 @@ use PHPUnit\Framework\TestCase;
  */
 class ZgwStoredStringFieldsTest extends TestCase {
 
+	/**
+	 * A zaak names the case schema's JSON-encoded string properties.
+	 *
+	 * @return void
+	 */
 	public function testAZaakNamesTheCaseSchemasJsonStrings(): void {
-		$fields = ZgwStoredStringFields::of(mappingConfig: ['zgwResource' => 'zaak']);
+		$fields = (new ZgwStoredStringFields())->fieldsOf(mappingConfig: ['zgwResource' => 'zaak']);
 
-		$this->assertContains('relatedCases', $fields);
-		$this->assertContains('activity', $fields);
+		$this->assertContains(needle: 'relatedCases', haystack: $fields);
+		$this->assertContains(needle: 'activity', haystack: $fields);
 	}//end testAZaakNamesTheCaseSchemasJsonStrings()
 
+	/**
+	 * Each resource reads the JSON strings of its own schema.
+	 *
+	 * @return void
+	 */
 	public function testEachResourceReadsItsOwnSchema(): void {
-		$this->assertSame(['referenceProcess', 'relatedCaseTypes'], ZgwStoredStringFields::of(mappingConfig: ['zgwResource' => 'caseType']));
-		$this->assertSame(['filters'], ZgwStoredStringFields::of(mappingConfig: ['zgwResource' => 'kanaal']));
+		$this->assertSame(expected: ['referenceProcess', 'relatedCaseTypes'], actual: (new ZgwStoredStringFields())->fieldsOf(
+			mappingConfig: ['zgwResource' => 'caseType']
+		));
+		$this->assertSame(expected: ['filters'], actual: (new ZgwStoredStringFields())->fieldsOf(mappingConfig: ['zgwResource' => 'kanaal']));
 	}//end testEachResourceReadsItsOwnSchema()
 
+	/**
+	 * A resource without JSON strings, or without a schema, has none.
+	 *
+	 * @return void
+	 */
 	public function testAResourceWithoutJsonStringsOrWithoutASchemaHasNone(): void {
-		$this->assertSame([], ZgwStoredStringFields::of(mappingConfig: ['zgwResource' => 'status']));
-		$this->assertSame([], ZgwStoredStringFields::of(mappingConfig: ['zgwResource' => 'applicatie']));
-		$this->assertSame([], ZgwStoredStringFields::of(mappingConfig: []));
+		$this->assertSame(expected: [], actual: (new ZgwStoredStringFields())->fieldsOf(mappingConfig: ['zgwResource' => 'status']));
+		$this->assertSame(expected: [], actual: (new ZgwStoredStringFields())->fieldsOf(mappingConfig: ['zgwResource' => 'applicatie']));
+		$this->assertSame(expected: [], actual: (new ZgwStoredStringFields())->fieldsOf(mappingConfig: []));
 	}//end testAResourceWithoutJsonStringsOrWithoutASchemaHasNone()
 }//end class

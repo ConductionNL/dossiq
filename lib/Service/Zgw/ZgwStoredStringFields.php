@@ -49,8 +49,8 @@ final class ZgwStoredStringFields {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
-	public static function of(array $mappingConfig): array {
-		$setting = self::schemaSettingOf(zgwResource: (string)($mappingConfig['zgwResource'] ?? ''));
+	public function fieldsOf(array $mappingConfig): array {
+		$setting = $this->schemaSettingOf(zgwResource: (string)($mappingConfig['zgwResource'] ?? ''));
 		if ($setting === null) {
 			return [];
 		}
@@ -61,7 +61,7 @@ final class ZgwStoredStringFields {
 		}
 
 		return array_values(array_unique($fields));
-	}//end of()
+	}//end fieldsOf()
 
 	/**
 	 * The schema setting of the default mapping for a ZGW resource.
@@ -70,7 +70,7 @@ final class ZgwStoredStringFields {
 	 *
 	 * @return string|null The setting key, or null when the resource has none.
 	 */
-	private static function schemaSettingOf(string $zgwResource): ?string {
+	private function schemaSettingOf(string $zgwResource): ?string {
 		foreach (DefaultMappingTables::BY_RESOURCE as $entry) {
 			if (($entry['mapping']['zgwResource'] ?? null) === $zgwResource) {
 				return $entry['schemaSetting'];
