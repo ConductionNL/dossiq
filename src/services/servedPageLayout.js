@@ -27,7 +27,8 @@
  * 🔴 OPTIONAL BY DESIGN. Without buildiq, with no layout for the case, with a
  * read that failed, or with a panel this module does not know, the page config
  * is returned untouched: the manifest stands, as on an instance without
- * buildiq.
+ * buildiq. Without buildiq the leaf is not asked at all: OpenRegister would
+ * answer every case page with a 404 for an app that is not there.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -35,11 +36,30 @@
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
  */
 
+import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
+
+/** The apps that answer the leaf: buildiq, and its old id openbuild. */
+export const PAGE_LAYOUT_APPS = Object.freeze(['buildiq', 'openbuild'])
+
+/**
+ * Whether an app that serves page layouts is enabled for the current user.
+ *
+ * Without one, OpenRegister answers the leaf with a 404 on every case the
+ * reader opens, so the page does not ask at all.
+ *
+ * @param {Array<string>} [apps] The app ids that answer the leaf.
+ * @return {boolean}
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function isPageLayoutServed(apps = PAGE_LAYOUT_APPS) {
+	return apps.some((app) => Boolean(useAppStatus(app).enabled.value))
+}
 
 /** The placements buildiq serves for the task list. */
 export const TASK_PANEL_PLACEMENTS = Object.freeze(['side', 'tab', 'none'])
@@ -58,6 +78,9 @@ export async function fetchServedPageLayout(target, leaf = PAGE_LAYOUT_LEAF) {
 	const schema = target?.schema
 	const objectId = target?.objectId
 	if (![register, schema, objectId, leaf].every((value) => typeof value === 'string' && value !== '')) {
+		return null
+	}
+	if (!isPageLayoutServed()) {
 		return null
 	}
 	try {

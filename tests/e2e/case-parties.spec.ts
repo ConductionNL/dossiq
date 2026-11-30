@@ -72,6 +72,17 @@ const OTHER_PARTICIPANT = `${RUN_PREFIX}-other-case-person`
 const TYPED_PARTICIPANT = `${RUN_PREFIX}-typed-person`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
 
+/**
+ * The parties the Roles card lists. Board DqZaakBetrokkenen "Rollen" draws the
+ * case's OpenRegister party links (`/parties` of the case), grouped by role:
+ * an applicant, and a representative who acts for the applicant until a date.
+ * The third is linked to ANOTHER case and must stay off this one.
+ */
+const APPLICANT_NAME = `${RUN_PREFIX} Aanvrager BV`
+const REPRESENTATIVE_NAME = `${RUN_PREFIX} Gemachtigde BV`
+const OTHER_PARTY_NAME = `${RUN_PREFIX} Andere zaak BV`
+const REPRESENTATION_UNTIL = '2026-12-31'
+
 const DELEGATE_FROM = '2026-05-01T00:00:00+00:00'
 const DELEGATE_UNTIL = '2026-07-31T00:00:00+00:00'
 
@@ -147,6 +158,47 @@ async function seedRole(
 				}),
 	})
 	return objectId(created)
+}
+
+/**
+ * Seed an organisation as a party record.
+ *
+ * @param tradeName The name the Roles card shows.
+ * @param kvkNumber An eight-digit CoC number.
+ * @return The party's uuid.
+ */
+async function seedParty(tradeName: string, kvkNumber: string): Promise<string> {
+	return objectId(await createObject(api, token, 'kvkCompany', { tradeName, kvkNumber }))
+}
+
+/**
+ * Give a party a role on a case, through OpenRegister's party route.
+ *
+ * @param onCase    The case.
+ * @param partyUuid The party.
+ * @param role      The role code (`aanvrager`, `gemachtigde`, ...).
+ * @param period    Optional end of the link, and whether it is the primary party.
+ * @param period.validUntil The date the link ends.
+ * @param period.primary    Whether the case is filed against this party.
+ */
+async function linkParty(
+	onCase: string,
+	partyUuid: string,
+	role: string,
+	period: { validUntil?: string; primary?: boolean } = {},
+): Promise<void> {
+	const res = await api.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${onCase}/parties`,
+		{
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: { partyUuid, role, ...period },
+		},
+	)
+	expect(res.status(), `link ${role} -> ${res.status()} ${await res.text()}`).toBe(201)
 }
 
 /**
@@ -341,51 +393,80 @@ test.describe('Case detail — the Parties tab', () => {
 			handlerTypeId,
 			OTHER_PARTICIPANT,
 		)
+
+		// The party model the Roles card reads: organisations as party
+		// records, linked to the case in a role. The representative's link
+		// ends on a date, and a role row names whom they act for
+		// (`representedParty`), which is where the card's pill comes from.
+		const [applicant, representative, otherParty] = await Promise.all([
+			seedParty(APPLICANT_NAME, '90000001'),
+			seedParty(REPRESENTATIVE_NAME, '90000002'),
+			seedParty(OTHER_PARTY_NAME, '90000003'),
+		])
+		await linkParty(partiesCaseId, applicant, 'aanvrager', { primary: true })
+		await linkParty(partiesCaseId, representative, 'gemachtigde', {
+			validUntil: REPRESENTATION_UNTIL,
+		})
+		await linkParty(otherCaseId, otherParty, 'aanvrager')
+		await createObject(api, token, 'role', {
+			name: `${RUN_PREFIX} representation`,
+			roleType: advisorTypeId,
+			case: partiesCaseId,
+			participant: representative,
+			representedParty: applicant,
+		})
 	})
 
 	test.afterAll(async () => {
 		if (!api) return
-		// Roles, role types and the team. The cases are archival and
-		// cannot be removed by a user; they carry the family prefix, so
-		// global-setup's residue sweep takes them before the next run rather
-		// than this teardown failing on a 403 it was never going to win.
-		await cleanupRunObjects(api, token, ['role', 'roleType'])
+		// Roles, role types, party records and the team. The cases are
+		// archival and cannot be removed by a user; they carry the family
+		// prefix, so global-setup's residue sweep takes them before the next
+		// run rather than this teardown failing on a 403 it was never going
+		// to win.
+		await cleanupRunObjects(api, token, ['role', 'roleType', 'kvkCompany'])
 		await removeTeams(api)
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/roles-decisions/spec.md#parties-visible-on-the-case
 	// @e2e roles-decisions::parties-visible-on-the-case
-	test('the tab lists this case parties with their delegation, and not another case one', async ({
+	test('the tab lists this case parties with their representation, and not another case one', async ({
 		page,
 	}) => {
 		const widget = await openPartiesTab(page, partiesCaseId)
 
-		const rows = widget.locator('tbody tr')
-		await expect(rows).toHaveCount(2, { timeout: 20_000 })
+		// One ruled row per party, grouped by role (board DqZaakBetrokkenen
+		// "Rollen"). The parties are named by the trade names this spec wrote.
+		const parties = widget.locator('[data-testid="cn-object-parties-party"]')
+		await expect(parties).toHaveCount(2, { timeout: 20_000 })
 
-		// The delegated party: participant, delegate and the end of the
-		// delegation window all read off one row. The role-type cell renders
-		// the reference's uuid until nextcloud-vue renders label fields for
-		// $ref columns (triage #8), so the row is identified by its
-		// participant, which is data this spec wrote.
-		const handler = rows.filter({ hasText: HANDLER_PARTICIPANT })
-		await expect(handler).toHaveCount(1)
-		await expect(handler).toContainText(DELEGATE_PARTICIPANT)
-		// The YEAR of the delegation end, which proves the cell is bound
-		// without pinning a locale's date format.
-		await expect(handler).toContainText(/2026/)
+		// The representative sits under its role and ends its row with the
+		// pill naming when the authorisation ends. The pill's date is the
+		// board's short date, so its words are asserted, not a locale format.
+		const representative = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="gemachtigde"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(representative).toHaveCount(1)
+		await expect(representative).toContainText(REPRESENTATIVE_NAME)
+		await expect(
+			representative.locator('[data-testid="cn-object-parties-until"]'),
+		).toContainText(/Authorisation until|Machtiging tot/)
 
-		// The party with no delegate: present, and not carrying the other
-		// row's delegate.
-		const advisor = rows.filter({ hasText: ADVISOR_PARTICIPANT })
-		await expect(advisor).toHaveCount(1)
-		await expect(advisor).not.toContainText(DELEGATE_PARTICIPANT)
+		// The applicant acts for nobody, so it carries no such pill.
+		const applicant = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="aanvrager"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(applicant).toHaveCount(1)
+		await expect(applicant).toContainText(APPLICANT_NAME)
+		await expect(
+			applicant.locator('[data-testid="cn-object-parties-until"]'),
+		).toHaveCount(0)
 
 		// The other case's party exists and is filtered out. Without the
-		// filter this widget would list every role on the instance, which on a
-		// demo-seeded install still looks plausible.
-		await expect(widget.getByText(OTHER_PARTICIPANT)).toHaveCount(0)
+		// object scope this card would list every link on the instance,
+		// which on a demo-seeded install still looks plausible.
+		await expect(widget.getByText(OTHER_PARTY_NAME)).toHaveCount(0)
 	})
 
 	// No citation, on purpose. This test used to carry
@@ -533,7 +614,7 @@ test.describe('Case detail — the Parties tab', () => {
 			.click()
 
 		await dialog
-			.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan)$/ })
+			.getByRole('button', { name: /^(Add|Toevoegen|Create|Save|Aanmaken|Opslaan)$/ })
 			.click()
 
 		// The SAVED OBJECT, not the prefilled field. `props` seeding the case
@@ -552,9 +633,16 @@ test.describe('Case detail — the Parties tab', () => {
 		expect(String(stored.participant)).toBe(TYPED_PARTICIPANT)
 		expect(String(stored.roleType)).toBe(advisorTypeId)
 
+		// The Roles card draws the case's party links, and this form writes a
+		// role row, which nothing turns into a link (PersonLinkListener maps
+		// links onto role rows, not back). So this reads red until the header
+		// action and the card agree on one write: see the PR that made the
+		// card the party model.
 		const widget = await openPartiesTab(page, formCaseId)
 		await expect(
-			widget.locator('tbody tr').filter({ hasText: TYPED_PARTICIPANT }),
+			widget
+				.locator('[data-testid="cn-object-parties-party"]')
+				.filter({ hasText: TYPED_PARTICIPANT }),
 		).toHaveCount(1, { timeout: 20_000 })
 	})
 
@@ -628,23 +716,24 @@ test.describe('Case detail — the Parties tab', () => {
 		const roles = page.locator('[data-testid="cn-object-parties"]')
 		await expect(roles).toBeVisible({ timeout: 20_000 })
 
-		// This case has role rows and no PARTY links, so the honest answer is
-		// the empty state. What must never appear is the empty state beside a
-		// party: that is the ordering bug and the failed-read bug at once.
+		// This case has party links, the applicant marked primary (the empty
+		// case is the empty-state test above). The rows are awaited rather
+		// than counted once: a count taken while the card still loads reads 0.
+		// What must never appear is the empty state beside a party: that is
+		// the ordering bug and the failed-read bug at once.
 		const parties = roles.locator('[data-testid="cn-object-parties-party"]')
-		const count = await parties.count()
-		if (count === 0) {
-			await expect(roles).toContainText(
-				/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
-			)
-			return
-		}
+		await expect(parties.first()).toBeVisible({ timeout: 20_000 })
+		await expect(roles).not.toContainText(
+			/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
+		)
 
-		// A case that does have parties: the first one carries the primary
-		// badge, and it is the first party in the first role group.
+		// The first party is the applicant this spec marked primary. The board
+		// look (DqZaakBetrokkenen "Rollen") says so in the row's meta line,
+		// "Primary party · requester", not in a separate badge.
+		await expect(parties.first()).toContainText(APPLICANT_NAME)
 		await expect(
-			parties.first().locator('[data-testid="cn-object-parties-primary"]'),
-		).toHaveCount(1)
+			parties.first().locator('[data-testid="cn-object-parties-meta"]'),
+		).toContainText(/^(Primary party|Hoofdbetrokkene)\b/)
 	})
 
 	// --- The generic Gemachtigde role type, row 5.8. ---
