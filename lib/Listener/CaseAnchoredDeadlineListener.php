@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Listener\Support\ReadsCaseWrites;
 use OCA\Dossiq\Service\Support\ReferenceId;
@@ -64,19 +65,30 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 	private const PAYLOAD_CHECK = 'anchored deadline listener';
 
 	/**
+	 * The rule's arithmetic, with the term-end roll.
+	 *
+	 * @var AnchoredDeadline
+	 */
+	private readonly AnchoredDeadline $deadlines;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface  $settingsService Schema slug bridge.
 	 * @param CaseTypeResolverInterface $resolver        The effective case type, with an inherited rule.
 	 * @param LoggerInterface           $logger          Structured logger.
-	 * @param AnchoredDeadline          $deadlines       The rule's arithmetic.
+	 * @param TermijnTimerServiceInterface|null $calendar  The term-end roll a rule with
+	 *        `rollToWorkingDay` goes through.
+	 *
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
-		private readonly AnchoredDeadline $deadlines = new AnchoredDeadline(),
+		?TermijnTimerServiceInterface $calendar = null,
 	) {
+		$this->deadlines = new AnchoredDeadline(calendar: $calendar);
 	}//end __construct()
 
 	/**

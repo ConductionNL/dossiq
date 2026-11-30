@@ -12,10 +12,10 @@
  */
 
 import { conditionSentence } from '@conduction/nextcloud-vue'
-import { resolveTranslatable } from '../utils/i18nResolver.js'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { resolveTranslatable } from '../utils/i18nResolver.js'
 
 /** The editor field that stands for the case's status. */
 export const STATUS_FIELD = 'status'
