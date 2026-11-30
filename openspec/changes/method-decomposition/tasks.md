@@ -2970,3 +2970,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ZrcDestroyCascadeScopeTest`, `ZrcShowDestroyTest`, `ZrcControllerCoverageTest`. Own test:
         `tests/Unit/Controller/Support/ZrcCaseRemovalTest` (4), seen red with `nog_te_archiveren` no longer passing.
         `tests/Unit/Controller` and `tests/Unit/Service/Zgw` (3,137) green after.
+  - [x] 8gl `ZrcController` (the same five class-level suppressions; 1,747 lines). The besluiten of a zaak
+        (GET /zaken/{uuid}/besluiten) leave it: the stored besluiten searched by the zaak's uuid in `case`, each mapped
+        outbound with the besluiten base URL, or the 500 that does not carry its message. They move unchanged to
+        `Controller/Support/ZrcCaseDecisions`, over the same `MapsZgwRows` row mapping and error answer; the JWT,
+        store and mapping checks of `zaakbesluitenIndex()` stay. 1,747 lines to 1,700. phpmd: no new finding under both
+        rulesets. Characterisation, green on the old controller first and unchanged after: `ZrcCaseListsTest`,
+        `ZrcControllerContractTest`. Own test: `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (2), seen red (with
+        `ZrcCaseListsTest`) with the search keyed on `zaak` instead of `case`.
