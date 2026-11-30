@@ -36,6 +36,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -167,15 +168,9 @@ test.describe('A planned follow-up that repeats', () => {
 	 * @param page The Playwright page.
 	 */
 	const relatedSection = async (page: any) => {
-		const strip = page.locator('.cn-tabs-widget')
-		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip
-			.getByRole('tab', { name: /^(Related|Gerelateerd)/ })
-			.first()
-			.click()
-		return strip.locator(
-			'.cn-tabs__content > [role="tabpanel"]:not([hidden]) [data-testid="cn-section-case-related"]',
-		)
+		// Related is not one of the five tabs on the strip (REQ-CDV-16): it
+		// sits under More, which openCasePanel goes through.
+		return await openCasePanel(page, 'relatedCases')
 	}
 
 	// @e2e openspec/specs/workflow-definition-engine/spec.md#a-yearly-inspection-is-planned-once
@@ -195,9 +190,9 @@ test.describe('A planned follow-up that repeats', () => {
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 		await expect(dialog.getByTestId('case-plan-recurrence')).toBeVisible()
 
-		// Ends appears only once a repeat is chosen: "ends after 3" says
-		// nothing about a case that happens once.
-		await expect(dialog.getByTestId('case-plan-end')).toHaveCount(0)
+		// Ends is offered beside Repeat but cannot be set until a repeat is
+		// chosen: "ends after 3" says nothing about a case that happens once.
+		await expect(dialog.getByTestId('case-plan-end').locator('input').first()).toBeDisabled()
 		await page.getByTestId('case-plan-cancel').click()
 		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
 
@@ -332,7 +327,8 @@ test.describe('A planned follow-up that repeats', () => {
 				urgency: 'medium',
 				intakeChannel: 'website',
 				startDate: new Date().toISOString().slice(0, 10),
-				relatedCases: [cases.occurrences],
+				// One related case: `case.relatedCases` is a single reference.
+				relatedCases: cases.occurrences,
 				handoffSource: `planned-series:${flowId}`,
 			})
 			occurrences.push(objectId(row))

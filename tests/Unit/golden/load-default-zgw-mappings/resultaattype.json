@@ -9,8 +9,8 @@
         "uuid": "{{ _uuid }}",
         "omschrijving": "{{ name }}",
         "omschrijvingGeneriek": "{{ genericDescription }}",
-        "notes": "{{ description }}",
-        "caseType": "{{ _baseUrl | replace({\"catalogi/v1/resultaattypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "toelichting": "{{ description }}",
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/resultaattypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
         "archiefnominatie": "{{ archivalAction }}",
         "archiefactietermijn": "{{ archivalPeriod }}",
         "brondatumArchiefprocedure": "{{ sourceDateArchiveProcedure | json_encode }}",
@@ -44,7 +44,7 @@
         "selectielijstklasse"
     ],
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         }

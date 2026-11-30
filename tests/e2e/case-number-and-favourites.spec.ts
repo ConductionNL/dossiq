@@ -316,7 +316,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 		await dismissSupportDialog(page)
 
 		const row = page
-			.getByRole('row', { name: new RegExp(`favourite rowStar`) })
+			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite rowStar`) })
 			.first()
 		await expect(row).toBeVisible()
 

@@ -129,7 +129,9 @@ test.describe('One personal queue', () => {
 
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		await invokeFlowTask(api, token, tasks.closing, 'claim')
+		// The task is seeded with its assignee, so it is already the person's:
+		// the engine refuses a claim on it (409, "not claimable") and
+		// completes it as it stands.
 		await invokeFlowTask(api, token, tasks.closing, 'complete')
 		await api.dispose()
 
@@ -157,10 +159,9 @@ test.describe('One personal queue', () => {
 			item.getByRole('button', { name: /remove|dismiss|verwijder/i }),
 		).toHaveCount(0)
 
-		await page
-			.getByTestId('cn-work-queue-group-assigned-cases')
-			.getByRole('button', { name: /hide until tomorrow|verberg tot morgen/i })
-			.click()
+		// The group's own Hide until tomorrow control, drawn beside the group
+		// (CnWorkQueue `cn-work-queue-hide-<group>`), not inside it.
+		await page.getByTestId('cn-work-queue-hide-assigned-cases').click()
 
 		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toHaveCount(0)
 		await expect(page.getByTestId('cn-work-queue-show-assigned-cases')).toBeVisible()
@@ -301,9 +302,10 @@ test.describe('One personal queue', () => {
 		const cases = await page.request.get(
 			`/index.php/apps/openregister/api/objects/dossiq/case?_search=${encodeURIComponent(RUN_PREFIX + ' call the applicant back')}`,
 		)
-		expect(JSON.stringify(await cases.json())).not.toContain(
-			'call the applicant back',
-		)
+		// Read the RESULTS: the listing echoes its own `_search` back under
+		// `@self.query`, so the whole body always contains the words.
+		const found = ((await cases.json()).results ?? []).map((row: any) => String(row.title ?? ''))
+		expect(found.join('\n')).not.toContain('call the applicant back')
 	})
 
 	// @e2e openspec/specs/my-work/spec.md#a-personal-triage-lane-on-a-shared-case

@@ -10,7 +10,7 @@
         "zaak": "{{ _baseUrl | replace({\"zaken/v1/klantcontacten\": \"zaken/v1/zaken\"}) }}/{{ case }}",
         "datumtijd": "{{ contactDateTime }}",
         "kanaal": "{{ channel }}",
-        "subject": "{{ subject }}",
+        "onderwerp": "{{ subject }}",
         "initiator": "{{ initiator }}"
     },
     "reverseMapping": {

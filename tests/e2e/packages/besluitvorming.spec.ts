@@ -21,7 +21,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{
@@ -132,9 +132,8 @@ test.describe('package besluitvorming', () => {
 			await expect(
 				detail.getByText(caseType.title, { exact: true }).first(),
 			).toBeVisible()
-			await expect(detail.getByText(caseType.flow).first()).toBeVisible({
-				timeout: 30_000,
-			})
+			// The flow under Versions: the case type is usable, not just stored.
+			await expectFlowUnderVersions(page, ids[0], caseType.flow)
 		}
 
 		const second = await install(page, 'besluitvorming')

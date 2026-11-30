@@ -124,6 +124,68 @@ final class AdviceRequestFilingTest extends TestCase {
 	}//end testTheSavedRequestCarriesItsDecisionReference()
 
 	/**
+	 * A store that answers the saved entity, as OpenRegister does, still yields the record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#the-same-date-through-every-write-path-stores-one-value
+	 */
+	public function testAnEntityAnswerIsReadAsTheRecord(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->expects($this->once())->method('raiseAdviceDecision')
+			->with('adviesAanvraag', 'advice-2', $this->anything())
+			->willReturn('decision-8');
+
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The stored object as OpenRegister serialises it.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'advice-2', 'deadline' => '2028-01-31', '@self' => ['id' => 'advice-2']];
+			}//end jsonSerialize()
+		};
+		$saves = [];
+		$store = new class ($entity, $saves) {
+			/**
+			 * Constructor.
+			 *
+			 * @param object            $entity The entity the first save answers.
+			 * @param array<int, mixed> $saves  The recorded saves, by reference.
+			 */
+			public function __construct(private object $entity, private array &$saves) {
+			}//end __construct()
+
+			/**
+			 * Record a save and answer the entity.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The save options.
+			 *
+			 * @return object
+			 */
+			public function saveObject(array $object, object $options): object {
+				$this->saves[] = $object;
+				return $this->entity;
+			}//end saveObject()
+		};
+
+		$saved = $this->filing(delegation: $delegation)->file(
+			advice: [
+				'objectService' => $store,
+				'register' => 'reg',
+				'data' => [],
+				'payload' => ['case' => 'case-1', 'advisor' => 'alice', 'deadline' => '2028-01-31'],
+			]
+		);
+
+		self::assertSame(expected: '2028-01-31', actual: $saved['deadline']);
+		self::assertSame(expected: 'decision-8', actual: $saves[1]['decisionRef']);
+		self::assertArrayNotHasKey(key: '@self', array: $saves[1]);
+	}//end testAnEntityAnswerIsReadAsTheRecord()
+
+	/**
 	 * A decidesk that does not answer fails the filing closed, and no reference is stored.
 	 *
 	 * @return void

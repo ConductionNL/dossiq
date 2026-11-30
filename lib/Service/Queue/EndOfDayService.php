@@ -60,6 +60,11 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	private const NOTES = 'OCA\\OpenRegister\\Files\\Service\\NoteService';
 
 	/**
+	 * The timeline: it knows which notes are the text of a written entry.
+	 */
+	private const TIMELINE = 'OCA\\OpenRegister\\Notifications\\Service\\Timeline\\TimelineWriteService';
+
+	/**
 	 * How many items "First thing tomorrow" lists.
 	 */
 	private const TOMORROW_LIMIT = 2;
@@ -334,7 +339,9 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$latest = null;
 		foreach ($list as $note) {
 			$created = (string)($note['createdAt'] ?? '');
-			if ($this->isOtherNote(note: $note, created: $created, day: $day) === true) {
+			if ($this->isOtherNote(note: $note, created: $created, day: $day) === true
+				|| $this->isWrittenEntry(note: $note) === true
+			) {
 				continue;
 			}
 
@@ -358,6 +365,40 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	private function isOtherNote(mixed $note, string $created, ReaderDay $day): bool {
 		return (($note['actorId'] ?? '') !== $day->userId || $this->isToday(moment: $created, day: $day) === false);
 	}//end isOtherNote()
+
+	/**
+	 * Whether a note is the text of an entry the app wrote, not a note the reader typed.
+	 *
+	 * A timeline entry (a term that started, a status move) is stored by
+	 * OpenRegister as a note under the acting user, so on the notes list it
+	 * looks like that user's own note of today: a case its creator opened
+	 * today was filed under Recorded today by the "Deadline started when the
+	 * case was created" entry alone (found live 30 Nov 2026). The note's
+	 * timeline record tells the two apart: a typed note's record has no kind,
+	 * a written entry's names the kind it was written as. When the timeline
+	 * cannot be asked, the note counts as typed, as it did before.
+	 *
+	 * @param mixed $note The note.
+	 *
+	 * @return bool True when the note is a written timeline entry.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	private function isWrittenEntry(mixed $note): bool {
+		$noteId = (int)($note['id'] ?? 0);
+		$timeline = $this->settings->getOpenRegisterClass(class: self::TIMELINE);
+		if ($noteId <= 0 || $timeline === null || method_exists($timeline, 'entryForNote') === false) {
+			return false;
+		}
+
+		try {
+			$entry = $timeline->entryForNote($noteId);
+			return $entry !== null && trim((string)($entry->getKind() ?? '')) !== '';
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: the timeline record of note ' . $noteId . ' could not be read: ' . $e->getMessage());
+			return false;
+		}
+	}//end isWrittenEntry()
 
 	/**
 	 * The items the reader did not open today whose term ends by tomorrow, soonest first.

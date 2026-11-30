@@ -22,9 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
+use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
 use OCA\Dossiq\Service\TermijnService;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -173,6 +176,45 @@ class DependentTermOfferGoldenTest extends TestCase {
 	}//end testTheOfferIsWrittenWhole()
 
 	/**
+	 * The offer is written as the person who moved the term, else as the background account.
+	 *
+	 * OpenRegister's engine refuses a create with no acting identity, so a
+	 * null actor meant no offer ever landed on a live instance.
+	 *
+	 * @return void
+	 */
+	public function testTheOfferIsWrittenAsTheMoverOrTheServiceAccount(): void {
+		$wait = ['property' => 'blockingCases'];
+		$this->store->method('relationRows')->willReturn([['id' => 'case-b', 'relation' => $wait]]);
+		$this->terms->method('getTermijnInstanceForZaak')->willReturn(['id' => 'term-b', 'status' => 'lopend']);
+		$actors = [];
+		$this->tasks->method('mirrorImport')->willReturnCallback(
+			static function (array $task, string $caseId, ?string $actor) use (&$actors): string {
+				$actors[] = $actor;
+				return 'engine-1';
+			}
+		);
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('ann');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$account = $this->createMock(BackgroundServiceAccount::class);
+		$account->method('configuredUserId')->willReturn('dossiq-bg');
+		$this->offer(userSession: $session, serviceAccount: $account)->offer(sourceCaseId: 'case-a', sourceTitle: '', daysImpact: 3);
+
+		$nobody = $this->createMock(IUserSession::class);
+		$nobody->method('getUser')->willReturn(null);
+		$this->offer(userSession: $nobody, serviceAccount: $account)->offer(sourceCaseId: 'case-a', sourceTitle: '', daysImpact: 3);
+
+		$unset = $this->createMock(BackgroundServiceAccount::class);
+		$unset->method('configuredUserId')->willReturn('');
+		$this->offer(userSession: $nobody, serviceAccount: $unset)->offer(sourceCaseId: 'case-a', sourceTitle: '', daysImpact: 3);
+
+		$this->assertSame(['ann', 'dossiq-bg', null], $actors);
+	}//end testTheOfferIsWrittenAsTheMoverOrTheServiceAccount()
+
+	/**
 	 * The later title of a deduplicated case wins, and a named source is used in the text.
 	 *
 	 * @return void
@@ -308,7 +350,7 @@ class DependentTermOfferGoldenTest extends TestCase {
 	 *
 	 * @return DependentTermOffer The service under test.
 	 */
-	private function offer(): DependentTermOffer {
+	private function offer(?IUserSession $userSession = null, ?BackgroundServiceAccount $serviceAccount = null): DependentTermOffer {
 		$logged = &$this->logged;
 		$logger = new class ($logged) extends AbstractLogger {
 			/**
@@ -346,7 +388,9 @@ class DependentTermOfferGoldenTest extends TestCase {
 			terms: $this->terms,
 			extension: $this->extension,
 			tasks: $this->tasks,
-			logger: $logger
+			logger: $logger,
+			userSession: $userSession,
+			serviceAccount: $serviceAccount
 		);
 	}//end offer()
 }//end class

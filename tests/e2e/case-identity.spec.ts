@@ -39,7 +39,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { openCasePanel } from './helpers/case-panels.ts'
+import { openCasePanel, openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -49,6 +49,7 @@ import {
 	REGISTER,
 	RUN_PREFIX,
 	showObject,
+	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
@@ -129,35 +130,20 @@ async function openCase(page: Page, caseId: string): Promise<void> {
 }
 
 /**
- * Open the case sidebar and return it.
- *
- * @param page The Playwright page.
- */
-async function openSidebar(page: Page): Promise<Locator> {
-	const toggle = page.locator('.app-sidebar__toggle')
-	if (await toggle.isVisible()) await toggle.click()
-	const sidebar = page.locator('.app-sidebar')
-	await expect(sidebar).toBeVisible({ timeout: 15_000 })
-	return sidebar
-}
-
-/**
  * Open the object metadata panel and return the dialog.
  *
- * There is no page widget for it. CnObjectDataWidget puts a Metadata item in
- * its overflow Actions menu, and the panel opens from there, which is the
+ * There is no page widget for it. The open tab's data widget publishes its
+ * Metadata item to the tab strip's Actions menu (a tab panel carries no
+ * Actions band of its own), and the panel opens from there, which is the
  * whole point: `@self` facts are read on demand rather than taking permanent
  * space on the detail page.
  *
  * @param page The Playwright page.
  */
 async function openMetadataPanel(page: Page): Promise<Locator> {
-	// The terms card is a data widget, so it carries the actions menu. Scoping
-	// to it rather than to the page matters: several widgets on this page carry
-	// an actions menu and a bare menu locator is a strict mode violation.
-	const terms = page.locator('[aria-label="case-terms"]')
-	await expect(terms).toBeVisible({ timeout: 30_000 })
-	await terms.getByRole('button', { name: /actions/i }).click()
+	const strip = page.locator('.cn-tabs-widget')
+	await expect(strip).toBeVisible({ timeout: 30_000 })
+	await strip.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
 
 	await page.getByRole('menuitem', { name: /^(Metadata|Metagegevens)$/ }).click()
 
@@ -315,13 +301,16 @@ test.describe('Case identity', () => {
 		await expect(option).toBeVisible({ timeout: 20_000 })
 		await option.click()
 
-		await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+		await dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ }).click()
 		await expect(page).toHaveURL(/\/cases\/[^/?#]+$/, { timeout: 30_000 })
 
 		const filed = (await listObjects(api, 'case', { title })).find(
 			(row: any) => row.title === title,
 		)
 		expect(filed, 'the form should have filed a case').toBeTruthy()
+		// The form filed it, not a fixture, so the teardown ledger does not
+		// know it: track it, or it survives and holds the case type.
+		trackCreatedObject('case', objectId(filed))
 
 		const year = String(filed.startDate ?? '').slice(0, 4)
 		const sequence = sequenceOf(filed.identifier, year)
@@ -347,7 +336,7 @@ test.describe('Case identity', () => {
 		page,
 	}) => {
 		await openCase(page, tagCaseId)
-		const sidebar = await openSidebar(page)
+		const sidebar = await openCaseSidebar(page)
 
 		// By id, not by label: NcAppSidebarTab renders `#tab-button-<id>` for
 		// the manifest tab id, which is the same in every language.
@@ -361,7 +350,9 @@ test.describe('Case identity', () => {
 		const cell = panel.locator('.cn-object-data-widget__cell')
 		await expect(cell).toHaveCount(1)
 
-		await cell.getByRole('button', { name: /^Click to edit |^Edit | bewerken$/ }).click()
+		// The value is the button: its name is the value, then the hint
+		// ("— Edit Tags"), so the verb is not at the start.
+		await cell.getByRole('button', { name: /(^|\s)(Click to edit|Edit) Tags$| bewerken$/ }).click()
 		const editor = panel.locator('.cn-object-data-widget__editor')
 		await expect(editor).toBeVisible({ timeout: 15_000 })
 
@@ -421,7 +412,7 @@ test.describe('Case identity', () => {
 			.toContain(TYPED_TAG)
 
 		await page.reload()
-		const reopened = await openSidebar(page)
+		const reopened = await openCaseSidebar(page)
 		await reopened.locator('#tab-button-tags').click()
 		await expect(
 			reopened.locator('[data-testid="cn-object-sidebar-tab-tags"]'),
@@ -466,27 +457,22 @@ test.describe('Case identity', () => {
 		).toHaveCount(2, { timeout: 20_000 })
 
 		// And the filter is reachable without hand-writing a URL: `tags` is
-		// `facetable`, so the index sidebar builds a Tags control from the
-		// schema.
-		// 🔴 BY THE FILTER'S OWN CLASS, NOT BY TEXT. Three separate elements in
-		// this sidebar say exactly "Tags", and a bare getByText is a strict
-		// mode violation that reports "resolved to 3 elements" rather than
-		// anything about the filter:
-		//
-		//   .cn-index-sidebar__filter-label   the filter label, what is meant
-		//   label.select__label               that filter's own NcSelect label
-		//   .checkbox-content__text           the Columns picker checkbox
-		//
-		// All three are correct, and they arrived together the moment `tags`
-		// became facetable and gained a column. The assertion has to say which
-		// one it means. `CnIndexSidebar.vue` renders the first as
-		// `<span class="cn-index-sidebar__filter-label">{{ filter.label }}</span>`.
-		const sidebar = await openSidebar(page)
+		// `facetable`, so the list's side panel offers it. The facets live on
+		// the side panel's Search tab, which opens from the Filter button, and
+		// each facet value is a checkbox labelled with the value and its count
+		// (as archived-cases-leave-the-lenses reaches its case-type facet).
+		const panel = page.locator('.cn-index-sidebar-panel')
+		if (!(await panel.isVisible())) {
+			await page.getByTestId('cn-actions-bar-filter-button').click()
+		}
+		await expect(panel, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+		await panel.locator('#tab-button-search-tab').click()
 		await expect(
-			sidebar
-				.locator('.cn-index-sidebar__filter-label')
-				.filter({ hasText: /^(Tags|Labels)$/ }),
-		).toBeVisible({ timeout: 15_000 })
+			panel.getByRole('checkbox', {
+				name: new RegExp(`^${FILTER_TAG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`),
+			}),
+			'the side panel offers the tag as a filter',
+		).toBeVisible({ timeout: 30_000 })
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#the-blocks-read-the-type-and-the-case
@@ -509,6 +495,9 @@ test.describe('Case identity', () => {
 		// lead time and a legal basis are.
 		const terms = page.locator('[aria-label="case-terms"]')
 		await expect(terms).toBeVisible({ timeout: 30_000 })
+		// A grid cell below the fold mounts its widget when it scrolls into
+		// view; until then it is an empty pending cell.
+		await terms.scrollIntoViewIfNeeded()
 		await expect(terms).toContainText(PROCESSING_DEADLINE)
 		await expect(terms).toContainText(LEGAL_BASIS)
 
@@ -579,42 +568,39 @@ test.describe('Case identity', () => {
 		// blank here; REQ-CM-27 now states the guarantee over any archival
 		// fact instead.
 		//
-		// WHAT IS GENUINELY ABSENT. `recordState` resolves to null on every
-		// case, because nothing writes an archiefstatus until something
-		// actually happens to the record. So Record state is the fact this
-		// case does not carry, and it is the one that proves the guarantee.
+		// WHAT IS GENUINELY ABSENT. Since OpenRegister resolves a record
+		// state for every object ("Active" until something happens to the
+		// record), Record state is never blank either. The fact a case does
+		// not carry is its appraisal: the tags case is seeded with no
+		// `archiveNomination`, so its Appraisal row is the one that proves the
+		// guarantee, present AND blank.
 		//
-		// WHY THIS TEST CAN FAIL, which is the point of it existing:
-		//
-		//  - on @conduction/nextcloud-vue 2.46.0 the Archiving section had 13
-		//    rows and NO Record state row at all, because the widget dropped
-		//    any archival key whose value was null;
-		//  - on 2.47.0 (nextcloud-vue#1084) it has 14, and the Record state
-		//    value div carries `cn-detail-grid__value--empty`.
-		//
-		// The assertion is on that MODIFIER, not on the text. A row reading
-		// "-" and a row reading a real value are both one row, and the whole
-		// guarantee is that this one is present AND blank.
-		await openCase(page, termsCaseId)
+		// The assertion is on the `cn-detail-grid__value--empty` MODIFIER,
+		// not on the text. A row reading "-" and a row reading a real value are
+		// both one row, and the whole guarantee is that this one is present
+		// AND blank. (On @conduction/nextcloud-vue 2.46.0 the widget dropped
+		// any archival key whose value was null; nextcloud-vue#1084 keeps it.)
+		await openCase(page, tagCaseId)
 		const metadata = await openMetadataPanel(page)
 
 		// Both languages: #1084 also made the widget translate its archival
-		// labels, which it did not do before, so an English-only pattern would
-		// pass here and fail on a Dutch instance.
+		// labels, so an English-only pattern would pass here and fail on a
+		// Dutch instance.
 		const row = metadata
 			.locator('.cn-detail-grid__item')
-			.filter({ hasText: /Record state|Archiefstatus/ })
+			.filter({ hasText: /Appraisal|Waardering/ })
 
 		await expect(row).toHaveCount(1)
 		await expect(row.locator('.cn-detail-grid__value--empty')).toHaveCount(1)
 
 		// The populated neighbour, so a panel that rendered nothing at all
-		// cannot satisfy this test by being uniformly blank.
-		const appraisal = metadata
+		// cannot satisfy this test by being uniformly blank: the retention
+		// period comes from the schema's archival annotation on every case.
+		const retention = metadata
 			.locator('.cn-detail-grid__item')
-			.filter({ hasText: /Appraisal|Waardering/ })
-		await expect(appraisal).toHaveCount(1)
-		await expect(appraisal.locator('.cn-detail-grid__value--empty')).toHaveCount(
+			.filter({ hasText: /Retention period|Bewaartermijn/ })
+		await expect(retention).toHaveCount(1)
+		await expect(retention.locator('.cn-detail-grid__value--empty')).toHaveCount(
 			0,
 		)
 	})

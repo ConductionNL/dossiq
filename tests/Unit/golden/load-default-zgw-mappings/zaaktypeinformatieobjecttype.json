@@ -7,7 +7,7 @@
     "propertyMapping": {
         "url": "{{ _baseUrl }}/{{ _uuid }}",
         "uuid": "{{ _uuid }}",
-        "caseType": "{{ _baseUrl | replace({\"catalogi/v1/zaaktype-informatieobjecttypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/zaaktype-informatieobjecttypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
         "informatieobjecttype": "{{ _baseUrl | replace({\"catalogi/v1/zaaktype-informatieobjecttypen\": \"catalogi/v1/informatieobjecttypen\"}) }}/{{ informatieobjecttype }}",
         "volgnummer": "{{ sequenceNumber }}",
         "richting": "{{ direction | default(\"\") | zgw_enum(\"direction\", _valueMappings) }}",
@@ -34,7 +34,7 @@
         }
     },
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         },

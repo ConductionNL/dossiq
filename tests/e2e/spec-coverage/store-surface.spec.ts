@@ -72,7 +72,7 @@ test.describe('Store surface', () => {
 	// it could never have stood in for this one.
 	//
 	// @e2e openspec/specs/dossiq-store-surface/spec.md#the-entry-carries-the-tier-a-glyph
-	test('the store entry carries the StoreOutline glyph and sits between Documentation and Reports', async ({
+	test('the store entry carries the StoreOutline glyph and sits after Documentation in the footer', async ({
 		page,
 	}) => {
 		await page.goto('/apps/dossiq/')
@@ -129,21 +129,26 @@ test.describe('Store surface', () => {
 			.allInnerTexts()
 			.then((texts) => texts.map((entry) => entry.trim()))
 
+		// The footer is Documentation (90), Marketplace (92), Features &
+		// roadmap (100). Reports, which the scenario still names as the next
+		// footer entry, sits under Advanced now (AnalyticsGroup, section
+		// settings, ADR-114), so the footer neighbour after Marketplace is
+		// Features & roadmap.
 		const documentation = labels.findIndex((label) =>
 			/^Documentation$/i.test(label),
 		)
-		const store = labels.findIndex((label) => /^Store$/i.test(label))
-		const reports = labels.findIndex((label) => /^Reports$/i.test(label))
+		const store = labels.findIndex((label) => /^(Marketplace|Marktplaats)$/i.test(label))
+		const next = labels.findIndex((label) => /^Features & roadmap$/i.test(label))
 
 		expect(documentation, 'Documentation must be in the footer').toBeGreaterThan(
 			-1,
 		)
-		expect(store, 'Store must be in the footer').toBeGreaterThan(-1)
-		expect(reports, 'Reports must be in the footer').toBeGreaterThan(-1)
-		expect(store, 'Store must follow Documentation').toBeGreaterThan(
+		expect(store, 'Marketplace must be in the footer').toBeGreaterThan(-1)
+		expect(next, 'Features & roadmap must be in the footer').toBeGreaterThan(-1)
+		expect(store, 'Marketplace must follow Documentation').toBeGreaterThan(
 			documentation,
 		)
-		expect(store, 'Store must precede Reports').toBeLessThan(reports)
+		expect(store, 'Marketplace must precede Features & roadmap').toBeLessThan(next)
 	})
 
 	// @e2e dossiq-store-surface::an-unconfigured-instance-stays-offline
@@ -153,9 +158,9 @@ test.describe('Store surface', () => {
 	// it to nothing. It proves both of REQ-DSS-002's scenarios, clause for
 	// clause, so it now says which:
 	//
-	//   "the response outcome MUST be `not_configured`"  -> store-not-configured
+	//   "the response outcome MUST be `not_configured`"  -> store-packages-notice
 	//   "no outbound HTTP request MUST be made"          -> external toEqual([])
-	//   "MUST render dossiq's built-in templates rather  -> store-builtin
+	//   "MUST render dossiq's built-in templates rather  -> store-packages
 	//    than an error"                                     and store-page
 	//
 	// Two anchors rather than one because they are two scenarios and this test
@@ -182,7 +187,7 @@ test.describe('Store surface', () => {
 			}
 		})
 
-		await navTo(page, /^Store$/)
+		await navTo(page, /^(Marketplace|Marktplaats)$/)
 		await dismissSupportDialog(page).catch(() => {})
 
 		await expect(
@@ -190,13 +195,17 @@ test.describe('Store surface', () => {
 			'the store page must render',
 		).toBeVisible({ timeout: 60_000 })
 
+		// The page draws the shipped packages with a notice while no registry
+		// is set up ("No registry set up. You see the packages that ship with
+		// dossiq; nothing was fetched from outside."): store-packages-notice
+		// and store-packages, formerly store-not-configured and store-builtin.
 		await expect(
-			page.locator('[data-testid="store-not-configured"]'),
+			page.locator('[data-testid="store-packages-notice"]'),
 			'an instance with no registry must say so rather than showing an error',
 		).toBeVisible({ timeout: 60_000 })
 
 		await expect(
-			page.locator('[data-testid="store-builtin"]'),
+			page.locator('[data-testid="store-packages"]'),
 			'the built-in templates are the fallback surface',
 		).toBeVisible({ timeout: 30_000 })
 

@@ -113,6 +113,10 @@ let noRequesterCaseId = ''
  * @param value  The identifying number.
  * @param body   The row to create when none exists.
  */
+// A person is found by `displayName`, not by `citizenServiceNumber`: the BSN
+// is shown only on request, so OpenRegister refuses a filter on it (400 "is
+// shown only on request, so it cannot be filtered or sorted on") and a list
+// row carries it masked.
 async function ensureParty(
 	schema: string,
 	field: string,
@@ -143,8 +147,8 @@ test.describe('The requester on the case', () => {
 
 		protectedPersonId = await ensureParty(
 			'brpPerson',
-			'citizenServiceNumber',
-			PROTECTED.bsn,
+			'displayName',
+			PROTECTED.name,
 			{
 				citizenServiceNumber: PROTECTED.bsn,
 				name: { givenNames: 'Jan', namePrefix: 'de', surname: 'Cuykelaer' },
@@ -182,8 +186,8 @@ test.describe('The requester on the case', () => {
 
 		plainPersonId = await ensureParty(
 			'brpPerson',
-			'citizenServiceNumber',
-			PLAIN.bsn,
+			'displayName',
+			PLAIN.name,
 			{
 				citizenServiceNumber: PLAIN.bsn,
 				name: { givenNames: 'Stephan', namePrefix: '', surname: 'Janssen' },
@@ -268,6 +272,17 @@ test.describe('The requester on the case', () => {
 		// Cases are archival and cannot be deleted; the sweep handles what can
 		// be. Party rows this run created are removed, and seeded ones are
 		// left alone — they are not ours.
+		//
+		// The edit-form test opens the edit form on the no-requester case, and
+		// that takes OpenRegister's edit lock (30 min); the teardown purge then
+		// refuses the case ('Object is locked by admin'). Release it first, the
+		// way case-edit-lock.spec.ts does.
+		if (noRequesterCaseId !== '') {
+			await api.post(
+				`/index.php/apps/openregister/api/objects/${REGISTER}/case/${noRequesterCaseId}/unlock`,
+				{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
+			)
+		}
 		await cleanupRunObjects(api, token)
 		for (const [schema, id] of createdParties) {
 			await deleteObject(api, token, schema, id)
@@ -348,7 +363,7 @@ test.describe('The requester on the case', () => {
 		// on every run — which is what it did. Answer the two required fields,
 		// leave the requester empty, and the button then says what it is being
 		// asked to say.
-		const create = dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ })
+		const create = dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ })
 		await expect(create).toBeDisabled()
 
 		await chooseCaseType(page, dialog)
@@ -396,6 +411,7 @@ test.describe('The requester on the case', () => {
 		).toBeEnabled({ timeout: 15_000 })
 		// No tooltip saying the field is set by an integration.
 		await expect(requester).not.toContainText(/provides Requester|Install /i)
+
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md
@@ -414,9 +430,13 @@ test.describe('The requester on the case', () => {
 		// no projection. Opening the case has to turn that into a named
 		// requester, or the card, the column and the filter are all blank for
 		// every case that arrived through the semantic handoff too.
+		// The projection may already be there before the page opens: the
+		// save path now projects the requester server-side as well, so an
+		// empty initiatorDisplayName is no longer a precondition this test can
+		// demand. What it still proves is that the case ends up named, with
+		// the canonical reference untouched.
 		const before = await showObject(api, 'case', bareRequesterCaseId)
 		expect(before.requester).toBe(plainPersonId)
-		expect(before.initiatorDisplayName ?? '').toBe('')
 
 		// Nothing on the page prints the projected name any more: the initiator
 		// card went on 2026-09-12, and the back-fill it carried now runs
@@ -658,7 +678,7 @@ test.describe('The requester on the case', () => {
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 		await page
-			.getByRole('button', { name: /Open sidebar|Filters|Zijbalk/ })
+			.getByRole('button', { name: /^(Filter|Filters|Open sidebar|Zijbalk)$/ })
 			.first()
 			.click()
 		const sidebar = page.locator('.app-sidebar')
