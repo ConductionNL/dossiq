@@ -16790,12 +16790,12 @@
 					"board": "DqCaseContact"
 				},
 				"plan": [
-					"openspec/changes/portal-conversation-live-pass",
+					"openspec/changes/archive/2026-11-30-portal-conversation-live-pass",
 					"openspec/changes/archive/2026-11-28-an-aanvullingsverzoek-is-a-portal-task",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				],
 				"spec": "openspec/specs/portal-contribution",
-				"requirement": "openspec/changes/portal-conversation-live-pass/specs/portal-contribution :: A message goes round trip between the handler and the resident (REQ-PORTAL-RT-01)"
+				"requirement": "openspec/specs/portal-contribution :: A message goes round trip between the handler and the resident (REQ-PORTAL-RT-01)"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/router/index.js:84 only a staff citizen search, no citizen route; appinfo/routes.php:20-34 public endpoints are mTLS machine receivers and a SAML bearer case API, no citizen login or message thread | round 2 drive: procest/opencase/round2/code-census.md:181 \"None. No citizen portal, no public status page, no web forms.\"",

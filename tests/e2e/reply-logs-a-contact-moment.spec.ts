@@ -161,7 +161,7 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 	// tab. The thread (board DqCaseContact) reads the case's portal messages
 	// beside its contact moments (decision 29 Nov 2026, option b), so a
 	// message the resident wrote through the portal shows there, from them.
-	// @e2e openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	// @e2e openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	test('a resident portal reply shows in the Contact tab thread', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		const question = `${RUN_PREFIX} Wanneer hoor ik iets?`

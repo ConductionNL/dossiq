@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
- * @spec     openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+ * @spec     openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCP\IRequest;
 /**
  * Answers the conversation with the resident on one case, for a reader of the case only.
  *
- * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
  */
 class CaseResidentThreadController extends Controller {
 
@@ -59,7 +59,7 @@ class CaseResidentThreadController extends Controller {
 	 *
 	 * @return JSONResponse The thread, or the refusal.
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	#[NoAdminRequired]
 	public function thread(string $id): JSONResponse {

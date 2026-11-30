@@ -48,10 +48,12 @@ portaliq, then the row update.
 
 ## 2. Close the row
 
-- [ ] 2.1 Set row 6.7 in `openspec/parity/capabilities.json` to built with
+- [x] 2.1 Set row 6.7 in `openspec/parity/capabilities.json` to built with
       the files the pass reached as evidence, and repoint portaliq rows
       `sib-dossiq-6-7` and `dem-tnd-portal-talk-on-case` in portaliq's
       `openspec/parity/capabilities.json` the same way
       30 Nov 2026: dossiq row 6.7 set to built (#7564). The two portaliq rows
       are portaliq's repository; left for the portaliq lane (FOR the portaliq
       builder: repoint them to dossiq row 6.7's evidence).
+      30 Nov 2026: both portaliq rows repointed to row 6.7's evidence and
+      read built (portaliq#3210).

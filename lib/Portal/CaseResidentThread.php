@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
- * @spec     openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+ * @spec     openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Throwable;
  * resident's message is written through the portal, where the handler's own
  * RBAC scope does not reach, and every row is checked against the case id.
  *
- * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
  */
 class CaseResidentThread {
 	use SearchesObjects;
@@ -86,7 +86,7 @@ class CaseResidentThread {
 	 *
 	 * @return array<int, array<string, mixed>>|null The contact moments as stored, then the portal messages in their words.
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	public function forReader(string $caseId): ?array {
 		$user = $this->userSession->getUser();
@@ -111,7 +111,7 @@ class CaseResidentThread {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	public static function messagesNotLogged(array $messages, array $moments): array {
 		$logged = [];
@@ -142,7 +142,7 @@ class CaseResidentThread {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	public static function asMoment(array $message): array {
 		$direction = 'inbound';
