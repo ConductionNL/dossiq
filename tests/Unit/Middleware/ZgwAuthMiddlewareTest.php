@@ -172,6 +172,7 @@ class ZgwAuthMiddlewareTest extends TestCase {
 		$zgwControllers = [
 			\OCA\Dossiq\Controller\AcController::class,
 			\OCA\Dossiq\Controller\ZrcController::class,
+			\OCA\Dossiq\Controller\ZrcNestedController::class,
 			\OCA\Dossiq\Controller\ZtcController::class,
 			\OCA\Dossiq\Controller\ZtcPublishController::class,
 			\OCA\Dossiq\Controller\DrcController::class,
