@@ -57,8 +57,10 @@ class OrganisationUpdatedEvent extends Event {
 	 * The organisation after the update.
 	 *
 	 * @return Organisation The organisation.
+	 *         OpenRegister main declares OrganisationInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
 	 */
-	public function getOrganisation(): Organisation {
+	public function getOrganisation() {
 		return $this->newOrganisation;
 	}
 
@@ -66,8 +68,10 @@ class OrganisationUpdatedEvent extends Event {
 	 * The organisation after the update.
 	 *
 	 * @return Organisation The organisation.
+	 *         OpenRegister main declares OrganisationInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
 	 */
-	public function getNewOrganisation(): Organisation {
+	public function getNewOrganisation() {
 		return $this->newOrganisation;
 	}
 
@@ -75,8 +79,10 @@ class OrganisationUpdatedEvent extends Event {
 	 * The organisation before the update.
 	 *
 	 * @return Organisation The organisation.
+	 *         OpenRegister main declares OrganisationInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
 	 */
-	public function getOldOrganisation(): Organisation {
+	public function getOldOrganisation() {
 		return $this->oldOrganisation;
 	}
 }
