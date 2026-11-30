@@ -139,6 +139,9 @@ test.afterAll(async () => {
 test.describe('work is divided in proportion to what each member is there for', () => {
 	// @e2e role-based-step-routing::a-part-time-member-gets-a-smaller-share
 	test('a part-time colleague receives a smaller share over a full cycle', async () => {
+		// Fourteen rounds of seed, two bindings and a route: 56 writes, about
+		// 38 s on the php -S stack CI uses, over the 30 s default.
+		test.setTimeout(120_000)
 		const tally: Record<string, number> = {}
 		for (let i = 0; i < 14; i++) {
 			const caseId = await seedRoutedCase(`Verdeling ${i}`)
