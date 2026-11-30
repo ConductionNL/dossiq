@@ -9,7 +9,7 @@
  * written so the live pass owns it.
  *
  * THE PUBLISH ITSELF NEEDS OPENCATALOGI. The tests that publish skip when the
- * publish endpoint answers `opencatalogi_unavailable`, so a run on an instance
+ * publish endpoint answers `opencatalogi_not_installed`, so a run on an instance
  * without OpenCatalogi reads as skipped, never as a pass.
  *
  * PLAYWRIGHT SIGNS IN AS ADMIN. The header gate is `assignee eq @me`, so every
@@ -144,7 +144,7 @@ test.describe('Publish a Woo decision from the case', () => {
 		)
 		const body = await res.json()
 		test.skip(
-			body?.reason === 'opencatalogi_unavailable',
+			body?.reason === 'opencatalogi_not_installed',
 			'OpenCatalogi is not installed on this instance',
 		)
 		// The step check comes first (REQ-ACC-13): a case without a decision
@@ -186,7 +186,7 @@ test.describe('Publish a Woo decision from the case', () => {
 		)
 		const body = await res.json()
 		test.skip(
-			body?.reason === 'opencatalogi_unavailable',
+			body?.reason === 'opencatalogi_not_installed',
 			'OpenCatalogi is not installed on this instance',
 		)
 		expect(

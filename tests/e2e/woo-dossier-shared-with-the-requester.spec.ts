@@ -22,7 +22,7 @@
  * refused on any other type. The test skips when the instance has none.
  *
  * THE PUBLISH NEEDS OPENCATALOGI, as in woo-publish-from-the-case: the result
- * link test skips when the publish answers `opencatalogi_unavailable`.
+ * link test skips when the publish answers `opencatalogi_not_installed`.
  *
  * Not run in a build lane (decision 139): the live pass runs it, against the
  * board portaliq/ZaakWooVerzoek.
@@ -368,7 +368,7 @@ test.describe('The Woo dossier shared with the requester', () => {
 		})
 		const body = await res.json()
 		test.skip(
-			body?.reason === 'opencatalogi_unavailable',
+			body?.reason === 'opencatalogi_not_installed',
 			'OpenCatalogi is not installed on this instance',
 		)
 		expect(res.ok(), `publish -> ${res.status()} ${JSON.stringify(body)}`).toBeTruthy()
