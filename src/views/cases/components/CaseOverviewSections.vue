@@ -44,7 +44,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
+import { recordSchemasOf, resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
@@ -65,7 +65,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [] }
+		return { declared: [], records: {} }
 	},
 
 	computed: {
@@ -75,7 +75,7 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records)
 		},
 
 		/**
@@ -100,9 +100,34 @@ export default {
 			const declared = rows.caseType?.overviewSections
 			return Array.isArray(declared) ? declared : []
 		},
+		/**
+		 * The case and the record schemas its sections name, as one key to watch.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		recordKey() {
+			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			return `${id}|${recordSchemasOf(this.contextSections ?? this.declared).join(',')}`
+		},
 	},
 
 	watch: {
+		/**
+		 * Read the newest record of each schema a section names once the
+		 * sections or the case are known.
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @return {void}
+		 */
+		recordKey: {
+			immediate: true,
+			handler() {
+				this.loadRecords()
+			},
+		},
+
 		'objectData.caseType': {
 			immediate: true,
 			/**
@@ -132,6 +157,37 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read the case's newest record of each schema a section names. A
+		 * schema that cannot be read leaves its section's rows as dashes.
+		 *
+		 * @return {Promise<void>} Resolves when the records are read.
+		 *
+		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		async loadRecords() {
+			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			const schemas = recordSchemasOf(this.contextSections ?? this.declared)
+			if (!caseId || schemas.length === 0) {
+				this.records = {}
+				return
+			}
+
+			const read = await Promise.all(schemas.map(async (schema) => {
+				try {
+					const { data } = await axios.get(
+						generateUrl('/apps/openregister/api/objects/dossiq/' + encodeURIComponent(schema)),
+						{ params: { case: caseId, _limit: 1, '_order[@self.created]': 'DESC' } },
+					)
+					const rows = Array.isArray(data?.results) ? data.results : []
+					return [schema, rows[0] ?? {}]
+				} catch {
+					return [schema, {}]
+				}
+			}))
+			this.records = Object.fromEntries(read)
+		},
+
 		/**
 		 * Read the sections of the case's type. A case type that cannot be read
 		 * draws no sections; the page gates this widget on the same list.

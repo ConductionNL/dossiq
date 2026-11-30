@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\PaymentScheduleController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Money\PaymentScheduleOverview;
+use OCA\Dossiq\Service\Money\PaymentScheduleRaiser;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -38,6 +39,9 @@ class PaymentScheduleControllerTest extends TestCase {
 	/** @var PaymentScheduleOverview&MockObject */
 	private PaymentScheduleOverview $overview;
 
+	/** @var PaymentScheduleRaiser&MockObject */
+	private PaymentScheduleRaiser $raiser;
+
 	/** @var CaseAccessGuard&MockObject */
 	private CaseAccessGuard $caseAccess;
 
@@ -47,6 +51,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->overview   = $this->createMock(PaymentScheduleOverview::class);
 		$this->caseAccess = $this->createMock(CaseAccessGuard::class);
+		$this->raiser     = $this->createMock(PaymentScheduleRaiser::class);
 		$this->session    = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
@@ -95,6 +100,7 @@ class PaymentScheduleControllerTest extends TestCase {
 			overview: $this->overview,
 			userSession: $session,
 			caseAccess: $this->caseAccess,
+			raiser: $this->raiser,
 		);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->forCase(caseId: 'case-1')->getStatus());
@@ -116,6 +122,61 @@ class PaymentScheduleControllerTest extends TestCase {
 	}//end testAFailingReadAnswersUnavailable()
 
 	/**
+	 * Paying an advance raises the next open instalment and answers it.
+	 *
+	 * @return void
+	 */
+	public function testPayingAnAdvanceRaisesTheNextInstalment(): void {
+		$raised = ['decisionId' => 'd-1', 'instalment' => 2, 'label' => '2e voorschot', 'amountCents' => 120000, 'plannedOn' => '2026-12-15', 'payableId' => 'pay-2'];
+		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->raiser->expects($this->once())->method('advanceNext')->with('case-1', $this->anything())->willReturn($raised);
+
+		$response = $this->controller()->advance(caseId: ' case-1 ');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($raised, $response->getData());
+	}//end testPayingAnAdvanceRaisesTheNextInstalment()
+
+	/**
+	 * Someone who may not change the case pays nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAdvanceIsRefusedToSomeoneWhoMayNotChangeTheCase(): void {
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$this->raiser->expects($this->never())->method('advanceNext');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->advance(caseId: 'case-1')->getStatus());
+	}//end testAnAdvanceIsRefusedToSomeoneWhoMayNotChangeTheCase()
+
+	/**
+	 * A case with no open instalment answers 409.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithNothingLeftToPayAnswersConflict(): void {
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->raiser->method('advanceNext')->willReturn(null);
+
+		$response = $this->controller()->advance(caseId: 'case-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('This case has no instalment left to pay in advance.', $response->getData()['message']);
+	}//end testACaseWithNothingLeftToPayAnswersConflict()
+
+	/**
+	 * Finance refusing answers 503.
+	 *
+	 * @return void
+	 */
+	public function testARefusedAdvanceAnswersUnavailable(): void {
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->raiser->method('advanceNext')->willThrowException(new RuntimeException('finance down'));
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->advance(caseId: 'case-1')->getStatus());
+	}//end testARefusedAdvanceAnswersUnavailable()
+
+	/**
 	 * The controller over the doubles.
 	 *
 	 * @return PaymentScheduleController
@@ -127,6 +188,7 @@ class PaymentScheduleControllerTest extends TestCase {
 			overview: $this->overview,
 			userSession: $this->session,
 			caseAccess: $this->caseAccess,
+			raiser: $this->raiser,
 		);
 	}//end controller()
 }//end class
