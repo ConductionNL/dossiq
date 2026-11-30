@@ -3355,6 +3355,8 @@
 				"visibilityContext": {"caseType": {"field": "caseType", "register": "dossiq", "schema": "caseType"}, "parentCase": {"field": "parentCase", "register": "dossiq", "schema": "case"}},
 				"_tabsFromNote": "Tabs per case type (KvK demo gap 5, case-type-picks-its-tabs): a case type that lists `tabs` (ids of the case-panels tabs, a tab's `id` else its `widgetId`) shows those tabs in that order and no others; a case type that lists none keeps every tab. Read by nextcloud-vue `tabsFrom`; edit mode shows every tab.",
 				"tabsFrom": "@context.caseType.tabs",
+				"_transitionActionsFromNote": "Transition buttons per case type (case-type-transition-actions): the moves a case type lists in `transitionActions` join this page's header actions as actions of type `transition`, so the case type's `headerActions` and `primaryAction` can name them. Each button moves the case through OpenRegister's /transition (the stage-click path, same guards), shows only while its move is open and is greyed out with the guard's sentence while blocked. Read by nextcloud-vue `transitionActionsFrom`; on an older release the key is ignored and the header stays as it was.",
+				"transitionActionsFrom": "@context.caseType.transitionActions",
 				"_accessPurposeNote": "The case's own handler opens it without the dialog and handling makes the reader the handler (Ruben, 26 October 2026, access-purpose-handler): checkUrl asks GET /api/cases/{id}/access-purpose first, the roles are app config access_purpose_roles. Purpose logging (Ruben, 20 October 2026): a case whose case type lists special categories of personal data (caseType.specialDataCategories) opens only after the reader states why, and the purpose goes to the case's audit trail with the reader and the time (POST /api/cases/{id}/access-purpose, CaseAccessPurposeService). The options are CaseAccessPurposeService::PURPOSES minus other, which the library adds. Asked once per case per browser session. Needs nextcloud-vue detail-access-purpose; on an older release the key is ignored and the case opens as before.",
 				"_servedLayoutNote": "competitor-parity-2026-09 15.2. The case asks buildiq's buildiq-page-layout leaf for the layout an administrator drew for its case type, and puts the task list where its taskList.panel says: beside the tab strip on the named tabs (side), as a tab of its own after them (tab), or nowhere (none). Without buildiq, or with no layout for the case, the page is exactly this manifest. src/components/case/ServedLayoutDetailPage.js reads it; src/services/servedPageLayout.js moves the task list.",
 				"servedLayout": {
@@ -14734,7 +14736,8 @@
 								"tabs",
 								"sideCards",
 								"headerActions",
-								"primaryAction"
+								"primaryAction",
+								"transitionActions"
 							],
 							"hideEmpty": false
 						}

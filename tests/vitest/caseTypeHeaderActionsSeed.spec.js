@@ -7,7 +7,9 @@
  * A case type orders and promotes the page's own actions through
  * `headerActions`, `primaryAction` and `quickActions`; nextcloud-vue drops an
  * id the page does not declare, so a typo or an act that is not built yet
- * would silently leave the header unchanged. This walks every JSON file under
+ * would silently leave the header unchanged. An id the same case type
+ * declares in its own `transitionActions` counts as declared: the case page
+ * adds those through `transitionActionsFrom`. This walks every JSON file under
  * lib/Settings (packages, register seed, example sets) and checks each id.
  *
  * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
@@ -59,19 +61,22 @@ function jsonFiles(dir) {
  *
  * @param {*} node A decoded JSON value.
  * @param {string} file The file it came from.
- * @param {Array<object>} out Collected `{file, key, id}`.
+ * @param {Array<object>} out Collected `{file, key, id, own}`, own being the ids of the node's own transitionActions.
  * @return {Array<object>} out
  */
 function namedIds(node, file, out = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => namedIds(child, file, out))
 	} else if (node && typeof node === 'object') {
+		const own = Array.isArray(node.transitionActions)
+			? node.transitionActions.filter((entry) => entry && typeof entry.id === 'string').map((entry) => entry.id)
+			: []
 		for (const key of KEYS) {
 			const value = node[key]
 			if (typeof value === 'string' && value !== '') {
-				out.push({ file, key, id: value })
+				out.push({ file, key, id: value, own })
 			} else if (Array.isArray(value) && value.every((entry) => typeof entry === 'string')) {
-				value.forEach((id) => out.push({ file, key, id }))
+				value.forEach((id) => out.push({ file, key, id, own }))
 			}
 		}
 		Object.values(node).forEach((child) => namedIds(child, file, out))
@@ -88,7 +93,9 @@ describe('the shipped case types declare only ids the case page declares', () =>
 	})
 
 	it('names no header action the case page lacks', () => {
-		const unknown = named.filter((entry) => !declared.has(entry.id))
+		const unknown = named
+			.filter((entry) => !declared.has(entry.id) && !entry.own.includes(entry.id))
+			.map(({ file, key, id }) => ({ file, key, id }))
 		expect(unknown).toEqual([])
 	})
 
