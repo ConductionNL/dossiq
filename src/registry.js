@@ -134,6 +134,8 @@ const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimR
 const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
 const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
 const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDialog.vue'), 'GrantRecoverDialog')
+const GrantPayAdvanceDialog = lazyComponent(() => import('./dialogs/GrantPayAdvanceDialog.vue'), 'GrantPayAdvanceDialog')
+const RecordFindingDialog = lazyComponent(() => import('./dialogs/RecordFindingDialog.vue'), 'RecordFindingDialog')
 const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
 const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
 const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
@@ -493,6 +495,20 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `grant-recover` header action (REQ-SUB-CASE-01). Lists the case's recoveries still waiting for the manager (GET /api/cases/{caseId}/grant-accountability) and posts the chosen one to POST /api/subsidies/terugvorderingen/{id}/opleggen; the server imposes it with the objection and payment terms from today, and the dialog says when it is due.",
 	},
+	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	GrantPayAdvanceDialog: {
+		kind: 'modal',
+		component: GrantPayAdvanceDialog,
+		propsSchema: {},
+		_note: "CaseDetail `pay-advance` header action (decision 2026-11-30 option (a)). Names the case's next open instalment (GET /api/cases/{caseId}/payment-schedule) and posts POST /api/cases/{caseId}/payment-schedule/advance; the server raises it now through PaymentScheduleRaiser/PayoutRequester, the daily run's idempotent path, so the run does not raise it again.",
+	},
+	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	RecordFindingDialog: {
+		kind: 'modal',
+		component: RecordFindingDialog,
+		propsSchema: {},
+		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
+	},
 	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
@@ -574,7 +590,7 @@ const registry = {
 		_note: "Gather documents on a Woo request case (woo-requests-gather-documents-from-sources). Searches files and other cases through Nextcloud unified search with the handler's own access, and integriq's Microsoft 365 source through dossiq. Which provider and filters each platform source uses is the answer of GET /woo/sources, so the dialog guesses nothing. A source that cannot answer is listed with its reason, never as an empty result. Each pick is added or refused on its own; the refused ones stay on screen with the server's sentence. The header action shows on the seeded Woo request case type only (WooRequestIntake::CASE_TYPE_ID) and not on an archived case; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 	DocumentAssessDialog: {
 		kind: 'modal',
 		component: DocumentAssessDialog,
@@ -582,7 +598,7 @@ const registry = {
 		_note: "Assess documents from the case page (document-assessment REQ-DAS-002), built to the Wat nog openstaat table of board DqWooReview. Generic (decision 182): the header action that opens it carries the configuration in its props, namely where the outstanding list is read, where the assessment is posted, the classifications and which of them need a ground, the schema the grounds are read from, and the names of the posted fields. The Woo request case type configures it as `document-assess`; no code names the procedure. The selection is posted once. A refusal keeps the dialog open with the server's sentence beside the document, and the list is read again, so nothing reads as saved that the server did not store. The manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
 	AssessmentDecisionDialog: {
 		kind: 'modal',
 		component: AssessmentDecisionDialog,
@@ -598,7 +614,7 @@ const registry = {
 		_note: "The search plan of a Woo request (woo-request-corpus-collection REQ-WRC-001): whose files, which systems, the period and the terms, recorded before collection. Gather documents refuses to search or add until it is recorded. Recording again changes the same plan object, so the history under the form is that object's OpenRegister audit trail. Shown on the seeded Woo request case type only; the manifest carries no _note because $defs/action refuses one.",
 	},
 
-	// @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+	// @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 	RemedyLodgeDialog: {
 		kind: 'modal',
 		component: RemedyLodgeDialog,

@@ -157,6 +157,7 @@ export default {
 			files: [],
 
 			kase: null,
+			caseLoading: null,
 			sending: false,
 			error: '',
 		}
@@ -187,7 +188,7 @@ export default {
 			 */
 			handler(opened) {
 				if (opened === true) {
-					this.loadCase()
+					this.caseLoading = this.loadCase()
 				}
 			},
 		},
@@ -293,6 +294,12 @@ export default {
 		 * @spec openspec/specs/portal-contribution/spec.md
 		 */
 		async send() {
+			// The case is read when the dialog opens. A Send pressed before
+			// that read returns must wait for it, not refuse the message as if
+			// the case had no portal account.
+			if (this.caseLoading !== null) {
+				await this.caseLoading
+			}
 			this.error = this.sendRefusal()
 			if (this.error !== '') {
 				return

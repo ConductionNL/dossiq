@@ -45,7 +45,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN there are 24 cases with non-final status visible to the current user
 - AND 3 of those cases were created today (startDate == today)
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Open Cases"
+- THEN the system MUST display a KPI card titled "Open cases"
 - AND the card MUST show the count "24"
 - AND the card MUST show a sub-label "+3 today"
 - AND the count MUST only include cases whose current status is not marked `isFinal`
@@ -53,7 +53,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 #### Scenario DASH-001b: Overdue cases count with action indicator
 - GIVEN there are 3 cases where `deadline < today` and status is not final
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Late" ("Te laat" in Dutch, as boards DqDashboard and DqMijnTeam name it)
+- THEN the system MUST display a KPI card titled "Overdue" ("Te laat" in Dutch, as boards DqDashboard and DqMijnTeam name it)
 - AND the card MUST show the count "3"
 - AND the card MUST show a warning sub-label "action needed" to indicate urgency
 - AND clicking the card MUST navigate to the Cases view filtered by `overdue=true`
@@ -62,7 +62,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN 12 cases reached a final status during the current calendar month
 - AND those 12 cases had an average duration of 18 days (from `startDate` to `endDate`)
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "Completed This Month"
+- THEN the system MUST display a KPI card titled "Completed this month"
 - AND the card MUST show the count "12"
 - AND the card MUST show a sub-label "avg 18 days"
 
@@ -70,7 +70,7 @@ The dashboard MUST display a row of five KPI cards at the top, providing headlin
 - GIVEN the current user has 7 tasks assigned with status `available` or `active`
 - AND 2 of those tasks have `dueDate == today`
 - WHEN the user views the dashboard
-- THEN the system MUST display a KPI card titled "My Tasks"
+- THEN the system MUST display a KPI card titled "My tasks"
 - AND the card MUST show the count "7"
 - AND the card MUST show a sub-label "2 due today"
 
@@ -390,13 +390,13 @@ The dashboard SHALL display the average processing time across completed cases.
 #### Scenario DASH-011a: Average processing time calculation
 - GIVEN 12 cases were completed this month with durations: 14, 16, 18, 20, 22, 15, 17, 19, 21, 13, 19, 22 days
 - WHEN the user views the dashboard
-- THEN the "Completed This Month" KPI card MUST show the average duration as "avg 18 days"
+- THEN the "Completed this month" KPI card MUST show the average duration as "avg 18 days"
 - AND the average MUST be calculated as the arithmetic mean of `endDate - startDate` for all cases completed in the current calendar month
 
 #### Scenario DASH-011b: No completed cases this month
 - GIVEN no cases have reached a final status in the current calendar month
 - WHEN the user views the dashboard
-- THEN the "Completed This Month" KPI card MUST show "0"
+- THEN the "Completed this month" KPI card MUST show "0"
 - AND the average sub-label MUST show "no data" or be omitted
 
 #### Scenario DASH-011c: Average processing time trend
@@ -457,7 +457,7 @@ The dashboard MUST follow a configurable grid layout using `CnDashboardPage` fro
 - GIVEN the user views the dashboard for the first time
 - THEN the page MUST display the following sections in the default layout:
   1. Header with quick action buttons (New Case, New Task, Refresh)
-  2. KPI cards row (4 cards: Open Cases, Late, Completed This Month, My Tasks) each spanning 3 grid columns
+  2. KPI cards row (4 cards: Open cases, Overdue, Completed this month, My tasks) each spanning 3 grid columns
   3. Two-column layout below the KPI row:
      - Left column (6 cols): Cases by Status chart, My Work preview
      - Right column (6 cols): Overdue Cases panel, Recent Activity feed
@@ -1169,7 +1169,7 @@ data-dependent and are excluded above).
 #### Scenario: Dashboard page renders heading and widget grid
 - **GIVEN** an authenticated user on the Dossiq app
 - **WHEN** they click the "Dashboard" entry in the app sidebar
-- **THEN** the main content MUST show a level-2 "Dashboard" heading
+- **THEN** the main content MUST show a level-1 "Dashboard" heading (the page title CnPageHeader renders)
 - **AND** the widget grid container MUST render (showing the configured widget tiles or their unavailable-placeholder shells)
 
 ## Non-Functional Requirements

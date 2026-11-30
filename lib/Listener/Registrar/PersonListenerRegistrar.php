@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CaseReadStateTriggersListener;
 use OCA\Dossiq\Listener\CaseSchemaVocabularyListener;
 use OCA\Dossiq\Listener\PersonLinkListener;
+use OCA\Dossiq\Listener\RoleRowPartyLinkListener;
 use OCA\Dossiq\Listener\RoleTypeVocabularyListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -53,6 +54,14 @@ class PersonListenerRegistrar {
 	];
 
 	/**
+	 * The events after which a role row may name a party its case does not link yet.
+	 */
+	public const ROLE_ROW_EVENTS = [
+		ObjectCreatedEvent::class,
+		ObjectUpdatedEvent::class,
+	];
+
+	/**
 	 * Register the person-link listener for all three, and the vocabulary
 	 * listener for every role type save and delete.
 	 *
@@ -61,6 +70,7 @@ class PersonListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach (self::PERSON_EVENTS as $event) {
@@ -69,6 +79,11 @@ class PersonListenerRegistrar {
 
 		foreach (self::ROLE_TYPE_EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: RoleTypeVocabularyListener::class);
+		}
+
+		// The other direction: a role row saved on a case links the party it names (REQ-ROLE-008).
+		foreach (self::ROLE_ROW_EVENTS as $event) {
+			$context->registerEventListener(event: $event, listener: RoleRowPartyLinkListener::class);
 		}
 
 		// A register import rewrites the case schema's link roles to the generic ones; this puts the role types back.

@@ -68,7 +68,7 @@ The Parties section SHALL render the contacts integration on the case object, so
 @e2e tests/e2e/case-people-on-the-case.spec.ts
 
 - **GIVEN** a case with two people linked in different role types
-- **WHEN** the handler opens the People tab
+- **WHEN** the handler opens the Parties tab
 - **THEN** the Parties section MUST show both under their role type's name, with their display names
 
 ### Requirement: REQ-POC-005 A file request SHALL be addressed to a party of the case

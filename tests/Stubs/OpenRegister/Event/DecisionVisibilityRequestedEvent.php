@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
  * A listener may allow; nothing else can make a decision visible. A
  * listener that throws leaves the decision hidden.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 
@@ -62,7 +62,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *                                        subjectId and, when known, register,
 	 *                                        schema, objectUuid and fileId.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		private readonly ?Decision $decision,
@@ -77,10 +77,12 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 * The hidden decision.
 	 *
 	 * @return Decision|null The decision, or null when its record is gone.
+	 *         OpenRegister main declares ?DecisionInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
-	public function getDecision(): ?Decision {
+	public function getDecision() {
 		return $this->decision;
 	}//end getDecision()
 
@@ -89,7 +91,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function allow(): void {
 		$this->allowed = true;
@@ -100,7 +102,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return bool True when the caller may see the decision.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function isAllowed(): bool {
 		return $this->allowed;

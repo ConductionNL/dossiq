@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -124,6 +125,67 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		$this->assertSame(expected: ['detail' => 'Internal server error'], actual: $response->getData());
 	}//end testAFailedReadIsA500WithoutItsMessage()
+
+	/**
+	 * Without a store the list is the service's 503; without a besluiten mapping it is a 404; with both it is read.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testTheListAsksForTheStoreAndTheBesluitenMappingFirst(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+
+		$noStore = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$noStore->method('getObjectService')->willReturn(null);
+		$noStore->method('unavailableResponse')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
+		$noStore->expects($this->never())->method('loadMappingConfig');
+		$down = (new ZrcCaseDecisions(zgwService: $noStore, request: $request))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $down->getStatus());
+
+		$store = new class {
+			/** @var array<string, mixed>|null */
+			public ?array $asked = null;
+
+			/**
+			 * The search query, as asked.
+			 *
+			 * @param array  $requestParams The filter.
+			 * @param string $register      The register.
+			 * @param string $schema        The schema.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function buildSearchQuery(array $requestParams, string $register, string $schema): array {
+				$this->asked = ['params' => $requestParams, 'register' => $register, 'schema' => $schema];
+				return $this->asked;
+			}//end buildSearchQuery()
+
+			/**
+			 * No stored besluiten.
+			 *
+			 * @param array $query The query.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function searchObjectsPaginated(array $query): array {
+				return ['results' => []];
+			}//end searchObjectsPaginated()
+		};
+
+		$unmapped = $this->zgw(store: $store);
+		$unmapped->method('loadMappingConfig')->with('besluiten', 'besluiten')->willReturn(null);
+		$missing = (new ZrcCaseDecisions(zgwService: $unmapped, request: $request))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $missing->getStatus());
+		$this->assertSame(expected: ['detail' => 'Besluit mapping not configured'], actual: $missing->getData());
+		$this->assertNull(actual: $store->asked);
+
+		$mapped = $this->zgw(store: $store);
+		$mapped->method('loadMappingConfig')->with('besluiten', 'besluiten')->willReturn(self::MAPPING);
+		$read = (new ZrcCaseDecisions(zgwService: $mapped, request: $request))->decisionsOfCase(zaakUuid: 'zaak-1');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $read->getStatus());
+		$this->assertSame(expected: ['params' => ['case' => 'zaak-1'], 'register' => 'r', 'schema' => 'b'], actual: $store->asked);
+	}//end testTheListAsksForTheStoreAndTheBesluitenMappingFirst()
 
 	/**
 	 * A ZGW service over the given store.

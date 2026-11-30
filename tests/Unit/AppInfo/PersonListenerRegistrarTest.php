@@ -13,6 +13,7 @@ use OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar;
 use OCA\Dossiq\Listener\CaseReadStateTriggersListener;
 use OCA\Dossiq\Listener\CaseSchemaVocabularyListener;
 use OCA\Dossiq\Listener\PersonLinkListener;
+use OCA\Dossiq\Listener\RoleRowPartyLinkListener;
 use OCA\Dossiq\Listener\RoleTypeVocabularyListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,33 @@ class PersonListenerRegistrarTest extends TestCase {
 			actual: ($registered[RoleTypeVocabularyListener::class] ?? []),
 		);
 	}//end testEveryRoleTypeChangeReachesTheVocabularyListener()
+
+	/**
+	 * A role row created or changed reaches the listener that links the party it names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
+	 */
+	public function testEveryRoleRowSaveReachesThePartyLinkListener(): void {
+		$registered = [];
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener) use (&$registered): void {
+				$registered[$listener][] = $event;
+			}
+		);
+
+		(new PersonListenerRegistrar())->register(context: $context);
+
+		$this->assertSame(
+			expected: [
+				'OCA\OpenRegister\Event\ObjectCreatedEvent',
+				'OCA\OpenRegister\Event\ObjectUpdatedEvent',
+			],
+			actual: ($registered[RoleRowPartyLinkListener::class] ?? []),
+		);
+	}//end testEveryRoleRowSaveReachesThePartyLinkListener()
 
 	/**
 	 * An update of the case schema (a register re-import) reaches the vocabulary too.

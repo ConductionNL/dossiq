@@ -86,7 +86,7 @@ export const EXTENSION_LIMIT_REASON =
  *
  * @param {object} state The `/lifecycle` answer.
  * @return {boolean} False when the case type states no limit.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
  */
 function extensionsUsedUp(state) {
 	const limit = state?.maxExtensions
@@ -103,7 +103,7 @@ function extensionsUsedUp(state) {
  * @param {{act: string, reason: string}} gesture One of TERM_GESTURES.
  * @param {object} state The `/lifecycle` answer.
  * @return {string} The refusal.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
  */
 function gestureReason(gesture, state) {
 	if (gesture.act === 'extend' && extensionsUsedUp(state)) {
@@ -122,7 +122,7 @@ function gestureReason(gesture, state) {
  * @param {{act: string}} gesture One of TERM_GESTURES.
  * @param {object|null} state The `/lifecycle` answer.
  * @return {string} The explainer, as an l10n key.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
  */
 function gestureExplainer(gesture, state) {
 	if (gesture.act === 'suspend') {
@@ -484,7 +484,7 @@ export function buildActsMenu({ transitions, state, acts } = {}) {
  *
  * @param {object|null} acts The `/acts` answer.
  * @return {Array<object>} The entries.
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
  */
 function remedyEntries(acts) {
 	const declared = Array.isArray(acts?.remedies) ? acts.remedies : []
