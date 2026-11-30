@@ -3280,6 +3280,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         before-save refusal with nothing saved and an after-save refusal after the save; a saved zaak announced and
         answered 201 with its related zaken; a saved join answers its relation and is linked to the zaak and
         informatieobject it was sent, seen red with the link dropped) and `ZrcCreateEffectsTest` (3).
+  - [x] 8dr1 `DrcController` (1: TooManyPublicMethods, 13 public methods with the constructor against phpmd's 10;
+        its reason said one per route of the Documenten API). The four routes that act on the file of an
+        enkelvoudiginformatieobject leave it for their own controller, `DrcFileController` (`drcFile#*` in
+        `appinfo/routes.php`, same URLs, verbs, rate limits and auth attributes): `download`, `lock`, `unlock` and
+        `uploadChunk` (the upload in parts), with `authorisedObjectService()`, which nothing else in DrcController used.
+        It builds its own `DrcDocumentActs`, as DrcController does. DrcController keeps `index`, `create`, `show`,
+        `update`, `patch`, `destroy` and the two audit trail routes: 9 public methods with the constructor, so the
+        suppression goes (phpmd.suppressWarnings 157 to 156). 560 lines to 423. Bodies moved unchanged.
+        Characterisation, green on the old controller first and with the same counts after:
+        `DrcDownloadLockContractTest` (7), `DrcControllerContractTest` (11), `DrcControllerCoverageTest` (43) and
+        `DrcFlatListAuditAndLockFallbackTest` (10); they now reach the four routes through the file controller built
+        over the same collaborators (the two helper-built suites share one argument builder), no assertion changed.
+        The rate-limit and middleware tests list the new controller. Own test:
+        `tests/Unit/Controller/DrcFileControllerTest` (2: every `drc#` and `drcFile#` route names a public method of its
+        controller and every public method is routed, seen red with a route left on `drc#`; every file route answers
+        the token refusal before it reads the store).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,
@@ -3308,6 +3324,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
+        grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
+        concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,
+        and closing it when a write moves the request out of `open`. `raisePortalTask()`, `requestId()`,
+        `portalQuestion()`, `rememberTask()` and the close in `patchRequest()` move unchanged to the new
+        `Support/PortalTaskOfRequest` (`raise()`, `closeIfLeftOpen()`); remembering still goes through the service's own
+        `write()`, handed in as a closure, so a test that doubles `write()` still sees that write. The service builds it
+        in its constructor, so its constructor signature and the container are unchanged; the case reads
+        (`caseTypeOf()`, `caseRowOf()`, `portalSubjectOf()`) stay, because tests double them. Complexity 54 to 47;
+        phpmd: no finding on either file under both rulesets; `@SuppressWarnings(PHPMD.*)` lines unchanged (the finding
+        was not suppressed). Characterisation, green on the old class first (own commit):
+        `AanvullingsverzoekServiceTest::testATaskNotRaisedOrARequestWithoutIdIsNotRemembered` (no task raised, a stored
+        request without an id, no portal wired) beside the existing raise, remember, refused-remember and close tests;
+        the 16 aanvullingsverzoek, Woo clarification, portal answer, pause and term suites (164 tests) unchanged and
+        green after but for one `@uses` line in four files. Own test: `tests/Unit/Service/Support/PortalTaskOfRequestTest`
+        (3), seen red with the id guard dropped.
   - [x] 8cb1 `ContractBindings` (2 class-level suppressions: CouplingBetweenObjects and ExcessiveMethodLength; one
         `register()` of 464 `registerServiceAlias()` calls). The bindings are data, not logic, so they became one
         `private const ALIASES` map (contract => implementation, same 464 pairs in the same order) and `register()`

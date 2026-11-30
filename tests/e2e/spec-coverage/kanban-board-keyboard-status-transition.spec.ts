@@ -47,6 +47,7 @@ import { dismissSupportDialog } from '../helpers/nav.ts'
 const KEYBOARD_TITLE = `${RUN_PREFIX} Kanban keyboard card`
 /** The card the drag test moves. Its own card, so the tests stay independent. */
 const DRAG_TITLE = `${RUN_PREFIX} Kanban drag card`
+const MENU_TITLE = `${RUN_PREFIX} Kanban menu card`
 
 /** Column names as `seedStateMachine` writes them. */
 const RECEIVED = `${RUN_PREFIX} Ontvangen`
@@ -57,6 +58,7 @@ let token: string
 let sm: StateMachine
 let keyboardCaseId: string
 let dragCaseId: string
+let menuCaseId: string
 
 test.describe('Cases board keyboard status transition', () => {
 	// A budget sized from what these tests DO, not from slow page loads: each
@@ -96,6 +98,13 @@ test.describe('Cases board keyboard status transition', () => {
 		dragCaseId = objectId(
 			await seedCase(api, token, {
 				title: DRAG_TITLE,
+				caseType: sm.caseTypeId,
+				status: sm.statusReceived,
+			}),
+		)
+		menuCaseId = objectId(
+			await seedCase(api, token, {
+				title: MENU_TITLE,
 				caseType: sm.caseTypeId,
 				status: sm.statusReceived,
 			}),
@@ -307,6 +316,74 @@ test.describe('Cases board keyboard status transition', () => {
 		).toHaveURL(new RegExp(`/cases/(split/)?${keyboardCaseId}`), {
 			timeout: 30_000,
 		})
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006f-keyboard-only-status-transition-new
+	test('the card menu button opens the same menu without M, and a refused move reverts and is said on the board', async ({
+		page,
+	}) => {
+		const card = await openBoardAndFindSeededCard(page, MENU_TITLE)
+
+		// "Discoverable without the M gesture": the card carries a focusable
+		// menu button that opens the same menu. Focused and pressed with the
+		// keyboard, so the path needs neither a mouse nor the shortcut.
+		const button = card.locator('[data-testid="cn-board-card-menu"]')
+		await expect(button, 'the card carries a menu button').toHaveCount(1)
+		await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+		await button.focus()
+		await expect(button, 'the menu button takes keyboard focus').toBeFocused()
+		await page.keyboard.press('Enter')
+		const menu = card.locator('[data-testid="cn-board-card-menu-list"]')
+		await expect(menu, 'the menu button opens the card menu').toBeVisible({ timeout: 15000 })
+		const target = menu.locator('[data-testid="cn-board-menu-move"]', {
+			hasText: IN_PROGRESS,
+		})
+		await expect(target).toBeVisible({ timeout: 15000 })
+		await expect(target).not.toHaveAttribute('aria-disabled', 'true')
+
+		// "On failure the card reverts and the board says the refusal": the
+		// engine refuses this one move. The
+		// refusal is staged at the move's own request, so the board's handling
+		// of a refusal is what is under test, not a guard the fixture would
+		// have to provoke.
+		const transition = new RegExp(`/apps/dossiq/api/case/${menuCaseId}/transition`)
+		await page.route(transition, (route) =>
+			route.request().method() === 'POST'
+				? route.fulfill({ status: 409, json: { message: 'The case cannot move now.' } })
+				: route.fallback(),
+		)
+		const refused = page.waitForResponse(
+			(res) => transition.test(res.url()) && res.request().method() === 'POST',
+			{ timeout: 30_000 },
+		)
+		for (let step = 0; step < 100; step++) {
+			if (await target.evaluate((el) => el === document.activeElement)) {
+				break
+			}
+			await page.keyboard.press('ArrowDown')
+		}
+		await expect(target).toBeFocused()
+		await page.keyboard.press('Enter')
+		expect((await refused).status(), 'the move was posted and refused').toBe(409)
+
+		// The board says a refusal in its own alert (`cn-board-refusal`,
+		// role="alert"), in the engine's words when it gave some, rather than
+		// in a toast that is gone before a screen reader reaches it.
+		const alert = page.getByTestId('cn-board-refusal')
+		await expect(alert, 'a refused move is said on the board').toBeVisible({ timeout: 15000 })
+		await expect(alert).toHaveAttribute('role', 'alert')
+		await expect(alert, 'in the engine\'s own words').toContainText('The case cannot move now.')
+		await expectCardIn(
+			page,
+			RECEIVED,
+			MENU_TITLE,
+			'a refused move puts the card back in Ontvangen',
+		)
+		await expect(cardIn(page, IN_PROGRESS, MENU_TITLE)).toHaveCount(0)
+		expect(
+			String((await showObject(api, 'case', menuCaseId)).status),
+			'a refused move leaves the stored status as it was',
+		).toBe(sm.statusReceived)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006g-drag-path-shares-the-move-new
