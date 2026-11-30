@@ -3002,3 +3002,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unchanged after: `ZrcCaseReadAccessTest`, `ZrcCaseListsTest`, `ZrcControllerCoverageTest`, and the
         `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,154). Own test:
         `tests/Unit/Controller/Support/ZrcCaseReadAccessTest` (5), seen red with an unexpected read failure allowed.
+  - [x] 8go `ZrcController` (the same five class-level suppressions; 1,532 lines). The checks a create passes before its save leave
+        it: the ZGW business rules run knowing whether the zaak is closed (a closed zaak asks for
+        zaken.geforceerd-bijwerken, an open one never does), a status that reopens a closed zaak without zaken.heropenen
+        is denied (zrc-008c), an eindstatus over documents without indicatieGebruiksrecht is the 400 the status effects
+        name (zrc-007q), a join to a case without a folder is a 422 naming why, and the case a join names is read from the
+        body as sent first, in either spelling. They move to `Controller/Support/ZrcCreateChecks`
+        (`rulesResult()`, `saveRefusal()`, `joinCaseUrl()`), unchanged but for the scope question, which the
+        controller's new `scopeDenial()` answers (the consumer's scope check with its permission denied response, one
+        closure, so the helper's constructor stays at four parameters under gate-122); the scope is still asked only for
+        a closed zaak or a reopen. The helper is built on first use over the controller's ZGW service, status effects
+        and join homing. The save,
+        the side effects after it and the completed join stay. `ZrcCreateGuardsTest`'s reflected calls of
+        `beforeCreateSave()` and `ZrcControllerCoverageTest`'s one of `validateCreate()` now reach the helper, with the
+        same arguments and assertions. 1,532 lines to 1,446. phpmd: no new finding under both rulesets. Characterisation, green on the old
+        controller first and unchanged after: `ZrcCreateGuardsTest`, `ZrcControllerCoverageTest`,
+        `DeelzaakValidateCreateGoldenTest`, and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites. Own test:
+        `tests/Unit/Controller/Support/ZrcCreateChecksTest` (4), seen red with the zaken.heropenen check dropped.

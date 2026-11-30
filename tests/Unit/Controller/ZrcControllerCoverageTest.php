@@ -345,7 +345,8 @@ class ZrcControllerCoverageTest extends TestCase {
 			->willReturn(['valid' => false, 'status' => 400]);
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 
-		$result = $this->call(method: 'validateCreate', args: ['resource' => 'statussen', 'body' => $body, 'mappingConfig' => $mapping]);
+		$checks = $this->call(method: 'createChecks', args: []);
+		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
 	}//end testValidateCreateOnClosedCaseAsksForcedScope()
