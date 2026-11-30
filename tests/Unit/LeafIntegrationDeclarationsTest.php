@@ -232,7 +232,7 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	public function testTheCaseOffersTheCaseAndWorkQueueBlocks(): void {
 		$blocks = ($this->mergedSchemas()['case']['configuration']['mailBlocks'] ?? []);
 
-		$this->assertSame(['case', 'queue'], array_column($blocks, 'key'));
+		$this->assertSame(expected: ['case', 'queue'], actual: array_column($blocks, 'key'));
 	}//end testTheCaseOffersTheCaseAndWorkQueueBlocks()
 
 	/**
