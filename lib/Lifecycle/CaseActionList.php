@@ -48,7 +48,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseResultWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
-use OCA\Dossiq\Service\Transitions\PaymentFirstRule;
+use OCA\Dossiq\Service\Transitions\CaseTypeOfCase;
 use OCP\IL10N;
 
 /**
@@ -349,7 +349,7 @@ class CaseActionList {
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
 	public function whyPaymentBlocks(array $object, string $caseId): string {
-		$rule = $this->caseTypes->paymentRule(caseTypeId: PaymentFirstRule::caseTypeIdOf(case: $object));
+		$rule = $this->caseTypes->paymentRule(caseTypeId: (new CaseTypeOfCase())->idOf(case: $object));
 
 		// THE RULE IS ASKED BEFORE SHILLINQ IS. Most case types cost nothing,
 		// and a case type that does not wait for money must not pay for a

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Money\UnpaidCaseGate
  * @uses \OCA\Dossiq\Service\Money\CasePaymentState
+ * @uses \OCA\Dossiq\Service\Transitions\CaseTypeOfCase
  *
  * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
  */

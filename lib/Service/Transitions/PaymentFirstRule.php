@@ -77,7 +77,7 @@ class PaymentFirstRule {
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
 	public function assertSettled(array $case, string $caseId): void {
-		$rule = $this->caseTypes->paymentRule(caseTypeId: self::caseTypeIdOf(case: $case));
+		$rule = $this->caseTypes->paymentRule(caseTypeId: (new CaseTypeOfCase())->idOf(case: $case));
 		if ($this->unpaidCases->requiresPayment(caseType: $rule) === false) {
 			return;
 		}
@@ -93,27 +93,4 @@ class PaymentFirstRule {
 			status: RefusedException::STATUS_REFUSED,
 		);
 	}//end assertSettled()
-
-	/**
-	 * The case type a case names, as a plain uuid or as an extended object.
-	 *
-	 * Public and static so the lifecycle path ({@see \OCA\Dossiq\Lifecycle\CaseActionList}) reads
-	 * the case type the same way: a reference arrives as a uuid on a flat read
-	 * and as an object on an extended one, and reading only the first would
-	 * apply the rule to nothing.
-	 *
-	 * @param array<string, mixed> $case The case payload.
-	 *
-	 * @return string The case type uuid, '' when the case names none.
-	 *
-	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
-	 */
-	public static function caseTypeIdOf(array $case): string {
-		$caseType = ($case['caseType'] ?? '');
-		if (is_array($caseType) === true) {
-			$caseType = ($caseType['id'] ?? ($caseType['@self']['id'] ?? ''));
-		}
-
-		return trim((string)$caseType);
-	}//end caseTypeIdOf()
 }//end class
