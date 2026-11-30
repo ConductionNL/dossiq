@@ -156,7 +156,7 @@ class ZrcCreateGuardsTest extends TestCase {
 	 */
 	private function bodyRefusal(): ?JSONResponse {
 		$controller = $this->controller();
-		return (new \ReflectionMethod($controller, 'bodyChecks'))->invoke($controller)->bodyRefusal();
+		return (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller)->bodyChecks()->bodyRefusal();
 	}//end bodyRefusal()
 
 	/**
@@ -168,7 +168,7 @@ class ZrcCreateGuardsTest extends TestCase {
 	 */
 	private function saveRefusal(array $args): mixed {
 		$controller = $this->controller();
-		$checks = (new \ReflectionMethod($controller, 'createChecks'))->invoke($controller);
+		$checks = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->createChecks();
 		return $checks->saveRefusal(...$args);
 	}//end saveRefusal()
 
