@@ -6593,6 +6593,7 @@
 							"participant": {
 								"widget": "party",
 								"placeholder": "Name, BSN, trade name or KvK number",
+								"testid": "participant-picker-search",
 								"_note": "REQ-ROLE-008: a person or an organisation, picked as a party record, so RoleRowPartyLinkListener links the picked party on the case in this role and the Roles card lists it. The sources are the Roles card's own (manage.add).",
 								"sources": [
 									{

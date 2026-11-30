@@ -15,7 +15,6 @@ namespace OCA\Dossiq\Service\People;
 
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\DelegatesToDossierRegister;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -47,9 +46,6 @@ use Throwable;
 class RoleRowPartyLink {
 
 	use SearchesObjects;
-	use DelegatesToDossierRegister {
-		context as private requireRegister;
-	}
 
 	/**
 	 * A party reference: an object uuid.
@@ -193,11 +189,11 @@ class RoleRowPartyLink {
 	 */
 	private function caseRow(string $caseId): ?array {
 		try {
-			[$objectService, $register] = $this->requireRegister();
+			[$objectService, $register] = $this->dossierRegister->context();
 			$row = $this->findObjectAsArray(
 				objectService: $objectService,
 				register: $register,
-				schema: $this->schema(key: 'case_schema'),
+				schema: $this->dossierRegister->schema(key: 'case_schema'),
 				id: $caseId,
 			);
 		} catch (Throwable) {

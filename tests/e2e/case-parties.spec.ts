@@ -69,7 +69,7 @@ const TYPED_ROLE_NAME = `${RUN_PREFIX} typed role`
 const HANDLER_PARTICIPANT = `${RUN_PREFIX}-handler-person`
 const ADVISOR_PARTICIPANT = `${RUN_PREFIX}-advisor-person`
 const OTHER_PARTICIPANT = `${RUN_PREFIX}-other-case-person`
-const TYPED_PARTICIPANT = `${RUN_PREFIX}-typed-person`
+const TYPED_PARTICIPANT = `${RUN_PREFIX} Typed Advisor B.V.`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
 
 /**
@@ -125,6 +125,8 @@ let otherCaseId = ''
 let emptyCaseId = ''
 /** A case the Add party form writes to, kept apart so the row is unambiguous. */
 let formCaseId = ''
+/** The organisation the Add party form picks as participant (REQ-ROLE-008). */
+let typedParticipantId = ''
 /** A case that gets a team. */
 let teamCaseId = ''
 
@@ -408,6 +410,8 @@ test.describe('Case detail — the Parties tab', () => {
 			validUntil: REPRESENTATION_UNTIL,
 		})
 		await linkParty(otherCaseId, otherParty, 'aanvrager')
+		// The Add party form picks its participant as a party record.
+		typedParticipantId = await seedParty(TYPED_PARTICIPANT, '90000004')
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} representation`,
 			roleType: advisorTypeId,
@@ -596,10 +600,15 @@ test.describe('Case detail — the Parties tab', () => {
 			.locator('[data-cn-field="name"]')
 			.getByRole('textbox')
 			.fill(TYPED_ROLE_NAME)
-		await dialog
-			.locator('[data-cn-field="participant"]')
-			.getByRole('textbox')
-			.fill(TYPED_PARTICIPANT)
+		// The participant is a party picker (CnPartyPicker): search the
+		// seeded organisation by name and pick its result line.
+		const participant = dialog.locator('[data-cn-field="participant"]')
+		await participant.locator('input').first().fill(TYPED_PARTICIPANT)
+		await page
+			.getByRole('option')
+			.filter({ hasText: TYPED_PARTICIPANT })
+			.first()
+			.click({ timeout: 20_000 })
 
 		// The role-type picker is a reference select over `roleType`. The
 		// option is this spec's own seeded row, so the choice does not depend
@@ -624,20 +633,21 @@ test.describe('Case detail — the Parties tab', () => {
 		let saved: any
 		await expect(async () => {
 			const rows = await listObjects(api, 'role', { _limit: '200' })
-			saved = rows.find((r) => String(r.name ?? '') === TYPED_ROLE_NAME)
+			// By participant and case, not by the typed name: the link the row
+			// makes is projected back onto this same row (CaseRoleProjection),
+			// which names it after the party.
+			saved = rows.find((r) => String(r.participant ?? '') === typedParticipantId && String(r.case ?? '') === formCaseId)
 			expect(saved, 'the role should have been created').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
 
 		const stored = await showObject(api, 'role', objectId(saved))
 		expect(String(stored.case)).toBe(formCaseId)
-		expect(String(stored.participant)).toBe(TYPED_PARTICIPANT)
+		expect(String(stored.participant)).toBe(typedParticipantId)
 		expect(String(stored.roleType)).toBe(advisorTypeId)
 
-		// The Roles card draws the case's party links, and this form writes a
-		// role row, which nothing turns into a link (PersonLinkListener maps
-		// links onto role rows, not back). So this reads red until the header
-		// action and the card agree on one write: see the PR that made the
-		// card the party model.
+		// The Roles card draws the case's party links; the saved role row
+		// links the party it names (RoleRowPartyLinkListener), so the picked
+		// organisation shows on the card.
 		const widget = await openPartiesTab(page, formCaseId)
 		await expect(
 			widget
