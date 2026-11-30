@@ -51,44 +51,77 @@ final class TemplatesConnectionListenerTest extends TestCase {
 	}//end watchedChanges()
 
 	/**
-	 * @dataProvider watchedChanges
+	 * A listener over this status service and a silent logger.
+	 *
+	 * @param IntegrationStatusService $status The status service.
+	 *
+	 * @return TemplatesConnectionListener
+	 */
+	private function listener(IntegrationStatusService $status): TemplatesConnectionListener {
+		return new TemplatesConnectionListener(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}//end listener()
+
+	/**
+	 * A watched app change reports the templates row.
 	 *
 	 * @param Event $event The app change.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider watchedChanges
 	 */
 	public function testAWatchedAppChangeReportsTheTemplatesRow(Event $event): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordTemplates')->willReturn(true);
 
-		(new TemplatesConnectionListener(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class)))->handle($event);
+		$this->listener(status: $status)->handle(event: $event);
 	}//end testAWatchedAppChangeReportsTheTemplatesRow()
 
+	/**
+	 * Another app's change reports nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnotherAppChangeReportsNothing(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->never())->method('recordTemplates');
 
-		(new TemplatesConnectionListener(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class)))->handle(new AppEnableEvent('calendar'));
+		$this->listener(status: $status)->handle(event: new AppEnableEvent('calendar'));
 	}//end testAnotherAppChangeReportsNothing()
 
+	/**
+	 * An event without an app id is ignored.
+	 *
+	 * @return void
+	 */
 	public function testAnEventWithoutAnAppIdIsIgnored(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->never())->method('recordTemplates');
 
-		(new TemplatesConnectionListener(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class)))->handle(new Event());
+		$this->listener(status: $status)->handle(event: new Event());
 	}//end testAnEventWithoutAnAppIdIsIgnored()
 
+	/**
+	 * A failed report is logged and never escapes the app enable.
+	 *
+	 * @return void
+	 */
 	public function testAFailedReportIsLoggedAndNeverEscapes(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->method('recordTemplates')->willThrowException(new RuntimeException('boom'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		(new TemplatesConnectionListener(status: $status, logger: $logger))->handle(new AppEnableEvent('dossiq'));
+		(new TemplatesConnectionListener(status: $status, logger: $logger))->handle(event: new AppEnableEvent('dossiq'));
 	}//end testAFailedReportIsLoggedAndNeverEscapes()
 
+	/**
+	 * It listens to the app events below integriq's own sync listener.
+	 *
+	 * @return void
+	 */
 	public function testItRunsAfterIntegriqsOwnSyncListener(): void {
-		$this->assertLessThan(0, TemplatesConnectionListener::PRIORITY);
-		$this->assertSame(['OCP\App\Events\AppEnableEvent', 'OCP\App\Events\AppDisableEvent'], TemplatesConnectionListener::EVENTS);
-		$this->assertSame(AppEnableEvent::class, TemplatesConnectionListener::EVENTS[0]);
-		$this->assertSame(AppDisableEvent::class, TemplatesConnectionListener::EVENTS[1]);
+		$this->assertLessThan(expected: 0, actual: TemplatesConnectionListener::PRIORITY);
+		$this->assertSame(expected: [AppEnableEvent::class, AppDisableEvent::class], actual: TemplatesConnectionListener::EVENTS);
 	}//end testItRunsAfterIntegriqsOwnSyncListener()
 }//end class

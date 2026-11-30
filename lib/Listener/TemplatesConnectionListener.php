@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -100,7 +101,7 @@ class TemplatesConnectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getAppId') === false) {
 			return;

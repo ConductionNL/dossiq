@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,7 +67,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Report which adapter renders Dossiq\'s decision templates';
 	}//end getName()
@@ -80,7 +81,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$sent = $this->status->recordTemplates();

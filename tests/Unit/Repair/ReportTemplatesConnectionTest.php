@@ -34,6 +34,11 @@ use RuntimeException;
  */
 final class ReportTemplatesConnectionTest extends TestCase {
 
+	/**
+	 * A sent report is said in the upgrade output.
+	 *
+	 * @return void
+	 */
 	public function testASentReportIsSaid(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->expects($this->once())->method('recordTemplates')->willReturn(true);
@@ -41,25 +46,35 @@ final class ReportTemplatesConnectionTest extends TestCase {
 		$output->expects($this->once())->method('info');
 
 		$step = new ReportTemplatesConnection(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class));
-		$step->run($output);
-		$this->assertNotSame('', $step->getName());
+		$step->run(output: $output);
+		$this->assertNotSame(expected: '', actual: $step->getName());
 	}//end testASentReportIsSaid()
 
+	/**
+	 * Without integriq nothing is said.
+	 *
+	 * @return void
+	 */
 	public function testWithoutIntegriqNothingIsSaid(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->method('recordTemplates')->willReturn(false);
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->never())->method('info');
 
-		(new ReportTemplatesConnection(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new ReportTemplatesConnection(status: $status, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
 	}//end testWithoutIntegriqNothingIsSaid()
 
+	/**
+	 * A failed report is logged and never fails the upgrade.
+	 *
+	 * @return void
+	 */
 	public function testAFailedReportIsLoggedAndNeverFailsTheUpgrade(): void {
 		$status = $this->createMock(originalClassName: IntegrationStatusService::class);
 		$status->method('recordTemplates')->willThrowException(new RuntimeException('boom'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		(new ReportTemplatesConnection(status: $status, logger: $logger))->run($this->createMock(originalClassName: IOutput::class));
+		(new ReportTemplatesConnection(status: $status, logger: $logger))->run(output: $this->createMock(originalClassName: IOutput::class));
 	}//end testAFailedReportIsLoggedAndNeverFailsTheUpgrade()
 }//end class
