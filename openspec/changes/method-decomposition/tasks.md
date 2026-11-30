@@ -3120,7 +3120,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Service/Zgw/ZgwResourceDestroy` (three constructor parameters: the ZGW service, the write rules and the object
         service). `checkRules()` and `ruleRefusal()`, shared by create, update and delete, move unchanged to
         `Service/Zgw/ZgwWriteRules` (`check()`, `refusal()`; the validation error body is still asked of the ZGW
-        service). Both are built on first use. 1,812 lines to 1,794. phpmd: no new finding. Characterisation, green on
+        service). Both are built on first use. 1,812 lines to 1,793. phpmd: no new finding. Characterisation, green on
         the old service and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (its nine destroy paths and
         every create and update path), `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:
         `tests/Unit/Service/Zgw/ZgwResourceDestroyTest` (3: an accepted delete is checked with the store and the
