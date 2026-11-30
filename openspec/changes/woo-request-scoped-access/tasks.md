@@ -101,7 +101,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
   - done: `getOutstanding()` reads the assessments unscoped (document references only), so a
     document with an unreadable assessment counts as assessed:
     `WOODocumentAssessmentServiceTest::testAnUnreadableAssessmentStillCountsAsAssessed`.
-- [ ] 4.2 The case's Woo assessment section (added by `woo-case-screens-and-objections`) shows a
+- [x] 4.2 The case's Woo assessment section (added by `woo-case-screens-and-objections`) shows a
   document that is not outstanding and has no readable assessment as "Assessed by another
   reviewer", with no classification, grounds or author (REQ-WSA-004). If that section is not on
   `development`, add the state to whatever lists the case's documents with their assessment, and say
@@ -112,6 +112,15 @@ red; put the failing line in the PR body. Double OpenRegister classes with
     reviewer". Cite REQ-WSA-004.
   - Waits on a board (decision 162): no board shows this state, so it is on the design backlog as
     `DqBeoordelingAfgeschermd`. The backend half (the count) is 4.1.
+  - Done: the Woo assessment section is not on development, so the state is on the Files tab's
+    verdict pill (DqZaakDocumenten, `case-files` column `review-verdict`): `DocumentVerdicts::byDocument()`
+    answers `assessed-by-another` for a document assessed only in an assessment the caller may not read
+    (the unscoped `CaseAssessmentRows::verdictsForCase()`, document reference only), labelled "Assessed by
+    another reviewer" with no grounds, no verdict colour and no Assess button. PHPUnit
+    `DocumentVerdictsTest::testAHiddenVerdictShowsAsAssessedByAnotherReviewer`, vitest
+    `reviewRowVerdict.spec.js` `testAHiddenVerdictShowsAsAssessedByAnotherReviewer`; the e2e screen test
+    is no longer `fixme` (written, runs on the live pass). A dedicated section still waits on
+    `DqBeoordelingAfgeschermd` if the board draws one.
 
 ## 5. Existing assessments and the redaction half
 
