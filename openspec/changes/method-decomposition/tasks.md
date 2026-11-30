@@ -3122,7 +3122,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         move unchanged to `Controller/Support/ZrcDestroy` (`destroy()`; over the ZGW service, the request, the
         controller's `ZrcDocumentLinkSync` and `ZrcClosedCaseState`, a `ZrcCaseRemoval` and the permission denied
         answer), built on first use; the controller keeps the token check and its `caseRemoval()` accessor goes.
-        1,230 lines to 1,083 (class 1,008 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other
+        1,230 lines to 1,084 (class 1,010 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other
         four). phpmd: no new finding. Characterisation, green on the old controller first and unchanged after:
         `ZrcDestroyCaseTest` (9), `ZrcDestroyCascadeScopeTest` (4), `ZrcShowDestroyTest` (2),
         `ZrcControllerCoverageTest` (21). Own test: `tests/Unit/Controller/Support/ZrcDestroyTest` (7: both scope
