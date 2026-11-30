@@ -49,11 +49,15 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for the main Dossiq dashboard page plus the PWA assets.
@@ -63,6 +67,13 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
  */
 class DashboardController extends Controller {
+
+	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 *
+	 * @var string
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
 
 	/**
 	 * App-config key, and the initial-state key it is served under.
@@ -123,6 +134,7 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState Page initial state, for the roadmap feature list.
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
+	 * @param ContainerInterface|null $container Resolves the preferences controller only when the page renders.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -131,6 +143,7 @@ class DashboardController extends Controller {
 		private readonly IInitialState $initialState,
 		private readonly IAppConfig $appConfig,
 		private readonly SurfaceLoadEvents $surfaces,
+		private readonly ?ContainerInterface $container=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->assets = new PublicAssetDownloads();
@@ -180,6 +193,7 @@ class DashboardController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
@@ -192,6 +206,7 @@ class DashboardController extends Controller {
 			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'staff_app_name', default: '')
 		);
 		$this->initialState->provideInitialState('config', $this->listConfig());
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
@@ -363,4 +378,60 @@ class DashboardController extends Controller {
 	public function webManifest(): DataDownloadResponse {
 		return $this->assets->webManifest();
 	}//end webManifest()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them; carried here, those two requests leave
+	 * the page's boot burst. Read through the preferences controller, so the
+	 * key sanitising and the signed-in user are the endpoint's own. Null means
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function walkthroughPreferences(): ?array {
+		if ($this->container === null) {
+			return null;
+		}
+
+		try {
+			$preferences = $this->container->get(PreferencesController::class);
+			$seen        = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY));
+			$progress    = $this->preferenceValue(response: $preferences->getPreference(key: self::WALKTHROUGH_KEY . '-progress'));
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($seen === false || $progress === false) {
+			return null;
+		}
+
+		return ['seen' => $seen, 'progress' => $progress];
+	}//end walkthroughPreferences()
+
+	/**
+	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
+	 *
+	 * @param JSONResponse $response The preferences endpoint's answer.
+	 *
+	 * @return string|null|false The value (null when unset), or false on a failed read.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function preferenceValue(JSONResponse $response): string|null|false {
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
+			return false;
+		}
+
+		if (is_string($data['value']) === false) {
+			return null;
+		}
+
+		return $data['value'];
+	}//end preferenceValue()
 }//end class
