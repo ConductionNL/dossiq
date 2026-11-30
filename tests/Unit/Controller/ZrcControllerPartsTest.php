@@ -78,9 +78,9 @@ class ZrcControllerPartsTest extends TestCase {
 		$controller = $this->controller();
 		$first      = $this->part(controller: $controller, accessor: $accessor);
 
-		$this->assertInstanceOf($class, $first);
-		$this->assertSame($first, $this->part(controller: $controller, accessor: $accessor));
-		$this->assertNotSame($first, $this->part(controller: $this->controller(), accessor: $accessor));
+		$this->assertInstanceOf(expected: $class, actual: $first);
+		$this->assertSame(expected: $first, actual: $this->part(controller: $controller, accessor: $accessor));
+		$this->assertNotSame(expected: $first, actual: $this->part(controller: $this->controller(), accessor: $accessor));
 	}//end testAPartIsBuiltOnceAndReused()
 
 	/**
@@ -93,7 +93,7 @@ class ZrcControllerPartsTest extends TestCase {
 		$update     = $this->part(controller: $controller, accessor: 'updatePath');
 		$related    = (new \ReflectionProperty($update, 'relatedCases'))->getValue($update);
 
-		$this->assertSame($this->part(controller: $controller, accessor: 'relatedCases'), $related);
+		$this->assertSame(expected: $this->part(controller: $controller, accessor: 'relatedCases'), actual: $related);
 	}//end testTheUpdatePathSharesTheRelatedCases()
 
 	/**
