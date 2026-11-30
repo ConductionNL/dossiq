@@ -2765,3 +2765,57 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         refuses with 409 `zaakinformatieobject-mapping-unsearchable` and searches nothing, no mapping lets the delete
         go on, a searchable one pages the zaak's ZIOs in its register and schema); dropping the refusal turns it red
         (checked). `tests/Unit/Controller` (2735 tests) green after.
+  - [x] 8fw `Zgw/ApiCredentialResolver::remoteAddress()` (1 unsuppressed Superglobals finding on `$_SERVER`). The
+        connection address behind a forwarded client certificate is read from the request's own server values
+        (`$request->server['REMOTE_ADDR']`, the `@property-read` OCP's `IRequest` declares), not from the process-wide
+        `$_SERVER`; Nextcloud fills those values from `$_SERVER` unchanged, so the address is the same one, and it is
+        still never `getRemoteAddress()`, which answers the forwarded client behind a trusted proxy. The method takes the
+        request and is private; the protected test seam that overrode it is gone, and the tests hand the resolver a real
+        request instead (`tests/Support/ConnectionRequest.php`, an `IRequest` holding headers and server values, since a
+        PHPUnit mock cannot carry the `server` property). phpmd: zero findings on the class under both rulesets
+        (development 9 to 8 under phpmd.xml). Characterisation, green before and after: the 18 tests of
+        `ApiCredentialResolverTest`, now unsubclassed. New: `ApiCredentialResolverEdgesTest::testTheProcessServerValuesAreNotRead`
+        (a trusted `$_SERVER['REMOTE_ADDR']` does not trust a request that names no address), seen red on the old
+        resolver together with the two edges that now name the address on the request. `tests/Unit/Service/Zgw` (362) and
+        `tests/Unit/Middleware` (89) green after; `tests/Unit/Architecture` and `tests/Unit/Support` fail the same 14 as
+        before (CalendarDay's time zone literal, OpenRegister stub drift), none in a touched file.
+  - [x] 8fx `ZgwService` (4 class-level suppressions: ExcessiveClassLength, ExcessiveClassComplexity, TooManyMethods,
+        TooManyPublicMethods; 2,398 lines). The audit trail read leaves it: reading an object's entries from
+        OpenRegister, the action table and its labels, the frozen `bron`/`applicatieId`, the synthetic creation entry and
+        what a failing read keeps move unchanged to `Service/Zgw/ZgwAuditTrail` (`entries()`, `entry()`), which the
+        service builds on first use over its own ObjectService and logger, the way it builds `ZgwParentStateResolver`,
+        so its constructor and the container are unchanged. The service keeps the two routes and the object's ZGW URL
+        (`buildBaseUrl()`). Eight private methods and the two audit constants go: 2,398 lines to 2,252. The four
+        suppressions stay; this is one concern out of the class, not the split by resource they need. phpmd: no new
+        finding on either class under both rulesets. Characterisation, green on the old service first and unchanged
+        after: `ZgwAuditTrailGoldenTest` (5 tests through `handleAudittrailIndex()`/`handleAudittrailShow()`). Own test:
+        `tests/Unit/Service/Zgw/ZgwAuditTrailTest` (5: every action and label, the source and resource fields, the
+        synthetic entry, a failing read, one entry by uuid), seen red with `patch` mapped to `update`.
+        `tests/Unit/Service/Zgw` (367), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (588) green after.
+  - [x] 8fy `ZgwService` (the same four class-level suppressions; 2,252 lines). Which ZGW scopes the consumer behind a
+        bearer JWT holds leaves it: the consumer lookup by `client_id`, else `iss`, the superuser answer, the per-component
+        scopes and every fail-closed answer (no mapper, malformed token, no client, unknown client, a failing mapper)
+        move unchanged to `Service/Zgw/ConsumerScopes` (`hasScope()`, `authorisaties()`), which the service builds on
+        first use over its own ConsumerMapper and logger, as 8fx does. `consumerHasScope()` and
+        `getConsumerAuthorisaties()` stay on the service as one-line delegations, so their callers and every controller
+        test that mocks them are unchanged. 2,252 lines to 2,181. The `catch-return-null` allowlist entry moves with
+        its site (`ConsumerScopes::authorisaties#1`, same class and reason). phpmd: no new finding under both
+        rulesets. Characterisation, green on the old service first and unchanged after: `ZgwServiceConsumerScopeTest`
+        (4). Own test: `tests/Unit/Service/Zgw/ConsumerScopesTest` (5: every unestablished consumer denied on both
+        answers, superuser, a scoped consumer's own component only, `client_id` before `iss`, a consumer without a
+        configuration), seen red with the failing read of `authorisaties()` answering the unrestricted null.
+        `tests/Unit/Service/Zgw` (372), `tests/Unit/Middleware` (89), `tests/Unit/Controller` (2,738) and the `Zgw*`
+        service suites (593) green after; `tests/Unit/Architecture` fails only its inherited time-zone test.
+  - [x] 8fz `ZgwService` (the same four class-level suppressions; 2,181 lines). Translating a ZGW list query to
+        OpenRegister filters leaves it: the reserved routing and paging parameters, the mapped field or the parameter's
+        own name, the `.operator` suffix and the UUID cut from a URL value move unchanged to the stateless
+        `Service/Zgw/ZgwQueryFilters::fromQuery()`, which `translateQueryParams()` builds as
+        `(new ZgwQueryFilters())->fromQuery()` (the 8dt2 pattern), so the published `ZgwServiceInterface` method and its
+        mocks are unchanged. Two private methods go: 2,181 lines to 2,118. phpmd: no new finding under both rulesets.
+        Characterisation, written first and green on the old service, unchanged after:
+        `tests/Unit/Service/ZgwServiceQueryParamsTest` (2: every rule in one query, including an int key and an
+        unmapped parameter; a non-string value is never cut and no mapping filters nothing). Own test:
+        `tests/Unit/Service/Zgw/ZgwQueryFiltersTest` (2), seen red with the operator joined by `_`.
+        `tests/Unit/Service/Zgw` (374) and `tests/Unit/Controller` (2,738) green after; `tests/Unit/Architecture` and
+        `tests/Unit/Support` fail only their inherited 1 and 13.

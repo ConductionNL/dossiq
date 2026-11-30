@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ConsumerScopes;
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
@@ -36,11 +37,13 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
+use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -85,38 +88,6 @@ class ZgwService implements ZgwServiceInterface {
 		'communicationChannel',
 		'archiveStatus',
 		'parentCase',
-	];
-
-	/**
-	 * OpenRegister audit trail actions by the ZGW actie they map to.
-	 *
-	 * @var array<string, string>
-	 */
-	private const AUDIT_ACTIONS = [
-		'save' => 'create',
-		'create' => 'create',
-		'update' => 'update',
-		'patch' => 'partial_update',
-		'delete' => 'destroy',
-		'lock' => 'create',
-		'unlock' => 'destroy',
-		'publish' => 'update',
-		'depublish' => 'update',
-		'referential_integrity.cascade_delete' => 'destroy',
-	];
-
-	/**
-	 * How each ZGW actie is shown.
-	 *
-	 * @var array<string, string>
-	 */
-	private const AUDIT_ACTION_DISPLAY = [
-		'create' => 'Object aangemaakt',
-		'update' => 'Object bijgewerkt',
-		'partial_update' => 'Object deels bijgewerkt',
-		'destroy' => 'Object verwijderd',
-		'list' => 'Objecten opgevraagd',
-		'retrieve' => 'Object opgevraagd',
 	];
 
 	/**
@@ -184,6 +155,20 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwParentStateResolver|null
 	 */
 	private ?ZgwParentStateResolver $parentStateResolver = null;
+
+	/**
+	 * The audit trail reader, built on first use.
+	 *
+	 * @var ZgwAuditTrail|null
+	 */
+	private ?ZgwAuditTrail $auditTrail = null;
+
+	/**
+	 * The consumer scope reader, built on first use.
+	 *
+	 * @var ConsumerScopes|null
+	 */
+	private ?ConsumerScopes $consumerScopes = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -437,77 +422,11 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array Translated filter parameters
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array {
-		$queryMapping = $mappingConfig['queryParameterMapping'] ?? [];
-		$filters = [];
-
-		$reserved = [
-			'page',
-			'pageSize',
-			'_route',
-			'zgwApi',
-			'resource',
-			'uuid',
-		];
-
-		foreach ($params as $key => $value) {
-			if (in_array($key, $reserved, true) === true) {
-				continue;
-			}
-
-			if (isset($queryMapping[$key]) === true) {
-				$mapped = $queryMapping[$key];
-				$filterKey = $this->filterKeyOf(mapped: $mapped, key: $key);
-				$filters[$filterKey] = $this->filterValueOf(mapped: $mapped, value: $value);
-			}
-		}//end foreach
-
-		return $filters;
+		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
 	}//end translateQueryParams()
-
-	/**
-	 * The OpenRegister filter key a mapped ZGW query parameter translates to.
-	 *
-	 * @param array      $mapped The parameter's query mapping
-	 * @param int|string $key    The ZGW query parameter
-	 *
-	 * @return mixed The field, suffixed with `.operator` when the mapping declares one
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function filterKeyOf(array $mapped, int|string $key): mixed {
-		$field = $mapped['field'] ?? $key;
-		$operator = $mapped['operator'] ?? null;
-
-		$filterKey = $field;
-		if ($operator !== null) {
-			$filterKey = $field . '.' . $operator;
-		}
-
-		return $filterKey;
-	}//end filterKeyOf()
-
-	/**
-	 * The filter value of a mapped ZGW query parameter, reduced to its last path segment when the mapping extracts a UUID.
-	 *
-	 * @param array $mapped The parameter's query mapping
-	 * @param mixed $value  The query parameter value
-	 *
-	 * @return mixed The filter value
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function filterValueOf(array $mapped, mixed $value): mixed {
-		if (($mapped['extractUuid'] ?? false) === true
-			&& is_string($value) === true
-		) {
-			$parts = explode('/', rtrim($value, '/'));
-			$value = end($parts);
-		}
-
-		return $value;
-	}//end filterValueOf()
 
 	/**
 	 * Create a Mapping object for outbound (English to Dutch) transformation.
@@ -913,34 +832,10 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		try {
-			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
-			// consumer all deny, never grant.
-			$authConfig = $this->getConsumerAuthConfig(request: $request);
-			if ($authConfig === null) {
-				return false;
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return true;
-			}
-
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component && in_array($scope, $auth['scopes'] ?? [], true) === true) {
-					return true;
-				}
-			}
-
-			return false;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not check consumer scope: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, deny the scope rather than grant it.
-			return false;
-		}//end try
+		return $this->consumerScopes()->hasScope(request: $request, component: $component, scope: $scope);
 	}//end consumerHasScope()
 
 	/**
@@ -955,79 +850,26 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array|null Array of autorisatie entries, or null if unrestricted
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		try {
-			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
-			// consumer all return the empty set (restricted), never null (unrestricted).
-			$authConfig = $this->getConsumerAuthConfig(request: $request);
-			if ($authConfig === null) {
-				return [];
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return null;
-			}
-
-			$result = [];
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component) {
-					$result[] = $auth;
-				}
-			}
-
-			return $result;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not get consumer autorisaties: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, return an empty authorisation set
-			// (caller treats [] as "no scopes granted" → deny) rather than null,
-			// which the caller treats as "unrestricted / allow all".
-			return [];
-		}//end try
+		return $this->consumerScopes()->authorisaties(request: $request, component: $component);
 	}//end getConsumerAuthorisaties()
 
 	/**
-	 * The authorisation configuration of the consumer a request's bearer JWT names.
+	 * The scopes of the consumer behind a request, read over the ConsumerMapper; built on first use.
 	 *
-	 * Errors from the mapper propagate, so each caller keeps its own fail-closed answer.
+	 * @return ConsumerScopes
 	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return array|null The configuration (empty when the consumer declares none), or null when
-	 *                    the mapper is unavailable, the JWT is malformed, it names no client, or
-	 *                    no consumer matches
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function getConsumerAuthConfig(IRequest $request): ?array {
-		if ($this->consumerMapper === null) {
-			return null;
+	private function consumerScopes(): ConsumerScopes {
+		if ($this->consumerScopes === null) {
+			$this->consumerScopes = new ConsumerScopes(consumerMapper: $this->consumerMapper, logger: $this->logger);
 		}
 
-		$token = str_replace('Bearer ', '', $request->getHeader('Authorization'));
-		$parts = explode('.', $token);
-		if (count($parts) !== 3) {
-			return null;
-		}
-
-		$payload = json_decode(base64_decode($parts[1]), true);
-		$clientId = $payload['client_id'] ?? ($payload['iss'] ?? null);
-		if ($clientId === null) {
-			return null;
-		}
-
-		$consumers = $this->consumerMapper->findAll(filters: ['name' => $clientId]);
-		if (empty($consumers) === true) {
-			return null;
-		}
-
-		$consumer = $consumers[0];
-		if (method_exists($consumer, 'getAuthorizationConfiguration') === false) {
-			return [];
-		}
-
-		return $consumer->getAuthorizationConfiguration() ?? [];
-	}//end getConsumerAuthConfig()
+		return $this->consumerScopes;
+	}//end consumerScopes()
 
 	/**
 	 * Publish a ZGW notification (non-blocking).
@@ -2140,17 +1982,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 */
 	private function auditTrailIndex(ResourceRoute $route): JSONResponse {
-		$audited = $this->auditedResource(route: $route);
-
-		// Fetch real audit trail from OpenRegister.
-		$entries = $this->auditTrailEntries(audited: $audited);
-
-		// If no entries found, return a synthetic creation entry.
-		if (empty($entries) === true) {
-			$entries[] = $this->mapAuditTrailToZgw(log: ['uuid' => $route->uuid . '-audit-1'], audited: $audited);
-		}
-
-		return new JSONResponse(data: $entries);
+		return new JSONResponse(data: $this->auditTrail()->entries(audited: $this->auditedResource(route: $route)));
 	}//end auditTrailIndex()
 
 	/**
@@ -2162,13 +1994,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 */
 	private function auditTrailEntry(ResourceRoute $route, string $auditUuid): JSONResponse {
-		$audited = $this->auditedResource(route: $route);
-
-		// Try to find the specific audit trail entry from OpenRegister; fall
-		// back to a synthetic entry with the requested UUID.
-		return new JSONResponse(
-			data: $this->auditEntry(audited: $audited, auditUuid: $auditUuid) ?? $this->mapAuditTrailToZgw(log: ['uuid' => $auditUuid], audited: $audited)
-		);
+		return new JSONResponse(data: $this->auditTrail()->entry(audited: $this->auditedResource(route: $route), auditUuid: $auditUuid));
 	}//end auditTrailEntry()
 
 	/**
@@ -2185,125 +2011,19 @@ class ZgwService implements ZgwServiceInterface {
 	}//end auditedResource()
 
 	/**
-	 * Every entry of the object's audit trail in OpenRegister, mapped; on a failure, those read before it.
+	 * The reader of OpenRegister's audit trail in the ZGW shape, built on first use.
 	 *
-	 * @param ZgwAuditedResource $audited The object.
+	 * @return ZgwAuditTrail
 	 *
-	 * @return array<int, array<string, mixed>> The entries.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function auditTrailEntries(ZgwAuditedResource $audited): array {
-		$entries = [];
-		try {
-			foreach ($this->auditLogs(audited: $audited) as $log) {
-				$entries[] = $this->mapAuditTrailToZgw(log: $log, audited: $audited);
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Failed to fetch audit trail for ' . $audited->uuid . ': ' . $e->getMessage()
-			);
+	private function auditTrail(): ZgwAuditTrail {
+		if ($this->auditTrail === null) {
+			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
 		}
 
-		return $entries;
-	}//end auditTrailEntries()
-
-	/**
-	 * The entry of the object's audit trail in OpenRegister with this uuid, mapped.
-	 *
-	 * @param ZgwAuditedResource $audited   The object.
-	 * @param string             $auditUuid The audit trail entry UUID.
-	 *
-	 * @return array<string, mixed>|null The entry, or null when there is none or it cannot be read.
-	 */
-	private function auditEntry(ZgwAuditedResource $audited, string $auditUuid): ?array {
-		try {
-			foreach ($this->auditLogs(audited: $audited) as $log) {
-				if (($this->auditLogData(log: $log)['uuid'] ?? '') === $auditUuid) {
-					return $this->mapAuditTrailToZgw(log: $log, audited: $audited);
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Failed to fetch audit trail entry ' . $auditUuid . ': ' . $e->getMessage()
-			);
-		}
-
-		return null;
-	}//end auditEntry()
-
-	/**
-	 * The object's audit trail entries in OpenRegister, none when OpenRegister is absent.
-	 *
-	 * @param ZgwAuditedResource $audited The object.
-	 *
-	 * @return iterable<object|array> The entries, as OpenRegister answers them.
-	 */
-	private function auditLogs(ZgwAuditedResource $audited): iterable {
-		if ($this->objectService === null) {
-			return [];
-		}
-
-		return $this->objectService->getLogs($audited->uuid, [], false, false);
-	}//end auditLogs()
-
-	/**
-	 * An OpenRegister audit trail entry as an array.
-	 *
-	 * @param object|array $log The entry.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function auditLogData(object|array $log): array {
-		if (is_array($log) === true) {
-			return $log;
-		}
-
-		return $log->jsonSerialize();
-	}//end auditLogData()
-
-	/**
-	 * Map an OpenRegister AuditTrail entry to ZGW audittrail format.
-	 *
-	 * A log that carries only a uuid maps to the synthetic creation entry.
-	 *
-	 * @param object|array       $log     The OpenRegister audit trail entry
-	 * @param ZgwAuditedResource $audited The object the entry is about
-	 *
-	 * @return array ZGW-formatted audit trail entry
-	 */
-	private function mapAuditTrailToZgw(object|array $log, ZgwAuditedResource $audited): array {
-		$logData = $this->auditLogData(log: $log);
-
-		return [
-			'uuid' => $logData['uuid'] ?? '',
-			// `bron` and `applicatieId` are FROZEN at `procest`. They are the
-			// ZGW audit-trail SOURCE identifiers this app writes into the
-			// external zaaksysteem's audit trail; every entry already written
-			// carries them and consumers filter on them, so renaming would
-			// split one system's history into two. `applicatieWeergave` is a
-			// display label and does follow the brand.
-			'bron' => 'procest',
-			'applicatieId' => $logData['user'] ?? 'procest',
-			'applicatieWeergave' => $logData['userName'] ?? 'Dossiq',
-			...$this->auditAction(logData: $logData),
-			'result' => 200,
-			...$audited->zgwFields(),
-			'aanmaakdatum' => $logData['created'] ?? date('c'),
-		];
-	}//end mapAuditTrailToZgw()
-
-	/**
-	 * The ZGW actie of an OpenRegister audit trail entry, and how it is shown.
-	 *
-	 * @param array<string, mixed> $logData The entry.
-	 *
-	 * @return array{action: string, actieWeergave: string}
-	 */
-	private function auditAction(array $logData): array {
-		$orAction = $logData['action'] ?? 'create';
-		$zgwAction = self::AUDIT_ACTIONS[$orAction] ?? $orAction;
-
-		return ['action' => $zgwAction, 'actieWeergave' => self::AUDIT_ACTION_DISPLAY[$zgwAction] ?? ucfirst($orAction)];
-	}//end auditAction()
+		return $this->auditTrail;
+	}//end auditTrail()
 
 	/**
 	 * Resolve whether a zaak is closed (has einddatum set).
