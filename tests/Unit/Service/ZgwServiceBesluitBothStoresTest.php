@@ -136,7 +136,6 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 */
 	private function records(bool $available = true): DecidiqBesluitRecords {
 		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
-		$records->method('available')->willReturn($available);
 		$records->method('readsBeside')->willReturn($available);
 		$records->method('find')->willReturnCallback(
 			static fn (string $uuid): ?array => match ($uuid) {

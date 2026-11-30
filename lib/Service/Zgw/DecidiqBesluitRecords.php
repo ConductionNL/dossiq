@@ -114,7 +114,7 @@ class DecidiqBesluitRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
-	public function available(): bool {
+	private function available(): bool {
 		return $this->schemaId() !== '';
 	}//end available()
 

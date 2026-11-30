@@ -133,7 +133,7 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 		$records = $this->records(schemaId: '');
 		$this->objects->rows['dec-1'] = self::DECISION;
 
-		self::assertFalse(condition: $records->available());
+		self::assertFalse(condition: $records->readsBeside(mappingConfig: ['sourceSchema' => '50']));
 		self::assertNull(actual: $records->find(uuid: 'dec-1'));
 		self::assertSame(expected: 0, actual: $this->objects->finds);
 	}//end testWithoutDecidiqNothingIsLookedUp()
