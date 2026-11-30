@@ -26,9 +26,11 @@
  * WHAT IS LIVE AND WHAT IS NOT. The count half (task 4.1) is built: the
  * outstanding list and the document-assessments list read every assessment
  * regardless of the caller, so a hidden assessment still counts as assessed.
- * The screen half is not: no section draws "Assessed by another reviewer" yet
- * (task 4.2 waits on board DqBeoordelingAfgeschermd, decision 162), so that
- * test is `test.fixme`.
+ * The screen half is the Files tab's verdict pill (DqZaakDocumenten): the
+ * dossier listing answers `assessed-by-another` for a document assessed only in
+ * an assessment the caller may not read (DocumentVerdicts::byDocument), and the
+ * pill reads "Assessed by another reviewer" without an Assess button. No board
+ * draws that state yet (design backlog DqBeoordelingAfgeschermd).
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
@@ -288,11 +290,11 @@ test.describe('A blind second review of a Woo request', () => {
 	})
 
 	// @e2e openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
-	test.fixme('the second reviewer sees ten documents on the case page, four "Assessed by another reviewer"', async ({
+	test('the second reviewer sees ten documents on the case page, four "Assessed by another reviewer"', async ({
 		browser,
 		baseURL,
 	}) => {
-		// woo-request-scoped-access task 4.2: no section draws the hidden state yet (board DqBeoordelingAfgeschermd, decision 162).
+		// woo-request-scoped-access task 4.2: the Files tab's verdict pill carries the hidden state.
 		const context = await browser.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
