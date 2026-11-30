@@ -187,7 +187,11 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaken');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['out' => 'new-1'], $response->getData());
+		$this->assertSame(
+			expected: ['out' => 'new-1', 'relevanteAndereZaken' => []],
+			actual: $response->getData(),
+			message: 'a created zaak answers its relevanteAndereZaken, empty here'
+		);
 		$this->assertSame(['create https://nc/zaken/api/v1/x/new-1'], $this->calls);
 	}
 
@@ -256,7 +260,7 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaakinformatieobjecten');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame('Hoort bij, omgekeerd: kent', $response->getData()['natureRelationshipDisplay']);
+		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $response->getData()['aardRelatieWeergave']);
 		$this->assertContains('home ' . self::CASE_URL . ' https://nc/documenten/io-1', $this->calls);
 	}
 
@@ -294,7 +298,7 @@ final class ZrcWritePathTest extends TestCase {
 		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][3], $this->updates[0][4], $this->updates[0][5], $this->updates[0][6], $this->updates[0][7]]);
 		$this->assertSame(['u2', true], [$this->updates[1][3], $this->updates[1][4]]);
 		$this->assertSame([], $update->getData()['relevanteAndereZaken']);
-		$this->assertSame('Hoort bij, omgekeerd: kent', $patch->getData()['natureRelationshipDisplay']);
+		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $patch->getData()['aardRelatieWeergave']);
 	}
 
 	public function testAnUpdateNamingAnUnknownRelatedZaakIsRefused(): void {

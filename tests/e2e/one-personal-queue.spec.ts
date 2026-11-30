@@ -23,6 +23,8 @@
  * hide-the-group offer appeared.
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
@@ -41,6 +43,38 @@ const ADMIN_USER = 'admin'
 let caseTypeId = ''
 const cases: Record<string, string> = {}
 const tasks: Record<string, string> = {}
+
+/**
+ * Open a case from the personal queue and wait until it reads as opened.
+ * "Touched today" is OpenRegister's per-reader read state, which the case
+ * page sends (`PUT .../read-state`) once the case has loaded and only while it
+ * is still unread; leaving at `domcontentloaded` raced that call, and the
+ * end-of-day screen then said nothing was opened. So: the page is up, and the
+ * case no longer reads unread for this reader.
+ *
+ * @param page   The page.
+ * @param caseId The case to open.
+ */
+async function openFromQueue(page: Page, caseId: string): Promise<void> {
+	await navToRoute(page, '/my-queue')
+	await page
+		.getByTestId(`cn-work-queue-item-assigned-cases:case:${caseId}`)
+		.getByRole('link')
+		.click()
+	await expect(page.locator('.cn-detail-page')).toBeVisible(PAGE_LOAD)
+	await expect
+		.poll(
+			async () => {
+				const res = await page.request.get(`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`)
+				if (res.status() !== 200) {
+					return 'unreadable'
+				}
+				return (await res.json())?.['@self']?.unread === true ? 'unread' : 'read'
+			},
+			{ timeout: 30_000, message: 'the opened case never read as opened' },
+		)
+		.toBe('read')
+}
 
 test.describe('One personal queue', () => {
 	test.setTimeout(240_000)
@@ -129,7 +163,9 @@ test.describe('One personal queue', () => {
 
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		await invokeFlowTask(api, token, tasks.closing, 'claim')
+		// The task is seeded with its assignee, so it is already the person's:
+		// the engine refuses a claim on it (409, "not claimable") and
+		// completes it as it stands.
 		await invokeFlowTask(api, token, tasks.closing, 'complete')
 		await api.dispose()
 
@@ -157,10 +193,9 @@ test.describe('One personal queue', () => {
 			item.getByRole('button', { name: /remove|dismiss|verwijder/i }),
 		).toHaveCount(0)
 
-		await page
-			.getByTestId('cn-work-queue-group-assigned-cases')
-			.getByRole('button', { name: /hide until tomorrow|verberg tot morgen/i })
-			.click()
+		// The group's own Hide until tomorrow control, drawn beside the group
+		// (CnWorkQueue `cn-work-queue-hide-<group>`), not inside it.
+		await page.getByTestId('cn-work-queue-hide-assigned-cases').click()
 
 		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toHaveCount(0)
 		await expect(page.getByTestId('cn-work-queue-show-assigned-cases')).toBeVisible()
@@ -205,12 +240,7 @@ test.describe('One personal queue', () => {
 		// Open the case first: "touched" is the register's per-reader read
 		// state, so a case nobody opened must NOT appear, and this is the
 		// gesture that makes it appear.
-		await navToRoute(page, '/my-queue')
-		await page
-			.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.mine}`)
-			.getByRole('link')
-			.click()
-		await page.waitForLoadState('domcontentloaded')
+		await openFromQueue(page, cases.mine)
 
 		await navToRoute(page, '/end-of-day')
 		await expect(
@@ -222,19 +252,19 @@ test.describe('One personal queue', () => {
 	test('An update written on the end-of-day screen lands on the case', async ({
 		page,
 	}) => {
-		await navToRoute(page, '/my-queue')
-		await page
-			.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.mine}`)
-			.getByRole('link')
-			.click()
-		await page.waitForLoadState('domcontentloaded')
+		await openFromQueue(page, cases.mine)
 
 		await navToRoute(page, '/end-of-day')
 		const field = page.getByTestId(
 			`cn-record-list-note-assigned-cases:case:${cases.mine}`,
 		)
 		await expect(field).toBeVisible(PAGE_LOAD)
-		await field.locator('input').fill(`${RUN_PREFIX} handled the intake`)
+		// NcTextField hands its attributes to the <input> itself, so the testid
+		// may sit on the input rather than on a wrapper around it.
+		const input = (await field.evaluate((node) => node.tagName)) === 'INPUT'
+			? field
+			: field.locator('input')
+		await input.fill(`${RUN_PREFIX} handled the intake`)
 		await page
 			.getByTestId(`cn-record-list-record-assigned-cases:case:${cases.mine}`)
 			.click()
@@ -301,9 +331,10 @@ test.describe('One personal queue', () => {
 		const cases = await page.request.get(
 			`/index.php/apps/openregister/api/objects/dossiq/case?_search=${encodeURIComponent(RUN_PREFIX + ' call the applicant back')}`,
 		)
-		expect(JSON.stringify(await cases.json())).not.toContain(
-			'call the applicant back',
-		)
+		// Read the RESULTS: the listing echoes its own `_search` back under
+		// `@self.query`, so the whole body always contains the words.
+		const found = ((await cases.json()).results ?? []).map((row: any) => String(row.title ?? ''))
+		expect(found.join('\n')).not.toContain('call the applicant back')
 	})
 
 	// @e2e openspec/specs/my-work/spec.md#a-personal-triage-lane-on-a-shared-case

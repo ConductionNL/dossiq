@@ -176,6 +176,23 @@ class OneDateWritePathTest extends TestCase {
 	];
 
 	/**
+	 * Files allowed to resolve an ADMINISTERED zone by its identifier, each
+	 * with the reason and the change that retires it.
+	 *
+	 * Only the `new DateTimeZone(...)` check is lifted: an IANA literal stays
+	 * forbidden in these files. An empty reason fails, because the entry IS
+	 * the debt record.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ZONE_RESOLUTION_ALLOWLIST = [
+		'Service/Termijn/CalendarDay.php' => 'reads the zone the engine calendar itself reports (getTimezone() on the'
+			. ' calendar a term was asked on, which an administrator set), to name the day the engine meant (#7276);'
+			. ' it names no zone and falls back to the asker\'s. Moves into CaseDateNormaliser once WorkingDayRoll'
+			. ' and TermEndRoll take the normaliser by injection',
+	];
+
+	/**
 	 * A private method whose name reads like a date helper.
 	 *
 	 * @var string
@@ -262,7 +279,7 @@ class OneDateWritePathTest extends TestCase {
 	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
 	 */
 	public function testEveryAllowlistEntryCarriesAReason(): void {
-		foreach (self::PARSER_ALLOWLIST as $key => $reason) {
+		foreach ([...self::PARSER_ALLOWLIST, ...self::ZONE_RESOLUTION_ALLOWLIST] as $key => $reason) {
 			self::assertNotSame(expected: '', actual: trim($reason), message: 'Allowlist entry ' . $key . ' needs a reason.');
 			[$file] = explode('::', $key);
 			self::assertFileExists(
@@ -288,7 +305,9 @@ class OneDateWritePathTest extends TestCase {
 				continue;
 			}
 
-			if (preg_match_all('/new\s+\\\\?DateTimeZone\s*\(/i', $source, $matches) > 0) {
+			if (array_key_exists($relative, self::ZONE_RESOLUTION_ALLOWLIST) === false
+				&& preg_match_all('/new\s+\\\\?DateTimeZone\s*\(/i', $source, $matches) > 0
+			) {
 				$violations[] = $relative . ' constructs a DateTimeZone';
 			}
 

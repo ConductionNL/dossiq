@@ -46,4 +46,26 @@ final class CaseChangeGateTest extends TestCase {
 
 		(new CaseChangeGate(caseAccessGuard: $guard))->requireChange(caseId: 'c-1', user: $this->createMock(originalClassName: IUser::class));
 	}//end testARefusedCallerIsStopped()
+
+	/**
+	 * For a plain controller the refusal is a 403 answer, and an allowed caller gets none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
+	 */
+	public function testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller(): void {
+		$refusing = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$refusing->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('not yours'));
+		$user = $this->createMock(originalClassName: IUser::class);
+
+		$refusal = (new CaseChangeGate(caseAccessGuard: $refusing))->refusal(caseId: 'c-1', user: $user);
+		$this->assertNotNull(actual: $refusal);
+		$this->assertSame(expected: 403, actual: $refusal->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $refusal->getData());
+
+		$allowing = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$allowing->expects($this->once())->method('assertCaseMutationAccess')->with('c-1', $user);
+		$this->assertNull(actual: (new CaseChangeGate(caseAccessGuard: $allowing))->refusal(caseId: 'c-1', user: $user));
+	}//end testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller()
 }//end class

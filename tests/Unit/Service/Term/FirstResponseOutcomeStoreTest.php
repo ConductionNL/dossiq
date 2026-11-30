@@ -51,6 +51,20 @@ final class FirstResponseOutcomeStoreTest extends TestCase {
 	public array $calls = [];
 
 	/**
+	 * Whether a system operation is running in the fake store.
+	 *
+	 * @var bool
+	 */
+	public bool $inSystem = false;
+
+	/**
+	 * The case ids patched while a system operation ran.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $systemPatches = [];
+
+	/**
 	 * An outcome over a store that answers rows or throws.
 	 *
 	 * @param array<int, array<string, mixed>>|RuntimeException $rows      The stored cases, or the error the store throws.
@@ -112,11 +126,30 @@ final class FirstResponseOutcomeStoreTest extends TestCase {
 				$register = $patch->target->register;
 				$schema = $patch->target->schema;
 				$this->test->calls[] = ['patch', ['id' => $objectId, 'data' => $data, 'register' => $register, 'schema' => $schema]];
+				if ($this->test->inSystem === true) {
+					$this->test->systemPatches[] = $objectId;
+				}
 				if ($this->rows instanceof RuntimeException) {
 					throw $this->rows;
 				}
 
 				return $data;
+			}
+
+			/**
+			 * Run an operation as the system, as OpenRegister's ObjectService does.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->test->inSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->test->inSystem = false;
+				}
 			}
 		};
 		$settings = $this->createMock(SettingsService::class);
@@ -170,6 +203,28 @@ final class FirstResponseOutcomeStoreTest extends TestCase {
 			$this->calls[0]
 		);
 	}//end testTheWriteCarriesTheFields()
+
+	/**
+	 * The outcome fields are readOnly on the case, so the patch runs as a system operation.
+	 *
+	 * OpenRegister refuses a readOnly property outside a system operation
+	 * ("Cannot modify readOnly properties"), which is why a live run recorded
+	 * nothing (dossiq#7405).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	public function testTheWriteRunsAsASystemOperation(): void {
+		$this->outcome()->record(
+			caseId: 'case-7',
+			due: new DateTimeImmutable('2026-09-09'),
+			sent: new DateTimeImmutable('2026-09-14T09:00:00+02:00')
+		);
+
+		$this->assertSame(expected: ['case-7'], actual: $this->systemPatches);
+		$this->assertFalse(condition: $this->inSystem);
+	}//end testTheWriteRunsAsASystemOperation()
 
 	/**
 	 * Working days are counted from the day after the promise.

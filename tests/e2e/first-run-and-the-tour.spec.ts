@@ -154,22 +154,29 @@ test.describe('the first run names the minimum', () => {
 		request,
 		page,
 	}) => {
+		// The mailbox card sits on the System tab of dossiq's admin page, and
+		// the admin page keeps its open tab in the fragment (tabInFragment).
 		const mail = item(await status(request), 'mail-account')
-		expect(mail.screen).toContain('settings')
+		expect(mail.screen).toBe('/index.php/settings/admin/dossiq#system')
 
-		await page.goto(
-			`${APP_BASE}${mail.screen.startsWith('/') ? mail.screen : '/' + mail.screen}`,
-		)
-		await expect(page).toHaveURL(/settings/)
+		await page.goto(mail.screen)
+		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
+		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
 	})
 
 	/**
 	 * The app is reachable whatever the readiness items say. Only
 	 * `register-check` gates, and the section is where an administrator reads
-	 * the rest.
+	 * the rest: the First run card on the Advanced tab of the admin page (the
+	 * in-app /settings page is gone; the SPA sends it to My work).
 	 */
 	test('an unconfigured item does not gate the app', async ({ page }) => {
-		await page.goto(`${APP_BASE}/settings`)
+		await page.goto(`${APP_BASE}/`)
+		await expect(page.locator('.app-navigation, #app-navigation')).toBeVisible({
+			timeout: 30_000,
+		})
+
+		await page.goto('/index.php/settings/admin/dossiq#advanced')
 
 		await expect(page.getByText(/First run|Eerste keer/).first()).toBeVisible({
 			timeout: 30_000,
@@ -228,11 +235,13 @@ test.describe('the first run names the minimum', () => {
 			`the shipped tour names a surface that is gone: ${missing.map((s: any) => `${s.step} -> ${s.surface}`).join(', ')}`,
 		).toEqual([])
 
-		// The element targets ARE classified, which proves the scan ran rather
-		// than returning an empty list because it found nothing to look at.
+		// The shipped tour targets only pages and nav items, both of which the
+		// scan can judge, so a healthy tour reports no unverifiable step
+		// either. (This used to require one: the tour once had element
+		// targets, which the scan cannot check and lists as unverifiable.)
+		// The scan's own working is pinned by tests/vitest/walkthroughBrokenStep.spec.js.
 		expect(
-			body.tourSteps.some((step: any) => step.state === 'unverifiable'),
-			'nothing was classified, so the tour scan did not run',
-		).toBe(true)
+			body.tourSteps.filter((step: any) => step.state === 'unverifiable'),
+		).toEqual([])
 	})
 })

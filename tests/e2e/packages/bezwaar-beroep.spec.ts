@@ -19,7 +19,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{
@@ -90,9 +90,7 @@ test.describe('package bezwaar-beroep', () => {
 				detail.getByText(caseType.title, { exact: true }).first(),
 			).toBeVisible()
 			// The flow under Versions: the case type is usable, not just stored.
-			await expect(detail.getByText(caseType.flow).first()).toBeVisible({
-				timeout: 30_000,
-			})
+			await expectFlowUnderVersions(page, caseType.id, caseType.flow)
 		}
 
 		// Asking again finds the package current and writes nothing.

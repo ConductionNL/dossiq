@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
+use OCA\Dossiq\Tests\Support\ConnectionRequest;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserManager;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * The resolver as the container builds it: the connection address read from the server.
+ * The resolver as the container builds it: the connection address read from the request's server values.
  *
  * @covers \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
  * @uses \OCA\Dossiq\Service\ZgwAuthValidationException
@@ -56,6 +57,13 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @var string|null
 	 */
 	private ?string $savedRemote;
+
+	/**
+	 * The connection's REMOTE_ADDR in the request's server values, null when unset.
+	 *
+	 * @var string|null
+	 */
+	private ?string $remote = null;
 
 	/**
 	 * What Nextcloud answers for `trusted_proxies`.
@@ -239,14 +247,12 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function certificateRequest(): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$request->method('getHeader')->willReturnCallback(
-			static fn (string $name): string => match ($name) {
-				self::HEADER => self::FINGERPRINT,
-				default => '',
-			}
-		);
-		return $request;
+		$server = [];
+		if ($this->remote !== null) {
+			$server['REMOTE_ADDR'] = $this->remote;
+		}
+
+		return new ConnectionRequest(headers: [self::HEADER => self::FINGERPRINT], server: $server);
 	}//end certificateRequest()
 
 	/**
@@ -265,19 +271,32 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	}//end refusal()
 
 	/**
-	 * The connection address is REMOTE_ADDR: a trusted one resolves, any other is refused.
+	 * The connection address is the request's REMOTE_ADDR: a trusted one resolves, any other is refused.
 	 *
 	 * @return void
 	 */
 	public function testTheConnectionAddressIsReadFromTheServer(): void {
-		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		$this->remote = '10.0.0.1';
 		$this->users->expects($this->once())->method('get')->with('inspectie')->willReturn(null);
 
 		$this->assertSame(expected: $this->consumers[0], actual: $this->resolver()->resolve($this->certificateRequest()));
 
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+		$this->remote = '203.0.113.9';
 		$this->assertSame(expected: 'Untrusted certificate header', actual: $this->refusal());
 	}//end testTheConnectionAddressIsReadFromTheServer()
+
+	/**
+	 * The process-wide $_SERVER is not read: a trusted address there does not trust a request that names none.
+	 *
+	 * @return void
+	 */
+	public function testTheProcessServerValuesAreNotRead(): void {
+		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		$this->remote = null;
+		$this->config->expects($this->never())->method('getSystemValue');
+
+		$this->assertSame(expected: 'Untrusted certificate header', actual: $this->refusal());
+	}//end testTheProcessServerValuesAreNotRead()
 
 	/**
 	 * Without a known connection address the header is untrusted, and the proxy list is not even read.
@@ -285,7 +304,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownConnectionAddressIsNeverTrusted(): void {
-		unset($_SERVER['REMOTE_ADDR']);
+		$this->remote = null;
 		$this->config->expects($this->never())->method('getSystemValue');
 
 		$this->assertSame(expected: 'Untrusted certificate header', actual: $this->refusal());
@@ -297,7 +316,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATrustedProxiesSettingThatIsNoListTrustsNobody(): void {
-		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		$this->remote = '10.0.0.1';
 		$this->trustedProxies = '10.0.0.1';
 		$this->ips->expects($this->never())->method('rangeFromString');
 
@@ -310,7 +329,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsumerWithoutAUserResolvesWithoutBinding(): void {
-		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		$this->remote = '10.0.0.1';
 		$this->users->expects($this->never())->method('get');
 		$this->session->expects($this->never())->method('setUser');
 

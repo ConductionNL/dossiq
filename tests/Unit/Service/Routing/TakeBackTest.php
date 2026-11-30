@@ -60,6 +60,36 @@ class TakeBackCaseStore {
 	public array $patches = [];
 
 	/**
+	 * The patches written inside runAsSystem().
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $systemPatches = [];
+
+	/**
+	 * Whether a runAsSystem() operation is running.
+	 *
+	 * @var bool
+	 */
+	private bool $asSystem = false;
+
+	/**
+	 * Run an operation as the system, the way OpenRegister's ObjectService does.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$this->asSystem = true;
+		try {
+			return $operation();
+		} finally {
+			$this->asSystem = false;
+		}
+	}//end runAsSystem()
+
+	/**
 	 * Read one case.
 	 *
 	 * @param string $id       The id.
@@ -90,6 +120,10 @@ class TakeBackCaseStore {
 		$register = $patch->target->register ?? '';
 		$schema = $patch->target->schema ?? '';
 		$this->patches[]        = $data;
+		if ($this->asSystem === true) {
+			$this->systemPatches[] = $data;
+		}
+
 		$this->cases[$objectId] = array_merge(($this->cases[$objectId] ?? []), $data);
 
 		return $this->cases[$objectId];
@@ -212,6 +246,52 @@ class TakeBackTest extends TestCase {
 		$this->assertSame(expected: '2026-10-14T09:00:00+02:00', actual: $stored['routing']['routedAt']);
 		$this->assertArrayNotHasKey(key: 'acceptedAt', array: $stored['routing']);
 	}//end testRoutingWritesTheHolderAndArmsTheWindow()
+
+	/**
+	 * The readOnly routing stamps are written as the system; the assignee is not.
+	 *
+	 * The case schema declares `routing`, `routingTakeBacks` and
+	 * `areaFallbackUsed` readOnly, so OpenRegister refused the routing record
+	 * from the caller and every route answered 500. The assignee stays the
+	 * caller's own write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
+	 */
+	public function testOnlyTheReadOnlyStampsAreWrittenAsTheSystem(): void {
+		$this->store->cases['case-1'] = ['id' => 'case-1'];
+		$this->resolver->method('resolve')->willReturn(['aad']);
+
+		$this->router()->route(caseId: 'case-1', rule: self::RULE);
+
+		$this->assertCount(1, $this->store->systemPatches);
+		$this->assertSame(
+			expected: ['areaFallbackUsed', 'routing'],
+			actual: $this->sortedKeys(data: $this->store->systemPatches[0]),
+		);
+		foreach ($this->store->patches as $patch) {
+			if (array_key_exists('assignee', $patch) === true) {
+				$this->assertNotContains(needle: $patch, haystack: $this->store->systemPatches);
+			}
+		}
+
+		$this->assertSame(expected: 'aad', actual: $this->store->cases['case-1']['assignee']);
+	}//end testOnlyTheReadOnlyStampsAreWrittenAsTheSystem()
+
+	/**
+	 * The keys of a patch, sorted.
+	 *
+	 * @param array<string, mixed> $data The patch.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sortedKeys(array $data): array {
+		$keys = array_keys($data);
+		sort($keys);
+
+		return $keys;
+	}//end sortedKeys()
 
 	/**
 	 * A rule that finds nobody writes nothing and says so.

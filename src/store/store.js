@@ -78,14 +78,17 @@ export const storesReady = new Promise((resolve) => {
 })
 
 /**
+ * @param {object} [options] Options.
+ * @param {object} [options.settings] The settings answer the page already has (the admin form's boot read); without it the settings are read.
  * @spec openspec/specs/openregister-integration/spec.md
  * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
-export async function initializeStores() {
+export async function initializeStores({ settings } = {}) {
 	const settingsStore = useSettingsStore()
 	const objectStore = useObjectStore()
 
-	const config = await settingsStore.fetchSettings()
+	const config = await settingsStore.fetchSettings(settings)
 
 	if (config?.register) {
 		registerObjectTypes(objectStore, config)

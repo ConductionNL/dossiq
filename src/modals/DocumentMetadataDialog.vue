@@ -518,8 +518,7 @@ export default {
 		this.fetchTypes()
 		this.loadParties()
 		if (this.isEdit) {
-			this.loadRecord()
-			this.loadScanVerdict()
+			this.loadRecord().then(() => this.loadScanVerdict())
 		}
 	},
 
@@ -646,6 +645,15 @@ export default {
 		async loadScanVerdict() {
 			this.scanVerdict = null
 			if (!this.fileId) {
+				return
+			}
+			// The dossier row already carries the verdict, read through the
+			// case the caller may see. A case file lives in OpenRegister's
+			// store and not in the caller's own folder, so the per-file
+			// endpoint answers 404 for it; ask it only for a file with no row.
+			const fromRow = this.record?.scanVerdict
+			if (fromRow && typeof fromRow === 'object') {
+				this.scanVerdict = fromRow
 				return
 			}
 			try {

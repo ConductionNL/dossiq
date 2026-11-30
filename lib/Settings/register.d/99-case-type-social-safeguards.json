@@ -55,7 +55,8 @@
                 "criminal"
               ]
             },
-            "facetable": true
+            "facetable": true,
+            "inputControl": "multiselect"
           }
         }
       }
