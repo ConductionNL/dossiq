@@ -46,7 +46,6 @@ use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
-use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -1095,11 +1094,13 @@ class ZrcController extends ZgwController {
 	 * @param string $uuid The zaak UUID to delete
 	 *
 	 * @return JSONResponse|null The refusal or error, or null when the zaak is deleted
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function removeCase(object $objectService, string $uuid): ?JSONResponse {
 		// Zrc-005b: Before deleting the zaak, sync-delete OIOs in DRC
 		// for any linked ZaakInformatieObjecten.
-		$oioRefusal = $this->syncDeleteOiosBeforeCaseDelete(uuid: $uuid);
+		$oioRefusal = $this->documentLinks()->syncDeleteOiosBeforeCaseDelete(uuid: $uuid);
 		if ($oioRefusal !== null) {
 			return $oioRefusal;
 		}
@@ -1110,31 +1111,6 @@ class ZrcController extends ZgwController {
 		// is handled by OpenRegister via onDelete: CASCADE in schema definitions.
 		return $this->caseRemoval()->deleteCaseObject(objectService: $objectService, uuid: $uuid);
 	}//end removeCase()
-
-	/**
-	 * Delete the OIOs in DRC of a zaak's ZaakInformatieObjecten before the zaak goes (zrc-005b).
-	 *
-	 * This cross-component side-effect cannot be handled by OpenRegister's
-	 * cascade delete. A ZIO mapping that is configured but cannot be searched
-	 * refuses the delete instead of leaving the OIOs behind.
-	 *
-	 * @param string $uuid The zaak UUID
-	 *
-	 * @return JSONResponse|null The refusal, or null when the delete may go on
-	 */
-	private function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
-		$zioScope = $this->documentLinks()->searchScopeOf(mappingConfig: $zioConfig);
-		if ($zioConfig !== null && $zioScope === null) {
-			return $this->unsearchableZioRefusal(uuid: $uuid);
-		}
-
-		if ($zioScope !== null) {
-			$this->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
-		}
-
-		return null;
-	}//end syncDeleteOiosBeforeCaseDelete()
 
 	/**
 	 * Why this zaak may not be deleted by this consumer, or null (C4).
@@ -1163,41 +1139,6 @@ class ZrcController extends ZgwController {
 
 		return $this->caseRemoval()->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);
 	}//end caseDeleteRefusal()
-
-	/**
-	 * Refuse the delete when the OIO cascade cannot even look (zrc-023).
-	 *
-	 * 🔴 DO NOT DESTROY THE ZAAK WHEN THE CASCADE CANNOT EVEN LOOK. A
-	 * zaakinformatieobject mapping whose register or schema OpenRegister
-	 * cannot resolve answers the paged search with an empty first page and no
-	 * error ({@see ZgwSearchScope}), so the cascade would run zero times, the
-	 * zaak would be destroyed and every OIO in DRC that pointed at it would
-	 * survive as an orphan. Refusing the delete is recoverable; the orphans
-	 * are not.
-	 *
-	 * @param string $uuid The zaak.
-	 *
-	 * @return JSONResponse The 409.
-	 */
-	private function unsearchableZioRefusal(string $uuid): JSONResponse {
-		$this->zgwService->getLogger()->error(
-			'zrc-023: refusing to delete zaak ' . $uuid
-			. ': the zaakinformatieobject mapping has no searchable register/schema, '
-			. 'so linked OIOs in DRC cannot be sync-deleted'
-		);
-
-		return new JSONResponse(
-			data: [
-				'detail' => $this->l10n->t(
-					'This case cannot be deleted yet. Its zaakinformatieobject mapping has no '
-					. 'usable register and schema. Without that, the linked documents cannot be unlinked.'
-				),
-				'code' => 'zaakinformatieobject-mapping-unsearchable',
-			],
-			statusCode: Http::STATUS_CONFLICT
-		);
-	}//end unsearchableZioRefusal()
-
 
 	/**
 	 * Enrich a ZaakInformatieObject outbound-mapped array with aardRelatieWeergave and registratiedatum.
@@ -1341,20 +1282,6 @@ class ZrcController extends ZgwController {
 	}//end syncDeleteObjectInformatieObject()
 
 	/**
-	 * Delete the DRC OIO of every ZaakInformatieObject of a zaak, page by page (zrc-023).
-	 *
-	 * @param string                                  $uuid     The zaak.
-	 * @param ZgwSearchScope $zioScope The searchable ZIO scope.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
-		$this->documentLinks()->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
-	}//end syncDeleteOiosOfCase()
-
-	/**
 	 * The DRC document links of this request's zaken, built on first use.
 	 *
 	 * @return ZrcDocumentLinkSync
@@ -1363,7 +1290,7 @@ class ZrcController extends ZgwController {
 	 */
 	private function documentLinks(): ZrcDocumentLinkSync {
 		if ($this->documentLinks === null) {
-			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request);
+			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 		}
 
 		return $this->documentLinks;

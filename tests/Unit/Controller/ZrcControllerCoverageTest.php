@@ -286,6 +286,20 @@ class ZrcControllerCoverageTest extends TestCase {
 	}//end call()
 
 	/**
+	 * Call a public method of the DRC document links a controller builds (method-decomposition 8gp).
+	 *
+	 * @param string               $method The method.
+	 * @param array<string, mixed> $args   Named arguments.
+	 *
+	 * @return mixed
+	 */
+	private function callLinks(string $method, array $args): mixed {
+		$controller = $this->controller();
+		$links = (new \ReflectionMethod($controller, 'documentLinks'))->invoke($controller);
+		return $links->$method(...$args);
+	}//end callLinks()
+
+	/**
 	 * Let a create through its refusal checks.
 	 *
 	 * @return void
@@ -587,7 +601,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->exactly(count: 2))->method('info');
 
 		$scope = ZgwSearchScope::fromMapping(['sourceRegister' => '12', 'sourceSchema' => '34']);
-		$this->call(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
+		$this->callLinks(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
 
 		$this->assertSame(expected: ['oio-1', 'oio-2'], actual: $this->store->deleted);
 		$this->assertSame(expected: ['case' => 'case-1', '_limit' => 100, '_page' => 1], actual: $this->store->queries[0]['params']);
@@ -614,7 +628,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with($this->stringContains(string: 'zrc-023: refusing to delete zaak case-1'));
 
-		$refusal = $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']);
+		$refusal = $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']);
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $refusal);
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $refusal->getStatus());
@@ -627,7 +641,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw->method('getLogger')->willReturn($this->logger);
 		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
-		$this->assertNull(actual: $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
+		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
 		$this->assertSame(expected: [], actual: $this->store->queries);
 
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
@@ -637,7 +651,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->store->pages = [['results' => []]];
-		$this->assertNull(actual: $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
+		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
 		$this->assertSame(expected: ['case' => 'case-1', '_limit' => 100, '_page' => 1], actual: $this->store->queries[0]['params']);
 		$this->assertSame(expected: 12, actual: $this->store->queries[0]['register']);
 		$this->assertSame(expected: 34, actual: $this->store->queries[0]['schema']);
@@ -654,7 +668,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with('zrc-023: Failed to sync-delete OIOs for zaak case-1: search down');
 
 		$scope = ZgwSearchScope::fromMapping(['sourceRegister' => '12', 'sourceSchema' => '34']);
-		$this->call(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
+		$this->callLinks(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
 
 		$this->assertSame(expected: [], actual: $this->store->deleted);
 	}//end testSyncDeleteOiosOfCaseFailureIsLogged()

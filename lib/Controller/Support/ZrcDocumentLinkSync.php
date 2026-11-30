@@ -31,6 +31,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -39,7 +42,9 @@ use OCP\IRequest;
  * A new ZaakInformatieObject creates its ObjectInformatieObject (zrc-005a); a
  * deleted one, and every one of a zaak that is deleted, removes it
  * (zrc-005b, zrc-023). Every step is best effort: a failure is logged and the
- * ZRC write it follows stands.
+ * ZRC write it follows stands. The one exception is a zaak delete whose ZIO
+ * mapping cannot be searched: that delete is refused (409), since it would
+ * leave every OIO of the zaak behind.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -51,10 +56,12 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the zaak URL.
+	 * @param IL10N               $l10n       The translations, for the refused zaak delete.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -354,6 +361,70 @@ class ZrcDocumentLinkSync {
 			}
 		}
 	}//end deleteMatchingOios()
+
+	/**
+	 * Delete the OIOs in DRC of a zaak's ZaakInformatieObjecten before the zaak goes (zrc-005b, zrc-023).
+	 *
+	 * This cross-component side-effect cannot be handled by OpenRegister's
+	 * cascade delete. A ZIO mapping that is configured but cannot be searched
+	 * refuses the delete instead of leaving the OIOs behind; no ZIO mapping at
+	 * all lets the delete go on with nothing to clean up.
+	 *
+	 * @param string $uuid The zaak UUID
+	 *
+	 * @return JSONResponse|null The refusal, or null when the delete may go on
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
+		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
+		$zioScope = $this->searchScopeOf(mappingConfig: $zioConfig);
+		if ($zioConfig !== null && $zioScope === null) {
+			return $this->unsearchableZioRefusal(uuid: $uuid);
+		}
+
+		if ($zioScope !== null) {
+			$this->syncDeleteOiosOfCase(uuid: $uuid, zioScope: $zioScope);
+		}
+
+		return null;
+	}//end syncDeleteOiosBeforeCaseDelete()
+
+	/**
+	 * Refuse the delete when the OIO cascade cannot even look (zrc-023).
+	 *
+	 * 🔴 DO NOT DESTROY THE ZAAK WHEN THE CASCADE CANNOT EVEN LOOK. A
+	 * zaakinformatieobject mapping whose register or schema OpenRegister
+	 * cannot resolve answers the paged search with an empty first page and no
+	 * error ({@see ZgwSearchScope}), so the cascade would run zero times, the
+	 * zaak would be destroyed and every OIO in DRC that pointed at it would
+	 * survive as an orphan. Refusing the delete is recoverable; the orphans
+	 * are not.
+	 *
+	 * @param string $uuid The zaak.
+	 *
+	 * @return JSONResponse The 409.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function unsearchableZioRefusal(string $uuid): JSONResponse {
+		$this->zgwService->getLogger()->error(
+			'zrc-023: refusing to delete zaak ' . $uuid
+			. ': the zaakinformatieobject mapping has no searchable register/schema, '
+			. 'so linked OIOs in DRC cannot be sync-deleted'
+		);
+
+		return new JSONResponse(
+			data: [
+				'detail' => $this->l10n->t(
+					'This case cannot be deleted yet. Its zaakinformatieobject mapping has no '
+					. 'usable register and schema. Without that, the linked documents cannot be unlinked.'
+				),
+				'code' => 'zaakinformatieobject-mapping-unsearchable',
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end unsearchableZioRefusal()
 
 	/**
 	 * Sync-delete the DRC OIO of every ZIO of the zaak, paging through all of them (zrc-005b, L1).
