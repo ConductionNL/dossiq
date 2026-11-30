@@ -258,7 +258,7 @@ class CaseTimeline implements CaseTimelineInterface {
 	 *
 	 * @return mixed The case object, or null when it is not there.
 	 *
-	 * @spec openspec/changes/portal-conversation-live-pass/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 	 */
 	private function caseToWriteOn(TimelineCoordinates $coordinates, string $caseId): mixed {
 		$options = new ObjectFindOptions(register: $coordinates->register, schema: $coordinates->schema);
