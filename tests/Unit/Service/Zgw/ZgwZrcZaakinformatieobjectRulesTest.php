@@ -163,13 +163,14 @@ class ZgwZrcZaakinformatieobjectRulesTest extends TestCase {
 
 	public function testAnUpdateMayNotMoveToAnotherCase(): void {
 		$result = $this->rules()->rulesZaakinformatieobjectenUpdate(
-			['case' => 'https://zgw.example/zaken/' . self::OTHER],
+			['zaak' => 'https://zgw.example/zaken/' . self::OTHER],
 			['case' => 'https://zgw.example/zaken/' . self::ZAAK]
 		);
 
+		// The request speaks ZGW (`zaak`); the stored row says `case`.
 		$this->assertFalse($result['valid']);
-		$this->assertSame('Het veld case mag niet gewijzigd worden.', $result['detail']);
-		$this->assertSame(['name' => 'case', 'code' => 'wijzigen-niet-toegelaten', 'reason' => 'Het veld case mag niet gewijzigd worden.'], $result['invalidParams'][0]);
+		$this->assertSame('Het veld zaak mag niet gewijzigd worden.', $result['detail']);
+		$this->assertSame(['name' => 'zaak', 'code' => 'wijzigen-niet-toegelaten', 'reason' => 'Het veld zaak mag niet gewijzigd worden.'], $result['invalidParams'][0]);
 	}//end testAnUpdateMayNotMoveToAnotherCase()
 
 	public function testAPatchMayNotMoveToAnotherDocumentStoredUnderDocument(): void {

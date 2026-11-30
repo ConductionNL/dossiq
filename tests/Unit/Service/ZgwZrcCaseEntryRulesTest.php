@@ -142,16 +142,22 @@ class ZgwZrcCaseEntryRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRefusesAnUnusableZaaktype(): void {
-		$concept = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['caseType' => self::TYPE_URL]);
+		// The request speaks ZGW: the zaaktype is `zaaktype`, and the refusal names that field.
+		$concept = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
 		$this->assertFalse($concept['valid']);
 		$this->assertSame(400, $concept['status']);
-		$this->assertSame('CaseType is nog in concept.', $concept['detail']);
+		$this->assertSame('Zaaktype is nog in concept.', $concept['detail']);
+		$this->assertSame('zaaktype', $concept['invalidParams'][0]['name']);
 
-		$failing = $this->buildService(caseType: new \RuntimeException('gone'))->rulesZakenCreate(['caseType' => self::TYPE_URL]);
-		$this->assertSame('De caseType URL is ongeldig.', $failing['detail']);
+		$failing = $this->buildService(caseType: new \RuntimeException('gone'))->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
+		$this->assertSame('De zaaktype URL is ongeldig.', $failing['detail']);
 
-		$notAUrl = $this->buildService(caseType: ['id' => self::TYPE_UUID, 'isDraft' => false])->rulesZakenCreate(['caseType' => 'zaaktype-7']);
-		$this->assertSame('De caseType URL is ongeldig.', $notAUrl['detail']);
+		$notAUrl = $this->buildService(caseType: ['id' => self::TYPE_UUID, 'isDraft' => false])->rulesZakenCreate(['zaaktype' => 'zaaktype-7']);
+		$this->assertSame('De zaaktype URL is ongeldig.', $notAUrl['detail']);
+
+		// A body already in the stored names (`caseType`) is still checked.
+		$stored = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['caseType' => self::TYPE_URL]);
+		$this->assertSame('Zaaktype is nog in concept.', $stored['detail']);
 	}//end testCreateRefusesAnUnusableZaaktype()
 
 	/**
