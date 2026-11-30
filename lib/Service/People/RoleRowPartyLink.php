@@ -27,9 +27,10 @@ use Throwable;
  * that exists runs the other way (a link becomes a role row), so a row saved
  * from the form was stored on the case and shown nowhere. This closes that:
  * when the row's participant is a party record (a resident, an organisation
- * or a colleague, by uuid) and the case has no link for that party in that
- * role yet, the party is linked in the row's role type, with the row's
- * description as the link note.
+ * or a colleague, by uuid) and the case does not link that party yet, the
+ * party is linked in the row's role type, with the row's description as the
+ * link note. A party the case already links, in whatever role, is left as it
+ * is: the card shows it already.
  *
  * A participant that is not a uuid (a Nextcloud user id, free text) is left
  * alone: there is no party record to link. Anything OpenRegister refuses (an
@@ -71,7 +72,7 @@ class RoleRowPartyLink {
 	}//end __construct()
 
 	/**
-	 * Link the party a role row names on the row's case, when it is not linked yet.
+	 * Link the party a role row names on the row's case, when the case does not link it yet.
 	 *
 	 * @param array<string, mixed> $role The role row as saved.
 	 *
@@ -149,7 +150,11 @@ class RoleRowPartyLink {
 	}//end requestOf()
 
 	/**
-	 * Whether the case already links this party in this role.
+	 * Whether the case already links this party, in any role.
+	 *
+	 * Any role, not only the row's: a party already on the card is on it, and
+	 * a role row written beside an existing link (a representative's row that
+	 * names whom they act for) must not draw the same party a second time.
 	 *
 	 * @param object                                                    $service  OpenRegister's party role service.
 	 * @param array{case: string, party: string, role: string, note: string} $request  The link asked for.
@@ -162,9 +167,7 @@ class RoleRowPartyLink {
 		$links = (array)(((array)$listing)['results'] ?? []);
 		foreach ($links as $link) {
 			$link = (array)$link;
-			if ((string)($link['partyUuid'] ?? '') === $request['party']
-				&& (string)($link['role'] ?? '') === $request['role']
-			) {
+			if ((string)($link['partyUuid'] ?? '') === $request['party']) {
 				return true;
 			}
 		}

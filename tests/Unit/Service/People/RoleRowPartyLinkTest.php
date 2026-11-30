@@ -241,16 +241,28 @@ class RoleRowPartyLinkTest extends TestCase {
 	}//end testLeavesAPartyAlreadyLinkedInThisRole()
 
 	/**
-	 * The same party in another role is a second role and is linked.
+	 * A party the case already links in another role is not drawn a second time.
 	 *
 	 * @return void
 	 */
-	public function testLinksThePartyInASecondRole(): void {
-		$this->parties->links = [['partyUuid' => self::PARTY, 'role' => 'aanvrager']];
+	public function testLeavesAPartyAlreadyLinkedInAnotherRole(): void {
+		$this->parties->links = [['partyUuid' => self::PARTY, 'role' => 'gemachtigde']];
+
+		self::assertFalse($this->linker()->link(role: $this->row()));
+		self::assertSame([], $this->parties->added);
+	}//end testLeavesAPartyAlreadyLinkedInAnotherRole()
+
+	/**
+	 * Another party's link does not stop this one.
+	 *
+	 * @return void
+	 */
+	public function testLinksWhenOnlyAnotherPartyIsLinked(): void {
+		$this->parties->links = [['partyUuid' => '66666666-6666-4666-8666-666666666666', 'role' => self::ROLE_TYPE]];
 
 		self::assertTrue($this->linker()->link(role: $this->row()));
 		self::assertCount(1, $this->parties->added);
-	}//end testLinksThePartyInASecondRole()
+	}//end testLinksWhenOnlyAnotherPartyIsLinked()
 
 	/**
 	 * A participant that is no party record (a user id, free text) and a row missing its case
