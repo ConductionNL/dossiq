@@ -141,7 +141,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	 */
 	public function rulesZakenCreate(array $body): array {
 		// Zrc-001: Validate zaaktype URL.
-		$caseTypeUrl = $body['caseType'] ?? '';
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
 		$error = $this->validateCaseTypeReference(caseTypeUrl: $caseTypeUrl);
 		if ($error !== null) {
 			return $error;
@@ -208,7 +208,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 
 		return $this->validateTypeUrl(
 			typeUrl: $caseTypeUrl,
-			fieldName: 'caseType',
+			fieldName: 'zaaktype',
 			schemaKey: 'case_type_schema'
 		);
 	}//end validateZaaktypeReference()
@@ -263,7 +263,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	public function rulesZakenPatch(array $body, ?array $existingObject = null): array {
 		// Zrc-009: Derive vertrouwelijkheidaanduiding from zaaktype if not set.
 		// For PATCH, the zaaktype might not be in the body — check existing object.
-		$caseTypeUrl = $body['caseType'] ?? '';
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
 		if ($caseTypeUrl === '' && $existingObject !== null) {
 			$caseType = $existingObject['caseType'] ?? '';
 			if ($caseType !== '') {
@@ -273,7 +273,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 
 		// Ensure zaaktype is available in body for downstream validations
 		// (zrc-010, zrc-015) that need the zaaktype URL from the existing object.
-		if (($body['caseType'] ?? '') === '' && $caseTypeUrl !== '') {
+		if (($body['zaaktype'] ?? ($body['caseType'] ?? '')) === '' && $caseTypeUrl !== '') {
 			$body['caseType'] = $caseTypeUrl;
 		}
 
@@ -290,7 +290,7 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	 * @return array The validation result
 	 */
 	private function validatedWithCaseTypeDefaults(array $body, ?array $existingObject): array {
-		$caseTypeUrl = $body['caseType'] ?? '';
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
 		if (empty($caseTypeUrl) === false) {
 			$body = $this->typeDefaults->deriveVertrouwelijkheidaanduiding(body: $body, caseTypeUrl: $caseTypeUrl);
 		}
