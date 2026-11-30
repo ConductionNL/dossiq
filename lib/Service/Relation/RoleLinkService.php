@@ -29,7 +29,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use RuntimeException;
 /**
  * Links a case with a declared role and opens the role's record.
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
  */
 class RoleLinkService implements RoleLinkServiceInterface {
 
@@ -84,7 +84,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @throws RuntimeException When the case or its case type cannot be read.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-the-case-says-which-required-roles-are-missing-req-lcr-3
 	 */
 	public function rolesFor(string $caseId): array {
 		$location = new RoleLinkRegister(
@@ -118,7 +118,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @throws RuntimeException When the case or its case type cannot be read.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	public function roleTo(string $caseId, string $targetSchema): ?string {
 		$location = new RoleLinkRegister(
@@ -150,7 +150,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @throws InvalidArgumentException When the role is not declared or the target is unusable.
 	 * @throws RuntimeException When the register cannot be reached or a write is refused.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
 	 */
 	public function link(string $caseId, string $role, string $targetId, array $payload = []): array {
 		$caseId   = trim($caseId);
@@ -205,7 +205,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @throws RuntimeException When the relation is refused for a reason other than a duplicate.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-linking-a-case-with-a-role-writes-the-relation-and-the-record-req-lcr-2
 	 */
 	private function relateCases(string $caseId, string $linkedCase, RoleLinkDefinition $definition): void {
 		if ($linkedCase !== '' && $linkedCase !== $caseId) {
@@ -301,7 +301,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @throws RuntimeException When the record schema is not configured.
 	 *
-	 * @spec openspec/changes/linked-case-with-a-role/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function openRecord(RoleLinkScope $scope, RoleLinkRequest $request): ?array {
 		$definition = $scope->definition;

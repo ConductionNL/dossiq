@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/linked-case-with-a-role/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md
  */
 
 declare(strict_types=1);
