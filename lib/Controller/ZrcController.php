@@ -65,7 +65,6 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -863,13 +862,8 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function bodyChecks(): ZrcCaseBodyChecks {
-		if ($this->bodyChecks === null) {
-			$this->bodyChecks = new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-		}
-
-		return $this->bodyChecks;
+		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end bodyChecks()
-
 
 	/**
 	 * The zaak's relevanteAndereZaken, both ways, built on first use.
@@ -879,15 +873,11 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function relatedCases(): ZrcRelatedCases {
-		if ($this->relatedCases === null) {
-			$this->relatedCases = new ZrcRelatedCases(
-				caseRelationService: $this->caseRelationService,
-				zgwService: $this->zgwService,
-				request: $this->request
-			);
-		}
-
-		return $this->relatedCases;
+		return $this->relatedCases ??= new ZrcRelatedCases(
+			caseRelationService: $this->caseRelationService,
+			zgwService: $this->zgwService,
+			request: $this->request
+		);
 	}//end relatedCases()
 
 	/**
@@ -898,11 +888,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function documentLinks(): ZrcDocumentLinkSync {
-		if ($this->documentLinks === null) {
-			$this->documentLinks = new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-		}
-
-		return $this->documentLinks;
+		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
 	}//end documentLinks()
 
 	/**
@@ -913,11 +899,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function updatePath(): ZrcUpdate {
-		if ($this->updatePath === null) {
-			$this->updatePath = new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
-		}
-
-		return $this->updatePath;
+		return $this->updatePath ??= new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
 	}//end updatePath()
 
 	/**
@@ -928,21 +910,17 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function destroyPath(): ZrcDestroy {
-		if ($this->destroyPath === null) {
-			$this->destroyPath = new ZrcDestroy(
+		return $this->destroyPath ??= new ZrcDestroy(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			documentLinks: $this->documentLinks(),
+			caseRemoval: new ZrcCaseRemoval(
 				zgwService: $this->zgwService,
 				request: $this->request,
-				documentLinks: $this->documentLinks(),
-				caseRemoval: new ZrcCaseRemoval(
-					zgwService: $this->zgwService,
-					request: $this->request,
-					l10n: $this->l10n,
-					caseRelationService: $this->caseRelationService
-				)
-			);
-		}
-
-		return $this->destroyPath;
+				l10n: $this->l10n,
+				caseRelationService: $this->caseRelationService
+			)
+		);
 	}//end destroyPath()
 
 	/**
@@ -953,15 +931,11 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function caseReadAccess(): ZrcCaseReadAccess {
-		if ($this->caseReadAccess === null) {
-			$this->caseReadAccess = new ZrcCaseReadAccess(
-				zgwService: $this->zgwService,
-				request: $this->request,
-				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
-			);
-		}
-
-		return $this->caseReadAccess;
+		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+		);
 	}//end caseReadAccess()
 
 	/**
@@ -972,16 +946,12 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createChecks(): ZrcCreateChecks {
-		if ($this->createChecks === null) {
-			$this->createChecks = new ZrcCreateChecks(
-				zgwService: $this->zgwService,
-				statusEffects: $this->statusEffects,
-				joinHoming: $this->joinHoming,
-				scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
-			);
-		}
-
-		return $this->createChecks;
+		return $this->createChecks ??= new ZrcCreateChecks(
+			zgwService: $this->zgwService,
+			statusEffects: $this->statusEffects,
+			joinHoming: $this->joinHoming,
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+		);
 	}//end createChecks()
 
 	/**
@@ -992,11 +962,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function createStore(): ZrcCreateStore {
-		if ($this->createStore === null) {
-			$this->createStore = new ZrcCreateStore(zgwService: $this->zgwService);
-		}
-
-		return $this->createStore;
+		return $this->createStore ??= new ZrcCreateStore(zgwService: $this->zgwService);
 	}//end createStore()
 
 	/**
@@ -1007,11 +973,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function joinAnswer(): ZrcJoinAnswer {
-		if ($this->joinAnswer === null) {
-			$this->joinAnswer = new ZrcJoinAnswer();
-		}
-
-		return $this->joinAnswer;
+		return $this->joinAnswer ??= new ZrcJoinAnswer();
 	}//end joinAnswer()
 
 	/**
