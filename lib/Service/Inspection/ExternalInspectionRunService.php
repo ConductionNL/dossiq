@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service\Inspection;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
+use OCA\Dossiq\Portal\ChecklistTaskItems;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use Psr\Log\LoggerInterface;
@@ -391,7 +392,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 			'templateId' => (string)($template['@self']['id'] ?? $template['id'] ?? ''),
 			'templateVersion' => (int)($template['version'] ?? 1),
 			'templateSnapshot' => $template,
-			'metadata' => $this->metadata(party: $party, payload: $payload),
+			'metadata' => $this->metadata(party: $party, payload: $payload, template: $template),
 		];
 
 		$dueAt = $this->stringOrNull(value: ($payload['dueAt'] ?? null));
@@ -410,14 +411,19 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	}//end taskData()
 
 	/**
-	 * What the task records at create: the action that completes it, the party and the visit.
+	 * What the task records at create: the action that completes it, the
+	 * party, the visit, and the checklist items the portal asks one by one
+	 * (`checklist`, a-task-opens-the-app-action-that-completes-it 2.1).
 	 *
-	 * @param string               $party   The inspector's party reference.
-	 * @param array<string, mixed> $payload The request body.
+	 * @param string               $party    The inspector's party reference.
+	 * @param array<string, mixed> $payload  The request body.
+	 * @param array<string, mixed> $template The frozen template.
 	 *
 	 * @return array<string, mixed> The metadata.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/design.md
 	 */
-	private function metadata(string $party, array $payload): array {
+	private function metadata(string $party, array $payload, array $template): array {
 		$metadata = [
 			'completeVia' => ['app' => self::APP, 'action' => self::ACTION],
 			'partyReference' => $party,
@@ -426,6 +432,11 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 		$inspection = $this->stringOrNull(value: ($payload['inspection'] ?? null));
 		if ($inspection !== null) {
 			$metadata['inspection'] = $inspection;
+		}
+
+		$checklist = (new ChecklistTaskItems())->forTemplate(template: $template);
+		if ($checklist !== null) {
+			$metadata['checklist'] = $checklist;
 		}
 
 		return $metadata;
