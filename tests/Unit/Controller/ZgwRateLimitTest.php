@@ -48,12 +48,13 @@ use ReflectionMethod;
 class ZgwRateLimitTest extends TestCase {
 
 	/**
-	 * The ZGW component controllers (ZTC publish has its own since slice 8i).
+	 * The ZGW component controllers (ZTC publish has its own since slice 8i, the nested Zaken routes since 8zr4).
 	 *
 	 * @var string[]
 	 */
 	private const CONTROLLERS = [
 		\OCA\Dossiq\Controller\ZrcController::class,
+		\OCA\Dossiq\Controller\ZrcNestedController::class,
 		\OCA\Dossiq\Controller\ZtcController::class,
 		\OCA\Dossiq\Controller\ZtcPublishController::class,
 		\OCA\Dossiq\Controller\BrcController::class,

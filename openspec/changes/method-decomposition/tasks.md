@@ -3239,6 +3239,24 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         TooManyMethods, TooManyPublicMethods). Own test: `tests/Unit/Controller/ZrcControllerPartsTest` (10: each part
         built once and reused, two controllers never share one, the update path holds the related cases the
         controller hands out), seen red with the create store built on every call.
+  - [x] 8zr4 `ZrcController` (four class-level suppressions; 995 lines, 17 public methods against phpmd's 10). The
+        routes nested under a zaak leave it for their own controller, `ZrcNestedController` (`zrcNested#*` in
+        `appinfo/routes.php`, same URLs, verbs, rate limits and auth attributes): the six zaakeigenschappen routes,
+        which still run ZrcController's own list, create, read, update, patch and delete path for the
+        `zaakeigenschappen` resource (the nested controller is handed the ZrcController the container builds, so the
+        checks, scopes, mapping and answers are unchanged), and the besluiten of a zaak (`ZrcCaseDecisions` moves with
+        it). The audit trail routes stay: moved, they were a fragment duplicated with ZtcController's (gate-122).
+        ZrcController keeps `index`, `create`, `show`, `update`, `patch`, `destroy`, `zoek` and the two audit trail
+        routes: 9 public methods, so TooManyPublicMethods is no longer suppressed (phpmd.suppressWarnings 160 to 159
+        against development). 995 lines to 845. The other three stay (CouplingBetweenObjects,
+        ExcessiveClassComplexity, TooManyMethods). Bodies moved unchanged.
+        Characterisation, green on the old controller first: `ZrcControllerContractTest` (the zaakeigenschappen scopes,
+        every nested route refusing an unauthenticated caller, the zaakbesluiten 503 and 404) and `ZrcCaseListsTest`
+        (the besluiten of a zaak); they now reach those routes through the nested controller built over the same
+        ZrcController, no assertion changed. The rate-limit and middleware tests list the new controller. Own test:
+        `tests/Unit/Controller/ZrcNestedControllerTest` (2: every `zrc#` and `zrcNested#` route names a public method
+        of its controller and every public method is routed, seen red with a route left on `zrc#`; a zaakeigenschap
+        runs the Zaken controller's list for the `zaakeigenschappen` resource).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,

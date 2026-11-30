@@ -36,7 +36,6 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateStore;
-use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
@@ -67,7 +66,6 @@ use OCP\IRequest;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -624,154 +622,6 @@ class ZrcController extends ZgwController {
 		return $this->destroyPath()->destroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
-
-	/**
-	 * List zaakeigenschappen for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakeigenschappenIndex(string $zaakUuid): JSONResponse {
-		return $this->index(resource: 'zaakeigenschappen');
-	}//end zaakeigenschappenIndex()
-
-	/**
-	 * Create a zaakeigenschap for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenCreate(string $zaakUuid): JSONResponse {
-		return $this->create(resource: 'zaakeigenschappen');
-	}//end zaakeigenschappenCreate()
-
-	/**
-	 * Show a specific zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakeigenschappenShow(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->show(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenShow()
-
-	/**
-	 * Update a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenUpdate(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->update(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenUpdate()
-
-	/**
-	 * Partial update a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenPatch(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->patch(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenPatch()
-
-	/**
-	 * Delete a zaakeigenschap.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 * @param string $uuid The zaakeigenschap UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function zaakeigenschappenDestroy(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->destroy(resource: 'zaakeigenschappen', uuid: $uuid);
-	}//end zaakeigenschappenDestroy()
-
-	/**
-	 * List zaakbesluiten for a zaak.
-	 *
-	 * @param string $zaakUuid The zaak UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @CORS
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
-	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
-		$authError = $this->requireValidJwt();
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
-	}//end zaakbesluitenIndex()
 
 	/**
 	 * Search zaken (POST /zaken/v1/zaken/_zoek).
