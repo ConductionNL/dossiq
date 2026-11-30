@@ -14306,6 +14306,34 @@
 					"identifier",
 					"handlingModel",
 					"processingDeadline",
+					{
+						"key": "steps",
+						"label": "Steps",
+						"aggregate": {
+							"schema": "statusType",
+							"op": "list",
+							"field": "name",
+							"sort": "order",
+							"where": {
+								"caseType": "@self.id"
+							}
+						}
+					},
+					{
+						"key": "fee",
+						"label": "Fee",
+						"formatter": "currency",
+						"_note": "The fee is the default of the case type's property in the group Kosten (the packages' fee group), whatever the field is called (inschrijfvergoeding, prijs).",
+						"aggregate": {
+							"schema": "propertyDefinition",
+							"op": "max",
+							"field": "defaultValue",
+							"where": {
+								"caseType": "@self.id",
+								"group": "Kosten"
+							}
+						}
+					},
 					"confidentiality",
 					"isDraft",
 					{
@@ -14321,6 +14349,17 @@
 					"validUntil"
 				],
 				"_shippedNote": "admin-tabs-carry-the-settings-board-blocks 2.4 (board DqZaaktypen): a case type a case definition package placed carries `shipped: true` and its `package` (2.3); a copy, or one the organisation made, carries `shipped: false`. The Origin column reads Shipped (as a pill) or Own, and the Shipped chip lists the current version of every shipped case type. Not counted: the board counts All, Published and Draft only.",
+				"_rowGroupsNote": "DqZaaktypen: one section per package that placed the case types (caseType.package), headed by the package's title and summary from /api/packages; the organisation's own case types (package empty) come last.",
+				"rowGroups": {
+					"field": "package",
+					"source": {
+						"url": "/apps/dossiq/api/packages",
+						"path": "results"
+					},
+					"descriptionField": "summary",
+					"metaTemplate": "{count} case types · version {version}",
+					"ungroupedTitle": "Own case types"
+				},
 				"showViewAction": false,
 				"_headerActionsNote": "Reload the shipped case type templates (POST /api/packages/reload): admin-only on the server, `adminOnly` hides the entry from others. The simple profile lists it in the Actions menu (DqZaaktypen).",
 				"headerActions": [
