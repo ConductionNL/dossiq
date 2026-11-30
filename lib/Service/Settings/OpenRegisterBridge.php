@@ -155,6 +155,33 @@ class OpenRegisterBridge {
 	}//end objectGrantResolver()
 
 	/**
+	 * Lazily resolve OpenRegister's party role service: the one writer of the
+	 * party links a case's Roles card lists (`/parties` of the object).
+	 *
+	 * Same lazy-resolve contract as {@see self::objectService()}: an optional
+	 * runtime dependency, resolved at call time, and callers MUST handle null.
+	 *
+	 * @return object|null OpenRegister's PartyRoleService, or null when unavailable.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
+	 */
+	public function partyRoleService(): ?object {
+		if ($this->isAvailable() === false) {
+			return null;
+		}
+
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\Party\PartyRoleServiceInterface');
+		} catch (\Exception $e) {
+			$this->logger->error(
+				'Dossiq: Could not access OpenRegister PartyRoleService',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end partyRoleService()
+
+	/**
 	 * Lazily resolve OpenRegister's FileService for in-process file attachment.
 	 *
 	 * ADR-084 publishes `ObjectServiceInterface` — 25 methods — and **none of

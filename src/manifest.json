@@ -6591,6 +6591,36 @@
 								"order": 1
 							},
 							"participant": {
+								"widget": "party",
+								"placeholder": "Name, BSN, trade name or KvK number",
+								"_note": "REQ-ROLE-008: a person or an organisation, picked as a party record, so RoleRowPartyLinkListener links the picked party on the case in this role and the Roles card lists it. The sources are the Roles card's own (manage.add).",
+								"sources": [
+									{
+										"id": "person",
+										"register": "dossiq",
+										"schema": "brpPerson",
+										"lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" },
+										"label": "Resident",
+										"title": "{displayName}",
+										"secondary": "{residence.street} {residence.houseNumber}"
+									},
+									{
+										"id": "company",
+										"register": "dossiq",
+										"schema": "kvkCompany",
+										"label": "Organisation",
+										"title": "{tradeName}",
+										"secondary": "CoC {kvkNumber}"
+									},
+									{
+										"id": "colleague",
+										"register": "dossiq",
+										"schema": "colleague",
+										"label": "Colleague",
+										"title": "{displayName}",
+										"secondary": "{jobTitle}"
+									}
+								],
 								"description": "",
 								"order": 3
 							},
