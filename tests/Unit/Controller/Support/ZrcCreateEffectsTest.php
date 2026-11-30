@@ -112,7 +112,8 @@ final class ZrcCreateEffectsTest extends TestCase {
 		$this->status->expects($this->once())->method('applyResultEffect')->with(['relevanteAndereZaken' => ['x']]);
 		$this->related->expects($this->never())->method('applyInboundRelevanteAndereCases');
 
-		$this->assertNull(actual: $this->effects()->afterSave(create: $this->createRun(resource: 'statussen'), objectUuid: 's-1', objectData: ['id' => 's-1']));
+		$status = $this->createRun(resource: 'statussen');
+		$this->assertNull(actual: $this->effects()->afterSave(create: $status, objectUuid: 's-1', objectData: ['id' => 's-1']));
 		$this->assertNull(actual: $this->effects()->afterSave(create: $this->createRun(resource: 'resultaten'), objectUuid: 'r-1', objectData: []));
 		$this->assertNull(actual: $this->effects()->afterSave(create: $this->createRun(resource: 'rollen'), objectUuid: 'o-1', objectData: []));
 	}//end testAStatusAndAResultApplyTheirEffect()
