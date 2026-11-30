@@ -70,7 +70,7 @@ class ZgwResourceList {
 	 * @return JSONResponse The paginated list
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
@@ -98,7 +98,7 @@ class ZgwResourceList {
 	 *
 	 * @return array The paginated search result (`results`, `total`)
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function listedPage(array $filters, array $window, array $mappingConfig, ?DecidiqBesluitRecords $records): array {
 		if ($records === null) {

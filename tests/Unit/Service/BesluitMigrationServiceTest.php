@@ -393,7 +393,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 	 * ZGW besluit vocabulary entry, the ZTC besluittype in its own field, and a
 	 * decision already taken.
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 *
 	 * @return void
 	 */

@@ -64,7 +64,7 @@ class ZgwStoredObject {
 	 *                         asked inside the read's failure handling
 	 *
 	 * @return array|JSONResponse The object as an array, or the 404, 403 or 503 answer
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function read(ResourceRoute $route, array $mappingConfig, string $operation, \Closure $records): array|JSONResponse {

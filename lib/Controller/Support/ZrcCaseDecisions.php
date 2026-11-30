@@ -46,6 +46,13 @@ class ZrcCaseDecisions {
 	use NormalisesObjectRows;
 
 	/**
+	 * The most besluiten one zaak lists when decidiq is read beside the local schema.
+	 *
+	 * @var integer
+	 */
+	private const DECISIONS_PER_CASE = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
@@ -111,15 +118,40 @@ class ZrcCaseDecisions {
 	 * @return array The hits, arrays or entities
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
+		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
+		$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+		if ($records === null) {
+			return ($local(['case' => $zaakUuid])['results'] ?? []);
+		}
+
+		// REQ-BRC-023: a besluit the BRC wrote to decidiq belongs to the zaak as well.
+		return $records->pageOverBothStores(
+			filters: ['case' => $zaakUuid],
+			offset: 0,
+			limit: self::DECISIONS_PER_CASE,
+			localSearch: $local
+		)['results'];
+	}//end decisionRowsOfCase()
+
+	/**
+	 * Search the mapped (local) besluit schema.
+	 *
+	 * @param array<string, mixed> $params        The search parameters.
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return array The paginated result (`results`, `total`)
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function localDecisionRows(array $params, array $mappingConfig): array {
 		$query = $this->zgwService->getObjectService()->buildSearchQuery(
-			requestParams: ['case' => $zaakUuid],
+			requestParams: $params,
 			register: $mappingConfig['sourceRegister'],
 			schema: $mappingConfig['sourceSchema']
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
 
-		return ($result['results'] ?? []);
-	}//end decisionRowsOfCase()
+		return $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+	}//end localDecisionRows()
 
 	/**
 	 * The stored besluiten as BRC besluiten, each with its URL.
