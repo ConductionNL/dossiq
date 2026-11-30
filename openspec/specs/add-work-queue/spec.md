@@ -44,11 +44,15 @@ be reachable from at least one of them at all times. Assigning a case SHALL move
 from the Queue to the assignee's Assigned to me; All cases SHALL show it in both
 states.
 
-#### Scenario: The group offers all five surfaces
+#### Scenario: The group offers all its surfaces
 
 - **WHEN** a handler opens the navigation
-- **THEN** the My work group holds Queue, Assigned to me, All cases, Tasks and
-  Workflow board
+- **THEN** the My work group holds, in this order, Your queue, Queue, Assigned
+  to me, All cases, Objects, Tasks, Close the day and Workflow board
+
+The five surfaces this change added stay in the group; Your queue and Close the
+day (one-personal-queue) and Objects joined it later on purpose, and no board
+draws the full menu's group otherwise (decision of 30 Nov 2026, option a').
 
 #### Scenario: Assigning a case moves it
 @e2e exclude mutates a shared instance — assigning a case rewrites demo data the other suites read; the filter itself is asserted by queue.spec.ts, which proves the queue is a strict subset of the case index

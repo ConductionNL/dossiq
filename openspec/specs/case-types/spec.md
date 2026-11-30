@@ -1172,9 +1172,13 @@ dialog width.
 The form SHALL ask for `title`, `identifier`, `category`, `handlingModel`,
 `confidentiality`, `processingDeadline`, `validFrom`, `isDraft`,
 `parentCaseType`, `description`, `purpose` and `trigger`, and SHALL NOT ask for
-the other twenty-nine properties the `caseType` schema declares. Every field it
-omits SHALL remain editable on the case type's own detail page, so narrowing the
-create form takes nothing away.
+the versioning, relation, privacy and specialist coding properties the
+`caseType` schema declares. Later requirements add to the same form, each in
+its declared order slot: `shortName` (case-type-short-name), `serviceTarget`
+and `notificationDomain` (REQ-CT-SVC-1), the fields publication requires
+(`subject`, `origin`, `responsibleUnit`, `handling.teams`) and `colour` and
+`icon`. Every field it omits SHALL remain editable on the case type's own
+detail page, so narrowing the create form takes nothing away.
 
 The form SHALL open on `title`. Not one of the schema's properties carries an
 `order`, so the field sort falls through to alphabetical and an unordered form

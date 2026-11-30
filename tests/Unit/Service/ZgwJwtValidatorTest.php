@@ -52,10 +52,11 @@ class ZgwJwtValidatorTest extends TestCase {
 	 *
 	 * @param object|null $consumer The consumer the mapper knows, or null for none
 	 * @param bool        $mapper   Whether a ConsumerMapper is available
+	 * @param object|null $authorization The OpenRegister authorisation service stand-in, or null for none
 	 *
 	 * @return ZgwJwtValidator
 	 */
-	private function validator(?object $consumer, bool $mapper=true): ZgwJwtValidator {
+	private function validator(?object $consumer, bool $mapper=true, ?object $authorization=null): ZgwJwtValidator {
 		$validator = (new \ReflectionClass(ZgwJwtValidator::class))->newInstanceWithoutConstructor();
 
 		$consumerMapper = null;
@@ -69,10 +70,10 @@ class ZgwJwtValidatorTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		\Closure::bind(
-			static function () use ($validator, $consumerMapper, $logger): void {
+			static function () use ($validator, $consumerMapper, $logger, $authorization): void {
 				$validator->logger = $logger;
 				$validator->consumerMapper = $consumerMapper;
-				$validator->authorizationService = null;
+				$validator->authorizationService = $authorization;
 			},
 			null,
 			ZgwJwtValidator::class
@@ -229,4 +230,77 @@ class ZgwJwtValidatorTest extends TestCase {
 
 		$this->assertRefused($this->validator(consumer: $consumer), $this->token(['iss' => 'client-a', 'iat' => time() - 7200]), 'The token has expired');
 	}//end testConsumerForAnswersTheVerifiedConsumerAndBindsNobody()
+	/**
+	 * A ZGW token's timing goes through OpenRegister's ZGW check when it offers one
+	 * (iat up to 300 s ahead for ZGW consumers), not the 60 s check of every other consumer.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheZgwTimingCheckIsPreferredWhenOpenRegisterOffersIt(): void {
+		$authorization = new class {
+			/** @var list<string> */
+			public array $calls = [];
+
+			/**
+			 * The ZGW timing check.
+			 *
+			 * @param array $payload The payload
+			 *
+			 * @return void
+			 */
+			public function validateZgwPayload(array $payload): void {
+				$this->calls[] = 'zgw';
+			}//end validateZgwPayload()
+
+			/**
+			 * The general timing check, which refuses a token signed ahead.
+			 *
+			 * @param array $payload The payload
+			 *
+			 * @return void
+			 */
+			public function validatePayload(array $payload): void {
+				$this->calls[] = 'general';
+				throw new \RuntimeException('The token was issued in the future');
+			}//end validatePayload()
+		};
+		$consumer = $this->consumer();
+		$ahead    = $this->token(['iss' => 'client-a', 'iat' => time() + 240]);
+
+		$this->assertSame($consumer, $this->validator(consumer: $consumer, authorization: $authorization)->consumerFor($ahead));
+		$this->assertSame(['zgw'], $authorization->calls);
+
+	}//end testTheZgwTimingCheckIsPreferredWhenOpenRegisterOffersIt()
+
+	/**
+	 * An OpenRegister without the ZGW check still decides through its general check, and its refusal is the answer.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnOlderOpenRegisterFallsBackToItsGeneralTimingCheck(): void {
+		$authorization = new class {
+			/**
+			 * The general timing check.
+			 *
+			 * @param array $payload The payload
+			 *
+			 * @return void
+			 */
+			public function validatePayload(array $payload): void {
+				throw new \RuntimeException('The token was issued in the future');
+			}//end validatePayload()
+		};
+
+		$this->assertRefused(
+			$this->validator(consumer: $this->consumer(), authorization: $authorization),
+			$this->token(['iss' => 'client-a', 'iat' => time() + 240]),
+			'The token was issued in the future'
+		);
+
+	}//end testAnOlderOpenRegisterFallsBackToItsGeneralTimingCheck()
 }//end class
+

@@ -52,6 +52,40 @@ const AUTHORING_FIELDS = [
 	'trigger',
 ]
 
+/**
+ * The whole create form, in the order the manifest's `fieldOverrides` declare.
+ * REQ-CT-24's twelve are its core; later requirements put more on the same
+ * form: `shortName` (case-type-short-name), `serviceTarget` and
+ * `notificationDomain` (REQ-CT-SVC-1), the fields publication requires
+ * (`subject`, `origin`, `responsibleUnit`, `handling.teams`;
+ * case-type-publish-required-fields) and `colour`/`icon`. The order test reads
+ * against this list, so a field added to the form without an order slot, or one
+ * that falls back to alphabetical, still fails here.
+ */
+const FORM_ORDER = [
+	'title',
+	'shortName',
+	'identifier',
+	'category',
+	'handlingModel',
+	'confidentiality',
+	'processingDeadline',
+	'serviceTarget',
+	'validFrom',
+	'isDraft',
+	'parentCaseType',
+	'description',
+	'purpose',
+	'trigger',
+	'subject',
+	'origin',
+	'responsibleUnit',
+	'handling.teams',
+	'notificationDomain',
+	'colour',
+	'icon',
+]
+
 /** The three prose fields, which must be multi-line and span both columns. */
 const PROSE_FIELDS = ['description', 'purpose', 'trigger']
 
@@ -155,7 +189,11 @@ test.describe('New case type dialog', () => {
 				nodes.map((n) => n.getAttribute('data-cn-field')),
 			)
 
-		expect(keys).toEqual(AUTHORING_FIELDS)
+		expect(keys).toEqual(FORM_ORDER)
+		// The twelve authoring fields keep their relative order inside the form.
+		expect(keys.filter((k) => AUTHORING_FIELDS.includes(k as string))).toEqual(
+			AUTHORING_FIELDS,
+		)
 		// Spelled out because it is the whole point of the override map: sorted
 		// alphabetically this form opens on Category and buries Title in tenth.
 		expect(keys[0]).toBe('title')
