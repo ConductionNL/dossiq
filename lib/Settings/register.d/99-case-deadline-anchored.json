@@ -1,5 +1,5 @@
 {
-  "_note": "deadlines-anchored-on-case-dates (REQ-TERM-ANCHOR-01): a case type may count its cases' deadline from dates on the case instead of startDate + processingDeadline. CaseAnchoredDeadlineListener writes deadline, deadlineOpensAt and deadlineBasis on every save of a case whose type declares deadlineRule. caseType moves to 1.54.0 and case to 1.66.0 so an existing instance re-imports both schemas (renumber at merge if taken).",
+  "_note": "deadlines-anchored-on-case-dates (REQ-TERM-ANCHOR-01): a case type may count its cases' deadline from dates on the case instead of startDate + processingDeadline. CaseAnchoredDeadlineListener writes deadline, deadlineOpensAt and deadlineBasis on every save of a case whose type declares deadlineRule. caseType moves to 1.55.0 and case to 1.66.0 so an existing instance re-imports both schemas.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,7 @@
   "components": {
     "schemas": {
       "caseType": {
-        "version": "1.54.0",
+        "version": "1.55.0",
         "properties": {
           "deadlineRule": {
             "type": "object",
