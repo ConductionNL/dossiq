@@ -521,7 +521,7 @@ class ZrcController extends ZgwController {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
 		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
 
-		$refusal = $this->updateRefusal(resource: $resource, isPatch: false);
+		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -533,11 +533,12 @@ class ZrcController extends ZgwController {
 	 * Why an update or patch may not go ahead: no valid token, no zrc.bijwerken scope, or a bad zaak body.
 	 *
 	 * @param string $resource The ZGW resource name
-	 * @param bool $isPatch Whether this is a partial update
 	 *
 	 * @return JSONResponse|null The refusal, or null when the update may go on
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function updateRefusal(string $resource, bool $isPatch): ?JSONResponse {
+	private function updateRefusal(string $resource): ?JSONResponse {
 		$authError = $this->requireValidJwt();
 		if ($authError !== null) {
 			return $authError;
@@ -548,27 +549,15 @@ class ZrcController extends ZgwController {
 			return $this->permissionDeniedResponse();
 		}
 
-		return $this->caseBodyRefusal(resource: $resource, isPatch: $isPatch);
-	}//end updateRefusal()
-
-	/**
-	 * Pre-validate a zaak body before the existing object is read.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param bool $isPatch Whether this is a partial update
-	 *
-	 * @return JSONResponse|null The validation error, or null
-	 */
-	private function caseBodyRefusal(string $resource, bool $isPatch): ?JSONResponse {
 		// Zrc-010/zrc-015: Pre-validate body fields that don't require
 		// the existing object, so validation errors are returned even
 		// when the OpenRegister find() call fails transiently.
 		if ($resource === 'zaken') {
-			return $this->preValidateCaseBody(isPatch: $isPatch);
+			return $this->bodyChecks()->bodyRefusal();
 		}
 
 		return null;
-	}//end caseBodyRefusal()
+	}//end updateRefusal()
 
 	/**
 	 * Run a full or partial update through the shared handler with the zaak-closed state resolved.
@@ -608,7 +597,7 @@ class ZrcController extends ZgwController {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
 		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
 
-		$refusal = $this->updateRefusal(resource: $resource, isPatch: true);
+		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -988,26 +977,6 @@ class ZrcController extends ZgwController {
 			statusCode: Http::STATUS_FORBIDDEN
 		);
 	}//end permissionDeniedResponse()
-
-	/**
-	 * Pre-validate a zaak body before handleUpdate/handleCreate (zrc-010, zrc-015).
-	 *
-	 * This ensures validation errors are returned with proper invalidParams
-	 * even when OpenRegister's find() call fails transiently.
-	 *
-	 * @param bool $isPatch Whether this is a PATCH operation
-	 *
-	 * @return JSONResponse|null A 400 response if validation fails, null if valid
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $isPatch reserved for partial-update validation
-	 *
-	 * @psalm-suppress UnusedParam — $isPatch reserved for partial-update validation
-	 */
-	private function preValidateCaseBody(bool $isPatch): ?JSONResponse {
-		return $this->bodyChecks()->bodyRefusal();
-	}//end preValidateCaseBody()
 
 	/**
 	 * The zaak body checks, built on first use.
