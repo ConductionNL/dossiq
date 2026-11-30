@@ -8,3 +8,6 @@
 - [x] 1.6 Unit tests on a neutral fixture case type
 - [x] 2.1 Bezwaar package declares the roles, markers and cascades (waits on R1's installer)
 - [ ] 2.2 Move `BezwaarCreationHook`, `BezwaarObjectionController`, `BeroepEscalationListener`, `Bezwaar\BeroepService`, `DwangsomBezwaarService` onto this, deleting each class and its unit tests once the package journey passes
+  - Package journey, live 30 Nov (sandbox NC 34.0.6 + MariaDB, OpenRegister main): a bezwaar lodged on a decided Woo case through `POST /api/cases/{id}/remedy` opens a Bezwaar case related `vervolg`, records its objection, and `GET /api/cases/{bezwaar}/links` answers role `contests` linked (after #7551 put the package's `relations` on the register's Bezwaar row, which the package keeps).
+  - `BezwaarObjectionController` (`POST /api/bezwaar/{caseId}/objection`) removed with its two tests and its openapi entry: nothing on screen, in e2e or in Newman called it; an objection is lodged through `remedy#lodge` and linked through `/api/cases/{caseId}/links/{role}`.
+  - Still to move: `BezwaarCreationHook` (RemedyLodging records the objection through it), `BeroepEscalationListener`, `Bezwaar\BeroepService`, `DwangsomBezwaarService`.
