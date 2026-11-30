@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMailChecks;
 use OCA\Dossiq\Service\Email\InboundMailFiling;
@@ -164,7 +165,7 @@ class InboundMailIntakeEdgesTest extends TestCase {
 	 */
 	private function intake(): InboundMailIntake {
 		$pipeline = $this->createMock(FilterPipeline::class);
-		$pipeline->method('run')->willReturn(FilterVerdict::accept());
+		$pipeline->method('run')->willReturn(new FilterVerdict(outcome: FilterOutcome::ACCEPT));
 		$verdicts = $this->createMock(AuthenticationVerdict::class);
 		$verdicts->method('forMessage')->willReturn(
 			['spf' => AuthenticationResult::PASS, 'dkim' => AuthenticationResult::PASS, 'dmarc' => AuthenticationResult::PASS, 'threading' => AuthenticationResult::PASS]

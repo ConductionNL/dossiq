@@ -26,6 +26,9 @@ use OCA\Dossiq\Controller\Support\SignedIn;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\SerialisedObject;
 use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
+use OCA\Dossiq\Service\Email\AuthenticationResult;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
+use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
 use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
@@ -113,6 +116,9 @@ final class StatelessReadersTest extends TestCase {
 			JsonPreference::class,
 			CanonicalValue::class,
 			StatusPublicLabels::class,
+			AuthenticationResult::class,
+			FilterOutcome::class,
+			FilterVerdict::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {

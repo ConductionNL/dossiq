@@ -42,7 +42,7 @@ class FilterVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPassIsNotDecisiveAndCarriesNoReason(): void {
-		$verdict = FilterVerdict::pass(filterName: 'junk');
+		$verdict = new FilterVerdict(outcome: FilterOutcome::PASS, filterName: 'junk');
 
 		self::assertSame(FilterOutcome::PASS, $verdict->outcome);
 		self::assertFalse($verdict->isDecisive());
@@ -58,8 +58,8 @@ class FilterVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectAndQuarantineKeepTheirReason(): void {
-		$reject = FilterVerdict::reject(filterName: 'bounce', reason: 'null return-path');
-		$quarantine = FilterVerdict::quarantine(filterName: 'junk', reason: 'spam flag');
+		$reject = new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'bounce', reason: 'null return-path');
+		$quarantine = new FilterVerdict(outcome: FilterOutcome::QUARANTINE, filterName: 'junk', reason: 'spam flag');
 
 		self::assertTrue($reject->isDecisive());
 		self::assertSame(
@@ -79,7 +79,7 @@ class FilterVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testAForwardRecordsItsDestination(): void {
-		$verdict = FilterVerdict::forward(filterName: 'route', reason: 'belongs elsewhere', forwardTo: 'desk@example.org');
+		$verdict = new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: 'route', reason: 'belongs elsewhere', forwardTo: 'desk@example.org');
 
 		self::assertTrue($verdict->isDecisive());
 		self::assertSame('desk@example.org', $verdict->forwardTo);
@@ -95,7 +95,7 @@ class FilterVerdictTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptWithoutArgumentsIsStillDecisive(): void {
-		$verdict = FilterVerdict::accept();
+		$verdict = new FilterVerdict(outcome: FilterOutcome::ACCEPT);
 
 		self::assertSame(FilterOutcome::ACCEPT, $verdict->outcome);
 		self::assertTrue($verdict->isDecisive());

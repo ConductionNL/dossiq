@@ -144,9 +144,9 @@ class FilterPipelineOrderTest extends TestCase {
 		$pipeline = new FilterPipeline(
 			logger: new NullLogger(),
 			filters: [
-				$this->filter(name: 'late', order: 90, verdict: FilterVerdict::pass()),
-				$this->filter(name: 'early', order: 5, verdict: FilterVerdict::pass()),
-				$this->filter(name: 'middle', order: 40, verdict: FilterVerdict::pass()),
+				$this->filter(name: 'late', order: 90, verdict: new FilterVerdict(outcome: FilterOutcome::PASS)),
+				$this->filter(name: 'early', order: 5, verdict: new FilterVerdict(outcome: FilterOutcome::PASS)),
+				$this->filter(name: 'middle', order: 40, verdict: new FilterVerdict(outcome: FilterOutcome::PASS)),
 			]
 		);
 
@@ -162,9 +162,9 @@ class FilterPipelineOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testASharedSlotIsBrokenByName(): void {
-		$zeta  = $this->filter(name: 'zeta', order: 10, verdict: FilterVerdict::pass());
-		$alpha = $this->filter(name: 'alpha', order: 10, verdict: FilterVerdict::pass());
-		$first = $this->filter(name: 'first', order: 1, verdict: FilterVerdict::pass());
+		$zeta  = $this->filter(name: 'zeta', order: 10, verdict: new FilterVerdict(outcome: FilterOutcome::PASS));
+		$alpha = $this->filter(name: 'alpha', order: 10, verdict: new FilterVerdict(outcome: FilterOutcome::PASS));
+		$first = $this->filter(name: 'first', order: 1, verdict: new FilterVerdict(outcome: FilterOutcome::PASS));
 
 		$forward  = new FilterPipeline(logger: new NullLogger(), filters: [$zeta, $alpha, $first]);
 		$backward = new FilterPipeline(logger: new NullLogger(), filters: [$first, $alpha, $zeta]);
@@ -182,8 +182,8 @@ class FilterPipelineOrderTest extends TestCase {
 		$pipeline = new FilterPipeline(
 			logger: new NullLogger(),
 			filters: [
-				$this->filter(name: 'out-of-office', order: 40, verdict: FilterVerdict::reject(filterName: 'out-of-office', reason: 'ooo')),
-				$this->filter(name: 'auto-reply', order: 40, verdict: FilterVerdict::reject(filterName: 'auto-reply', reason: 'auto')),
+				$this->filter(name: 'out-of-office', order: 40, verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'out-of-office', reason: 'ooo')),
+				$this->filter(name: 'auto-reply', order: 40, verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'auto-reply', reason: 'auto')),
 			]
 		);
 
@@ -200,14 +200,14 @@ class FilterPipelineOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePassMovesOnAndTheFirstDecisiveVerdictEndsTheWalk(): void {
-		$forward = FilterVerdict::forward(filterName: 'router', reason: 'belongs elsewhere', forwardTo: 'post@voorbeeld.nl');
+		$forward = new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: 'router', reason: 'belongs elsewhere', forwardTo: 'post@voorbeeld.nl');
 
 		$pipeline = new FilterPipeline(
 			logger: new NullLogger(),
 			filters: [
-				$this->filter(name: 'quiet', order: 1, verdict: FilterVerdict::pass(filterName: 'quiet')),
+				$this->filter(name: 'quiet', order: 1, verdict: new FilterVerdict(outcome: FilterOutcome::PASS, filterName: 'quiet')),
 				$this->filter(name: 'router', order: 2, verdict: $forward),
-				$this->filter(name: 'never', order: 3, verdict: FilterVerdict::reject(filterName: 'never', reason: 'x')),
+				$this->filter(name: 'never', order: 3, verdict: new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'never', reason: 'x')),
 			]
 		);
 
@@ -228,8 +228,8 @@ class FilterPipelineOrderTest extends TestCase {
 		$pipeline = new FilterPipeline(
 			logger: new NullLogger(),
 			filters: [
-				$this->filter(name: 'allow', order: 1, verdict: FilterVerdict::accept(filterName: 'allow', reason: 'trusted sender')),
-				$this->filter(name: 'junk', order: 2, verdict: FilterVerdict::quarantine(filterName: 'junk', reason: 'spam')),
+				$this->filter(name: 'allow', order: 1, verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT, filterName: 'allow', reason: 'trusted sender')),
+				$this->filter(name: 'junk', order: 2, verdict: new FilterVerdict(outcome: FilterOutcome::QUARANTINE, filterName: 'junk', reason: 'spam')),
 			]
 		);
 
@@ -259,7 +259,7 @@ class FilterPipelineOrderTest extends TestCase {
 			logger: $logger,
 			filters: [
 				$this->filter(name: 'broken', order: 1, verdict: null),
-				$this->filter(name: 'junk', order: 2, verdict: FilterVerdict::quarantine(filterName: 'junk', reason: 'spam')),
+				$this->filter(name: 'junk', order: 2, verdict: new FilterVerdict(outcome: FilterOutcome::QUARANTINE, filterName: 'junk', reason: 'spam')),
 			]
 		);
 
@@ -283,7 +283,7 @@ class FilterPipelineOrderTest extends TestCase {
 			logger: $logger,
 			filters: [
 				$this->filter(name: 'broken', order: 1, verdict: null),
-				$this->filter(name: 'quiet', order: 2, verdict: FilterVerdict::pass(filterName: 'quiet')),
+				$this->filter(name: 'quiet', order: 2, verdict: new FilterVerdict(outcome: FilterOutcome::PASS, filterName: 'quiet')),
 			]
 		);
 

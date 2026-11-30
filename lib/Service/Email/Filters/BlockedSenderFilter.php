@@ -41,11 +41,6 @@ use OCA\Dossiq\Service\Email\SenderBlocklist;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class BlockedSenderFilter implements InboundMailFilter {
 
@@ -98,10 +93,11 @@ class BlockedSenderFilter implements InboundMailFilter {
 	public function decide(InboundMessage $message): FilterVerdict {
 		$sender = $message->senderAddress();
 		if ($sender === '' || $this->blocklist->blocks(email: $sender) === false) {
-			return FilterVerdict::pass(filterName: self::NAME);
+			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
-		return FilterVerdict::reject(
+		return new FilterVerdict(
+			outcome: FilterOutcome::REJECT,
 			filterName: self::NAME,
 			reason: 'An administrator blocked ' . $sender . ' from opening cases by mail.'
 		);

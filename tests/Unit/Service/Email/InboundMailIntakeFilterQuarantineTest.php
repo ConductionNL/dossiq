@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMailChecks;
 use OCA\Dossiq\Service\Email\InboundMailFiling;
@@ -138,7 +139,7 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilterQuarantineIsLoggedWithItsReason(): void {
-		$verdict = FilterVerdict::quarantine(filterName: 'junk', reason: 'Looks like a newsletter');
+		$verdict = new FilterVerdict(outcome: FilterOutcome::QUARANTINE, filterName: 'junk', reason: 'Looks like a newsletter');
 		$message = $this->message(subject: 'Re: [ZAAK-2026-000142] vraag');
 		$this->policy->expects($this->never())->method('forCaseType');
 		$this->cases->expects($this->never())->method('findCaseIdByIdentifier');
@@ -178,7 +179,7 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 			)
 			->willReturn('entry-1');
 
-		$outcome = $this->intake(verdict: FilterVerdict::accept())->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] vraag'));
+		$outcome = $this->intake(verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT))->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] vraag'));
 
 		self::assertSame(IntakeLog::OUTCOME_QUARANTINED, $outcome);
 	}//end testATagNamingAnUnknownCaseIsPlacedAsUnmatched()

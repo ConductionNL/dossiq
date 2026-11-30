@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\ScreenedMessage;
@@ -30,7 +31,7 @@ class ScreenedMessageTest extends TestCase {
 	 */
 	public function testEveryPropertyReadsBack(): void {
 		$message = new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 2);
-		$verdict = FilterVerdict::pass(filterName: 'test');
+		$verdict = new FilterVerdict(outcome: FilterOutcome::PASS, filterName: 'test');
 		$results = ['key' => 3];
 
 		$value = new ScreenedMessage(

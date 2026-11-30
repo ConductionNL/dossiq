@@ -92,7 +92,7 @@ final class FilterOutcome {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public static function isDecisive(string $outcome): bool {
+	public function isDecisive(string $outcome): bool {
 		return ($outcome !== self::PASS && in_array($outcome, self::ALL, true) === true);
 	}//end isDecisive()
 }//end class
