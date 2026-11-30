@@ -112,7 +112,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * with a record of its own, such as the role a remedy case contests a decision by.
 	 *
 	 * @param string $caseId       The case uuid.
-	 * @param string $targetSchema The settings key of the target schema, such as `decision_schema`.
+	 * @param string $targetSchema The settings key of the target schema, such as the decision schema's.
 	 *
 	 * @return string|null The role, or null when the case type declares none.
 	 *

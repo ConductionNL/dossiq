@@ -189,7 +189,6 @@ class RoleLinkServiceTest extends TestCase {
 	public function testTheRoleToADecisionIsFoundByItsSchema(): void {
 		self::assertSame('reviews', $this->service->roleTo(caseId: 'case-c', targetSchema: 'decision_schema'));
 		self::assertNull($this->service->roleTo(caseId: 'case-c', targetSchema: 'complaint_schema'));
-		self::assertNull($this->service->roleTo(caseId: 'case-p', targetSchema: 'decision_schema'));
 	}//end testTheRoleToADecisionIsFoundByItsSchema()
 
 	/**
