@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
+use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
@@ -109,6 +110,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcCaseRemoval|null
 	 */
 	private ?ZrcCaseRemoval $caseRemoval = null;
+
+	/**
+	 * The zaak-closed state of an existing resource, built on first use.
+	 *
+	 * @var ZrcClosedCaseState|null
+	 */
+	private ?ZrcClosedCaseState $closedState = null;
 
 	/**
 	 * Constructor.
@@ -703,7 +711,7 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function applyUpdate(string $resource, string $uuid, bool $isPatch): JSONResponse {
-		[$caseClosed, $hasGeforceerd] = $this->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
+		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
 		$response = $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, $isPatch, null, $caseClosed, $hasGeforceerd);
 
@@ -826,7 +834,7 @@ class ZrcController extends ZgwController {
 		// Zrc-005b: Before deleting, capture ZIO data for OIO cleanup.
 		$zioData = $this->zioDataBeforeDestroy(resource: $resource, uuid: $uuid);
 
-		[$caseClosed, $hasGeforceerd] = $this->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
+		[$caseClosed, $hasGeforceerd] = $this->closedState()->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
 		$response = $this->zgwService->handleDestroy(
 			$this->request,
@@ -1436,79 +1444,6 @@ class ZrcController extends ZgwController {
 
 
 	/**
-	 * Resolve zaak-closed state and geforceerd scope for an existing resource.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
-	 */
-	private function resolveCaseClosedForExisting(string $resource, string $uuid): array {
-		$caseClosed = null;
-		$hasGeforceerd = true;
-
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
-		if ($mappingConfig !== null && $this->zgwService->getObjectService() !== null) {
-			[$caseClosed, $hasGeforceerd] = $this->closedStateOrDeny(resource: $resource, uuid: $uuid, mappingConfig: $mappingConfig);
-		}
-
-		return [$caseClosed, $hasGeforceerd];
-	}//end resolveZaakClosedForExisting()
-
-	/**
-	 * The zaak-closed state and geforceerd scope of a stored resource, denying on any error.
-	 *
-	 * @param string               $resource      The ZGW resource name
-	 * @param string               $uuid          The resource UUID
-	 * @param array<string, mixed> $mappingConfig The resource's mapping configuration
-	 *
-	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
-	 */
-	private function closedStateOrDeny(string $resource, string $uuid, array $mappingConfig): array {
-		try {
-			return $this->closedStateOf(resource: $resource, uuid: $uuid, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			// WF3c fix: fail-CLOSED on any unexpected error. Returning
-			// [true, false] (zaak=closed, no geforceerd scope) causes the
-			// upstream caller to emit a 403 rather than silently allowing
-			// modification of a legally-finalised zaak (zrc-007, Awb 4:5).
-			$this->zgwService->getLogger()->error(
-				'Could not resolve zaakClosed for ' . $resource . '/' . $uuid . ' — denying (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return [true, false];
-		}//end try
-	}//end closedStateOrDeny()
-
-	/**
-	 * The zaak-closed state and geforceerd scope of a stored resource.
-	 *
-	 * @param string               $resource      The ZGW resource name
-	 * @param string               $uuid          The resource UUID
-	 * @param array<string, mixed> $mappingConfig The resource's mapping configuration
-	 *
-	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
-	 */
-	private function closedStateOf(string $resource, string $uuid, array $mappingConfig): array {
-		$existingObj = $this->zgwService->getObjectService()->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
-		$existingData = $this->objectToArray(row: $existingObj);
-
-		$caseClosed = $this->zgwService->resolveZaakClosed($resource, $existingData);
-		$hasGeforceerd = true;
-		if ($caseClosed === true) {
-			$hasGeforceerd = $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-bijwerken');
-		}
-
-		return [$caseClosed, $hasGeforceerd];
-	}//end closedStateOf()
-
-	/**
 	 * Enrich a ZaakInformatieObject outbound-mapped array with aardRelatieWeergave and registratiedatum.
 	 *
 	 * @param array $mapped The outbound-mapped data
@@ -1697,4 +1632,19 @@ class ZrcController extends ZgwController {
 
 		return $this->caseRemoval;
 	}//end caseRemoval()
+
+	/**
+	 * The zaak-closed state of an existing resource, built on first use.
+	 *
+	 * @return ZrcClosedCaseState
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function closedState(): ZrcClosedCaseState {
+		if ($this->closedState === null) {
+			$this->closedState = new ZrcClosedCaseState(zgwService: $this->zgwService, request: $this->request);
+		}
+
+		return $this->closedState;
+	}//end closedState()
 }//end class

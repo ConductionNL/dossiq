@@ -30,6 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WooReportReadLogInterface;
 use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -44,7 +45,10 @@ use Throwable;
  * It fails closed. When an entry cannot be written, the read is refused:
  * an unrecorded read of these numbers is exactly what the report may not do.
  * A read that covered no case answered no one's numbers, so there is nothing
- * to anchor and nothing to refuse.
+ * to anchor and nothing to refuse. A case that is gone (destroyed after its
+ * retention, or removed) has nothing left to protect: it gets no entry and is
+ * named back as gone, so the report leaves its rows out (decision of
+ * 30 Nov 2026, REQ-WRR-002 option a). Any other failure still refuses.
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
  */
@@ -75,22 +79,22 @@ class WooReportReadLog implements WooReportReadLogInterface {
 	}//end __construct()
 
 	/**
-	 * Record a throughput read on every case it covered.
+	 * Record a throughput read on every case it covered that still exists.
 	 *
 	 * @param string $readerId The user who read.
 	 * @param array<string, string> $scope What was read: `case`, or `from` and `to`.
 	 * @param list<string> $caseIds The Woo cases whose assessments the answer counted.
 	 *
-	 * @return int The number of entries written.
+	 * @return array{written: int, gone: list<string>} The entries written, and the cases that are gone.
 	 *
 	 * @throws RefusedException When an entry cannot be written.
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
-	public function recordThroughputRead(string $readerId, array $scope, array $caseIds): int {
+	public function recordThroughputRead(string $readerId, array $scope, array $caseIds): array {
 		$caseIds = array_values(array_unique(array_filter($caseIds, static fn (string $id): bool => $id !== '')));
 		if ($caseIds === []) {
-			return 0;
+			return ['written' => 0, 'gone' => []];
 		}
 
 		$target = $this->auditTarget();
@@ -101,13 +105,17 @@ class WooReportReadLog implements WooReportReadLogInterface {
 			'scope' => $scope,
 		];
 		$written = 0;
+		$gone = [];
 		foreach ($caseIds as $caseId) {
-			$this->recordOn(target: $target, read: ['caseId' => $caseId, 'context' => $context]);
+			if ($this->recordOn(target: $target, read: ['caseId' => $caseId, 'context' => $context]) === false) {
+				$gone[] = $caseId;
+				continue;
+			}
 
 			$written++;
 		}
 
-		return $written;
+		return ['written' => $written, 'gone' => $gone];
 	}//end recordThroughputRead()
 
 	/**
@@ -130,30 +138,37 @@ class WooReportReadLog implements WooReportReadLogInterface {
 	}//end auditTarget()
 
 	/**
-	 * Record the throughput read on one case.
+	 * Record the throughput read on one case, unless the case is gone.
 	 *
 	 * @param array{0: object, 1: object, 2: string, 3: string}       $target The audit target.
 	 * @param array{caseId: string, context: array<string, mixed>} $read   The case read, and the reader, the moment
 	 *                                                                    and the scope.
 	 *
-	 * @return void
+	 * @return bool True when the entry was written, false when the case is gone.
 	 *
 	 * @throws RefusedException When the entry cannot be written.
 	 *
+	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function recordOn(array $target, array $read): void {
+	private function recordOn(array $target, array $read): bool {
 		[$objectService, $mapper, $register, $schema] = $target;
 		['caseId' => $caseId, 'context' => $context] = $read;
 		$readerId = $context['reader'];
 		try {
 			$case = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
+			if ($case === null) {
+				return false;
+			}
+
 			$mapper->recordObjectEvent(event: (new ObjectAuditEvents())->eventFor(
 				object: $case,
 				action: self::ACTION_THROUGHPUT,
 				context: $context,
 				actor: ['id' => $readerId, 'name' => $readerId],
 			));
+		} catch (DoesNotExistException) {
+			return false;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: a Woo throughput read could not be recorded, so it is refused',
@@ -161,6 +176,8 @@ class WooReportReadLog implements WooReportReadLogInterface {
 			);
 			throw $this->notRecorded(previous: $e);
 		}
+
+		return true;
 	}//end recordOn()
 
 	/**

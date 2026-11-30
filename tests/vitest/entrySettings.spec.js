@@ -7,9 +7,15 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-const calls = vi.hoisted(() => ({ translations: 0, app: null, root: null }))
+const calls = vi.hoisted(() => ({ translations: 0, app: null, root: null, seeded: null }))
 
-vi.mock('@conduction/nextcloud-vue', () => ({ registerTranslations: () => { calls.translations++ } }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	registerTranslations: () => { calls.translations++ },
+	seedSettingsReads: (answers) => { calls.seeded = answers },
+}))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'settingsReads' ? { '/apps/dossiq/api/settings': { config: { register: 'boot' } } } : fallback),
+}))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('@nextcloud/router', () => ({ generateFilePath: (app, type, file) => `/custom_apps/${app}/${type}/${file}` }))
 vi.mock('../../src/views/settings/AdminRoot.vue', () => ({ default: { name: 'AdminRoot' } }))
@@ -39,6 +45,8 @@ describe('settings entry', () => {
 		expect(calls.app.config.globalProperties.t).toBe(globalThis.t)
 		expect(calls.app.config.globalProperties.n).toBe(globalThis.n)
 		expect(calls.app.mount).toHaveBeenCalledWith('#dossiq-settings')
+		// The settings reads the form answered seed the sections (admin-settings-tabs 2.3).
+		expect(calls.seeded).toEqual({ '/apps/dossiq/api/settings': { config: { register: 'boot' } } })
 	})
 
 	it('serves the bundle chunks from the app js directory', async () => {

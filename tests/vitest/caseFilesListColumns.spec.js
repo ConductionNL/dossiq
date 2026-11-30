@@ -60,11 +60,15 @@ describe('the case files list columns', () => {
 	})
 
 	it('declares document type, direction and sender or recipient as row columns in the chooser', () => {
+		// In the Columns chooser everywhere, on by default on a case type that
+		// reviews its documents (REQ-ZAK-COL-01; board DqZaakDocumenten, live
+		// pass of case-files-list-columns task 6: Document, Type, Direction,
+		// Author, Assessment).
 		for (const key of ['documentType', 'direction', 'partyName']) {
 			expect(column(key)).toMatchObject({
 				source: 'row',
 				property: key,
-				hidden: true,
+				hidden: { not: '@context.caseType.documentReview.enabled' },
 			})
 		}
 		const order = columns.map((entry) => entry.key)
@@ -81,8 +85,10 @@ describe('the case files list columns', () => {
 	})
 
 	it('labels the new columns in Dutch as the board does', () => {
-		expect(nl[column('documentType').label]).toBe('Documenttype')
+		// The board's headers: Type, Richting, Auteur.
+		expect(column('documentType').label).toBe('Type')
+		expect(nl[column('documentType').label]).toBe('Type')
 		expect(nl[column('direction').label]).toBe('Richting')
-		expect(nl[column('partyName').label]).toBe('Afzender of ontvanger')
+		expect(nl[column('partyName').label]).toBe('Auteur')
 	})
 })

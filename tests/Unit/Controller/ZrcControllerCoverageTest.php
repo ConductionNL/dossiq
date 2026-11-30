@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
+use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -376,9 +377,11 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw->expects($this->once())->method('consumerHasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(true);
 
-		$result = $this->call(
-			method: 'closedStateOf',
-			args: ['resource' => 'statussen', 'uuid' => 'u-1', 'mappingConfig' => ['sourceRegister' => '7', 'sourceSchema' => '8']]
+		// The closed state moved to ZrcClosedCaseState (method-decomposition 8gm); the same call on the helper.
+		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request);
+		$result = (new \ReflectionMethod($closedState, 'closedStateOf'))->invokeArgs(
+			$closedState,
+			['resource' => 'statussen', 'uuid' => 'u-1', 'mappingConfig' => ['sourceRegister' => '7', 'sourceSchema' => '8']]
 		);
 
 		$this->assertSame(expected: [true, true], actual: $result);
