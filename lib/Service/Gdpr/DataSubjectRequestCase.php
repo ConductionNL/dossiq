@@ -197,7 +197,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		// that no longer exists, and leaving it would let the close guard read
 		// a complete run as covering counts nobody has approved.
 		$case['erasureOutcome'] = [];
-		$this->cases->saveCase($case);
+		$this->savePlatformFields(case: $case);
 	}//end writePreview()
 
 	/**
@@ -259,7 +259,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		$case['erasureOutcome'] = $outcome;
 		$case['erasureApprovedBy'] = $approval['actor'];
 		$case['erasureApprovedAt'] = $approval['at'];
-		$this->cases->saveCase($case);
+		$this->savePlatformFields(case: $case);
 		$this->recordRun(caseId: $caseId, case: $case);
 
 		return $outcome;
@@ -493,8 +493,42 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 		$case['subjectExportId'] = (string)($export['uuid'] ?? '');
 		$case['subjectExportExpiresAt'] = (string)($export['expiresAt'] ?? '');
 		$case['subjectExportReady'] = (($export['downloadable'] ?? false) === true);
-		$this->cases->saveCase($case);
+		$this->savePlatformFields(case: $case);
 	}//end writeExport()
+
+	/**
+	 * Save the case after this service wrote the platform's own facts onto it.
+	 *
+	 * The erasure and export fields (`erasurePreviewId`, `erasureDigest`,
+	 * `erasureCounts`, `erasureProtected`, `erasureOutcome`, `subjectExport*`)
+	 * are `readOnly` on the case schema: only the platform produces them, and
+	 * OpenRegister refuses a readOnly property outside a system operation
+	 * ("Cannot modify readOnly properties: erasureCounts, ..."), so every
+	 * preview answered 500 and nothing was stored. This service IS that
+	 * writer, so the save runs as a system operation. Who may cause it is
+	 * still the case's own write right: the controller refuses a caller who
+	 * is not a writer of the case before any of this runs.
+	 *
+	 * @param array<string, mixed> $case The case with the platform's facts on it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-processing-surface/spec.md#requirement-an-erasure-runs-only-after-a-second-person-approves-it-req-avg-dsr-02
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a static entry point, as in SchemaAnnotationReconciler.
+	 */
+	private function savePlatformFields(array $case): void {
+		$save = function () use ($case): void {
+			$this->cases->saveCase($case);
+		};
+
+		if (class_exists(\OCA\OpenRegister\Service\SystemOperationContext::class) === false) {
+			$save();
+			return;
+		}
+
+		\OCA\OpenRegister\Service\SystemOperationContext::run($save);
+	}//end savePlatformFields()
 
 	/**
 	 * How many records a run left holding this person.

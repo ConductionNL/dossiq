@@ -9,7 +9,7 @@
         "uuid": "{{ _uuid }}",
         "omschrijving": "{{ name }}",
         "omschrijvingGeneriek": "{{ description }}",
-        "caseType": "{{ _baseUrl | replace({\"catalogi/v1/roltypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}"
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/roltypen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}"
     },
     "reverseMapping": {
         "name": "{{ omschrijving }}",
@@ -18,7 +18,7 @@
     },
     "valueMapping": [],
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         }

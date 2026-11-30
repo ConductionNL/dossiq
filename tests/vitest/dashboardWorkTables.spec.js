@@ -302,6 +302,13 @@ describe('my work tables', () => {
 		expect(term.dateDiff.to).toEqual({ formatDate: [{ prop: 'deadline' }, 'Y-m-d'] })
 	})
 
+	it('termSignalFrom is a declared property, so the materialised value has a column to filter on', () => {
+		// A materialised calculation without a property gets no column, and
+		// the Deadline signals filter then matches nothing on any case.
+		const prop = termSignal.components.schemas.case.properties.termSignalFrom
+		expect(prop).toMatchObject({ type: 'string', format: 'date', readOnly: true })
+	})
+
 	it('deadlines leaves closed cases out', () => {
 		const w = objectTables().find((t) => t.id === 'deadlines')
 		expect(w.content.source.filter.isFinalStatus).toBe(false)

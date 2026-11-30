@@ -63,6 +63,9 @@ class ZgwPatchMerger {
 		// strings in the schema (referenceProcess, relatedCaseTypes, ...): those must remain
 		// JSON-encoded strings for OpenRegister validation.
 		$jsonStringFields = $this->jsonStringFields(reverseMap: $reverseMap, reverseCast: $mappingConfig['reverseCast'] ?? []);
+		// The schema's own JSON-encoded string properties (case.relatedCases, ...),
+		// which OpenRegister reads back decoded, stay strings too, mapped or not.
+		$jsonStringFields = array_merge($jsonStringFields, (new ZgwStoredStringFields())->fieldsOf(mappingConfig: $mappingConfig));
 
 		return $this->withArraysRestored(merged: $merged, keys: array_diff($stored['arrayKeys'], $jsonStringFields));
 	}//end merge()

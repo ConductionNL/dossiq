@@ -35,6 +35,7 @@ use OCA\Dossiq\Repair\Support\DefaultMappingTables;
 use OCA\Dossiq\Repair\Support\DefaultNotificationChannels;
 use OCA\Dossiq\Repair\Support\DefaultTestConsumers;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
+use OCA\Dossiq\Repair\Support\StoredZgwWireNames;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
@@ -207,6 +208,10 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 */
 	private function patchExistingMappings(array $defaults, IOutput $output): void {
 		$this->healEmptySourceSchemas(defaults: $defaults, output: $output);
+		(new StoredZgwWireNames(zgwMappingService: $this->zgwMappingService))->restoreAll(
+			resourceKeys: array_keys($defaults),
+			output: $output
+		);
 
 		// Patch: enkelvoudiginformatieobject indicatieGebruiksrecht Twig template.
 		// Old: '{{ usageRightsIndication }}' renders false as "" → ?bool → null.
