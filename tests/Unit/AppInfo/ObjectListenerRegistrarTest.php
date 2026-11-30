@@ -50,6 +50,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  */
 class ObjectListenerRegistrarTest extends TestCase {
 
@@ -149,6 +152,11 @@ class ObjectListenerRegistrarTest extends TestCase {
 		);
 	}//end testTheReportGroupingIsRegisteredOnCreation()
 
+	/**
+	 * The guard is not on the post persist event.
+	 *
+	 * @return void
+	 */
 	public function testTheGuardIsNotOnThePostPersistEvent(): void {
 		$registered = $this->registrations();
 

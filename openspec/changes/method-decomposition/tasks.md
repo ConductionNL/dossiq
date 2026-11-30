@@ -2756,6 +2756,50 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
         no `withWooCase`. The guard stays; the line carries an identifier-scoped `@phpstan-ignore` with that reason.
         `composer phpstan`: no errors. The redaction suites (24 tests) green before and after.
+  - [x] 8gg `Flow/DossiqAskPersonNode` (1, suppressed: CouplingBetweenObjects 18 against 13; its reason said every
+        dependency is load-bearing and a split would separate the ask from the wait it pairs). The ask and the wait
+        stay together, in one new class: `Flow/AskPersonExchange::run()` holds the create-once, re-read, answer cycle
+        (resume slot, task read, terminal status, suspension and heartbeat, the answer on the items, the task draft
+        with the rendered assignee), bodies unchanged. `Flow/AskPersonConfigCheck::check()` holds the refusals of a
+        step nobody could answer (question, assignee, a form declaration without OpenRegister's reader). The node keeps
+        what the flow catalogue asks of it; `validateConfig()` and `execute()` delegate, and `execute()` still checks
+        the step first. Both are built in the node's constructor from what it was given, so its constructor, the
+        container and the five suites that build it by hand are unchanged. The date-arithmetic audit row moves with
+        the two date lines (`docs/research/date-arithmetic-audit-2026-09-14.md`). phpmd: zero findings on the three
+        files under both rulesets; the suppression is gone. Characterisation, green before and after:
+        `tests/Unit/Flow` (138 tests: `DossiqAskPersonNodeTest`, `AskPersonHeartbeatRecoveryTest`,
+        `AskPersonFormDeclarationTest`, `CaseFlowDeclarationTest`) and `TaskDefaultsToCaseHandlerTest` (4). Own tests:
+        `tests/Unit/Flow/AskPersonExchangeTest` (6: the first pass stamps run and node, an outstanding task creates
+        nothing, a completed task answers without a signal, a withdrawn or gone task fails, no slot is refused) and
+        `AskPersonConfigCheckTest` (5).
+  - [x] 8gh `Notification/RequesterNoticeSender` (1, suppressed: CouplingBetweenObjects 14 against 13; its reason said
+        splitting the order from the transports would put REQ-WRN-002's order in two files). The order stays in the
+        sender (`tryChannels()`, `through()`); the e-mail channel becomes its own class, as the portal inbox already
+        was: `Notification/EmailNoticeChannel::deliver()` holds the address choice (the caller's, the Woo requester's,
+        a contact's, the mail intake sender's), the send through `TermNoticeSender` and its sent or refused answer,
+        bodies unchanged. The sender builds it from its own `email` argument, so its constructor and every caller are
+        unchanged. phpmd: zero findings on both files under both rulesets; the suppression is gone. Characterisation,
+        green before and after: `tests/Unit/Service/Notification` (72 tests, among them `RequesterNoticeSenderTest`,
+        `RequesterNoticeSenderChannelsTest` and `RequesterNoticeSenderPaperPostTest`), `BeschikkingServiceTest` (27),
+        `AcknowledgementDutyTest` (24), `WOOAssessmentControllerExtensionNoticeTest` and
+        `AcknowledgementDispatchJobServiceAccountTest`. Own test: `EmailNoticeChannelTest` (4: no address is no
+        channel, the case's address when the caller holds none, the caller's first and a duplicate said, a refusal
+        with its reason).
+  - [x] 8gi `Listener/Registrar/ObjectListenerRegistrar` (1, suppressed: CouplingBetweenObjects 30 against 13, not
+        the fourteen its reason said: each `::class` it names counts, the twelve subsystem registrars among them). It
+        keeps the listeners of no one subsystem (e-mail template versions, the submission closing date, map layer
+        hosts, tenant memberships) and calls three registrars of its own, in the order everything was always bound
+        in: `CacheInvalidationListenerRegistrar` (KPI caches, dependent terms, role resolution),
+        `DeleteGuardListenerRegistrar` (the case, Woo refusal ground and case type delete guards, on the delete and the
+        move away) and `SubsystemListenerRegistrars` (the twelve per-subsystem registrars), method bodies unchanged.
+        Coupling 30 to 12 (the subsystem class is at 13). phpmd: zero findings on the four files under both rulesets;
+        the suppression is gone and `.debt-baseline.json` goes 164 to 162 (with 8gg and 8gh). Characterisation, green
+        on the single class first: the new `tests/Unit/AppInfo/ObjectListenerRegistrationOrderTest` compares every
+        call the registrar makes on the context (101 `registerEventListener` calls, event, listener and priority, in
+        order) with `tests/fixtures/registrations/object-listener-registrar.json`, captured from the single class;
+        swapping two of the new registrars turns it red (checked). `tests/Unit/AppInfo` (244 tests) and
+        `CaseFolderNodeListenerTest` green before and after; `CaseAccessListenerRegistrarTest::testTheAppRegistrarCallsIt`
+        now reads the call from `SubsystemListenerRegistrars`, where it moved.
   - [x] 8fv `ZrcController::syncDeleteOiosBeforeCaseDelete()` (1 unsuppressed StaticAccess finding on
         `ZgwSearchScope::fromMapping()`). Both of the controller's scope reads now go through one private
         `searchScopeOf()`, which carries the named-constructor suppression that sat on `oioDeleteScope()`, so the
