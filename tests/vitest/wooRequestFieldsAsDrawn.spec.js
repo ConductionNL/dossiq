@@ -26,7 +26,9 @@ const byName = Object.fromEntries(definitions.map((definition) => [definition.na
 describe('the Woo request fields against DqNieuweZaak', () => {
 	it('carry the board\'s labels in the board\'s order', () => {
 		const drawn = ['onderwerp', 'verzoekerNaam', 'verzoekerEmail', 'verzoekerType', 'gewensteVorm', 'periodeVan', 'periodeTot', 'bestuurlijkeAangelegenheid']
-		expect(drawn.map((name) => [byName[name].order, byName[name].title])).toEqual([
+		// The board is drawn in Dutch; a title is a language map ({ nl, en }) or a plain string.
+		const dutch = (title) => (title && typeof title === 'object' ? title.nl : title)
+		expect(drawn.map((name) => [byName[name].order, dutch(byName[name].title)])).toEqual([
 			[1, 'Onderwerp'], [2, 'Naam verzoeker'], [3, 'E-mail verzoeker'], [4, 'Soort verzoeker'],
 			[5, 'Gewenste vorm'], [6, 'Periode van'], [7, 'Periode tot'], [8, 'Bestuurlijke aangelegenheid'],
 		])
