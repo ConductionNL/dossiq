@@ -203,7 +203,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateStoresMirrorsAndAnnounces(): void {
-		$this->body = ['decision' => 'b-url', 'informatieobject' => 'io-url'];
+		$this->body = ['besluit' => 'b-url', 'informatieobject' => 'io-url'];
 		$this->store->saved = ['id' => self::BIO];
 
 		$response = $this->handler()->create(request: $this->request);
@@ -224,7 +224,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	 */
 	public function testACreateUsesTheEnrichedBodyAndTheSelfId(): void {
 		$this->body = ['besluit' => 'raw'];
-		$enriched = ['decision' => 'b-enriched', 'informatieobject' => 'io-enriched'];
+		$enriched = ['besluit' => 'b-enriched', 'informatieobject' => 'io-enriched'];
 		$this->ruleResult = ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $enriched];
 		$this->store->saved = ['@self' => ['id' => self::BIO]];
 
@@ -243,7 +243,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateThatIsIncompleteRefusedOrFailing(): void {
-		$this->body = ['decision' => 'b-url'];
+		$this->body = ['besluit' => 'b-url'];
 		$this->assertSame(201, $this->handler()->create(request: $this->request)->getStatus());
 		$this->assertSame([], $this->synced);
 

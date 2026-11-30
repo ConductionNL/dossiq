@@ -146,7 +146,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 			body: array_merge(
 				[
 					'besluittype' => 'https://ztc.example.com/besluittypen/'.self::BT_UUID,
-					'case'        => 'https://zaken.example.com/zaken/'.self::CASE_UUID,
+					'zaak'        => 'https://zaken.example.com/zaken/'.self::CASE_UUID,
 				],
 				$extra
 			)
@@ -328,7 +328,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	private function linkDocument(ZgwBrcRulesService $service): array {
 		return $service->rulesBesluitinformatieobjectenCreate(
 			body: [
-				'decision'         => 'https://brc.example.com/besluiten/'.self::DECISION_UUID,
+				'besluit'          => 'https://brc.example.com/besluiten/'.self::DECISION_UUID,
 				'informatieobject' => 'https://drc.example.com/enkelvoudiginformatieobjecten/'.self::IO_UUID,
 			]
 		);
@@ -659,7 +659,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	public function testUnknownInformatieobjectWithoutUuidIsRefused(): void {
 		$service = $this->buildService(objects: $this->bioWorld(documentTypes: ['Brief'], docTypeName: 'Brief'));
 		$result  = $service->rulesBesluitinformatieobjectenCreate(
-			body: ['decision' => 'https://brc.example.com/besluiten/'.self::DECISION_UUID, 'informatieobject' => 'https://drc.example.com/geen-uuid']
+			body: ['besluit' => 'https://brc.example.com/besluiten/'.self::DECISION_UUID, 'informatieobject' => 'https://drc.example.com/geen-uuid']
 		);
 
 		$this->assertFalse($result['valid']);
@@ -680,8 +680,8 @@ class ZgwBrcRulesServiceTest extends TestCase {
 			$this->buildService(objects: null)->rulesBesluitinformatieobjectenCreate(body: ['informatieobject' => 'https://drc.example.com/geen-uuid'])['enrichedBody']
 		);
 		$this->assertSame(
-			['decision' => 'x', 'natureRelationshipDisplay' => $text],
-			$this->buildService(objects: [])->rulesBesluitinformatieobjectenCreate(body: ['decision' => 'x'])['enrichedBody']
+			['besluit' => 'x', 'natureRelationshipDisplay' => $text],
+			$this->buildService(objects: [])->rulesBesluitinformatieobjectenCreate(body: ['besluit' => 'x'])['enrichedBody']
 		);
 
 	}//end testLinkWithoutContextOrDocumentOnlyGetsTheRelationText()

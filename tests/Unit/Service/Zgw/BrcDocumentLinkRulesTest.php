@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -77,7 +78,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 	 */
 	private function link(?array $objects, string $document = 'https://drc.example.com/eio/' . self::DOCUMENT): array {
 		return $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $objects)->rulesBesluitinformatieobjectenCreate(
-			body: ['decision' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => $document]
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => $document]
 		);
 	}//end link()
 
@@ -116,6 +117,34 @@ class BrcDocumentLinkRulesTest extends TestCase {
 			);
 		}
 	}//end testADocumentTypeTheBesluittypeDoesNotAllowIsRefused()
+
+	/**
+	 * A besluit decidiq holds (REQ-BRC-023) is checked against its own besluittype too (brc-008).
+	 *
+	 * @return void
+	 */
+	public function testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype(): void {
+		$world = $this->world(allowed: ['Notitie']);
+		unset($world[self::BESLUIT . '@schema:decision_schema']);
+
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->method('find')->willReturnCallback(
+			static fn (string $uuid): ?array => ($uuid === self::BESLUIT) ? ['decisionType' => 'https://ztc.example.com/besluittypen/' . self::TYPE] : null
+		);
+
+		$rules = $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $world);
+		$rules->readDecidiqBesluiten(records: $records);
+		$refused = $rules->rulesBesluitinformatieobjectenCreate(
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => 'https://drc.example.com/eio/' . self::DOCUMENT]
+		);
+
+		$this->assertFalse(condition: $refused['valid']);
+		$this->assertSame(expected: 'missing-informatieobjecttype', actual: $refused['invalidParams'][0]['code']);
+
+		// Without decidiq's records the besluit is not found locally, so the check is skipped as before.
+		$this->assertTrue(condition: $this->link(objects: $world)['valid']);
+	}//end testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype()
 
 	/**
 	 * Brc-003 refuses a URL that is none, or names no document, before anything is looked up.
