@@ -395,9 +395,13 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		expect(row.riskLevel).toBe('medium')
 
 		await openCase(page, 'assessed')
-		await expect(page.locator('[data-risk-level="medium"]')).toBeVisible({
+		// CnAttentionFlagWidget draws the assessment as its own strip, the
+		// level on `[data-level]` and the ground beside it.
+		const assessment = page.getByTestId('cn-attention-flag-assessment')
+		await expect(assessment.locator('[data-level="medium"]')).toBeVisible({
 			timeout: 30_000,
 		})
+		await expect(assessment).toContainText(RUN_PREFIX)
 
 		await api.dispose()
 	})
@@ -427,7 +431,11 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		const api = await playwright.request.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: READER, password: READER_PASSWORD },
+			// `send: 'always'`: Playwright otherwise sends the credentials only
+			// after a 401 challenge, and OpenRegister answers an anonymous read
+			// of a case with 404, so the probe went out anonymous and read as
+			// "the handler is refused the whole case".
+			httpCredentials: { username: READER, password: READER_PASSWORD, send: 'always' },
 		})
 
 		const response = await api.get(
@@ -528,8 +536,10 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		})
 
 		// Open the panel the marker points at, and leave again.
+		// The marker's panel `case-work-panel` is the body tab labelled Tasks
+		// (manifest panelLabels), so that is the tab opened.
 		await page
-			.getByRole('tab', { name: /work|werk|taken/i })
+			.getByRole('tab', { name: /^(Tasks|Taken)$/ })
 			.first()
 			.click()
 		await page.waitForTimeout(1_000)
