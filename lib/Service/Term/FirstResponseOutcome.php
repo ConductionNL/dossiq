@@ -204,10 +204,20 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	/**
 	 * Write the outcome onto the case.
 	 *
+	 * The three fields (`firstResponseStatus`, `firstResponseOverrunDays`,
+	 * `firstResponseAt`) are `readOnly` on the case schema: only the platform
+	 * produces them, and OpenRegister refuses a readOnly property outside a
+	 * system operation ("Cannot modify readOnly properties"), so a plain patch
+	 * recorded nothing. This service IS their writer, so the patch runs as a
+	 * system operation, as {@see \OCA\Dossiq\Service\Gdpr\DataSubjectRequestCase}
+	 * does for its own platform fields. Only these three fields are written.
+	 *
 	 * @param string               $caseId  The case.
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	private function write(string $caseId, array $changes): void {
 		$source = $this->configuredSource(schemaKey: 'case_schema');
@@ -218,12 +228,15 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 		[$objectService, $register, $schema] = $source;
 
 		try {
-			$this->patchObjectAsArray(
+			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: $changes
+				operation: fn (): ?array => $this->patchObjectAsArray(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					id: $caseId,
+					changes: $changes
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
