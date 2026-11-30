@@ -1,0 +1,117 @@
+<?php
+
+/**
+ * The store side of a ZRC create: the body mapped in, saved, and mapped back out.
+ *
+ * Split out of {@see \OCA\Dossiq\Controller\ZrcController}: the enriched
+ * body is mapped to the English object through the resource's inbound
+ * mapping, saved in the register and schema the mapping names, and the saved
+ * object is mapped back to its ZGW shape. Bodies moved unchanged.
+ *
+ * @category Controller
+ * @package  OCA\Dossiq\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Controller\Support;
+
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Support\NormalisesObjectRows;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+
+/**
+ * Maps a created resource in, saves it, and maps it back out.
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+class ZrcCreateStore {
+	use NormalisesObjectRows;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 */
+	public function __construct(
+		private readonly ZgwServiceInterface $zgwService,
+	) {
+	}//end __construct()
+
+	/**
+	 * The enriched body mapped to the English object.
+	 *
+	 * @param array $body The enriched body.
+	 * @param array $mappingConfig The resource mapping.
+	 *
+	 * @return array The mapped object.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function inboundCreateData(array $body, array $mappingConfig): array {
+		return $this->zgwService->applyInboundMapping(
+			body: $body,
+			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
+			mappingConfig: $mappingConfig
+		);
+	}//end inboundCreateData()
+
+	/**
+	 * Save a new object and read back its data and uuid.
+	 *
+	 * @param array $englishData The mapped object.
+	 * @param array $mappingConfig The resource mapping.
+	 *
+	 * @return array{0: array, 1: mixed} The saved object data and its uuid.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function saveCreatedObject(array $englishData, array $mappingConfig): array {
+		$objectData = $this->objectToArray(
+			row: $this->zgwService->getObjectService()->saveObject(
+				object: $englishData,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(
+						register: $mappingConfig['sourceRegister'],
+						schema: $mappingConfig['sourceSchema']
+					))
+			)
+		);
+		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
+
+		return [$objectData, $objectUuid];
+	}//end saveCreatedObject()
+
+	/**
+	 * Map a created object back to its ZGW shape.
+	 *
+	 * @param array $objectData The saved object.
+	 * @param array $mappingConfig The resource mapping.
+	 * @param string $baseUrl The collection URL.
+	 *
+	 * @return array The ZGW resource.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function mapCreatedOut(array $objectData, array $mappingConfig, string $baseUrl): array {
+		return $this->zgwService->applyOutboundMapping(
+			objectData: $objectData,
+			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
+			mappingConfig: $mappingConfig,
+			baseUrl: $baseUrl
+		);
+	}//end mapCreatedOut()
+}//end class
