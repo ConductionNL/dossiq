@@ -122,6 +122,8 @@ class ZrcClosedCaseState {
 	 * @param array<string, mixed> $mappingConfig The resource's mapping configuration
 	 *
 	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
+	 *
+	 * @throws \Throwable When the resource cannot be read; closedStateOrDeny() denies on it.
 	 */
 	private function closedStateOf(string $resource, string $uuid, array $mappingConfig): array {
 		$existingData = $this->objectToArray(
