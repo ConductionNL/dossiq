@@ -80,16 +80,16 @@ class StaatssteunClassifierTest extends TestCase {
 	 */
 	public function testClassificationTree(): void {
 		// DAEB wins.
-		$this->assertSame('daeb', $this->classifier->classify(500000.0, 0.0, 'art14', true));
+		$this->assertSame(expected: 'daeb', actual: $this->classifier->classify(amount: 500000.0, eerdereDeMinimis: 0.0, agvvArtikel: 'art14', isDaeb: true));
 		// Within ceiling -> de_minimis.
-		$this->assertSame('de_minimis', $this->classifier->classify(40000.0, 250000.0, null, false));
+		$this->assertSame(expected: 'de_minimis', actual: $this->classifier->classify(amount: 40000.0, eerdereDeMinimis: 250000.0, agvvArtikel: null, isDaeb: false));
 		// Zero amount within ceiling -> geen.
-		$this->assertSame('none', $this->classifier->classify(0.0, 0.0, null, false));
+		$this->assertSame(expected: 'none', actual: $this->classifier->classify(amount: 0.0, eerdereDeMinimis: 0.0, agvvArtikel: null, isDaeb: false));
 		// Above ceiling with a valid AGVV article -> agvv.
-		$this->assertSame('agvv', $this->classifier->classify(60000.0, 250000.0, 'art14', false));
+		$this->assertSame(expected: 'agvv', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: 'art14', isDaeb: false));
 		// Above ceiling without cover -> notificatieplicht.
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, null, false));
-		$this->assertSame('notificatieplicht', $this->classifier->classify(60000.0, 250000.0, 'art999', false));
+		$this->assertSame(expected: 'notificatieplicht', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: null, isDaeb: false));
+		$this->assertSame(expected: 'notificatieplicht', actual: $this->classifier->classify(amount: 60000.0, eerdereDeMinimis: 250000.0, agvvArtikel: 'art999', isDaeb: false));
 	}//end testClassificationTree()
 
 	/**
