@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
+use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
@@ -117,6 +118,13 @@ class ZrcController extends ZgwController {
 	 * @var ZrcClosedCaseState|null
 	 */
 	private ?ZrcClosedCaseState $closedState = null;
+
+	/**
+	 * The checks a create passes before its save, built on first use.
+	 *
+	 * @var ZrcCreateChecks|null
+	 */
+	private ?ZrcCreateChecks $createChecks = null;
 
 	/**
 	 * Constructor.
@@ -238,7 +246,7 @@ class ZrcController extends ZgwController {
 	 */
 	private function createValidated(string $resource, array $mappingConfig): JSONResponse {
 		$originalBody = $this->zgwService->getRequestBody($this->request);
-		$ruleResult = $this->validateCreate(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
+		$ruleResult = $this->createChecks()->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->buildValidationError($ruleResult),
@@ -297,7 +305,7 @@ class ZrcController extends ZgwController {
 	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
 		$englishData = $this->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
 
-		$beforeSave = $this->beforeCreateSave(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
+		$beforeSave = $this->createChecks()->saveRefusal(resource: $create->resource, originalBody: $create->originalBody, body: $create->body);
 		if ($beforeSave !== null) {
 			return $beforeSave;
 		}
@@ -413,107 +421,6 @@ class ZrcController extends ZgwController {
 	}//end createScope()
 
 	/**
-	 * Run the ZGW business rules for a create, knowing whether the zaak is closed.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param array $body The body as received.
-	 * @param array $mappingConfig The resource mapping.
-	 *
-	 * @return array The rules result: valid, status, enrichedBody, errors.
-	 */
-	private function validateCreate(string $resource, array $body, array $mappingConfig): array {
-		// ZRC-specific: resolve zaak closed from body before validation.
-		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
-		$hasGeforceerd = true;
-		if ($caseClosed === true) {
-			$hasGeforceerd = $this->zgwService->consumerHasScope(
-				$this->request,
-				'zrc',
-				'zaken.geforceerd-bijwerken'
-			);
-		}
-
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $resource,
-			action: 'create',
-			body: $body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $mappingConfig,
-			caseClosed: $caseClosed,
-			hasGeforceerd: $hasGeforceerd
-		);
-	}//end validateCreate()
-
-	/**
-	 * The checks that run after the rules and before the save.
-	 *
-	 * A status that reopens a closed zaak needs zaken.heropenen (zrc-008c); an
-	 * eindstatus needs every linked document to carry indicatieGebruiksrecht
-	 * (zrc-007q); a join needs a case with a folder.
-	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param array $originalBody The body as received.
-	 * @param array $body The body after the rules ran.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function beforeCreateSave(string $resource, array $originalBody, array $body): ?JSONResponse {
-		if ($resource === 'statussen') {
-			return $this->statusSaveRefusal(originalBody: $originalBody);
-		}
-
-		if ($resource === 'zaakinformatieobjecten') {
-			return $this->joinSaveRefusal(originalBody: $originalBody, body: $body);
-		}
-
-		return null;
-	}//end beforeCreateSave()
-
-	/**
-	 * Why a status may not be saved: a reopen without zaken.heropenen (zrc-008c), or an
-	 * eindstatus over documents without indicatieGebruiksrecht (zrc-007q); else null.
-	 *
-	 * @param array $originalBody The body as received.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function statusSaveRefusal(array $originalBody): ?JSONResponse {
-		if ($this->statusEffects->isReopenAttempt(body: $originalBody) === true
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.heropenen') === false
-		) {
-			return $this->permissionDeniedResponse();
-		}
-
-		$gebruiksrechtError = $this->statusEffects->unsetUsageRightsRefusal(body: $originalBody);
-		if ($gebruiksrechtError !== null) {
-			return new JSONResponse(data: $gebruiksrechtError, statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		return null;
-	}//end statusSaveRefusal()
-
-	/**
-	 * Why a join may not be saved, or null.
-	 *
-	 * Documents live on the case: a join names the case whose folder the
-	 * document's file moves into, so a case without a folder refuses it.
-	 *
-	 * @param array $originalBody The body as received.
-	 * @param array $body         The body after the rules ran.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function joinSaveRefusal(array $originalBody, array $body): ?JSONResponse {
-		$refusal = $this->joinHoming->refusal(caseUrl: $this->joinCaseUrl(originalBody: $originalBody, body: $body));
-		if ($refusal !== null) {
-			return new JSONResponse(data: ['detail' => $refusal], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
-		}
-
-		return null;
-	}//end joinSaveRefusal()
-
-	/**
 	 * The side effects of a saved create: related zaken, status and result effects.
 	 *
 	 * @param ZrcCreateRun $create     The resource and the body as received.
@@ -552,7 +459,7 @@ class ZrcController extends ZgwController {
 	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
 		$mapped = $this->enrichZioResponse(mapped: $mapped, body: $create->body);
 
-		$caseUrl = $this->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
+		$caseUrl = $this->createChecks()->joinCaseUrl(originalBody: $create->originalBody, body: $create->body);
 		$ioUrl = $create->originalBody['informatieobject'] ?? ($create->body['informatieobject'] ?? '');
 		$this->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 
@@ -561,18 +468,6 @@ class ZrcController extends ZgwController {
 
 		return $mapped;
 	}//end completeCreatedJoin()
-
-	/**
-	 * The case a zaakinformatieobject body names, as the ZGW client wrote it.
-	 *
-	 * @param array<string, mixed> $originalBody The body as received.
-	 * @param array<string, mixed> $body The body after the rules ran.
-	 *
-	 * @return string The zaak URL or uuid, '' when absent.
-	 */
-	private function joinCaseUrl(array $originalBody, array $body): string {
-		return (string)($originalBody['zaak'] ?? ($originalBody['case'] ?? ($body['zaak'] ?? ($body['case'] ?? ''))));
-	}//end joinCaseUrl()
 
 	/**
 	 * Show a specific resource.
@@ -1647,4 +1542,25 @@ class ZrcController extends ZgwController {
 
 		return $this->closedState;
 	}//end closedState()
+
+	/**
+	 * The rules run of a create and its refusals before the save, built on first use.
+	 *
+	 * @return ZrcCreateChecks
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function createChecks(): ZrcCreateChecks {
+		if ($this->createChecks === null) {
+			$this->createChecks = new ZrcCreateChecks(
+				zgwService: $this->zgwService,
+				request: $this->request,
+				statusEffects: $this->statusEffects,
+				joinHoming: $this->joinHoming,
+				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+			);
+		}
+
+		return $this->createChecks;
+	}//end createChecks()
 }//end class

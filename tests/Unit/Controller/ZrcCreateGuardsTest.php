@@ -150,6 +150,19 @@ class ZrcCreateGuardsTest extends TestCase {
 	}//end call()
 
 	/**
+	 * The before-save refusal, asked of the controller's create checks.
+	 *
+	 * @param array $args The resource, the body as received and the body after the rules.
+	 *
+	 * @return mixed
+	 */
+	private function saveRefusal(array $args): mixed {
+		$controller = $this->controller();
+		$checks = (new \ReflectionMethod($controller, 'createChecks'))->invoke($controller);
+		return $checks->saveRefusal(...$args);
+	}//end saveRefusal()
+
+	/**
 	 * A create is refused for a bad token, a missing scope or an unreachable store, in that order; otherwise allowed.
 	 *
 	 * @return void
@@ -184,26 +197,26 @@ class ZrcCreateGuardsTest extends TestCase {
 	 */
 	public function testTheChecksBeforeTheSave(): void {
 		$args = ['resource' => 'statussen', 'originalBody' => ['a' => 1], 'body' => []];
-		$this->assertNull($this->call('beforeCreateSave', $args));
+		$this->assertNull($this->saveRefusal($args));
 
 		$this->status['reopen'] = true;
-		$this->assertNull($this->call('beforeCreateSave', $args));
+		$this->assertNull($this->saveRefusal($args));
 		$this->scopes['zaken.heropenen'] = false;
-		$this->assertSame(403, $this->call('beforeCreateSave', $args)->getStatus());
+		$this->assertSame(403, $this->saveRefusal($args)->getStatus());
 
 		$this->status['reopen'] = false;
 		$this->status['usage'] = ['detail' => 'usage rights'];
-		$refusal = $this->call('beforeCreateSave', $args);
+		$refusal = $this->saveRefusal($args);
 		$this->assertSame(400, $refusal->getStatus());
 		$this->assertSame(['detail' => 'usage rights'], $refusal->getData());
 
 		$this->homing = 'no folder';
-		$this->assertNull($this->call('beforeCreateSave', ['resource' => 'rollen', 'originalBody' => [], 'body' => []]));
-		$join = $this->call('beforeCreateSave', ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]);
+		$this->assertNull($this->saveRefusal(['resource' => 'rollen', 'originalBody' => [], 'body' => []]));
+		$join = $this->saveRefusal(['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]);
 		$this->assertSame(422, $join->getStatus());
 		$this->assertSame(['detail' => 'no folder'], $join->getData());
 		$this->homing = null;
-		$this->assertNull($this->call('beforeCreateSave', ['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]));
+		$this->assertNull($this->saveRefusal(['resource' => 'zaakinformatieobjecten', 'originalBody' => ['zaak' => 'z'], 'body' => []]));
 	}//end testTheChecksBeforeTheSave()
 
 	/**
