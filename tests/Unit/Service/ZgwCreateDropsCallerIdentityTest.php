@@ -37,6 +37,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
 class ZgwCreateDropsCallerIdentityTest extends TestCase {
 
@@ -46,12 +47,12 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateDropsIdentityFieldsFromItsDirectFields(): void {
-		$mappings = $this->createMock(ZgwMappingService::class);
-		$mappings->method('getMapping')->willReturn(['sourceRegister' => 'dossiq', 'sourceSchema' => 'caseType', 'propertyMapping' => []]);
+		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
+		$mappings->method('getMapping')->willReturn(value: ['sourceRegister' => 'dossiq', 'sourceSchema' => 'caseType', 'propertyMapping' => []]);
 
-		$rules = $this->createMock(ZgwBusinessRulesService::class);
+		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(
-			[
+			value: [
 				'valid' => true,
 				'enrichedBody' => [
 					'omschrijving' => 'Nieuw zaaktype',
@@ -61,13 +62,13 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		);
 
 		$service = new ZgwService(
-			$mappings,
-			$this->createMock(ZgwPaginationHelper::class),
-			$this->createMock(ZgwDocumentService::class),
-			$this->createMock(NotificatieService::class),
-			$rules,
-			$this->createMock(ApiCredentialResolver::class),
-			new NullLogger(),
+			zgwMappingService: $mappings,
+			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
+			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
+			notificationService: $this->createMock(originalClassName: NotificatieService::class),
+			businessRulesService: $rules,
+			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
+			logger: new NullLogger(),
 		);
 
 		$objects = new class () {
@@ -101,14 +102,15 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 				return ['title' => (string)($input['omschrijving'] ?? '')];
 			}
 		};
-		(new ReflectionProperty(ZgwService::class, 'objectService'))->setValue($service, $objects);
-		(new ReflectionProperty(ZgwService::class, 'mappingService'))->setValue($service, $mapper);
-		(new ReflectionProperty(ZgwService::class, 'cachedRequestBody'))->setValue($service, ['omschrijving' => 'Nieuw zaaktype']);
+		(new ReflectionProperty(class: ZgwService::class, property: 'objectService'))->setValue(objectOrValue: $service, value: $objects);
+		(new ReflectionProperty(class: ZgwService::class, property: 'mappingService'))->setValue(objectOrValue: $service, value: $mapper);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->handleCreate(request: $this->createMock(IRequest::class), zgwApi: 'catalogi', resource: 'zaaktypen');
+		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen');
 
-		$this->assertCount(1, $objects->saved);
-		$this->assertSame(['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], $objects->saved[0]['object']);
-		$this->assertNull($objects->saved[0]['uuid']);
+		$this->assertCount(expectedCount: 1, haystack: $objects->saved);
+		$this->assertSame(expected: ['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], actual: $objects->saved[0]['object']);
+		$this->assertNull(actual: $objects->saved[0]['uuid']);
 	}//end testACreateDropsIdentityFieldsFromItsDirectFields()
 }//end class
