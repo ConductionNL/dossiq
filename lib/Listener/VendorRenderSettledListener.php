@@ -8,8 +8,8 @@
  * document or recorded why there is none. The outcome is written onto the
  * beschikking that waits on the vendor job through VendorRenderRecorder.
  *
- * The event is filinq's class, named by string and read through its getters,
- * so dossiq runs without filinq. A SETTLED RENDER IS A SYSTEM EVENT (it
+ * The event is filinq's class, registered by name in CrossAppListenerRegistrar;
+ * `instanceof` autoloads nothing, so without filinq this listener does nothing. A SETTLED RENDER IS A SYSTEM EVENT (it
  * arrives from integriq's status sweep in cron), so it is written as dossiq's
  * background service account (decision 242), never as whoever is signed in.
  *
@@ -36,8 +36,10 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
+use OCA\Filinq\Event\VendorRenderSettledEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,11 +55,6 @@ class VendorRenderSettledListener implements IEventListener {
 	 * Filinq's settled-render event.
 	 */
 	public const EVENT = 'OCA\\Filinq\\Event\\VendorRenderSettledEvent';
-
-	/**
-	 * The getters this listener reads off filinq's event.
-	 */
-	private const GETTERS = ['getCaseId', 'getJobId', 'getStatus', 'getFileId', 'getChecksumSha256', 'getError'];
 
 	/**
 	 * Constructor.
@@ -82,6 +79,7 @@ class VendorRenderSettledListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$outcome = $this->outcomeOf(event: $event);
 		if ($outcome === null) {
@@ -110,14 +108,9 @@ class VendorRenderSettledListener implements IEventListener {
 	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
 	 */
 	private function outcomeOf(Event $event): ?array {
-		if (is_a($event, self::EVENT) === false) {
+		// `instanceof` autoloads nothing: without filinq it is simply false.
+		if (($event instanceof VendorRenderSettledEvent) === false) {
 			return null;
-		}
-
-		foreach (self::GETTERS as $getter) {
-			if (method_exists($event, $getter) === false) {
-				return null;
-			}
 		}
 
 		$outcome = [
