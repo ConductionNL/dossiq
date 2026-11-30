@@ -69,6 +69,29 @@ class CitizenLookupRecorderTest extends TestCase {
 			public bool $refuses = false;
 
 			/**
+			 * Whether a system operation is running.
+			 *
+			 * @var bool
+			 */
+			public bool $asSystem = false;
+
+			/**
+			 * Run an operation as the system, as OpenRegister's ObjectService does.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed What the operation returned.
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->asSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->asSystem = false;
+				}
+			}
+
+			/**
 			 * Record a write.
 			 *
 			 * @param array<string, mixed> $object   The row.
@@ -86,7 +109,7 @@ class CitizenLookupRecorderTest extends TestCase {
 					throw new \RuntimeException('OpenRegister refused the audit row');
 				}
 
-				$this->rows[] = ['object' => $object, 'schema' => $schema];
+				$this->rows[] = ['object' => $object, 'schema' => $schema, 'asSystem' => $this->asSystem];
 				return $object;
 			}
 		};
@@ -170,6 +193,21 @@ class CitizenLookupRecorderTest extends TestCase {
 		$this->assertSame(CitizenLookupRecorder::RESULT_REFUSED, $row['result']);
 		$this->assertSame([], $row['geraadpleegdeVelden']);
 	}//end testARefusedLookupIsRecordedAsRefused()
+
+	/**
+	 * The row is written as a system operation, so a caller who may create
+	 * nothing in the register (the refused one above all) is still recorded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
+	 */
+	public function testTheRowIsWrittenAsTheSystem(): void {
+		$this->recorder()->record(employeeId: 'mallory', subjectId: '999990032', allowed: false);
+
+		$this->assertCount(1, $this->objects->rows);
+		$this->assertTrue($this->objects->rows[0]['asSystem'], 'the audit row must not be written with the caller\'s own rights');
+	}//end testTheRowIsWrittenAsTheSystem()
 
 	/**
 	 * A sink that throws does not reach the caller.
