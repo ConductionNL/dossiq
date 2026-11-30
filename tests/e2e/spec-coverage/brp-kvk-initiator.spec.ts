@@ -126,8 +126,24 @@ async function ensureParty(
 	value: string,
 	body: Record<string, unknown>,
 ): Promise<string> {
-	const existing = await listObjects(api, schema, { [field]: value })
-	const match = existing.find((row: any) => String(row[field]) === value)
+	// A BSN is shown only on request: OpenRegister refuses to filter on it
+	// (400 "'citizenServiceNumber' is shown only on request, so it cannot be
+	// filtered or sorted on") and lists it masked, as *****0627. So a field
+	// like that is matched on what the list does show: its last four digits
+	// and the surname. Any other field is filtered on as before.
+	const masked = schema === 'brpPerson' && field === 'citizenServiceNumber'
+	const existing = masked
+		? await listObjects(api, schema, { _limit: '500' })
+		: await listObjects(api, schema, { [field]: value })
+	const surname = String((body.name as any)?.surname ?? '')
+	const match = existing.find((row: any) => {
+		const shown = String(row[field] ?? '')
+		if (shown === value) return true
+		return masked
+			&& shown.startsWith('*')
+			&& shown.slice(-4) === value.slice(-4)
+			&& String(row.name?.surname ?? '') === surname
+	})
 	if (match) {
 		return objectId(match)
 	}
