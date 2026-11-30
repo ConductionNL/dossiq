@@ -240,6 +240,8 @@ class SchemaScopeResolver implements SchemaScopeResolverInterface {
 	 * @param string $slug The schema slug.
 	 *
 	 * @return string The id, or ''.
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	private function liveSchemaId(string $slug): string {
 		$known = $this->liveIds;
@@ -252,7 +254,9 @@ class SchemaScopeResolver implements SchemaScopeResolverInterface {
 		try {
 			$schemaMapper = $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
 			$schema = $this->slugResolver->resolve(schemaMapper: $schemaMapper, slug: $slug);
-			if ($schema !== null && method_exists($schema, 'getId') === true) {
+			// OpenRegister's Schema serves getId() through Entity::__call, so
+			// method_exists() is false for it: call it when it is callable.
+			if ($schema !== null && is_callable([$schema, 'getId']) === true) {
 				$id = trim((string)$schema->getId());
 			}
 		} catch (Throwable $e) {

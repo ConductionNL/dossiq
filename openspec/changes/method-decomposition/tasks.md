@@ -3340,6 +3340,25 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Own tests: `ZrcControllerPartsTest` (+2: each bundle built once, the write paths stand on the controller's case
         parts, the destroy path shares the document links) and `ZrcWritePartsTest` (scope held passes, missing scope
         answers 403 permission_denied).
+  - [x] 8zu1 Four findings development reported without a suppression (TASK-VERIFY-006), outside the contract
+        interfaces' LongClassName (4, left: renaming a kernel contract is a rename across the app, not a cleanup).
+        StaticAccess (1): `Settings/SchemaAnnotationReconciler::writeElevated()` called OpenRegister's
+        `SystemOperationContext::run()` with no suppression, and `Gdpr/DataSubjectRequestCase::savePlatformFields()` held a
+        second copy of the same class_exists-then-run under one. Both now run their write through the new
+        `Support/SystemOperation::run()`, the one place dossiq calls the static entry point (its suppression moved there
+        from DataSubjectRequestCase). The reconciler still catches and logs a failed write and answers 0; the helper
+        catches nothing. BooleanArgumentFlag (3): the `= false` default on `$wooCase`
+        (`FilinqRedactionClient::anonymize()`) is gone, so a caller says which it is; `Redaction/FilinqRedaction` already
+        did, the tests now pass `false` where they relied on the default. The two `$isPrivileged` flags on
+        `CallbackServiceInterface`/`Kcc/CallbackService` `cancel()`/`list()` left development meanwhile through the
+        `KccCaller` value (taken as development has it when this slice merged). Suppressions: 2 to 1. phpmd: zero
+        findings on the four touched lib files under both rulesets.
+        Characterisation, green on the old code first and unchanged after but for the named flag:
+        `DataSubjectRequestPlatformFieldsTest` (inside and outside the context), `SchemaAnnotationReconcilerTest` and
+        `...ShapesTest`, `FilinqRedactionClientTest`, `tests/Unit/Service/Redaction` (65), `tests/Unit/Service/Kcc`
+        (147), `KccContactControllerContractTest`, `KccContactMomentCrudTest`; `tests/Unit/Architecture` (116) green.
+        Own test: `tests/Unit/Service/Support/SystemOperationTest` (3: inside the context once, plainly without it, a
+        failure reaches the caller either way).
   - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
         grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
         concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,

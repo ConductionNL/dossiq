@@ -105,7 +105,9 @@ class ZrcCaseBodyChecks {
 			return null;
 		}
 
-		return $this->preValidateProductenOfDiensten(producten: $body['productenOfDiensten'], caseTypeUrl: $body['caseType']);
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
+
+		return $this->preValidateProductenOfDiensten(producten: $body['productenOfDiensten'], caseTypeUrl: $caseTypeUrl);
 	}//end productsRefusal()
 
 	/**
@@ -119,7 +121,7 @@ class ZrcCaseBodyChecks {
 	 */
 	private function hasProductsToCheck(array $body): bool {
 		$producten = $body['productenOfDiensten'] ?? null;
-		$caseTypeUrl = $body['caseType'] ?? '';
+		$caseTypeUrl = ($body['zaaktype'] ?? ($body['caseType'] ?? ''));
 
 		return is_array($producten) === true
 			&& empty($producten) === false

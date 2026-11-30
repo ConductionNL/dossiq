@@ -75,7 +75,7 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 		}
 
 		// Zrc-017: Validate informatieobjecttype belongs to zaak's zaaktype.
-		$caseUrl = $body['case'] ?? '';
+		$caseUrl = ($body['zaak'] ?? ($body['case'] ?? ''));
 		if ($ioUrl !== '' && $caseUrl !== '' && $this->objectService !== null) {
 			$error = $this->validateZioInformatieobjecttype(caseUrl: $caseUrl, ioUrl: $ioUrl);
 			if ($error !== null) {
@@ -301,11 +301,11 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 
 		$body = $result['enrichedBody'];
 
-		// Zrc-004: zaak is immutable.
+		// Zrc-004: zaak is immutable. The request speaks ZGW (`zaak`); the stored row says `case`.
 		$sides = ['body' => $body, 'existing' => $existingObject];
-		$caseChanged = $this->isRelationFieldChanged(sides: $sides, relation: ['field' => 'case', 'storedKey' => 'case']);
+		$caseChanged = $this->isRelationFieldChanged(sides: $sides, relation: ['field' => 'zaak', 'storedKey' => 'case']);
 		if ($caseChanged === true) {
-			return $this->fieldImmutableError(fieldName: 'case');
+			return $this->fieldImmutableError(fieldName: 'zaak');
 		}
 
 		// Zrc-004: informatieobject is immutable.

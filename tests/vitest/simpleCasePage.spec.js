@@ -551,6 +551,11 @@ describe('the tabs', () => {
 				orientation: 'horizontal',
 				variant: 'bars',
 				stagesEndpoint: undefined,
+				// step-progress: `missedWhenSkipped` reads its flag off the
+				// stagesEndpoint (blueprint) response, which this layout does
+				// not fetch, so the flag and its note go with the endpoint.
+				missedWhenSkipped: undefined,
+				_missedWhenSkippedNote: undefined,
 				stagesSource: {
 					register: 'dossiq',
 					schema: 'statusType',

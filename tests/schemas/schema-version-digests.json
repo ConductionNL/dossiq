@@ -908,8 +908,8 @@
         "digest": "913f693d98c9025f53585f6e355a1fb178ab58647247a59b4bdb840bab407516"
     },
     "lib/Settings/register.d/25-brp-kvk.json::kvkCompany": {
-        "version": "1.7.0",
-        "digest": "231ca2180771b37be9cd37dc86d8b1fcb6a039e913f77170e8309c3996bbeabf"
+        "version": "1.8.0",
+        "digest": "246ca7d38a8c946fe5e81190e023190abc57eba78527cca430bf32ab00ff9c04"
     },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
         "version": "1.2.0",
@@ -1965,6 +1965,10 @@
     },
     "lib/Settings/register.d/99-case-type-special-data.json::caseType": {
         "version": "1.27.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-step-progress.json::caseType": {
+        "version": "1.54.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-type-tender-chain.json::caseType": {
