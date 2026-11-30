@@ -52,8 +52,15 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 					$provided[$key] = $data;
 				}
 			);
+		$initialState->method('provideLazyInitialState')
+			->willReturnCallback(
+				static function (string $key, \Closure $data) use (&$provided): void {
+					$provided[$key] = $data();
+				}
+			);
 		$completion = $this->createMock(originalClassName: WalkthroughCompletion::class);
 		$completion->method('seen')->willReturn(false);
+		$completion->method('preferences')->willReturn(['seen' => null, 'progress' => '{"step":2}']);
 
 		$response = $this->createMock(originalClassName: TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
@@ -71,7 +78,13 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDossiqsPageGetsTheAnswer(): void {
-		$this->assertSame(expected: ['walkthrough_seen' => false], actual: $this->provided(app: 'dossiq', loggedIn: true));
+		$this->assertSame(
+			expected: [
+				'walkthrough_seen'        => false,
+				'walkthrough_preferences' => ['seen' => null, 'progress' => '{"step":2}'],
+			],
+			actual: $this->provided(app: 'dossiq', loggedIn: true)
+		);
 	}//end testDossiqsPageGetsTheAnswer()
 
 	/**
@@ -92,6 +105,7 @@ final class WalkthroughSeenInitialStateListenerTest extends TestCase {
 	public function testAnotherEventIsIgnored(): void {
 		$initialState = $this->createMock(originalClassName: IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
+		$initialState->expects($this->never())->method('provideLazyInitialState');
 		$listener = new WalkthroughSeenInitialStateListener(
 			initialState: $initialState,
 			completion: $this->createMock(originalClassName: WalkthroughCompletion::class),

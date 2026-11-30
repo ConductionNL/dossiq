@@ -31,6 +31,11 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Provides the `walkthrough_seen` initial state when dossiq's own page renders.
  *
+ * With it, lazily, `walkthrough_preferences` (`{seen, progress}`): nextcloud-vue's
+ * CnAppRoot reads that before it asks `GET /api/preferences/{key}` for the two
+ * walkthrough preferences, so those two requests leave every page's boot
+ * burst (filinq#2644, learniq#3047).
+ *
  * The frontend (src/App.vue) reads it to hold the support note back until the welcome tour
  * is finished or skipped, so a new user meets the tour first (N-7). A
  * listener rather than a line in the page controller, for the reason
@@ -71,7 +76,13 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,
-			provide: fn () => $this->initialState->provideInitialState(WalkthroughCompletionInterface::STATE_KEY, $this->completion->seen())
+			provide: function (): void {
+				$this->initialState->provideInitialState(WalkthroughCompletionInterface::STATE_KEY, $this->completion->seen());
+				$this->initialState->provideLazyInitialState(
+					WalkthroughCompletionInterface::PREFERENCES_STATE_KEY,
+					fn (): ?array => $this->completion->preferences()
+				);
+			}
 		);
 	}//end handle()
 }//end class
