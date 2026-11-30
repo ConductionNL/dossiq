@@ -161,7 +161,7 @@ final class TranslatesRefusalsTest extends TestCase {
 
 		$response = $this->controller(l10n: $this->translator(static fn (string $text): string => $text))->answer(
 			op: 'split',
-			e: RefusedException::indeterminate(rule: 'rights-unknown', sentence: 'Rights could not be read.')
+			e: new RefusedException(rule: 'rights-unknown', sentence: 'Rights could not be read.', status: RefusedException::STATUS_INDETERMINATE)
 		);
 
 		$this->assertSame(503, $response->getStatus());

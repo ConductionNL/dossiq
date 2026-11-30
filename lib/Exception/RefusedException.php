@@ -128,26 +128,6 @@ class RefusedException extends RuntimeException {
 	}//end __construct()
 
 	/**
-	 * A rule that could not be evaluated, so the answer is neither yes nor no.
-	 *
-	 * @param string         $rule     Kebab-case rule slug.
-	 * @param string         $sentence Static, user-facing sentence.
-	 * @param Throwable|null $previous The failure underneath.
-	 *
-	 * @return self A 503-carrying refusal.
-	 *
-	 * @spec openspec/specs/quality-gates/spec.md
-	 */
-	public static function indeterminate(string $rule, string $sentence, ?Throwable $previous = null): self {
-		return new self(
-			rule: $rule,
-			sentence: $sentence,
-			status: self::STATUS_INDETERMINATE,
-			previous: $previous,
-		);
-	}//end indeterminate()
-
-	/**
 	 * The rule that refused, as a kebab-case slug.
 	 *
 	 * @return string The slug for the response's `error` field.

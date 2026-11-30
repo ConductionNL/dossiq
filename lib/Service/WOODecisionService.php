@@ -214,12 +214,10 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	 *
 	 * @return string The summary.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WooPublicationSummary::forTitle() is where the wording lives.
-	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public static function publicationSummary(string $caseTitle): string {
-		return WooPublicationSummary::forTitle(caseTitle: $caseTitle);
+		return (new WooPublicationSummary())->forTitle(caseTitle: $caseTitle);
 	}//end publicationSummary()
 
 	/**

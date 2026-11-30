@@ -64,10 +64,6 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — `RefusedException::indeterminate()` is
- *  a named constructor, not a service call. It holds no state and exists so a
- *  caller cannot build a refusal with the wrong status on it.
- *
  * @spec openspec/specs/kcc-routing/spec.md
  */
 class IntakeFanOut implements IntakeFanOutInterface {
@@ -327,9 +323,10 @@ class IntakeFanOut implements IntakeFanOutInterface {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			throw RefusedException::indeterminate(
+			throw new RefusedException(
 				rule: self::RULE_NOT_CONFIGURED,
 				sentence: 'The register is not configured, so the submission opened no case.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			);
 		}
 

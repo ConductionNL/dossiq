@@ -223,7 +223,7 @@ class PauseChaseServiceSweepTest extends TestCase {
 	 * @return array<string, mixed> The normalised reason.
 	 */
 	private function reason(array $overrides = []): array {
-		return PauseReason::normalise(
+		return (new PauseReason())->normalise(
 			row: array_merge(
 				[
 					'key' => 'aanvulling-aanvrager',

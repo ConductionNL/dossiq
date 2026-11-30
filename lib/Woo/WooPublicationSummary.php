@@ -40,7 +40,7 @@ final class WooPublicationSummary {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
-	public static function forTitle(string $caseTitle): string {
+	public function forTitle(string $caseTitle): string {
 		$title = trim($caseTitle);
 		if ($title === '') {
 			return 'Besluit op een Woo-verzoek';

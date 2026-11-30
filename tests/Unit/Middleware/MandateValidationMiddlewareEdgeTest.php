@@ -269,9 +269,10 @@ class MandateValidationMiddlewareEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testACheckThatCouldNotRunAnswersWithTheRefusalsStatus(): void {
-		$refusal = RefusedException::indeterminate(
+		$refusal = new RefusedException(
 			rule: 'mandate-matrix-unavailable',
-			sentence: 'The mandate matrix could not be read.'
+			sentence: 'The mandate matrix could not be read.',
+			status: RefusedException::STATUS_INDETERMINATE
 		);
 
 		$response = $this->middleware()->afterException(new \stdClass(), 'create', $refusal);
