@@ -2172,6 +2172,12 @@
 					"grant-recover": {
 						"group": "Case"
 					},
+					"pay-advance": {
+						"group": "Case"
+					},
+					"record-finding": {
+						"group": "Case"
+					},
 					"session-schedule": {
 						"group": "Case"
 					},
@@ -7649,7 +7655,9 @@
 					"interim-report-assess",
 					"grant-settle",
 					"grant-recover",
+					"pay-advance",
 					"session-schedule",
+					"record-finding",
 					"add-location",
 					"case-acknowledgement-met",
 					"plan-follow-up",
