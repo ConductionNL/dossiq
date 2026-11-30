@@ -3043,3 +3043,12 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ZrcCreateGuardsTest` (creates through `create()`), and the `tests/Unit/Controller` and
         `tests/Unit/Service/Zgw` suites (3,162). Own test: `tests/Unit/Controller/Support/ZrcCreateStoreTest` (2), seen
         red with the @self id fallback dropped.
+  - [x] 8gr `ZrcController` (the same five class-level suppressions; 1,353 lines). The checks before a zaak's besluiten
+        list leave it for the helper that already read and mapped them: without a reachable store the list is the
+        service's 503, without a besluiten mapping a 404 "Besluit mapping not configured", else the besluiten of the
+        zaak. They move unchanged into `Controller/Support/ZrcCaseDecisions::decisionsOfCase()`; the JWT check stays
+        with `zaakbesluitenIndex()`. 1,353 lines to 1,346. Characterisation, green on the old controller first and
+        unchanged after: `ZrcControllerContractTest` (the 503 and the 404 through `zaakbesluitenIndex()`),
+        `ZrcCaseListsTest` (the list and its 500), and the `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites
+        (3,163). Own test in `tests/Unit/Controller/Support/ZrcCaseDecisionsTest` (1), seen red with the mapping check
+        dropped.
