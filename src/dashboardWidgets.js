@@ -10,7 +10,7 @@
  * Dashboard actually draws. It imports nothing from the library on purpose:
  * one import would make this entry load the whole shared nextcloud-vue chunk.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 
 import { DASHBOARD_WIDGET_IDS } from './dashboardWidgetIds.js'
@@ -30,7 +30,7 @@ let widgets = null
  * Load the widgets module once.
  *
  * @return {Promise<object>} The module.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 function loadWidgets() {
 	if (widgets === null) {

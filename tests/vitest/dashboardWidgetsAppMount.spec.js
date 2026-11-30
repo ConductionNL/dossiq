@@ -6,7 +6,7 @@
  * The async dashboard widgets module mounts a widget by id and links the
  * library stylesheet once, before the first mount.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { DASHBOARD_WIDGET_IDS } from '../../src/dashboardWidgetIds.js'
