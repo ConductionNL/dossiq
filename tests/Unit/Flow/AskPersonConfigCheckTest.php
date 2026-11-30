@@ -30,46 +30,71 @@ class AskPersonConfigCheckTest extends TestCase {
 	 * @return AskPersonConfigCheck The check.
 	 */
 	private function check(): AskPersonConfigCheck {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AskPersonConfigCheck(l10n: $l10n);
 	}//end check()
 
+	/**
+	 * A step with a question and an assignee passes.
+	 *
+	 * @return void
+	 */
 	public function testAStepWithAQuestionAndAnAssigneePasses(): void {
 		$this->check()->check(config: ['question' => 'Vul uw aanvraag aan', 'assignee' => 'alice']);
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAStepWithAQuestionAndAnAssigneePasses()
 
+	/**
+	 * A step without a question is refused.
+	 *
+	 * @return void
+	 */
 	public function testAStepWithoutAQuestionIsRefused(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessage('Say what is being asked');
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'Say what is being asked');
 
 		$this->check()->check(config: ['question' => '  ', 'assignee' => 'alice']);
 	}//end testAStepWithoutAQuestionIsRefused()
 
+	/**
+	 * A step without an assignee is refused.
+	 *
+	 * @return void
+	 */
 	public function testAStepWithoutAnAssigneeIsRefused(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessage('Say who is being asked');
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'Say who is being asked');
 
 		$this->check()->check(config: ['question' => 'Vul uw aanvraag aan']);
 	}//end testAStepWithoutAnAssigneeIsRefused()
 
+	/**
+	 * A form declaration without the engines reader is refused.
+	 *
+	 * @return void
+	 */
 	public function testAFormDeclarationWithoutTheEnginesReaderIsRefused(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessage('This step declares a form');
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'This step declares a form');
 
 		$this->check()->check(
 			config: ['question' => 'Vul uw aanvraag aan', 'assignee' => 'alice', 'formKind' => 'fields']
 		);
 	}//end testAFormDeclarationWithoutTheEnginesReaderIsRefused()
 
+	/**
+	 * Empty form keys declare no form.
+	 *
+	 * @return void
+	 */
 	public function testEmptyFormKeysDeclareNoForm(): void {
 		$this->check()->check(
 			config: ['question' => 'Vul uw aanvraag aan', 'assignee' => 'alice', 'formKind' => '', 'formFields' => []]
 		);
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testEmptyFormKeysDeclareNoForm()
 }//end class

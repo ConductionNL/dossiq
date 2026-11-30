@@ -34,6 +34,8 @@ class ObjectListenerRegistrationOrderTest extends TestCase {
 	/**
 	 * Every call the registrar makes on the context, in order.
 	 *
+	 * @param TestCase $test The test that builds the context mock.
+	 *
 	 * @return array<int, array<int, mixed>> One `[method, ...arguments]` per call.
 	 */
 	public static function calls(TestCase $test): array {
@@ -42,10 +44,7 @@ class ObjectListenerRegistrationOrderTest extends TestCase {
 		foreach (get_class_methods(IRegistrationContext::class) as $method) {
 			$context->method($method)->willReturnCallback(
 				static function (mixed ...$args) use (&$calls, $method): void {
-					$calls[] = array_merge([$method], array_map(
-						static fn (mixed $arg): mixed => (is_scalar($arg) === true || $arg === null) ? $arg : get_debug_type($arg),
-						$args
-					));
+					$calls[] = array_merge([$method], array_map(self::described(...), $args));
 				}
 			);
 		}
@@ -55,9 +54,29 @@ class ObjectListenerRegistrationOrderTest extends TestCase {
 		return $calls;
 	}//end calls()
 
+	/**
+	 * A call argument as recorded: a scalar or null as it is, anything else by its type.
+	 *
+	 * @param mixed $arg The argument.
+	 *
+	 * @return mixed
+	 */
+	private static function described(mixed $arg): mixed {
+		if (is_scalar($arg) === true || $arg === null) {
+			return $arg;
+		}
+
+		return get_debug_type($arg);
+	}//end described()
+
+	/**
+	 * The registrar binds exactly what the single class bound.
+	 *
+	 * @return void
+	 */
 	public function testTheRegistrarBindsExactlyWhatTheSingleClassBound(): void {
 		$expected = json_decode((string)file_get_contents(self::FIXTURE), true, 512, JSON_THROW_ON_ERROR);
 
-		self::assertSame($expected, self::calls($this));
+		self::assertSame(expected: $expected, actual: self::calls(test: $this));
 	}//end testTheRegistrarBindsExactlyWhatTheSingleClassBound()
 }//end class

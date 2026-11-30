@@ -152,6 +152,11 @@ class ObjectListenerRegistrarTest extends TestCase {
 		);
 	}//end testTheReportGroupingIsRegisteredOnCreation()
 
+	/**
+	 * The guard is not on the post persist event.
+	 *
+	 * @return void
+	 */
 	public function testTheGuardIsNotOnThePostPersistEvent(): void {
 		$registered = $this->registrations();
 

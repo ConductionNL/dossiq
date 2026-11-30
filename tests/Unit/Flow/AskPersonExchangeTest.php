@@ -43,6 +43,11 @@ class AskPersonExchangeTest extends TestCase {
 	 */
 	private array $stored = [];
 
+	/**
+	 * Build the fixtures each test starts from.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		$this->stored = [];
 	}//end setUp()
@@ -84,14 +89,14 @@ class AskPersonExchangeTest extends TestCase {
 			}
 		};
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new AskPersonExchange(
 			tasks: new AskPersonTaskStore(engineTasks: $engine, userSession: $session),
-			assignees: new AssigneeResolver(new NullLogger()),
+			assignees: new AssigneeResolver(logger: new NullLogger()),
 			logger: new NullLogger()
 		);
 	}//end exchange()
@@ -132,71 +137,101 @@ class AskPersonExchangeTest extends TestCase {
 		return (new FlowResumeState($slots))->forNode('ask');
 	}//end slot()
 
+	/**
+	 * The first pass creates the task stamped with its run and node.
+	 *
+	 * @return void
+	 */
 	public function testTheFirstPassCreatesTheTaskStampedWithItsRunAndNode(): void {
 		$resume = self::slot();
 
 		try {
-			$this->exchange()->run(call: self::call($resume, ['question' => 'Akkoord?', 'assignee' => 'alice', 'dueInDays' => '3']));
-			self::fail('The first pass must suspend.');
+			$this->exchange()->run(call: self::call(resume: $resume, config: ['question' => 'Akkoord?', 'assignee' => 'alice', 'dueInDays' => '3']));
+			self::fail(message: 'The first pass must suspend.');
 		} catch (FlowSuspension $suspension) {
-			self::assertStringContainsString('Akkoord?', $suspension->getMessage());
+			self::assertStringContainsString(needle: 'Akkoord?', haystack: $suspension->getMessage());
 		}
 
-		self::assertCount(1, $this->stored);
+		self::assertCount(expectedCount: 1, haystack: $this->stored);
 		$task = $this->stored['task-1'];
-		self::assertSame('run-abc', $task['flowRun']);
-		self::assertSame('ask', $task['flowNode']);
-		self::assertSame('alice', $task['assignee']);
-		self::assertArrayHasKey('dueDate', $task);
-		self::assertSame('task-1', $resume->get('taskId'));
-		self::assertSame('alice', $resume->get('assignee'));
+		self::assertSame(expected: 'run-abc', actual: $task['flowRun']);
+		self::assertSame(expected: 'ask', actual: $task['flowNode']);
+		self::assertSame(expected: 'alice', actual: $task['assignee']);
+		self::assertArrayHasKey(key: 'dueDate', array: $task);
+		self::assertSame(expected: 'task-1', actual: $resume->get('taskId'));
+		self::assertSame(expected: 'alice', actual: $resume->get('assignee'));
 	}//end testTheFirstPassCreatesTheTaskStampedWithItsRunAndNode()
 
+	/**
+	 * An outstanding task suspends again and creates nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnOutstandingTaskSuspendsAgainAndCreatesNothing(): void {
 		$this->stored['task-1'] = ['status' => 'available'];
 
-		$this->expectException(FlowSuspension::class);
+		$this->expectException(exception: FlowSuspension::class);
 
 		try {
-			$this->exchange()->run(call: self::call(self::slot(['taskId' => 'task-1']), ['question' => 'Akkoord?']));
+			$this->exchange()->run(call: self::call(resume: self::slot(values: ['taskId' => 'task-1']), config: ['question' => 'Akkoord?']));
 		} finally {
-			self::assertCount(1, $this->stored, 'A heartbeat must not create a second task.');
+			self::assertCount(expectedCount: 1, haystack: $this->stored, message: 'A heartbeat must not create a second task.');
 		}
 	}//end testAnOutstandingTaskSuspendsAgainAndCreatesNothing()
 
+	/**
+	 * A completed task is the answer even without a signal.
+	 *
+	 * @return void
+	 */
 	public function testACompletedTaskIsTheAnswerEvenWithoutASignal(): void {
 		$this->stored['task-1'] = ['status' => 'completed', 'completedDate' => '2026-11-30'];
 
 		$items = $this->exchange()->run(
-			call: self::call(self::slot(['taskId' => 'task-1']), ['question' => 'Akkoord?', 'signalKey' => 'reply'])
+			call: self::call(resume: self::slot(values: ['taskId' => 'task-1']), config: ['question' => 'Akkoord?', 'signalKey' => 'reply'])
 		);
 
 		$answer = $items[0]['json']['reply'];
-		self::assertSame('completed', $answer['decision']);
-		self::assertSame('task-1', $answer['taskId']);
-		self::assertSame('2026-11-30', $answer['completedDate']);
-		self::assertTrue($answer['recovered']);
+		self::assertSame(expected: 'completed', actual: $answer['decision']);
+		self::assertSame(expected: 'task-1', actual: $answer['taskId']);
+		self::assertSame(expected: '2026-11-30', actual: $answer['completedDate']);
+		self::assertTrue(condition: $answer['recovered']);
 	}//end testACompletedTaskIsTheAnswerEvenWithoutASignal()
 
+	/**
+	 * A withdrawn task fails the step.
+	 *
+	 * @return void
+	 */
 	public function testAWithdrawnTaskFailsTheStep(): void {
 		$this->stored['task-1'] = ['status' => 'terminated'];
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('was terminated');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'was terminated');
 
-		$this->exchange()->run(call: self::call(self::slot(['taskId' => 'task-1']), ['question' => 'Akkoord?']));
+		$this->exchange()->run(call: self::call(resume: self::slot(values: ['taskId' => 'task-1']), config: ['question' => 'Akkoord?']));
 	}//end testAWithdrawnTaskFailsTheStep()
 
+	/**
+	 * A gone task fails the step.
+	 *
+	 * @return void
+	 */
 	public function testAGoneTaskFailsTheStep(): void {
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('no longer exists');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'no longer exists');
 
-		$this->exchange()->run(call: self::call(self::slot(['taskId' => 'task-9']), ['question' => 'Akkoord?']));
+		$this->exchange()->run(call: self::call(resume: self::slot(values: ['taskId' => 'task-9']), config: ['question' => 'Akkoord?']));
 	}//end testAGoneTaskFailsTheStep()
 
+	/**
+	 * A run without a resume slot is refused.
+	 *
+	 * @return void
+	 */
 	public function testARunWithoutAResumeSlotIsRefused(): void {
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('requires a node resume slot');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'requires a node resume slot');
 
 		$this->exchange()->run(call: new FlowNodeCall(items: [['json' => ['id' => 'case-1']]], config: [], context: []));
 	}//end testARunWithoutAResumeSlotIsRefused()

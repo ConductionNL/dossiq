@@ -32,8 +32,13 @@ class EmailNoticeChannelTest extends TestCase {
 	 */
 	private TermNoticeSender $email;
 
+	/**
+	 * Build the fixtures each test starts from.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->email = $this->createMock(TermNoticeSender::class);
+		$this->email = $this->createMock(originalClassName: TermNoticeSender::class);
 	}//end setUp()
 
 	/**
@@ -54,14 +59,24 @@ class EmailNoticeChannelTest extends TestCase {
 		];
 	}//end notice()
 
+	/**
+	 * No address means the channel is not offered.
+	 *
+	 * @return void
+	 */
 	public function testNoAddressMeansTheChannelIsNotOffered(): void {
 		$this->email->expects(self::never())->method('send');
 
 		$answer = (new EmailNoticeChannel(email: $this->email))->deliver(case: ['id' => 'case-1'], notice: self::notice());
 
-		self::assertNull($answer);
+		self::assertNull(actual: $answer);
 	}//end testNoAddressMeansTheChannelIsNotOffered()
 
+	/**
+	 * The cases address is used when the caller holds none.
+	 *
+	 * @return void
+	 */
 	public function testTheCasesAddressIsUsedWhenTheCallerHoldsNone(): void {
 		$this->email->expects(self::once())->method('send')
 			->with(self::anything(), self::anything(), 'jan@example.nl')
@@ -73,11 +88,16 @@ class EmailNoticeChannelTest extends TestCase {
 		);
 
 		self::assertSame(
-			['sent' => true, 'messageId' => 'm-1', 'sentAt' => '2026-11-30T01:00:00+00:00', 'duplicate' => false],
-			$answer
+			expected: ['sent' => true, 'messageId' => 'm-1', 'sentAt' => '2026-11-30T01:00:00+00:00', 'duplicate' => false],
+			actual: $answer
 		);
 	}//end testTheCasesAddressIsUsedWhenTheCallerHoldsNone()
 
+	/**
+	 * The callers address comes first and a duplicate says so.
+	 *
+	 * @return void
+	 */
 	public function testTheCallersAddressComesFirstAndADuplicateSaysSo(): void {
 		$this->email->expects(self::once())->method('send')
 			->with(self::anything(), self::anything(), 'given@example.nl')
@@ -88,10 +108,15 @@ class EmailNoticeChannelTest extends TestCase {
 			notice: self::notice(recipient: 'given@example.nl')
 		);
 
-		self::assertTrue($answer['duplicate']);
-		self::assertNotSame('', $answer['sentAt'], 'A dispatch without sentOn is stamped now.');
+		self::assertTrue(condition: $answer['duplicate']);
+		self::assertNotSame(expected: '', actual: $answer['sentAt'], message: 'A dispatch without sentOn is stamped now.');
 	}//end testTheCallersAddressComesFirstAndADuplicateSaysSo()
 
+	/**
+	 * A refused send is answered with its reason.
+	 *
+	 * @return void
+	 */
 	public function testARefusedSendIsAnsweredWithItsReason(): void {
 		$this->email->method('send')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'opted-out', reason: 'The requester opted out.')
@@ -102,6 +127,6 @@ class EmailNoticeChannelTest extends TestCase {
 			notice: self::notice(recipient: 'jan@example.nl')
 		);
 
-		self::assertSame(['sent' => false, 'reasonCode' => 'opted-out', 'reason' => 'The requester opted out.'], $answer);
+		self::assertSame(expected: ['sent' => false, 'reasonCode' => 'opted-out', 'reason' => 'The requester opted out.'], actual: $answer);
 	}//end testARefusedSendIsAnsweredWithItsReason()
 }//end class
