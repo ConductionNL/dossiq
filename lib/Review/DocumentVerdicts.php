@@ -140,14 +140,11 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	public function byDocument(string $caseId): array {
 		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');
 
-		$verdicts = array_map(
-			static fn (?array $row): ?string => ($row === null ? null : (string)$row[$verdictField]),
-			$this->latestAssessments(caseId: $caseId)
-		);
-
 		$assessedByAnyone = $this->assessedDocuments(caseId: $caseId, verdictField: $verdictField);
-		foreach ($verdicts as $documentRef => $verdict) {
-			if ($verdict !== null) {
+		$verdicts = [];
+		foreach ($this->latestAssessments(caseId: $caseId) as $documentRef => $row) {
+			if ($row !== null) {
+				$verdicts[$documentRef] = (string)$row[$verdictField];
 				continue;
 			}
 
