@@ -48,6 +48,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseResultWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
+use OCA\Dossiq\Service\Transitions\CaseTypeOfCase;
 use OCP\IL10N;
 
 /**
@@ -348,7 +349,7 @@ class CaseActionList {
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
 	public function whyPaymentBlocks(array $object, string $caseId): string {
-		$rule = $this->caseTypes->paymentRule(caseTypeId: $this->caseTypeIdOf(object: $object));
+		$rule = $this->caseTypes->paymentRule(caseTypeId: (new CaseTypeOfCase())->idOf(case: $object));
 
 		// THE RULE IS ASKED BEFORE SHILLINQ IS. Most case types cost nothing,
 		// and a case type that does not wait for money must not pay for a
@@ -365,27 +366,4 @@ class CaseActionList {
 
 		return $this->unpaidCases->whyItWaits(case: $projection, caseType: $rule);
 	}//end whyPaymentBlocks()
-
-	/**
-	 * The case type a case names, however the payload carries it.
-	 *
-	 * A reference arrives as a plain uuid on a flat read and as an object on an
-	 * extended one, and reading only the first shape would quietly answer ''
-	 * on every extended payload: the rule would then apply to nothing, with
-	 * nothing to see.
-	 *
-	 * @param array<string, mixed> $object The loaded case payload.
-	 *
-	 * @return string The case type uuid, '' when the case names none.
-	 *
-	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
-	 */
-	private function caseTypeIdOf(array $object): string {
-		$caseType = ($object['caseType'] ?? '');
-		if (is_array($caseType) === true) {
-			$caseType = ($caseType['id'] ?? ($caseType['@self']['id'] ?? ''));
-		}
-
-		return trim((string)$caseType);
-	}//end caseTypeIdOf()
 }//end class
