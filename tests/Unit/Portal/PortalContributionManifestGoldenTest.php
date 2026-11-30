@@ -68,10 +68,10 @@ class PortalContributionManifestGoldenTest extends TestCase {
 	public function testEveryAudienceGetsTheSameManifest(): void {
 		$golden = json_decode((string)file_get_contents(self::GOLDEN), true);
 
-		$this->assertSame($golden, json_decode((string)json_encode($this->manifests()), true));
+		$this->assertSame(expected: $golden, actual: json_decode((string)json_encode($this->manifests()), true));
 		$this->assertSame(
-			(string)file_get_contents(self::GOLDEN),
-			json_encode($this->manifests(), (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . "\n"
+			expected: (string)file_get_contents(self::GOLDEN),
+			actual: json_encode($this->manifests(), (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . "\n"
 		);
 	}//end testEveryAudienceGetsTheSameManifest()
 }//end class
