@@ -52,11 +52,15 @@ final class TaskInboxAnchor {
 	 *                                    are listed too. An object or run anchor
 	 *                                    lists them regardless: the case shows what
 	 *                                    waits and on what.
+	 * @param string|null $flowId         Restrict to the tasks one flow raised.
+	 * @param string|null $nodeId         Restrict to the tasks one node raised.
 	 */
 	public function __construct(
 		public readonly ?string $objectUuid = null,
 		public readonly ?string $runUuid = null,
 		public readonly bool $includeBlocked = false,
+		public readonly ?string $flowId = null,
+		public readonly ?string $nodeId = null,
 	) {
 	}//end __construct()
 }//end class

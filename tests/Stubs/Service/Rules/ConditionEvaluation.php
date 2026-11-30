@@ -35,11 +35,13 @@ final class ConditionEvaluation {
 	 * @param array<string, mixed> $document The evaluation document.
 	 * @param array<string, mixed> $library  The named conditions in scope.
 	 * @param int                  $depth    The composition depth so far.
+	 * @param string|null          $organisation The organisation the evaluation runs for.
 	 */
 	public function __construct(
 		public readonly array $document,
 		public readonly array $library,
 		public readonly int $depth,
+		public readonly ?string $organisation = null,
 	) {
 	}//end __construct()
 

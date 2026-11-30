@@ -83,11 +83,11 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	/**
 	 * The decision someone wants to change.
 	 *
-	 * @return Decision The decision.
+	 * @return Decision The decision. OpenRegister main declares DecisionInterface; the stub declares no type so it says nothing the real class does not.
 	 *
 	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
-	public function getDecision(): Decision {
+	public function getDecision() {
 		return $this->decision;
 	}//end getDecision()
 

@@ -76,11 +76,11 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	/**
 	 * The hidden decision.
 	 *
-	 * @return Decision|null The decision, or null when its record is gone.
+	 * @return Decision|null The decision, or null when its record is gone. OpenRegister main declares ?DecisionInterface; the stub declares no type so it says nothing the real class does not.
 	 *
 	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
-	public function getDecision(): ?Decision {
+	public function getDecision() {
 		return $this->decision;
 	}//end getDecision()
 

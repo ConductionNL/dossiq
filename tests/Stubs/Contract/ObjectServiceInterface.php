@@ -237,9 +237,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		?array $ids=null,
-		?string $uses=null,
-		?array $views=null
+		SearchOptions $options=new SearchOptions()
 	): array|int;
 
 	/**
@@ -278,10 +276,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		bool $deleted=false,
-		?array $ids=null,
-		?string $uses=null,
-		?array $views=null
+		SearchOptions $options=new SearchOptions()
 	): array;
 
 	/**
@@ -300,8 +295,7 @@ interface ObjectServiceInterface {
 	 * @return array|int The matching objects, or a count.
 	 */
 	public function searchObjectsBySlug(
-		string $registerSlug,
-		string $schemaSlug,
+		RegisterSchemaSlugs $target,
 		array $filters=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true
@@ -633,8 +627,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		?array $ids=null,
-		?string $uses=null
+		ObjectSelection $selection=new ObjectSelection()
 	): int;
 
 	/**

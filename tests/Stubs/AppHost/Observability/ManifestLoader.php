@@ -29,9 +29,9 @@ if (class_exists(ManifestLoader::class) === false) {
 		 *
 		 * @param string $appId The adopting app.
 		 *
-		 * @return object
+		 * @return object OpenRegister main declares ObservabilityManifest; the stub declares no type so it says nothing the real class does not.
 		 */
-		public function load(string $appId): object {
+		public function load(string $appId) {
 			return new \stdClass();
 		}//end load()
 	}//end class
