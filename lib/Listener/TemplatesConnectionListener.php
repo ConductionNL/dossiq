@@ -100,6 +100,7 @@ class TemplatesConnectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getAppId') === false) {
 			return;

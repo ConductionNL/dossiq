@@ -66,6 +66,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report which adapter renders Dossiq\'s decision templates';
 	}//end getName()
@@ -79,6 +80,7 @@ class ReportTemplatesConnection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$sent = $this->status->recordTemplates();
