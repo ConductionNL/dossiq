@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * "Iets inplannen" opens with "Wanneer" at the next working day at 10:00
- * (DqUwWachtrij; Ruben, 23 Oct): the dialog reads the defaults endpoint as its
+ * (DqYourQueue; Ruben, 23 Oct): the dialog reads the defaults endpoint as its
  * record, draws no summary row for it, and starts the field from it.
  *
  * @spec openspec/specs/my-work/spec.md

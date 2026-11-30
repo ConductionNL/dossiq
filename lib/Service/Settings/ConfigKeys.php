@@ -398,10 +398,10 @@ class ConfigKeys {
 		// Which structure the app shows: `simple` (the default) or `full`
 		// (simple-structure-profile). Read through MenuStructure::normalise().
 		'menu_structure',
-		// The name staff know the app by (board DqInstellingenAlgemeen, Huisstijl).
+		// The name staff know the app by (board DqSettingsGeneral, Huisstijl).
 		'staff_app_name',
 		// The city of the municipality, the default lens of the contacts and
-		// organisations lists (boards DqContacten, DqOrganisaties); handed to
+		// organisations lists (boards DqContacts, DqOrganisations); handed to
 		// the bundle as `@config.municipalityCity`.
 		'municipality_city',
 		// The organisation's text above Mijn zaken in the portal (CitizenManifest).

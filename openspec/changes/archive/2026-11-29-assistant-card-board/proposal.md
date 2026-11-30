@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaakAssistent draws the assistant as a card titled "Assistent" with a "Hermiq" pill, a line "De assistent ziet alleen wat u op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit." and an input "Vraag iets over deze zaak" with a "Vragen" button. Live showed the companion's own agent titlebar ("Hydra Triage") without the card (COMPDIFF DqZaakAssistent, 23 Oct).
+Board DqCaseAssistant draws the assistant as a card titled "Assistent" with a "Hermiq" pill, a line "De assistent ziet alleen wat u op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit." and an input "Vraag iets over deze zaak" with a "Vragen" button. Live showed the companion's own agent titlebar ("Hydra Triage") without the card (COMPDIFF DqCaseAssistant, 23 Oct).
 
 ## What changes
 

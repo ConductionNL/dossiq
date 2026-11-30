@@ -9,7 +9,7 @@
 
 The case list SHALL draw the handler's initials as a 28px chip, in the table and in the cards' footer.
 
-#### Scenario: DqZaken
+#### Scenario: DqCases
 
 - GIVEN a case handled by Pieter Jansen
 - THEN the Behandelaar cell shows a 28px "PJ" chip

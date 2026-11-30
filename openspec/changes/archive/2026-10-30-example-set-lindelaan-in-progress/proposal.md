@@ -2,8 +2,8 @@
 
 ## Why
 
-The DqZaak boards draw every case-page screen on one Woo case in behandeling ("Wat nu? Stap 2: in behandeling"), and
-DqZaakContact draws four contact moments on it. The screens were measured against cases made at runtime: one in
+The DqCase boards draw every case-page screen on one Woo case in behandeling ("Wat nu? Stap 2: in behandeling"), and
+DqCaseContact draws four contact moments on it. The screens were measured against cases made at runtime: one in
 progress without contact moments, others with contact moments but no stage or a closed one. The Zuiddrecht example set
 already seeds the board's case, "Verlichting fietspad Lindelaan", but at Besluit with its publication ready.
 
@@ -15,5 +15,5 @@ an explanation and a reply through Mijn Zuiddrecht, and an e-mail adding to the 
 
 The documents are seeded as the case's documents are found: `informatieobject` rows with `zaakinformatieobject` rows
 on the case (the earlier `document` rows named no case, so the case counted none). Seven, four assessed, as
-DqZaakDocumenten draws "4 van 7 beoordeeld"; three are new fictional files. The recorded decision and the notice of
-default go: DqZaakBesluiten draws the decision as a concept, and DqTermijnen draws its notices on other cases.
+DqCaseDocuments draws "4 van 7 beoordeeld"; three are new fictional files. The recorded decision and the notice of
+default go: DqCaseDecisions draws the decision as a concept, and DqDeadlines draws its notices on other cases.

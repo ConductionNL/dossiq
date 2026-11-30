@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak draws what other apps hold for a case in ONE side card, "Gekoppeld":
+ * DqCase draws what other apps hold for a case in ONE side card, "Gekoppeld":
  * the linked rows, then "Leges en betalingen, contract en projecten: niets
  * gekoppeld" with "Nieuw project" and "Openen in planninq". The case page
  * places nextcloud-vue's `linked` widget in its side column with the render
@@ -32,7 +32,7 @@ describe('the Linked side card on the case page', () => {
 		(card) => typeof card === 'object' && card.id === 'side-linked',
 	)
 
-	it('is a linked widget in the side column, right after Handling, as DqZaak draws it', () => {
+	it('is a linked widget in the side column, right after Handling, as DqCase draws it', () => {
 		expect(linked).toBeDefined()
 		expect(linked.type).toBe('linked')
 		expect(linked.title).toBe('Linked')

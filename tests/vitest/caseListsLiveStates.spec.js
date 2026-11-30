@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case list's live states: the board follows changes others make
- * (DqWerkbord), a bulk move's partial result stays above the list
- * (DqZaken), and the Woo team's open cases carry the label the board filters
- * on (DqZaken "Label: wijk-noord").
+ * (DqWorkBoard), a bulk move's partial result stays above the list
+ * (DqCases), and the Woo team's open cases carry the label the board filters
+ * on (DqCases "Label: wijk-noord").
  *
  * @spec openspec/specs/realtime-updates-ui/spec.md
  */
@@ -26,7 +26,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const simpleCases = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Cases' && entry.config)
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 
-describe('the board follows changes others make (DqWerkbord)', () => {
+describe('the board follows changes others make (DqWorkBoard)', () => {
 	const realtime = simpleCases.config.realtime
 
 	it('polls dossiq\'s change feed while the board view is open', () => {
@@ -41,7 +41,7 @@ describe('the board follows changes others make (DqWerkbord)', () => {
 	})
 })
 
-describe('a bulk move\'s result stays above the list (DqZaken)', () => {
+describe('a bulk move\'s result stays above the list (DqCases)', () => {
 	beforeEach(() => emit.mockClear())
 
 	it('raises the notice the job answered on the page notice channel', async () => {
@@ -61,7 +61,7 @@ describe('a bulk move\'s result stays above the list (DqZaken)', () => {
 	})
 })
 
-describe('the Woo team\'s open cases carry the label wijk-noord (DqZaken)', () => {
+describe('the Woo team\'s open cases carry the label wijk-noord (DqCases)', () => {
 	const cases = [
 		...read('lib/Settings/example-sets/zuiddrecht.json').objects,
 		...read('lib/Settings/example-sets/zuiddrecht.d/20-team-queue.json').objects,

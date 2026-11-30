@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqTaak draws no Omschrijving card: the Overview holds Checklist, Afspraken and Notities. Live drew a
+Board DqTask draws no Omschrijving card: the Overview holds Checklist, Afspraken and Notities. Live drew a
 Description card above them (r25b, extra on live). The coordinator decided on 24 Oct to follow the board and
 move the description into the Taak side card, so nothing is lost.
 

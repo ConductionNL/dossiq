@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie draw a hairline under the title of Zaken, Tickets and Laatste contactmomenten,
+Boards DqContact and DqOrganisation draw a hairline under the title of Zaken, Tickets and Laatste contactmomenten,
 above the first row. r26a measured `header.separator 1 vs 0` on all three, on both pages.
 
 ## What changes

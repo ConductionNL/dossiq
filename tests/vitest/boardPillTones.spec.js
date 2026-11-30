@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Tags take the tone their value carries: a working connection is green and
- * a task in progress is purple, as the boards draw them (DqInstellingen,
- * DqTaken).
+ * a task in progress is purple, as the boards draw them (DqSettings,
+ * DqTasks).
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
@@ -65,7 +65,7 @@ describe('board pill tones', () => {
 		}
 	})
 
-	it('names a task state in the words of the task page (DqTaken "In uitvoering")', () => {
+	it('names a task state in the words of the task page (DqTasks "In uitvoering")', () => {
 		const taskPage = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 			.pages.find((page) => page.id === 'TaskDetail')
 		const columns = columnsWithKey(simple, 'state')

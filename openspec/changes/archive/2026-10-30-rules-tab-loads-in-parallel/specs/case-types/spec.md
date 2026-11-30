@@ -17,7 +17,7 @@ The Rules tab shows within the time of its slowest read.
 The Rules tab SHALL start the reads of the rule vocabulary, the case schema, the rule inventory, the case type, its
 blueprint and its document type, message template and role lists before any of them answers.
 
-#### Scenario: DqZaaktypeRegels
+#### Scenario: DqCaseTypeRules
 
 - **WHEN** an administrator opens the Rules tab of a case type
 - **THEN** all reads are under way at once, and the rows show once the slowest has answered

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The search page as DqZoekresultaten draws it: the kind chips share one row
+ * The search page as DqSearchResults draws it: the kind chips share one row
  * with the Filter button and the view switch, and no row of saved-view chips
  * sits under them (the saved search shows in its side card).
  *
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const page = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '89-search.json'), 'utf8')).pages[0]
 
-describe('DqZoekresultaten', () => {
+describe('DqSearchResults', () => {
 	it('puts the kind chips on the toolbar row', () => {
 		expect(page.config.quickFilterPlacement).toBe('toolbar')
 	})

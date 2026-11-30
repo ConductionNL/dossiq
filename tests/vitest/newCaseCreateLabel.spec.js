@@ -3,7 +3,7 @@
 
 /**
  * The New case form's confirm button reads "Zaak aanmaken", as the
- * DqNieuweZaak board draws it, wherever the form opens.
+ * DqNewCase board draws it, wherever the form opens.
  *
  * @spec openspec/specs/dashboard/spec.md
  */

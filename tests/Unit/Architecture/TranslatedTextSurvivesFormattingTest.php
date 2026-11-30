@@ -5,7 +5,7 @@
  *
  * Nextcloud runs every translated text through vsprintf(), also when the call
  * passes no parameters. A bare `%` in such a text ("SLA Compliance %", "Within
- * the norm (%)") then throws, and the whole response fails: DqDoorlooptijd's
+ * the norm (%)") then throws, and the whole response fails: DqLeadTime's
  * Monthly SLA trend answered "Report generation failed" and its CSV download
  * broke. A literal percent sign is written `%%`.
  *

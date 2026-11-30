@@ -60,7 +60,7 @@ describe('the pause reason choice', () => {
 		expect(input(SUSPEND, 'days').helperFrom).toEqual({ input: 'pauseReason', key: 'legalBasis' })
 	})
 
-	it('names Awb 4:5 under the days when no reason is picked (DqVolgendeStap "Awb 4:5, hersteltermijn")', () => {
+	it('names Awb 4:5 under the days when no reason is picked (DqNextStep "Awb 4:5, hersteltermijn")', () => {
 		expect(input(SUSPEND, 'days').description).toBe('Awb 4:5, recovery period')
 	})
 
@@ -143,7 +143,7 @@ describe('suspending from the lifecycle menu', () => {
 			context: { pauseReasons: REASONS },
 			columns: 2,
 			markRequired: false,
-			// Board DqVolgendeStap marks the inputs that are NOT required:
+			// Board DqNextStep marks the inputs that are NOT required:
 			// "Dagen die de aanvrager krijgt (niet verplicht)".
 			markOptional: true,
 			'data-testid': 'case-act-fields-suspend',

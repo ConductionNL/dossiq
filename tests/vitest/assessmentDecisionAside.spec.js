@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBesluit (r33 'dialog-card: insetTop 11>14', 59 vs 87px): the decide
+ * DqDecision (r33 'dialog-card: insetTop 11>14', 59 vs 87px): the decide
  * dialog's side note is 10px 14px in, 13px on a 1.5 line in the soft ink,
  * with an 18px mark, as the board draws it.
  */

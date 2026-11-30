@@ -65,7 +65,7 @@ and SHALL relocate the work-queue leaves `MyWork`, `Werkvoorraad`, `WorkflowBoar
 under it via `src/menu-layout.json#relocations`, so these four surfaces render as children of one
 "Work" group rather than as flat top-level entries. This grouping is the full structure
 (`menu_structure` = `full`). The default simple structure (REQ-PNDG-007) is the one board
-DqZijbalk draws: My work and Team queue stay top-level entries and Board stands under Cases.
+DqSidebar draws: My work and Team queue stay top-level entries and Board stands under Cases.
 The relocations SHALL be applied by the
 existing `applyMenuRelocations` engine; no engine code SHALL be added. Each relocated leaf's route
 and page SHALL be unchanged.

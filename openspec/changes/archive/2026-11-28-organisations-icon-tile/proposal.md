@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisaties draws each organisation's building icon on a 32px teal tile, 12px before the name. Live drew a
+Board DqOrganisations draws each organisation's building icon on a 32px teal tile, 12px before the name. Live drew a
 bare grey 20px icon.
 
 ## What changes

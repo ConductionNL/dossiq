@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqInspectie draws the inspector's day as cards: "Molenweg 4" with its pill top right, over "09:30 · Bouwtoezicht oplevering". Live drew a ruled list named by the case title ("Kapvergunning Molenweg 4") (COMPDIFF r26a: board card "Molenweg 4" missing on live, the list's structure differed).
+Board DqInspection draws the inspector's day as cards: "Molenweg 4" with its pill top right, over "09:30 · Bouwtoezicht oplevering". Live drew a ruled list named by the case title ("Kapvergunning Molenweg 4") (COMPDIFF r26a: board card "Molenweg 4" missing on live, the list's structure differed).
 
 ## What changes
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqMijnWerk "Wacht op inwoner": under the count the tile says how long the
+ * DqMyWork "Wacht op inwoner": under the count the tile says how long the
  * case that waits longest has waited, "langste: 9 dagen", counted from the
  * day each case entered its status.
  *

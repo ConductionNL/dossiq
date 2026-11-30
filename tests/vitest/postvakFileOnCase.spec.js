@@ -5,7 +5,7 @@
  * A message in the mailbox is filed on a case the intake worker picks, not only
  * on the one its subject suggests (capability-rows-say-the-whole-capability
  * 2.7, REQ-CRS-18). The row action opens the Link to case dialog (board
- * DqKoppelAanZaak), which proposes the case the subject names, searches any
+ * DqLinkToCase), which proposes the case the subject names, searches any
  * other case and asks why when another is picked, and posts to the intake
  * log's file-on-case route (linkToCaseDialog.spec.js), the route that holds the intake role and the read check
  * on the picked case. A filed message has outcome `case`, so the queue, which

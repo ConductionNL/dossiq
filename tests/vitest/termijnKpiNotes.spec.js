@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqTermijnen: the "Verloopt deze week" tile says which case type most
+ * Board DqDeadlines: the "Verloopt deze week" tile says which case type most
  * of those terms belong to ("3 bij Woo-verzoeken"), the "Dwangsom loopt" tile
  * how far the longest running penalty is ("1 zaak, dag 9 van 42"). The
  * server words both notes (dueThisWeekNote, penaltyRunningNote).

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisaties (measured r25b, 24 Oct):
+Board DqOrganisations (measured r25b, 24 Oct):
 
 - the counts in Lopende zaken and Open tickets are purple pills ("1", "3");
 - an empty count is muted text ("Geen");

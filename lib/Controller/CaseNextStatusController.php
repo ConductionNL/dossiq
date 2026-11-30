@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The status a case moves to next (DqTaak "Wat deze taak tegenhoudt").
+ * The status a case moves to next (DqTask "Wat deze taak tegenhoudt").
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

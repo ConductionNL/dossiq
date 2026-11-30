@@ -120,7 +120,7 @@ export default {
 	line-height: normal;
 }
 
-/* Under its label as a text field is (DqBerichtVersturen "Sjabloon"): no
+/* Under its label as a text field is (DqSendMessage "Sjabloon"): no
    NcSelect margins, and its 2px ring room above and below out of the flow. */
 .message-template-select .v-select.select {
 	margin: -2px 0;

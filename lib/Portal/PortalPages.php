@@ -444,7 +444,7 @@ class PortalPages {
 		}
 
 		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
-		// ZaakAfgerond draws it: portaliq's case screen as the outcome only.
+		// CaseCompleted draws it: portaliq's case screen as the outcome only.
 		// It renders nothing until the case has ended. The case screen at
 		// the bottom keeps `display: actions`, which shows no outcome.
 		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];

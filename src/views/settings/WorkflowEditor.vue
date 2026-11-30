@@ -5,7 +5,7 @@
 			:errors="validationErrors"
 			@dismiss="validationErrors = []" />
 
-		<!-- List view (board DqZaaktypeFlow): the same statuses and steps as the canvas -->
+		<!-- List view (board DqCaseTypeFlow): the same statuses and steps as the canvas -->
 		<WorkflowList
 			v-if="view === 'list'"
 			:statuses="statusNodes"

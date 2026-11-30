@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeVelden: the Fields card says what it holds under its title, and
+ * DqCaseTypeFields: the Fields card says what it holds under its title, and
  * the field rights card reads "Wie wat ziet en invult, per ... en status"
  * with its line under the title.
  */
@@ -20,7 +20,7 @@ const widgets = applyPageOverlay(full, overlay).config.widgets
 const widget = (id) => widgets.find((entry) => entry.id === id)
 const nl = read('l10n/nl.json').translations
 
-describe('case type Fields tab texts (DqZaaktypeVelden)', () => {
+describe('case type Fields tab texts (DqCaseTypeFields)', () => {
 	it('subtitles the Fields card', () => {
 		expect(nl[widget('case-type-fields-editor').subtitle]).toBe('Het gegevensschema van dit zaaktype. Sleep om de volgorde te wijzigen. Velden van het moedertype zijn paars.')
 	})

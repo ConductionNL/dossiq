@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Generate document's "What the template fills in" card as board
- * DqDocumentGenereren draws it: a bold title set tight, 8px above the facts,
+ * DqGenerateDocument draws it: a bold title set tight, 8px above the facts,
  * on a ground lighter than the hover tone (r21: background 240,241,243 for
  * 245,246,248, title weight 600 for 700, 26px under the title for 8).
  *
@@ -29,7 +29,7 @@ function rule(selector) {
 	return style.slice(at, style.indexOf('}', at))
 }
 
-describe('the template fills card on board DqDocumentGenereren', () => {
+describe('the template fills card on board DqGenerateDocument', () => {
 	it('stacks title and facts 8px apart on a light ground with the large radius', () => {
 		const card = rule('.generate-document__fills')
 		expect(card).toContain('display: flex;')
@@ -54,7 +54,7 @@ describe('the template facts sit tight under the title (r25b: 22.8px for 8)', ()
 	})
 })
 
-describe('the note under the template facts (DqDocumentGenereren)', () => {
+describe('the note under the template facts (DqGenerateDocument)', () => {
 	it('carries the board\'s document-with-a-check icon, not the info circle', () => {
 		const template = source.slice(0, source.indexOf('<script'))
 		const note = template.slice(template.indexOf('<NcNoteCard type="info"'), template.indexOf('</NcNoteCard>'))

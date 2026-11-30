@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqOrganisatie's side column shows "Open tickets" under "Lopende zaken": the organisation's open pipelinq ticket,
+Board DqOrganisation's side column shows "Open tickets" under "Lopende zaken": the organisation's open pipelinq ticket,
 drawn like the open case above it. The page showed the tickets only in the Overview's Tickets card.
 
 ## What changes

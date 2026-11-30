@@ -1,7 +1,7 @@
 # Mijn werk: the waiting tile says how long the longest wait is
 
 ## Why
-DqMijnWerk's "Wacht op inwoner" tile draws "langste: 9 dagen" under its count. The simple Mijn werk said
+DqMyWork's "Wacht op inwoner" tile draws "langste: 9 dagen" under its count. The simple Mijn werk said
 "{count} langer dan een week", another fact. The case's `currentStatusDwellDays` cannot give the board's
 number: it is written only at a status change, so it reads 0 for a case that is still waiting.
 

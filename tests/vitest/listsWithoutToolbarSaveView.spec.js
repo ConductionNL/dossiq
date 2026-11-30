@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTaken and DqOrganisaties draw no "Weergave opslaan" in the toolbar; the
+ * DqTasks and DqOrganisations draw no "Weergave opslaan" in the toolbar; the
  * saved views stay reachable in the side panel.
  *
- * @spec exclude board chrome of two lists (DqTaken, DqOrganisaties), configuration only
+ * @spec exclude board chrome of two lists (DqTasks, DqOrganisations), configuration only
  */
 
 import fs from 'fs'

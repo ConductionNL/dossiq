@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTermijnen "Ingebrekestellingen en dwangsom" as the board draws it: per
+ * DqDeadlines "Ingebrekestellingen en dwangsom" as the board draws it: per
  * notice the case (a link), "Ontvangen 7 aug", the assessment as a pill, the
  * penalty ("€ 1.442, vastgesteld" / "€ 207, loopt sinds 16 okt" / "Geen") and
  * where the money stands ("Betaalsignaal verstuurd" / "Bedrag nog niet vast" /
@@ -35,7 +35,7 @@ const widget = page.config.widgets.find((w) => w.id === 'deadline-report-notices
 const nl = read('l10n/nl.json').translations
 const plain = (text) => String(text).replace(/\u00a0/g, ' ')
 
-describe('the notices of default card (DqTermijnen)', () => {
+describe('the notices of default card (DqDeadlines)', () => {
 	it('reads the notices by case from the deadlines API, each row opening its case', () => {
 		expect(widget.type).toBe('object-table')
 		expect(widget.content.endpointSource).toEqual({ url: '/apps/dossiq/api/deadlines/notices', responsePath: 'notices' })

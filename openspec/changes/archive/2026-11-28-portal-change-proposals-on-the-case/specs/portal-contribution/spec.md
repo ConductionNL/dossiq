@@ -5,7 +5,7 @@ The contribution MUST declare a `propose-change` action on `case`, scoped by
 `portalSubject`, whose `proposable` list holds only `title` and
 `description`, and `mijnZaken` MUST name it in its row actions. The case page
 MUST place portaliq's proposal queue for the case in a Voorstellen tab with the
-count of open proposals, as board PtVoorstelBeoordelen draws it.
+count of open proposals, as board PtReviewProposal draws it.
 
 #### Scenario: A resident proposes a better subject line
 - **GIVEN** a resident viewing their case "Lantaarnpaal kapot" in the portal

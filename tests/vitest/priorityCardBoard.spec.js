@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaak "Prioriteit": the priority as a header pill, where it came from
+ * Board DqCase "Prioriteit": the priority as a header pill, where it came from
  * as label-left facts rows, the line on how it is set, and the override kept
  * on the card.
  *
@@ -33,7 +33,7 @@ const simple = buildProfiledManifest(
 const card = simple.widgets.find((widget) => widget.id === 'case-priority-card')
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('DqZaak Prioriteit card', () => {
+describe('DqCase Prioriteit card', () => {
 	it('is a facts card with the priority as its header pill', () => {
 		expect(card.type).toBe('facts')
 		expect(card.content.headerPill.path).toBe('priority')

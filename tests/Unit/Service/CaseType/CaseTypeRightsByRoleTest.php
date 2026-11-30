@@ -3,7 +3,7 @@
 /**
  * Case type rights by role tests
  *
- * Board DqZaaktypeOverzicht's Rechten card: one row per role, with what the
+ * Board DqCaseTypeOverview's Rechten card: one row per role, with what the
  * role may do read off the rights matrix (department x role x
  * confidentiality x verbs).
  *
@@ -131,7 +131,7 @@ class CaseTypeRightsByRoleTest extends TestCase {
 
 	/**
 	 * A role limited to statuses names them, a language-map name read as text
-	 * (r31 DqZaaktypeOverzicht printed "Array").
+	 * (r31 DqCaseTypeOverview printed "Array").
 	 *
 	 * @return void
 	 */

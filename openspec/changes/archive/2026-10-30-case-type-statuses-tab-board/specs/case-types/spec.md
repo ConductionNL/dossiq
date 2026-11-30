@@ -8,7 +8,7 @@
 
 ## Purpose
 
-The Statuses tab reads as board DqZaaktypeStatussen.
+The Statuses tab reads as board DqCaseTypeStatuses.
 
 ## ADDED Requirements
 
@@ -18,7 +18,7 @@ The Statuses tab SHALL subtitle Statuses and Results with what each list is for,
 SHALL list a status by name, list colour, whether it is final and its public label, and SHALL show a result's retention
 period in words.
 
-#### Scenario: DqZaaktypeStatussen
+#### Scenario: DqCaseTypeStatuses
 
 - **GIVEN** the Statuses tab of a case type
 - **THEN** Statuses reads "Volgorde, kleur en wat de aanvrager ziet" under its title with "Status toevoegen", and a

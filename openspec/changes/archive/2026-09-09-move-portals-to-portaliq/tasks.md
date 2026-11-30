@@ -15,7 +15,7 @@ Refs: Conduction/procest#162 · hydra ADR-046. kind: code.
   `inspectionChecklistRun.assignedInspectorRef` (internal `inspector` untouched).
 
 - [x] **T3**: Retire the in-app nav — remove `PortaalGroup` + its relocations;
-  add `LeverancierDashboard`, `MijnZaken`, `MijnNotificaties`, `Inspecties` to
+  add `LeverancierDashboard`, `MyCases`, `MijnNotificaties`, `Inspecties` to
   `menu-layout.json` `removals`.
 
 - [x] **T4**: Delete the in-app portal Vue views (`src/views/leverancier/*`,

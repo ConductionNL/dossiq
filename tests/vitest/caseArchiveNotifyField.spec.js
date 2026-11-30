@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Archive this case dialog offers to tell the requester, as board
- * DqArchiveren draws it ("Sanne de Vries laten weten dat de zaak is
+ * DqArchive draws it ("Sanne de Vries laten weten dat de zaak is
  * afgehandeld", ticked). CnActionDialog posts each field beside the reason, so
  * the checkbox reaches the archive act as `notifyRequester`.
  *

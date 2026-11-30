@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 /**
- * The postvak words its cells as board DqPostvak does: the Voorstel pill
+ * The postvak words its cells as board DqInbox does: the Voorstel pill
  * "Lijkt op 2026-0079" and Binnengekomen via "E-mail, gemeente@" (the channel
  * and the mailbox it came to), through nextcloud-vue's cell `textTemplate`.
  *
@@ -22,12 +22,12 @@ describe('Postvak cell wording', () => {
 		expect(nl['Looks like {value}']).toBe('Lijkt op {value}')
 	})
 
-	it('wraps a long subject over lines instead of cutting it, as DqPostvak shows the whole subject', () => {
+	it('wraps a long subject over lines instead of cutting it, as DqInbox shows the whole subject', () => {
 		const message = columns.find((col) => col.key === 'subject')
 		expect(message.cellClass.split(' ')).toEqual(['cn-cell--strong', 'cn-cell--wrap'])
 	})
 
-	it('names a message without a proposal "Geen zaak" as a pill, and marks Team queue in the menu, as DqPostvak does', () => {
+	it('names a message without a proposal "Geen zaak" as a pill, and marks Team queue in the menu, as DqInbox does', () => {
 		const proposal = columns.find((col) => col.key === 'suggestion.identifier')
 		expect(proposal.widgetProps.emptyLabel).toBe('No case')
 		expect(nl['No case']).toBe('Geen zaak')

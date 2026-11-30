@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqTaak: the hearing task waits in a running bezwaar flow and Pieter has picked it up.
+ * Example data for DqTask: the hearing task waits in a running bezwaar flow and Pieter has picked it up.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings

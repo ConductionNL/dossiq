@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakBetrokkenen draws the parties of the Lindelaan Woo case from OpenRegister's party model, by role:
+DqCaseParties draws the parties of the Lindelaan Woo case from OpenRegister's party model, by role:
 - Sanne de Vries as the requester and primary party;
 - J. van Wijk as the authorised representative of Aannemersbedrijf Van Wijk, with a mandate until 31 December;
 - Aannemersbedrijf Van Wijk as an interested party;

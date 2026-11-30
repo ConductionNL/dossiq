@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakBetrokkenen "Rollen" (design-system #811): "Primaire partij ·
+ * Board DqCaseParties "Rollen" (design-system #811): "Primaire partij ·
  * verzoeker", "Geen geheimhouding" on the primary person only, and the indicator
  * as "Indicator: meerdere meldingen".
  *

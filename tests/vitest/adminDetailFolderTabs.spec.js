@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type and organisation pages draw the folder tabs of the case page
- * (boards DqZaaktypeOverzicht and DqTenant), not a segmented switch.
+ * (boards DqCaseTypeOverview and DqTenant), not a segmented switch.
  *
  * @spec openspec/specs/admin-detail-folder-tabs/spec.md#requirement-the-case-type-and-organisation-pages-draw-folder-tabs
  */

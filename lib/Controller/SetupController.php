@@ -353,7 +353,7 @@ class SetupController extends Controller {
 	/**
 	 * Act on the Example data pick the wizard posted with Next.
 	 *
-	 * The step loads on Next (DqInstellen), not from a button on each
+	 * The step loads on Next (DqSetup), not from a button on each
 	 * choice, so the pick posted here is imported at once, or recorded as
 	 * declined. The import is idempotent, so a second Next reports the
 	 * objects as already present. A failure

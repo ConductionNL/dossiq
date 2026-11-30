@@ -519,9 +519,10 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @param DateTimeImmutable|null $now The moment to judge against (default now).
 	 *
 	 * @return array{case: string, terms: array<int, array<string, mixed>>,
-	 *               progress: array<string, mixed>}
+	 *               progress: array<string, mixed>, rule: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function overviewFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		$context = $this->sources->declarations->caseContext(caseId: $caseId);
@@ -535,6 +536,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 				statusTypeId: $context['status'],
 				now: $now
 			),
+			'rule' => $this->sources->declarations->deadlineRuleOf(caseId: $caseId),
 		];
 	}//end overviewFor()
 

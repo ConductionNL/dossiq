@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqOrganisatie: Buurtvereniging Oost with its chair, its
+ * Example data for DqOrganisation: Buurtvereniging Oost with its chair, its
  * three cases (one in decision, two closed) and its contact moments.
  *
  * @category Test

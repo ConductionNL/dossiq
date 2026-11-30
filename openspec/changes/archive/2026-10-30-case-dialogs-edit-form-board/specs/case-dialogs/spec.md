@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Zaak bewerken asks the case's fields as DqZaakDialogen draws them.
+Zaak bewerken asks the case's fields as DqCaseDialogs draws them.
 
 ## ADDED Requirements
 
@@ -17,7 +17,7 @@ Zaak bewerken asks the case's fields as DqZaakDialogen draws them.
 The case edit form SHALL carry the subtitle that status and term change through Next step, SHALL ask the handler right
 after the case type, and SHALL label the requester as the applicant (Verzoeker).
 
-#### Scenario: DqZaakDialogen
+#### Scenario: DqCaseDialogs
 
 - **WHEN** the handler opens Bewerken on a case
 - **THEN** the form reads "De velden van de zaak. Status en termijn wijzigt u via Volgende stap." under its title

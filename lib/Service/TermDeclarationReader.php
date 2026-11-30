@@ -144,6 +144,33 @@ class TermDeclarationReader {
 	}//end caseContext()
 
 	/**
+	 * The deadline rule as it was applied to one case.
+	 *
+	 * Read off the case, where CaseAnchoredDeadlineListener materialised it,
+	 * so the case page shows the dates the list and the countdown read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array{opensAt: string, deadline: string, basis: array<int, array<string, mixed>>}
+	 *         An empty basis when the case type declares no rule.
+	 *
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 */
+	public function deadlineRuleOf(string $caseId): array {
+		$case  = $this->findRow(schemaKey: 'case_schema', id: $caseId);
+		$basis = ($case['deadlineBasis'] ?? []);
+		if (is_array($basis) === false) {
+			$basis = [];
+		}
+
+		return [
+			'opensAt' => trim((string)($case['deadlineOpensAt'] ?? '')),
+			'deadline' => trim((string)($case['deadline'] ?? '')),
+			'basis' => array_values(array_filter($basis, 'is_array')),
+		];
+	}//end deadlineRuleOf()
+
+	/**
 	 * One reference, whether it arrived as a uuid or as an expanded object.
 	 *
 	 * @param mixed $value The raw value.

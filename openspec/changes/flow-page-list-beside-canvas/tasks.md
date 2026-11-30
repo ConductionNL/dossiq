@@ -17,7 +17,7 @@ on the canvas opens the same panel.
 ### Task 1: Header row and the Canvas | List switch
 - **spec_ref**: `openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas`
 - **files**: `src/manifest.json` (CaseTypeFlow page), `l10n/en.json`, `l10n/nl.json`
-- [x] Header: case type title, version pill, Check, More, Save, as board DqZaaktypeFlow (`WorkflowTab` `boardHeader`, on the flow page only; the case type page keeps its toolbar; test `tests/vitest/flowPageHeaderRow.spec.js`)
+- [x] Header: case type title, version pill, Check, More, Save, as board DqCaseTypeFlow (`WorkflowTab` `boardHeader`, on the flow page only; the case type page keeps its toolbar; test `tests/vitest/flowPageHeaderRow.spec.js`)
 - [x] Canvas | List switch with the board's line under it (`WorkflowTab.vue`)
 
 ### Task 2: The List view
@@ -34,4 +34,4 @@ on the canvas opens the same panel.
 - [x] Test: the panel's fields per step kind (`tests/vitest/flowPageListBesideCanvas.spec.js` StatusStepPanel and editor status step; `workflowPanelsThroughTheDom.spec.js` Done on a task step)
 
 ### Task 4: Live pass
-- [ ] compdiff of DqZaaktypeFlow on the demo stack, English board
+- [ ] compdiff of DqCaseTypeFlow on the demo stack, English board

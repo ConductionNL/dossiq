@@ -4,7 +4,7 @@
 
   What dossiq needs, and what this instance has: three tables (platform,
   PHP extensions, apps) with what each does and whether it is here, as board
-  DqBeheerGeavanceerd draws them.
+  DqAdminAdvanced draws them.
 
   Every row is read on the server at page load, from `Prerequisites::check()`.
   Nothing here asks the browser anything: a PHP extension is not visible from

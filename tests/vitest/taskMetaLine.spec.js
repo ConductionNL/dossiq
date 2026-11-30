@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 /**
- * The line after the crumbs on the task page (DqTaak): "bij zaak 2026-0074,
+ * The line after the crumbs on the task page (DqTask): "bij zaak 2026-0074,
  * deadline vandaag".
  *
  * @spec openspec/specs/task-management/spec.md

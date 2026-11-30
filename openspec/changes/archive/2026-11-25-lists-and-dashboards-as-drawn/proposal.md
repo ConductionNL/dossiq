@@ -7,12 +7,12 @@ depends_on: []
 
 ## Why
 
-The 3 November design round redrew the dossiq lists and dashboards. r46 measured what live lacks on DqDashboard, DqTermijnen, DqZaken and DqProcesanalyse (R20/DQ-DESIGN-ROUND-GAPS.md, lane C):
+The 3 November design round redrew the dossiq lists and dashboards. r46 measured what live lacks on DqDashboard, DqDeadlines, DqCases and DqProcessAnalysis (R20/DQ-DESIGN-ROUND-GAPS.md, lane C):
 
 - DqDashboard draws five signal tiles under the case tiles: Mijn open werk, Wachtrij van uw teams with Oppakken, Termijnsignalen, Taakherinneringen and Woo-termijnen. Live draws none.
-- DqTermijnen draws "Verloopt het eerst" between the notices of default and the quarterly report. Live has no such card.
-- DqZaken names a label filter "Label: wijk-noord". Live reads the schema's own field name.
-- DqProcesanalyse ends with "Klachten: terugkerende patronen". Live has no complaint figures on the page.
+- DqDeadlines draws "Verloopt het eerst" between the notices of default and the quarterly report. Live has no such card.
+- DqCases names a label filter "Label: wijk-noord". Live reads the schema's own field name.
+- DqProcessAnalysis ends with "Klachten: terugkerende patronen". Live has no complaint figures on the page.
 
 ## What changes
 

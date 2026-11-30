@@ -250,7 +250,7 @@ export default {
 		/**
 		 * The refusal as the banner above the buttons: a missing Berichtenbox
 		 * connection gets the board's title and what the administrator does,
-		 * any other refusal its own sentence (board DqBerichtVersturen).
+		 * any other refusal its own sentence (board DqSendMessage).
 		 *
 		 * @return {object|null} The notice, or null.
 		 * @spec openspec/specs/burger-notifications/spec.md
@@ -621,7 +621,7 @@ export default {
 
 /* The board's fields sit on the form's 18px gap alone: the server's 3px
    input margin, NcTextField's own margin and the note card's 15px margin
-   come off, as DqBerichtVersturen draws them. */
+   come off, as DqSendMessage draws them. */
 .compose-dialog :deep(.input-field) {
 	margin-block: -2px;
 }
@@ -639,7 +639,7 @@ export default {
 
 /* A field takes the board's 40px in the flow: NcTextField and NcSelect hold
    2px of focus-ring room above and below the box, which put every row 4px
-   lower than DqBerichtVersturen; NcSelect's own 6px/4px margins came on top. */
+   lower than DqSendMessage; NcSelect's own 6px/4px margins came on top. */
 .compose-dialog__field .v-select.select {
 	margin: -2px 0;
 }
@@ -651,7 +651,7 @@ export default {
 }
 
 /* The board draws the decision box as a plain 15px line with its box, the
-   note 4px under it (DqBerichtVersturen): NcCheckboxRadioSwitch pads its row
+   note 4px under it (DqSendMessage): NcCheckboxRadioSwitch pads its row
    to 34px and sets the label at 500 on the body's 22.5px leading, and the
    server's input rule gives the hidden input the clickable height. */
 .compose-dialog__check :deep(.checkbox-content) {

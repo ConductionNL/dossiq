@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pieter's two exports on DqZoekresultaten "Uw exports": the street-lighting
+ * Pieter's two exports on DqSearchResults "Uw exports": the street-lighting
  * cases made yesterday and downloaded three times, and the Woo quarter made a
  * week ago, downloaded once, which expires today (exports are kept seven days).
  *

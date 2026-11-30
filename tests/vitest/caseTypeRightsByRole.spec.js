@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktypeOverzicht "Rechten": one row per role, Role / See cases / Handle /
+ * DqCaseTypeOverview "Rechten": one row per role, Role / See cases / Handle /
  * Decide / Documents, read from the rights matrix by the rights-by-role
  * endpoint. The full department x confidentiality matrix stays on the Rights
  * tab, which Edit opens.
@@ -22,7 +22,7 @@ const tabs = widget('case-type-panels').content.tabs
 const tab = (id) => tabs.find((entry) => entry.id === id)
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('the Rights card on the case type Overview (DqZaaktypeOverzicht)', () => {
+describe('the Rights card on the case type Overview (DqCaseTypeOverview)', () => {
 	const summary = widget('case-type-rights-summary')
 
 	it('reads one row per role from the rights-by-role endpoint', () => {

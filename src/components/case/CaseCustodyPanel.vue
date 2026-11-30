@@ -597,7 +597,7 @@ export default {
 	padding: 0;
 }
 
-/* A holding is a row as DqZaakArchivering draws it: a round mark with the
+/* A holding is a row as DqCaseArchiving draws it: a round mark with the
    unit's initials, the unit over its period, a pill at the end. */
 .case-custody__holding {
 	display: flex;

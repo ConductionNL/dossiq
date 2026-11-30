@@ -7,6 +7,6 @@
 The Overview tab's translations summary SHALL be a card titled Vertalingen with a Bewerken button that opens the
 Translations tab.
 
-#### Scenario: DqZaaktypeOverzicht
+#### Scenario: DqCaseTypeOverview
 
 - **THEN** Vertalingen sits beside Privacy as a card, its rows Nederlands and English inside it

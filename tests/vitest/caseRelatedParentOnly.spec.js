@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakGerelateerd draws no "Hoofdzaak" card on a case without a parent case,
+ * DqCaseRelated draws no "Hoofdzaak" card on a case without a parent case,
  * and puts "Zaak koppelen" in the header of Gerelateerde zaken. The parent-case
  * card shows only when the case has a parent, and only that parent.
  */

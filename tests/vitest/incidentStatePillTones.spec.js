@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case's incidents draw their state in tone, as DqZaakTaken does: an
+ * The case's incidents draw their state in tone, as DqCaseTasks does: an
  * open incident amber, one in handling purple, a handled one green.
  *
- * @spec exclude board tone of the incident state pills (DqZaakTaken), configuration only
+ * @spec exclude board tone of the incident state pills (DqCaseTasks), configuration only
  */
 
 import fs from 'fs'
@@ -35,7 +35,7 @@ describe('the incident state pills', () => {
 	})
 })
 
-describe('the incidents as rows (DqZaakTaken Incidenten)', () => {
+describe('the incidents as rows (DqCaseTasks Incidenten)', () => {
 	it('draws rows, not a table, in eventDate order', () => {
 		expect(incidents.type).toBe('record-list')
 		expect(incidents.content.presentation).toBe('rows')

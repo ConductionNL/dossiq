@@ -1,7 +1,7 @@
 # Tasks: resident-start-points-have-a-page
 
-Kind: code. Board canon: `MijnOverzicht` ("Wat kan ik regelen" between the open questions and the
-running cases) and `WooVerzoek` (the request form on a page of its own), design-system
+Kind: code. Board canon: `MyOverview` ("Wat kan ik regelen" between the open questions and the
+running cases) and `WooRequest` (the request form on a page of its own), design-system
 `screens-src/zuiddrecht/`.
 
 ## 1. Start points

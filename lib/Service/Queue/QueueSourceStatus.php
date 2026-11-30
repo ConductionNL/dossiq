@@ -4,7 +4,7 @@
  * Dossiq QueueSourceStatus.
  *
  * Which of the sources a queue merges did not answer, and the sentence a
- * queue shows about them (board DqTeamwachtrij, "Bron niet beschikbaar").
+ * queue shows about them (board DqTeamQueue, "Bron niet beschikbaar").
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Queue

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqArchiveren: the archive dialog's summary names the case's result in a
+ * DqArchive: the archive dialog's summary names the case's result in a
  * teal pill, as the board draws "Deels openbaar gemaakt".
  */
 import fs from 'fs'

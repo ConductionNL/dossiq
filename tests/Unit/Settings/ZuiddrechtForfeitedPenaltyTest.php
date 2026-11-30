@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqTermijnen: a permit decided too late, whose notice of
+ * Example data for DqDeadlines: a permit decided too late, whose notice of
  * default forfeited a penalty of 1,442 euros that went to finance.
  *
  * @category Test

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerinstellingen Adviseringsbeheer: the term and the warning side by
+ * DqAdminSettings Adviseringsbeheer: the term and the warning side by
  * side, the address under them, as the other system sections lay out.
  *
  * @spec openspec/specs/admin-settings/spec.md

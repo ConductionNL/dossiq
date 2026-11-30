@@ -12,6 +12,6 @@
 
 The organisations list SHALL draw each row's building icon on a teal tile.
 
-#### Scenario: DqOrganisaties
+#### Scenario: DqOrganisations
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqZaaktype draws "Variant toevoegen" beside the Varianten card title; live drew it inside the card body under
+Board DqCaseType draws "Variant toevoegen" beside the Varianten card title; live drew it inside the card body under
 the subtitle (COMPDIFF r24: Varianten `header.actions 1>0`, first row inset 633).
 
 ## What changes

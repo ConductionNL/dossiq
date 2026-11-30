@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqWerkbord: over the board the bulk band reads "1 zaak geselecteerd ·
+ * DqWorkBoard: over the board the bulk band reads "1 zaak geselecteerd ·
  * Status wijzigen · Annuleren", only while cards are selected.
  *
  * @spec openspec/specs/case-bulk-status-transition/spec.md
@@ -17,7 +17,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const cases = readJson('src', 'manifest.json').pages.find((page) => page.id === 'Cases').config
 const nl = readJson('l10n', 'nl.json').translations
 
-describe('the bulk band over the case board (DqWerkbord)', () => {
+describe('the bulk band over the case board (DqWorkBoard)', () => {
 	const board = cases.bulkBandViews.board
 
 	it('counts the selected cards in Dutch', () => {

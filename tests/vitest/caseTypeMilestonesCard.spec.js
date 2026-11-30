@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaaktype Mijlpalen: the Phases tab lists the case type's milestones
+ * Board DqCaseType Mijlpalen: the Phases tab lists the case type's milestones
  * in order and can add one.
  *
  * @spec openspec/specs/milestone-tracking/spec.md

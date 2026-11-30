@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqBeheerGeavanceerd "AWB-termijndefinities": the rows are two lines high
+ * DqAdminAdvanced "AWB-termijndefinities": the rows are two lines high
  * because "Geldig" wraps its range, the actions column is headed "Acties",
  * and the card's text starts under its description without an extra 8px.
  */

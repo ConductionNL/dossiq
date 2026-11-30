@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZakenKaart draws each row of the map's numbered list as the title, "address · case number" under it, and the case
+DqCasesMap draws each row of the map's numbered list as the title, "address · case number" under it, and the case
 type and status as pills. Live showed the case number only and no pills: a case carries its type as a UUID and no
 address text (the address is a `case-location` record). On a case page the empty "Locaties" line sat 24px below the
 card's title against the board's 12, because the line carried its own 12px top padding.

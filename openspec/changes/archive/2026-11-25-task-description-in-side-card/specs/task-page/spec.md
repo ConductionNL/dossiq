@@ -13,7 +13,7 @@
 The task page SHALL show the task's description as the first line of the side Task card, and SHALL NOT draw a
 separate description card in the Overview.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **GIVEN** "Hoorzitting inplannen" with the description "Plan de hoorzitting met de indiener en de commissie."
 - **THEN** the Overview starts with Checklist

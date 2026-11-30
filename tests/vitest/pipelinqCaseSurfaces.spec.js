@@ -4,7 +4,7 @@
 
 /**
  * The case surfaces that read and act through pipelinq (boards
- * DqZaakContactmomenten, DqZaakPartijen and DqZaaktype).
+ * DqZaakContactmomenten, DqZaakPartijen and DqCaseType).
  *
  * The rule every test here keeps: an absent pipelinq is a different answer
  * from an empty one, an uncomputable figure is never zero, an unset language
@@ -121,7 +121,7 @@ describe('the sentences', () => {
 	it('says an unset preference as unset, and an absent resolver as unreadable', () => {
 		const lines = widget('case-party-roles').content.extraLines[0].lines
 		expect(sentence(lines, { available: true, language: 'English', stated: true, rule: 'party' })).toBe('Writing language: English. Asked for by the party.')
-		// DqZaakBetrokkenen draws an instance default as any unset preference: "Schrijftaal: Nederlands. Geen voorkeur vastgelegd."
+		// DqCaseParties draws an instance default as any unset preference: "Schrijftaal: Nederlands. Geen voorkeur vastgelegd."
 		expect(sentence(lines, { available: true, language: 'Dutch', stated: false, rule: 'instanceDefault' })).toBe('Writing language: Dutch. No preference recorded.')
 		expect(sentence(lines, { available: false, language: 'Dutch', stated: false, rule: 'unavailable' })).toBe('Writing language: Dutch. No preference can be read on this instance.')
 		expect(sentence(lines, {})).toBe('')

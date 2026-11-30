@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case type pages' disclosure lines sit on the normal line height, 17px
- * as boards DqZaaktypeRegels ("Een regel proberen op een zaak") and
- * DqZaaktypeStatussen ("Alle statussen, resultaten en kenmerken") draw them,
+ * as boards DqCaseTypeRules ("Een regel proberen op een zaak") and
+ * DqCaseTypeStatuses ("Alle statussen, resultaten en kenmerken") draw them,
  * not on the body's 21px.
  */
 import { readFileSync } from 'node:fs'

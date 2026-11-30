@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqOrganisatie draws six tabs, Contactpersonen among them; the
+ * Board DqOrganisation draws six tabs, Contactpersonen among them; the
  * Hoofdcontact card opens that tab too.
  *
  * @spec openspec/changes/archive/2026-11-25-organisation-contact-persons-tab/specs/party-pages/spec.md#requirement-an-organisations-contact-persons-have-their-own-tab
@@ -17,7 +17,7 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 
 	.pages.find((page) => page.id === 'OrganisationDetail').config
 const tabs = config.widgets.find((widget) => widget.id === 'contact-panels').content.tabs
 
-describe('DqOrganisatie tab strip', () => {
+describe('DqOrganisation tab strip', () => {
 	it('draws the board\'s six tabs in the strip, contact persons after contact moments', () => {
 		expect(tabs.filter((tab) => tab.overflow !== true).map((tab) => tab.widgetId ?? 'overview'))
 			.toEqual(['overview', 'contact-cases', 'contact-moments', 'org-contact-persons', 'contact-documents', 'contact-history'])

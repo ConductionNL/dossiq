@@ -207,7 +207,7 @@ class CaseTypePhasesTest extends TestCase {
 
 	/**
 	 * A task names the role it routes to, in the reader's language, and keeps
-	 * its description: DqZaaktype reads "Intaker · 5 werkdagen" on a task with
+	 * its description: DqCaseType reads "Intaker · 5 werkdagen" on a task with
 	 * a term, and the description on one without. A task routed to no role, or
 	 * to a role the type does not have, names none.
 	 *

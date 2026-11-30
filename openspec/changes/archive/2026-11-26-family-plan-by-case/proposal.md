@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqSociaalDomein reads "Gezinsplan: In opbouw" in De melding and draws the Gezinsplan card from the case's
+Board DqSocialDomain reads "Gezinsplan: In opbouw" in De melding and draws the Gezinsplan card from the case's
 plan. The page found the plan through `@object.gezinsplanId`, but the case schema has no such field (only the old
 jeugdwetZaak schema did). So no case ever found its plan. The relation the gezinsplan schema really holds is
 `caseId`: the plan points at its case.

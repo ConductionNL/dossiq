@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The receipt confirmation card on the case page's Contact tab reads in
- * words (board DqZaakContact): dates formatted, the outbound messages as
+ * words (board DqCaseContact): dates formatted, the outbound messages as
  * lines instead of a table of stored codes.
  *
  * @spec openspec/specs/receipt-confirmation-card/spec.md

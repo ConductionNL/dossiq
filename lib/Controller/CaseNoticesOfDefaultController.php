@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The notices of default on one case (DqZaak, Fees and payments tab).
+ * The notices of default on one case (DqCase, Fees and payments tab).
  *
  * The deadlines report lists every notice for the reporting audience. A
  * handler on the case needs the notices of that case only, read with the

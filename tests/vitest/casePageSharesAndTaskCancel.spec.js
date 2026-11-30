@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The case page cards that read the case page backend: the shares of the case
- * outside the organisation (DqZaakBetrokkenen, nextcloud-vue share-list over
+ * outside the organisation (DqCaseParties, nextcloud-vue share-list over
  * GET /api/cases/{id}/shares) and Cancel on the Tasks card through dossiq's
- * cancel route (DqZaakTaken).
+ * cancel route (DqCaseTasks).
  *
  * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md
  */
@@ -21,7 +21,7 @@ const widget = (id) => page.configAppend.widgets.find((entry) => entry.id === id
 const tabs = page.configPatch.widgets['case-panels'].content.tabs
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 
-describe('sharing outside the organisation (DqZaakBetrokkenen)', () => {
+describe('sharing outside the organisation (DqCaseParties)', () => {
 	const card = widget('case-shares-card')
 
 	it('sits on the People tab after Access', () => {
@@ -51,7 +51,7 @@ describe('sharing outside the organisation (DqZaakBetrokkenen)', () => {
 	})
 })
 
-describe('cancel on the Tasks card (DqZaakTaken)', () => {
+describe('cancel on the Tasks card (DqCaseTasks)', () => {
 	it('cancels through dossiq\'s route, which asks the task engine', () => {
 		const tasks = widget('case-tasks-card')
 		expect(tasks.content.cancel).toBe(true)

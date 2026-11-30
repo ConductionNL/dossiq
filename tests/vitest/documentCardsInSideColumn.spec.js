@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqDocumentenBeheer draws the cards about the ticked file ("Wie mag dit
+ * DqManageDocuments draws the cards about the ticked file ("Wie mag dit
  * zien: <file>", "Controlegetal") in the case's side column, in place of the
  * generic side cards, not in a column inside the files card.
  */
@@ -34,7 +34,7 @@ describe('the cards about the selected document', () => {
 	})
 })
 
-describe('the bulk bar over the ticked documents (DqDocumentenBeheer)', () => {
+describe('the bulk bar over the ticked documents (DqManageDocuments)', () => {
 	const props = panels.caseWidget('case-files').props
 
 	it('copies the ticked documents to another case, right after merging them into one PDF', () => {
@@ -43,14 +43,14 @@ describe('the bulk bar over the ticked documents (DqDocumentenBeheer)', () => {
 	})
 })
 
-describe('merging the ticked documents (DqDocumentenBeheer "Samenvoegen tot pdf")', () => {
+describe('merging the ticked documents (DqManageDocuments "Samenvoegen tot pdf")', () => {
 	it('is the first act in the band, through filinq', () => {
 		const props = panels.caseWidget('case-files').props
 		expect(props.bulkActions[0]).toMatchObject({ id: 'bulk-merge-pdf', target: 'BulkDocumentActionDialog', props: { mode: 'merge-pdf' } })
 	})
 })
 
-describe('the checksum card says when the file was last checked (DqDocumentenBeheer "Laatst gecontroleerd")', () => {
+describe('the checksum card says when the file was last checked (DqManageDocuments "Laatst gecontroleerd")', () => {
 	it('shows the last check and its outcome, the outcome in the error tone when the file changed or is gone', () => {
 		const props = panels.caseWidget('case-files').props
 		const fields = props.sideCards.find((card) => card.id === 'checksum').fields

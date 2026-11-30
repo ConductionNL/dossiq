@@ -14,7 +14,7 @@ non-admin can open.
 #### Scenario: An admin on the contracts list
 
 - **GIVEN** an admin on the contracts list, in Dutch
-- **THEN** the tabs read Contracten, Leveranciers and Portaalaccounts, as on board DqContracten
+- **THEN** the tabs read Contracten, Leveranciers and Portaalaccounts, as on board DqContracts
 
 #### Scenario: A buyer on the contracts list
 

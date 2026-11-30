@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaken, DqZakenSorteren, DqZakenKaart, DqFilterBeheren and DqWerkbord draw
+ * DqCases, DqCasesSort, DqCasesMap, DqManageFilters and DqWorkBoard draw
  * no row of saved-view chips under the lenses: the views are listed under
  * "Mijn weergaven" in the navigation and in the side panel. The case list
  * asks the library to leave the chips out (`savedViewChips: false`, nc-vue
@@ -37,7 +37,7 @@ describe.each(['menu-layout.json', 'menu-layout.simple.json'])('the case list in
 		expect(cases.config.allowSavedViews).toBe(true)
 	})
 
-	it('counts every saved view, so the side panel shows its number (DqFilterBeheren)', () => {
+	it('counts every saved view, so the side panel shows its number (DqManageFilters)', () => {
 		expect(cases.config.viewCounts).toBe(true)
 	})
 
@@ -45,7 +45,7 @@ describe.each(['menu-layout.json', 'menu-layout.simple.json'])('the case list in
 		expect(cases.config.savedViewTitle).toBe(true)
 	})
 
-	it('draws the board view (DqWerkbord) from the same page', () => {
+	it('draws the board view (DqWorkBoard) from the same page', () => {
 		expect(cases.config.viewModes).toContain('board')
 	})
 })

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * More muted lines the boards draw under card titles: the case plan
- * (DqZaak and the case tabs), notes (DqZaakEmail, DqTaak), decisions
- * (DqZaakBesluiten), custody (DqZaakArchivering), the LHS matrix
- * (DqHandhaving) and the catalogue's object types (DqCatalogus).
+ * (DqCase and the case tabs), notes (DqCaseEmail, DqTask), decisions
+ * (DqCaseDecisions), custody (DqCaseArchiving), the LHS matrix
+ * (DqEnforcement) and the catalogue's object types (DqCatalogue).
  */
 
 import fs from 'fs'

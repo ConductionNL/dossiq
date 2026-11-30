@@ -1,5 +1,5 @@
 # Screens
 
-- dossiq/DqVthInstellingen beheerinstellingen in Nextcloud, tab VTH https://identity.conduction.nl/screens/board?id=dossiq/DqVthInstellingen
+- dossiq/DqVthSettings beheerinstellingen in Nextcloud, tab VTH https://identity.conduction.nl/screens/board?id=dossiq/DqVthSettings
 
 Components: CnAdminSettingsShell, CnDataTable, CnDetailGrid, CnNoteCard, CnRowActions, CnSettingsSection, CnStatusBadge

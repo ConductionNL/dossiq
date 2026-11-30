@@ -6,6 +6,6 @@
 
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
-#### Scenario: DqOrganisatie
+#### Scenario: DqOrganisation
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green

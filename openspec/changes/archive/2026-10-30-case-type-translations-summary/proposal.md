@@ -2,7 +2,7 @@
 
 ## Why
 
-Board dossiq/DqZaaktypeOverzicht draws a Vertalingen card on the Overview tab: one row per language, with how much of it
+Board dossiq/DqCaseTypeOverview draws a Vertalingen card on the Overview tab: one row per language, with how much of it
 is there and a pill, Compleet or the number missing, and Bewerken to the editor. The Overview tab showed the whole
 translations editor instead.
 

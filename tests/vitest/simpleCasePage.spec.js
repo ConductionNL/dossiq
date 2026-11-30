@@ -175,7 +175,7 @@ describe('the stage', () => {
 				if (entry.visibleWhen !== undefined) {
 					expect(entry.visibleWhen, stage).toEqual({ field: '@self.archived', op: 'empty' })
 				}
-				// The closed stage opens the archive dialog (board DqArchiveren);
+				// The closed stage opens the archive dialog (board DqArchive);
 				// every other stage opens the Lifecycle dialog.
 				expect(entry.target, stage).toBe(stage === 'closed' ? 'CnActionDialog' : 'CaseLifecycleMenuDialog')
 				continue
@@ -195,7 +195,7 @@ describe('the stage', () => {
 		).toBe('Case')
 	})
 
-	it('draws Next step as a text button, as the DqZaak boards do (r36)', () => {
+	it('draws Next step as a text button, as the DqCase boards do (r36)', () => {
 		// nextcloud-vue 2.163 draws a stage button's own icon; the boards draw none.
 		const nextSteps = Object.values(simple.primaryActionByStage)
 			.filter((entry) => typeof entry === 'object' && entry.id === 'stage-next-step')
@@ -276,10 +276,10 @@ describe('the actions', () => {
 		for (const id of patched) {
 			expect(ids, id).toContain(id)
 		}
-		// Every action is still there; the simple page orders them as DqZaakMeer lists them.
-		// The simple page adds four acts: Add location (DqZaakLocatie),
-		// Share with another organisation (DqZaakSamenwerken), Plan a case
-		// meeting (DqSociaalDomein) and Start enforcement (DqHandhaving).
+		// Every action is still there; the simple page orders them as DqCaseMore lists them.
+		// The simple page adds four acts: Add location (DqCaseLocation),
+		// Share with another organisation (DqCaseCollaborate), Plan a case
+		// meeting (DqSocialDomain) and Start enforcement (DqEnforcement).
 		expect([...simple.headerActions.map((action) => action.id)].sort()).toEqual([...ids, 'add-location', 'start-enforcement', 'share-with-organisation', 'plan-case-meeting'].sort())
 		expect(simple.headerActions.map((action) => action.id).slice(0, overlay.configOrder.headerActions.length)).toEqual(overlay.configOrder.headerActions)
 
@@ -290,7 +290,7 @@ describe('the actions', () => {
 			return action.adminOnly ? 'admin' : (action.group ?? 'top')
 		})
 		const count = (where) => placed.filter((place) => place === where).length
-		// 43: Advice from the decision table joined Case (DqHandhaving,
+		// 43: Advice from the decision table joined Case (DqEnforcement,
 		// enforcement-intervention-from-the-case 3.2), and so did two acts
 		// of vth-cases-run-end-to-end. 44: Ask a partner joined Case
 		// (capability-rows-said-and-planned T04). 45: Register bid joined
@@ -403,13 +403,13 @@ describe('the tabs', () => {
 	it('shows the seven the boards draw and keeps the other panels under Acties, losing none', () => {
 		const strip = tabsOf(simple)
 		expect(strip.maxVisibleTabs).toBe(7)
-		// The six every case shows (DqZaakEmail: E-mail between Taken and
+		// The six every case shows (DqCaseEmail: E-mail between Taken and
 		// Historie); a case type domain adds its own tabs behind a visibleWhen
 		// (checked under the side column).
 		expect(
 			strip.tabs.filter((tab) => !tab.overflow && !tab.visibleWhen).map((tab) => tab.label),
 		).toEqual(['Overview', 'Files', 'Contact', 'Tasks', 'Email', 'History', 'Assistant'])
-		// The order DqZaakMeer lists them in under Acties.
+		// The order DqCaseMore lists them in under Acties.
 		expect(
 			strip.tabs.filter((tab) => tab.overflow).map((tab) => tab.label),
 		).toEqual(['Notes', 'Parties', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
@@ -423,10 +423,10 @@ describe('the tabs', () => {
 		// stacks' own cards.
 		const shown = widgetIds(strip)
 		const unfolded = ['case-data-panel', 'case-communication-panel', 'case-work-panel', 'case-people-panel', 'case-related-panel']
-		// The Gerelateerd tab holds the related panel's sections as cards (DqZaakGerelateerd).
+		// The Gerelateerd tab holds the related panel's sections as cards (DqCaseRelated).
 		const relatedSections = find(original, 'case-related-panel').content.sections.map((section) => section.widget.id)
 		const relatedTab = strip.tabs.find((tab) => tab.label === 'Related')
-		// The typed related cases lead (DqZaakGerelateerd), then the related panel's sections.
+		// The typed related cases lead (DqCaseRelated), then the related panel's sections.
 		expect(relatedTab.widgetIds[0]).toBe('case-related-cases-card')
 		// planninq's Projecten card is the board's own, not one of the related panel's sections.
 		expect(relatedTab.widgetIds).toContain('case-projects-card')
@@ -436,7 +436,7 @@ describe('the tabs', () => {
 		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
-		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqZaakBesluiten).
+		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).
 		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests'])
 		// The chain reads dossiq's chain route and starts a wijzigingsbeschikking on the one in force only (beschikking-chain-on-the-case).
 		const chain = simple.widgets.find((widget) => widget.id === 'case-decision-chain')
@@ -445,13 +445,13 @@ describe('the tabs', () => {
 		expect(chain.content.pill.cases.map((entry) => entry.label)).toEqual(['In force now', 'Replaced by {replacedBy}', 'Replaced'])
 		const advice = simple.widgets.find((widget) => widget.id === 'case-advice-requests')
 		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' } })
-		// The Betrokkenen tab holds the people panel's sections as cards (DqZaakBetrokkenen).
+		// The Betrokkenen tab holds the people panel's sections as cards (DqCaseParties).
 		const peopleSections = find(original, 'case-people-panel').content.sections.map((section) => section.widget.id)
 		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties')
 		// Toegang, the case's access links, and the shares outside the organisation are the simple page's own cards after them.
 		expect(peopleTab.widgetIds.slice(-2)).toEqual(['case-access-card', 'case-shares-card'])
 		expect(peopleTab.widgetIds.slice(0, -2).map((id) => id.replace(/-card$/, '')).sort()).toEqual([...peopleSections].sort())
-		// The people by role lead, as Partijen; the party model follows as Rollen (DqZaakBetrokkenen).
+		// The people by role lead, as Partijen; the party model follows as Rollen (DqCaseParties).
 		expect(peopleTab.widgetIds[0]).toBe('case-parties-card')
 		expect(simple.widgets.find((widget) => widget.id === 'case-parties-card').title).toBe('Parties')
 		expect(simple.widgets.find((widget) => widget.id === 'case-party-roles-card').title).toBe('Roles')
@@ -470,7 +470,7 @@ describe('the tabs', () => {
 		}
 		expect(Object.keys(contactCards).sort()).toEqual([...communication].sort())
 		const contactTab = strip.tabs.find((tab) => tab.label === 'Contact')
-		// DqZaakContact opens with the thread with the resident, over the contact moments.
+		// DqCaseContact opens with the thread with the resident, over the contact moments.
 		expect(contactTab.widgetIds).toEqual(['case-resident-thread', ...Object.values(contactCards)])
 		const card = (id) => simple.widgets.find((widget) => widget.id === id)
 		const dataSections = find(original, 'case-data-panel').content.sections.map((section) => section.widget.id)
@@ -498,7 +498,7 @@ describe('the tabs', () => {
 
 	it('ends no tab in untitled blocks: fees, contract, family plan and PDF merge are cards of a tab', () => {
 		// They stood as grid cells under the tab card, so every tab ended in
-		// them (DqZaak, DqSociaalDomein, DqDocumentenBeheer draw none there).
+		// them (DqCase, DqSocialDomain, DqManageDocuments draw none there).
 		const strip = tabsOf(simple)
 		const fees = strip.tabs.find((tab) => tab.label === 'Fees and payments')
 		expect(fees.overflow).toBe(true)
@@ -517,7 +517,7 @@ describe('the tabs', () => {
 		}
 	})
 
-	it('shows the case\'s tasks as the library task table (DqZaakTaken)', () => {
+	it('shows the case\'s tasks as the library task table (DqCaseTasks)', () => {
 		const tasks = simple.widgets.find((widget) => widget.id === 'case-tasks-card')
 		expect(tasks.type).toBe('tasks')
 		expect(tasks.content).toMatchObject({
@@ -532,7 +532,7 @@ describe('the tabs', () => {
 			// a `case` key is dropped and the list opens on the default month.
 			viewAllRoute: { name: 'Tasks', query: { objectUuid: '@objectId' } },
 		})
-		// Status tones as DqZaakTaken draws them: in progress purple, open amber,
+		// Status tones as DqCaseTasks draws them: in progress purple, open amber,
 		// done grey (nextcloud-vue tasks-state-variants).
 		expect(tasks.content.stateVariants).toEqual({ available: 'warning', enabled: 'warning', active: 'purple', completed: 'default' })
 	})
@@ -579,8 +579,8 @@ describe('the tabs', () => {
 		// The deadline tile only loses its own label in the side column, where
 		// the card title already heads it (casePageLabelsHistoryAndTourFirst).
 		// The terms, flows and hours are cards of the Overview stack, titled as
-		// DqZaak titles them; the cards the simple page adds are its own.
-		// The banner stack is titled Status, as the side card DqZaak draws.
+		// DqCase titles them; the cards the simple page adds are its own.
+		// The banner stack is titled Status, as the side card DqCase draws.
 		const patched = ['goal-plan', 'case-panels', 'case-stages', 'case-tile-deadline', 'case-terms', 'case-flow-runs', 'case-kpis-hours', 'case-email-panel', 'case-status-declaration', 'case-banner-stack', 'case-attention', 'case-archival-panel', 'case-files', 'case-timeline-panel', 'case-notes-panel']
 		const added = ['case-note-card', 'case-investigation-steps', 'case-request', 'case-details', 'case-priority-card', 'case-locations-card', 'case-plan-card', 'case-goals', 'case-publication', 'case-contact-moments-card', 'case-acknowledgement-card', 'case-conversations-card', 'case-customer-record-card', 'case-resident-thread', 'case-tasks-card', 'case-planned-actions-card', 'case-incidents-card', 'case-calendar-card', 'case-deck-card', 'case-parties-card', 'case-party-roles-card', 'case-seats-card', 'case-access-card', 'case-shares-card', 'case-objection-hearings', 'case-objection-advice', 'case-objection-decision', 'case-social-indications', 'case-social-meetings', 'case-tender-bids', 'case-objection-grounds', 'case-objection-advice-card', 'case-grant-decisions', 'case-grant-advances', 'case-related-card', 'case-sub-cases-card', 'case-objects-card', 'case-programme-card', 'case-object-types-link-card', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests', 'case-ai-activity', 'case-macros', 'case-assistant-chat', 'case-related-cases-card', 'case-household-cases-card', 'case-document-verdicts-card', 'case-refusal-grounds-card', 'case-completeness-card', 'case-projects-card', 'case-archive-marking-card', 'case-archive-mismatch', 'case-notes-tab']
 		const others = (config) =>
@@ -601,7 +601,7 @@ describe('the tabs', () => {
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
 		expect(others(simple)).toEqual(others(original))
-		// DqSociaalDomein: the Status card leaves the special-categories strip out;
+		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).
 		expect(find(simple, 'case-banner-stack')).toEqual({
 			...find(original, 'case-banner-stack'),
@@ -620,7 +620,7 @@ describe('the tabs', () => {
 			_note: expect.any(String),
 			content: { ...attention.content, behindButton: true, labels: { ...attention.content.labels, hintRaise: 'Flag the case with a reason. It then comes first under Needs attention, in All cases.' } },
 		})
-		// The Tasks tab holds the work panel's sections as cards, in DqZaakTaken's order.
+		// The Tasks tab holds the work panel's sections as cards, in DqCaseTasks's order.
 		const workSections = find(original, 'case-work-panel').content.sections.map((section) => section.widget.id)
 		const tasksTab = tabsOf(simple).tabs.find((tab) => tab.label === 'Tasks')
 		expect(tasksTab.widgetIds).toEqual(['case-tasks', 'case-planned-actions', 'case-incidents', 'case-calendar', 'case-deck'].map((id) => `${id}-card`))
@@ -661,7 +661,7 @@ describe('the tabs', () => {
 	})
 
 	it('draws the progress as bars and the tabs as the board strip, with a way back to the list', () => {
-		// DqZaak draws one bar per step with the label under it, the tab strip
+		// DqCase draws one bar per step with the label under it, the tab strip
 		// as folder tabs (the board look's own strip, no variant), and
 		// "All cases / <number>" above the card
 		// instead of a CASE eyebrow. All three are nextcloud-vue 2.64.0 opt-ins,
@@ -673,7 +673,7 @@ describe('the tabs', () => {
 		expect(find(simple, 'case-panels').content.variant).toBeUndefined()
 		expect(find(original, 'case-panels').content.variant).toBeUndefined()
 		expect(simple.showTypeEyebrow).toBe(false)
-		// The trail ends in the case number, as DqZaak draws "Alle zaken / 2026-0082".
+		// The trail ends in the case number, as DqCase draws "Alle zaken / 2026-0082".
 		// A sub-case carries its parent's number between the two (deelzaak-support).
 		expect(simple.breadcrumb).toEqual([
 			{ label: 'All cases', route: 'Cases', currentField: 'identifier', separator: '/' },
@@ -695,7 +695,7 @@ describe('the tabs', () => {
 		// The stages (`3`) sit in the header card (`config.headerWidget`) and the
 		// banner stack in the side column, so neither keeps a grid cell.
 		// The plan, terms, flows and hours are cards of the Overview tab now, as
-		// DqZaak draws them, so they keep no grid cell either. The Linked card
+		// DqCase draws them, so they keep no grid cell either. The Linked card
 		// is in the side column, so its full-profile cell goes too.
 		// The fees, the contract, the family plan and the PDF merge are cards
 		// of tabs, so they keep no cell under the tab card either.
@@ -707,7 +707,7 @@ describe('the tabs', () => {
 		)
 		// The body grid sits beside the side column at the library's 12 columns
 		// (nextcloud-vue 2.81.0 keeps it a grid there; before it collapsed to one
-		// stacked column under 1000px). The tabs card (`5`) leads, as DqZaak draws
+		// stacked column under 1000px). The tabs card (`5`) leads, as DqCase draws
 		// it, with the plan, terms, flows and hours full width under it; the
 		// cards the board does not draw pair up two to a row. Sizes are the
 		// manifest's, except three that would scroll inside.
@@ -749,7 +749,7 @@ describe('the tabs', () => {
 		// the deadline is the first card of the side column, and neither
 		// widget is still placed in the grid, so nothing renders twice.
 		expect(simple.breadcrumb[0].currentField).toBe('identifier')
-		// The pill above the title names the case type, as DqZaak draws "Woo-verzoek",
+		// The pill above the title names the case type, as DqCase draws "Woo-verzoek",
 		// in the case type's own colour and, as the board draws it, without an icon.
 		expect(simple.typePill).toEqual({
 			field: 'caseType',
@@ -779,12 +779,12 @@ describe('the header and the side column', () => {
 		expect(onTheCase(simple.typePill.field)).toBe(true)
 		// The cards every case shows; the case-type cards are gated and checked below.
 		const cards = simple.sideColumn.filter((card) => typeof card === 'object' && !card.visibleWhen && card.type !== 'banner')
-		// Toegang (DqZaak) follows the work instruction beside the Overview tab only; it reads the grants, not the case.
+		// Toegang (DqCase) follows the work instruction beside the Overview tab only; it reads the grants, not the case.
 		expect(cards.map((card) => card.title)).toEqual(['Requester', 'Handling', 'Linked', 'Work instruction', 'Access'])
 		expect(cards.find((card) => card.id === 'side-access')).toMatchObject({ type: 'record-list', tabs: ['overview'] })
 		const shown = []
 		for (const card of cards) {
-			// The requester is a facts card (a lead, as DqZaak draws it), the
+			// The requester is a facts card (a lead, as DqCase draws it), the
 			// handling a read-only data card, the work instruction a facts card
 			// over the case TYPE (a link only, no fields of the case).
 			const fields = card.type === 'facts'
@@ -798,7 +798,7 @@ describe('the header and the side column', () => {
 				shown.push(field)
 			}
 		}
-		// The handler reads as a display name, not a user id (DqZaak Behandeling).
+		// The handler reads as a display name, not a user id (DqCase Behandeling).
 		const handling = cards.find((card) => card.id === 'side-handling')
 		expect(handling.type).toBe('facts')
 		expect(handling.content.fields.find((field) => field.path === 'assignee').format).toBe('user')
@@ -811,7 +811,7 @@ describe('the header and the side column', () => {
 	})
 
 	it('shows a domain card only for its case type category, over records linked to this case', () => {
-		// DqBezwaar, DqSubsidie, DqSociaalDomein, DqAanbesteding: one generic
+		// DqBezwaar, DqGrant, DqSocialDomain, DqTender: one generic
 		// case page, with side cards gated on the case type's category. Each
 		// card lists records that name this case, so no card states a fact
 		// the register does not hold.
@@ -883,7 +883,7 @@ describe('the header and the side column', () => {
 	})
 
 	it('draws the header as a card holding the stages, and the banners in the side column', () => {
-		// DqZaak puts the progress bars inside the header card, and draws no
+		// DqCase puts the progress bars inside the header card, and draws no
 		// favourites, follow, dwell or attention row above the tabs. Both are
 		// nextcloud-vue 2.65.0 opt-ins (`headerCard`, `headerWidget`); the
 		// banner stack moves to the bottom of the side column, so nothing it
@@ -936,7 +936,7 @@ describe('the built simple manifest', () => {
 	}, 120_000)
 })
 
-describe('the assistant in the case page (DqZaakAssistent)', () => {
+describe('the assistant in the case page (DqCaseAssistant)', () => {
 	const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
 	const page = layout.pages.find((entry) => entry.id === 'CaseDetail')
 	const widget = page.configAppend.widgets.find((entry) => entry.id === 'case-assistant-chat')
@@ -947,7 +947,7 @@ describe('the assistant in the case page (DqZaakAssistent)', () => {
 		expect(widget).toMatchObject({ type: 'ai-chat', requiredApp: 'hermiq', content: { chatAppId: 'hermiq' } })
 	})
 
-	it('gives it the Assistant tab in the strip after History, as DqZaak draws it', () => {
+	it('gives it the Assistant tab in the strip after History, as DqCase draws it', () => {
 		expect(tab).toMatchObject({ label: 'Assistant' })
 		expect(tab.overflow).toBeUndefined()
 	})
@@ -979,7 +979,7 @@ describe('the assistant in the case page (DqZaakAssistent)', () => {
 			params: { originApp: 'dossiq', subjectId: '@objectId', limit: 25 },
 		})
 		expect(activity.content.register).toBeUndefined()
-		// DqZaakAssistent: Soort en actie after the user.
+		// DqCaseAssistant: Soort en actie after the user.
 		expect(activity.content.columns.map((column) => column.key)).toEqual(['decidedAt', 'decidedBy', 'advisoryContext.suggestionType', 'prompt', 'status', 'advisoryContext.model'])
 		expect(activity.content.columns[4].enumLabels).toEqual({ approved: 'Used', overridden: 'Adapted', unused: 'Not used', denied: 'Rejected' })
 	})
@@ -989,7 +989,7 @@ describe('the assistant in the case page (DqZaakAssistent)', () => {
 		expect(byId('case-macros').content.macrosFrom).toBe('@context.caseType.macros')
 	})
 
-	it('draws the Macro\'s line as the card subtitle, as DqZaakAssistent', () => {
+	it('draws the Macro\'s line as the card subtitle, as DqCaseAssistant', () => {
 		expect(byId('case-macros').subtitle).toBe('Several steps at once; then you see what changed')
 		expect(byId('case-macros').content.description).toBeUndefined()
 	})

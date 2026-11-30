@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqContracten: the six contracts the board names among 34,
+ * Example data for DqContracts: the six contracts the board names among 34,
  * with the four dossiq ships the 38 the board counts, in every status, and a
  * contract status named by its label.
  *

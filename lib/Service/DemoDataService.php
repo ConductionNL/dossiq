@@ -168,7 +168,7 @@ class DemoDataService implements DemoDataServiceInterface {
 
 		$objects = $this->shippedObjectCount();
 		if ($objects !== null) {
-			// First, as the setup board (DqInstellen) offers it: looking around
+			// First, as the setup board (DqSetup) offers it: looking around
 			// with example data is the suggested start, starting empty the
 			// alternative.
 			array_unshift($choices, [

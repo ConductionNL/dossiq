@@ -41,4 +41,4 @@ what OpenRegister answers.
 #### Scenario: who can open the case comes before the links
 - GIVEN case 710d44a4 has the group grants "Team Woo en informatie" and "Juridische zaken" and the access link "Link voor Sanne de Vries"
 - WHEN the reader opens Betrokkenen
-- THEN the Toegang card lists the two groups first and the link under them, as DqZaakBetrokkenen draws it
+- THEN the Toegang card lists the two groups first and the link under them, as DqCaseParties draws it

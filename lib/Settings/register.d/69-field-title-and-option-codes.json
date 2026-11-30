@@ -1,5 +1,5 @@
 {
-  "_note": "A case type's field has a name a rule and the API use (bouwkosten) and a title a person reads (Bouwkosten, Building costs), and a choice list can give each option a short code (Woning WON). DqZaaktypeVelden lists the fields by title and draws the choice list's codes. The Fields tab falls back to the name where a field has no title. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
+  "_note": "A case type's field has a name a rule and the API use (bouwkosten) and a title a person reads (Bouwkosten, Building costs), and a choice list can give each option a short code (Woning WON). DqCaseTypeFields lists the fields by title and draws the choice list's codes. The Fields tab falls back to the name where a field has no title. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
   "components": {
     "schemas": {
       "propertyDefinition": {

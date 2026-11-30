@@ -1,7 +1,7 @@
 # catalogue Delta: catalogue-object-types
 
 **Status**: draft
-**Scope**: the Objecttypen card on the catalogue page (board DqCatalogus).
+**Scope**: the Objecttypen card on the catalogue page (board DqCatalogue).
 
 ## ADDED Requirements
 

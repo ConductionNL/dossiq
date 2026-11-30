@@ -1,3 +1,3 @@
 # Screens
 
-- DqZaken https://identity.conduction.nl/screens/board?id=dossiq/DqZaken
+- DqCases https://identity.conduction.nl/screens/board?id=dossiq/DqCases

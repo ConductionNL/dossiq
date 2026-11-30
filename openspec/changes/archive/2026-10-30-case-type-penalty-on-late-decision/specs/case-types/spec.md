@@ -8,7 +8,7 @@ A case type SHALL be able to say whether a late decision costs the applicant a p
 The terms endpoint SHALL answer it as a sentence that names the notice of default the penalty waits on, and the
 Termijnen card SHALL show it.
 
-#### Scenario: DqZaaktype
+#### Scenario: DqCaseType
 
 - **GIVEN** a case type with `penaltyOnLateDecision: true`
 - **THEN** its Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja, na een ingebrekestelling"

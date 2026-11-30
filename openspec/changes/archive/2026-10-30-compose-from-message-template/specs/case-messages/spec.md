@@ -18,7 +18,7 @@ A compose surface SHALL offer the active templates of the case's case type that 
 channel fits every channel). Choosing one SHALL fill the subject and the body with that template rendered for the case,
 and both SHALL stay editable. Without fitting templates the surface SHALL show no template choice.
 
-#### Scenario: DqBerichtVersturen
+#### Scenario: DqSendMessage
 
 - **GIVEN** a Woo case whose case type has a status update template for the Berichtenbox
 - **WHEN** the handler opens Bericht and chooses that template

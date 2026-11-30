@@ -2,8 +2,8 @@
 
 ## Why
 
-DqTermijnen's "Op tijd beslist" and "Op tijd beslist per zaaktype", the quarter line under the quarterly report and
-DqDoorlooptijd's norm line read terms that were decided. The Zuiddrecht set held only running terms, so on the demo
+DqDeadlines's "Op tijd beslist" and "Op tijd beslist per zaaktype", the quarter line under the quarterly report and
+DqLeadTime's norm line read terms that were decided. The Zuiddrecht set held only running terms, so on the demo
 every one of them read "—" or nothing.
 
 ## What changes

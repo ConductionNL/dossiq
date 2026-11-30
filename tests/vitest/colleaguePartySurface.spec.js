@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqZaakBetrokkenen draws "Partij toevoegen" on the case's parties card;
+ * Board DqCaseParties draws "Partij toevoegen" on the case's parties card;
  * its picker offers residents, organisations and colleagues, so a colleague
  * (the colleague party schema) can be added to a case.
  *

@@ -6,8 +6,8 @@ OpenRegister's example-set installer refuses the whole set when one lookup
 finds nothing. The Zuiddrecht set looked up a role type that only the
 on-request bezwaar-beroep package ships, and would have looked up the Jeugdwet
 and tender case types the same way, so an instance without those packages
-would get no example data from any app. The boards DqBezwaar, DqSociaalDomein
-and DqAanbesteding still need a case of their kind to be measured on.
+would get no example data from any app. The boards DqBezwaar, DqSocialDomain
+and DqTender still need a case of their kind to be measured on.
 
 ## What changes
 

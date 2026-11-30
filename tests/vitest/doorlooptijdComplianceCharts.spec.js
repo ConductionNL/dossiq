@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqDoorlooptijd draws the three charts in the Naleving card 140px high with
+ * DqLeadTime draws the three charts in the Naleving card 140px high with
  * nothing under them. ApexCharts adds 15px under a chart (parentHeightOffset),
  * so a chart set to 130 took 145 and the Doorstroom card stood 5px taller
  * than drawn (r34 Wettelijke Woo-termijnen y +6).

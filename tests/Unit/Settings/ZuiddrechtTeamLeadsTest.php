@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The team leads DqAfdelingen names under a team's name: Marleen Postma for
+ * The team leads DqDepartments names under a team's name: Marleen Postma for
  * Vergunningen and Anouk Bakker for Woo en informatie.
  *
  * @category Test

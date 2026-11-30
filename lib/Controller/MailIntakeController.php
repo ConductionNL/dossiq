@@ -248,7 +248,7 @@ class MailIntakeController extends Controller {
 	 * case id they cared to guess, and the case would then show a message from
 	 * a citizen to a handler who may not read it.
 	 *
-	 * The two choices of the Link to case dialog (DqKoppelAanZaak) run after
+	 * The two choices of the Link to case dialog (DqLinkToCase) run after
 	 * the filing and never undo it: the sender put on the case as a party,
 	 * and the case's handler told.
 	 *

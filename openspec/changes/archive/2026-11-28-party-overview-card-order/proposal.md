@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqContact and DqOrganisatie stack the Overview tab as the Contact or Organisation card, Zaken, Tickets, then
+Boards DqContact and DqOrganisation stack the Overview tab as the Contact or Organisation card, Zaken, Tickets, then
 Laatste contactmomenten. The pages put the contact moments before the tickets.
 
 ## What changes

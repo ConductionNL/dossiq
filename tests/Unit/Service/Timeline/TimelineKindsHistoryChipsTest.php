@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The case history's chips as DqZaakHistorie draws them: Status, Documenten,
+ * The case history's chips as DqCaseHistory draws them: Status, Documenten,
  * Berichten, Taken and Toewijzing are declared timeline kinds, each with the
  * field that says what happened.
  *

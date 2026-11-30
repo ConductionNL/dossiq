@@ -2,7 +2,7 @@
 
 ## Why
 
-The fee table in the VTH settings (DqVthInstellingen, Legesregels) showed a fee's type value, its regulation and a raw amount. The board names each rule ("Bouwen, per euro bouwkosten"), cites the article ("Legesverordening 2026, 2.3.1") and says how the amount is worked out ("2,35 % van de bouwkosten, minimaal € 125"). Shillinq's FeeSchedule now carries a name and a calculation (shillinq fee-rule-calculation).
+The fee table in the VTH settings (DqVthSettings, Legesregels) showed a fee's type value, its regulation and a raw amount. The board names each rule ("Bouwen, per euro bouwkosten"), cites the article ("Legesverordening 2026, 2.3.1") and says how the amount is worked out ("2,35 % van de bouwkosten, minimaal € 125"). Shillinq's FeeSchedule now carries a name and a calculation (shillinq fee-rule-calculation).
 
 ## What changes
 

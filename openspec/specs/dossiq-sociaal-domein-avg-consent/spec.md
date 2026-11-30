@@ -32,7 +32,7 @@ Access to zaak content MUST be enforced at query time by comparing `zaak.wijktea
 - **GIVEN** a zaak has `wijkteam = wijkteam-zuid` and `toegangsBeperking = alleen-behandelaar-en-wijkteam`
 - **WHEN** a staff member from `wijkteam-noord` queries the zaak
 - **THEN** the query layer checks `user.wijkteam` against `zaak.wijkteam`
-- **AND** on no match it returns only that a case exists, its domain and the contact person to ask, as board DqSociaalDomein shows it ("Alleen dat hij bestaat"); `zaakNumber`, `status`, `behandelaarId`, `aanvraagDatum` and `deadlineDate` are blocked
+- **AND** on no match it returns only that a case exists, its domain and the contact person to ask, as board DqSocialDomain shows it ("Alleen dat hij bestaat"); `zaakNumber`, `status`, `behandelaarId`, `aanvraagDatum` and `deadlineDate` are blocked
 - **AND** content fields (`ondersteuningsvraag`, `indicatiestelling`, `gezinsplan`, `vermogenstoets`, etc.) are blocked
 - **AND** the attempt is logged with `resultaat = geweigerd-geen-toegang`
 
@@ -288,7 +288,7 @@ SHALL refuse, not answer "nothing exists".
 
 ### Requirement: An internal move whose consent rule cannot be read is refused (REQ-CST-01a)
 
-A move of a case between teams of one organisation SHALL be refused when its case or its case type cannot be read. The refusal SHALL have the rule `consent-unchecked` and the sentence "De toestemming kon niet worden gecontroleerd, dus de zaak is niet overgedragen" (en "Consent could not be checked, so the case was not handed on."), as board DqOverdragen draws it in the move dialog This covers an empty case id, and a case or case type that is not found. It also covers a read that fails, and a store, register or case or case-type schema that is not configured. A case without a case type SHALL be refused the same way, because its rule cannot be checked.
+A move of a case between teams of one organisation SHALL be refused when its case or its case type cannot be read. The refusal SHALL have the rule `consent-unchecked` and the sentence "De toestemming kon niet worden gecontroleerd, dus de zaak is niet overgedragen" (en "Consent could not be checked, so the case was not handed on."), as board DqHandOver draws it in the move dialog This covers an empty case id, and a case or case type that is not found. It also covers a read that fails, and a store, register or case or case-type schema that is not configured. A case without a case type SHALL be refused the same way, because its rule cannot be checked.
 
 #### Scenario: The case type cannot be read
 @e2e exclude unit; CaseTransferConsentGateGoldenTest

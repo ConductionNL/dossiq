@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype's Gegevens card ends in "Lopende zaken 43": the cases of this
+ * DqCaseType's Gegevens card ends in "Lopende zaken 43": the cases of this
  * case type that have not reached a final status.
  *
  * @spec openspec/specs/case-types/spec.md

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaak's follow row: who else has the case open now, then Volgen, and no
+ * DqCase's follow row: who else has the case open now, then Volgen, and no
  * follower count.
  */
 

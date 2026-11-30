@@ -4,7 +4,7 @@
  * Dossiq Case Decision Letter Chain Controller
  *
  * Answers the case page's card "Beschikkingen van deze zaak" (board
- * DqZaakBesluiten): every beschikking of the case in issue order.
+ * DqCaseDecisions): every beschikking of the case in issue order.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller

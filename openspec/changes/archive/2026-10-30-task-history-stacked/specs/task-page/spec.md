@@ -12,6 +12,6 @@
 
 The task page's side history SHALL show each entry's moment and actor under its action.
 
-#### Scenario: DqTaak
+#### Scenario: DqTask
 
 - **THEN** the row reads "Taak opgepakt door Pieter Jansen" with "6 okt 09:05" under it

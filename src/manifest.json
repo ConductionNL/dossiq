@@ -939,7 +939,7 @@
 						"id": "favourite-cases",
 						"type": "object-table",
 						"title": "Cases you follow",
-						"_note": "one-follow-control. The cases this reader follows, over OpenRegister's `_watching` lens. This tile was Your favourites over `_favourite`; a favourite became a follow with notifications off (openregister merge-follow-and-favourites, Ruben 9 October on DqMijnWerk), so the tile asks the one lens and the board DqDashboard draws it as Zaken die u volgt. The widget id stays `favourite-cases` because a reader's own dashboard layout stores it, and a renamed id would drop the tile from every saved layout. No `isFinalStatus` filter: a case you follow and that just closed is exactly the one you want back. View all leads to the Following chip on Cases, the same lens.",
+						"_note": "one-follow-control. The cases this reader follows, over OpenRegister's `_watching` lens. This tile was Your favourites over `_favourite`; a favourite became a follow with notifications off (openregister merge-follow-and-favourites, Ruben 9 October on DqMyWork), so the tile asks the one lens and the board DqDashboard draws it as Zaken die u volgt. The widget id stays `favourite-cases` because a reader's own dashboard layout stores it, and a renamed id would drop the tile from every saved layout. No `isFinalStatus` filter: a case you follow and that just closed is exactly the one you want back. View all leads to the Following chip on Cases, the same lens.",
 						"content": {
 							"source": {
 								"register": "dossiq",
@@ -1177,7 +1177,7 @@
 			"_note": "The app's landing page (dashboard-my-work-split). Was three of the eleven widgets on the combined Dashboard page; split out because the Dashboard answers \"how is the team doing\" while this answers \"what do I do first today\", and a handler opening the app wants the second question, not the first.",
 			"config": {
 				"gridMargin": 10,
-				"_gridMarginNote": "10px: DqMijnWerk and DqMijnTeam space their cards 20px since design-system #616 (r33: 24 drew the tiles 6px low).",
+				"_gridMarginNote": "10px: DqMyWork and DqMyTeam space their cards 20px since design-system #616 (r33: 24 drew the tiles 6px low).",
 				"allowEdit": false,
 				"gridFloat": false,
 				"appId": "dossiq",
@@ -1865,7 +1865,7 @@
 								"title": "Plan an item",
 								"eyebrow": "Your queue · own task",
 								"subtitle": "This goes on your own calendar and on your queue. It is not a case.",
-								"_summaryNote": "DqUwWachtrij (Ruben, 23 Oct): When opens at the next working day at 10:00 from the organisation's working-day calendar, read as the dialog's record (no title, so no summary row) and started through the field's valuePath; the reader can change it.",
+								"_summaryNote": "DqYourQueue (Ruben, 23 Oct): When opens at the next working day at 10:00 from the organisation's working-day calendar, read as the dialog's record (no title, so no summary row) and started through the field's valuePath; the reader can change it.",
 								"summary": {
 									"source": {
 										"url": "/apps/dossiq/api/personal-queue/planned-items/defaults"
@@ -1975,7 +1975,7 @@
 				"searchPlaceholder": "Search by case, number or requester",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
 				"savedViewDeleteStays": "The cases themselves stay.",
-				"_savedViewDeleteStaysNote": "saved-filters-manage-and-defaults REQ-SVM-02, board DqFilterVerwijderen: the delete-view confirm says what stays in this page's words ('De zaken zelf blijven staan.'); nextcloud-vue CnIndexPage savedViewDeleteStays.",
+				"_savedViewDeleteStaysNote": "saved-filters-manage-and-defaults REQ-SVM-02, board DqDeleteFilter: the delete-view confirm says what stays in this page's words ('De zaken zelf blijven staan.'); nextcloud-vue CnIndexPage savedViewDeleteStays.",
 				"showUnreadRows": true,
 				"_showUnreadRowsNote": "unread-state-on-the-case, task 1.1. An unread row reads in bold with the library's unread marker (CnDataTable, from `@self.unread`, which OpenRegister attaches per reader on the render path). The board look marks unread rows only on a page that asks, and this page asks: its Unread chip (`_unread`, resolved inside the query) is one of its own quick filters, so it does not use `personalLenses`. An absent flag reads as read, because `@self.unread` is omitted for an anonymous read.",
 				"rowIndicators": [
@@ -2009,7 +2009,7 @@
 				},
 				"_fieldFiltersNote": "case-type-fields-filter-the-case-list, row 9.2. The values a handler narrows by are the case's own answers in `properties[]` (`{ propertyDefinition, name, value }`, written by the case form), so the query is openregister's `_element[properties][…]` (array-element-filters): one element that is both the definition and passes the value test (DQ-REINT 23 Oct: the earlier `_related[caseProperty]` read rows nothing writes, 0 on :8080 against 14 cases with answers). The bar renders ONLY when the folder sidebar has narrowed to one case type, because the fields belong to one type: offering every type's fields at once offers a list nobody can read and a query that matches nothing, since two definitions from two case types can never both be satisfied by one case. The library's CnRelatedFieldFilters draws it beside the search (`relatedFieldFilters`, `related.element`), names a refused block's field under the bar, and feeds the list's fetch through `sidebarState.onFilterChange`, since the index page drops `_`-prefixed route keys.",
 				"bulkBandAlways": true,
-				"_bulkBandViewsNote": "DqWerkbord: over the board the bulk band counts the selected cards and offers the status move and a way out (\"1 zaak geselecteerd · Status wijzigen · Annuleren\"), only while cards are selected. The other bulk acts stay in the table and card views' band.",
+				"_bulkBandViewsNote": "DqWorkBoard: over the board the bulk band counts the selected cards and offers the status move and a way out (\"1 zaak geselecteerd · Status wijzigen · Annuleren\"), only while cards are selected. The other bulk acts stay in the table and card views' band.",
 				"bulkBandViews": {
 					"board": {
 						"lead": {
@@ -2026,7 +2026,7 @@
 					}
 				},
 				"savedViewChips": false,
-				"_viewCountsNote": "DqFilterBeheren: every saved view in the side panel carries its number of cases. One count request per view, grouped where views filter the same field (nextcloud-vue fetchFilterCounts).",
+				"_viewCountsNote": "DqManageFilters: every saved view in the side panel carries its number of cases. One count request per view, grouped where views filter the same field (nextcloud-vue fetchFilterCounts).",
 				"viewCounts": true,
 				"savedViewTitle": true,
 				"_bulkActionsNote": "bulk-actions-report-progress. Every entry here hands its act to OpenRegister's bulk job and none of them loops. dossiq declares what happens to ONE case (lib/BulkAction/), the job walks the selection, records what it did to each case and reports it, and the dialog renders that: the progress, the per-row outcome, the skip list, the report and the stop button. A handler reads what was skipped and why BEFORE committing, because the job is rehearsed first and nothing is written until the commit. WHAT THIS REPLACES, since the shape is the point. The five entries used to call dossiq endpoints that looped server-side. Closing the tab mid-run left the selection in a state nobody could read afterwards, and the only record of what was skipped was a summary that vanished with the dialog. THE REASON IS REQUIRED on Reassign, Suspend, Resume and Extend term. The first is a case policy (reassigning four hundred statutory cases with nothing recorded about why is an audit finding waiting to happen); the other three are statutory acts under Awb 4:5 and 4:14 somebody accounts for later. The bulk action declares the requirement, the hand-off enforces it, and the disabled button says so before the click. The handlers are FUNCTIONS in src/utils/caseBulkActions.js, registered in src/registry.js as `kind: 'handler'` entries, not the declarative `handler: \"open-modal\"` path: that path emits an `open-modal` event nothing in the library listens for, so declaring it would ship a bulk action that does nothing when clicked. They are async now, because each one reads the list's current filters and asks OpenRegister how many cases the search matches, which is what lets the dialog say whether you have this page or the whole result. Every icon here is registered in src/icons.js (hydra gate-60); a name that is not renders no icon at all rather than a fallback glyph.",
@@ -2075,7 +2075,7 @@
 				"filter": {
 					"isTemplate": false
 				},
-				"_filterLabelsNote": "How the Active line names a filter, also one that came from a link (`/cases?isFinalStatus=false`). Without it the chip read the schema's own words, \"Is Final Status: false\"; the board DqZaken draws \"Status: lopend\". `deadline` with `relative` names a range from today in words: the view Termijn deze week (deadline from @today, before @today+7d) reads \"Termijn: binnen 7 dagen\" (board DqFilterInMenu). `hidden` marks a working-list rule every view carries (not a draft, not a template, status not hidden in lists): the line under a saved view in Weergaven in mijn menu and the side panel leaves it out (DqPersoonlijkeInstellingen), the Active line still names it. `waitingOnApplicant` reads \"Status: wacht op inwoner\" and `assignee` \"Behandelaar\" as the column does (DqFilterBewerken, DqFilterInMenu). `tags` reads \"Label: wijk-noord\" (DqZaken).",
+				"_filterLabelsNote": "How the Active line names a filter, also one that came from a link (`/cases?isFinalStatus=false`). Without it the chip read the schema's own words, \"Is Final Status: false\"; the board DqCases draws \"Status: lopend\". `deadline` with `relative` names a range from today in words: the view Termijn deze week (deadline from @today, before @today+7d) reads \"Termijn: binnen 7 dagen\" (board DqFilterInMenu). `hidden` marks a working-list rule every view carries (not a draft, not a template, status not hidden in lists): the line under a saved view in Weergaven in mijn menu and the side panel leaves it out (DqPersonalSettings), the Active line still names it. `waitingOnApplicant` reads \"Status: wacht op inwoner\" and `assignee` \"Behandelaar\" as the column does (DqEditFilter, DqFilterInMenu). `tags` reads \"Label: wijk-noord\" (DqCases).",
 				"filterLabels": {
 					"isFinalStatus": {
 						"label": "Status",
@@ -2093,7 +2093,7 @@
 					},
 					"assignee": {
 						"label": "Case handler",
-						"_valuesNote": "Board DqPersoonlijkeInstellingen: a view on my own cases reads \"Mijn zaken\" in its summary, not \"Behandelaar jij\" (nc-vue valuesAlone).",
+						"_valuesNote": "Board DqPersonalSettings: a view on my own cases reads \"Mijn zaken\" in its summary, not \"Behandelaar jij\" (nc-vue valuesAlone).",
 						"values": {
 							"@me": "My cases"
 						},
@@ -2129,8 +2129,8 @@
 				"allowSavedViews": true,
 				"savedViewsShareGroups": "mine",
 				"_wooSavedViewNote": "Woo requests are a view of the case list, not a page of their own (Ruben, 19 October 2026): the default view `woo-requests` is the Woo case type with the same working-list rule as the Woo chip, and a link to the Woo list is `/cases?savedView=default:woo-requests`.",
-				"_teamQueueChipsNote": "DqTeamwachtrij (view `team-queue`): its chips are the case types in the queue (`quickFiltersFrom`), not this list's lenses. Its `quickFilters: []` sets the lenses aside while the view is active (nextcloud-vue: an empty quickFilters gives way to quickFiltersFrom); status, handler and the rest stay in the Filter panel. Its `bulkBandAlways: false` draws the bulk band only once rows are selected, as the board shows the queue with nothing selected. Its `viewSwitch` draws the board's four views, list first; the table stays, under More views (Ruben, 23 Oct). Its count line names the reader's team, `[ · team {myTeam}]`, left out for a reader in no team.",
-				"_myWorkViewNote": "DqAanMijToegewezen (view `my-work`): the board draws the team's workload chips and no lenses, so the view's quick filters are only the covering chip (\"Inclusief werk waarvoor u waarneemt\", on by default); the conditions stay in the Filter panel. `bulkBandAlways: false` keeps the bulk band away until cards are selected, and the Actions menu lists the export and copy and delete for the selection, which the simple profile keeps out of the band; an Actions menu listing `export` takes the toolbar's Export over. `countText: \"\"` and `countSubtitle: null` leave the header note (\"{total} cases in your name\") as the only count.",
+				"_teamQueueChipsNote": "DqTeamQueue (view `team-queue`): its chips are the case types in the queue (`quickFiltersFrom`), not this list's lenses. Its `quickFilters: []` sets the lenses aside while the view is active (nextcloud-vue: an empty quickFilters gives way to quickFiltersFrom); status, handler and the rest stay in the Filter panel. Its `bulkBandAlways: false` draws the bulk band only once rows are selected, as the board shows the queue with nothing selected. Its `viewSwitch` draws the board's four views, list first; the table stays, under More views (Ruben, 23 Oct). Its count line names the reader's team, `[ · team {myTeam}]`, left out for a reader in no team.",
+				"_myWorkViewNote": "DqAssignedToMe (view `my-work`): the board draws the team's workload chips and no lenses, so the view's quick filters are only the covering chip (\"Inclusief werk waarvoor u waarneemt\", on by default); the conditions stay in the Filter panel. `bulkBandAlways: false` keeps the bulk band away until cards are selected, and the Actions menu lists the export and copy and delete for the selection, which the simple profile keeps out of the band; an Actions menu listing `export` takes the toolbar's Export over. `countText: \"\"` and `countSubtitle: null` leave the header note (\"{total} cases in your name\") as the only count.",
 				"_defaultSavedViewsNote": "saved-views-manage-and-defaults: views dossiq ships for every user, read-only, listed under Default views above the user's own saved views. A user applies one, or saves a copy to edit and share. They combine conditions the quick-filter chips offer one at a time (Mine and Overdue), so they add a lens instead of repeating a chip. The conditions are the chips' own: the same flat `deadline[lt]` / `deadline[gte]` keys with `@today` tokens, the same working-list rule `statusHiddenInLists: false`.",
 				"defaultSavedViews": [
 					{
@@ -2234,7 +2234,7 @@
 								{
 									"label": "Including work you cover as stand-in",
 									"activeLabel": "Including work you cover as stand-in",
-									"_note": "The view opens including the work the reader covers for an absent colleague (board DqAanMijToegewezen, `Inclusief werk waarvoor u waarneemt` on the Active line; removing the chip leaves only their own cases). The server computes the covered cases: the lens asks the urgency source, GET /api/work-queue, for `covering=1` (nextcloud-vue `sourceParams`), and WorkQueueController adds the open cases the active substitutions route to the reader, each one a case CaseAccessGuard already lets them read (CoveredWork), so covering never widens access. Its filter repeats the view's open-case conditions because a lens filter replaces the page's All lens. The Cases page's other lenses are not offered here: the board draws none on this view. No tab is drawn for it either (quickFilterPlacement active): the toolbar row starts with the team's name chips (slot toolbar-start).",
+									"_note": "The view opens including the work the reader covers for an absent colleague (board DqAssignedToMe, `Inclusief werk waarvoor u waarneemt` on the Active line; removing the chip leaves only their own cases). The server computes the covered cases: the lens asks the urgency source, GET /api/work-queue, for `covering=1` (nextcloud-vue `sourceParams`), and WorkQueueController adds the open cases the active substitutions route to the reader, each one a case CaseAccessGuard already lets them read (CoveredWork), so covering never widens access. Its filter repeats the view's open-case conditions because a lens filter replaces the page's All lens. The Cases page's other lenses are not offered here: the board draws none on this view. No tab is drawn for it either (quickFilterPlacement active): the toolbar row starts with the team's name chips (slot toolbar-start).",
 									"filter": {
 										"statusHiddenInLists": false,
 										"isDraft": false
@@ -2267,7 +2267,7 @@
 								},
 								"number": "identifier",
 								"title": "title",
-								"_layoutNote": "Board DqAanMijToegewezen: the meta line is the case type and the requester, a covered case adds the cover line in the purple ink (\"Voor Anouk Bakker, tot 10 okt\", nextcloud-vue cardLayout.note), and the footer holds the status pill in its status type's colour beside the deadline.",
+								"_layoutNote": "Board DqAssignedToMe: the meta line is the case type and the requester, a covered case adds the cover line in the purple ink (\"Voor Anouk Bakker, tot 10 okt\", nextcloud-vue cardLayout.note), and the footer holds the status pill in its status type's colour beside the deadline.",
 								"meta": [
 									{
 										"field": "caseType",
@@ -2352,7 +2352,7 @@
 									"title": "Waiting longest",
 									"content": {
 										"label": "Waiting longest",
-										"_captionNote": "DqTeamwachtrij: the line names the oldest waiting case's type and the days to its deadline, in red (\"Woo-verzoek, termijn over 4 dagen\"); GET /api/dashboard/kpis answers it as queueOldestNote, \"the oldest case in the queue\" when that case has no type or deadline.",
+										"_captionNote": "DqTeamQueue: the line names the oldest waiting case's type and the days to its deadline, in red (\"Woo-verzoek, termijn over 4 dagen\"); GET /api/dashboard/kpis answers it as queueOldestNote, \"the oldest case in the queue\" when that case has no type or deadline.",
 										"caption": "{queueOldestNote}",
 										"captionVariant": "error",
 										"format": {
@@ -2856,7 +2856,7 @@
 						}
 					}
 				],
-				"_listsAsViewsNote": "Lists that were pages of their own are views of this list (Ruben, 19 October 2026): Assigned to me (`my-work`, was /my-work), the team queue (`team-queue`, was /queue; its late window is `unclaimed-overdue`, its week window `unclaimed-due-this-week`) and the data subject requests (`data-subject-requests`, was /privacy/requests). The old addresses redirect here with `?savedView=default:<slug>` (RETIRED_ROUTES). The subsidies (`subsidies`, was /subsidies) are a view too: there are no case-type-specific pages or menu entries (Ruben, 20 October 2026). Complaints is a view per instance, added by the /api/manifest delta, because the complaint case type has no fixed id. The conditions each page applied as a base filter are the view's `overrides.lockedFilters`, which the reader cannot clear, so the view's own `filters` stay empty, except the team queue's `assignedGroup: @myTeam`: the reader's own team as a removable chip (\"Team: Woo en informatie\", board DqTeamwachtrij), dropped for a reader in no team (my-team-queue). Each view carries what its page had as `overrides` (nextcloud-vue saved-view-overrides, openspec/changes/archive/2026-10-30-lists-are-views/restore.md): the team queue's counts, case type chips, side cards and columns; Assigned to me's cards, urgency order (`sortOption: urgency`, the server's ranking from GET /api/work-queue) and its two slots; the data subject requests' tabs, notice, chips and columns. The team queue and Assigned to me keep their menu entries `Queue` and `MyWork`, each opening its view, so their pins keep working.",
+				"_listsAsViewsNote": "Lists that were pages of their own are views of this list (Ruben, 19 October 2026): Assigned to me (`my-work`, was /my-work), the team queue (`team-queue`, was /queue; its late window is `unclaimed-overdue`, its week window `unclaimed-due-this-week`) and the data subject requests (`data-subject-requests`, was /privacy/requests). The old addresses redirect here with `?savedView=default:<slug>` (RETIRED_ROUTES). The subsidies (`subsidies`, was /subsidies) are a view too: there are no case-type-specific pages or menu entries (Ruben, 20 October 2026). Complaints is a view per instance, added by the /api/manifest delta, because the complaint case type has no fixed id. The conditions each page applied as a base filter are the view's `overrides.lockedFilters`, which the reader cannot clear, so the view's own `filters` stay empty, except the team queue's `assignedGroup: @myTeam`: the reader's own team as a removable chip (\"Team: Woo en informatie\", board DqTeamQueue), dropped for a reader in no team (my-team-queue). Each view carries what its page had as `overrides` (nextcloud-vue saved-view-overrides, openspec/changes/archive/2026-10-30-lists-are-views/restore.md): the team queue's counts, case type chips, side cards and columns; Assigned to me's cards, urgency order (`sortOption: urgency`, the server's ranking from GET /api/work-queue) and its two slots; the data subject requests' tabs, notice, chips and columns. The team queue and Assigned to me keep their menu entries `Queue` and `MyWork`, each opening its view, so their pins keep working.",
 				"showSortSelect": true,
 				"sortSelectOptions": [
 					{
@@ -2919,7 +2919,7 @@
 				"allowDraft": true,
 				"draftField": "isDraft",
 				"viewModes": ["table", "cards", "board", "map"],
-				"_boardNote": "dqwerkbord-as-the-cases-board. The Werkbord is this list in board view (board DqWerkbord), not a page of its own. A case's status references a statusType row and every case type has its own rows, so the columns come from those rows, merged by name and narrowed to one case type while the list is filtered on one. A drop resolves to the statusType row of the case's own case type and moves the case through `moveCaseStatus`, the status-transition engine, never a PATCH of `status`; `caseStatusTargets` asks the engine where a case may go and what holds it, so the board fades the rest and names the guard. A status type's `capacity` is the column's limit; final statuses are filtered out, so none of them carries one onto the board. The case type and handler columns are read-only: a drag does not change a case type, and handing a case over asks for the reason the bulk Reassign collects.",
+				"_boardNote": "dqwerkbord-as-the-cases-board. The Werkbord is this list in board view (board DqWorkBoard), not a page of its own. A case's status references a statusType row and every case type has its own rows, so the columns come from those rows, merged by name and narrowed to one case type while the list is filtered on one. A drop resolves to the statusType row of the case's own case type and moves the case through `moveCaseStatus`, the status-transition engine, never a PATCH of `status`; `caseStatusTargets` asks the engine where a case may go and what holds it, so the board fades the rest and names the guard. A status type's `capacity` is the column's limit; final statuses are filtered out, so none of them carries one onto the board. The case type and handler columns are read-only: a drag does not change a case type, and handing a case over asks for the reason the bulk Reassign collects.",
 				"board": {
 					"statusField": "status",
 					"wrap": true,
@@ -3184,7 +3184,7 @@
 							"statusHiddenInLists": false,
 							"isDraft": false
 						},
-						"_note": "DqZaken \"Opgeschort\": the open cases whose term stands still. A pause under Awb 4:5 is not on the case: it is the `status: paused` of the case's term row (`deadlineInstance`, written by DeadlinePauseService), so the lens asks OpenRegister for the case through the term rows that point at it (`_related`, query-related-schema-rows), the way the organisations list asks for its open cases. The case's lifecycle journal says the same, but a JSON string is nothing a list can narrow on."
+						"_note": "DqCases \"Opgeschort\": the open cases whose term stands still. A pause under Awb 4:5 is not on the case: it is the `status: paused` of the case's term row (`deadlineInstance`, written by DeadlinePauseService), so the lens asks OpenRegister for the case through the term rows that point at it (`_related`, query-related-schema-rows), the way the organisations list asks for its open cases. The case's lifecycle journal says the same, but a JSON string is nothing a list can narrow on."
 					}
 				],
 				"_quickFilterMaxVisibleNote": "Seventeen pills wrap the actions bar onto a second line and squeeze the 'Showing X of Y' count onto two, so only the first four render and the rest sit behind one more CHIP at the end of the row — a '⋯' pill, not a toolbar button, because what it opens is a filter like the ones beside it. The four are the everyday ones and the cap is the reason the ORDER of quickFilters is now load-bearing: moving a lens up or down moves it in or out of the strip. A lens picked from the panel is applied exactly as a pill is, and the chip then wears its label and its fill, so a narrowed list never presents itself as All.",
@@ -3339,7 +3339,7 @@
 			"listNavigation": true,
 			"actionsComponent": "RequesterProjection",
 			"config": {
-				"_headerActionsBelowNote": "DqZaak and the other case boards (design-system #1206): the pager and the header buttons wrap to a row under the title, from the left, above the type pill and the breadcrumb.",
+				"_headerActionsBelowNote": "DqCase and the other case boards (design-system #1206): the pager and the header buttons wrap to a row under the title, from the left, above the type pill and the breadcrumb.",
 				"headerActionsBelow": true,
 				"cardButtons": "regular",
 				"register": "dossiq",
@@ -3421,7 +3421,7 @@
 					}
 				},
 				"_transitionsNote": "THE TRANSITION BUTTONS ARE GONE, AND MOVING THE CASE IS NOW A CLICK ON A STAGE. Ruben ruled on 2026-09-12: drop the transition strip and make clicking a status in the timeline widget set that status. So `actionsComponent` no longer names CaseTransitionsWidget, that component is deleted, and the `case-stages` widget carries the gesture. It is the same guarded move it always was, asked for in the same place it is shown: the widget reads OpenRegister /available-actions, dossiq answers that through CaseActionProvider off its own transition engine, and a stage no action reaches is disabled by construction rather than by a check somebody has to remember to write. The strip has been in three places now, and this is the reasoning that survived all three: the status belongs with the status, and the move belongs with the status too. Two things the strip carried have no home on this page any more, and they are named in the page `_note` rather than dropped in silence.",
-				"_breadcrumbsNote": "REQ-CDV-15: the line under the title reads All cases / <case number>, as DqZaak draws it. The last crumb is the number, never the title, so the trail does not repeat the heading above it. A sub-case carries its parent's case number between the two, as a link to the parent (deelzaak-support): the `parent` crumb reads the `parentCase` context record and drops out on a case without one.",
+				"_breadcrumbsNote": "REQ-CDV-15: the line under the title reads All cases / <case number>, as DqCase draws it. The last crumb is the number, never the title, so the trail does not repeat the heading above it. A sub-case carries its parent's case number between the two, as a link to the parent (deelzaak-support): the `parent` crumb reads the `parentCase` context record and drops out on a case without one.",
 				"breadcrumb": [
 					{
 						"label": "All cases",
@@ -3496,7 +3496,7 @@
 						"id": "case-linked",
 						"type": "linked",
 						"title": "Linked",
-						"_note": "DqZaak Gekoppeld in the FULL profile, which has no side column: the same card the simple profile places after Handling (side-linked), here in the grid cell the standalone Projects widget had, so no profile loses the projects. nextcloud-vue linked-integrations-card mounts each leaf out of sight and lists the linked ones' rows, then one \"...: nothing linked\" line with the rest's actions. The simple profile drops this cell (`full-linked: null`) because its side column carries the card.",
+						"_note": "DqCase Gekoppeld in the FULL profile, which has no side column: the same card the simple profile places after Handling (side-linked), here in the grid cell the standalone Projects widget had, so no profile loses the projects. nextcloud-vue linked-integrations-card mounts each leaf out of sight and lists the linked ones' rows, then one \"...: nothing linked\" line with the rest's actions. The simple profile drops this cell (`full-linked: null`) because its side column carries the card.",
 						"content": {
 							"leaves": ["filinq-documents", { "id": "pipelinq-requests", "register": "pipelinq", "schema": "ticket", "filter": { "caseReference": "@objectId", "ticketType": "request" }, "requiredApp": "pipelinq", "noun": "", "label": "Question in pipelinq", "href": "/apps/pipelinq/tickets/{id}", "icon": "MessageQuestionOutline" }, { "id": "shillinq-financial-documents-panel", "noun": "fees and payments" }, "shillinq-contracts-panel", "planninq-projects"]
 						}
@@ -3506,7 +3506,7 @@
 						"type": "integration",
 						"integrationId": "portaliq-change-proposal-queue",
 						"title": "Proposed changes",
-						"_note": "portal-change-proposals-on-the-case D2, placed as the Proposals tab of the case panels as board PtVoorstelBeoordelen draws it (Voorstellen). A resident proposes a corrected title or description in the portal (the proposeCaseChange action); portaliq queues it and renders the queue here, where the handler accepts or rejects it. Accepting writes the case as the reviewer with RBAC on, so it is refused wherever the reviewer could not edit the case by hand. dossiq keeps no copy of a proposal. A leaf whose app is absent is never registered, so without portaliq the panel is missing rather than empty, and no requiredApp is declared."
+						"_note": "portal-change-proposals-on-the-case D2, placed as the Proposals tab of the case panels as board PtReviewProposal draws it (Voorstellen). A resident proposes a corrected title or description in the portal (the proposeCaseChange action); portaliq queues it and renders the queue here, where the handler accepts or rejects it. Accepting writes the case as the reviewer with RBAC on, so it is refused wherever the reviewer could not edit the case by hand. dossiq keeps no copy of a proposal. A leaf whose app is absent is never registered, so without portaliq the panel is missing rather than empty, and no requiredApp is declared."
 					},
 					{
 						"id": "case-merge-to-pdf",
@@ -3617,7 +3617,7 @@
 						"id": "case-panels",
 						"type": "tabs",
 						"title": "Case panels",
-						"_note": "REQ-CDV-16, boards DqZaak and DqZaakMeer: five tabs (Overview, Files, Contact, Tasks, Case history) and every other panel under More (`maxVisibleTabs`). The strip renders each child bare and hoists the open tab's Actions menu into the bar. Every child is absent from `layout` on purpose: the tabs widget renders them, so a layout entry would render each one twice. Notes, Email and Decisions live here and not in the sidebar, so one surface reads in one place (REQ-CDV-17). Case history is the timeline; the sidebar History tab is the audit trail, a different source.",
+						"_note": "REQ-CDV-16, boards DqCase and DqCaseMore: five tabs (Overview, Files, Contact, Tasks, Case history) and every other panel under More (`maxVisibleTabs`). The strip renders each child bare and hoists the open tab's Actions menu into the bar. Every child is absent from `layout` on purpose: the tabs widget renders them, so a layout entry would render each one twice. Notes, Email and Decisions live here and not in the sidebar, so one surface reads in one place (REQ-CDV-17). Case history is the timeline; the sidebar History tab is the audit trail, a different source.",
 						"content": {
 							"ariaLabel": "Case details",
 							"maxVisibleTabs": 5,
@@ -3913,8 +3913,8 @@
 						"integrationId": "files",
 						"title": "Files",
 						"_note": "The Files tab: the case's own folder as a files browser on the Files app's primitives (nextcloud-vue CnFilesBrowser through the `files` leaf): the trail of crumbs from the user's root down to this folder, the Files app's New menu (new folder, templates, create file request) and its row actions, DAV upload, rename. Replaces the Documents tab of 2026-09-13, which held the ZGW document list (DossierTab) above this folder as two sections under two headings: one title on the page, and the word is files (Ruben). The ZGW informatieobject API, the register and the ZaakdossierController stay; only their page surface is retired.",
-						"_propsNote": "documents-live-on-the-case: `rowActions` puts Document properties on every file row (dispatched as an open-modal on DocumentMetadataDialog with the row's fileId and fileName merged in); `linkedItemsUrl` lists the documents joined to this case whose file lives in another case's folder, shown as linked rows after the folder's own files. document-correspondents: `columns` declares Sender and Recipients, read by nextcloud-vue `files-browser-columns` as `source: row` columns over `rowDataUrl` (the dossier listing, keyed by `fileId`, which carries senderName and recipientNames). 🔴 THE LIBRARY DROPS A COLUMN WITHOUT `key` AND A NON-EMPTY LIST REPLACES ITS DEFAULT: declared as `{id, property}` alone, every column was dropped and the name column went with the default, so the Files tab showed icon-only rows (rehearsal R2, 15 Oct). `name` and `modified` are therefore declared here too. scan-verdict-on-the-row: `columns` also declares Scan, over `scanVerdict` and the formatter of the same name in src/services/formatters.js; the dossier listing carries the verdict per row (ZaakdossierController reads it through ScanVerdictReader), and a row without a file reads Not scanned. Visible to shows the row's confidentiality level; a document's access exception is shown on the Who can see this card. document-acts-reach-a-surface: `rowActions` also carries Versions (VersionHistoryPanel), Mark as final and Change confidentiality (BulkDocumentActionDialog in its two mutating modes). All three were registered in src/registry.js and named by NO manifest action from 2026-09-13, when the Documents tab that opened them was retired and this leaf replaced it; tests/vitest/registryOrphans.spec.js fails on a modal no page opens, so the next retirement says so on its own branch. CnFilesBrowser merges the clicked node's `fileId`, `fileName` and `path` onto an `open-modal` action's props, which is how each dialog knows which file it was opened on; `caseId` is the unresolved `@objectId` token here, exactly as it is for every other open-modal on this page, and each dialog falls back to the route. DqDocumentenBeheer (nextcloud-vue 2.97, #1751): the table shows the board's three columns (name, Scan as a badge toned from `scanVerdict.state`, Visible to in the warning tone from vertrouwelijk upwards); Sender, Recipients, Approval and Modified moved into the Details side card, which shows for the last ticked file beside the Who can see this card (the confidentiality level as Default, and since document-access-exception the Exception, the named people and groups by display name from the listing's accessExceptionNames, and its Reason; Change exception opens DocumentAccessExceptionDialog and is offered only where the row's canChangeAccess is true, through nextcloud-vue visibleIf.row; Change confidentiality stays in the row menu) and the Checksum card (`integrity.value`, computed at upload; nothing re-checks it, so there is no last-checked line). `bulkActions` puts Who can see this and Mark as final on the selection, through BulkDocumentActionDialog with the ticked `fileIds`; the whole case file as one download is the CaseDetail Export dossier header action. inbound-messages-consume-integriq: `rowActions` also carries Read as a message, a FUNCTION handler rather than a declarative act, because CnFilesBrowser's row-action vocabulary is `open-modal` and `handler` and holds no `api-call`, so a declared POST would render a menu item that does nothing when clicked. It is offered on EVERY file row and not only on a `.eml` or `.msg`, because the browser has no per-row condition at all; the handler checks the name and answers with a sentence rather than being absent, and the SERVER decides what a file really is, since integriq's reader looks at the bytes and a `.msg` renamed `.eml` still parses as what it is. dossiq parses nothing itself: reading MS-CFB in two apps is two answers to one question and the one in integriq is tested. The original file is never moved or deleted, because it is the record and an archive that kept only the reading cannot answer a question about the bytes later on. dossiq scans nothing: the verdict is whatever `files_antivirus` recorded for the node, read through GET /api/files/{fileId}/scan, and an instance with no scanner reads Not scanned rather than clean (ADR-102). case-files-list-columns: Document type, Direction and Sender or recipient are row columns in the Columns chooser, off by default because DqZaakDocumenten draws Document and Assessment only; the dossier listing carries `documentType` (the type's name) and `partyName` (the sender of an incoming document, the recipients of an outgoing one).",
-						"_dropNote": "files-dropped-on-the-list (boards DqZaakDocumenten and DqZaakDocumentenSlepen, design-system#148): `uploadButton` puts Add files beside the New menu as the primary button, `dropOverlay` draws Drop to add over the list while files are dragged onto it and announces it in a polite live region, `dropHint` puts Or drag files onto this list. under it. All three are nextcloud-vue CnFilesBrowser opt-ins (nextcloud-vue#1419) whose words, and their Dutch, come from the library: a label declared here would reach the component untranslated. The drop is never the only way in: the button stays, and the New menu keeps its upload entry. Carried since nextcloud-vue 2.77.0: the tabs widget renders this leaf bare, so the props reach CnFilesTab, which hands them to CnFilesBrowser.",
+						"_propsNote": "documents-live-on-the-case: `rowActions` puts Document properties on every file row (dispatched as an open-modal on DocumentMetadataDialog with the row's fileId and fileName merged in); `linkedItemsUrl` lists the documents joined to this case whose file lives in another case's folder, shown as linked rows after the folder's own files. document-correspondents: `columns` declares Sender and Recipients, read by nextcloud-vue `files-browser-columns` as `source: row` columns over `rowDataUrl` (the dossier listing, keyed by `fileId`, which carries senderName and recipientNames). 🔴 THE LIBRARY DROPS A COLUMN WITHOUT `key` AND A NON-EMPTY LIST REPLACES ITS DEFAULT: declared as `{id, property}` alone, every column was dropped and the name column went with the default, so the Files tab showed icon-only rows (rehearsal R2, 15 Oct). `name` and `modified` are therefore declared here too. scan-verdict-on-the-row: `columns` also declares Scan, over `scanVerdict` and the formatter of the same name in src/services/formatters.js; the dossier listing carries the verdict per row (ZaakdossierController reads it through ScanVerdictReader), and a row without a file reads Not scanned. Visible to shows the row's confidentiality level; a document's access exception is shown on the Who can see this card. document-acts-reach-a-surface: `rowActions` also carries Versions (VersionHistoryPanel), Mark as final and Change confidentiality (BulkDocumentActionDialog in its two mutating modes). All three were registered in src/registry.js and named by NO manifest action from 2026-09-13, when the Documents tab that opened them was retired and this leaf replaced it; tests/vitest/registryOrphans.spec.js fails on a modal no page opens, so the next retirement says so on its own branch. CnFilesBrowser merges the clicked node's `fileId`, `fileName` and `path` onto an `open-modal` action's props, which is how each dialog knows which file it was opened on; `caseId` is the unresolved `@objectId` token here, exactly as it is for every other open-modal on this page, and each dialog falls back to the route. DqManageDocuments (nextcloud-vue 2.97, #1751): the table shows the board's three columns (name, Scan as a badge toned from `scanVerdict.state`, Visible to in the warning tone from vertrouwelijk upwards); Sender, Recipients, Approval and Modified moved into the Details side card, which shows for the last ticked file beside the Who can see this card (the confidentiality level as Default, and since document-access-exception the Exception, the named people and groups by display name from the listing's accessExceptionNames, and its Reason; Change exception opens DocumentAccessExceptionDialog and is offered only where the row's canChangeAccess is true, through nextcloud-vue visibleIf.row; Change confidentiality stays in the row menu) and the Checksum card (`integrity.value`, computed at upload; nothing re-checks it, so there is no last-checked line). `bulkActions` puts Who can see this and Mark as final on the selection, through BulkDocumentActionDialog with the ticked `fileIds`; the whole case file as one download is the CaseDetail Export dossier header action. inbound-messages-consume-integriq: `rowActions` also carries Read as a message, a FUNCTION handler rather than a declarative act, because CnFilesBrowser's row-action vocabulary is `open-modal` and `handler` and holds no `api-call`, so a declared POST would render a menu item that does nothing when clicked. It is offered on EVERY file row and not only on a `.eml` or `.msg`, because the browser has no per-row condition at all; the handler checks the name and answers with a sentence rather than being absent, and the SERVER decides what a file really is, since integriq's reader looks at the bytes and a `.msg` renamed `.eml` still parses as what it is. dossiq parses nothing itself: reading MS-CFB in two apps is two answers to one question and the one in integriq is tested. The original file is never moved or deleted, because it is the record and an archive that kept only the reading cannot answer a question about the bytes later on. dossiq scans nothing: the verdict is whatever `files_antivirus` recorded for the node, read through GET /api/files/{fileId}/scan, and an instance with no scanner reads Not scanned rather than clean (ADR-102). case-files-list-columns: Document type, Direction and Sender or recipient are row columns in the Columns chooser, off by default because DqCaseDocuments draws Document and Assessment only; the dossier listing carries `documentType` (the type's name) and `partyName` (the sender of an incoming document, the recipients of an outgoing one).",
+						"_dropNote": "files-dropped-on-the-list (boards DqCaseDocuments and DqCaseDocumentsDrag, design-system#148): `uploadButton` puts Add files beside the New menu as the primary button, `dropOverlay` draws Drop to add over the list while files are dragged onto it and announces it in a polite live region, `dropHint` puts Or drag files onto this list. under it. All three are nextcloud-vue CnFilesBrowser opt-ins (nextcloud-vue#1419) whose words, and their Dutch, come from the library: a label declared here would reach the component untranslated. The drop is never the only way in: the button stays, and the New menu keeps its upload entry. Carried since nextcloud-vue 2.77.0: the tabs widget renders this leaf bare, so the props reach CnFilesTab, which hands them to CnFilesBrowser.",
 						"props": {
 							"uploadButton": true,
 							"newMenu": false,
@@ -4022,7 +4022,7 @@
 									}
 								}
 							},
-							"_rowButtonNote": "DqZaakDocumenten: each document of a case type that reviews its documents (documentReview.enabled) shows its verdict (reviewVerdict from the dossier listing, open while unassessed) and Beoordelen, primary while open, opening the same DocumentAssessDialog as the header's Assess documents with that document chosen (rowProps documentId). On any other case (DqDocumentenBeheer) `when` is false and neither is drawn. Beoordelen follows the same rule as the review count: only a document under review carries a reviewVerdict, so a document the case drafts itself (the decision drafted from the case type's template) stays listed without it. Needs nc-vue feat/files-review-row-when and feat/files-row-button-visible-if-row; an older library draws the button nowhere once visibleIf.row is set.",
+							"_rowButtonNote": "DqCaseDocuments: each document of a case type that reviews its documents (documentReview.enabled) shows its verdict (reviewVerdict from the dossier listing, open while unassessed) and Beoordelen, primary while open, opening the same DocumentAssessDialog as the header's Assess documents with that document chosen (rowProps documentId). On any other case (DqManageDocuments) `when` is false and neither is drawn. Beoordelen follows the same rule as the review count: only a document under review carries a reviewVerdict, so a document the case drafts itself (the decision drafted from the case type's template) stays listed without it. Needs nc-vue feat/files-review-row-when and feat/files-row-button-visible-if-row; an older library draws the button nowhere once visibleIf.row is set.",
 							"linkedItemsUrl": "/apps/dossiq/api/cases/{objectId}/dossier/linked",
 							"rowDataUrl": "/apps/dossiq/api/cases/{objectId}/dossier",
 							"rowDataPath": "informatieobjecten",
@@ -4056,7 +4056,7 @@
 									"label": "Visible to",
 									"property": "accessExceptionNames",
 									"formatter": "visibleTo",
-									"_note": "DqDocumentenBeheer: who may see the document. Everyone on the case, unless the document carries an access exception (the dossier listing's accessExceptionNames), then the exception's people and groups."
+									"_note": "DqManageDocuments: who may see the document. Everyone on the case, unless the document carries an access exception (the dossier listing's accessExceptionNames), then the exception's people and groups."
 								},
 								{
 									"key": "documentType",
@@ -4126,7 +4126,7 @@
 								{ "when": "@context.caseType.documentReview.enabled", "fields": ["type", "size", "modified|longdate:year"] },
 								{ "fields": ["senderName", "modified|date"] }
 							],
-							"_secondLineNote": "Coordinator 24 Oct: both boards are right. A case that reviews its documents (DqZaakDocumenten) reads type, size and date under each name; any other case (DqDocumentenBeheer) the sender and date. `nameSecondary` stays for a library without `secondLine`.",
+							"_secondLineNote": "Coordinator 24 Oct: both boards are right. A case that reviews its documents (DqCaseDocuments) reads type, size and date under each name; any other case (DqManageDocuments) the sender and date. `nameSecondary` stays for a library without `secondLine`.",
 							"sideCardsPlacement": "page-side",
 							"bulkActions": [
 								{
@@ -4377,7 +4377,7 @@
 												"contact": "Contact"
 											}
 										},
-										"_labelsNote": "Board DqZaakBetrokkenen Partijen leads a person's details with their kind: \"Contact\" for a person, \"Organisatie\" for an organisation, \"Collega\" for a colleague or a Nextcloud user. Keyed by the link's partyKind, else its kind.",
+										"_labelsNote": "Board DqCaseParties Partijen leads a person's details with their kind: \"Contact\" for a person, \"Organisatie\" for an organisation, \"Collega\" for a colleague or a Nextcloud user. Keyed by the link's partyKind, else its kind.",
 										"_note": "people-on-the-case: everyone involved in THIS case, read as OpenRegister person links rather than raw `role` rows. A person is a Nextcloud user or a contact, linked in one of the case schema's declared role types (SyncCaseRoleVocabulary writes them from the instance's role types), and PersonLinkListener projects the link onto a `role` record, so the resolver, the mandate matrix and the routing rules read what they always read. The contacts integration renders the people grouped by role type with avatar, email, validity window and note, and its picker offers users and contacts; the object-list this replaced showed a roleType uuid and a participant string nobody could act on."
 									}
 								},
@@ -4426,12 +4426,12 @@
 													]
 												}
 											},
-											"_manageNote": "Board DqZaakBetrokkenen draws \"Partij toevoegen\" on this card. The picker searches residents (BSN lookup), organisations and colleagues (the colleague party schema, kind colleague, tied to a Nextcloud user); the role is one the case declares.",
+											"_manageNote": "Board DqCaseParties draws \"Partij toevoegen\" on this card. The picker searches residents (BSN lookup), organisations and colleagues (the colleague party schema, kind colleague, tied to a Nextcloud user); the role is one the case declares.",
 											"note": {
 												"from": "roles",
 												"field": "description"
 											},
-											"_noteNote": "Board DqZaakBetrokkenen draws a role line here (\"Gemachtigde namens Aannemersbedrijf Van Wijk B.V. · Awb 2:1\") and a details line under Partijen (\"Machtiging namens ...\"). The link note feeds Partijen; this card prints the role record's description, the field that describes the role assignment.",
+											"_noteNote": "Board DqCaseParties draws a role line here (\"Gemachtigde namens Aannemersbedrijf Van Wijk B.V. · Awb 2:1\") and a details line under Partijen (\"Machtiging namens ...\"). The link note feeds Partijen; this card prints the role record's description, the field that describes the role assignment.",
 											"rolesObjects": {
 												"register": "dossiq",
 												"schema": "role",
@@ -4443,7 +4443,7 @@
 												"primaryOnly": true
 											},
 											"representationUntil": "Authorisation until {date}",
-											"_representationUntilNote": "Board DqZaakBetrokkenen Rollen (design-system #811): a party that acts for another (role rows, representedParty) ends its row with a warning pill naming when its link ends (validUntil), \"Machtiging tot 31 dec\".",
+											"_representationUntilNote": "Board DqCaseParties Rollen (design-system #811): a party that acts for another (role rows, representedParty) ends its row with a warning pill naming when its link ends (validUntil), \"Machtiging tot 31 dec\".",
 											"roleLabels": {
 												"aanvrager": "Requester",
 												"gemachtigde": "Authorised representative",
@@ -5690,7 +5690,7 @@
 						"id": "case-synced-from-panel",
 						"type": "sections",
 						"title": "Synced from",
-						"_note": "Board integriq/IqGesynchroniseerdVan. Where this case came from, as integriq's synchronization knows it (GET /apps/integriq/api/provenance, integriq record-provenance-tab), under the reader's own rights on the case. The tab shows only for a case a synchronization wrote: its visibleWhen asks the same endpoint, so on an instance without integriq, or for a case made here, there is no tab rather than an empty one. ONE TAB, two sections, as every other group tab on this strip: the facts and the log for this record.",
+						"_note": "Board integriq/IqSynchronisedFrom. Where this case came from, as integriq's synchronization knows it (GET /apps/integriq/api/provenance, integriq record-provenance-tab), under the reader's own rights on the case. The tab shows only for a case a synchronization wrote: its visibleWhen asks the same endpoint, so on an instance without integriq, or for a case made here, there is no tab rather than an empty one. ONE TAB, two sections, as every other group tab on this strip: the facts and the log for this record.",
 						"content": {
 							"sections": [
 								{
@@ -5914,7 +5914,7 @@
 							"op": "eq",
 							"value": true
 						},
-						"_note": "tenders-run-on-the-tender-case-type 3.1, board DqAanbesteding: a tender worked on its case page (REQ-TND-CASE-01). A panel of the page grid, as the family plan is, shown on a case type that sets tenderChain (the aanbesteding package does): its lots as sub-cases, the questions and published answers, the bids, the evaluation ranked by the formula's total and the award dates. Not a tab: the tab strip holds the fifteen tabs of the handler's work and nothing domain-specific. Its panels are inline widget definitions, as in the other section panels. The simple profile places the same widgets as tabs and Overview cards.",
+						"_note": "tenders-run-on-the-tender-case-type 3.1, board DqTender: a tender worked on its case page (REQ-TND-CASE-01). A panel of the page grid, as the family plan is, shown on a case type that sets tenderChain (the aanbesteding package does): its lots as sub-cases, the questions and published answers, the bids, the evaluation ranked by the formula's total and the award dates. Not a tab: the tab strip holds the fifteen tabs of the handler's work and nothing domain-specific. Its panels are inline widget definitions, as in the other section panels. The simple profile places the same widgets as tabs and Overview cards.",
 						"content": {
 							"sections": [
 								{
@@ -5924,7 +5924,7 @@
 										"type": "object-list",
 										"title": "Lots",
 										"subtitle": "Each lot is a sub-case with bids and an award of its own",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-005 and board DqAanbesteding: the lots of a tender are its sub-cases (case.parentCase), so the list reads the cases that hang under this one and every row opens that lot's own case page. Shown on a case type that sets tenderChain.",
+										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-005 and board DqTender: the lots of a tender are its sub-cases (case.parentCase), so the list reads the cases that hang under this one and every row opens that lot's own case page. Shown on a case type that sets tenderChain.",
 										"content": {
 											"register": "dossiq",
 											"schema": "case",
@@ -6087,7 +6087,7 @@
 										"type": "object-list",
 										"title": "Evaluation",
 										"subtitle": "Every bid with the total its scoring formula gives, highest first",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqAanbesteding Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to.",
+										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to.",
 										"content": {
 											"register": "dossiq",
 											"schema": "evaluation",
@@ -6452,7 +6452,7 @@
 							"id": "assistant",
 							"label": "AI features",
 							"icon": "RobotOutline",
-							"_note": "ai-features-on-the-case-consume-hermiq REQ-AIC-02 to REQ-AIC-04, board DqZaakAssistent: the AI features this case type switched on, where each runs as hermiq answers it, a run on a case document with a refusal shown in words, and the report group with its near-duplicates. A `component:` tab and not a `widgets[]` one for the reason the Terms tab gives. An undeclared case type makes no call to hermiq: the panel reads the case type's declaration first.",
+							"_note": "ai-features-on-the-case-consume-hermiq REQ-AIC-02 to REQ-AIC-04, board DqCaseAssistant: the AI features this case type switched on, where each runs as hermiq answers it, a run on a case document with a refusal shown in words, and the report group with its near-duplicates. A `component:` tab and not a `widgets[]` one for the reason the Terms tab gives. An undeclared case type makes no call to hermiq: the panel reads the case type's declaration first.",
 							"component": "CaseAiFeaturesPanel"
 						},
 						{
@@ -8283,14 +8283,14 @@
 				"quickFilterPlacement": "toolbar",
 				"entitySource": "tasks",
 				"rowRoute": "TaskDetail",
-				"_filterLabelsNote": "The due-date range is one chip named as the board DqTaken draws it, \"Deadline: 1 tot en met 31 oktober\", also from a link (`/tasks?dueAt=2026-10-01..2026-10-31`). The sidebar field's own title, Due between, is the filter panel's wording.",
+				"_filterLabelsNote": "The due-date range is one chip named as the board DqTasks draws it, \"Deadline: 1 tot en met 31 oktober\", also from a link (`/tasks?dueAt=2026-10-01..2026-10-31`). The sidebar field's own title, Due between, is the filter panel's wording.",
 				"filterLabels": {
 					"dueAt": {
 						"label": "Due by"
 					}
 				},
 				"defaultFilters": { "dueAt": { "from": "@monthStart", "to": "@monthEnd" } },
-				"_defaultFiltersNote": "Board DqTaken opens on this month's deadlines, \"Deadline: 1 tot en met 31 oktober\", as a removable chip; a link that names a filter or a saved view wins. The chip's wording is filterLabels.dueAt (DQ-BOARDSCFG).",
+				"_defaultFiltersNote": "Board DqTasks opens on this month's deadlines, \"Deadline: 1 tot en met 31 oktober\", as a removable chip; a link that names a filter or a saved view wins. The chip's wording is filterLabels.dueAt (DQ-BOARDSCFG).",
 				"_sourceNote": "remove-casetask 2.2. The list is the ENGINE's task inbox, not OpenRegister objects over a `caseTask` schema, so `register`, `schema` and `extend` are gone rather than left behind as config nothing reads. `rowRoute` is what keeps the page dossiq's: the source's own `openRow` calls window.location.assign on OpenRegister's task page, and a `row-click` listener cannot recover a navigation that has already left the app, which is why nextcloud-vue#1063 added the prop. `columns` is deliberately ABSENT. The source supplies six, with state and priority as badges whose colour maps are built from the same t() calls as their labels, so the lookup holds in every locale; reproducing that here to rename one header would be a divergent copy of the thing this change removes, and if the wording matters it belongs upstream as a label override. TWO VISIBLE DELTAS, both deliberate: the case column's header now reads Subject, and the Team column is gone because the engine models candidate groups as a LIST and has no single assigneeGroup to read.",
 				"allowSavedViews": true,
 				"savedViewsShareGroups": "mine",
@@ -8697,7 +8697,7 @@
 							},
 							"ruleAbove": true,
 							"chevron": false,
-							"_rowsNote": "Board DqDagAfsluiten Vandaag vastgelegd: a 24px green done mark, then the kind pill, the linked title and the case meta on one line, the note under it in the normal ink, each row ruled above (nextcloud-vue headLine, iconTile size/tone).",
+							"_rowsNote": "Board DqCloseDay Vandaag vastgelegd: a 24px green done mark, then the kind pill, the linked title and the case meta on one line, the note under it in the normal ink, each row ruled above (nextcloud-vue headLine, iconTile size/tone).",
 							"rowRouteField": "routeName",
 							"rowIdField": "routeId",
 							"headerCount": true,
@@ -8710,7 +8710,7 @@
 						"type": "stat-grid",
 						"title": "Your day",
 						"titleTone": "side",
-						"_note": "DqDagAfsluiten's Uw dag: the day's figures two to a row in one card. Opened and Notes recorded read the server's day; Hours reads humaniq's own day summary of the reader's entries (dossiq keeps no hours of its own, ADR-011) and is left out when humaniq is not installed or does not answer the summary yet. The board's fourth figure, Klaar te zetten, counts notes typed in the browser and is not drawn yet.",
+						"_note": "DqCloseDay's Uw dag: the day's figures two to a row in one card. Opened and Notes recorded read the server's day; Hours reads humaniq's own day summary of the reader's entries (dossiq keeps no hours of its own, ADR-011) and is left out when humaniq is not installed or does not answer the summary yet. The board's fourth figure, Klaar te zetten, counts notes typed in the browser and is not drawn yet.",
 						"content": {
 							"columns": 2,
 							"endpointSource": {
@@ -8788,7 +8788,7 @@
 						"id": "eod-ready",
 						"type": "text",
 						"title": "Ready for today?",
-						"_note": "DqDagAfsluiten draws Ready for today? as its own card after Recorded today; the notes list puts its Cancel / Close out your day pair at this card's foot (noteAction.recordAll.placement, nextcloud-vue). Without that library the list keeps the block under its rows.",
+						"_note": "DqCloseDay draws Ready for today? as its own card after Recorded today; the notes list puts its Cancel / Close out your day pair at this card's foot (noteAction.recordAll.placement, nextcloud-vue). Without that library the list keeps the block under its rows.",
 						"content": {
 							"contentMode": "markdown",
 							"text": "The button records every note you filled in on its own case or task. An item without a note stays open and is back in My work tomorrow."
@@ -8883,7 +8883,7 @@
 			"route": "/tasks/:id",
 			"type": "detail",
 			"title": "Task",
-			"_note": "The task page (DqTaak) over OpenRegister's task ENGINE, as a manifest detail page on `entitySource: \"tasks\"` (task-page-on-the-manifest). It replaced TaskDetailView, the custom view it was while a detail page could not read an engine task. THE ROUTE AND THE PAGE ID ARE UNCHANGED: `/tasks/:id` and `TaskDetail`, so notification links and bookmarks still resolve. The library reads the task (GET /api/flow-tasks/{uuid}), offers the engine's verbs read off the task (Finish, Pick up or Hand back, Edit, Cancel task in the menu; none on a finished task; Edit opens a form for the title, description, due date and priority, saved through the engine's PATCH, which decides who may) and shows a refusal with the engine's message as-is; Finish goes through dossiq's own completion route (`verbEndpoints`), which checks the case type's form and effects before the engine completes the task. The checklist is the library `checklist` widget, ticked through the engine. The notes, appointments and history are the library cards reading the task's own engine endpoints (`source: {kind: flow-task}`: the `notes` integration, `events` and `audit-trail`), and the waiting-case card is the library `notice` with a link to the case. The case card is the library `facts` widget reading the case through `source`. The state pill uses dossiq's words (\"In execution\"); the priority pill shows only for high and urgent. Engine tasks have NO unified-search provider: the engine's tasks live in their own table and no deep-link shape addresses them. There is no version-history tab: an engine task is not an object and nothing writes a version of it.",
+			"_note": "The task page (DqTask) over OpenRegister's task ENGINE, as a manifest detail page on `entitySource: \"tasks\"` (task-page-on-the-manifest). It replaced TaskDetailView, the custom view it was while a detail page could not read an engine task. THE ROUTE AND THE PAGE ID ARE UNCHANGED: `/tasks/:id` and `TaskDetail`, so notification links and bookmarks still resolve. The library reads the task (GET /api/flow-tasks/{uuid}), offers the engine's verbs read off the task (Finish, Pick up or Hand back, Edit, Cancel task in the menu; none on a finished task; Edit opens a form for the title, description, due date and priority, saved through the engine's PATCH, which decides who may) and shows a refusal with the engine's message as-is; Finish goes through dossiq's own completion route (`verbEndpoints`), which checks the case type's form and effects before the engine completes the task. The checklist is the library `checklist` widget, ticked through the engine. The notes, appointments and history are the library cards reading the task's own engine endpoints (`source: {kind: flow-task}`: the `notes` integration, `events` and `audit-trail`), and the waiting-case card is the library `notice` with a link to the case. The case card is the library `facts` widget reading the case through `source`. The state pill uses dossiq's words (\"In execution\"); the priority pill shows only for high and urgent. Engine tasks have NO unified-search provider: the engine's tasks live in their own table and no deep-link shape addresses them. There is no version-history tab: an engine task is not an object and nothing writes a version of it.",
 			"config": {
 				"entitySource": "tasks",
 				"documentationUrl": "https://dossiq.conduction.nl",
@@ -8993,7 +8993,7 @@
 						"id": "task-question",
 						"type": "task-form",
 						"title": "Question from the flow",
-						"_note": "DqTaak Vraag uit de flow: the form the task's flow step declares, shown only on a task that has one. No `draft` yet: OpenRegister has no draft route for a flow task, so Save as provisional stays away until it does (R20/DQ2-C/FOR-SIG.md).",
+						"_note": "DqTask Vraag uit de flow: the form the task's flow step declares, shown only on a task that has one. No `draft` yet: OpenRegister has no draft route for a flow task, so Save as provisional stays away until it does (R20/DQ2-C/FOR-SIG.md).",
 						"visibleWhen": { "field": "form.kind", "op": "notEmpty" }
 					},
 					{
@@ -9225,7 +9225,7 @@
 							"field": "runUuid",
 							"op": "notEmpty"
 						},
-						"_note": "Board DqTaak Wat deze taak tegenhoudt: the status the case moves to once this task is done (GET /api/cases/{id}/next-status, the case type's next status, read under the user's rights) and since when the flow has waited on it (the task's created date).",
+						"_note": "Board DqTask Wat deze taak tegenhoudt: the status the case moves to once this task is done (GET /api/cases/{id}/next-status, the case type's next status, read under the user's rights) and since when the flow has waited on it (the task's created date).",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/cases/@object.objectUuid/next-status"
@@ -9382,21 +9382,21 @@
 			"route": "/doorlooptijd",
 			"type": "dashboard",
 			"title": "Lead time",
-			"_note": "Processing time as drawn on the DqDoorlooptijd board: four figures, the average per month and the share within the norm per case type, read from /api/doorlooptijd/metrics (its `summary` block), then the four compliance charts, the deadline list of one configured case type, the cases at risk and the breakdown, which read /api/reports/processing-time (one `view` per widget; the server shapes every figure, the browser no longer loads every case). The period and case type filters write the workspace, which both halves read.",
+			"_note": "Processing time as drawn on the DqLeadTime board: four figures, the average per month and the share within the norm per case type, read from /api/doorlooptijd/metrics (its `summary` block), then the four compliance charts, the deadline list of one configured case type, the cases at risk and the breakdown, which read /api/reports/processing-time (one `view` per widget; the server shapes every figure, the browser no longer loads every case). The period and case type filters write the workspace, which both halves read.",
 			"config": {
 				"gridMargin": 10,
 				"_gridMarginNote": "10px: the board spaces this page's cards 20px apart, GridStack's default 12 drew them 24 apart (and 357px wide in a row of three, the board 360).",
-				"_headerNote": "Board DqDoorlooptijd's header has no Actions menu and no way back to the dashboard beside the menu's own Dashboard entry. The case type filter stays: it is how this page narrows to one case type. There is no in-page Edit button: changing the layout is buildiq's, under the buildiq button (Ruben, 18 Oct).",
+				"_headerNote": "Board DqLeadTime's header has no Actions menu and no way back to the dashboard beside the menu's own Dashboard entry. The case type filter stays: it is how this page narrows to one case type. There is no in-page Edit button: changing the layout is buildiq's, under the buildiq button (Ruben, 18 Oct).",
 				"allowEdit": false,
 				"showActionsMenu": false,
 				"appId": "dossiq",
 				"pageId": "Doorlooptijd",
 				"showWidgetActions": false,
 				"gridFloat": false,
-				"_granularityNote": "Board DqDoorlooptijd: Maand, Kwartaal and Jaar group the averages per month, quarter or year over a one-year window; they do not shorten the window (Ruben, 21 Oct). The window is the endpoint default, twelve months. The monthly chart sends the grouping as `granularity`.",
-				"_pageFiltersNote": "The case type choice sits on the description line, before the period group, as the DqDoorlooptijd board draws it (\"alle zaaktypen\"). Only case types that declare a processing deadline are offered: a type without one gives a dashboard that can say nothing. Clearing it reads every case type.",
+				"_granularityNote": "Board DqLeadTime: Maand, Kwartaal and Jaar group the averages per month, quarter or year over a one-year window; they do not shorten the window (Ruben, 21 Oct). The window is the endpoint default, twelve months. The monthly chart sends the grouping as `granularity`.",
+				"_pageFiltersNote": "The case type choice sits on the description line, before the period group, as the DqLeadTime board draws it (\"alle zaaktypen\"). Only case types that declare a processing deadline are offered: a type without one gives a dashboard that can say nothing. Clearing it reads every case type.",
 				"description": "{filter.period}",
-				"_descriptionNote": "Board DqDoorlooptijd opens the line with the period it reports on (\"januari tot en met september 2026 ·\"). The window is fixed at twelve months, the endpoints' default, so the period filter draws no control (control none, nextcloud-vue page-filter-without-control) and the description names its months.",
+				"_descriptionNote": "Board DqLeadTime opens the line with the period it reports on (\"januari tot en met september 2026 ·\"). The window is fixed at twelve months, the endpoints' default, so the period filter draws no control (control none, nextcloud-vue page-filter-without-control) and the description names its months.",
 				"pageFilters": [
 					{
 						"key": "period",
@@ -9436,7 +9436,7 @@
 						]
 					}
 				],
-				"_headerActionsNote": "Board DqDoorlooptijd Downloaden: the figures this page shows, per case type and month (closed cases, average days, share within the norm), for the chosen period and case type, as CSV from the metrics endpoint (format=csv). Same audience as the page: the endpoint refuses a reader outside it.",
+				"_headerActionsNote": "Board DqLeadTime Downloaden: the figures this page shows, per case type and month (closed cases, average days, share within the norm), for the chosen period and case type, as CSV from the metrics endpoint (format=csv). Same audience as the page: the endpoint refuses a reader outside it.",
 				"headerActions": [
 					{
 						"id": "download-processing-time",
@@ -9596,7 +9596,7 @@
 									"label": "norm {value} days"
 								}
 							],
-							"_heightNote": "233px, so the card is DqDoorlooptijd's 352px (r33: 250 drew 369), in a tile sized to its content (layout sizeToContent), so the card is the board's 352px and nothing is cut off or scrolls. A pinned height in a fixed gridHeight 4 tile was cut off.",
+							"_heightNote": "233px, so the card is DqLeadTime's 352px (r33: 250 drew 369), in a tile sized to its content (layout sizeToContent), so the card is the board's 352px and nothing is cut off or scrolls. A pinned height in a fixed gridHeight 4 tile was cut off.",
 							"height": 233,
 							"footnote": "Chart from the OpenRegister analysis layer. Dossiq works out the norm and what counts as within it.",
 							"endpointSource": {
@@ -9869,7 +9869,7 @@
 							"value": true
 						},
 						"_rolesNote": "widget-roles-declared REQ-WRD-01. Throughput against the statutory term, per case type and per team: a figure about how the TEAM is performing rather than about any case a handler is working on. Declared for the audience that already holds the endpoint behind it, and enforced on the read, so a handler does not receive the numbers and then have them hidden in the browser.",
-						"_note": "Board DqDoorlooptijd draws the four compliance charts as small cards in one card, three to a row, with the norm explained under them. The charts keep their own definitions and visibility; this card names them. DEPENDS ON nextcloud-vue feature/sections-card-grid (sections `columns` and `footnote`).",
+						"_note": "Board DqLeadTime draws the four compliance charts as small cards in one card, three to a row, with the norm explained under them. The charts keep their own definitions and visibility; this card names them. DEPENDS ON nextcloud-vue feature/sections-card-grid (sections `columns` and `footnote`).",
 						"type": "sections",
 						"title": "Compliance",
 						"subtitle": "Within the norm per case type, the distribution of the processing time, the SLA trend per month and the throughput",
@@ -9897,7 +9897,7 @@
 						"_rolesNote": "widget-roles-declared REQ-WRD-01. Throughput against the statutory term, per case type and per team: a figure about how the TEAM is performing rather than about any case a handler is working on. Declared for the audience that already holds the endpoint behind it, and enforced on the read, so a handler does not receive the numbers and then have them hidden in the browser.",
 						"type": "object-table",
 						"title": "Woo statutory deadlines",
-						"_caseTypeNote": "The case type is configuration: this table is the at-risk table narrowed to one case type (by id or slug) with threshold 0.5, so it lists the open cases of that type in the second half of their statutory term with their countdown, as DqDoorlooptijd draws them (Kritiek and Risico, no Op schema rows). It replaces selecting cases whose case-type TITLE contains a word.",
+						"_caseTypeNote": "The case type is configuration: this table is the at-risk table narrowed to one case type (by id or slug) with threshold 0.5, so it lists the open cases of that type in the second half of their statutory term with their countdown, as DqLeadTime draws them (Kritiek and Risico, no Op schema rows). It replaces selecting cases whose case-type TITLE contains a word.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/reports/processing-time",
@@ -10194,7 +10194,7 @@
 				"appId": "dossiq",
 				"pageId": "ProcessMiningDashboard",
 				"showWidgetActions": false,
-				"_headerActionsNote": "Board DqProcesanalyse Downloaden: the days per phase per case type the matrix shows, in the statistic the page shows (mean or median) and for its case type, as CSV from the report endpoint (format=csv). Same audience as the page: the endpoint refuses a reader outside it.",
+				"_headerActionsNote": "Board DqProcessAnalysis Downloaden: the days per phase per case type the matrix shows, in the statistic the page shows (mean or median) and for its case type, as CSV from the report endpoint (format=csv). Same audience as the page: the endpoint refuses a reader outside it.",
 				"headerActions": [
 					{
 						"id": "download-process-analysis",
@@ -10214,7 +10214,7 @@
 					}
 				],
 				"description": "Case status history {filter.period}",
-				"_statisticNote": "Board DqProcesanalyse: the description line carries the Gemiddeld / Mediaan switch, a group named Maat (Measure). The report answers both (`phaseDays.mean` and `phaseDays.median`), and the days-per-phase matrix reads the one the switch names through `@workspace.statistic` in its responsePath.",
+				"_statisticNote": "Board DqProcessAnalysis: the description line carries the Gemiddeld / Mediaan switch, a group named Maat (Measure). The report answers both (`phaseDays.mean` and `phaseDays.median`), and the days-per-phase matrix reads the one the switch names through `@workspace.statistic` in its responsePath.",
 				"pageFilters": [
 					{
 						"key": "statistic",
@@ -10753,7 +10753,7 @@
 							]
 						},
 						"_rolesNote": "widget-roles-declared REQ-WRD-01, as the other cards on this page: complaint figures per category, department and channel judge how the gemeente serves people.",
-						"_complaintPatternsNote": "Board DqProcesanalyse \"Klachten: terugkerende patronen\" (complaint-management, frequency analysis): the last full quarter against the one before. GET /api/complaints/patterns is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does none of these cards is drawn. It never carries the per-employee threshold alert, which goes only to the hr coordinator and the department head.",
+						"_complaintPatternsNote": "Board DqProcessAnalysis \"Klachten: terugkerende patronen\" (complaint-management, frequency analysis): the last full quarter against the one before. GET /api/complaints/patterns is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does none of these cards is drawn. It never carries the per-employee threshold alert, which goes only to the hr coordinator and the department head.",
 						"type": "stat-grid",
 						"title": "Complaints: recurring patterns",
 						"content": {
@@ -11856,10 +11856,10 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "lhsRecommendation",
-				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqHandhaving draws no Follow control. Whoever follows the case hears about it there.",
+				"_followNote": "An enforcement advice is a calculated record on a case, not work to follow: board DqEnforcement draws no Follow control. Whoever follows the case hears about it there.",
 				"follow": false,
 				"stageField": "finalIntervention",
-				"_primaryActionByStageNote": "DqHandhaving: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code.",
+				"_primaryActionByStageNote": "DqEnforcement: the Wat nu? card's button is the act the advice asks for next. A penalty order or administrative enforcement starts with the pre-announcement, a warning or remedial action with the warning letter. Both are a letter for the case from the template library (generate-document's composer), so nothing here is procedure code.",
 				"primaryActionByStage": {
 					"warning": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
 					"herstelactie": { "id": "lhs-draft-warning", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the warning", "props": { "caseId": "@object.case", "open": true } },
@@ -11868,7 +11868,7 @@
 					"bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } },
 					"pv_plus_bestuursdwang": { "id": "lhs-draft-pre-announcement", "type": "open-modal", "target": "GenerateDocumentDialog", "label": "Draft the pre-announcement", "props": { "caseId": "@object.case", "open": true } }
 				},
-				"_nextStepNote": "DqHandhaving Wat nu?: the next act follows from the intervention the advice settles on (finalIntervention). A penalty order or administrative enforcement starts with a pre-announcement and a two-week period for a view; a warning or remedial action starts with the letter.",
+				"_nextStepNote": "DqEnforcement Wat nu?: the next act follows from the intervention the advice settles on (finalIntervention). A penalty order or administrative enforcement starts with a pre-announcement and a two-week period for a view; a warning or remedial action starts with the letter.",
 				"nextStep": {
 					"field": "finalIntervention",
 					"stages": {
@@ -11964,8 +11964,8 @@
 						}
 					}
 				},
-				"_note": "ASSESSMENT-RECORD archetype (a per-case LHS intervention recommendation derived from an lhsMatrix), ADR-062 round 2. No comms/documents, no child schemas. The 13-field schema splits into two genuinely distinct groups: 'Recommendation' (the matrix inputs and outcome — case, inspection, ernst, gedrag, actorType, matrixVersion, recommendedInterventie, recommendedBy) and 'Override & final' (the accountability-bearing deviation fields — finalIntervention, override, overrideJustification, overrideBy, overrideAuthority), both side cards as board DqHandhaving draws them, under the Case and Violation class cards; the main column holds the matrix and the violation. No status lifecycle field and no content leaves. Audit history is a sidebar tab.",
-				"_typePillNote": "DqHandhaving: the header pill names the advice the matrix gives (\"Last onder dwangsom\"); the intervention applied after a deviation is in the Wat nu? card and the Override & final card.",
+				"_note": "ASSESSMENT-RECORD archetype (a per-case LHS intervention recommendation derived from an lhsMatrix), ADR-062 round 2. No comms/documents, no child schemas. The 13-field schema splits into two genuinely distinct groups: 'Recommendation' (the matrix inputs and outcome — case, inspection, ernst, gedrag, actorType, matrixVersion, recommendedInterventie, recommendedBy) and 'Override & final' (the accountability-bearing deviation fields — finalIntervention, override, overrideJustification, overrideBy, overrideAuthority), both side cards as board DqEnforcement draws them, under the Case and Violation class cards; the main column holds the matrix and the violation. No status lifecycle field and no content leaves. Audit history is a sidebar tab.",
+				"_typePillNote": "DqEnforcement: the header pill names the advice the matrix gives (\"Last onder dwangsom\"); the intervention applied after a deviation is in the Wat nu? card and the Override & final card.",
 				"typePill": {
 					"field": "recommendedIntervention",
 					"labels": {
@@ -12022,7 +12022,7 @@
 						"id": "side-classification",
 						"type": "facts",
 						"title": "Violation class",
-						"_note": "DqHandhaving Classificatie: the classification as matrix codes, the behaviour row (1-4) and the consequence column (A-D) of the LHS matrix, and the cell they meet in out of the matrix's 16. The matrix version follows as a muted line.",
+						"_note": "DqEnforcement Classificatie: the classification as matrix codes, the behaviour row (1-4) and the consequence column (A-D) of the LHS matrix, and the cell they meet in out of the matrix's 16. The matrix version follows as a muted line.",
 						"content": {
 							"fields": [
 								{
@@ -12098,7 +12098,7 @@
 						"id": "side-recommendation",
 						"type": "facts",
 						"title": "Recommendation",
-						"_note": "DqHandhaving Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads.",
+						"_note": "DqEnforcement Aanbeveling: the matrix inputs and the intervention it prescribes, as the side card the board draws. Deviating goes through the header's Deviate with a reason, so the card only reads.",
 						"content": {
 							"fields": [
 								{
@@ -12181,7 +12181,7 @@
 						"id": "side-override",
 						"type": "facts",
 						"title": "Override & final",
-						"_note": "DqHandhaving Afwijking en definitief: the intervention actually applied and, when it deviates, who decided it under which authority and why. The labels are long for a side card, so each stands above its value (`columns: 1`).",
+						"_note": "DqEnforcement Afwijking en definitief: the intervention actually applied and, when it deviates, who decided it under which authority and why. The labels are long for a side card, so each stands above its value (`columns: 1`).",
 						"content": {
 							"columns": 1,
 							"fields": [
@@ -12234,7 +12234,7 @@
 						"type": "audit-trail",
 						"title": "Record history",
 						"icon": "History",
-						"_note": "DqHandhaving Historie: what happened to the advice, the action on one line and who and when under it. Opening the advice is not an event.",
+						"_note": "DqEnforcement Historie: what happened to the advice, the action on one line and who and when under it. Opening the advice is not an event.",
 						"content": {
 							"layout": "stacked",
 							"density": "compact",
@@ -12255,7 +12255,7 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqHandhaving De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
 								"register": "dossiq",
@@ -12299,7 +12299,7 @@
 						"subtitle": "The chosen cell is outlined",
 						"icon": "TableLarge",
 						"_typeNote": "A detail page passes the chart its content keys as props, and the chart takes its kind as `type`; `chartKind` is the dashboard dispatcher's name for it. Without `type` the chart drew an empty area chart.",
-						"_note": "DqHandhaving: the LHS matrix the advice was calculated with, read from the lhsMatrix record of the advice's matrixVersion and no other (no matrix rather than one the advice was not calculated with), sliced to the advice's actor type, with the advised cell outlined. The matrix is register data each municipality keeps, never a fixed table in this manifest (nextcloud-vue #1747).",
+						"_note": "DqEnforcement: the LHS matrix the advice was calculated with, read from the lhsMatrix record of the advice's matrixVersion and no other (no matrix rather than one the advice was not calculated with), sliced to the advice's actor type, with the advised cell outlined. The matrix is register data each municipality keeps, never a fixed table in this manifest (nextcloud-vue #1747).",
 						"content": {
 							"chartKind": "matrix",
 							"type": "matrix",
@@ -12389,7 +12389,7 @@
 						}
 					}
 				],
-				"_gridFloatNote": "DqHandhaving: both cards end at their content and the violation card sits the card gap under the matrix, so the grid packs upward.",
+				"_gridFloatNote": "DqEnforcement: both cards end at their content and the violation card sits the card gap under the matrix, so the grid packs upward.",
 				"gridFloat": false,
 				"layout": [
 					{
@@ -12445,7 +12445,7 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "supplierUser",
-				"_pageTabsNote": "Board DqContracten: Contracts, Suppliers and Portal accounts are one set of tabs. Portal accounts shows only to an admin (the tab is hidden, this page refuses others), so it carries no count on the procurement pages: a hidden tab's count is still requested.",
+				"_pageTabsNote": "Board DqContracts: Contracts, Suppliers and Portal accounts are one set of tabs. Portal accounts shows only to an admin (the tab is hidden, this page refuses others), so it carries no count on the procurement pages: a hidden tab's count is still requested.",
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -13047,7 +13047,7 @@
 					}
 				],
 				"widgetsSection": {
-					"_note": "pipelinq kcc-report-top-occupancy-forecast-export, board DqRapportages: the KCC report read from pipelinq's reporting routes, drawn under the report cards. Dossiq counts nothing here (Ruben, 6 Nov). The tiles read /kpis and the channel bars /channels for the period; the top 10, occupancy and forecast also take the channel and employee filters. Not yet drawn: the Team filter (pipelinq exposes no list of its teams, which are Nextcloud groups).",
+					"_note": "pipelinq kcc-report-top-occupancy-forecast-export, board DqReports: the KCC report read from pipelinq's reporting routes, drawn under the report cards. Dossiq counts nothing here (Ruben, 6 Nov). The tiles read /kpis and the channel bars /channels for the period; the top 10, occupancy and forecast also take the channel and employee filters. Not yet drawn: the Team filter (pipelinq exposes no list of its teams, which are Nextcloud groups).",
 					"title": "KCC volume and SLA",
 					"description": "For team leads: how customer contact is going and what capacity next week needs",
 					"requiresApp": "pipelinq",
@@ -13393,7 +13393,7 @@
 			"route": "/features-roadmap",
 			"type": "roadmap",
 			"title": "Features and roadmap",
-			"_note": "The library roadmap page in its board look (DqFunctionaliteiten): groups per category, a segmented status filter and a notice that links to how dossiq compares on its public site. Each feature in docs/features.json names its group with `category`.",
+			"_note": "The library roadmap page in its board look (DqFeatures): groups per category, a segmented status filter and a notice that links to how dossiq compares on its public site. Each feature in docs/features.json names its group with `category`.",
 			"config": {
 				"documentationUrl": "https://dossiq.conduction.nl",
 				"categories": {
@@ -13431,11 +13431,11 @@
 			"route": "/termijn-dashboard",
 			"type": "dashboard",
 			"title": "Deadline monitoring",
-			"_note": "Deadline monitoring as drawn on the DqTermijnen board: five figures, the share decided on time per case type, the notices of default, then the quarterly report and the annual penalty audit. The figures come from /api/deadlines/dashboard/kpi, which counts the running terms and penalties server side; the notices are a register list.",
+			"_note": "Deadline monitoring as drawn on the DqDeadlines board: five figures, the share decided on time per case type, the notices of default, then the quarterly report and the annual penalty audit. The figures come from /api/deadlines/dashboard/kpi, which counts the running terms and penalties server side; the notices are a register list.",
 			"config": {
 				"gridMargin": 10,
 				"_gridMarginNote": "10px: the board spaces this page's cards 20px apart, GridStack's default 12 drew them 24 apart (and 357px wide in a row of three, the board 360).",
-				"_headerNote": "Board DqTermijnen's header row is Quarterly report, the buildiq square and Register notice of default, with no Actions menu. There is no in-page Edit button: changing the layout is buildiq's, under the buildiq button (Ruben, 18 Oct).",
+				"_headerNote": "Board DqDeadlines's header row is Quarterly report, the buildiq square and Register notice of default, with no Actions menu. There is no in-page Edit button: changing the layout is buildiq's, under the buildiq button (Ruben, 18 Oct).",
 				"allowEdit": false,
 				"gridFloat": false,
 				"showActionsMenu": false,
@@ -13443,7 +13443,7 @@
 				"pageId": "TermijnDashboard",
 				"showWidgetActions": false,
 				"description": "{today|week} · all teams",
-				"_reportsNote": "Board DqTermijnen draws the quarterly report and the annual audit each with its own form in the card: a quarter field with Load report, a year field with Load audit (Ruben, 21 Oct: the page follows the board). Each card is a sections widget holding a workspace-filter input (DEPENDS ON nextcloud-vue feat/workspace-filter-input and feature/sections-card-grid) and the table it drives; the input writes `@workspace.quarter` or `@workspace.year` when loaded, seeded with the current one.",
+				"_reportsNote": "Board DqDeadlines draws the quarterly report and the annual audit each with its own form in the card: a quarter field with Load report, a year field with Load audit (Ruben, 21 Oct: the page follows the board). Each card is a sections widget holding a workspace-filter input (DEPENDS ON nextcloud-vue feat/workspace-filter-input and feature/sections-card-grid) and the table it drives; the input writes `@workspace.quarter` or `@workspace.year` when loaded, seeded with the current one.",
 				"widgets": [
 					{
 						"id": "deadline-report-running",
@@ -13736,14 +13736,14 @@
 						},
 						"subtitle": "Awb 4:17 and 4:18",
 						"_actionsNote": "notice-of-default-from-the-case REQ-ING-CASE-02: a definitive amount is prepared for payout from its row, through the payout route (prepareNoticePayout opens PayoutPrepareDialog with the row). visibleWhen keeps it on rows ready for payout where the widget forwards it (nextcloud-vue#2020); the handler opens nothing on any other row.",
-						"_noticesNote": "DqTermijnen draws one row per notice of default: the case (opens it), when it came in, the assessment, the penalty it started and where that money stands. GET /api/deadlines/notices joins notice, term, case and penalty calculation (NoticeOfDefaultRows); a fixed penalty is ready for payout until one is prepared, then reads the payout's status (prepared, signal sent, paid, rejected, on hold), a running one is not fixed yet, a notice without a penalty is not applicable (nextcloud-vue column emptyLabel)."
+						"_noticesNote": "DqDeadlines draws one row per notice of default: the case (opens it), when it came in, the assessment, the penalty it started and where that money stands. GET /api/deadlines/notices joins notice, term, case and penalty calculation (NoticeOfDefaultRows); a fixed penalty is ready for payout until one is prepared, then reads the payout's status (prepared, signal sent, paid, rejected, on hold), a running one is not fixed yet, a notice without a penalty is not applicable (nextcloud-vue column emptyLabel)."
 					},
 					{
 						"id": "deadline-report-open-age",
 						"roles": ["controllers", "beheerders", "admin"],
 						"visibleWhen": { "endpoint": "/apps/dossiq/api/dashboard/widget-visibility", "field": "visible.deadline-report-open-age", "op": "eq", "value": true },
 						"_rolesNote": "widget-roles-declared REQ-WRD-01, as the other cards on this page.",
-						"_note": "Board DqTermijnen \"Leeftijd van de open werkvoorraad per status\" (REQ-TERM-069): GET /api/deadlines/reports/open-workload-age, read live over open cases only. The board's oldest case number is not in the answer; the column reads the oldest age.",
+						"_note": "Board DqDeadlines \"Leeftijd van de open werkvoorraad per status\" (REQ-TERM-069): GET /api/deadlines/reports/open-workload-age, read live over open cases only. The board's oldest case number is not in the answer; the column reads the oldest age.",
 						"type": "object-table",
 						"title": "Age of the open workload per status",
 						"subtitle": "Now",
@@ -13767,7 +13767,7 @@
 						"roles": ["controllers", "beheerders", "admin"],
 						"visibleWhen": { "endpoint": "/apps/dossiq/api/dashboard/widget-visibility", "field": "visible.deadline-report-first-response", "op": "eq", "value": true },
 						"_rolesNote": "widget-roles-declared REQ-WRD-01, as the other cards on this page.",
-						"_note": "Board DqTermijnen \"Eerste reactie\" (term-configuration-beyond-the-case-type, row 8.24): GET /api/deadlines/reports/first-response counts what was stored on the cases. It reads every case, not this quarter: the route takes no period yet.",
+						"_note": "Board DqDeadlines \"Eerste reactie\" (term-configuration-beyond-the-case-type, row 8.24): GET /api/deadlines/reports/first-response counts what was stored on the cases. It reads every case, not this quarter: the route takes no period yet.",
 						"type": "stat-grid",
 						"title": "First response",
 						"subtitle": "Case types with a term for the first response",
@@ -13857,7 +13857,7 @@
 							],
 							"emptyText": "No term is running"
 						},
-						"_endingFirstNote": "Board DqTermijnen \"Verloopt het eerst\" (termijn-reporting): the running terms that end first, with the share of the term that has passed and the days left. GET /api/deadlines/ending-first is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does the card is not drawn, so the page never shows a card whose source is missing."
+						"_endingFirstNote": "Board DqDeadlines \"Verloopt het eerst\" (termijn-reporting): the running terms that end first, with the share of the term that has passed and the days left. GET /api/deadlines/ending-first is SIG's (R20/DQB-C/FOR-SIG.md) and answers `available: true`; until it does the card is not drawn, so the page never shows a card whose source is missing."
 					},
 					{
 						"id": "deadline-report-quarterly",
@@ -13973,7 +13973,7 @@
 							"op": "eq",
 							"value": true
 						},
-						"_note": "Board DqTermijnen: the line under the quarterly table, \"Kwartaal 3 van 2026: 72 zaken beslist, 67 binnen de wettelijke of verlengde termijn (93 %).\" One row the report adds (`summaryRows`), empty when nothing in the quarter was decided.",
+						"_note": "Board DqDeadlines: the line under the quarterly table, \"Kwartaal 3 van 2026: 72 zaken beslist, 67 binnen de wettelijke of verlengde termijn (93 %).\" One row the report adds (`summaryRows`), empty when nothing in the quarter was decided.",
 						"type": "record-list",
 						"content": {
 							"endpointSource": {
@@ -14304,6 +14304,34 @@
 					"identifier",
 					"handlingModel",
 					"processingDeadline",
+					{
+						"key": "steps",
+						"label": "Steps",
+						"aggregate": {
+							"schema": "statusType",
+							"op": "list",
+							"field": "name",
+							"sort": "order",
+							"where": {
+								"caseType": "@self.id"
+							}
+						}
+					},
+					{
+						"key": "fee",
+						"label": "Fee",
+						"formatter": "currency",
+						"_note": "The fee is the default of the case type's property in the group Kosten (the packages' fee group), whatever the field is called (inschrijfvergoeding, prijs).",
+						"aggregate": {
+							"schema": "propertyDefinition",
+							"op": "max",
+							"field": "defaultValue",
+							"where": {
+								"caseType": "@self.id",
+								"group": "Kosten"
+							}
+						}
+					},
 					"confidentiality",
 					"isDraft",
 					{
@@ -14318,9 +14346,20 @@
 					"validFrom",
 					"validUntil"
 				],
-				"_shippedNote": "admin-tabs-carry-the-settings-board-blocks 2.4 (board DqZaaktypen): a case type a case definition package placed carries `shipped: true` and its `package` (2.3); a copy, or one the organisation made, carries `shipped: false`. The Origin column reads Shipped (as a pill) or Own, and the Shipped chip lists the current version of every shipped case type. Not counted: the board counts All, Published and Draft only.",
+				"_shippedNote": "admin-tabs-carry-the-settings-board-blocks 2.4 (board DqCaseTypes): a case type a case definition package placed carries `shipped: true` and its `package` (2.3); a copy, or one the organisation made, carries `shipped: false`. The Origin column reads Shipped (as a pill) or Own, and the Shipped chip lists the current version of every shipped case type. Not counted: the board counts All, Published and Draft only.",
+				"_rowGroupsNote": "DqCaseTypes: one section per package that placed the case types (caseType.package), headed by the package's title and summary from /api/packages; the organisation's own case types (package empty) come last.",
+				"rowGroups": {
+					"field": "package",
+					"source": {
+						"url": "/apps/dossiq/api/packages",
+						"path": "results"
+					},
+					"descriptionField": "summary",
+					"metaTemplate": "{count} case types · version {version}",
+					"ungroupedTitle": "Own case types"
+				},
 				"showViewAction": false,
-				"_headerActionsNote": "Reload the shipped case type templates (POST /api/packages/reload): admin-only on the server, `adminOnly` hides the entry from others. The simple profile lists it in the Actions menu (DqZaaktypen).",
+				"_headerActionsNote": "Reload the shipped case type templates (POST /api/packages/reload): admin-only on the server, `adminOnly` hides the entry from others. The simple profile lists it in the Actions menu (DqCaseTypes).",
 				"headerActions": [
 					{
 						"id": "case-type-templates-reload",
@@ -14403,7 +14442,7 @@
 					"filterField": "category",
 					"allLabel": "All case types"
 				},
-				"_quickFiltersNote": "The index used to list every version of every case type, so a catalogue of forty types read as a list of ninety rows carrying the same nine names three times over, and the row you wanted was whichever one had no successor. All is the DEFAULT chip (board DqZaaktypen \"Alles\", beside Published and Draft, each counted) and carries `supersededBy: \"IS NULL\"`, the literal sentinel every OpenRegister condition builder matches by value, which the Queue page's `assignee: \"IS NULL\"` already relies on. It is a CHIP and not a base `filter` on the page, deliberately: a base filter cannot be cleared by the person reading the list, and the older versions are exactly what an auditor asking which rules governed a case last March came here for. All versions drops the condition and shows the whole chain. A draft has no successor either, so it sits under All and Draft, which is right: a draft is the version you are about to publish. Shipped narrows the current versions to the case types a package placed (`shipped: true`).",
+				"_quickFiltersNote": "The index used to list every version of every case type, so a catalogue of forty types read as a list of ninety rows carrying the same nine names three times over, and the row you wanted was whichever one had no successor. All is the DEFAULT chip (board DqCaseTypes \"Alles\", beside Published and Draft, each counted) and carries `supersededBy: \"IS NULL\"`, the literal sentinel every OpenRegister condition builder matches by value, which the Queue page's `assignee: \"IS NULL\"` already relies on. It is a CHIP and not a base `filter` on the page, deliberately: a base filter cannot be cleared by the person reading the list, and the older versions are exactly what an auditor asking which rules governed a case last March came here for. All versions drops the condition and shows the whole chain. A draft has no successor either, so it sits under All and Draft, which is right: a draft is the version you are about to publish. Shipped narrows the current versions to the case types a package placed (`shipped: true`).",
 				"quickFilters": [
 					{
 						"label": "All",
@@ -14751,7 +14790,7 @@
 						"type": "custom",
 						"title": "Party kinds",
 						"icon": "AccountGroupOutline",
-						"_note": "parties-and-contact-moments-consume-pipelinq 3.2, board DqZaaktype (Partijsoorten): which kinds of party a case of this type accepts, in the order handlers see them, declared into pipelinq as `dossiq:case:<case type uuid>` through PipelinqCaseController and PartyKindConsumer (a re-declaration patches pipelinq's row, never replaces it). Custom because the vocabulary is pipelinq's and the write is a declaration in another app's register, which no declared form can make; without pipelinq it lists dossiq's own three kinds read only and says nothing can be saved."
+						"_note": "parties-and-contact-moments-consume-pipelinq 3.2, board DqCaseType (Partijsoorten): which kinds of party a case of this type accepts, in the order handlers see them, declared into pipelinq as `dossiq:case:<case type uuid>` through PipelinqCaseController and PartyKindConsumer (a re-declaration patches pipelinq's row, never replaces it). Custom because the vocabulary is pipelinq's and the write is a declaration in another app's register, which no declared form can make; without pipelinq it lists dossiq's own three kinds read only and says nothing can be saved."
 					},
 					{
 						"id": "case-type-workflow-editor",
@@ -15144,7 +15183,7 @@
 								"action": { "type": "open-modal", "target": "FieldCatalogueDialog", "props": { "caseTypeId": "@objectId" } }
 							}
 						],
-						"_headerActionsNote": "DqZaaktypeVelden \"Attribuut kiezen uit de catalogus\": every attribute in the register in its folder (its category), with how many case types carry it; what this case type already carries is not offered again. Adding gives the case type its own copy of each picked attribute (FieldCatalogueDialog over nextcloud-vue CnFieldCatalogueDialog).",
+						"_headerActionsNote": "DqCaseTypeFields \"Attribuut kiezen uit de catalogus\": every attribute in the register in its folder (its category), with how many case types carry it; what this case type already carries is not offered again. Adding gives the case type its own copy of each picked attribute (FieldCatalogueDialog over nextcloud-vue CnFieldCatalogueDialog).",
 						"content": {
 							"register": "dossiq",
 							"schema": "propertyDefinition",
@@ -15978,7 +16017,7 @@
 						"label": "Living in @config.municipalityCity",
 						"activeLabel": "Place of residence: @config.municipalityCity",
 						"showCount": true,
-						"_note": "The list opens on the people living in the municipality (board DqContacten, Woonplaats: Zuiddrecht). The city is the admin setting `municipality_city`, handed to the bundle as `@config.municipalityCity`; an instance without one leaves this lens out and opens on All (utils/configLenses.js). `residence.city` is a path inside the `residence` object, which OpenRegister filters on (nested-property-filters).",
+						"_note": "The list opens on the people living in the municipality (board DqContacts, Woonplaats: Zuiddrecht). The city is the admin setting `municipality_city`, handed to the bundle as `@config.municipalityCity`; an instance without one leaves this lens out and opens on All (utils/configLenses.js). `residence.city` is a path inside the `residence` object, which OpenRegister filters on (nested-property-filters).",
 						"filter": {
 							"residence.city": "@config.municipalityCity"
 						},
@@ -16074,7 +16113,7 @@
 				"rowIconTone": "teal",
 				"sortKey": "tradeName",
 				"sortOrder": "asc",
-				"_defaultFiltersNote": "Board DqOrganisaties opens on All with \"Plaats: Zuiddrecht\" on the Active line and a 1 on Filter: the organisations established in the municipality, from the admin setting `municipality_city` (the same one the Contacts lens reads). A removable default filter, not a lens; without the setting it is left out (src/utils/configLenses.js) and the list opens unfiltered. `address.place` is the KvK Zoeken field.",
+				"_defaultFiltersNote": "Board DqOrganisations opens on All with \"Plaats: Zuiddrecht\" on the Active line and a 1 on Filter: the organisations established in the municipality, from the admin setting `municipality_city` (the same one the Contacts lens reads). A removable default filter, not a lens; without the setting it is left out (src/utils/configLenses.js) and the list opens unfiltered. `address.place` is the KvK Zoeken field.",
 				"defaultFilters": {
 					"address.place": "@config.municipalityCity"
 				},
@@ -16754,7 +16793,7 @@
 						"type": "tabs",
 						"title": "Panels",
 						"icon": "ViewDashboard",
-						"_note": "The board's tab strip (DqContact, DqOrganisatie): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
+						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
 						"content": {
 							"ariaLabel": "Details",
 							"tabs": [
@@ -17176,7 +17215,7 @@
 						"type": "facts",
 						"title": "Organisation",
 						"icon": "CardAccountDetailsOutline",
-						"_note": "The board's Organisation card (DqOrganisatie): two columns, label above value.",
+						"_note": "The board's Organisation card (DqOrganisation): two columns, label above value.",
 						"content": {
 							"columns": 2,
 							"fields": [
@@ -17577,7 +17616,7 @@
 						"type": "tabs",
 						"title": "Panels",
 						"icon": "ViewDashboard",
-						"_note": "The board's tab strip (DqContact, DqOrganisatie): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
+						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
 						"content": {
 							"ariaLabel": "Details",
 							"tabs": [
@@ -17775,7 +17814,7 @@
 						"id": "side-main-contact",
 						"type": "parties",
 						"title": "Main contact",
-						"_note": "Board DqOrganisatie Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
+						"_note": "Board DqOrganisation Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
 						"content": {
 							"presentation": "primary",
 							"roleLabels": {
@@ -17949,7 +17988,7 @@
 						}
 					]
 				},
-				"_headerMetaNote": "Board DqOrganisatie: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
+				"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
 				"headerMetaCounts": {
 					"open": {
 						"register": "dossiq",

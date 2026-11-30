@@ -295,7 +295,7 @@ test.describe('a case type declares its fee, per intake channel', () => {
 		// Read from shillinq's panel, which is where the citation lives. A
 		// citizen may ask why they are being charged, and "because the
 		// configuration says so" is not an answer a gemeente may give.
-		// DqZaak draws one "Financiële documenten" card (Ruben, 23 Oct: one
+		// DqCase draws one "Financiële documenten" card (Ruben, 23 Oct: one
 		// Financial documents card), not a "Leges en betalingen" panel.
 		const panel = page.getByRole('region', {
 			name: /^(Financial documents|Financiële documenten)$/,

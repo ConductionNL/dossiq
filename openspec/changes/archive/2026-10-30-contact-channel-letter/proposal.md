@@ -2,7 +2,7 @@
 
 ## Why
 
-A municipality still receives and sends letters. DqZaakContact draws a
+A municipality still receives and sends letters. DqCaseContact draws a
 "Brief" chip beside Mijn Zuiddrecht, E-mail and Telefoon, and the coordinator
 decided (24 Oct) to add it. The contact moment's channel had no value for it,
 so a letter could only be logged as something it was not.

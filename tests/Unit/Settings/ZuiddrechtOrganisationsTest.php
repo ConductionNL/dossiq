@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqOrganisaties: every organisation of the Zuiddrecht cast
+ * Example data for DqOrganisations: every organisation of the Zuiddrecht cast
  * is a company the organisations list shows.
  *
  * @category Test

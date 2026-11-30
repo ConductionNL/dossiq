@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqTeamwachtrij draws how long a case has waited in red from five days on
+ * DqTeamQueue draws how long a case has waited in red from five days on
  * ("6 dagen", "5 dagen" red; "4 dagen" and less in the main ink), in the list
  * view's leading cell and the table's Waiting column alike.
  *

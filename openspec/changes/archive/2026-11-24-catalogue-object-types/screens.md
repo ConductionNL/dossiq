@@ -1,5 +1,5 @@
 # Screens
 
-- dossiq/DqCatalogus objecttypen onder Geavanceerd (geen catalogus meer) https://identity.conduction.nl/screens/board?id=dossiq/DqCatalogus
+- dossiq/DqCatalogue objecttypen onder Geavanceerd (geen catalogus meer) https://identity.conduction.nl/screens/board?id=dossiq/DqCatalogue
 
 Components: CnAppNav, CnBreadcrumbs, CnBuildiqEditButton, CnDataTable, CnIndexPage, CnNoteCard, CnPagination, CnRowActions

@@ -180,7 +180,7 @@ export default {
 }
 
 /* Label over value at the font's own leading: a 14px muted label, a 15px
-   value (DqBeheerinstellingen "Zoekindex", 39px; Nextcloud's list padding
+   value (DqAdminSettings "Zoekindex", 39px; Nextcloud's list padding
    and 1.5 leading made it 95). */
 .search-index__figures > div {
 	display: flex;

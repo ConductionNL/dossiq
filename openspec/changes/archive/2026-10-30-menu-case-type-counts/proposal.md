@@ -5,7 +5,7 @@ depends_on: [case-types-in-my-menu, case-type-handling-teams]
 
 # Proposal: menu-case-type-counts
 
-The board `DqPersoonlijkeInstellingen` draws a count beside every case type in
+The board `DqPersonalSettings` draws a count beside every case type in
 "Zaaktypen in mijn menu": "Woo-verzoeken · 19 open zaken" in the list, and the
 same beside each option of "Zaaktype toevoegen". `case-types-in-my-menu`
 (dossiq#3530) and `case-type-handling-teams` (dossiq#3532) shipped the picker

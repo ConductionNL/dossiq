@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqTaken: Anouk Bakker's open task "Conceptbesluit nalezen"
+ * Example data for DqTasks: Anouk Bakker's open task "Conceptbesluit nalezen"
  * on the tender case Aanbesteding jeugdzorg 2026, due two days on, so the
  * task inbox lists it as the board draws it.
  *

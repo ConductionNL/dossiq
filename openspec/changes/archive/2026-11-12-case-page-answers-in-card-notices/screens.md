@@ -1,5 +1,5 @@
 # Screens
 
-- dossiq/DqZaakTaken https://identity.conduction.nl/screens/board?id=dossiq/DqZaakTaken
-- dossiq/DqZaakGerelateerd https://identity.conduction.nl/screens/board?id=dossiq/DqZaakGerelateerd
-- dossiq/DqZaakBetrokkenen https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBetrokkenen
+- dossiq/DqCaseTasks https://identity.conduction.nl/screens/board?id=dossiq/DqCaseTasks
+- dossiq/DqCaseRelated https://identity.conduction.nl/screens/board?id=dossiq/DqCaseRelated
+- dossiq/DqCaseParties https://identity.conduction.nl/screens/board?id=dossiq/DqCaseParties

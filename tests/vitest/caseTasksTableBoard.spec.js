@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakTaken: the case's task table shows the deadline as a date, the state
+ * DqCaseTasks: the case's task table shows the deadline as a date, the state
  * in dossiq's words ("In behandeling" in the work-in-progress tone, "Klaar")
  * and the link to all of the case's tasks under the table.
  */

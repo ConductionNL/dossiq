@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqArchiveren draws archiving as its own dialog, "Zaak archiveren",
+ * Board DqArchive draws archiving as its own dialog, "Zaak archiveren",
  * with the case on top. Choosing Archiveren in the lifecycle menu therefore
  * opens the case page's own Archive this case dialog (the `case-archive`
  * CnActionDialog, with its role verdict, checklist and checkbox) instead of

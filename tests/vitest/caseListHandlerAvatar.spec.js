@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The case list boards (DqZaken, DqZakenSorteren, the DqFilter boards) draw
+ * The case list boards (DqCases, DqCasesSort, the DqFilter boards) draw
  * the handler's initials in a 28px circle; the board look's default avatar
- * is 32px (r32 DqFilterBeheren "PJ" h 28>32).
+ * is 32px (r32 DqManageFilters "PJ" h 28>32).
  *
  * @spec openspec/specs/case-management/spec.md
  */

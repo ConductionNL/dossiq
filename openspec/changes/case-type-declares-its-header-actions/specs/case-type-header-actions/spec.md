@@ -29,7 +29,7 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 
 ### Requirement: The shipped complaint and grant types declare the boards' rows
 
-The complaint case type and the grant case type in the shipped register SHALL declare the header rows boards DqKlachten and DqSubsidie draw, as data in the register seed.
+The complaint case type and the grant case type in the shipped register SHALL declare the header rows boards DqComplaints and DqGrant draw, as data in the register seed.
 
 #### Scenario: A complaint shows the board's row
 
@@ -42,7 +42,7 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **GIVEN** the shipped grant case type
 - **WHEN** a handler opens a grant case
 - **THEN** the header SHALL show Pay advance and Edit, with Adopt as the primary button
-- **AND** Amend decision SHALL NOT be in the row until decidiq owns besluit amendments (decision 2026-11-30; board DqSubsidie amended to match)
+- **AND** Amend decision SHALL NOT be in the row until decidiq owns besluit amendments (decision 2026-11-30; board DqGrant amended to match)
 
 #### Scenario: Paying an advance raises the next instalment once
 

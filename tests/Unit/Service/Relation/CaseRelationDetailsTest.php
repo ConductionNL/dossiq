@@ -4,7 +4,7 @@
  * CaseRelationDetails Unit Tests
  *
  * A related case's row carries its number, case type, status and handler, as
- * board DqZaakGerelateerd draws it; a case the reader may not open keeps only
+ * board DqCaseRelated draws it; a case the reader may not open keeps only
  * the title it already had.
  *
  * @category Tests

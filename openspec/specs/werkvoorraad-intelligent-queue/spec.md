@@ -188,7 +188,7 @@ deadline.
 ### Requirement: Urgency Chip on Cards [MVP]
 
 Each My Work card MUST show a pill for its deadline tier, sourced from
-`GET /api/work-queue`, labelled as on the board `dossiq/DqAanMijToegewezen`:
+`GET /api/work-queue`, labelled as on the board `dossiq/DqAssignedToMe`:
 `overdue` reads "Te laat" (English source "Late") and `critical` reads
 "Kritiek" ("Critical"), both in the error tint; `warning` reads "Bijna"
 ("Soon") in the warning tint; and `normal` reads "Normaal" ("Normal") in a
@@ -310,7 +310,7 @@ days to its deadline ("Woo-verzoek, termijn over 4 dagen"; "termijn vandaag"; "N
 oudste zaak in de wachtrij" when that case has no type or no deadline. The team queue's "Wacht het langst" tile SHALL
 show it as its caption in the error tone.
 
-#### Scenario: DqTeamwachtrij
+#### Scenario: DqTeamQueue
 
 - GIVEN the oldest unassigned case is a Woo-verzoek waiting 6 days with its deadline in 4 days
 - THEN the tile reads "6 dagen" over "Woo-verzoek, termijn over 4 dagen" in red
@@ -322,7 +322,7 @@ name chips (the reader's own first, each with its open-case count) at the start 
 view switch. The covering filter SHALL show only as a chip on the Active line, not as a tab. The workload SHALL be read
 once for both parts. A reader the workload endpoint refuses SHALL see neither part.
 
-#### Scenario: DqAanMijToegewezen
+#### Scenario: DqAssignedToMe
 
 - GIVEN Pieter, a coordinator with 7 open cases, opens Assigned to me
 - THEN the toolbar row reads "Pieter Jansen (u) 7, Anouk Bakker 9, ..., Filter, view switch"
@@ -335,7 +335,7 @@ a handler whose team is one of the reader's teams. A reader's teams SHALL be the
 reader's groups and are no ancestor of another such role; the admin group SHALL never be a team. For a reader in no
 team all three SHALL count without a team filter.
 
-#### Scenario: DqTeamwachtrij
+#### Scenario: DqTeamQueue
 
 - GIVEN Pieter in the groups admin, zuiddrecht-medewerkers, zuiddrecht-woo-en-informatie and zuiddrecht-vergunningen
 - THEN his teams are Woo en informatie and Vergunningen, and the tile, the list total and the badge read the same number

@@ -222,7 +222,7 @@ class QueueFigures {
 	/**
 	 * Name the oldest waiting case: its type's title and the days to its
 	 * deadline (negative once passed, null without a readable deadline), for
-	 * the "Waiting longest" tile's line (DqTeamwachtrij).
+	 * the "Waiting longest" tile's line (DqTeamQueue).
 	 *
 	 * @param QueueFoldRun $run  The fold.
 	 * @param array         $openCase The oldest case so far.

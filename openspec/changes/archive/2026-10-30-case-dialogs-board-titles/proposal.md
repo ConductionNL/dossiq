@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDialogen draws the smaller case dialogs as they open. Measured on :8080 (R20/DQ-L10/m/dlg), two of them opened as
+DqCaseDialogs draws the smaller case dialogs as they open. Measured on :8080 (R20/DQ-L10/m/dlg), two of them opened as
 the bare create form of their schema: "Partij toevoegen" as "Rol aanmaken" and "Object koppelen" as "Zaakobject
 aanmaken". Their fields came in the schema's order with data-model hints ("Nextcloud-gebruikers-id of
 contactverwijzing", "Identificatie van het object in JSON"), and both confirmed with "Aanmaken".

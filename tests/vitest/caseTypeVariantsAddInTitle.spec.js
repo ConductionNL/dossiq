@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaaktype Varianten: "Variant toevoegen" sits in the card's title row,
+ * DqCaseType Varianten: "Variant toevoegen" sits in the card's title row,
  * and the name and description fields open above the variants.
  *
  * @spec openspec/specs/case-types/spec.md
@@ -17,7 +17,7 @@ const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.si
 const page = layout.pages.find((entry) => entry.id === 'CaseTypeDetail')
 const variants = page.configAppend.widgets.find((widget) => widget.id === 'case-type-variants').content
 
-describe('the Variants card (DqZaaktype)', () => {
+describe('the Variants card (DqCaseType)', () => {
 	it('puts Add a variant in the card title row', () => {
 		expect(variants.add).toMatchObject({ label: 'Add a variant', trigger: 'button', placement: 'title' })
 	})

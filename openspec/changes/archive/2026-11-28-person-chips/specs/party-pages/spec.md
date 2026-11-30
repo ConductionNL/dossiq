@@ -13,6 +13,6 @@
 The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
 grey initials chip.
 
-#### Scenario: DqContacten
+#### Scenario: DqContacts
 
 - **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey

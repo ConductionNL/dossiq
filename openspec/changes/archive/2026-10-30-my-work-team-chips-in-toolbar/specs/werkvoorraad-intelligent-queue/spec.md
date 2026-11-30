@@ -15,7 +15,7 @@ name chips (the reader's own first, each with its open-case count) at the start 
 view switch. The covering filter SHALL show only as a chip on the Active line, not as a tab. The workload SHALL be read
 once for both parts. A reader the workload endpoint refuses SHALL see neither part.
 
-#### Scenario: DqAanMijToegewezen
+#### Scenario: DqAssignedToMe
 
 - GIVEN Pieter, a coordinator with 7 open cases, opens Assigned to me
 - THEN the toolbar row reads "Pieter Jansen (u) 7, Anouk Bakker 9, ..., Filter, view switch"

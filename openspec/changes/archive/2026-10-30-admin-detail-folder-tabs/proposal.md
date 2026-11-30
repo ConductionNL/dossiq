@@ -2,7 +2,7 @@
 
 ## Why
 
-The case type page (boards dossiq/DqZaaktypeOverzicht, DqZaaktype, DqZaaktypeVelden) and the organisation page (board
+The case type page (boards dossiq/DqCaseTypeOverview, DqCaseType, DqCaseTypeFields) and the organisation page (board
 dossiq/DqTenant) drew their part tabs as a segmented pill switch on a grey band, with every part as a card inside a
 second card. The boards draw the folder tabs the case page uses: the open tab joins the first card, and the next cards
 stand below it.

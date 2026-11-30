@@ -18,7 +18,7 @@ The menu SHALL draw My work with InboxOutline, the team queue with FormatListBul
 BriefcaseOutline, Tasks with CheckboxMarkedOutline, Contacts with AccountMultipleOutline and Organisations with Domain,
 and every icon the menu names SHALL be registered in `src/icons.js`.
 
-#### Scenario: DqZijbalk
+#### Scenario: DqSidebar
 
 - **GIVEN** the simple menu
-- **THEN** each entry shows the icon the DqZijbalk board draws beside it
+- **THEN** each entry shows the icon the DqSidebar board draws beside it

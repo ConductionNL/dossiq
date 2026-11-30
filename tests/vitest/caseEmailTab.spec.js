@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqZaakEmail: one card "E-mail" with Mail koppelen and Mail opstellen in its
+ * DqCaseEmail: one card "E-mail" with Mail koppelen and Mail opstellen in its
  * header, the template row, and the mail linked to the case listed in the
  * same card; the notes stand under it.
  */

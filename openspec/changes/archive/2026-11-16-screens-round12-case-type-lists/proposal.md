@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqWooVerzoeken and DqKlachten are the Cases list narrowed to one case
+Boards DqWooVerzoeken and DqComplaints are the Cases list narrowed to one case
 type, with that case type's own heading, count line, quick filters, add
 button, footer line and, for complaints, a card under the list. The case type
 already carries its columns in `x-index`; the rest is presentation of the same

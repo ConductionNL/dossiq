@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards DqContact and DqOrganisatie end a case row's meta line with the
+ * Boards DqContact and DqOrganisation end a case row's meta line with the
  * handler: "2026-0110 · Woo-verzoek · behandelaar Pieter Jansen".
  *
  * @spec openspec/specs/party-pages/spec.md#requirement-a-party-case-row-names-its-handler

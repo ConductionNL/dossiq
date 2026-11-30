@@ -238,7 +238,7 @@ export default {
 
 <style scoped>
 /* A section of the admin card: the section picker is a settings field, as
-   board DqBeheerGeavanceerd "Mandaatmatrix" draws it. */
+   board DqAdminAdvanced "Mandaatmatrix" draws it. */
 .mandaat-matrix-tab__sections {
 	width: 100%;
 	max-width: 560px;

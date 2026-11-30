@@ -16,7 +16,7 @@ The requester works on their Woo request in Mijn zaken: they answer the organisa
   - `dossiq/one-term-engine` (open, PR #3524, another lane): the case deadline follows the statutory term. This change reads it and computes nothing.
   - `dossiq/woo-publish-decision-from-the-case` (open): writes `wooPublicationStatus` and `wooPublicationUrl` on the case. This change shows that link to the requester.
   - `dossiq/woo-request-takes-over-from-opencatalogi` and `opencatalogi/woo-request-intake-hands-over-to-dossiq` (open): the intake and the import of OpenCatalogi's stored requests.
-- Boards: `portaliq/ZaakWooVerzoek` (new, design-system PR of this round) draws the requester's side. `dossiq/DqWooVerzoeken`, `dossiq/DqZaak`, `dossiq/DqTermijnen` and `dossiq/DqPubliceren` draw the officer's side, and take over what `opencatalogi/OcWooVerzoek(en)` showed.
+- Boards: `portaliq/ZaakWooVerzoek` (new, design-system PR of this round) draws the requester's side. `dossiq/DqWooVerzoeken`, `dossiq/DqCase`, `dossiq/DqDeadlines` and `dossiq/DqPubliceren` draw the officer's side, and take over what `opencatalogi/OcWooVerzoek(en)` showed.
 
 ## Why
 

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <!--
 	Advice from the decision table a case type names, the case page header
-	action (board DqHandhaving). The handler fills the inputs the table
+	action (board DqEnforcement). The handler fills the inputs the table
 	declares, the server asks the table and stores the recommendation on the
 	case, and the handler accepts it or picks another outcome with a reason.
 	Nothing here is named after a procedure: the inputs, the outcomes and the

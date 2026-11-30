@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards DqKlachten and DqSubsidie draw the ordinary case page (DqZaak) for two case types, each with its own header row:
+Boards DqComplaints and DqGrant draw the ordinary case page (DqCase) for two case types, each with its own header row:
 - a complaint: Schedule hearing, Edit, the app action, and Record finding as the primary button;
 - a grant: Pay advance, Amend decision, Edit, the app action, and Adopt as the primary button.
 

@@ -10,7 +10,7 @@
 Every text that lib/ translates without parameters, and its Dutch translation, SHALL format with vsprintf() and no
 arguments: a literal percent sign is written `%%`.
 
-#### Scenario: DqDoorlooptijd Monthly SLA trend
+#### Scenario: DqLeadTime Monthly SLA trend
 
 - **GIVEN** a Dutch reader on Doorlooptijd
 - **WHEN** the Monthly SLA trend card asks `/api/reports/processing-time?view=trend`

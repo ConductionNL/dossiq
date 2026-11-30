@@ -852,7 +852,7 @@ export function aiFields(t) {
 		...aiConnectionTestFields(t, on),
 	]
 	// The card lays its fields out in two columns, model address beside model
-	// name as board DqBeheerinstellingen draws them; a switch or a choice
+	// name as board DqAdminSettings draws them; a switch or a choice
 	// keeps a row of its own.
 	return fields.map(widenOwnRowField)
 }
@@ -1468,7 +1468,7 @@ const SHARED_MAILBOX_FIELDS = [
  * the sender of dossiq's own mail and who may receive it, and who runs and
  * may not feed intake. Intake keys live on the mailbox endpoint, matching on
  * its own endpoint, the sender on dossiq's settings. The six fields
- * DqBeheerinstellingen draws come first; the rest are `advanced`, behind one
+ * DqAdminSettings draws come first; the rest are `advanced`, behind one
  * disclosure.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.

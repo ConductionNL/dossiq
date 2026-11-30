@@ -14,4 +14,4 @@ Row 5.20 (suppliers sign in to see their own tenders, contracts and messages). T
 
 - `lib/Portal/PortalContributionProvider.php` (reply action on the supplier inbox if missing); no new controller.
 - Spec delta on `supplier-portal`.
-- Supplier pages are portaliq's screens; dossiq's board is the admin side, DqContracten.
+- Supplier pages are portaliq's screens; dossiq's board is the admin side, DqContracts.

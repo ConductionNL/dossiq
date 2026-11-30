@@ -50,7 +50,7 @@ import { PAGE_LOAD } from '../helpers/nav.ts'
 /**
  * The rows of the page's OWN list, never a side card's.
  *
- * The board look (DqTeamwachtrij) draws the queue as object rows, and its side
+ * The board look (DqTeamQueue) draws the queue as object rows, and its side
  * panel holds a table of its own ("Work queue by case type", team-wide counts
  * that do not follow the list's filters). A bare `table tbody tr` counted that
  * card's rows as queue rows. The Cases index draws a table: its rows count, as
@@ -344,7 +344,7 @@ test.describe('Queue', () => {
 			'the queue must answer before a case type is picked',
 		).toBeVisible({ timeout: 30_000 })
 
-		// The board (DqTeamwachtrij) narrows the queue with the case-type chips
+		// The board (DqTeamQueue) narrows the queue with the case-type chips
 		// on the toolbar row ("All types", then one chip per case type with
 		// waiting work), not with the Cases index's folder sidebar: the view sets
 		// `folderSidebar: null`. The chip for the fixture's own case type is

@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   The side panel of a status step in a case type's flow (board
-  DqZaaktypeFlow), opened from the List and from the canvas alike: Step name,
+  DqCaseTypeFlow), opened from the List and from the canvas alike: Step name,
   Name of the status, Steps in this status, Next status and Deadline in this
   status, with Done and Delete step. It only emits; WorkflowEditor saves the
   status and writes the next status as the status's outgoing transition.

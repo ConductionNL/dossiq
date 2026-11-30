@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqVolgendeStap draws ONE entry, "Heropenen of terughalen uit het
+ * Board DqNextStep draws ONE entry, "Heropenen of terughalen uit het
  * archief", where the menu had two: Reopen (a term gesture) and Restore from
  * the archive (shown only on an archived case). The menu now shows one entry
  * that carries the act the case allows: Restore on an archived case, because
