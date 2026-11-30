@@ -3308,3 +3308,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
+        grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
+        concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,
+        and closing it when a write moves the request out of `open`. `raisePortalTask()`, `requestId()`,
+        `portalQuestion()`, `rememberTask()` and the close in `patchRequest()` move unchanged to the new
+        `Support/PortalTaskOfRequest` (`raise()`, `closeIfLeftOpen()`); remembering still goes through the service's own
+        `write()`, handed in as a closure, so a test that doubles `write()` still sees that write. The service builds it
+        in its constructor, so its constructor signature and the container are unchanged; the case reads
+        (`caseTypeOf()`, `caseRowOf()`, `portalSubjectOf()`) stay, because tests double them. Complexity 54 to 47;
+        phpmd: no finding on either file under both rulesets; `@SuppressWarnings(PHPMD.*)` lines unchanged (the finding
+        was not suppressed). Characterisation, green on the old class first (own commit):
+        `AanvullingsverzoekServiceTest::testATaskNotRaisedOrARequestWithoutIdIsNotRemembered` (no task raised, a stored
+        request without an id, no portal wired) beside the existing raise, remember, refused-remember and close tests;
+        the 16 aanvullingsverzoek, Woo clarification, portal answer, pause and term suites (164 tests) unchanged and
+        green after but for one `@uses` line in four files. Own test: `tests/Unit/Service/Support/PortalTaskOfRequestTest`
+        (3), seen red with the id guard dropped.

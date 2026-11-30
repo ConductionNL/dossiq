@@ -1879,6 +1879,11 @@
 						"visibleWhen": {
 							"any": [
 								{
+									"field": "@context.caseType.sideCards",
+									"op": "contains",
+									"value": "side-social-people"
+								},
+								{
 									"field": "gezinsplanId",
 									"op": "notEmpty"
 								},
@@ -1893,7 +1898,7 @@
 								}
 							]
 						},
-						"_note": "DqSociaalDomein Wie: the people on this case and what they do on it (role.name and role.description), each behind their initials, so a need-to-know case shows who may look.",
+						"_note": "DqSociaalDomein and DqKlachten Wie: the people on this case and what they do on it (role.name and role.description), each behind their initials, so a need-to-know case shows who may look. Shown on a social-domain case, and on any case whose type lists it in its sideCards (the complaint type does, as DqKlachten draws Klager, Behandelaar and Klachtencoördinator).",
 						"content": {
 							"register": "dossiq",
 							"schema": "role",
@@ -2842,27 +2847,6 @@
 								{ "widgetId": "case-status-declaration" },
 								{ "widgetId": "case-attention" }
 							]
-						}
-					},
-					"case-special-categories": {
-						"_note": "DqSociaalDomein: the board names the special categories once, as the warning at the top of the side column (side-special-data-<category>, listed in the case type's sideCards), and its Status card holds no such line. So where the case type declares its specialDataCategories the strip steps aside; a case type that declares none keeps the strip, the only place the case says so.",
-						"content": {
-							"variant": "warning",
-							"icon": "ShieldAccountOutline",
-							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values}.",
-							"fallbackLead": "This case processes special categories of personal data.",
-							"visibleWhen": {
-								"all": [
-									{
-										"field": "gdprClassification",
-										"op": "notEmpty"
-									},
-									{
-										"field": "@context.caseType.specialDataCategories",
-										"op": "empty"
-									}
-								]
-							}
 						}
 					},
 					"case-attention": {
