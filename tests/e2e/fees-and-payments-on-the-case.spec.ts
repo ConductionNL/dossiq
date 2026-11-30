@@ -26,7 +26,7 @@
  *
  * Runs against the nightly instance, not in the build loop.
  *
- * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
+ * @spec openspec/specs/financial-integration/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

@@ -36,7 +36,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -91,8 +90,6 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse Saved assessments and outstanding document count
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-dossiq-validates-assessments-against-the-list-req-wrg-005
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -104,7 +101,10 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->changeGate->requireChange(caseId: $id, user: $user);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		return $this->assessments->bulkUpsert(caseId: $id, assessments: $this->jsonParam(name: 'assessments'));
 	}//end bulkAssess()
@@ -115,8 +115,6 @@ class WOOAssessmentController extends Controller {
 	 * @param string $id The case UUID
 	 *
 	 * @return JSONResponse Updated deadline info
-	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
@@ -129,7 +127,10 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->changeGate->requireChange(caseId: $id, user: $user);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		return $this->termExtension->extend(caseId: $id, reason: $this->request->getParam('reason', ''));
 	}//end extendDeadline()
@@ -141,8 +142,6 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse Created decision with assessment summary
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -153,7 +152,10 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->changeGate->requireChange(caseId: $id, user: $user);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		$decisionData = $this->jsonParam(name: 'decision');
 
@@ -242,8 +244,6 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse The proposal `{spans, source, llmAvailable, llmError?, status}`
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -254,7 +254,10 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->changeGate->requireChange(caseId: $id, user: $user);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		return $this->redactions->propose(
 			document: ['caseId' => $id, 'documentRef' => $documentRef],
@@ -274,8 +277,6 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse The updated proposal record
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -286,7 +287,10 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->changeGate->requireChange(caseId: $id, user: $user);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		return $this->redactions->review(
 			document: ['caseId' => $id, 'documentRef' => $documentRef],

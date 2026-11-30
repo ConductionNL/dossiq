@@ -366,7 +366,6 @@ test.describe('A case records what it asked the applicant for', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/termijn-pause-extension/spec.md#the-request-names-who-asked
 	test('a case page opens with the request on it', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}/cases/${cases.ask}`, PAGE_LOAD)
 		await expect(page.locator('.cn-detail-page')).toBeVisible({

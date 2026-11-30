@@ -30,6 +30,7 @@ import { generateUrl } from '@nextcloud/router'
 import { createApp, h, markRaw, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
 import logger from './logger.js'
 import bundledManifest from './manifest.json'
@@ -356,7 +357,10 @@ tryLoadTranslations()
 // The list and dashboard page types render in the first pass: lazy, their
 // chunk evaluates only after core's DOMContentLoaded handlers, so the page
 // header (the first useful content) painted a frame or more later.
-const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage }
+// The detail page type hears the layout buildiq serves for the record where a
+// page declares `servedLayout`, and passes every other detail page through
+// unchanged (competitor-parity-2026-09 15.2).
+const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }

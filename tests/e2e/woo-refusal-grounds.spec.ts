@@ -73,7 +73,12 @@ test.describe('Woo refusal grounds', () => {
 			'/index.php/apps/dossiq/settings/woo-refusal-grounds',
 			PAGE_LOAD,
 		)
-		await expect(page.getByText('5.1.2.e.1')).toBeVisible()
+		// The list shows twenty of the seeded grounds a page; the new one is
+		// found by its code rather than by paging.
+		await page
+			.getByPlaceholder(/^(Search in this list|Zoek in deze lijst)/)
+			.fill('5.1.2.e.1')
+		await expect(page.getByText('5.1.2.e.1').first()).toBeVisible()
 
 		const trail = await request.get(
 			`/index.php/apps/openregister/api/objects/dossiq/${SCHEMA}/${id}/audit-trails`,

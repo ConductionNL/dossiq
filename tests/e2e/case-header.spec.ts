@@ -46,7 +46,9 @@ const WORK_TABS = [
 	/^(Files|Bestanden)\b/,
 	/^Contact\b/,
 	/^(Tasks|Taken)\b/,
-	/^(Case history|Historie)\b/,
+	// The manifest labels this tab History (the strip reads `content.tabs[].label`
+	// verbatim); `Case history` was its earlier label.
+	/^(History|Historie)\b/,
 ]
 
 /**
@@ -361,7 +363,14 @@ test.describe('Case header — identity, trail and tab order', () => {
 
 		expect(labels).toHaveLength(WORK_TABS.length)
 		labels.forEach((label, index) => expect(label).toMatch(WORK_TABS[index]))
-		await expect(strip.locator('.cn-tabs__more')).toBeVisible()
+		// The other panels wait under the strip's Actions menu: a board strip
+		// lists its overflow tabs there (DqZaakMeer), not under a More button.
+		const actions = strip.getByRole('button', { name: /^(Actions|Acties)$/ })
+		await expect(actions).toBeVisible()
+		await actions.click()
+		await expect(
+			page.getByRole('menuitem', { name: /^(Notes|Notities)\b/ }),
+		).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#the-strip-holds-five-tabs-and-meer

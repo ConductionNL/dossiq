@@ -233,10 +233,9 @@ test.describe('The case number and the follows that replaced the star', () => {
 		expect(res.ok(), 'renumbering a case must be refused').toBeFalsy()
 
 		const body = await res.text()
-		// OpenRegister's own sentence, not a dossiq paraphrase: the message
-		// names the number that was issued so the caller can see what they were
-		// arguing with.
-		expect(body).toContain(issued)
+		// OpenRegister's own sentence, not a dossiq paraphrase (REQ-CM-25):
+		// its readOnly guard names the property the caller tried to change.
+		expect(body).toMatch(/readOnly property: identifier/)
 
 		expect((await showObject(api, 'case', caseId)).identifier).toBe(issued)
 	})
@@ -307,13 +306,14 @@ test.describe('The case number and the follows that replaced the star', () => {
 		const errors = trackDossiqErrors(page)
 		await unstar(cases.rowStar)
 
-		await page.goto(CASES_URL, PAGE_LOAD)
+		// Narrowed to this run's rows: the Cases list shows twenty per page,
+		// and on an instance with more open cases the seeded one can sit on a
+		// later page, where no row of it is drawn.
+		await page.goto(
+			`${CASES_URL}?_search=${encodeURIComponent(`${RUN_PREFIX} favourite rowStar`)}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
-		// Found by search, not by paging: a rig that has run the suite before
-		// holds more cases than the first page shows.
-		await page
-			.getByPlaceholder(/^(Search by case|Zoek op zaak)/)
-			.fill(`${RUN_PREFIX} favourite rowStar`)
 
 		const row = page
 			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite rowStar`) })
@@ -379,7 +379,8 @@ test.describe('The case number and the follows that replaced the star', () => {
 
 		await star(cases.starred)
 
-		// The app opens on My work; the tiles are on the Dashboard page.
+		// The Dashboard page, not the start page: the start page is My work
+		// now, which carries Cases you follow but not Recently opened.
 		await page.goto(`${APP_URL}dashboard`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 

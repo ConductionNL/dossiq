@@ -250,6 +250,7 @@ class FilinqRedactionClient {
 		}
 
 		$options = (new $class())->withOutputFormat(outputFormat: 'pdf-only')->withUserId(userId: $userId);
+		// @phpstan-ignore function.alreadyNarrowedType (the filinq stub phpstan reads has withWooCase; a filinq from before four eyes does not)
 		if (method_exists($options, 'withWooCase') === true) {
 			$options = $options->withWooCase(wooCase: $wooCase);
 		}

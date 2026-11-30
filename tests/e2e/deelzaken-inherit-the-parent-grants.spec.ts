@@ -38,6 +38,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	cleanupRunObjects,
@@ -51,7 +52,7 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 import { anonymousContext } from './helpers/principals.ts'
-import { expectRefused, REFUSED_ANONYMOUS } from './helpers/refusals.ts'
+import { expectRefused, NOT_FOUND } from './helpers/refusals.ts'
 
 /** OpenRegister's schema store, where the declaration has to have landed. */
 const SCHEMAS_BASE = '/index.php/apps/openregister/api/schemas'
@@ -202,11 +203,18 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		const anonymous = await anonymousContext(playwright, String(baseURL))
 		const response = await anonymous.put(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${grandchildId}`,
-			{ data: { title: `${RUN_PREFIX} rewritten by nobody` } },
+			{
+				// OCS-APIRequest, so the answer is the access rule's and not
+				// Nextcloud's CSRF check (412), which refuses before RBAC is asked.
+				headers: { 'OCS-APIRequest': 'true' },
+				data: { title: `${RUN_PREFIX} rewritten by nobody` },
+			},
 		)
+		// A caller who may not read the deelzaak is not told it exists:
+		// OpenRegister answers 404 rather than 403 (helpers/refusals.ts).
 		await expectRefused(
 			response,
-			REFUSED_ANONYMOUS,
+			NOT_FOUND,
 			'an ungranted principal writing the deelzaak',
 		)
 		await anonymous.dispose()
@@ -245,12 +253,12 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		await openCase(page, parentId)
 
 		const warning = page.locator('[data-testid="sharing-reaches-deelzaken"]')
-		const opened = await page
-			.locator(
-				'[data-testid="sidebar-tab-sharing"], #sharing, [aria-controls*="sharing"]',
-			)
-			.first()
-			.click()
+		// The case sidebar starts closed and opens from the header's More
+		// menu; its tabs answer to `#tab-button-<id>` in every language.
+		const sidebar = await openCaseSidebar(page)
+		const opened = await sidebar
+			.locator('#tab-button-sharing')
+			.click({ timeout: 15_000 })
 			.then(() => true)
 			.catch(() => false)
 
@@ -275,12 +283,12 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		// sentence in its source cell, inherited or not.
 		await openCase(page, childId)
 
-		const opened = await page
-			.locator(
-				'[data-testid="sidebar-tab-access"], #access, [aria-controls*="access"]',
-			)
-			.first()
-			.click()
+		// The case sidebar starts closed and opens from the header's More
+		// menu; its tabs answer to `#tab-button-<id>` in every language.
+		const sidebar = await openCaseSidebar(page)
+		const opened = await sidebar
+			.locator('#tab-button-access')
+			.click({ timeout: 15_000 })
 			.then(() => true)
 			.catch(() => false)
 
@@ -290,6 +298,9 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		)
 
 		const sources = page.locator('.case-access-tab__source')
+		// The panel reads OpenRegister's rules after it opens; count once it
+		// has drawn a source cell, or after its wait, not before.
+		await sources.first().waitFor({ timeout: 20_000 }).catch(() => undefined)
 		const count = await sources.count()
 		test.skip(
 			count === 0,

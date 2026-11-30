@@ -373,12 +373,12 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testEnrichZioResponse(): void {
 		$this->assertSame(
-			expected: ['natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent', 'registrationDate' => '2026-01-01'],
+			expected: ['aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent', 'registratiedatum' => '2026-01-01'],
 			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => [], 'body' => ['registrationDate' => '2026-01-01']])
 		);
 		$this->assertSame(
-			expected: ['registrationDate' => 'kept', 'natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent'],
-			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registrationDate' => 'kept'], 'body' => ['registrationDate' => 'other']])
+			expected: ['registratiedatum' => 'kept', 'aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent'],
+			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registratiedatum' => 'kept'], 'body' => ['registrationDate' => 'other']])
 		);
 	}//end testEnrichZioResponse()
 
@@ -572,6 +572,53 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->assertSame(expected: 21, actual: $this->store->queries[1]['register']);
 		$this->assertSame(expected: 22, actual: $this->store->queries[1]['schema']);
 	}//end testSyncDeleteOiosOfCaseDeletesEachLinkedOio()
+
+	/**
+	 * Before a zaak goes: an unsearchable ZIO mapping refuses with 409, no mapping lets the delete go on,
+	 * and a searchable one sync-deletes the OIOs of its ZIOs first.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testSyncDeleteOiosBeforeCaseDeleteReadsTheZioScope(): void {
+		$this->mappings->method('getMapping')->willReturnCallback(
+			static fn (string $key): ?array => match ($key) {
+				'zaakinformatieobject' => ['sourceRegister' => 'slug', 'sourceSchema' => '34'],
+				default => null,
+			}
+		);
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains(string: 'zrc-023: refusing to delete zaak case-1'));
+
+		$refusal = $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']);
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $refusal);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $refusal->getStatus());
+		$this->assertSame(expected: 'zaakinformatieobject-mapping-unsearchable', actual: $refusal->getData()['code']);
+		$this->assertSame(expected: [], actual: $this->store->queries);
+
+		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$this->mappings->method('getMapping')->willReturn(null);
+		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw->method('getLogger')->willReturn($this->logger);
+		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
+		$this->zgw->method('getObjectService')->willReturn($this->store);
+		$this->assertNull(actual: $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
+		$this->assertSame(expected: [], actual: $this->store->queries);
+
+		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$this->mappings->method('getMapping')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
+		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->zgw->method('getLogger')->willReturn($this->logger);
+		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
+		$this->zgw->method('getObjectService')->willReturn($this->store);
+		$this->store->pages = [['results' => []]];
+		$this->assertNull(actual: $this->call(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
+		$this->assertSame(expected: ['case' => 'case-1', '_limit' => 100, '_page' => 1], actual: $this->store->queries[0]['params']);
+		$this->assertSame(expected: 12, actual: $this->store->queries[0]['register']);
+		$this->assertSame(expected: 34, actual: $this->store->queries[0]['schema']);
+	}//end testSyncDeleteOiosBeforeCaseDeleteReadsTheZioScope()
 
 	/**
 	 * A failing ZIO search during the zaak delete is logged and swallowed.
