@@ -33,7 +33,8 @@ use Throwable;
  * is: the card shows it already.
  *
  * A participant that is not a uuid (a Nextcloud user id, free text) is left
- * alone: there is no party record to link. Anything OpenRegister refuses (an
+ * alone: there is no party record to link, and so is a row being deleted
+ * (a soft delete arrives as an update carrying `@self.deleted`). Anything OpenRegister refuses (an
  * unknown party, a role the case does not declare) is logged and the row
  * stays as saved: the row is the user's act and must not fail on the link.
  *
@@ -134,6 +135,13 @@ class RoleRowPartyLink {
 	 * @return array{case: string, party: string, role: string, note: string}|null The request.
 	 */
 	private function requestOf(array $role): ?array {
+		// A soft delete is saved as an update carrying `@self.deleted`: a row
+		// on its way out asks for nothing, or deleting it would link its party.
+		$self = $role['@self'] ?? [];
+		if (is_array($self) === true && empty($self['deleted']) === false) {
+			return null;
+		}
+
 		$case = trim((string)($role['case'] ?? ''));
 		$party = trim((string)($role['participant'] ?? ''));
 		$roleType = trim((string)($role['roleType'] ?? ''));

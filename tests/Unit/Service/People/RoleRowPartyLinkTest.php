@@ -281,6 +281,18 @@ class RoleRowPartyLinkTest extends TestCase {
 	}//end testAsksNoLinkForARowThatNamesNoPartyRecord()
 
 	/**
+	 * A soft-deleted row (an update carrying `@self.deleted`) does not link its party back.
+	 *
+	 * @return void
+	 */
+	public function testAsksNoLinkForARowBeingDeleted(): void {
+		$row = $this->row(['@self' => ['deleted' => ['deletedBy' => 'admin', 'deletedAt' => '2026-11-30T08:30:00+00:00']]]);
+
+		self::assertFalse($this->linker()->link(role: $row));
+		self::assertSame([], $this->parties->added);
+	}//end testAsksNoLinkForARowBeingDeleted()
+
+	/**
 	 * A row whose case this register does not hold is left alone.
 	 *
 	 * @return void
