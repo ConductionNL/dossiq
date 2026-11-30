@@ -46,11 +46,6 @@ use OCP\IAppConfig;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class SenderBlocklist implements SenderBlocklistInterface {
 
@@ -126,7 +121,7 @@ class SenderBlocklist implements SenderBlocklistInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function blocks(string $email): bool {
-		$address = InboundMessage::addressIn(value: $email);
+		$address = (new MailAddress())->bare(value: $email);
 		if ($address === '') {
 			return false;
 		}
@@ -155,7 +150,7 @@ class SenderBlocklist implements SenderBlocklistInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function allows(string $email): bool {
-		$address = InboundMessage::addressIn(value: $email);
+		$address = (new MailAddress())->bare(value: $email);
 		if ($address === '') {
 			return false;
 		}

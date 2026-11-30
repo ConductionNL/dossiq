@@ -28,13 +28,10 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\JunkRulesInterface;
-use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\MailAddress;
 
 /**
  * One page of the intake log, optionally narrowed by sender or outcome.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — `InboundMessage::addressIn()` is a pure
- *  normaliser of an address, the same one the intake path writes with.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -76,7 +73,7 @@ class IntakeLogView {
 	public function page(string $sender, string $outcome): array {
 		$filters = ['_limit' => self::PAGE_SIZE];
 		if ($sender !== '') {
-			$filters['sender'] = InboundMessage::addressIn(value: $sender);
+			$filters['sender'] = (new MailAddress())->bare(value: $sender);
 		}
 
 		if ($outcome !== '') {

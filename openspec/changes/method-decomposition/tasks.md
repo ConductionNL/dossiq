@@ -3456,3 +3456,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `AuthenticationResultTest`, `AuthenticationVerdictTest`, `InboundMailIntake*Test`, `ScreenedMessageTest`, ...).
         `StatelessReadersTest` now also holds `AuthenticationResult`, `FilterOutcome` and `FilterVerdict` to no static
         method.
+  - [x] 8ml2 The last static calls on the inbound-mail values (8 class-level StaticAccess suppressions, after 8ml1).
+        `InboundMessage::fromRow()` becomes the stateless reader `Email/InboundMessageRow::message()` (with the row's
+        header lower-casing), `InboundMessage::addressIn()` becomes `Email/MailAddress::bare()`, which
+        `InboundMessage::senderAddress()` now calls, and `AuthenticationVerdict::unknown()` becomes the constant
+        `AuthenticationVerdict::UNKNOWN`. `BounceAction` and `MoveAction` no longer turn empty results into the
+        unknown set before logging: `IntakeLog` already writes every missing result as `unavailable`
+        (`IntakeLogGoldenTest::testMissingResultsAreWrittenAsUnavailable` pins it for `[]`), so the stored entry is
+        the same and neither class couples to `AuthenticationVerdict` (BounceAction stays at 13 with `MailAddress`).
+        `InboundMailIntake` reads the unknown threading result as `AuthenticationVerdict::UNKNOWN['threading']`, so it
+        stays at 13 with `InboundMessageRow`. Gone: the suppressions of `BounceAction`, `MoveAction`, `IntakeLog`,
+        `InboundMailIntake`, `SenderBlocklist` and `Controller/Support/ForwardActs`, `IntakeEntries`, `IntakeLogView`;
+        `lib/Service/Email` and `lib/Controller/Support` have no StaticAccess suppression on the mail path left.
+        No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 128 to 120, `.debt-baseline.json` with it. phpmd:
+        no finding on `lib/Service/Email` and `lib/Controller/Support`. Characterisation, green before and after: the
+        email, controller and support suites (4057 tests). Own tests: `MailAddressTest` (2), `InboundMessageRowTest`
+        (2); `StatelessReadersTest` holds both to no static method.
