@@ -3081,3 +3081,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         communicatiekanaal refused before the update, seen red with the zaak check broken), `ZrcCreateGuardsTest` (its
         pre-validation cases now ask the controller's `bodyChecks()`, same bodies and assertions), and the
         `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,165).
+  - [x] 8zg1 `ZgwService` (the same four class-level suppressions; 1,990 lines). One page of a resource leaves it: the
+        page number clamped to at least one and the page size to one..hundred (twenty when not asked), the query
+        translated to store filters, one window of the mapped schema searched (or of both besluit stores, decidiq
+        first, REQ-BRC-023), each object (an array, or serialised) mapped outbound and the page wrapped in the ZGW
+        pagination envelope, the store's total else the page's count. `listMapped()`, `listedPage()`, `pageWindow()`,
+        `pageResponse()`, `searchPage()` and `mapListObjects()` move unchanged to `Service/Zgw/ZgwResourceList`
+        (`page()`; three constructor parameters: the ZGW service, its pagination helper and the object service), built
+        on first use. The translation, base URL and outbound mapping are still asked of the ZGW service, so a subclass
+        that overrides them lists with its own. `besluitRecordsFor()` stays on the service (show, update and destroy
+        read it too) and hands the records to `page()`. 1,990 lines to 1,870. phpmd: no new finding under both
+        rulesets. Characterisation, written first and green on the old service, unchanged after:
+        `tests/Unit/Service/ZgwServiceIndexPagingTest` (3: the clamped window with a mapped filter and a serialised
+        row, a later page's offset and the store's total, a failing search is a 500 and a disabled mapping a 404 that
+        never searches) and `ZgwServiceBesluitBothStoresTest` (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceListTest`
+        (2), seen red with the page-size ceiling raised to 200. `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and
+        `tests/Unit/Middleware` (3,253) green after; the full suite fails only its 13 inherited tests that need an
+        OpenRegister checkout beside the app.
