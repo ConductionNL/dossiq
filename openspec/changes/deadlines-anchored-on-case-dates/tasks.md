@@ -7,3 +7,4 @@
 - [x] `/api/cases/{id}/terms` answers `rule`; the Terms tab shows the window and the rule rows.
 - [x] Unit tests: window, earliest-of, missing anchor, recompute on update, inherited rule, no rule unchanged.
 - [ ] Follow-up PR: the KvK packages declare the rule (registration window, annual-accounts chain).
+- [ ] Route an anchored term end through `TermijnTimerService::rollTermEndFor()` when the case type asks for the Algemene termijnenwet roll (allowlisted in `every-term-on-the-calendar.allowlist.json` until then).

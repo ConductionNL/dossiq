@@ -187,8 +187,8 @@ class AnchoredDeadline {
 			return '';
 		}
 
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
-		if ($parsed === false || $parsed->format('Y-m-d') !== $day) {
+		[$year, $month, $date] = array_map('intval', explode('-', $day));
+		if (checkdate(month: $month, day: $date, year: $year) === false) {
 			return '';
 		}
 
@@ -221,16 +221,28 @@ class AnchoredDeadline {
 			return null;
 		}
 
+		return $this->answerIn(entries: $entries, field: $field);
+	}//end valueOf()
+
+	/**
+	 * The answer of that name in a list of `{name, value}` rows or a name => value map.
+	 *
+	 * @param array<int|string, mixed> $entries The case's properties.
+	 * @param string                   $field   The anchor.
+	 *
+	 * @return mixed The value, or null.
+	 */
+	private function answerIn(array $entries, string $field): mixed {
 		foreach ($entries as $name => $entry) {
 			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $field) {
 				return ($entry['value'] ?? null);
 			}
 
-			if (is_string($name) === true && $name === $field && is_array($entry) === false) {
+			if ($name === $field && is_array($entry) === false) {
 				return $entry;
 			}
 		}
 
 		return null;
-	}//end valueOf()
+	}//end answerIn()
 }//end class
