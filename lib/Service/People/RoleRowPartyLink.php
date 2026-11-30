@@ -90,22 +90,14 @@ class RoleRowPartyLink {
 			return false;
 		}
 
-		$case = $this->caseRow(caseId: $request['case']);
-		if ($case === null) {
-			return false;
-		}
-
-		$self = (array)($case['@self'] ?? []);
-		$schemaId = ($self['schema'] ?? null);
-		if (is_string($schemaId) === true && ctype_digit($schemaId) === true) {
-			$schemaId = (int)$schemaId;
-		}
-
-		if (is_int($schemaId) === false && is_string($schemaId) === false) {
-			$schemaId = null;
-		}
-
 		try {
+			$case = $this->caseRow(caseId: $request['case']);
+			if ($case === null) {
+				return false;
+			}
+
+			$self = (array)($case['@self'] ?? []);
+			$schemaId = $this->schemaIdOf(self: $self);
 			if ($this->isLinked(service: $service, request: $request, schemaId: $schemaId) === true) {
 				return false;
 			}
@@ -181,25 +173,42 @@ class RoleRowPartyLink {
 	}//end isLinked()
 
 	/**
+	 * The case's schema id as OpenRegister's party service takes it.
+	 *
+	 * @param array<string, mixed> $self The case's `@self`.
+	 *
+	 * @return int|string|null The schema id, numeric strings as int.
+	 */
+	private function schemaIdOf(array $self): int|string|null {
+		$schemaId = ($self['schema'] ?? null);
+		if (is_string($schemaId) === true && ctype_digit($schemaId) === true) {
+			return (int)$schemaId;
+		}
+
+		if (is_int($schemaId) === true || is_string($schemaId) === true) {
+			return $schemaId;
+		}
+
+		return null;
+	}//end schemaIdOf()
+
+	/**
 	 * The row's case, or null when it is not a case this register holds.
 	 *
 	 * @param string $caseId The case uuid.
 	 *
-	 * @return array<string, mixed>|null The case row.
+	 * @return array<string, mixed>|null The case row, null when the register has no such case.
+	 *
+	 * @throws \RuntimeException When OpenRegister is absent or unconfigured.
 	 */
 	private function caseRow(string $caseId): ?array {
-		try {
-			[$objectService, $register] = $this->dossierRegister->context();
-			$row = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->dossierRegister->schema(key: 'case_schema'),
-				id: $caseId,
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
+		[$objectService, $register] = $this->dossierRegister->context();
+		$row = $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->dossierRegister->schema(key: 'case_schema'),
+			id: $caseId,
+		);
 		if ($row === null || $row === []) {
 			return null;
 		}
