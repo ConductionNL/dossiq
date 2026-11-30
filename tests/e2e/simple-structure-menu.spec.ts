@@ -21,18 +21,30 @@ import { getRequestToken } from './helpers/fixtures.ts'
 
 const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
 
-/** The nine entries, in order, each in English and in Dutch. */
+/**
+ * The nine entries, in order, each in English and in Dutch, as
+ * src/menu-layout.simple.json declares them. The procedure-named Woo requests
+ * entry is gone (decision 182: code and menus are generic); Objects
+ * (CaseObjectsMenu) holds its place, and the queue and the board carry the
+ * layout's own labels.
+ */
 const ENTRIES: RegExp[] = [
 	/^Dashboard$/i,
 	/^(My work|Mijn werk)$/i,
-	/^(Team queue|Wachtrij)$/i,
+	/^(Queue|Wachtrij)$/i,
 	/^(All cases|Alle zaken)$/i,
-	/^(Board|Werkbord)$/i,
+	/^(Work board|Werkbord)$/i,
 	/^(Tasks|Taken)$/i,
-	/^(Woo requests|Woo-verzoeken)$/i,
+	/^(Objects|Objecten)$/i,
 	/^(Contacts|Contacten)$/i,
 	/^(Organisations|Organisaties)$/i,
 ]
+
+/**
+ * The caption nextcloud-vue puts above a person's own saved views (My views).
+ * What sits under it is that person's data, not the app's structure.
+ */
+const MY_VIEWS_CAPTION = '[data-testid="cn-nav-caption-saved-views-caption"]'
 
 test.describe('The simple structure', () => {
 	test.setTimeout(300_000)
@@ -104,15 +116,22 @@ test.describe('The simple structure', () => {
 		).toHaveCount(0)
 
 		// The main list only: the footer and the settings foldout are separate
-		// regions and keep their own entries.
+		// regions and keep their own entries. A person's own saved views follow
+		// under My views (another spec in the same run may have pinned one), so
+		// counting stops at that caption.
 		const names = await nav
 			.locator('.app-navigation__list')
 			.first()
-			.evaluate((list) =>
-				Array.from(list.querySelectorAll('.app-navigation-entry__name')).map(
-					(node) => (node.textContent ?? '').trim(),
-				),
-			)
+			.evaluate((list, myViews) => {
+				const out: string[] = []
+				for (const node of Array.from(list.querySelectorAll(`.app-navigation-entry__name, ${myViews}`))) {
+					if (node.matches(myViews)) {
+						break
+					}
+					out.push((node.textContent ?? '').trim())
+				}
+				return out
+			}, MY_VIEWS_CAPTION)
 		expect(
 			names,
 			'the main menu must hold exactly the nine entries',
