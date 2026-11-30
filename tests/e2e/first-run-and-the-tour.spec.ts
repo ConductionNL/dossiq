@@ -177,6 +177,8 @@ test.describe('the first run names the minimum', () => {
 		})
 
 		await page.goto('/index.php/settings/admin/dossiq#advanced')
+		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+		await page.locator('#section-first-run').scrollIntoViewIfNeeded()
 
 		await expect(page.getByText(/First run|Eerste keer/).first()).toBeVisible({
 			timeout: 30_000,
