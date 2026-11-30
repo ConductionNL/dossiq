@@ -608,18 +608,15 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// a trusted system operation stamps it. Unelevated, every write
 			// failed with "Cannot modify readOnly properties" and the flag
 			// was never set (live, 29 Nov 2026).
-			$this->runAsSystemIfAvailable(
+			$this->patchObjectAsSystem(
 				objectService: $objectService,
-				operation: fn (): ?array => $this->patchObjectAsArray(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					id: $caseId,
-					changes: [
-						'waitingOnApplicant' => ($since !== null),
-						'waitingOnApplicantSince' => $since,
-					]
-				)
+				register: $register,
+				schema: $schema,
+				id: $caseId,
+				changes: [
+					'waitingOnApplicant' => ($since !== null),
+					'waitingOnApplicantSince' => $since,
+				]
 			);
 		} catch (Throwable $e) {
 			// The flag is a convenience over rows that are already correct. A

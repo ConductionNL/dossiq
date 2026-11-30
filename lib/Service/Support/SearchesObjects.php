@@ -397,6 +397,46 @@ trait SearchesObjects {
 	}//end runAsSystemIfAvailable()
 
 	/**
+	 * Patch fields the platform itself produces as a system operation.
+	 *
+	 * For fields the schema declares `readOnly` (a client never writes them):
+	 * OpenRegister refuses a readOnly change outside a system operation
+	 * ("Cannot modify readOnly properties"), so the service that IS their
+	 * writer patches them through here. Only the given fields are written, and
+	 * only pass values the calling service computed, never request data.
+	 *
+	 * @param object               $objectService The OpenRegister ObjectService instance.
+	 * @param int|string           $register      The register.
+	 * @param int|string           $schema        The schema.
+	 * @param string               $id            The object id.
+	 * @param array<string, mixed> $changes       The platform-owned fields to write.
+	 *
+	 * @return array<string, mixed>|null The stored object, or null when the store answers none.
+	 *
+	 * @phpstan-impure Writes the object.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	protected function patchObjectAsSystem(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+		array $changes,
+	): ?array {
+		return $this->runAsSystemIfAvailable(
+			objectService: $objectService,
+			operation: fn (): ?array => $this->patchObjectAsArray(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				id: $id,
+				changes: $changes
+			)
+		);
+	}//end patchObjectAsSystem()
+
+	/**
 	 * Run an operation as the system when nobody is signed in, else as the caller.
 	 *
 	 * An install, an import, an occ command or a cron job has no user, and

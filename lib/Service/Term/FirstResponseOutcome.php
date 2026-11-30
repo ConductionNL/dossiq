@@ -228,15 +228,12 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 		[$objectService, $register, $schema] = $source;
 
 		try {
-			$this->runAsSystemIfAvailable(
+			$this->patchObjectAsSystem(
 				objectService: $objectService,
-				operation: fn (): ?array => $this->patchObjectAsArray(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					id: $caseId,
-					changes: $changes
-				)
+				register: $register,
+				schema: $schema,
+				id: $caseId,
+				changes: $changes
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
