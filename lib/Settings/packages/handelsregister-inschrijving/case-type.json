@@ -39,7 +39,44 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "ask-supplement",
+          "label": "Aanvulling vragen",
+          "to": "f0e3a1aa-dca0-588d-a42f-adecb288ecdb",
+          "reason": {
+            "label": "Welke aanvulling is nodig?",
+            "required": true
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Weigeren (Hrb 5)",
+          "to": "c566f475-228d-5e06-9376-777e5d6eab2e",
+          "reason": {
+            "label": "Grond voor weigering",
+            "required": true
+          }
+        },
+        {
+          "id": "confirm-registration",
+          "label": "Inschrijving bevestigen",
+          "to": "1e2ed2cd-a705-58ce-8679-ada3e97ca9e1",
+          "icon": "Check"
+        }
+      ],
+      "headerActions": [
+        "ask-supplement",
+        "refuse"
+      ],
+      "primaryAction": "confirm-registration",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
@@ -80,7 +117,44 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "ask-supplement",
+          "label": "Aanvulling vragen",
+          "to": "f7a042aa-90cf-5fa3-b7dc-f261eb1483af",
+          "reason": {
+            "label": "Welke aanvulling is nodig?",
+            "required": true
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Weigeren (Hrb 5)",
+          "to": "cb1c8a85-c51f-535b-ad6c-4245702cf61e",
+          "reason": {
+            "label": "Grond voor weigering",
+            "required": true
+          }
+        },
+        {
+          "id": "confirm-registration",
+          "label": "Inschrijving bevestigen",
+          "to": "fda2506e-0b18-5173-957d-e033eb01d97d",
+          "icon": "Check"
+        }
+      ],
+      "headerActions": [
+        "ask-supplement",
+        "refuse"
+      ],
+      "primaryAction": "confirm-registration",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "d027c073-1347-5897-8656-eaf3ba9df07f",
@@ -121,7 +195,44 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "ask-supplement",
+          "label": "Aanvulling vragen",
+          "to": "d5e0f48e-7107-5ea5-a46c-b202f8d31705",
+          "reason": {
+            "label": "Welke aanvulling is nodig?",
+            "required": true
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Weigeren (Hrb 5)",
+          "to": "c432b0c1-670e-5b3d-b8a2-722cbbe35a39",
+          "reason": {
+            "label": "Grond voor weigering",
+            "required": true
+          }
+        },
+        {
+          "id": "confirm-registration",
+          "label": "Inschrijving bevestigen",
+          "to": "bd8485dd-9133-563a-b247-576516239386",
+          "icon": "Check"
+        }
+      ],
+      "headerActions": [
+        "ask-supplement",
+        "refuse"
+      ],
+      "primaryAction": "confirm-registration",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
@@ -162,7 +273,44 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "ask-supplement",
+          "label": "Aanvulling vragen",
+          "to": "1bdef9a2-b259-51f3-a435-dc0d99d9b57f",
+          "reason": {
+            "label": "Welke aanvulling is nodig?",
+            "required": true
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Weigeren (Hrb 5)",
+          "to": "49b08aa4-adb1-53c5-b563-5f0113393970",
+          "reason": {
+            "label": "Grond voor weigering",
+            "required": true
+          }
+        },
+        {
+          "id": "confirm-registration",
+          "label": "Inschrijving bevestigen",
+          "to": "c406044a-1798-5400-a62f-0026ace77f1c",
+          "icon": "Check"
+        }
+      ],
+      "headerActions": [
+        "ask-supplement",
+        "refuse"
+      ],
+      "primaryAction": "confirm-registration",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
@@ -203,7 +351,44 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "ask-supplement",
+          "label": "Aanvulling vragen",
+          "to": "45775eb9-9ef6-50d2-aa35-691398248082",
+          "reason": {
+            "label": "Welke aanvulling is nodig?",
+            "required": true
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Weigeren (Hrb 5)",
+          "to": "a8523769-ec17-510b-9956-d0ae9211b099",
+          "reason": {
+            "label": "Grond voor weigering",
+            "required": true
+          }
+        },
+        {
+          "id": "confirm-registration",
+          "label": "Inschrijving bevestigen",
+          "to": "b6154a23-9dfc-5e21-8256-0102d4a87a2d",
+          "icon": "Check"
+        }
+      ],
+      "headerActions": [
+        "ask-supplement",
+        "refuse"
+      ],
+      "primaryAction": "confirm-registration",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     }
   ],
   "propertyDefinitions": [

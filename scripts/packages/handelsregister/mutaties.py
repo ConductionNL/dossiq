@@ -5,7 +5,8 @@ Run: python3 scripts/packages/handelsregister/mutaties.py
 from kvklib import (DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM, ID_CHECK, KANAAL,
                     KVK_NUMBER, R_CONTACT, R_DIRECTOR, R_ENTREPRENEUR, R_HANDLER, R_LEAD, R_LEGAL, R_NOTARY, RECHTSVORM, REFUSAL_GROUND,
                     REMEDY_BEZWAAR, REMEDY_NONE, RESULT_REFUSED, RESULT_WITHDRAWN, VESTIGINGSNUMMER, date_property, fee_property,
-                    manifest, registration_statuses, registration_steps, registration_transitions, status, write_package)
+                    manifest, REGISTRATION_TABS, registration_statuses, registration_steps, registration_transitions, status,
+                    write_package)
 
 CATEGORY = 'Wijzigen en uitschrijven'
 GROUP = 'kvk-registratie'
@@ -379,6 +380,12 @@ DEPONERING = {
               ('Deponering', 'Ontvangen', 'Controleer de jaarrekening en leg die ter inzage.'),
               ('Signaal aan het OM', 'Te laat', 'Herinner het bestuur, of geef het signaal door aan het Openbaar Ministerie.'),
               ('Afgesloten', 'Afgehandeld', 'De jaarrekening ligt ter inzage.')],
+    'buttons': [('send-reminder', 'Herinnering sturen', 'Te laat', None, None),
+                ('register-filing', 'Deponering registreren', 'Ontvangen', None, 'Check'),
+                ('signal-prosecutor', 'Signaal aan het OM verzenden', 'Overgedragen', None, None)],
+    'header': ['send-reminder', 'signal-prosecutor'],
+    'primary': 'register-filing',
+    'tabs': list(REGISTRATION_TABS),
     'transitions': [
         ('Wacht op deponering', 'Ontvangen', 'Jaarrekening ontvangen', 'Accounts received',
          [{'type': 'requiredDocument', 'documentType': 'Jaarrekening'}, {'type': 'requiredField', 'field': 'datumDeponering'}]),

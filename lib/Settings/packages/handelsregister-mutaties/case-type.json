@@ -316,7 +316,36 @@
       ],
       "remedy": {
         "enabled": false
-      }
+      },
+      "transitionActions": [
+        {
+          "id": "send-reminder",
+          "label": "Herinnering sturen",
+          "to": "f6ef3183-25df-54c2-a131-fb54790a469f"
+        },
+        {
+          "id": "register-filing",
+          "label": "Deponering registreren",
+          "to": "04d973aa-a258-5c95-bda3-e4c6fc6dab77",
+          "icon": "Check"
+        },
+        {
+          "id": "signal-prosecutor",
+          "label": "Signaal aan het OM verzenden",
+          "to": "3da5d664-040a-56d1-ab5d-f3bc381f479c"
+        }
+      ],
+      "headerActions": [
+        "send-reminder",
+        "signal-prosecutor"
+      ],
+      "primaryAction": "register-filing",
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     },
     {
       "id": "e231c5a1-1054-57fe-88b0-9d9b5235b3b6",
