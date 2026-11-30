@@ -12,7 +12,15 @@
  * after adoption, at the latest twelve months after the end of the year" is
  * two terms.
  *
- * Pure: the rule and the case are handed in, nothing is read or stored.
+ * A rule that sets `rollToWorkingDay: true` moves each term's end date off a
+ * Saturday, a Sunday or a recognised holiday (Algemene termijnenwet art. 1)
+ * through the one roll every term site makes,
+ * {@see TermijnTimerServiceInterface::rollTermEndFor()}. Without the flag the
+ * dates stay in calendar days, as the Hrw 20 registration window is read. The
+ * window start is an opening edge, not a term end, and never rolls.
+ *
+ * Nothing is read or stored: the rule and the case are handed in, and the
+ * calendar is the timer service's.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Term
@@ -35,6 +43,7 @@ namespace OCA\Dossiq\Service\Term;
 
 use DateInterval;
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use Throwable;
 
 /**
@@ -43,6 +52,19 @@ use Throwable;
  * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 class AnchoredDeadline {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll; without it a
+	 *        rule that asks for the roll keeps its calendar-day dates.
+	 *
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 */
+	public function __construct(
+		private readonly ?TermijnTimerServiceInterface $calendar = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Whether a case type's rule declares at least one term.
@@ -79,8 +101,13 @@ class AnchoredDeadline {
 
 		$deadline = '';
 		$deciding = null;
+		$rolls = $this->rolls(rule: $rule);
 		foreach ($this->termsOf(rule: $rule) as $declared) {
 			$row = $this->row(edge: 'term', declared: $declared, case: $case);
+			if ($rolls === true) {
+				$row = $this->rolledRow(row: $row);
+			}
+
 			$basis[] = $row;
 			// Y-m-d compares correctly as a string; the first of equal dates decides.
 			if ($row['date'] !== '' && ($deadline === '' || strcmp($row['date'], $deadline) < 0)) {
@@ -95,6 +122,49 @@ class AnchoredDeadline {
 
 		return ['deadline' => $deadline, 'opensAt' => $opensAt, 'basis' => $basis];
 	}//end compute()
+
+	/**
+	 * Whether a rule asks for the Algemene termijnenwet roll of its term ends.
+	 *
+	 * Opt-in, unlike a statutory term definition: an anchored window is counted
+	 * in calendar days unless the case type says otherwise.
+	 *
+	 * @param array<string, mixed> $rule The case type's `deadlineRule`.
+	 *
+	 * @return bool True when `rollToWorkingDay` is true.
+	 *
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 */
+	public function rolls(array $rule): bool {
+		return ($rule['rollToWorkingDay'] ?? false) === true;
+	}//end rolls()
+
+	/**
+	 * A term row whose date moved to the next ordinary day, keeping the counted date.
+	 *
+	 * `countedDate` is set only when the roll moved the date, so the basis says
+	 * both what the offset counted and the day the term ends on.
+	 *
+	 * @param array<string, mixed> $row A term row from {@see row()}.
+	 *
+	 * @return array<string, mixed> The row, rolled.
+	 *
+	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 */
+	private function rolledRow(array $row): array {
+		if ($row['date'] === '' || $this->calendar === null) {
+			return $row;
+		}
+
+		$counted = new DateTimeImmutable($row['date']);
+		$rolled = $this->calendar->rollTermEndFor(date: $counted, definitie: ['rollToWorkingDay' => true])->format('Y-m-d');
+		if ($rolled !== $row['date']) {
+			$row['countedDate'] = $row['date'];
+			$row['date'] = $rolled;
+		}
+
+		return $row;
+	}//end rolledRow()
 
 	/**
 	 * The declared terms that name an anchor.
