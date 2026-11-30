@@ -362,7 +362,7 @@ class SettingsServiceTest extends TestCase {
 			->method('isEnabledForUser')
 			->willReturn(false);
 
-		$result = $this->service->loadConfiguration();
+		$result = $this->service->loadConfiguration(force: false);
 
 		$this->assertFalse($result['success']);
 		$this->assertStringContainsString('not installed', $result['message']);
@@ -412,7 +412,7 @@ class SettingsServiceTest extends TestCase {
 			}
 		);
 
-		$result = $this->service->loadConfiguration();
+		$result = $this->service->loadConfiguration(force: false);
 
 		// The on-disk configuration is what must have been read and merged.
 		$onDisk = json_decode(
@@ -483,7 +483,7 @@ class SettingsServiceTest extends TestCase {
 			}
 		);
 
-		$result = $this->service->loadConfiguration();
+		$result = $this->service->loadConfiguration(force: false);
 
 		$this->assertFalse($result['success']);
 		$this->assertStringContainsString('Import failed', $result['message']);
@@ -514,7 +514,7 @@ class SettingsServiceTest extends TestCase {
 
 		$this->assertSame(
 			['success' => false, 'message' => 'Could not access ConfigurationService: not resolvable: OCA\OpenRegister\Service\ConfigurationService'],
-			$this->service->loadConfiguration()
+			$this->service->loadConfiguration(force: false)
 		);
 
 		$reachable = true;

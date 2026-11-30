@@ -117,17 +117,15 @@ class StaatssteunClassifier {
 	 *
 	 * @param float $amount The proposed grant amount.
 	 * @param float $eerdereDeMinimis The cumulative prior de-minimis aid.
-	 * @param string|null $agvvArtikel An AGVV article, when the handler asserts AGVV cover.
-	 * @param bool $isDaeb Whether the activity is a DAEB.
+	 * @param string|null $agvvArtikel An AGVV article, when the handler asserts AGVV cover; null without one.
+	 * @param bool $isDaeb Whether the activity is a DAEB. A classification input, passed
+	 *                    by every caller rather than defaulted.
 	 *
 	 * @return string One of geen|de_minimis|agvv|daeb|notificatieplicht.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — $isDaeb is a classification
-	 * input (the activity either is or is not a DAEB), not a behaviour switch.
-	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
-	public function classify(float $amount, float $eerdereDeMinimis, ?string $agvvArtikel = null, bool $isDaeb = false): string {
+	public function classify(float $amount, float $eerdereDeMinimis, ?string $agvvArtikel, bool $isDaeb): string {
 		if ($isDaeb === true) {
 			return 'daeb';
 		}
