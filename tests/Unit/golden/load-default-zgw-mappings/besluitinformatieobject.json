@@ -16,7 +16,7 @@
     },
     "valueMapping": [],
     "queryParameterMapping": {
-        "decision": {
+        "besluit": {
             "field": "decision",
             "extractUuid": true
         },

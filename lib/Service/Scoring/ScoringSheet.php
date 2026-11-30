@@ -82,6 +82,20 @@ class ScoringSheet implements ScoringSheetInterface {
 	public const OPEN_EVALUATION_STATES = ['draft', 'submitted'];
 
 	/**
+	 * The state an evaluation is created in: its lifecycle's initial state.
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private const EVALUATION_INITIAL_STATE = 'draft';
+
+	/**
+	 * The state a scored evaluation is handed in to, through the `submit` transition.
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private const EVALUATION_SUBMITTED_STATE = 'submitted';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService           $settings      The settings, which hand out the ObjectService.
@@ -357,7 +371,7 @@ class ScoringSheet implements ScoringSheetInterface {
 				'evaluator' => $userId,
 				'criterionScores' => $scores,
 				'weightedTotal' => $total,
-				'state' => 'submitted',
+				'state' => self::EVALUATION_INITIAL_STATE,
 			],
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: ScoringRecords::EVALUATION_SCHEMA)
@@ -369,6 +383,17 @@ class ScoringSheet implements ScoringSheetInterface {
 		if ($id === '') {
 			$id = (string)$normalised['uuid'];
 		}
+
+		// The evaluation's lifecycle starts in draft (register.d/88-tender-records.json);
+		// OpenRegister refuses any other state at create. Handing in the score is its
+		// `submit` transition, so the stored evaluation reads submitted as before.
+		$this->patchObjectAsArray(
+			objectService: $objectService,
+			register: AppIdentity::REGISTER_SLUG,
+			schema: ScoringRecords::EVALUATION_SCHEMA,
+			id: $id,
+			changes: ['state' => self::EVALUATION_SUBMITTED_STATE]
+		);
 
 		return ['id' => $id];
 	}//end storeEvaluation()

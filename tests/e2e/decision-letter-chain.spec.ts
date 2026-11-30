@@ -11,7 +11,7 @@
  * The card is found by the run-prefixed number of the first beschikking; its
  * rows are the run's own case's, so their order is the chain's.
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

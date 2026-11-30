@@ -261,9 +261,11 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->anonymisationAssist->expects($this->never())->method('proposeSpans');
 		$this->anonymisationAssist->expects($this->never())->method('reviewProposal');
 
-		$this->expectException(OCSForbiddenException::class);
+		// A 403 answer, not the guard's exception: this plain controller rendered that as a 500 page.
+		$response = $controller->$method(...$args);
 
-		$controller->$method(...$args);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());
 	}//end testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint()
 
 	/**
@@ -386,9 +388,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$this->deadlineService->expects($this->never())->method('extendDeadline');
 
-		$this->expectException(OCSForbiddenException::class);
+		$response = $controller->extendDeadline('case-1');
 
-		$controller->extendDeadline('case-1');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser()
 
 	/**
@@ -409,9 +411,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$controller = $this->controllerFor('mallory');
 
-		$this->expectException(OCSForbiddenException::class);
+		$response = $controller->extendDeadline('case-1');
 
-		$controller->extendDeadline('case-1');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAbsentAuthorizationGroupDoesNotGrantAccess()
 
 	/**
