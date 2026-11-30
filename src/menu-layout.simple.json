@@ -2847,6 +2847,27 @@
 							]
 						}
 					},
+					"case-special-categories": {
+						"_note": "DqSociaalDomein: the board names the special categories once, as the warning at the top of the side column (side-special-data-<category>, listed in the case type's sideCards), and its Status card holds no such line. So where the case type declares its specialDataCategories the strip steps aside; a case type that declares none keeps the strip, the only place the case says so.",
+						"content": {
+							"variant": "warning",
+							"icon": "ShieldAccountOutline",
+							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values}.",
+							"fallbackLead": "This case processes special categories of personal data.",
+							"visibleWhen": {
+								"all": [
+									{
+										"field": "gdprClassification",
+										"op": "notEmpty"
+									},
+									{
+										"field": "@context.caseType.specialDataCategories",
+										"op": "empty"
+									}
+								]
+							}
+						}
+					},
 					"case-attention": {
 						"_note": "DqZaak Status card: \"Why this case needs attention\" as a heading, the hint, and one outlined \"Flag for attention\" button that opens the reason field (nextcloud-vue attention-flag behindButton).",
 						"content": {

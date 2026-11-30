@@ -105,6 +105,34 @@ class BezwaarPackageHearingSessionTest extends TestCase {
 	}//end testTheBezwaarHearingIsADeclaredSession()
 
 	/**
+	 * The register writes the Bezwaar case type first, on enable, and the package keeps
+	 * that row; so the register row carries every key the package declares on it, the
+	 * hearing (`sessions`) and the link roles (`relations`) among them.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterRowCarriesWhatThePackageDeclares(): void {
+		$fragment = json_decode((string)file_get_contents(self::PACKAGE . '../../register.d/84-woo-bezwaar-case-type.json'), true);
+		$bezwaar  = $this->caseType(title: 'Bezwaar');
+		$row      = null;
+		foreach ($fragment['components']['objects'] as $object) {
+			if (($object['id'] ?? '') === $bezwaar['id']) {
+				$row = $object;
+			}
+		}
+
+		self::assertIsArray(actual: $row, message: 'The register no longer seeds the Bezwaar case type.');
+		self::assertArrayHasKey(key: 'relations', array: $bezwaar);
+		foreach ($bezwaar as $key => $value) {
+			if (in_array($key, ['@self', 'uuid'], true) === true) {
+				continue;
+			}
+
+			self::assertSame(expected: $value, actual: ($row[$key] ?? null), message: 'The register row of Bezwaar differs from the package on ' . $key . '.');
+		}
+	}//end testTheRegisterRowCarriesWhatThePackageDeclares()
+
+	/**
 	 * The Beroep case type holds no hearing of its own: the court hears an appeal.
 	 *
 	 * @return void

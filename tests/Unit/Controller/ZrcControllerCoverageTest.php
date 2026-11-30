@@ -286,16 +286,14 @@ class ZrcControllerCoverageTest extends TestCase {
 	}//end call()
 
 	/**
-	 * Enrich a created join through the join answer a controller builds (method-decomposition 8gs).
+	 * Enrich a created join through the join answer (method-decomposition 8gs; the create path builds it since 8zr5).
 	 *
 	 * @param array<string, mixed> $args Named arguments.
 	 *
 	 * @return array
 	 */
 	private function callJoinAnswer(array $args): array {
-		$controller = $this->controller();
-		$answer = (new \ReflectionMethod($controller, 'joinAnswer'))->invoke($controller);
-		return $answer->enrichZioResponse(...$args);
+		return (new \OCA\Dossiq\Controller\Support\ZrcJoinAnswer())->enrichZioResponse(...$args);
 	}//end callJoinAnswer()
 
 	/**

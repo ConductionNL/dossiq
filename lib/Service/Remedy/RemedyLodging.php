@@ -7,8 +7,7 @@
  * against the decision of a decided case, in one request: it opens a case of
  * the case type the remedy declaration names, linked to the decided case,
  * and records the objection on it through the one objection path
- * (`BezwaarCreationHook::onBezwaarCreated()`, the code
- * `bezwaarObjection#open` runs). When the record fails the new case is
+ * (`BezwaarCreationHook::onBezwaarCreated()`). When the record fails the new case is
  * deleted again, so no remedy case exists without its objection.
  *
  * Generic (decision 182): what may be lodged, within how many days and which
