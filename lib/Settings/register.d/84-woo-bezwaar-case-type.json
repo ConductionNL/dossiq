@@ -1,12 +1,12 @@
 {
-  "_note": "woo-case-screens-and-objections REQ-WCS-006 (decision 182: the procedure is configuration). The Bezwaar case type, seeded with the Woo request case type so an objection against a Woo decision has a case type to open: the Woo case type's remedy declaration (81-woo-verzoek.json) names it, and RemedyLodging opens it. Its roles and its flow, and the Beroep case type, ship in the package lib/Settings/packages/bezwaar-beroep (installed on request), which names this case type and these statuses by the same uuids. Term P6W, one extension of P6W (Awb art. 7:10 lid 1 and 3). Its hearing is declared as a case session (`sessions`, hoorzitting), the same entry the package declares, because this row is written first on enable and the package keeps it.",
+  "_note": "woo-case-screens-and-objections REQ-WCS-006 (decision 182: the procedure is configuration). The Bezwaar case type, seeded with the Woo request case type so an objection against a Woo decision has a case type to open: the Woo case type's remedy declaration (81-woo-verzoek.json) names it, and RemedyLodging opens it. Its roles and its flow, and the Beroep case type, ship in the package lib/Settings/packages/bezwaar-beroep (installed on request), which names this case type and these statuses by the same uuids. Term P6W, one extension of P6W (Awb art. 7:10 lid 1 and 3). Its hearing (`sessions`) and its link roles (`relations`) are the entries the package declares, because this row is written first on enable and the package keeps it; BezwaarPackageHearingSessionTest holds every key the package declares equal here.",
   "components": {
     "objects": [
       {
         "@self": {
           "register": "dossiq",
           "schema": "caseType",
-          "version": "1.0.3",
+          "version": "1.0.4",
           "slug": "bezwaar"
         },
         "id": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -42,6 +42,23 @@
             "waivable": true,
             "minutesRequired": true,
             "recordingConsentRequired": true
+          }
+        ],
+        "relations": [
+          {
+            "role": "contests",
+            "label": "Contests decision",
+            "target": "object",
+            "targetSchema": "decision_schema",
+            "targetCaseField": "case",
+            "natureRelationship": "vervolg",
+            "requiredAtIntake": true,
+            "record": {
+              "schema": "objection_schema",
+              "caseField": "case",
+              "targetField": "contestedDecision",
+              "actorField": "registeredBy"
+            }
           }
         ],
         "initialStatus": "b3c1a000-0000-4000-a000-0000000b2a01",
