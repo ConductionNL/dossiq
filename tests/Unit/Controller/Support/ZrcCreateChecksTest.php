@@ -28,7 +28,6 @@ use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -70,6 +69,20 @@ final class ZrcCreateChecksTest extends TestCase {
 	private JSONResponse $denied;
 
 	/**
+	 * The scopes the consumer holds, by name; absent means held.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $scopes = [];
+
+	/**
+	 * The scopes asked, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $asked = [];
+
+	/**
 	 * Set up the collaborators.
 	 *
 	 * @return void
@@ -97,14 +110,14 @@ final class ZrcCreateChecksTest extends TestCase {
 		);
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 		$this->zgw->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
-		$this->zgw->expects($this->once())->method('consumerHasScope')
-			->with($this->anything(), 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
+		$this->scopes['zaken.geforceerd-bijwerken'] = false;
 
 		$checks = $this->checks();
 		$this->assertSame(expected: ['valid' => true], actual: $checks->rulesResult(resource: 'statussen', body: [], mappingConfig: []));
 		$checks->rulesResult(resource: 'statussen', body: [], mappingConfig: []);
 
 		$this->assertSame(expected: [[false, true], [true, false]], actual: $seen);
+		$this->assertSame(expected: ['zaken.geforceerd-bijwerken'], actual: $this->asked);
 	}//end testTheRulesKnowWhetherTheZaakIsClosed()
 
 	/**
@@ -115,7 +128,7 @@ final class ZrcCreateChecksTest extends TestCase {
 	public function testAStatusIsRefusedForAReopenOrMissingUsageRights(): void {
 		$this->status->method('isReopenAttempt')->willReturnOnConsecutiveCalls(true, false);
 		$this->status->method('unsetUsageRightsRefusal')->willReturn(['detail' => 'usage rights']);
-		$this->zgw->method('consumerHasScope')->willReturn(false);
+		$this->scopes['zaken.heropenen'] = false;
 
 		$checks = $this->checks();
 		$this->assertSame(
@@ -126,6 +139,7 @@ final class ZrcCreateChecksTest extends TestCase {
 		$usage = $checks->saveRefusal(resource: 'statussen', originalBody: ['a' => 1], body: []);
 		$this->assertSame(expected: 400, actual: $usage->getStatus());
 		$this->assertSame(expected: ['detail' => 'usage rights'], actual: $usage->getData());
+		$this->assertSame(expected: ['zaken.heropenen'], actual: $this->asked);
 	}//end testAStatusIsRefusedForAReopenOrMissingUsageRights()
 
 	/**
@@ -166,10 +180,16 @@ final class ZrcCreateChecksTest extends TestCase {
 	private function checks(): ZrcCreateChecks {
 		return new ZrcCreateChecks(
 			zgwService: $this->zgw,
-			request: $this->createMock(originalClassName: IRequest::class),
 			statusEffects: $this->status,
 			joinHoming: $this->homing,
-			denied: fn (): JSONResponse => $this->denied
+			scopeDenial: function (string $scope): ?JSONResponse {
+				$this->asked[] = $scope;
+				if (($this->scopes[$scope] ?? true) === false) {
+					return $this->denied;
+				}
+
+				return null;
+			}
 		);
 	}//end checks()
 }//end class

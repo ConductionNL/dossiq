@@ -1434,13 +1434,29 @@ class ZrcController extends ZgwController {
 		if ($this->createChecks === null) {
 			$this->createChecks = new ZrcCreateChecks(
 				zgwService: $this->zgwService,
-				request: $this->request,
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming,
-				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+				scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
 			);
 		}
 
 		return $this->createChecks;
 	}//end createChecks()
+
+	/**
+	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
+	 *
+	 * @param string $scope The ZRC scope.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function scopeDenial(string $scope): ?JSONResponse {
+		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $scope) === false) {
+			return $this->permissionDeniedResponse();
+		}
+
+		return null;
+	}//end scopeDenial()
 }//end class

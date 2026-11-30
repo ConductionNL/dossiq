@@ -8,7 +8,8 @@
  * zaken.geforceerd-bijwerken), then a status that reopens a closed zaak needs
  * zaken.heropenen (zrc-008c), an eindstatus needs every linked document to
  * carry indicatieGebruiksrecht (zrc-007q), and a join needs a case with a
- * folder. Bodies moved unchanged.
+ * folder. Bodies moved unchanged but for the scope question, which the
+ * controller answers.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -34,7 +35,6 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * The rules run of a create and its refusals before the save.
@@ -54,17 +54,16 @@ class ZrcCreateChecks {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface         $zgwService    The shared ZGW service.
-	 * @param IRequest                    $request       The request, for the consumer's scopes.
 	 * @param ZrcStatusEffectsInterface   $statusEffects What a new status does to its zaak.
 	 * @param DocumentJoinHomingInterface $joinHoming    Refuses a join to a case without a folder.
-	 * @param \Closure                    $denied        Builds the controller's permission denied response.
+	 * @param \Closure                    $scopeDenial   Given a ZRC scope, the controller's permission denied
+	 *                                                   response when the consumer lacks it, else null.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
-		private readonly IRequest $request,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
-		private readonly \Closure $denied,
+		private readonly \Closure $scopeDenial,
 	) {
 	}//end __construct()
 
@@ -84,11 +83,7 @@ class ZrcCreateChecks {
 		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
-			$hasGeforceerd = $this->zgwService->consumerHasScope(
-				$this->request,
-				'zrc',
-				'zaken.geforceerd-bijwerken'
-			);
+			$hasGeforceerd = ($this->scopeDenial)('zaken.geforceerd-bijwerken') === null;
 		}
 
 		return $this->zgwService->getBusinessRulesService()->validate(
@@ -149,10 +144,11 @@ class ZrcCreateChecks {
 	 * @return JSONResponse|null
 	 */
 	private function statusSaveRefusal(array $originalBody): ?JSONResponse {
-		if ($this->statusEffects->isReopenAttempt(body: $originalBody) === true
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.heropenen') === false
-		) {
-			return ($this->denied)();
+		if ($this->statusEffects->isReopenAttempt(body: $originalBody) === true) {
+			$denial = ($this->scopeDenial)('zaken.heropenen');
+			if ($denial !== null) {
+				return $denial;
+			}
 		}
 
 		$gebruiksrechtError = $this->statusEffects->unsetUsageRightsRefusal(body: $originalBody);
