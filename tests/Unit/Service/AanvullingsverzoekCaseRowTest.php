@@ -35,6 +35,7 @@ use RuntimeException;
  * The case row is read when there is one, empty when there is none, and a failing store is not hidden.
  *
  * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
+ * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */
