@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -244,6 +245,17 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getObjectService(): ?object;
+
+	/**
+	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords;
 
 	/**
 	 * Get the request body, falling back to raw body parsing for malformed JSON.

@@ -506,7 +506,7 @@ class BesluitMigrationService implements BesluitMigrationServiceInterface {
 	 *
 	 * @return array<string, mixed> The target object.
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	private function project(array $row, string $sourceId): array {
 		// The shape a BRC write through the decision seam takes (FINISH-ORDER

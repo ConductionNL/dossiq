@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://conduction.nl
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
  */
 final class DecidiqBesluitRecordsTest extends TestCase {
 
@@ -133,21 +133,42 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 		$records = $this->records(schemaId: '');
 		$this->objects->rows['dec-1'] = self::DECISION;
 
-		self::assertFalse(condition: $records->available());
+		self::assertFalse(condition: $records->readsBeside(mappingConfig: ['sourceSchema' => '50']));
 		self::assertNull(actual: $records->find(uuid: 'dec-1'));
 		self::assertSame(expected: 0, actual: $this->objects->finds);
 	}//end testWithoutDecidiqNothingIsLookedUp()
 
 	/**
-	 * Only decidiq's own schema id counts as decidiq's schema.
+	 * A besluit decidiq holds is reached through decidiq's register and schema; any other UUID keeps the local mapping.
 	 *
 	 * @return void
 	 */
-	public function testOnlyDecidiqsSchemaIdIsDecidiqsSchema(): void {
-		self::assertTrue(condition: $this->records()->isDecidiqSchema(schema: '77'));
-		self::assertFalse(condition: $this->records()->isDecidiqSchema(schema: '50'));
-		self::assertFalse(condition: $this->records(schemaId: '')->isDecidiqSchema(schema: ''));
-	}//end testOnlyDecidiqsSchemaIdIsDecidiqsSchema()
+	public function testTheMappingForABesluitDecidiqHoldsIsDecidiqs(): void {
+		$records = $this->records();
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$local = ['sourceRegister' => '5', 'sourceSchema' => '50', 'propertyMapping' => ['x' => 'y']];
+
+		self::assertSame(
+			expected: ['sourceRegister' => 'decidiq', 'sourceSchema' => '77', 'propertyMapping' => ['x' => 'y']],
+			actual: $records->mappingFor(uuid: 'dec-1', mappingConfig: $local)
+		);
+		self::assertSame(expected: $local, actual: $records->mappingFor(uuid: 'local-1', mappingConfig: $local));
+	}//end testTheMappingForABesluitDecidiqHoldsIsDecidiqs()
+
+	/**
+	 * Decidiq is read beside a local mapping, never beside a mapping onto its own schema or without decidiq.
+	 *
+	 * @return void
+	 */
+	public function testDecidiqIsReadBesideALocalMappingOnly(): void {
+		self::assertTrue(condition: $this->records()->readsBeside(mappingConfig: ['sourceSchema' => '50']));
+		self::assertFalse(condition: $this->records()->readsBeside(mappingConfig: ['sourceSchema' => '77']));
+		self::assertFalse(condition: $this->records(schemaId: '')->readsBeside(mappingConfig: ['sourceSchema' => '50']));
+
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$own = ['sourceRegister' => 'decidiq', 'sourceSchema' => '77'];
+		self::assertSame(expected: $own, actual: $this->records()->mappingFor(uuid: 'dec-1', mappingConfig: $own));
+	}//end testDecidiqIsReadBesideALocalMappingOnly()
 
 	/**
 	 * A correction is written over the decision, keeping decidiq's own fields.

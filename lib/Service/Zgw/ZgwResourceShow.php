@@ -70,7 +70,7 @@ class ZgwResourceShow {
 	 * @return JSONResponse The mapped object, or the 404 or store failure answer
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function show(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$object = $this->findShown(route: $route, mappingConfig: $mappingConfig, records: $records);
@@ -95,7 +95,7 @@ class ZgwResourceShow {
 	 *
 	 * @return mixed The stored object, or the store failure or 404 answer
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function findShown(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): mixed {
 		try {
