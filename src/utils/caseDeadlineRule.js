@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 /**
@@ -18,7 +18,7 @@
  * @param {string} locale A BCP 47 locale.
  *
  * @return {string} The date.
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 export function longDate(iso, locale) {
 	const parsed = new Date(`${iso}T00:00:00Z`)
@@ -45,7 +45,7 @@ export function longDate(iso, locale) {
  * @param {string} locale      The reader's locale.
  *
  * @return {{window: string, rows: Array<object>}|null} The lines to render.
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 export function deadlineRuleLines(rule, t, locale) {
 	const basis = Array.isArray(rule?.basis) ? rule.basis : []

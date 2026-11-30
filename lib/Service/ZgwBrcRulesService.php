@@ -115,6 +115,7 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 		parent::__construct(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->immutability = new BrcImmutabilityRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
 		$this->documentLinks = new BrcDocumentLinkRules(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
+		$this->documentLinks->readDecidiqBesluiten(records: $besluitRecords);
 	}//end __construct()
 
 	/**
@@ -151,7 +152,7 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 
 		$error = $this->checkBesluittype(decisionTypeUrl: $decisionTypeUrl)
 			?? $this->checkDecisionIdentificationUnique(body: $body)
-			?? $this->validateCaseBesluittypeRelation(caseUrl: $body['case'] ?? null, decisionTypeUrl: $decisionTypeUrl);
+			?? $this->validateCaseBesluittypeRelation(caseUrl: $body['zaak'] ?? null, decisionTypeUrl: $decisionTypeUrl);
 		if ($error !== null) {
 			return $error;
 		}

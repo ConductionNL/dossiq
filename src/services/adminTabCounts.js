@@ -9,7 +9,7 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
-import axios from '@nextcloud/axios'
+import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 
 /** The OpenRegister lists each counted tab reads, with the filter it applies. */
@@ -21,12 +21,28 @@ const SOURCES = {
 /**
  * Count one list: OpenRegister reports the total beside the first page.
  *
+ * Sent with `fetch`, which puts the request on the wire at once. The page
+ * asks for the counts before it mounts its sections; through the app's axios
+ * client the GET only left once the first render was done (~200 ms later on
+ * the reference stack, admin-settings-tabs 2.3), so the counts were the last
+ * reads of every load.
+ *
  * @param {{path: string, params: object}} source The list.
  * @return {Promise<number|null>} The total, or null when it could not be read.
+ * @spec openspec/changes/admin-settings-tabs/tasks.md
  */
 async function countOf(source) {
 	try {
-		const { data } = await axios.get(generateUrl(source.path), { params: { ...source.params, _limit: 1 } })
+		const query = new URLSearchParams({ ...source.params, _limit: '1' }).toString()
+		const response = await fetch(generateUrl(source.path) + '?' + query, {
+			headers: { Accept: 'application/json', requesttoken: getRequestToken() ?? '' },
+			credentials: 'same-origin',
+		})
+		// Read the body either way: an unread error body keeps the request open.
+		const data = await response.json().catch(() => null)
+		if (!response.ok) {
+			return null
+		}
 		const total = Number(data?.total)
 		return Number.isInteger(total) && total >= 0 ? total : null
 	} catch {

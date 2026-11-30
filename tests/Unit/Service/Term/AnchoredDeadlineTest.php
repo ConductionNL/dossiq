@@ -6,13 +6,15 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+ * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
+use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
 use PHPUnit\Framework\TestCase;
 
@@ -151,4 +153,90 @@ class AnchoredDeadlineTest extends TestCase {
 		$this->assertFalse(condition: $deadlines->isDeclared(rule: ['terms' => [['offset' => 'P8D']]]));
 		$this->assertFalse(condition: $deadlines->isDeclared(rule: ['opensAt' => ['anchor' => 'x']]));
 	}//end testWhatCountsAsDeclared()
+
+	/**
+	 * A term-end roll that moves a Saturday or a Sunday to the Monday after.
+	 *
+	 * @return TermijnTimerServiceInterface The stub.
+	 */
+	private function weekendRoll(): TermijnTimerServiceInterface {
+		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$calendar->method('rollTermEndFor')->willReturnCallback(
+			static function (DateTimeImmutable $date, array $definitie = []): DateTimeImmutable {
+				while ((int)$date->format('N') >= 6) {
+					$date = $date->modify('+1 day');
+				}
+
+				return $date;
+			}
+		);
+
+		return $calendar;
+	}//end weekendRoll()
+
+	/**
+	 * With rollToWorkingDay a Saturday end moves to Monday, the counted date stays on the row
+	 * and the window start does not move.
+	 *
+	 * @return void
+	 */
+	public function testARollingRuleMovesTheTermEndOffTheWeekend(): void {
+		$rule = (self::WINDOW + ['rollToWorkingDay' => true]);
+		$case = ['properties' => [['name' => 'startdatumOnderneming', 'value' => '2026-12-05']]];
+
+		$result = (new AnchoredDeadline(calendar: $this->weekendRoll()))->compute(rule: $rule, case: $case);
+
+		$this->assertSame(expected: '2026-12-14', actual: $result['deadline']);
+		$this->assertSame(expected: '2026-11-28', actual: $result['opensAt']);
+		$this->assertSame(expected: '2026-12-14', actual: $result['basis'][1]['date']);
+		$this->assertSame(expected: '2026-12-12', actual: $result['basis'][1]['countedDate']);
+		$this->assertArrayNotHasKey(key: 'countedDate', array: $result['basis'][0]);
+	}//end testARollingRuleMovesTheTermEndOffTheWeekend()
+
+	/**
+	 * The roll decides the earliest term on the rolled dates, and a weekday end gets no countedDate.
+	 *
+	 * @return void
+	 */
+	public function testTheEarliestRolledTermDecides(): void {
+		$rule = (self::CHAIN + ['rollToWorkingDay' => true]);
+		$case = [
+			'properties' => [
+				['name' => 'einddatumBoekjaar', 'value' => '2025-12-31'],
+				['name' => 'vaststellingsdatum', 'value' => '2026-10-31'],
+			],
+		];
+
+		$result = (new AnchoredDeadline(calendar: $this->weekendRoll()))->compute(rule: $rule, case: $case);
+
+		// 8 November 2026 is a Sunday; 31 December 2026 a Thursday.
+		$this->assertSame(expected: '2026-11-09', actual: $result['deadline']);
+		$this->assertSame(expected: ['2026-11-09', '2026-12-31'], actual: array_column($result['basis'], 'date'));
+		$this->assertSame(expected: '2026-11-08', actual: $result['basis'][0]['countedDate']);
+		$this->assertArrayNotHasKey(key: 'countedDate', array: $result['basis'][1]);
+		$this->assertTrue(condition: $result['basis'][0]['decides']);
+	}//end testTheEarliestRolledTermDecides()
+
+	/**
+	 * Without the flag the calendar is never asked, and without a calendar the flag keeps calendar days.
+	 *
+	 * @return void
+	 */
+	public function testTheRollIsOptInAndNeedsACalendar(): void {
+		$case = ['properties' => [['name' => 'startdatumOnderneming', 'value' => '2026-12-05']]];
+
+		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$calendar->expects($this->never())->method('rollTermEndFor');
+		$unrolled = (new AnchoredDeadline(calendar: $calendar))->compute(rule: self::WINDOW, case: $case);
+		$this->assertSame(expected: '2026-12-12', actual: $unrolled['deadline']);
+		$this->assertArrayNotHasKey(key: 'countedDate', array: $unrolled['basis'][1]);
+
+		$noCalendar = (new AnchoredDeadline())->compute(rule: (self::WINDOW + ['rollToWorkingDay' => true]), case: $case);
+		$this->assertSame(expected: '2026-12-12', actual: $noCalendar['deadline']);
+
+		$deadlines = new AnchoredDeadline();
+		$this->assertTrue(condition: $deadlines->rolls(rule: ['rollToWorkingDay' => true]));
+		$this->assertFalse(condition: $deadlines->rolls(rule: ['rollToWorkingDay' => 'yes']));
+		$this->assertFalse(condition: $deadlines->rolls(rule: self::WINDOW));
+	}//end testTheRollIsOptInAndNeedsACalendar()
 }//end class

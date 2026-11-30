@@ -100,6 +100,24 @@ class ZgwWireNamesTest extends TestCase {
 	}//end testTheZaakSpeaksZgw()
 
 	/**
+	 * A stored besluitinformatieobject mapping answers and filters on `besluit`, the ZGW name (brc-005, brc-008).
+	 *
+	 * @return void
+	 */
+	public function testTheBesluitinformatieobjectSpeaksZgw(): void {
+		$restored = (new ZgwWireNames())->restore(
+			mapping: [
+				'zgwResource' => 'besluitinformatieobject',
+				'propertyMapping' => ['decision' => '{{ decision }}', 'informatieobject' => '{{ document }}'],
+				'queryParameterMapping' => ['decision' => ['field' => 'decision']],
+			]
+		);
+
+		$this->assertSame(expected: ['besluit', 'informatieobject'], actual: array_keys($restored['propertyMapping']));
+		$this->assertSame(expected: ['besluit'], actual: array_keys($restored['queryParameterMapping']));
+	}//end testTheBesluitinformatieobjectSpeaksZgw()
+
+	/**
 	 * Restore renames in place, and a key already in ZGW form wins.
 	 *
 	 * @return void
