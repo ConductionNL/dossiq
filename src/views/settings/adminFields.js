@@ -144,6 +144,7 @@ export function notificationTextFields(t) {
 		['case_role_notified', t('dossiq', 'A case you handle needs your attention')],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
 		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
+		['substitution_registered', t('dossiq', 'A substitution was registered')],
 		['advice_requested', t('dossiq', 'Advice requested')],
 		['advies_ontvangen', t('dossiq', 'Advice received')],
 		['advies_herinnering', t('dossiq', 'Advice reminder')],

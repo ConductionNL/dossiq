@@ -41,6 +41,11 @@ interface NotifierInterface {
 	public const SUBJECT_CASES_REASSIGNED = 'cases_reassigned';
 
 	/**
+	 * A substitution was registered; sent to the substitute, and to the absentee when somebody else registered it.
+	 */
+	public const SUBJECT_SUBSTITUTION_REGISTERED = 'substitution_registered';
+
+	/**
 	 * A case's statutory term reached a rung its term definition tells the handler about.
 	 */
 	public const SUBJECT_TERM_NEARING = 'term_nearing';

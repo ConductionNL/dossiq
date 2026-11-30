@@ -13331,6 +13331,13 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "A substitute was registered for you": "A substitute was registered for you",
+        "%1$s covers your work from %2$s through %3$s.": "%1$s covers your work from %2$s through %3$s.",
+        "Open your substitution settings to see who covers your work.": "Open your substitution settings to see who covers your work.",
+        "You were registered as substitute": "You were registered as substitute",
+        "You cover %1$s from %2$s through %3$s. Their open work shows in your My work.": "You cover %1$s from %2$s through %3$s. Their open work shows in your My work.",
+        "Open My work to see the work you cover.": "Open My work to see the work you cover.",
+        "A substitution was registered": "A substitution was registered"
     }
 }

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
+use OCA\Dossiq\Service\Substitution\SubstitutionRegistrationNotice;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -121,6 +122,7 @@ class SubstitutionServiceTest extends TestCase {
 	private function makeService(
 		?object $objectService,
 		?HumaniqLeaveReader $leaveReader = null,
+		?SubstitutionRegistrationNotice $registrationNotice = null,
 	): SubstitutionService {
 		// Fresh SettingsService mock per service so repeated makeService() calls
 		// in one test do not clobber each other's getObjectService() return.
@@ -151,7 +153,8 @@ class SubstitutionServiceTest extends TestCase {
 			$this->logger,
 			new SubstitutionValidator($this->settingsService),
 			new SubstitutedWorkResolver(settingsService: $this->settingsService, engineTasks: $engineTasks),
-			($leaveReader ?? $this->leaveReader(installed: false))
+			($leaveReader ?? $this->leaveReader(installed: false)),
+			$registrationNotice
 		);
 	}//end makeService()
 
@@ -372,6 +375,64 @@ class SubstitutionServiceTest extends TestCase {
 		$this->assertSame('caseTypes', $result['scope']);
 		$this->assertSame('active', $result['status']);
 	}//end testDisjointScopeAccepted()
+
+	/**
+	 * A stored registration is announced with the row as it was stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#handler-registers-their-own-substitution
+	 */
+	public function testAStoredRegistrationIsAnnounced(): void {
+		$os = $this->objectServiceMock();
+		// The stored row is the object handed to saveObject, which the service
+		// passes by name.
+		$os->expects($this->once())->method('saveObject')->willReturnCallback(
+			static fn (...$args): mixed => ($args['object'] ?? $args[0] ?? null)
+		);
+		$notice = $this->createMock(SubstitutionRegistrationNotice::class);
+		$notice->expects($this->once())->method('send')->with(
+			$this->callback(
+				static fn (array $row): bool => ($row['absentee'] === 'jan' && $row['substitute'] === 'pieter' && $row['createdBy'] === 'jan')
+			)
+		);
+		$service = $this->makeService($os, null, $notice);
+
+		$service->create(
+			absentee: 'jan',
+			substitute: 'pieter',
+			startDate: '2026-07-01',
+			endDate: '2026-07-21',
+			scope: 'caseTypes',
+			scopeRefs: ['objectionProceeding'],
+			createdBy: 'jan'
+		);
+	}//end testAStoredRegistrationIsAnnounced()
+
+	/**
+	 * A registration OpenRegister did not store is not announced.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#handler-registers-their-own-substitution
+	 */
+	public function testAnUnstoredRegistrationIsNotAnnounced(): void {
+		$os = $this->objectServiceMock();
+		$os->expects($this->once())->method('saveObject')->willReturn(null);
+		$notice = $this->createMock(SubstitutionRegistrationNotice::class);
+		$notice->expects($this->never())->method('send');
+		$service = $this->makeService($os, null, $notice);
+
+		$service->create(
+			absentee: 'jan',
+			substitute: 'pieter',
+			startDate: '2026-07-01',
+			endDate: '2026-07-21',
+			scope: 'caseTypes',
+			scopeRefs: ['objectionProceeding'],
+			createdBy: 'jan'
+		);
+	}//end testAnUnstoredRegistrationIsNotAnnounced()
 
 	/**
 	 * scopeRefs is required for a narrowed scope.

@@ -294,6 +294,60 @@ class NotifierTest extends TestCase {
 	}//end testPrepareRendersARoleNotification()
 
 	/**
+	 * A registered substitution names the other party and the period, for each reader.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function substitutionRoleProvider(): array {
+		return [
+			'the substitute' => [
+				'substitute',
+				'You were registered as substitute',
+				'You cover jan from 2026-07-01 through 2026-07-21. Their open work shows in your My work.',
+			],
+			'the absentee' => [
+				'absentee',
+				'A substitute was registered for you',
+				'marieke covers your work from 2026-07-01 through 2026-07-21.',
+			],
+		];
+	}//end substitutionRoleProvider()
+
+	/**
+	 * Each party reads its own wording of a registered substitution.
+	 *
+	 * @dataProvider substitutionRoleProvider
+	 *
+	 * @param string $role    Which party reads it.
+	 * @param string $subject The expected subject.
+	 * @param string $message The expected message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#coordinator-registers-a-substitution-on-behalf-of-an-absent-handler
+	 */
+	public function testPrepareRendersARegisteredSubstitution(string $role, string $subject, string $message): void {
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn(Application::APP_ID);
+		$notification->method('getSubject')->willReturn(Notifier::SUBJECT_SUBSTITUTION_REGISTERED);
+		$notification->method('getSubjectParameters')->willReturn(
+			[
+				'role' => $role,
+				'absentee' => 'jan',
+				'substitute' => 'marieke',
+				'startDate' => '2026-07-01',
+				'endDate' => '2026-07-21',
+			]
+		);
+
+		$notification->expects($this->once())->method('setParsedSubject')->with($subject)->willReturn($notification);
+		$notification->expects($this->once())->method('setParsedMessage')->with($message)->willReturn($notification);
+		$notification->method('setIcon')->willReturn($notification);
+
+		$this->notifier->prepare($notification, 'en');
+	}//end testPrepareRendersARegisteredSubstitution()
+
+	/**
 	 * Without a configured message the recipient still gets the next step.
 	 *
 	 * @return void

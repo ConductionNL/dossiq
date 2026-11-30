@@ -451,6 +451,7 @@ class ConfigKeys {
 		'notification_text_case_role_notified',
 		'notification_text_milestone_bottleneck',
 		'notification_text_cases_reassigned',
+		'notification_text_substitution_registered',
 		'notification_text_advice_requested',
 		'notification_text_advies_ontvangen',
 		'notification_text_advies_herinnering',

@@ -13206,7 +13206,14 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "A substitute was registered for you": "Er is een waarnemer voor je geregistreerd",
+        "%1$s covers your work from %2$s through %3$s.": "%1$s neemt je werk waar van %2$s tot en met %3$s.",
+        "Open your substitution settings to see who covers your work.": "Open je instellingen voor waarneming om te zien wie je werk waarneemt.",
+        "You were registered as substitute": "Je bent geregistreerd als waarnemer",
+        "You cover %1$s from %2$s through %3$s. Their open work shows in your My work.": "Je neemt %1$s waar van %2$s tot en met %3$s. Diens open werk staat in Mijn werk.",
+        "Open My work to see the work you cover.": "Open Mijn werk om het werk te zien dat je waarneemt.",
+        "A substitution was registered": "Er is een waarneming geregistreerd"
     },
     "nplurals=2; plural=(n != 1);"
 )

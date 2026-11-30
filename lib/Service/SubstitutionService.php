@@ -41,6 +41,7 @@ use JsonSerializable;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionServiceInterface;
 use OCA\Dossiq\Service\Substitution\HumaniqLeaveReader;
 use OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver;
+use OCA\Dossiq\Service\Substitution\SubstitutionRegistrationNotice;
 use OCA\Dossiq\Service\Substitution\SubstitutionValidator;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -69,6 +70,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * @param SubstitutionValidator $validator Create-input validation + overlap detection.
 	 * @param SubstitutedWorkResolver $workResolver Resolver for the work a substitution routes.
 	 * @param HumaniqLeaveReader $leaveReader Reads humaniq's approved leave for the absentee.
+	 * @param SubstitutionRegistrationNotice|null $registrationNotice Tells the parties of a new substitution; null sends nothing.
 	 *
 	 * @return void
 	 */
@@ -78,6 +80,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 		private readonly SubstitutionValidator $validator,
 		private readonly SubstitutedWorkResolver $workResolver,
 		private readonly HumaniqLeaveReader $leaveReader,
+		private readonly ?SubstitutionRegistrationNotice $registrationNotice = null,
 	) {
 	}//end __construct()
 
@@ -104,6 +107,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#handler-registers-their-own-substitution
 	 */
 	public function create(
 		string $absentee,
@@ -130,6 +134,12 @@ class SubstitutionService implements SubstitutionServiceInterface {
 		$row = $this->substitutionRow(request: $request, period: $this->validatedPeriod(request: $request));
 		$saved = $this->saveSubstitution(row: $row);
 		$this->activeCache = [];
+
+		// Only a stored row is announced: a registration that did not land
+		// would tell the substitute about work that never reaches them.
+		if ($saved !== null) {
+			$this->registrationNotice?->send(row: $saved);
+		}
 
 		return ($saved ?? $row);
 	}//end create()
