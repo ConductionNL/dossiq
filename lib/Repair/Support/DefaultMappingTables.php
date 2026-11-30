@@ -38,9 +38,9 @@ final class DefaultMappingTables {
 	public const QUERY_BY_CASE = ['zaak' => ['field' => 'case', 'extractUuid' => true]];
 
 	/**
-	 * A list query on `caseType` filters on the case type, by its uuid.
+	 * A list query on `zaaktype` (the ZGW parameter name) filters on the case type, by its uuid.
 	 */
-	public const QUERY_BY_CASE_TYPE = ['caseType' => ['field' => 'caseType', 'extractUuid' => true]];
+	public const QUERY_BY_CASE_TYPE = ['zaaktype' => ['field' => 'caseType', 'extractUuid' => true]];
 
 	/**
 	 * A list query on `informatieobject` filters on the document.

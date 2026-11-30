@@ -373,12 +373,12 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testEnrichZioResponse(): void {
 		$this->assertSame(
-			expected: ['natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent', 'registrationDate' => '2026-01-01'],
+			expected: ['aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent', 'registratiedatum' => '2026-01-01'],
 			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => [], 'body' => ['registrationDate' => '2026-01-01']])
 		);
 		$this->assertSame(
-			expected: ['registrationDate' => 'kept', 'natureRelationshipDisplay' => 'Hoort bij, omgekeerd: kent'],
-			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registrationDate' => 'kept'], 'body' => ['registrationDate' => 'other']])
+			expected: ['registratiedatum' => 'kept', 'aardRelatieWeergave' => 'Hoort bij, omgekeerd: kent'],
+			actual: $this->call(method: 'enrichZioResponse', args: ['mapped' => ['registratiedatum' => 'kept'], 'body' => ['registrationDate' => 'other']])
 		);
 	}//end testEnrichZioResponse()
 

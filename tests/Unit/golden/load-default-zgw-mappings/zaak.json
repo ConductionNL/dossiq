@@ -10,11 +10,11 @@
         "identificatie": "{{ identifier }}",
         "bronorganisatie": "{{ sourceOrganisation }}",
         "omschrijving": "{{ title }}",
-        "notes": "{{ description }}",
-        "caseType": "{{ _baseUrl | replace({\"zaken/v1/zaken\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
-        "registrationDate": "{{ _created }}",
+        "toelichting": "{{ description }}",
+        "zaaktype": "{{ _baseUrl | replace({\"zaken/v1/zaken\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "registratiedatum": "{{ _created }}",
         "startdatum": "{{ startDate }}",
-        "endDate": "{{ endDate }}",
+        "einddatum": "{{ endDate }}",
         "einddatumGepland": "{{ plannedEndDate }}",
         "uiterlijkeEinddatumAfdoening": "{{ deadline }}",
         "vertrouwelijkheidaanduiding": "{{ confidentiality }}",
@@ -70,7 +70,7 @@
         }
     },
     "nullableFields": [
-        "endDate",
+        "einddatum",
         "einddatumGepland",
         "uiterlijkeEinddatumAfdoening",
         "archiefnominatie",
@@ -81,7 +81,7 @@
         "hoofdzaak"
     ],
     "queryParameterMapping": {
-        "caseType": {
+        "zaaktype": {
             "field": "caseType",
             "extractUuid": true
         },
@@ -102,7 +102,7 @@
             "field": "startDate",
             "operator": "lte"
         },
-        "endDate": {
+        "einddatum": {
             "field": "endDate"
         },
         "einddatum__isnull": {

@@ -43,11 +43,11 @@ final class CaseResourceMappings {
 			'identificatie' => '{{ identifier }}',
 			'bronorganisatie' => '{{ sourceOrganisation }}',
 			'omschrijving' => '{{ title }}',
-			'notes' => '{{ description }}',
-			'caseType' => '{{ _baseUrl | replace({"zaken/v1/zaken": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
-			'registrationDate' => '{{ _created }}',
+			'toelichting' => '{{ description }}',
+			'zaaktype' => '{{ _baseUrl | replace({"zaken/v1/zaken": "catalogi/v1/zaaktypen"}) }}/{{ caseType }}',
+			'registratiedatum' => '{{ _created }}',
 			'startdatum' => '{{ startDate }}',
-			'endDate' => '{{ endDate }}',
+			'einddatum' => '{{ endDate }}',
 			'einddatumGepland' => '{{ plannedEndDate }}',
 			'uiterlijkeEinddatumAfdoening' => '{{ deadline }}',
 			'vertrouwelijkheidaanduiding' => '{{ confidentiality }}',
@@ -99,7 +99,7 @@ final class CaseResourceMappings {
 			],
 		],
 		'nullableFields' => [
-			'endDate',
+			'einddatum',
 			'einddatumGepland',
 			'uiterlijkeEinddatumAfdoening',
 			'archiefnominatie',
@@ -110,7 +110,7 @@ final class CaseResourceMappings {
 			'hoofdzaak',
 		],
 		'queryParameterMapping' => [
-			'caseType' => [
+			'zaaktype' => [
 				'field' => 'caseType',
 				'extractUuid' => true,
 			],
@@ -131,7 +131,7 @@ final class CaseResourceMappings {
 				'field' => 'startDate',
 				'operator' => 'lte',
 			],
-			'endDate' => [
+			'einddatum' => [
 				'field' => 'endDate',
 			],
 			'einddatum__isnull' => [
@@ -183,7 +183,7 @@ final class CaseResourceMappings {
 		'propertyMapping' => [
 			'zaak' => '{{ _baseUrl | replace({"zaken/v1/resultaten": "zaken/v1/zaken"}) }}/{{ case }}',
 			'resultaattype' => '{{ _baseUrl | replace({"zaken/v1/resultaten": "catalogi/v1/resultaattypen"}) }}/{{ resultType }}',
-			'notes' => '{{ description }}',
+			'toelichting' => '{{ description }}',
 		],
 		'reverseMapping' => [
 			'name' => '{{ toelichting }}',
@@ -230,7 +230,7 @@ final class CaseResourceMappings {
 		'propertyMapping' => [
 			'zaak' => '{{ _baseUrl | replace({"zaken/v1/zaakeigenschappen": "zaken/v1/zaken"}) }}/{{ case }}',
 			'eigenschap' => '{{ _baseUrl | replace({"zaken/v1/zaakeigenschappen": "catalogi/v1/eigenschappen"}) }}/{{ propertyDefinition }}',
-			'value' => '{{ value }}',
+			'waarde' => '{{ value }}',
 		],
 		'reverseMapping' => [
 			'case' => '{{ zaak | zgw_extract_uuid }}',
@@ -253,7 +253,7 @@ final class CaseResourceMappings {
 			'informatieobject' => '{{ document }}',
 			'titel' => '{{ title }}',
 			'beschrijving' => '{{ description }}',
-			'registrationDate' => '{{ registrationDate }}',
+			'registratiedatum' => '{{ registrationDate }}',
 		],
 		'reverseMapping' => [
 			'case' => '{{ zaak | zgw_extract_uuid }}',
@@ -313,7 +313,7 @@ final class CaseResourceMappings {
 			'zaak' => '{{ _baseUrl | replace({"zaken/v1/klantcontacten": "zaken/v1/zaken"}) }}/{{ case }}',
 			'datumtijd' => '{{ contactDateTime }}',
 			'kanaal' => '{{ channel }}',
-			'subject' => '{{ subject }}',
+			'onderwerp' => '{{ subject }}',
 			'initiator' => '{{ initiator }}',
 		],
 		'reverseMapping' => [
