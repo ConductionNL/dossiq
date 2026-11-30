@@ -1,0 +1,142 @@
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * dossiq's Nextcloud Dashboard widgets, built from configuration with the
+ * library's registrar. This module is the async half of the dashboardWidgets
+ * entry: it loads (with the library chunk and its stylesheet) only when the
+ * Dashboard shows a dossiq widget, not on every Dashboard load. Each signal is a filter OpenRegister runs, not a
+ * list the browser computes from a thousand cases.
+ *
+ * The ids are FROZEN at the old `procest_*` prefix: Nextcloud's Dashboard app
+ * stores each user's chosen widgets by id (see CasesOverviewWidget::getId()).
+ * Register only ids a PHP widget in DashboardWidgetList still offers: core's
+ * Dashboard throws in rerenderPanels for a callback without a panel. The
+ * overdue-cases and my-tasks widgets became the server-rendered "My work"
+ * widget (dossiq_my_open_work_widget), which needs no browser registration.
+ *
+ * A case is open while `isFinalStatus` is not true; `orNull` keeps a case
+ * whose flag was never written. A case is stalled when no person has written
+ * it for seven days: `@self.lastUserActivity` is stamped only on a person's
+ * write, and `orNull` keeps a case nobody has written since it was added.
+ * Both need the OpenRegister release that adds `orNull` and that field.
+ *
+ * @spec openspec/specs/signalering-widgets/spec.md
+ */
+
+import { registerNcDashboardWidgets } from '@conduction/nextcloud-vue'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
+import { generateFilePath } from '@nextcloud/router'
+import StartCaseWidget from './views/widgets/StartCaseWidget.vue'
+import pinia from './pinia.js'
+
+
+const OPEN = { isFinalStatus: { ne: true, orNull: true } }
+const CASE_HREF = '/apps/dossiq/cases/{id}'
+const CASES = { href: '/apps/dossiq/cases' }
+const TASK_HREF = '/apps/dossiq/tasks/{uuid}'
+const TASKS = { href: '/apps/dossiq/tasks' }
+const MY_TASKS = { url: '/apps/openregister/api/flow-tasks', responsePath: 'results' }
+// A date still to come reads as the days left, as the widgets always said it.
+const DUE = { todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } }
+
+/** The widgets' mount callbacks, by widget id. */
+const mounts = new Map()
+
+registerNcDashboardWidgets([
+	{
+		id: 'procest_cases_overview_widget',
+		config: {
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, _order: { deadline: 'asc' } } },
+			subtitle: '#{identifier}',
+			href: CASE_HREF,
+			viewAll: CASES,
+			emptyText: 'No cases found',
+		},
+	},
+	{
+		id: 'procest_deadline_alerts_widget',
+		config: {
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _order: { deadline: 'asc' } } },
+			limit: 10,
+			due: { field: 'deadline', ...DUE },
+			href: CASE_HREF,
+			viewAll: CASES,
+			emptyText: 'No deadline alerts',
+		},
+	},
+	{
+		id: 'procest_stalled_cases_widget',
+		config: {
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, '@self': { lastUserActivity: { lt: '@today-7d', orNull: true } }, _order: { '@self.lastUserActivity': 'asc' } } },
+			limit: 5,
+			subtitle: '{@self.lastUserActivity|days} days inactive',
+			href: CASE_HREF,
+			viewAll: CASES,
+			emptyText: 'All cases active',
+		},
+	},
+	{
+		id: 'procest_task_reminders_widget',
+		config: {
+			source: { ...MY_TASKS, params: { scope: 'assigned', isTerminal: 'false', dueBefore: '@today+3d', sort: 'due' } },
+			limit: 10,
+			due: { field: 'dueAt', ...DUE },
+			href: TASK_HREF,
+			viewAll: TASKS,
+			emptyText: 'No task reminders',
+		},
+	},
+	{ id: 'procest_start_case_widget', component: StartCaseWidget },
+], {
+	appId: 'dossiq',
+	dashboard: { register: (id, mount) => mounts.set(id, mount) },
+	setup(app) {
+		app.use(pinia)
+		app.config.globalProperties.t = t
+		app.config.globalProperties.n = n
+	},
+})
+
+/**
+ * Link the library stylesheet (css/nextcloud-vue.css, copied there by the
+ * build) once, before the first widget mounts.
+ *
+ * @param {string} version The `v` cache key the entry script was served with.
+ * @return {void}
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ */
+function linkLibraryStylesheet(version) {
+	const href = generateFilePath('dossiq', 'css', 'nextcloud-vue.css') + (version ? '?v=' + encodeURIComponent(version) : '')
+	if (document.querySelector('link[data-dossiq-library-css]') || document.querySelector('link[href*="/dossiq/css/nextcloud-vue.css"]')) {
+		return
+	}
+	const link = document.createElement('link')
+	link.rel = 'stylesheet'
+	link.href = href
+	link.dataset.dossiqLibraryCss = ''
+	document.head.appendChild(link)
+}
+
+/**
+ * Mount one dossiq widget into the panel the Dashboard gave it.
+ *
+ * @param {string} id The widget id.
+ * @param {HTMLElement} el The panel's content element.
+ * @param {object} [context] The Dashboard's callback context (`{ widget }`).
+ * @param {string} [version] The `v` cache key, for the stylesheet link.
+ * @return {boolean} Whether a widget with that id was mounted.
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ */
+export function mountDashboardWidget(id, el, context = {}, version = '') {
+	const mount = mounts.get(id)
+	if (!mount) {
+		return false
+	}
+	linkLibraryStylesheet(version)
+	mount(el, context)
+	return true
+}
+
+/** The widget ids this module mounts, in registration order. */
+export const mountedWidgetIds = [...mounts.keys()]
