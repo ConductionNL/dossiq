@@ -558,7 +558,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->willReturn(['object' => 'https://z/1', 'document' => 'https://io/1']);
 		$this->logger->expects($this->once())->method('info')->with('zrc-005a: Created ObjectInformatieObject for zaak/io sync');
 
-		$this->call(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 
 		$this->assertCount(expectedCount: 1, haystack: $this->store->saved);
 		$this->assertSame(expected: ['object' => 'https://z/1', 'document' => 'https://io/1'], actual: $this->store->saved[0][0]);
@@ -573,8 +573,8 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->oioMapping(oioMapping: null);
 		$this->logger->expects($this->once())->method('debug')->with('zrc-005a: objectinformatieobject mapping not configured');
 
-		$this->call(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
-		$this->call(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => '', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => '', 'ioUrl' => 'https://io/1']);
 
 		$this->assertSame(expected: [], actual: $this->store->saved);
 	}//end testSyncCreateWithoutMappingOrUrlsSavesNothing()
@@ -590,7 +590,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('zrc-005a: Failed to create ObjectInformatieObject: mapping broke');
 
-		$this->call(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncCreateObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 
 		$this->assertSame(expected: [], actual: $this->store->saved);
 	}//end testSyncCreateFailureIsLogged()
@@ -701,9 +701,9 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with('zrc-005b: Could not get ZIO data for OIO sync: not found');
 
 		$controller = $this->controller();
-		$method = new \ReflectionMethod($controller, 'getZioDataForOioSync');
-		$this->assertNull(actual: $method->invoke($controller, 'zio-1'));
-		$this->assertNull(actual: $method->invoke($controller, 'zio-1'));
+		$links = (new \ReflectionMethod($controller, 'documentLinks'))->invoke($controller);
+		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
+		$this->assertNull(actual: $links->getZioDataForOioSync(uuid: 'zio-1'));
 		$this->assertCount(expectedCount: 1, haystack: $this->store->finds);
 	}//end testZioDataForOioSyncUnreadable()
 
@@ -717,7 +717,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')
 			->with($this->stringContains(string: 'so the OIO for https://io/1 is being left behind as an orphan'));
 
-		$this->call(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 
 		$this->assertSame(expected: [], actual: $this->store->queries);
 		$this->assertSame(expected: [], actual: $this->store->deleted);
@@ -730,7 +730,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testDeleteOioWithoutMappingOrUrlsIsANoOp(): void {
 		$this->oioMapping(oioMapping: ['sourceRegister' => '21', 'sourceSchema' => '22']);
-		$this->call(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => '', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => '', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);
 
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
@@ -738,7 +738,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
-		$this->call(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);
 	}//end testDeleteOioWithoutMappingOrUrlsIsANoOp()
 
@@ -753,7 +753,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('zrc-005b: Failed to delete ObjectInformatieObject: search down');
 
-		$this->call(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
+		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 
 		$this->assertSame(expected: [], actual: $this->store->deleted);
 	}//end testDeleteOioFailureIsLogged()

@@ -3062,3 +3062,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller's `joinAnswer()`, same arguments and assertions), and the `tests/Unit/Controller` and
         `tests/Unit/Service/Zgw` suites (3,165). Own test: `tests/Unit/Controller/Support/ZrcJoinAnswerTest` (2), seen
         red with the update's relation display dropped.
+  - [x] 8gt `ZrcController` (the same five class-level suppressions; 1,332 lines). Six one-line pass-throughs to the
+        helpers the earlier slices built go: `enrichCaseRelevanteAndereCases()`, `enrichCasesListRelevanteAndereCases()`
+        and `applyInboundRelevanteAndereCases()` (to `ZrcRelatedCases`, 8gf), `syncCreateObjectInformatieObject()`,
+        `getZioDataForOioSync()` and `syncDeleteObjectInformatieObject()` (to `ZrcDocumentLinkSync`); their callers ask
+        `relatedCases()` and `documentLinks()` straight away. No behaviour moves, so no own test: the characterisation
+        tests are the safety net. 1,332 lines to 1,261, six methods fewer (TooManyMethods). Characterisation, green on
+        the old controller first and unchanged after: `ZrcRelatedCasesTest` (its reflected calls of the two related-case
+        wrappers now reach the controller's `relatedCases()`), `ZrcControllerCoverageTest` (its OIO sync calls reach
+        `documentLinks()`, the cached ZIO read still read once), and the `tests/Unit/Controller` and
+        `tests/Unit/Service/Zgw` suites (3,165).
