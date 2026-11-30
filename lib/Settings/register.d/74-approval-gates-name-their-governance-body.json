@@ -6,6 +6,8 @@
 			"caseType": {
 				"properties": {
 					"approvalGates": {
+						"title": "Acts that wait for an approval",
+						"description": "The acts of this case type that may not be performed while a walked approval is still open in decidiq. Each entry names the act, the decidiq decision type that answers it, what to call the approval in the refusal, and the decidiq governance body that decides it.",
 						"items": {
 							"properties": {
 								"governanceBody": {

@@ -129,8 +129,11 @@ final class ApprovalGateDeclaration {
 	 */
 	private static function bodyOf(array $row): string {
 		$body = ($row['governanceBody'] ?? '');
+		if (is_string($body) === false) {
+			return '';
+		}
 
-		return is_string($body) === true ? trim($body) : '';
+		return trim($body);
 	}//end bodyOf()
 
 	/**

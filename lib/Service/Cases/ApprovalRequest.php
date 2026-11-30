@@ -131,7 +131,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 * Raise the decidiq decision the gate waits on.
 	 *
 	 * @param array<string, mixed> $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, governanceBody: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
+	 * @param array<string, string> $request The gate (act, decisionType, label, governanceBody), caseId and userId.
 	 *
 	 * @return string The decision reference.
 	 *
@@ -156,7 +156,11 @@ class ApprovalRequest implements ApprovalRequestInterface {
 					'subjectId' => $caseId,
 					'subjectLabel' => $request['label'] . ': ' . trim((string)($case['title'] ?? $caseId)),
 				],
-				context: ['actorId' => $userId, 'act' => $request['act'], 'governanceBody' => $request['governanceBody']],
+				context: [
+					'actorId' => $userId,
+					'act' => $request['act'],
+					'governanceBody' => $request['governanceBody'],
+				],
 			);
 		} catch (RuntimeException $e) {
 			throw RefusedException::indeterminate(
