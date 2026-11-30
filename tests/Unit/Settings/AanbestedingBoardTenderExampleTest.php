@@ -61,7 +61,7 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function json(string $path): array {
-		return json_decode((string)file_get_contents(self::DIR . '/' . $path), true, 512, JSON_THROW_ON_ERROR);
+		return json_decode(json: (string)file_get_contents(filename: self::DIR . '/' . $path), associative: true, depth: 512, flags: JSON_THROW_ON_ERROR);
 	}//end json()
 
 	/**
@@ -70,7 +70,7 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function tender(): array {
-		return self::json('examples/21-board-case.json')['rows'][0];
+		return self::json(path: 'examples/21-board-case.json')['rows'][0];
 	}//end tender()
 
 	/**
@@ -80,22 +80,26 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 	 */
 	public function testFiveBidsAreRegisteredOnTheBoardTender(): void {
 		$tender    = self::tender();
-		$suppliers = array_column(self::json('examples/31-board-suppliers.json')['rows'], 'legalName', 'id');
-		$bids      = self::json('examples/51-board-bids.json');
+		$suppliers = array_column(array: self::json(path: 'examples/31-board-suppliers.json')['rows'], column_key: 'legalName', index_key: 'id');
+		$bids      = self::json(path: 'examples/51-board-bids.json');
 
-		$this->assertSame(['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'bid'], $bids['schema']);
-		$this->assertCount(5, $bids['rows']);
+		$this->assertSame(expected: ['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'bid'], actual: $bids['schema']);
+		$this->assertCount(expectedCount: 5, haystack: $bids['rows']);
 		$names = [];
 		foreach ($bids['rows'] as $bid) {
-			$this->assertSame($tender['id'], $bid['tender']);
-			$this->assertSame($tender['id'], $bid['case'], 'the board tender has no lots, so the bid attaches to the tender');
-			$this->assertArrayNotHasKey('lot', $bid);
-			$this->assertArrayHasKey($bid['supplier'], $suppliers);
-			$this->assertSame('admissible', $bid['state']);
+			$this->assertSame(expected: $tender['id'], actual: $bid['tender']);
+			$this->assertSame(
+				expected: $tender['id'],
+				actual: $bid['case'],
+				message: 'the board tender has no lots, so the bid attaches to the tender'
+			);
+			$this->assertArrayNotHasKey(key: 'lot', array: $bid);
+			$this->assertArrayHasKey(key: $bid['supplier'], array: $suppliers);
+			$this->assertSame(expected: 'admissible', actual: $bid['state']);
 			$names[] = $suppliers[$bid['supplier']];
 		}
 
-		$this->assertSame(array_keys(self::MATRIX), $names);
+		$this->assertSame(expected: array_keys(array: self::MATRIX), actual: $names);
 	}//end testFiveBidsAreRegisteredOnTheBoardTender()
 
 	/**
@@ -105,37 +109,38 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 	 */
 	public function testTheTwoEvaluatorsAverageToTheBoardsMatrix(): void {
 		$tender      = self::tender();
-		$suppliers   = array_column(self::json('examples/31-board-suppliers.json')['rows'], 'legalName', 'id');
-		$bidSupplier = array_column(self::json('examples/51-board-bids.json')['rows'], 'supplier', 'id');
-		$evaluations = self::json('examples/61-board-evaluations.json');
+		$suppliers   = array_column(array: self::json(path: 'examples/31-board-suppliers.json')['rows'], column_key: 'legalName', index_key: 'id');
+		$bidSupplier = array_column(array: self::json(path: 'examples/51-board-bids.json')['rows'], column_key: 'supplier', index_key: 'id');
+		$evaluations = self::json(path: 'examples/61-board-evaluations.json');
 
-		$this->assertSame(['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'evaluation'], $evaluations['schema']);
-		$this->assertCount(10, $evaluations['rows']);
+		$this->assertSame(expected: ['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'evaluation'], actual: $evaluations['schema']);
+		$this->assertCount(expectedCount: 10, haystack: $evaluations['rows']);
 
 		$perBidder = [];
 		foreach ($evaluations['rows'] as $evaluation) {
-			$this->assertSame($tender['id'], $evaluation['tender']);
-			$this->assertSame('submitted', $evaluation['state']);
-			$this->assertSame(array_keys(self::WEIGHTS), array_keys($evaluation['criterionScores']));
+			$this->assertSame(expected: $tender['id'], actual: $evaluation['tender']);
+			$this->assertSame(expected: 'submitted', actual: $evaluation['state']);
+			$this->assertSame(expected: array_keys(array: self::WEIGHTS), actual: array_keys(array: $evaluation['criterionScores']));
 			$total = 0.0;
 			foreach (self::WEIGHTS as $criterion => $weight) {
 				$total += ($weight * $evaluation['criterionScores'][$criterion]);
 			}
 
-			$this->assertEqualsWithDelta($total, $evaluation['weightedTotal'], 0.005);
+			$this->assertEqualsWithDelta(expected: $total, actual: $evaluation['weightedTotal'], delta: 0.005);
 			$perBidder[$suppliers[$bidSupplier[$evaluation['bid']]]][$evaluation['evaluator']] = $evaluation;
 		}
 
 		foreach (self::MATRIX as $bidder => $row) {
-			$this->assertSame(['Sanne Mulder', 'Joris Vink'], array_keys($perBidder[$bidder]));
-			$criteria = array_keys(self::WEIGHTS);
-			foreach ($criteria as $index => $criterion) {
-				$average = (($perBidder[$bidder]['Sanne Mulder']['criterionScores'][$criterion] + $perBidder[$bidder]['Joris Vink']['criterionScores'][$criterion]) / 2);
-				$this->assertEqualsWithDelta($row[$index], $average, 0.001, $bidder . ' ' . $criterion);
+			$sanne = $perBidder[$bidder]['Sanne Mulder'];
+			$joris = $perBidder[$bidder]['Joris Vink'];
+			$this->assertSame(expected: ['Sanne Mulder', 'Joris Vink'], actual: array_keys(array: $perBidder[$bidder]));
+			foreach (array_keys(array: self::WEIGHTS) as $index => $criterion) {
+				$average = (($sanne['criterionScores'][$criterion] + $joris['criterionScores'][$criterion]) / 2);
+				$this->assertEqualsWithDelta(expected: $row[$index], actual: $average, delta: 0.001, message: $bidder . ' ' . $criterion);
 			}
 
-			$averageTotal = (($perBidder[$bidder]['Sanne Mulder']['weightedTotal'] + $perBidder[$bidder]['Joris Vink']['weightedTotal']) / 2);
-			$this->assertSame($row[4], round($averageTotal, 1), $bidder . ' total');
+			$averageTotal = (($sanne['weightedTotal'] + $joris['weightedTotal']) / 2);
+			$this->assertSame(expected: $row[4], actual: round(num: $averageTotal, precision: 1), message: $bidder . ' total');
 		}
 	}//end testTheTwoEvaluatorsAverageToTheBoardsMatrix()
 
@@ -146,18 +151,18 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 	 */
 	public function testTwelveQuestionsArePublishedInTheMemorandum(): void {
 		$tender    = self::tender();
-		$questions = self::json('examples/46-board-questions.json');
+		$questions = self::json(path: 'examples/46-board-questions.json');
 
-		$this->assertSame(['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'tenderQuestion'], $questions['schema']);
-		$this->assertCount(12, $questions['rows']);
+		$this->assertSame(expected: ['app' => 'dossiq', 'register' => 'dossiq', 'slug' => 'tenderQuestion'], actual: $questions['schema']);
+		$this->assertCount(expectedCount: 12, haystack: $questions['rows']);
 		foreach ($questions['rows'] as $question) {
-			$this->assertSame($tender['id'], $question['tender']);
-			$this->assertSame('published', $question['state']);
-			$this->assertNotSame('', $question['answer']);
-			$this->assertMatchesRegularExpression('/^\{\{datetime:-\d+ \d\d:\d\d\}\}$/', $question['submittedAt']);
+			$this->assertSame(expected: $tender['id'], actual: $question['tender']);
+			$this->assertSame(expected: 'published', actual: $question['state']);
+			$this->assertNotSame(expected: '', actual: $question['answer']);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{datetime:-\d+ \d\d:\d\d\}\}$/', string: $question['submittedAt']);
 		}
 
-		$ids = array_column($questions['rows'], 'id');
-		$this->assertSame($ids, array_values(array_unique($ids)));
+		$ids = array_column(array: $questions['rows'], column_key: 'id');
+		$this->assertSame(expected: $ids, actual: array_values(array: array_unique(array: $ids)));
 	}//end testTwelveQuestionsArePublishedInTheMemorandum()
 }//end class
