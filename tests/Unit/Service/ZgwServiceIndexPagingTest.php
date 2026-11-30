@@ -102,7 +102,12 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(
 			array_merge(
-				['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'zaak', 'queryParameterMapping' => ['identificatie' => ['field' => 'identifier']]],
+				[
+					'sourceRegister' => '5',
+					'sourceSchema' => '50',
+					'zgwResource' => 'zaak',
+					'queryParameterMapping' => ['identificatie' => ['field' => 'identifier']],
+				],
 				$mapping
 			)
 		);
