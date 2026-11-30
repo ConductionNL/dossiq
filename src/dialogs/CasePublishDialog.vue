@@ -7,7 +7,7 @@
   along are configuration the case type's manifest action carries; the dialog
   only counts and posts.
 
-  @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+  @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
 -->
 <template>
 	<CnDialog
@@ -213,7 +213,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The context line above the title.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
 		 */
 		eyebrow() {
 			return caseEyebrow(t('dossiq', this.act), this.kase)
@@ -221,7 +221,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Each configured group with its count.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
 		 */
 		groups() {
 			return this.classifications.map((option) => ({
@@ -248,7 +248,7 @@ export default {
 		 * Count the assessed documents per classification.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
 		 */
 		async loadCounts() {
 			const source = this.assessments || {}
@@ -268,7 +268,7 @@ export default {
 		 * Publish, and keep the dialog open with the server's sentence on a refusal.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
 		 */
 		async publish() {
 			this.busy = true

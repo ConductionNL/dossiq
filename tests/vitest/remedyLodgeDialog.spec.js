@@ -8,7 +8,7 @@
  * The dialog is generic and the manifest action configures it, so every test
  * mounts it with the props the REAL action carries.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -17403,7 +17403,7 @@
 					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
 					"openspec/changes/a-verdict-marks-its-document-in-scope",
 					"openspec/changes/resident-start-points-have-a-page",
-					"openspec/changes/woo-case-screens-and-objections",
+					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections",
 					"openspec/changes/woo-decision-records-what-was-withheld",
 					"openspec/changes/woo-five-steps",
 					"openspec/changes/woo-request-scoped-access",
@@ -17470,7 +17470,7 @@
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check",
 					"openspec/changes/migrate-committees-to-decidiq",
 					"openspec/changes/only-the-advice-transition-sets-the-outcome",
-					"openspec/changes/woo-case-screens-and-objections"
+					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections"
 				]
 			},
 			"evidence": {

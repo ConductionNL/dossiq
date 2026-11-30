@@ -48,7 +48,7 @@ interface AssessedDocumentsInterface {
 	 * @return array{count: int, outstanding: int, documents: array<int, array<string, mixed>>} Each document as
 	 *                                                                                        `{id, title, outstanding, assessment}`.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
 	public function forCase(string $caseId): array;
 }//end interface
