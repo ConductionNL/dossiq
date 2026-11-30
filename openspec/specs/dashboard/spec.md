@@ -1169,7 +1169,7 @@ data-dependent and are excluded above).
 #### Scenario: Dashboard page renders heading and widget grid
 - **GIVEN** an authenticated user on the Dossiq app
 - **WHEN** they click the "Dashboard" entry in the app sidebar
-- **THEN** the main content MUST show a level-2 "Dashboard" heading
+- **THEN** the main content MUST show a level-1 "Dashboard" heading (the page title CnPageHeader renders)
 - **AND** the widget grid container MUST render (showing the configured widget tiles or their unavailable-placeholder shells)
 
 ## Non-Functional Requirements

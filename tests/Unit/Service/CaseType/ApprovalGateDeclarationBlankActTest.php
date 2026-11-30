@@ -47,7 +47,7 @@ class ApprovalGateDeclarationBlankActTest extends TestCase {
 
 		$this->assertSame([], ApprovalGateDeclaration::gateFor(caseType: $caseType, act: '   '));
 		$this->assertSame(
-			['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'dt-1'],
+			['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'dt-1', 'governanceBody' => ''],
 			ApprovalGateDeclaration::gateFor(caseType: $caseType, act: ' close ')
 		);
 	}//end testABlankActHasNoGate()

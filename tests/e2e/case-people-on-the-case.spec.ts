@@ -26,6 +26,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	getRequestToken,
@@ -178,15 +179,20 @@ test.describe('People on the case', () => {
 	})
 
 	// @e2e openspec/specs/people-on-the-case/spec.md#req-poc-004a-parties-lists-people-not-identifiers
-	test('the People tab lists the party by name', async ({ page }) => {
+	test('the Parties tab lists the linked person by name', async ({ page }) => {
 		test.skip(roleTypeId === '', 'the instance declares no role types')
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(People|Mensen)$/ }).click()
+		// People is no longer a tab of its own: the people linked to the case
+		// are the first card of the Parties tab, which folds under the strip's
+		// overflow menu (menu-layout), so the shared helper opens it.
+		await openCaseTab(page, /^(Parties|Betrokkenen)\b/)
 
-		const parties = page.locator('.cn-contacts-tab')
+		const parties = strip
+			.locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
+			.locator('.cn-contacts-tab')
 		await expect(parties).toBeVisible({ timeout: 30_000 })
 		await expect(parties).toContainText(ADMIN, { ignoreCase: true })
 	})

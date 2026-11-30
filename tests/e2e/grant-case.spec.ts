@@ -16,21 +16,24 @@
  *    subsidieUitvoering), and the settlement is read back through
  *    `GET /api/cases/{caseId}/settlements`, the endpoint the case page's
  *    Settlement card reads.
- *  - THE CASE PAGE. The header actions `interim-report-record`,
- *    `interim-report-assess` and `grant-settle` are built (task 1.2a);
- *    `grant-recover` (1.2b) and the interim report, evidence and recovery
- *    widgets (task 1.1b) are not, so the page halves are `test.fixme`
- *    naming those tasks.
+ *  - THE CASE PAGE (board DqSubsidie). The page halves run on the subsidie
+ *    package's case type, the one that sets `grantChain` and lists the grant
+ *    cards in its overviewCards: the header actions `interim-report-record`,
+ *    `interim-report-assess`, `grant-settle` and `grant-recover` open their
+ *    dialogs, and the Interim reports, Settlement and Recovery cards
+ *    (`case-grant-interim-reports`, `case-settlement`, `case-grant-recovery`,
+ *    drawn on the simple layout's Overview) read the result back. The package
+ *    is installed when the instance lacks it, except on a shared instance,
+ *    where the page halves skip.
  *
  * Settling writes nothing to the case's costs (decision 258, ADR-081): the
  * settled amount stays on the vaststelling, which is what is asserted.
- *
- * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  */
 
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { IS_SHARED_INSTANCE } from './base-url.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -48,6 +51,13 @@ import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/na
 /** dossiq's grant routes. */
 const SUBSIDIES = `/index.php/apps/${REGISTER}/api/subsidies`
 
+/** dossiq's package catalogue and settings. */
+const PACKAGES = `/index.php/apps/${REGISTER}/api/packages`
+const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
+
+/** The package whose case type sets grantChain (lib/Settings/packages/subsidie). */
+const PACKAGE_ID = 'subsidie'
+
 /** The figures of the settlement scenario, in euro. */
 const GRANTED = 50_000
 const ADVANCES = 40_000
@@ -55,6 +65,53 @@ const SETTLED = 35_000
 
 let api: APIRequestContext
 let token = ''
+
+/** The subsidie package's case type, or '' when the page halves skip. */
+let grantCaseTypeId = ''
+let skipReason = ''
+let menuBefore = ''
+
+/**
+ * Save the menu structure setting.
+ *
+ * @param value 'simple' or 'full'.
+ */
+async function saveMenuStructure(value: string): Promise<void> {
+	const saved = await api.post(SETTINGS_API, {
+		headers: { requesttoken: token, 'Content-Type': 'application/json' },
+		data: { menu_structure: value },
+	})
+	expect(saved.status(), `POST /api/settings menu_structure=${value}`).toBe(200)
+}
+
+/**
+ * The case type of the subsidie package, installing the package when the
+ * instance lacks it (never on a shared instance).
+ *
+ * @return The case type id, or '' with skipReason set.
+ */
+async function subsidieCaseType(): Promise<string> {
+	const catalogue = await api.get(PACKAGES, { headers: { requesttoken: token } })
+	expect(catalogue.ok(), `package catalogue -> ${catalogue.status()}`).toBeTruthy()
+	const entry = ((await catalogue.json()).results as any[]).find((row) => row.id === PACKAGE_ID)
+	if (!entry?.installed) {
+		if (IS_SHARED_INSTANCE) {
+			skipReason = 'the subsidie package is not installed on this shared instance, and installing it would write its case type into the register everybody works in'
+			return ''
+		}
+		const installed = await api.post(`${PACKAGES}/${PACKAGE_ID}/install`, { headers: { requesttoken: token } })
+		expect(installed.status(), await installed.text()).toBe(200)
+	}
+	const found = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?grantChain=true&_limit=20`, {
+		headers: { requesttoken: token },
+	})
+	expect(found.ok(), `grantChain case types -> ${found.status()}`).toBeTruthy()
+	const types = ((await found.json()).results ?? []) as any[]
+	const type = types.find((row) => row.grantChain === true && row.isDraft !== true)
+	expect(type, 'the subsidie package writes a published case type with grantChain').toBeTruthy()
+
+	return objectId(type)
+}
 
 /**
  * Headers for a CSRF-protected dossiq write.
@@ -68,11 +125,15 @@ function writeHeaders(): Record<string, string> {
 /**
  * A granted subsidy on a fresh case: application, decision and execution.
  *
- * @param label A label after the run prefix.
+ * @param label      A label after the run prefix.
+ * @param caseTypeId The case type of the case; a throwaway one when empty.
  * @return The ids along the chain.
  */
-async function grantedSubsidy(label: string): Promise<{ caseId: string; applicationId: string; executionId: string }> {
-	const caseType = await ensureCaseType(api, token)
+async function grantedSubsidy(
+	label: string,
+	caseTypeId = '',
+): Promise<{ caseId: string; applicationId: string; executionId: string }> {
+	const caseType = caseTypeId !== '' ? { id: caseTypeId } : await ensureCaseType(api, token)
 	const caseId = objectId(
 		await seedCase(api, token, { title: `${RUN_PREFIX} grant ${label}`, caseType: caseType.id }),
 	)
@@ -112,9 +173,21 @@ test.describe('A handler runs a grant from its case page', () => {
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
+
+		grantCaseTypeId = await subsidieCaseType()
+		if (grantCaseTypeId !== '') {
+			// The grant cards are drawn on the simple layout's Overview (DqSubsidie).
+			const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+			const body = await current.json()
+			menuBefore = String((body.config ?? body).menu_structure ?? '')
+			await saveMenuStructure('simple')
+		}
 	})
 
 	test.afterAll(async () => {
+		if (menuBefore !== '') {
+			await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
+		}
 		await cleanupRunObjects(api, token, [
 			'terugvordering',
 			'subsidieVaststelling',
@@ -168,24 +241,46 @@ test.describe('A handler runs a grant from its case page', () => {
 
 	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('the handler records and assesses the report from the case page and the history shows both', async ({ page }) => {
-		test.fixme(true, 'task 1.1b: the interim report widget is not built, and the seeded case type declares no grantChain, so the interim-report-record and interim-report-assess actions (task 1.2a) do not show on it')
+		test.skip(grantCaseTypeId === '', skipReason)
 
-		const { caseId } = await grantedSubsidy('interim-page')
+		const { caseId } = await grantedSubsidy('interim-page', grantCaseTypeId)
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
+		const number = `${RUN_PREFIX}-TRP-1`
 		await clickHeaderAction(page, 'cn-action-interim-report-record')
-		const record = page.getByRole('dialog')
-		await record.getByRole('button', { name: /Record|Save|Opslaan/ }).click()
-		await expect(record).toBeHidden()
+		const record = page.getByTestId('interim-report-record')
+		await expect(record).toBeVisible()
+		await record.getByLabel('Report number').fill(number)
+		await record.getByLabel('Progress').fill('Activiteiten volgens plan uitgevoerd.')
+		await record.getByTestId('interim-report-record-submit').click()
+		await expect(record).toBeHidden({ timeout: 20_000 })
 
 		await clickHeaderAction(page, 'cn-action-interim-report-assess')
-		const assess = page.getByRole('dialog')
-		await assess.getByText('voldoende', { exact: false }).first().click()
-		await assess.getByRole('button', { name: /Assess|Save|Beoordelen/ }).click()
-		await expect(assess).toBeHidden()
+		const assess = page.getByTestId('interim-report-assess')
+		await expect(assess).toBeVisible()
+		await expect(assess.getByText(/voldoende/i).first()).toBeVisible()
+		await assess.getByTestId('interim-report-assess-submit').click()
+		await expect(assess).toBeHidden({ timeout: 20_000 })
 
-		await expect(page.getByText(/voldoende/i).first()).toBeVisible()
+		// The Interim reports card (DqSubsidie, Verantwoording en vaststelling) reads
+		// the report back with its assessment. The case page mounts a card when its
+		// slot scrolls into view, so scroll to it first.
+		await page.reload(PAGE_LOAD)
+		const cardTitle = page.getByText('Interim reports', { exact: true }).first()
+		await cardTitle.scrollIntoViewIfNeeded()
+		const row = page.getByRole('row').filter({ hasText: number })
+		await expect(row).toBeVisible({ timeout: 20_000 })
+		await expect(row).toContainText(/voldoende/i)
+		await expect(row).toContainText('Approved')
+		await page.screenshot({ path: test.info().outputPath('interim-card.png') })
+
+		// The history shows both steps, as Documenten entries naming the report.
+		await page.getByRole('tab', { name: /History/ }).first().click()
+		await expect(page.getByText('Interim report received', { exact: false }).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/Interim report assessed as voldoende/).first()).toBeVisible()
+		await expect(page.getByText(number).filter({ visible: true }).first()).toBeVisible()
+		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 
 	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
@@ -233,17 +328,56 @@ test.describe('A handler runs a grant from its case page', () => {
 
 	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('the handler settles from the case page and the proposed recovery shows on the case', async ({ page }) => {
-		test.fixme(true, 'tasks 1.1b and 1.2b: the recovery widget and grant-recover are not built, and the seeded case type declares no grantChain, so grant-settle (task 1.2a) does not show on it')
+		test.skip(grantCaseTypeId === '', skipReason)
 
-		const { caseId } = await grantedSubsidy('settle-page')
+		const { caseId, executionId } = await grantedSubsidy('settle-page', grantCaseTypeId)
+		trackCreatedObject('subsidieVaststelling', objectId(
+			await createObject(api, token, 'subsidieVaststelling', {
+				subsidieuitvoering: executionId,
+				actualCostTotal: SETTLED,
+				status: 'draft',
+			}),
+		))
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await clickHeaderAction(page, 'cn-action-grant-settle')
-		const settle = page.getByRole('dialog')
-		await settle.getByRole('button', { name: /Settle|Vaststellen/ }).click()
-		await expect(settle).toBeHidden()
+		// Settling is the subsidie case type's primary button (board DqSubsidie: the
+		// primaryAction of the package's case type), not an entry of the More menu.
+		await page.getByRole('button', { name: 'Settle grant' }).click()
+		const settle = page.getByTestId('grant-settle')
+		await expect(settle).toBeVisible()
+		await settle.getByLabel('Granted amount').fill(String(GRANTED))
+		await settle.getByLabel('Actual costs').fill(String(SETTLED))
+		await settle.getByLabel('Advances paid').fill(String(ADVANCES))
+		await settle.getByTestId('grant-settle-submit').click()
+		await expect(settle).toBeHidden({ timeout: 20_000 })
 
-		await expect(page.getByText(/5[.,]000/).first()).toBeVisible()
+		// The Settlement and Recovery cards (DqSubsidie, Verantwoording en
+		// vaststelling) read the settled amount and the proposed recovery back.
+		await page.reload(PAGE_LOAD)
+		await page.getByText('Settlement', { exact: true }).first().scrollIntoViewIfNeeded()
+		const settled = page.getByRole('row').filter({ hasText: '€35,000.00' }).filter({ hasText: 'Settled' })
+		await expect(settled, 'the settlement reads settled at 35.000').toBeVisible({ timeout: 20_000 })
+		await expect(settled, 'a settled settlement carries the day it was settled').not.toContainText('Not yet')
+		await page.getByText('Recovery', { exact: true }).first().scrollIntoViewIfNeeded()
+		const proposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
+		await expect(proposed, 'a recovery of 5.000 is proposed on the case').toBeVisible({ timeout: 20_000 })
+		await expect(proposed).toContainText('Proposed')
+		await page.screenshot({ path: test.info().outputPath('settle-recovery.png') })
+
+		// The manager imposes the proposed recovery (header action grant-recover).
+		await clickHeaderAction(page, 'cn-action-grant-recover')
+		const recover = page.getByTestId('grant-recover')
+		await expect(recover).toBeVisible()
+		await expect(recover.getByTestId('grant-recover-summary')).toContainText(/5[.,]000/)
+		await recover.getByTestId('grant-recover-submit').click()
+		await expect(recover).toBeHidden({ timeout: 20_000 })
+		await page.reload(PAGE_LOAD)
+		await page.getByText('Recovery', { exact: true }).first().scrollIntoViewIfNeeded()
+		const imposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
+		await expect(imposed).toBeVisible({ timeout: 20_000 })
+		await expect(imposed).toContainText('Imposed')
+		await page.screenshot({ path: test.info().outputPath('recovery-imposed.png') })
 	})
+
 })

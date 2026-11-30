@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IRequest;
 /**
  * The portal's pay action for a fee.
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeeController extends Controller {
 	use ReadsStringParams;
@@ -73,8 +73,8 @@ class PortalFeeController extends Controller {
 	 *
 	 * @return JSONResponse `{checkoutUrl, paymentIntentId, paymentRequestId}` (201), or a refusal.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#1-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -106,8 +106,8 @@ class PortalFeeController extends Controller {
 	 *
 	 * @return JSONResponse `{reference, paymentState, paymentStateCheckedAt}` (200), or a refusal.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -129,7 +129,7 @@ class PortalFeeController extends Controller {
 	 *
 	 * @return array{subject: string, trust: string}|JSONResponse The asserted subject and trust.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
 	 */
 	private function holder(): array|JSONResponse {
 		$claims = $this->gate->claimsFor(
@@ -149,7 +149,7 @@ class PortalFeeController extends Controller {
 	 *
 	 * @return string The amount, empty when it is neither.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function amountParam(): string {
 		$value = $this->request->getParam('amount');

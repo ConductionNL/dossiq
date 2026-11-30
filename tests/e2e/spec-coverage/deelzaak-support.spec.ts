@@ -639,12 +639,13 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigation / progress)', () => {
 	// @e2e deelzaak-support::sub-case-shows-its-parent-in-the-trail
 	// @e2e deelzaak-support::top-level-case-has-no-parent-in-the-trail
-	// @e2e deelzaak-support::roll-up-shows-completion-progress
-	// @e2e deelzaak-support::roll-up-with-no-completed-sub-cases
 	// The roll-up is the Sub-cases section's summary line on the parent's
 	// Related tab, and the parent is named, as a link, in the trail under the
 	// sub-case's title (REQ-CDV-15). Each test seeds the exact shape it asserts, so
 	// "some X/Y" or "some link" cannot pass for the scenario.
+	// Each roll-up scenario is cited on the test that seeds its shape, so
+	// neither credits a test that never builds it.
+	// @e2e deelzaak-support::roll-up-shows-completion-progress
 	test('the roll-up counts completed sub-cases exactly', async ({ page }) => {
 		// Two sub-cases, one completed. Completion is an endDate and nothing
 		// else (the summary counts `endDate notEmpty`).
@@ -663,6 +664,7 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 	})
 
+	// @e2e deelzaak-support::roll-up-with-no-completed-sub-cases
 	test('a parent with no completed sub-cases rolls up as none done', async ({
 		page,
 	}) => {

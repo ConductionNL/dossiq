@@ -1978,6 +1978,8 @@
 			"config": {
 				"quickFilterPlacementByView": { "board": "toolbar", "map": "toolbar" },
 				"allowExport": true,
+				"addLabel": "New case",
+				"_addLabelNote": "Decision of 30 Nov 2026 (coordinator, option a): the add button says 'New case', the words the dashboard and queue header action and REQ-FCF-001 use for the same act, instead of the library's generic 'Add Case'. One act, one label.",
 				"searchPlaceholder": "Search by case, number or requester",
 				"searchPlaceholderByView": { "board": "Search by case or requester", "map": "Filter by case or applicant" },
 				"savedViewDeleteStays": "The cases themselves stay.",

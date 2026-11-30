@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Raises the fee of a resident's case in shillinq and returns its checkout.
  *
- * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
  */
 class PortalFeePayment {
 
@@ -121,7 +121,7 @@ class PortalFeePayment {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	public function pay(array $holder, array $fee): array {
 		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
@@ -159,8 +159,8 @@ class PortalFeePayment {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#5-1
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
 	 */
 	public function status(array $holder, string $reference): array {
 		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
@@ -203,8 +203,8 @@ class PortalFeePayment {
 	 *
 	 * @return array{reference: string, amount: string, currency: string, description: string, returnUrl: string, intakeChannel: string}|null
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#1-2
 	 */
 	private function feeOf(array $fee): ?array {
 		$reference = trim((string)($fee['reference'] ?? ''));
@@ -255,7 +255,7 @@ class PortalFeePayment {
 	 *
 	 * @return string The trimmed address, or ''.
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#1-2
 	 */
 	private static function returnUrlOf(mixed $value): string {
 		if (is_string($value) === false) {
@@ -278,7 +278,7 @@ class PortalFeePayment {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function raise(array $case, array $asked): array {
 		$leaf = $this->payments->paymentLeaf();
@@ -316,8 +316,8 @@ class PortalFeePayment {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
-	 * @spec openspec/changes/portal-fee-pay-action/tasks.md#1-2
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#1-2
 	 */
 	private function requestOf(array $case, array $asked): array {
 		$description = $asked['description'];
@@ -350,7 +350,7 @@ class PortalFeePayment {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private function checkoutOf(array $created, string $caseId): array {
 		$checkout = trim((string)($created['paymentLink'] ?? ''));
@@ -380,7 +380,7 @@ class PortalFeePayment {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/portal-fee-pay-action/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
 	 */
 	private static function answer(int $status, string $error): array {
 		return ['status' => $status, 'body' => ['error' => $error]];
