@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -157,7 +158,8 @@ class PortalCaseDocumentsGoldenTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(fn (callable $operation) => $operation());
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
-			function (string $register, string $schema, array $filters) {
+			function (RegisterSchemaSlugs $target, array $filters) {
+				[$register, $schema] = [$target->register, $target->schema];
 				if ($this->failure !== null) {
 					throw $this->failure;
 				}

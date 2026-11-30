@@ -353,8 +353,9 @@ echo "[ci-seed] menu_structure=full (the suite's baseline; the simple menu has i
 # mailer"), and the action answers 503 aanvullingsverzoek-not-sent. A fresh CI
 # instance has none, so every spec that sends a letter would fail on the
 # instance's mail settings rather than on dossiq. An address an administrator
-# set is kept.
-if [ -z "$(php occ config:app:get dossiq email_from_address 2>/dev/null)" ]; then
+# set is kept. A missing key reads as the empty default instead of an error, so
+# nothing here has to discard occ's output.
+if [ -z "$(php occ config:app:get dossiq email_from_address --default-value='')" ]; then
 	if ! php occ config:app:set dossiq email_from_address --value="${DOSSIQ_E2E_SENDER:-noreply@example.org}"; then
 		echo "::error::could not set dossiq email_from_address. Every spec that sends a letter (handler-asks-for-missing-information, the Woo pause specs) would answer 503 aanvullingsverzoek-not-sent."
 		exit 1
