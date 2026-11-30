@@ -80,6 +80,8 @@ class WooPartiesConfigurationTest extends TestCase {
 	/**
 	 * A BRP person is a person party and a KvK company an organisation party, each with indicators.
 	 *
+	 * The company names its parent organisation, so portaliq's party tree has an edge (#7409).
+	 *
 	 * @return void
 	 */
 	public function testTheContactSchemasArePartiesWithIndicators(): void {
@@ -90,7 +92,7 @@ class WooPartiesConfigurationTest extends TestCase {
 			actual: $schemas['brpPerson']['configuration']['x-openregister-party']
 		);
 		$this->assertSame(
-			expected: ['kind' => 'organisation', 'nameProperty' => 'tradeName'],
+			expected: ['kind' => 'organisation', 'nameProperty' => 'tradeName', 'parentProperty' => 'parentOrganisation', 'maxDepth' => 10],
 			actual: $schemas['kvkCompany']['configuration']['x-openregister-party']
 		);
 		foreach (['brpPerson', 'kvkCompany'] as $schema) {
