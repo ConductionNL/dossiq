@@ -150,6 +150,16 @@ class ZrcCreateGuardsTest extends TestCase {
 	}//end call()
 
 	/**
+	 * The zaak body refusal, asked of the body checks the controller builds (method-decomposition 8gu).
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function bodyRefusal(): ?JSONResponse {
+		$controller = $this->controller();
+		return (new \ReflectionMethod($controller, 'bodyChecks'))->invoke($controller)->bodyRefusal();
+	}//end bodyRefusal()
+
+	/**
 	 * The before-save refusal, asked of the controller's create checks.
 	 *
 	 * @param array $args The resource, the body as received and the body after the rules.
@@ -235,27 +245,27 @@ class ZrcCreateGuardsTest extends TestCase {
 			[],
 		] as $body) {
 			$this->body = $body;
-			$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+			$this->assertNull(actual: $this->bodyRefusal());
 		}
 
 		$this->assertSame([], $this->debug);
 
 		$this->store = null;
 		$this->body = ['productenOfDiensten' => ['p'], 'caseType' => 'https://ztc/zaaktypen/aaaaaaaa-1111-2222-3333-444444444444'];
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => true]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame([], $this->debug);
 
 		$this->body = new \RuntimeException('no body');
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame(['preValidateZaakBody: no body'], $this->debug);
 
 		$this->debug = [];
 		$this->store = new \stdClass();
 		$this->body = ['productenOfDiensten' => ['p'], 'caseType' => 'https://ztc/zaaktypen/aaaaaaaa-1111-2222-3333-444444444444'];
-		$this->assertNull($this->call('preValidateCaseBody', ['isPatch' => false]));
+		$this->assertNull(actual: $this->bodyRefusal());
 		$this->assertSame(['preValidateZaakBody: products check reached'], $this->debug);
 
 		$this->body = ['communicatiekanaal' => 'not a url'];
-		$this->assertSame('bad-url', $this->call('preValidateCaseBody', ['isPatch' => false])->getData()['invalidParams'][0]['code']);
+		$this->assertSame(expected: 'bad-url', actual: $this->bodyRefusal()->getData()['invalidParams'][0]['code']);
 	}//end testThePreValidationReachesTheProductsCheckOnlyWhenItCan()
 }//end class

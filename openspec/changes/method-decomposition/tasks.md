@@ -3072,3 +3072,44 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         wrappers now reach the controller's `relatedCases()`), `ZrcControllerCoverageTest` (its OIO sync calls reach
         `documentLinks()`, the cached ZIO read still read once), and the `tests/Unit/Controller` and
         `tests/Unit/Service/Zgw` suites (3,165).
+  - [x] 8gu `ZrcController` (the same five class-level suppressions; 1,261 lines). The zaak body pre-check of an update
+        or patch is asked of `ZrcCaseBodyChecks::bodyRefusal()` (8ge) straight from `updateRefusal()`: the
+        `caseBodyRefusal()` step and the `preValidateCaseBody()` pass-through go, and with them the `$isPatch`
+        parameter nothing read (and its PHPMD.UnusedFormalParameter and psalm UnusedParam suppressions);
+        `updateRefusal()` loses it too. No behaviour moves, so no own test. 1,261 lines to 1,230, two methods fewer.
+        Characterisation, green on the old controller first and unchanged after: `ZrcWritePathTest` (a bad
+        communicatiekanaal refused before the update, seen red with the zaak check broken), `ZrcCreateGuardsTest` (its
+        pre-validation cases now ask the controller's `bodyChecks()`, same bodies and assertions), and the
+        `tests/Unit/Controller` and `tests/Unit/Service/Zgw` suites (3,165).
+  - [x] 8zg1 `ZgwService` (the same four class-level suppressions; 1,990 lines). One page of a resource leaves it: the
+        page number clamped to at least one and the page size to one..hundred (twenty when not asked), the query
+        translated to store filters, one window of the mapped schema searched (or of both besluit stores, decidiq
+        first, REQ-BRC-023), each object (an array, or serialised) mapped outbound and the page wrapped in the ZGW
+        pagination envelope, the store's total else the page's count. `listMapped()`, `listedPage()`, `pageWindow()`,
+        `pageResponse()`, `searchPage()` and `mapListObjects()` move unchanged to `Service/Zgw/ZgwResourceList`
+        (`page()`; three constructor parameters: the ZGW service, its pagination helper and the object service), built
+        on first use. The translation, base URL and outbound mapping are still asked of the ZGW service, so a subclass
+        that overrides them lists with its own. `besluitRecordsFor()` stays on the service (show, update and destroy
+        read it too) and hands the records to `page()`. 1,990 lines to 1,870. phpmd: no new finding under both
+        rulesets. Characterisation, written first and green on the old service, unchanged after:
+        `tests/Unit/Service/ZgwServiceIndexPagingTest` (3: the clamped window with a mapped filter and a serialised
+        row, a later page's offset and the store's total, a failing search is a 500 and a disabled mapping a 404 that
+        never searches) and `ZgwServiceBesluitBothStoresTest` (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceListTest`
+        (2), seen red with the page-size ceiling raised to 200. `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and
+        `tests/Unit/Middleware` (3,253) green after; the full suite fails only its 13 inherited tests that need an
+        OpenRegister checkout beside the app.
+  - [x] 8zg2 `ZgwService` (the same four class-level suppressions; 1,870 lines). One object of a resource leaves it: the
+        read from decidiq first when the route reads both besluit stores (REQ-BRC-023), else from the mapping's register
+        and schema; a failing read is the store failure answer for `ZGW show` of that object, nothing stored the 404,
+        and a mapping that fails a 404 with `ZGW show error: …` logged. `findShown()`, `showMappedOrNotFound()` and
+        `showMapped()` move unchanged to `Service/Zgw/ZgwResourceShow` (`show()`; three constructor parameters: the
+        ZGW service, the object service and the logger), built on first use. The failure answers, base URL and
+        outbound mapping are still asked of the ZGW service. `showRoute()` keeps the mapping refusal and resolves the
+        decidiq records inside its own try, so a failing records lookup is still the store failure answer it was.
+        1,870 lines to 1,812. phpmd: no new finding under both rulesets. Characterisation, written first and green on
+        the old service, unchanged after: `tests/Unit/Service/ZgwServiceShowTest` (3: a serialised row read in the
+        mapping's register and schema and mapped with the base URL, nothing stored is the 404 and a failing read the
+        store failure answer, a failing mapping is a 404 with the error logged) and `ZgwServiceBesluitBothStoresTest`
+        (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceShowTest` (2), seen red with the decidiq read dropped.
+        `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and `tests/Unit/Middleware` (3,274) green after; the full
+        suite fails only its inherited tests that need an OpenRegister checkout beside the app.

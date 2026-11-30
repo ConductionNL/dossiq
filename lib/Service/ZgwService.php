@@ -45,6 +45,8 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwPatchMerger;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
+use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -159,6 +161,20 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwFieldMapping|null
 	 */
 	private ?ZgwFieldMapping $fieldMapping = null;
+
+	/**
+	 * The lister of one page of a resource, built on first use.
+	 *
+	 * @var ZgwResourceList|null
+	 */
+	private ?ZgwResourceList $resourceList = null;
+
+	/**
+	 * The reader of one object of a resource, built on first use.
+	 *
+	 * @var ZgwResourceShow|null
+	 */
+	private ?ZgwResourceShow $resourceShow = null;
 
 	/**
 	 * Cached request body to avoid re-reading php://input.
@@ -851,7 +867,11 @@ class ZgwService implements ZgwServiceInterface {
 		}
 
 		try {
-			return $this->listMapped(route: $route, mappingConfig: $mappingConfig);
+			return $this->resourceList()->page(
+				route: $route,
+				mappingConfig: $mappingConfig,
+				records: $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
+			);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'ZGW list error: ' . $e->getMessage(),
@@ -863,62 +883,6 @@ class ZgwService implements ZgwServiceInterface {
 			);
 		}//end try
 	}//end handleIndex()
-
-	/**
-	 * Search one page of a resource and map it outbound.
-	 *
-	 * @param ResourceRoute $route The request, API group and resource
-	 * @param array $mappingConfig The mapping configuration
-	 *
-	 * @return JSONResponse The paginated list
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function listMapped(ResourceRoute $route, array $mappingConfig): JSONResponse {
-		$params = $route->request->getParams();
-		$filters = $this->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
-
-		[$page, $pageSize] = $this->pageWindow(params: $params);
-
-		$window = ['offset' => (($page - 1) * $pageSize), 'limit' => $pageSize];
-		$result = $this->listedPage(route: $route, filters: $filters, window: $window, mappingConfig: $mappingConfig);
-
-		$objects = $result['results'] ?? [];
-		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$mapped = $this->mapListObjects(objects: $objects, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
-
-		return $this->pageResponse(mapped: $mapped, totalCount: $result['total'] ?? count($objects), params: $params, baseUrl: $baseUrl);
-	}//end listMapped()
-
-	/**
-	 * One page of a resource: of the mapped schema, or of both besluit stores, decidiq first.
-	 *
-	 * @param ResourceRoute $route         The route.
-	 * @param array         $filters       The translated filters.
-	 * @param array         $window        The `offset` and `limit` of the page.
-	 * @param array         $mappingConfig The mapping configuration
-	 *
-	 * @return array The paginated search result (`results`, `total`)
-	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function listedPage(ResourceRoute $route, array $filters, array $window, array $mappingConfig): array {
-		$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
-		if ($records === null) {
-			return $this->searchPage(
-				searchParams: array_merge($filters, ['_limit' => $window['limit'], '_offset' => $window['offset']]),
-				mappingConfig: $mappingConfig
-			);
-		}
-
-		return $records->pageOverBothStores(
-			filters: $filters,
-			offset: $window['offset'],
-			limit: $window['limit'],
-			localSearch: fn (array $params): array => $this->searchPage(searchParams: $params, mappingConfig: $mappingConfig)
-		);
-	}//end listedPage()
 
 	/**
 	 * The decidiq besluit records when this route reads both besluit stores, else null.
@@ -953,99 +917,23 @@ class ZgwService implements ZgwServiceInterface {
 	}//end besluitRecordsFor()
 
 	/**
-	 * The page number and page size a list request asks for, clamped.
+	 * The lister of one page of a resource, built on first use.
 	 *
-	 * @param array $params The request parameters
+	 * @return ZgwResourceList
 	 *
-	 * @return array{0: int, 1: int} The page (>= 1) and the page size (1..100)
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function pageWindow(array $params): array {
-		$page = max(1, (int)($params['page'] ?? 1));
-		$pageSize = max(1, min(100, (int)($params['pageSize'] ?? 20)));
-
-		return [$page, $pageSize];
-	}//end pageWindow()
-
-	/**
-	 * Wrap one mapped page in the ZGW pagination envelope.
-	 *
-	 * @param array  $mapped     The mapped objects of the page
-	 * @param int    $totalCount The total number of matching objects
-	 * @param array  $params     The request parameters
-	 * @param string $baseUrl    The resource base URL
-	 *
-	 * @return JSONResponse The paginated list
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function pageResponse(array $mapped, int $totalCount, array $params, string $baseUrl): JSONResponse {
-		[$page, $pageSize] = $this->pageWindow(params: $params);
-
-		$paginatedResult = $this->paginationHelper->wrapResults(
-			mappedObjects: $mapped,
-			totalCount: $totalCount,
-			page: $page,
-			pageSize: $pageSize,
-			baseUrl: $baseUrl,
-			queryParams: $params
-		);
-
-		return new JSONResponse(data: $paginatedResult);
-	}//end pageResponse()
-
-	/**
-	 * Search one page of the stored objects of a mapping.
-	 *
-	 * @param array $searchParams  The filters plus `_limit` and `_offset`
-	 * @param array $mappingConfig The mapping configuration
-	 *
-	 * @return array The paginated search result (`results`, `total`)
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function searchPage(array $searchParams, array $mappingConfig): array {
-		$query = $this->objectService->buildSearchQuery(
-			requestParams: $searchParams,
-			register: $mappingConfig['sourceRegister'],
-			schema: $mappingConfig['sourceSchema']
-		);
-		return $this->objectService->searchObjectsPaginated(
-			query: $query
-		);
-	}//end searchPage()
-
-	/**
-	 * Map each listed object outbound.
-	 *
-	 * @param array $objects The stored objects
-	 * @param array $mappingConfig The mapping configuration
-	 * @param string $baseUrl The resource base URL
-	 *
-	 * @return array The mapped objects
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-		$mapped = [];
-		foreach ($objects as $object) {
-			$objectData = $object;
-			if (is_array($object) === false) {
-				$objectData = $object->jsonSerialize();
-			}
-
-			$mapped[] = $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+	private function resourceList(): ZgwResourceList {
+		if ($this->resourceList === null) {
+			$this->resourceList = new ZgwResourceList(
+				zgw: $this,
+				pagination: $this->paginationHelper,
+				objectService: $this->objectService
 			);
 		}
 
-		return $mapped;
-	}//end mapListObjects()
+		return $this->resourceList;
+	}//end resourceList()
 
 	/**
 	 * Generic create operation for a ZGW resource.
@@ -1290,95 +1178,29 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		$object = $this->findShown(route: $route, mappingConfig: $mappingConfig);
-		if ($object instanceof JSONResponse) {
-			return $object;
-		}
-
-		return $this->showMappedOrNotFound(route: $route, mappingConfig: $mappingConfig, object: $object);
-	}//end showRoute()
-
-	/**
-	 * The stored object a show reads, or the answer when it cannot be read or does not exist.
-	 *
-	 * @param ResourceRoute $route         The route, with the object id.
-	 * @param array         $mappingConfig The mapping configuration
-	 *
-	 * @return mixed The stored object, or the store failure or 404 answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function findShown(ResourceRoute $route, array $mappingConfig): mixed {
 		try {
-			$object = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)?->find(uuid: $route->uuid);
-			$object ??= $this->objectService->find(
-				id: $route->uuid,
-				options: new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			);
+			$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
-		if ($object === null) {
-			return $this->notFoundResponse();
-		}
-
-		return $object;
-	}//end findShown()
+		return $this->resourceShow()->show(route: $route, mappingConfig: $mappingConfig, records: $records);
+	}//end showRoute()
 
 	/**
-	 * Map a stored object outbound, answering 404 when mapping fails.
+	 * The reader of one object of a resource, built on first use.
 	 *
-	 * @param ResourceRoute $route         The route.
-	 * @param array         $mappingConfig The mapping configuration
-	 * @param mixed         $object        The stored object
+	 * @return ZgwResourceShow
 	 *
-	 * @return JSONResponse The mapped object, or the 404 answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function showMappedOrNotFound(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		try {
-			return $this->showMapped(route: $route, mappingConfig: $mappingConfig, object: $object);
-		} catch (\Throwable $e) {
-			$this->logger->error('ZGW show error: ' . $e->getMessage(), ['exception' => $e]);
-			return new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}//end try
-	}//end showMappedOrNotFound()
-
-	/**
-	 * Map one stored object outbound.
-	 *
-	 * @param ResourceRoute $route The request, API group and resource
-	 * @param array $mappingConfig The mapping configuration
-	 * @param mixed $object The stored object
-	 *
-	 * @return JSONResponse The mapped object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		$baseUrl = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-
-		$objectData = $object;
-		if (is_array($object) === false) {
-			$objectData = $object->jsonSerialize();
+	private function resourceShow(): ZgwResourceShow {
+		if ($this->resourceShow === null) {
+			$this->resourceShow = new ZgwResourceShow(zgw: $this, objectService: $this->objectService, logger: $this->logger);
 		}
 
-		return new JSONResponse(
-			data: $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
-			)
-		);
-	}//end showMapped()
+		return $this->resourceShow;
+	}//end resourceShow()
 
 	/**
 	 * Generic update (PUT/PATCH) operation for a ZGW resource.
