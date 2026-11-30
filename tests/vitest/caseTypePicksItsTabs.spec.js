@@ -9,7 +9,7 @@
  * the two; a stack of cards (`widgetIds`) without an `id` could not be named.
  * The case type editor offers the field in its Case page card.
  *
- * @spec openspec/changes/case-type-picks-its-tabs/specs/case-page/spec.md#requirement-a-case-type-picks-the-tabs-of-its-cases
+ * @spec openspec/changes/archive/2026-11-30-case-type-picks-its-tabs/specs/case-page/spec.md#requirement-a-case-type-picks-the-tabs-of-its-cases
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
