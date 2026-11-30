@@ -39,6 +39,7 @@ use Throwable;
  *
  * @covers \OCA\Dossiq\Service\AanvullingsverzoekService
  * @uses \OCA\Dossiq\Service\Support\AskedItems
+ * @uses \OCA\Dossiq\Service\Support\PortalTaskOfRequest
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class AanvullingsverzoekServiceAskGoldenTest extends TestCase {

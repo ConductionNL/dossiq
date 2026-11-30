@@ -31,8 +31,8 @@ case. In one request the endpoint SHALL:
 2. refuse with 422, before anything is opened, a lodging without grounds or with a channel other
    than `brief`, `email`, `form` or `balie`;
 3. open a case of the named case type, started on the received date;
-4. record the objection against the latest decision through the code `bezwaarObjection#open` runs,
-   so an objection is recorded one way, and link the two cases through the case relation;
+4. record the objection against the latest decision through the role the remedy case type
+   declares to contest a decision (`relations[]`, linked-case-with-a-role), so an objection is recorded one way, and link the two cases through the case relation;
 5. answer `{caseId, objectionId, deadline, isTimely}`.
 
 When step 4 fails, the case of step 3 SHALL be deleted again and the endpoint SHALL answer the

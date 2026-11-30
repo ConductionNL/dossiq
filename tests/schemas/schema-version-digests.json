@@ -48,8 +48,8 @@
         "digest": "f22029bb8d4130c983f4310f41a86ceb23cd49c7affbfbe218654f517248fbb9"
     },
     "lib/Settings/dossiq_mock_register.json::beroep": {
-        "version": "1.0.0",
-        "digest": "30aa210ecb3ff7ef763a8ba27c22bb11c2bc18f27c3d637c8c03805250b9c934"
+        "version": "1.0.2",
+        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_mock_register.json::beschikking": {
         "version": "1.2.0",
@@ -600,8 +600,8 @@
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
     },
     "lib/Settings/dossiq_register.json::beroep": {
-        "version": "1.0.0",
-        "digest": "30aa210ecb3ff7ef763a8ba27c22bb11c2bc18f27c3d637c8c03805250b9c934"
+        "version": "1.0.2",
+        "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::bezwaarDecision": {
         "version": "1.0.0",
@@ -1408,8 +1408,8 @@
         "digest": "92137892866119d65e67f98185481d0e5e2ee93ebaafa5048c6c391c4bc2170f"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
-        "version": "",
-        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        "version": "1.0.1",
+        "digest": "044865727413e7b92dc447f80864e0b5ad05e66308a99ef600f5688136acd907"
     },
     "lib/Settings/register.d/73-decision-outcomes.json::case": {
         "version": "",
@@ -1973,6 +1973,10 @@
     },
     "lib/Settings/register.d/99-enforcement-estimated-cost.json::handhavingsactie": {
         "version": "1.2.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-objection-registered-by.json::objection": {
+        "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-status-type-off-path.json::statusType": {

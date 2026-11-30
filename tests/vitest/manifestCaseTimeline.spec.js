@@ -66,7 +66,6 @@ const OTHER_SIDEBARS = {
 	WorkflowDefinitionDetail: 2,
 	StatusRecordDetail: 2,
 	LhsRecommendationDetail: 2,
-	BezwaarCommitteeDetail: 2,
 	BezwaarAdviceRequestDetail: 2,
 	BeroepDetail: 2,
 }

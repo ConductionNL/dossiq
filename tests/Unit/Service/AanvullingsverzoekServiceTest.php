@@ -640,4 +640,58 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			$warnings
 		);
 	}//end testATaskThatCannotBeRememberedLeavesTheRequestAsWritten()
+
+	/**
+	 * A task the portal does not raise, or a request the store answered without an id, is never remembered.
+	 *
+	 * The request comes back as written, and the second write (the one that
+	 * remembers the task) does not happen. A portal that is not wired raises nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testATaskNotRaisedOrARequestWithoutIdIsNotRemembered(): void {
+		$this->act->method('ask')->willReturn($this->sent());
+		$cases = [
+			'the portal raises no task' => [null, 'avr-1'],
+			'the stored request has no id' => ['task-1', ''],
+		];
+
+		foreach ($cases as $label => [$raised, $storedId]) {
+			$portalTask = $this->createMock(originalClassName: ResidentQuestionTask::class);
+			$portalTask->expects($this->once())->method('raise')->willReturn($raised);
+			$writes = [];
+			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+				->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger(), 'portalTask' => $portalTask])
+				->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf'])
+				->getMock();
+			$service->method('openFor')->willReturn(null);
+			$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+			$service->method('write')->willReturnCallback(
+				function (array $request, string $id = '') use (&$writes, $storedId): array {
+					$writes[] = [$id, $request];
+					if ($storedId === '') {
+						return $request;
+					}
+
+					return array_merge($request, ['id' => $storedId]);
+				}
+			);
+
+			$request = $service->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: 'aanvrager@example.org', durationDays: 14, userId: 'handler1');
+
+			self::assertCount(expectedCount: 1, haystack: $writes, message: $label);
+			self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: $label);
+		}
+
+		$request = $this->service()->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: 'aanvrager@example.org',
+			durationDays: 14,
+			userId: 'handler1'
+		);
+		self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: 'no portal wired');
+	}//end testATaskNotRaisedOrARequestWithoutIdIsNotRemembered()
 }//end class

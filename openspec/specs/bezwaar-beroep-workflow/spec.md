@@ -118,8 +118,9 @@ record for the bezwaarschrift content. No free-text note on the case is
 a substitute for the `objection` record.
 
 No `PrimairBesluitLinkerService` class is authored; the cross-reference
-is set by the `BezwaarCreationHook` (a targeted workflow engine hook,
-not a parallel service) or via direct API call on case creation.
+is set by the Bezwaar case type's declared `contests` role
+(linked-case-with-a-role: `POST /api/cases/{caseId}/links/contests`, or a
+remedy lodged against the decided case), not by a parallel service.
 
 #### Scenario: Bezwaar case creation links to the original case
 
