@@ -19,7 +19,14 @@ const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchServedPageLayout, taskPanelOf } = await import('../../src/services/servedPageLayout.js')
+/** The apps the test instance has enabled for the reader. */
+const enabledApps = new Set(['buildiq'])
+
+vi.mock('@conduction/nextcloud-vue', () => ({
+	useAppStatus: (app) => ({ enabled: { value: enabledApps.has(app) } }),
+}))
+
+const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchServedPageLayout, isPageLayoutServed, taskPanelOf } = await import('../../src/services/servedPageLayout.js')
 const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 const TARGET = Object.freeze({ tabsWidget: 'case-panels', host: 'case-work-panel', widget: 'case-tasks' })
@@ -158,6 +165,35 @@ describe('fetchServedPageLayout', () => {
 		get.mockReset()
 		expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: '' })).toBeNull()
 		expect(get).not.toHaveBeenCalled()
+	})
+
+	it('asks nothing when no app that serves the layout is enabled', async () => {
+		enabledApps.clear()
+		try {
+			get.mockResolvedValue({ data: { items: [{ id: 'l1' }] } })
+			expect(await fetchServedPageLayout({ register: 'dossiq', schema: 'case', objectId: 'c1' })).toBeNull()
+			expect(get).not.toHaveBeenCalled()
+		} finally {
+			enabledApps.add('buildiq')
+		}
+	})
+})
+
+describe('isPageLayoutServed', () => {
+	it('holds while buildiq or its old id openbuild is enabled, and not otherwise', () => {
+		enabledApps.clear()
+		try {
+			expect(isPageLayoutServed()).toBe(false)
+			enabledApps.add('openbuild')
+			expect(isPageLayoutServed()).toBe(true)
+			enabledApps.clear()
+			enabledApps.add('buildiq')
+			expect(isPageLayoutServed()).toBe(true)
+			expect(isPageLayoutServed(['something-else'])).toBe(false)
+		} finally {
+			enabledApps.clear()
+			enabledApps.add('buildiq')
+		}
 	})
 })
 
