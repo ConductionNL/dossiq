@@ -56,7 +56,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 				['act' => 'reopen', 'decisionType' => 'dt-reopen', 'label' => 'dt-reopen', 'governanceBody' => ''],
 				['act' => 'extend', 'decisionType' => 'dt-extend', 'label' => 'dt-extend', 'governanceBody' => ''],
 			],
-			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
+			actual: (new ApprovalGateDeclaration())->declaredOn(caseType: $caseType)
 		);
 	}//end testDeclaredOnKeepsEnabledRowsWithAnAct()
 
@@ -70,7 +70,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		$this->assertSame(
 			expected: [['act' => 'close', 'decisionType' => 'dt-1', 'label' => 'Close', 'governanceBody' => '']],
-			actual: ApprovalGateDeclaration::declaredOn(caseType: $caseType)
+			actual: (new ApprovalGateDeclaration())->declaredOn(caseType: $caseType)
 		);
 	}//end testDeclaredOnReadsAJsonString()
 
@@ -80,9 +80,9 @@ class ApprovalGateDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDeclarationGatesNothing(): void {
-		$this->assertSame(expected: [], actual: ApprovalGateDeclaration::declaredOn(caseType: []));
-		$this->assertSame(expected: [], actual: ApprovalGateDeclaration::declaredOn(caseType: [ApprovalGateDeclaration::DECLARATION => 42]));
-		$this->assertSame(expected: [], actual: ApprovalGateDeclaration::gateFor(caseType: [], act: 'close'));
+		$this->assertSame(expected: [], actual: (new ApprovalGateDeclaration())->declaredOn(caseType: []));
+		$this->assertSame(expected: [], actual: (new ApprovalGateDeclaration())->declaredOn(caseType: [ApprovalGateDeclaration::DECLARATION => 42]));
+		$this->assertSame(expected: [], actual: (new ApprovalGateDeclaration())->gateFor(caseType: [], act: 'close'));
 	}//end testNoDeclarationGatesNothing()
 
 	/**
@@ -93,7 +93,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	public function testAnUngatedActHasNoGate(): void {
 		$caseType = [ApprovalGateDeclaration::DECLARATION => [['act' => 'close', 'decisionType' => 'dt-1']]];
 
-		$this->assertSame(expected: [], actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'reopen'));
+		$this->assertSame(expected: [], actual: (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: 'reopen'));
 	}//end testAnUngatedActHasNoGate()
 
 	/**
@@ -110,9 +110,9 @@ class ApprovalGateDeclarationTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(expected: 'dec-close', actual: ApprovalGateDeclaration::referenceFor(case: $case, act: 'close'));
-		$this->assertSame(expected: '', actual: ApprovalGateDeclaration::referenceFor(case: $case, act: 'archive'));
-		$this->assertSame(expected: '', actual: ApprovalGateDeclaration::referenceFor(case: [], act: 'close'));
+		$this->assertSame(expected: 'dec-close', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'close'));
+		$this->assertSame(expected: '', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'archive'));
+		$this->assertSame(expected: '', actual: (new ApprovalGateDeclaration())->referenceFor(case: [], act: 'close'));
 	}//end testReferenceForReturnsTheDecisionOfThatAct()
 
 	/**
@@ -123,7 +123,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	public function testAReferenceRowWithoutADecisionAnswersEmpty(): void {
 		$case = [ApprovalGateDeclaration::REFERENCES => [['act' => 'close']]];
 
-		$this->assertSame(expected: '', actual: ApprovalGateDeclaration::referenceFor(case: $case, act: 'close'));
+		$this->assertSame(expected: '', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'close'));
 	}//end testAReferenceRowWithoutADecisionAnswersEmpty()
 
 	/**
@@ -147,7 +147,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 				['act' => 'extend', 'decisionRef' => '', 'raisedAt' => ''],
 				['act' => 'close', 'decisionRef' => 'dec-new', 'raisedAt' => '2026-03-04'],
 			],
-			actual: ApprovalGateDeclaration::withReference(case: $case, act: ' close ', decisionRef: ' dec-new ', raisedAt: ' 2026-03-04 ')
+			actual: (new ApprovalGateDeclaration())->withReference(case: $case, act: ' close ', decisionRef: ' dec-new ', raisedAt: ' 2026-03-04 ')
 		);
 	}//end testWithReferenceReplacesTheActsOldReference()
 
@@ -161,7 +161,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		$this->assertSame(
 			expected: [['act' => 'close', 'decisionRef' => 'dec-1', 'raisedAt' => '2026-01-01']],
-			actual: ApprovalGateDeclaration::withReference(case: $case, act: '  ', decisionRef: 'dec-2', raisedAt: '2026-02-02')
+			actual: (new ApprovalGateDeclaration())->withReference(case: $case, act: '  ', decisionRef: 'dec-2', raisedAt: '2026-02-02')
 		);
 	}//end testWithReferenceForABlankActAddsNothing()
 }//end class

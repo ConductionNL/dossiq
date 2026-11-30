@@ -64,7 +64,7 @@ class ChaseScheduleTest extends TestCase {
 	 * @return array<string, mixed> The normalised reason.
 	 */
 	private function reason(array $overrides = []): array {
-		return PauseReason::normalise(
+		return (new PauseReason())->normalise(
 			row: array_merge(
 				[
 					'key' => 'aanvulling-aanvrager',
@@ -110,9 +110,9 @@ class ChaseScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReasonWithoutAScheduleChasesNobody(): void {
-		$this->assertFalse(PauseReason::chases(reason: $this->reason(['chaseText' => ''])));
-		$this->assertFalse(PauseReason::chases(reason: $this->reason(['chaseIntervalDays' => 0])));
-		$this->assertFalse(PauseReason::chases(reason: $this->reason(['chaseBudget' => 0])));
+		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseText' => ''])));
+		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseIntervalDays' => 0])));
+		$this->assertFalse((new PauseReason())->chases(reason: $this->reason(['chaseBudget' => 0])));
 		$this->assertSame(
 			[],
 			$this->schedule->rungOffsets(reason: $this->reason(['chaseText' => '']), durationDays: 14)
@@ -252,9 +252,9 @@ class ChaseScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReasonInfersItsPartyAndCapsItsBudget(): void {
-		$third = PauseReason::normalise(row: ['key' => 'advies', 'category' => 'thirdParty']);
-		$internal = PauseReason::normalise(row: ['key' => 'intern', 'category' => 'internal']);
-		$wild = PauseReason::normalise(row: ['key' => 'x', 'chaseBudget' => 500]);
+		$third = (new PauseReason())->normalise(row: ['key' => 'advies', 'category' => 'thirdParty']);
+		$internal = (new PauseReason())->normalise(row: ['key' => 'intern', 'category' => 'internal']);
+		$wild = (new PauseReason())->normalise(row: ['key' => 'x', 'chaseBudget' => 500]);
 
 		$this->assertSame('thirdParty', $third['waitingOn']);
 		$this->assertSame('us', $internal['waitingOn']);
@@ -338,8 +338,8 @@ class ChaseScheduleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownCategoryIsTheApplicantAndADeclaredPartyWins(): void {
-		$unknown = PauseReason::normalise(row: ['key' => 'x', 'category' => 'nonsense']);
-		$declared = PauseReason::normalise(row: ['key' => 'y', 'category' => 'applicant', 'waitingOn' => 'us']);
+		$unknown = (new PauseReason())->normalise(row: ['key' => 'x', 'category' => 'nonsense']);
+		$declared = (new PauseReason())->normalise(row: ['key' => 'y', 'category' => 'applicant', 'waitingOn' => 'us']);
 
 		$this->assertSame(PauseReason::APPLICANT, $unknown['category']);
 		$this->assertSame('applicant', $unknown['waitingOn']);

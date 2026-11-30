@@ -130,7 +130,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->authenticate();
 		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
 		$this->service->method('compose')->willThrowException(
-			\OCA\Dossiq\Exception\RefusedException::indeterminate(rule: 'document-number-unavailable', sentence: 'No number.')
+			new \OCA\Dossiq\Exception\RefusedException(rule: 'document-number-unavailable', sentence: 'No number.', status: \OCA\Dossiq\Exception\RefusedException::STATUS_INDETERMINATE)
 		);
 
 		$response = $this->controller->create();

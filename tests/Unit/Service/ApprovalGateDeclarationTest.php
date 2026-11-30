@@ -65,7 +65,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredGatesDropTheNamelessAndTheReleased(): void {
-		$gates = ApprovalGateDeclaration::declaredOn(caseType: $this->caseType());
+		$gates = (new ApprovalGateDeclaration())->declaredOn(caseType: $this->caseType());
 
 		self::assertCount(expectedCount: 1, haystack: $gates);
 		self::assertSame(expected: 'send-besluit', actual: $gates[0]['act']);
@@ -82,7 +82,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGateWithNoLabelIsNamedByItsDecisionType(): void {
-		$gates = ApprovalGateDeclaration::declaredOn(
+		$gates = (new ApprovalGateDeclaration())->declaredOn(
 			caseType: [ApprovalGateDeclaration::DECLARATION => [
 				['act' => 'send-besluit', 'decisionType' => 'besluit-approval'],
 			]]
@@ -101,13 +101,13 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		self::assertSame(
 			expected: 'besluit-approval',
-			actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'send-besluit')['decisionType']
+			actual: (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: 'send-besluit')['decisionType']
 		);
-		self::assertSame(expected: [], actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'assign'));
+		self::assertSame(expected: [], actual: (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: 'assign'));
 		// The released gate answers nothing, not a gate with `enabled` false:
 		// a caller that had to re-check the flag would be the second place the
 		// release could be forgotten.
-		self::assertSame(expected: [], actual: ApprovalGateDeclaration::gateFor(caseType: $caseType, act: 'publish'));
+		self::assertSame(expected: [], actual: (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: 'publish'));
 	}//end testGateForAnswersOnlyTheActItGates()
 
 	/**
@@ -121,7 +121,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 	public function testAJsonEncodedDeclarationReadsTheSame(): void {
 		$encoded = json_encode([['act' => 'send-besluit', 'decisionType' => 'besluit-approval']]);
 
-		$gates = ApprovalGateDeclaration::declaredOn(
+		$gates = (new ApprovalGateDeclaration())->declaredOn(
 			caseType: [ApprovalGateDeclaration::DECLARATION => $encoded]
 		);
 
@@ -142,12 +142,12 @@ class ApprovalGateDeclarationTest extends TestCase {
 
 		self::assertSame(
 			expected: '7f3c-approval',
-			actual: ApprovalGateDeclaration::referenceFor(case: $case, act: 'send-besluit')
+			actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'send-besluit')
 		);
 		// Empty, and the caller reads that as "never raised". It is not the
 		// same answer as "this act is not gated", which comes from the case
 		// type and not from here.
-		self::assertSame(expected: '', actual: ApprovalGateDeclaration::referenceFor(case: $case, act: 'publish'));
+		self::assertSame(expected: '', actual: (new ApprovalGateDeclaration())->referenceFor(case: $case, act: 'publish'));
 	}//end testTheReferenceIsReadPerAct()
 
 	/**
@@ -163,7 +163,7 @@ class ApprovalGateDeclarationTest extends TestCase {
 			],
 		];
 
-		$refs = ApprovalGateDeclaration::withReference(
+		$refs = (new ApprovalGateDeclaration())->withReference(
 			case: $case,
 			act: 'send-besluit',
 			decisionRef: 'new',

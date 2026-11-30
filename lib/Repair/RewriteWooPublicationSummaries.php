@@ -193,9 +193,9 @@ class RewriteWooPublicationSummaries implements IRepairStep {
 	 *
 	 * @return array<string, string> The changes.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WooPublicationSummary::forTitle()
-	 * is the one place the wording lives, so a repaired row and a new one cannot
-	 * come to read differently.
+	 * The wording comes from {@see WooPublicationSummary::forTitle()}, the one
+	 * place it lives, so a repaired row and a new one cannot come to read
+	 * differently.
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
@@ -205,7 +205,7 @@ class RewriteWooPublicationSummaries implements IRepairStep {
 			return [];
 		}
 
-		$summary = WooPublicationSummary::forTitle(caseTitle: $this->titleOf(caseId: strtolower($match[1])));
+		$summary = (new WooPublicationSummary())->forTitle(caseTitle: $this->titleOf(caseId: strtolower($match[1])));
 
 		$changes = [];
 		foreach ($fields as $field) {

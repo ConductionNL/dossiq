@@ -3472,3 +3472,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         no finding on `lib/Service/Email` and `lib/Controller/Support`. Characterisation, green before and after: the
         email, controller and support suites (4057 tests). Own tests: `MailAddressTest` (2), `InboundMessageRowTest`
         (2); `StatelessReadersTest` holds both to no static method.
+  - [x] 8sr1 Three more stateless readers are instances and the indeterminate refusal is built with `new` (9 StaticAccess
+        suppressions: 7 class-level, 2 method-level). `Pause/PauseReason` (`normalise()`, `chases()`),
+        `Woo/WooPublicationSummary::forTitle()` and `CaseType/ApprovalGateDeclaration` (`declaredOn()`, `gateFor()`,
+        `referenceFor()`, `withReference()`) lose their static methods and their private constructors; every caller
+        writes `(new X())->...`, as in 8gv, so no class gains a dependency. `RefusedException::indeterminate()` is gone:
+        its four callers write `new RefusedException(..., status: RefusedException::STATUS_INDETERMINATE)`, as
+        `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
+        `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
+        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
+        `RewriteWooPublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
+        `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
+        the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
+        main). `StatelessReadersTest` now also holds the three readers to no static method.

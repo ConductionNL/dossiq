@@ -53,9 +53,6 @@ use RuntimeException;
  * Raises the decidiq decision a gated act waits on, and links it to the case.
  *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see ApprovalGateDeclaration} is a
- * reader over two arrays with no state and nothing to inject.
  */
 class ApprovalRequest implements ApprovalRequestInterface {
 
@@ -116,7 +113,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 */
 	private function gateOf(array $case, string $act): array {
 		$caseType = $this->caseTypes->effectiveCaseType(caseTypeId: trim((string)($case['caseType'] ?? '')));
-		$gate = ApprovalGateDeclaration::gateFor(caseType: $caseType, act: $act);
+		$gate = (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: $act);
 		if ($gate === []) {
 			throw new RefusedException(
 				rule: 'approval-not-declared',
@@ -185,10 +182,11 @@ class ApprovalRequest implements ApprovalRequestInterface {
 				governanceBody: (string)($request['governanceBody'] ?? ''),
 			);
 		} catch (RuntimeException $e) {
-			throw RefusedException::indeterminate(
+			throw new RefusedException(
 				rule: ApprovalGate::RULE_UNREADABLE,
 				sentence: 'We could not reach the approval service, so ' . $request['label']
 					. ' was not asked for. Try again shortly.',
+				status: RefusedException::STATUS_INDETERMINATE,
 				previous: $e,
 			);
 		}
@@ -208,7 +206,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 */
 	private function recordReference(array $case, array $link): array {
 		$raisedAt = (new DateTimeImmutable())->format('c');
-		$case[ApprovalGateDeclaration::REFERENCES] = ApprovalGateDeclaration::withReference(
+		$case[ApprovalGateDeclaration::REFERENCES] = (new ApprovalGateDeclaration())->withReference(
 			case: $case,
 			act: $link['act'],
 			decisionRef: $link['decisionRef'],
