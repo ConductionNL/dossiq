@@ -78,7 +78,7 @@ final class BrcHelperFactoryTest extends TestCase {
 	public function testTheHandlerUsesTheGivenServiceAndSync(): void {
 		$store = new RecordsBrcStoreCalls();
 		$store->saved = ['id' => 'bio-1'];
-		$body = ['decision' => 'https://nc/besluiten/v1/besluiten/b', 'informatieobject' => 'https://nc/documenten/v1/eio/d'];
+		$body = ['besluit' => 'https://nc/besluiten/v1/besluiten/b', 'informatieobject' => 'https://nc/documenten/v1/eio/d'];
 
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body]);
@@ -94,7 +94,7 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
-		$sync->expects($this->once())->method('createOioInDrc')->with($body['decision'], $body['informatieobject']);
+		$sync->expects($this->once())->method('createOioInDrc')->with($body['besluit'], $body['informatieobject']);
 
 		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
 		$response = $handler->create(request: $this->createMock(originalClassName: IRequest::class));

@@ -172,6 +172,25 @@ class DrcDocumentUpdateTest extends TestCase {
 	}//end testAnAcceptedUpdateIsSavedAnnouncedAndAnswered()
 
 	/**
+	 * Drc-007b/c: an update whose body names no status keeps the document's lifecycle state.
+	 *
+	 * OpenRegister refuses an empty lifecycle value, so an absent ZGW `status` is written back as the stored one.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAStatusKeepsTheStoredOne(): void {
+		$this->store->objects['doc-1']['status'] = 'in_bewerking';
+		$body = ['titel' => 'new', 'lock' => 'abc'];
+		$this->zgwService->method('getRequestBody')->willReturn(value: $body);
+		$this->rules->method('validate')->willReturn(value: ['valid' => true, 'enrichedBody' => $body]);
+
+		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'in_bewerking', actual: $this->store->saves[0]['object']['status']);
+	}//end testAnUpdateWithoutAStatusKeepsTheStoredOne()
+
+	/**
 	 * Without OpenRegister the update answers the service's unavailable response.
 	 *
 	 * @return void

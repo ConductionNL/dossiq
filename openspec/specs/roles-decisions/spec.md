@@ -743,7 +743,7 @@ the grouped ParticipantsSection is replaced by the declarative list.
 - **WHEN** you open the case page and pick the Parties tab
 - **THEN** the Roles card SHALL show both parties by name under their role, the representative ending its row with when the authorisation ends (board DqCaseParties "Rollen")
 - **AND** a party linked to another case SHALL NOT appear
-- **AND** the tab SHALL be reachable by its id `case-roles` without scrolling past Data
+- **AND** the tab SHALL be reachable as its own tab, its section the strip's `case-party-roles` (the id `case-roles` carried before the tab was renamed), without scrolling past Data
 
 #### Scenario: A case without parties says so
 @e2e tests/e2e/case-parties.spec.ts

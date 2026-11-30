@@ -38,7 +38,7 @@ class CaseTermListenerRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function testTheTermListenersRunOnUpdatesAtTheirPriorities(): void {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());

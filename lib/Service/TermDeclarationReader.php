@@ -154,7 +154,7 @@ class TermDeclarationReader {
 	 * @return array{opensAt: string, deadline: string, basis: array<int, array<string, mixed>>}
 	 *         An empty basis when the case type declares no rule.
 	 *
-	 * @spec openspec/changes/deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function deadlineRuleOf(string $caseId): array {
 		$case  = $this->findRow(schemaKey: 'case_schema', id: $caseId);

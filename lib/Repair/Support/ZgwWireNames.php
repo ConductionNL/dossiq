@@ -104,7 +104,10 @@ final class ZgwWireNames {
 		'enkelvoudiginformatieobject' => ['property' => ['format' => 'formaat', 'fileName' => 'bestandsnaam']],
 		'gebruiksrechten' => ['property' => ['endDate' => 'einddatum']],
 		'verzending' => ['property' => ['notes' => 'toelichting', 'receiptDate' => 'ontvangstdatum']],
-		'besluitinformatieobject' => ['query' => ['decision' => 'besluit']],
+		'besluitinformatieobject' => [
+			'property' => ['decision' => 'besluit'],
+			'query' => ['decision' => 'besluit'],
+		],
 		'kanaal' => ['query' => ['name' => 'naam']],
 	];
 

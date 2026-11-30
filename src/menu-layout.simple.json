@@ -6154,10 +6154,53 @@
 															"field": "matchedOn",
 															"op": "contains",
 															"value": "caseType"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
 														}
 													]
 												},
-												"text": "via the case type"
+												"text": "Read and edit · via the case type"
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "rule"
+														},
+														{
+															"field": "matchedOn",
+															"op": "contains",
+															"value": "caseType"
+														}
+													]
+												},
+												"text": "Read · via the case type"
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "rule"
+														},
+														{
+															"field": "role",
+															"op": "notEmpty"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": "Read and edit · via the role {role}"
 											},
 											{
 												"when": {
@@ -6173,7 +6216,24 @@
 														}
 													]
 												},
-												"text": "via the role {role}"
+												"text": "Read · via the role {role}"
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "rule"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": "Read and edit · via a rule on all cases"
 											},
 											{
 												"when": {
@@ -6181,7 +6241,31 @@
 													"op": "eq",
 													"value": "rule"
 												},
-												"text": "via a rule on all cases"
+												"text": "Read · via a rule on all cases"
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "shared"
+														},
+														{
+															"field": "sharedBy.displayName",
+															"op": "empty"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": [
+													"Read and edit · shared by a former user on {sharedAt|date}",
+													"Read and edit · shared by a former user"
+												]
 											},
 											{
 												"when": {
@@ -6197,7 +6281,30 @@
 														}
 													]
 												},
-												"text": "shared by a former user"
+												"text": [
+													"Read · shared by a former user on {sharedAt|date}",
+													"Read · shared by a former user"
+												]
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "shared"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": [
+													"Read and edit · shared by {sharedBy.displayName} on {sharedAt|date}",
+													"Read and edit · shared by {sharedBy.displayName}"
+												]
 											},
 											{
 												"when": {
@@ -6205,7 +6312,34 @@
 													"op": "eq",
 													"value": "shared"
 												},
-												"text": "shared by {sharedBy.displayName}"
+												"text": [
+													"Read · shared by {sharedBy.displayName} on {sharedAt|date}",
+													"Read · shared by {sharedBy.displayName}"
+												]
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "inherited"
+														},
+														{
+															"field": "sharedBy.displayName",
+															"op": "empty"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": [
+													"Read and edit · via the main case, shared by a former user on {sharedAt|date}",
+													"Read and edit · via the main case, shared by a former user"
+												]
 											},
 											{
 												"when": {
@@ -6221,7 +6355,30 @@
 														}
 													]
 												},
-												"text": "via the main case, shared by a former user"
+												"text": [
+													"Read · via the main case, shared by a former user on {sharedAt|date}",
+													"Read · via the main case, shared by a former user"
+												]
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "inherited"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": [
+													"Read and edit · via the main case, shared by {sharedBy.displayName} on {sharedAt|date}",
+													"Read and edit · via the main case, shared by {sharedBy.displayName}"
+												]
 											},
 											{
 												"when": {
@@ -6229,7 +6386,27 @@
 													"op": "eq",
 													"value": "inherited"
 												},
-												"text": "via the main case, shared by {sharedBy.displayName}"
+												"text": [
+													"Read · via the main case, shared by {sharedBy.displayName} on {sharedAt|date}",
+													"Read · via the main case, shared by {sharedBy.displayName}"
+												]
+											},
+											{
+												"when": {
+													"all": [
+														{
+															"field": "origin",
+															"op": "eq",
+															"value": "owner"
+														},
+														{
+															"field": "verbs",
+															"op": "contains",
+															"value": "update"
+														}
+													]
+												},
+												"text": "Read and edit · owner of the case"
 											},
 											{
 												"when": {
@@ -6237,13 +6414,22 @@
 													"op": "eq",
 													"value": "owner"
 												},
-												"text": "owner of the case"
+												"text": "Read · owner of the case"
 											}
 										]
 									},
 									"pill": {
-										"cases": [],
-										"label": "Expires {expiresAt|date}",
+										"cases": [
+											{
+												"when": {
+													"field": "expiresAt",
+													"op": "empty"
+												},
+												"label": "Fixed",
+												"variant": "default"
+											}
+										],
+										"label": "Until {expiresAt|date}",
 										"variant": "warning"
 									},
 									"hideWhen": {

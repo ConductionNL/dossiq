@@ -167,6 +167,7 @@ import HumanWheelchair from 'vue-material-design-icons/HumanWheelchair.vue'
 import InboxOutline from 'vue-material-design-icons/InboxOutline.vue'
 import LayersOutline from 'vue-material-design-icons/LayersOutline.vue'
 import Lightbulb from 'vue-material-design-icons/Lightbulb.vue'
+import Link from 'vue-material-design-icons/Link.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
 import LinkVariantOff from 'vue-material-design-icons/LinkVariantOff.vue'
 import ListBoxOutline from 'vue-material-design-icons/ListBoxOutline.vue'
@@ -410,6 +411,7 @@ export default {
 	InboxOutline,
 	LayersOutline,
 	Lightbulb,
+	Link,
 	LinkVariant,
 	LinkVariantOff,
 	ListBoxOutline,
