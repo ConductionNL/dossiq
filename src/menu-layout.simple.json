@@ -2005,6 +2005,23 @@
 						}
 					},
 					{
+						"id": "side-tender-confidential",
+						"type": "banner",
+						"title": "Bids are confidential",
+						"_note": "DqAanbesteding: the notice under Wie that the bids stay confidential until the award, so only the evaluation team sees the prices and the scores. Shown on a case of a type that runs the tender chain; the tender case type lists it in its sideCards.",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"variant": "warning",
+							"icon": "LockOutline",
+							"lead": "Bids are confidential until the award.",
+							"text": "Only the evaluation team sees the prices and the scores."
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
