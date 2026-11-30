@@ -514,6 +514,8 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/avg-processing-surface/spec.md#requirement-an-erasure-runs-only-after-a-second-person-approves-it-req-avg-dsr-02
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a static entry point, as in SchemaAnnotationReconciler.
 	 */
 	private function savePlatformFields(array $case): void {
 		$save = function () use ($case): void {

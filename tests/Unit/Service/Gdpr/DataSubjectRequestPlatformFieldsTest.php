@@ -61,8 +61,8 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 
 		$this->requests()->preview(caseId: 'c1');
 
-		self::assertSame([true], $this->savedInside);
-		self::assertSame(1, \OCA\OpenRegister\Service\SystemOperationContext::$runs);
+		self::assertSame(expected: [true], actual: $this->savedInside);
+		self::assertSame(expected: 1, actual: \OCA\OpenRegister\Service\SystemOperationContext::$runs);
 	}//end testInsideOpenRegisterThePreviewIsSavedAsTheSystem()
 
 	/**
@@ -72,11 +72,11 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 	 */
 	#[RunInSeparateProcess]
 	public function testWithoutTheContextThePreviewIsSavedPlainly(): void {
-		self::assertFalse(class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'), 'this process must start without it');
+		self::assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'), message: 'this process must start without it');
 
 		$this->requests()->preview(caseId: 'c1');
 
-		self::assertSame([false], $this->savedInside);
+		self::assertSame(expected: [false], actual: $this->savedInside);
 	}//end testWithoutTheContextThePreviewIsSavedPlainly()
 
 	/**
@@ -85,10 +85,10 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 	 * @return DataSubjectRequestCase
 	 */
 	private function requests(): DataSubjectRequestCase {
-		$platform = $this->createMock(PlatformDataSubjectRights::class);
+		$platform = $this->createMock(originalClassName: PlatformDataSubjectRights::class);
 		$platform->method('previewErasure')->willReturn(['uuid' => 'p1', 'digest' => 'abc123', 'report' => ['counts' => []]]);
 
-		$cases = $this->createMock(CaseStatusStore::class);
+		$cases = $this->createMock(originalClassName: CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(
 			['id' => 'c1', 'dataSubjectRequestType' => 'verwijdering', 'dataSubject' => 'a@b.nl']
 		);
@@ -105,7 +105,7 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 			platform: $platform,
 			cases: $cases,
 			fourEyes: new FourEyesRule(),
-			timeline: $this->createMock(CaseTimeline::class),
+			timeline: $this->createMock(originalClassName: CaseTimeline::class),
 		);
 	}//end requests()
 
@@ -115,7 +115,7 @@ class DataSubjectRequestPlatformFieldsTest extends TestCase {
 	 * @return void
 	 */
 	private static function defineSystemOperationContext(): void {
-		self::assertFalse(class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'), 'this process must start without it');
+		self::assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'), message: 'this process must start without it');
 		eval(
 			'namespace OCA\\OpenRegister\\Service;'
 			. 'final class SystemOperationContext {'
