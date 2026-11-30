@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
-use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -34,7 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Scope refusals, the sub-resource delete with its OIO cleanup, and the zaak delete's steps.
+ * The sub-resource delete with its OIO cleanup, and the zaak delete's steps; the scope is the controller's.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcDestroy
  *
@@ -57,25 +56,11 @@ final class ZrcDestroyTest extends TestCase {
 	private ZrcDocumentLinkSync&MockObject $links;
 
 	/**
-	 * The zaak-closed state.
-	 *
-	 * @var ZrcClosedCaseState&MockObject
-	 */
-	private ZrcClosedCaseState&MockObject $closed;
-
-	/**
 	 * The zaak delete's steps.
 	 *
 	 * @var ZrcCaseRemoval&MockObject
 	 */
 	private ZrcCaseRemoval&MockObject $removal;
-
-	/**
-	 * The response the denied closure answers.
-	 *
-	 * @var JSONResponse
-	 */
-	private JSONResponse $denied;
 
 	/**
 	 * Fresh collaborators per test.
@@ -86,36 +71,22 @@ final class ZrcDestroyTest extends TestCase {
 		parent::setUp();
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->links = $this->createMock(originalClassName: ZrcDocumentLinkSync::class);
-		$this->closed = $this->createMock(originalClassName: ZrcClosedCaseState::class);
 		$this->removal = $this->createMock(originalClassName: ZrcCaseRemoval::class);
-		$this->denied = new JSONResponse(data: ['code' => 'permission_denied'], statusCode: Http::STATUS_FORBIDDEN);
 	}//end setUp()
-
-	/**
-	 * A sub-resource delete without zaken.verwijderen is denied before anything is read or deleted (C3).
-	 *
-	 * @return void
-	 */
-	public function testASubResourceWithoutTheDeleteScopeIsDenied(): void {
-		$this->zgw->method('consumerHasScope')->willReturn(false);
-		$this->zgw->expects($this->never())->method('handleDestroy');
-		$this->links->expects($this->never())->method('getZioDataForOioSync');
-
-		$this->assertSame(expected: $this->denied, actual: $this->destroy()->destroy(resource: 'rollen', uuid: 'r-1'));
-	}//end testASubResourceWithoutTheDeleteScopeIsDenied()
 
 	/**
 	 * A deleted ZaakInformatieObject also deletes its OIO in DRC, with the zaak-closed state passed on (zrc-005b, zrc-007).
 	 *
+	 * Without a mapping for the resource the closed state is unknown (null) and nothing is forced-denied (true).
+	 *
 	 * @return void
 	 */
 	public function testADeletedZioDeletesItsOio(): void {
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->zgw->method('loadMappingConfig')->willReturn(null);
 		$this->links->method('getZioDataForOioSync')->with('zio-1')->willReturn(['zaakUrl' => 'z-url', 'ioUrl' => 'io-url']);
-		$this->closed->method('resolveCaseClosedForExisting')->willReturn([true, true]);
 		$gone = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$this->zgw->expects($this->once())->method('handleDestroy')
-			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, true, true)
+			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, null, true)
 			->willReturn($gone);
 		$this->links->expects($this->once())->method('syncDeleteObjectInformatieObject')->with('z-url', 'io-url');
 
@@ -128,8 +99,7 @@ final class ZrcDestroyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedOrOtherDeleteSyncsNothing(): void {
-		$this->zgw->method('consumerHasScope')->willReturn(true);
-		$this->closed->method('resolveCaseClosedForExisting')->willReturn([false, true]);
+		$this->zgw->method('loadMappingConfig')->willReturn(null);
 		$this->zgw->method('handleDestroy')->willReturnOnConsecutiveCalls(
 			new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND),
 			new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT)
@@ -137,22 +107,12 @@ final class ZrcDestroyTest extends TestCase {
 		$this->links->expects($this->once())->method('getZioDataForOioSync')->willReturn(['zaakUrl' => 'z', 'ioUrl' => 'i']);
 		$this->links->expects($this->never())->method('syncDeleteObjectInformatieObject');
 
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->destroy()->destroy(resource: 'zaakinformatieobjecten', uuid: 'zio-1')->getStatus());
-		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $this->destroy()->destroy(resource: 'statussen', uuid: 's-1')->getStatus());
+		$failed = $this->destroy()->destroy(resource: 'zaakinformatieobjecten', uuid: 'zio-1');
+		$other = $this->destroy()->destroy(resource: 'statussen', uuid: 's-1');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $failed->getStatus());
+		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $other->getStatus());
 	}//end testAFailedOrOtherDeleteSyncsNothing()
-
-	/**
-	 * A zaak delete without zaken.verwijderen is denied before the store is touched (C4).
-	 *
-	 * @return void
-	 */
-	public function testAZaakWithoutTheDeleteScopeIsDenied(): void {
-		$this->zgw->method('consumerHasScope')->willReturn(false);
-		$this->zgw->expects($this->never())->method('getObjectService');
-		$this->removal->expects($this->never())->method('deleteCaseObject');
-
-		$this->assertSame(expected: $this->denied, actual: $this->destroy()->destroy(resource: 'zaken', uuid: 'z-1'));
-	}//end testAZaakWithoutTheDeleteScopeIsDenied()
 
 	/**
 	 * Without a store or a mapping the zaak delete answers the service's own response.
@@ -162,7 +122,6 @@ final class ZrcDestroyTest extends TestCase {
 	public function testAZaakDeleteWithoutStoreOrMapping(): void {
 		$unavailable = new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$unmapped = new JSONResponse(data: [], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
 		$this->zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, new \stdClass());
 		$this->zgw->method('unavailableResponse')->willReturn($unavailable);
 		$this->zgw->method('loadMappingConfig')->with('zaken', 'zaken')->willReturn(null);
@@ -182,7 +141,7 @@ final class ZrcDestroyTest extends TestCase {
 		$store = new \stdClass();
 		$done = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$steps = [];
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->zgw->expects($this->never())->method('consumerHasScope');
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->removal->method('storedCaseDeleteRefusal')->willReturnCallback(function () use (&$steps) {
@@ -217,7 +176,6 @@ final class ZrcDestroyTest extends TestCase {
 	public function testAZaakDeleteStopsAtARefusedStep(): void {
 		$oioRefused = new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);
 		$objectFailed = new JSONResponse(data: [], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
 		$this->zgw->method('getObjectService')->willReturn(new \stdClass());
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->links->method('syncDeleteOiosBeforeCaseDelete')->willReturnOnConsecutiveCalls($oioRefused, null);
@@ -239,9 +197,7 @@ final class ZrcDestroyTest extends TestCase {
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			documentLinks: $this->links,
-			closedState: $this->closed,
-			caseRemoval: $this->removal,
-			denied: fn (): JSONResponse => $this->denied
+			caseRemoval: $this->removal
 		);
 	}//end destroy()
 }//end class

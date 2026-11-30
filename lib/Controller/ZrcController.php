@@ -648,9 +648,10 @@ class ZrcController extends ZgwController {
 	/**
 	 * Delete a resource.
 	 *
-	 * Checks the token, then hands the delete to ZrcDestroy: a zaak with its
-	 * cascade (zrc-023, C4), or a sub-resource with its zaak-closed state and,
-	 * for zaakinformatieobjecten, the ObjectInformatieObject in DRC (zrc-005b).
+	 * Checks the token and the zaken.verwijderen scope, then hands the delete to
+	 * ZrcDestroy: a zaak with its cascade (zrc-023), or a sub-resource with its
+	 * zaak-closed state and, for zaakinformatieobjecten, the
+	 * ObjectInformatieObject in DRC (zrc-005b).
 	 *
 	 * @param string $resource The ZGW resource name
 	 * @param string $uuid The resource UUID
@@ -669,6 +670,12 @@ class ZrcController extends ZgwController {
 		$authError = $this->requireValidJwt();
 		if ($authError !== null) {
 			return $authError;
+		}
+
+		// C3, C4: both the zaak and the sub-resource delete need zaken.verwijderen first.
+		$scopeDenial = $this->scopeDenial(scope: 'zaken.verwijderen');
+		if ($scopeDenial !== null) {
+			return $scopeDenial;
 		}
 
 		return $this->destroyPath()->destroy(resource: $resource, uuid: $uuid);
@@ -967,14 +974,12 @@ class ZrcController extends ZgwController {
 				zgwService: $this->zgwService,
 				request: $this->request,
 				documentLinks: $this->documentLinks(),
-				closedState: $this->closedState(),
 				caseRemoval: new ZrcCaseRemoval(
 					zgwService: $this->zgwService,
 					request: $this->request,
 					l10n: $this->l10n,
 					caseRelationService: $this->caseRelationService
-				),
-				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+				)
 			);
 		}
 

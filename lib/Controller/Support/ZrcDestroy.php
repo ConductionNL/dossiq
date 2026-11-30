@@ -4,10 +4,10 @@
  * The delete path of the ZRC API: a zaak with its cascade, or one of its sub-resources (zrc-005b, zrc-023, C3, C4).
  *
  * Split out of {@see \OCA\Dossiq\Controller\ZrcController}: the controller
- * checks the token and hands the delete here. A zaak needs zaken.verwijderen,
- * a reachable store and mapping, and passes the stored-zaak refusals before
- * its document links, relations and object go; a sub-resource needs
- * zaken.verwijderen, resolves its zaak's closed state, and a deleted
+ * checks the token and the zaken.verwijderen scope (C3, C4), both paths' first
+ * step, and hands the delete here. A zaak needs a reachable store and mapping,
+ * and passes the stored-zaak refusals before its document links, relations and
+ * object go; a sub-resource resolves its zaak's closed state, and a deleted
  * ZaakInformatieObject also deletes its ObjectInformatieObject in DRC.
  * Bodies moved unchanged.
  *
@@ -30,14 +30,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use Closure;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
 /**
- * Deletes a zaak or a zaak sub-resource for a consumer whose token is already checked.
+ * Deletes a zaak or a zaak sub-resource for a consumer whose token and delete scope are already checked.
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -51,27 +50,31 @@ class ZrcDestroy {
 	private const ZGW_API = 'zaken';
 
 	/**
+	 * The zaak-closed state of an existing resource.
+	 *
+	 * @var ZrcClosedCaseState
+	 */
+	private readonly ZrcClosedCaseState $closedState;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService    The shared ZGW service.
-	 * @param IRequest            $request       The request, for the consumer's scopes.
+	 * @param IRequest            $request       The request, for the delete and the consumer's scopes.
 	 * @param ZrcDocumentLinkSync $documentLinks The DRC document links of the zaak.
-	 * @param ZrcClosedCaseState  $closedState   The zaak-closed state of an existing resource.
 	 * @param ZrcCaseRemoval      $caseRemoval   The zaak delete's refusals, the delete and its announcement.
-	 * @param Closure             $denied        Builds the permission denied response (zrc-006/zrc-007).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcDocumentLinkSync $documentLinks,
-		private readonly ZrcClosedCaseState $closedState,
 		private readonly ZrcCaseRemoval $caseRemoval,
-		private readonly Closure $denied,
 	) {
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request);
 	}//end __construct()
 
 	/**
-	 * Delete a zaak with its cascade (zrc-023, C4), or a sub-resource the consumer may delete (C3).
+	 * Delete a zaak with its cascade (zrc-023), or a sub-resource of a zaak (zrc-005b).
 	 *
 	 * @param string $resource The ZGW resource name
 	 * @param string $uuid     The resource UUID
@@ -81,14 +84,9 @@ class ZrcDestroy {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function destroy(string $resource, string $uuid): JSONResponse {
-		// Zrc-023: Cascade delete for zaken — scope check is inside destroyCase (C4).
+		// Zrc-023: Cascade delete for zaken.
 		if ($resource === 'zaken') {
 			return $this->destroyCase(uuid: $uuid);
-		}
-
-		// C3: Gate sub-resource destroys on zaken.verwijderen scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return ($this->denied)();
 		}
 
 		return $this->destroySubResource(resource: $resource, uuid: $uuid);
@@ -220,8 +218,9 @@ class ZrcDestroy {
 	/**
 	 * Why this zaak may not be deleted by this consumer, or null (C4).
 	 *
-	 * Needs zaken.verwijderen, a reachable store and mapping, a zaak that
-	 * exists, and zaken.geforceerd-verwijderen when the zaak is archived.
+	 * Needs a reachable store and mapping, a zaak that exists, and
+	 * zaken.geforceerd-verwijderen when the zaak is archived; the controller
+	 * checked zaken.verwijderen first.
 	 *
 	 * @param string $uuid The zaak.
 	 *
@@ -230,10 +229,6 @@ class ZrcDestroy {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.verwijderen') === false) {
-			return ($this->denied)();
-		}
-
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
 			return $this->zgwService->unavailableResponse();
