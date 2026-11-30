@@ -42,6 +42,16 @@ use Throwable;
 class DocumentVerdicts implements DocumentVerdictsInterface {
 
 	/**
+	 * The verdict of a document nobody assessed yet.
+	 */
+	public const OPEN = 'open';
+
+	/**
+	 * The verdict of a document assessed in an assessment the caller may not read (REQ-WSA-004).
+	 */
+	public const ASSESSED_BY_ANOTHER = 'assessed-by-another';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface              $settingsService The settings and OpenRegister access.
@@ -115,22 +125,62 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	/**
 	 * Each document under review with its verdict, `open` while it has none.
 	 *
-	 * Reads only the assessments the caller may read, as {@see self::forCase()}.
+	 * The verdict is read from the assessments the caller may read, as {@see self::forCase()}. A
+	 * document assessed only in assessments the caller may not read (the case type hides another
+	 * reviewer's verdict) is not open: it answers {@see self::ASSESSED_BY_ANOTHER}, without the
+	 * classification, grounds or author of that assessment (REQ-WSA-004).
 	 *
 	 * @param string $caseId The case UUID.
 	 *
 	 * @return array<string, string> The verdict per document id.
 	 *
 	 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
+	 * @spec openspec/changes/woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
 	 */
 	public function byDocument(string $caseId): array {
 		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');
 
-		return array_map(
-			static fn (?array $row): string => (string)($row[$verdictField] ?? 'open'),
+		$verdicts = array_map(
+			static fn (?array $row): ?string => ($row === null ? null : (string)$row[$verdictField]),
 			$this->latestAssessments(caseId: $caseId)
 		);
+
+		$assessedByAnyone = $this->assessedDocuments(caseId: $caseId, verdictField: $verdictField);
+		foreach ($verdicts as $documentRef => $verdict) {
+			if ($verdict !== null) {
+				continue;
+			}
+
+			$verdicts[$documentRef] = self::OPEN;
+			if (isset($assessedByAnyone[(string)$documentRef]) === true) {
+				$verdicts[$documentRef] = self::ASSESSED_BY_ANOTHER;
+			}
+		}
+
+		return $verdicts;
 	}//end byDocument()
+
+	/**
+	 * The documents of the case that carry a verdict in any assessment, whoever recorded it.
+	 *
+	 * Only the document references are kept: what the hidden assessments say stays unread.
+	 *
+	 * @param string $caseId       The case UUID.
+	 * @param string $verdictField The field that holds the verdict.
+	 *
+	 * @return array<string, true> The assessed document ids, as keys.
+	 */
+	private function assessedDocuments(string $caseId, string $verdictField): array {
+		$rows = new CaseAssessmentRows(settingsService: $this->settingsService);
+		$assessed = [];
+		foreach ($rows->verdictsForCase(caseId: $caseId, verdictField: $verdictField) as $row) {
+			if ($row['verdict'] !== '') {
+				$assessed[$row['documentRef']] = true;
+			}
+		}
+
+		return $assessed;
+	}//end assessedDocuments()
 
 	/**
 	 * Each document under review with the codes of the grounds its verdict cites, none while it has no verdict.

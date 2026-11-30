@@ -3996,7 +3996,7 @@
 								"type": "open-modal",
 								"target": "DocumentAssessDialog",
 								"when": "@context.caseType.documentReview.enabled",
-								"visibleIf": { "row": { "reviewVerdict": { "notEmpty": true } } },
+								"visibleIf": { "row": { "reviewVerdict": { "all": [{ "field": "reviewVerdict", "notEmpty": true }, { "field": "reviewVerdict", "notIn": ["assessed-by-another"] }] } } },
 								"rowProps": { "documentId": "id" },
 								"primaryWhen": { "key": "reviewVerdict", "values": ["open"] },
 								"props": {
@@ -4087,6 +4087,7 @@
 									"label": "Assessment",
 									"property": "reviewVerdict",
 									"subline": "ground {reviewGrounds|values}",
+									"_hiddenVerdictNote": "woo-request-scoped-access 4.2 (REQ-WSA-004): when the case type hides another reviewer's verdict (reviewerAccess.hideOthers), a document assessed only in an assessment the caller may not read carries `assessed-by-another` (DocumentVerdicts::byDocument): the pill reads Assessed by another reviewer, in the neutral tone, with no classification, no grounds (reviewGrounds stays empty, so the subline is not drawn) and no author, and the row has no Assess button (rowButton visibleIf). No board draws this state yet (design backlog DqBeoordelingAfgeschermd); it is a state of the DqZaakDocumenten pill, as the task allows.",
 									"when": "@context.caseType.documentReview.enabled",
 									"formatter": "optionLabel",
 									"formatterOptions": {
@@ -4094,7 +4095,8 @@
 											"openbaar": "Public",
 											"deels_openbaar": "Partly public",
 											"niet_openbaar": "Not public",
-											"open": "Still to be assessed"
+											"open": "Still to be assessed",
+											"assessed-by-another": "Assessed by another reviewer"
 										}
 									},
 									"widget": "badge",
