@@ -355,6 +355,29 @@ export async function loadAllAdminSections(page: Page): Promise<void> {
 }
 
 /**
+ * Open the dossiq admin settings page on one of its tabs.
+ *
+ * The admin page is one CnAdminSettingsShell with tabs (General, System,
+ * Integrations, Mail, Map layers, ..., Advanced; admin-settings-tabs), and a
+ * tab mounts its sections only once selected. So a section is reached by its
+ * tab, clicked as an administrator would, and then scrolled in.
+ *
+ * @spec openspec/specs/admin-settings/spec.md
+ *
+ * @param page The page.
+ * @param tab  The tab's label (a count badge may follow it, so match the start).
+ * @return Resolves once the tab is selected.
+ */
+export async function openAdminTab(page: Page, tab: RegExp): Promise<void> {
+	await page.goto('/settings/admin/dossiq', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+	await expect(page).not.toHaveURL(/login/, { timeout: 10_000 })
+	const button = page.getByRole('tab', { name: tab }).first()
+	await expect(button, `the admin page should offer a ${tab} tab`).toBeVisible({ timeout: 60_000 })
+	await button.click()
+	await expect(button).toHaveAttribute('aria-selected', 'true')
+}
+
+/**
  * Console / network errors that originate from Nextcloud core or the test
  * environment — NOT from the dossiq app — and must not fail a dossiq
  * coverage test. The dev instance emits a 500 on the core user-status
@@ -719,27 +742,4 @@ export async function expectSort(page: Page, label: string): Promise<void> {
 	// matched without regard to case.
 	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
 	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
-}
-
-/**
- * Open the dossiq admin settings page on one of its tabs.
- *
- * The admin page is one CnAdminSettingsShell with tabs (General, System,
- * Integrations, Mail, Map layers, ..., Advanced; admin-settings-tabs), and a
- * tab mounts its sections only once selected. So a section is reached by its
- * tab, clicked as an administrator would, and then scrolled in.
- *
- * @spec openspec/specs/admin-settings/spec.md
- *
- * @param page The page.
- * @param tab  The tab's label (a count badge may follow it, so match the start).
- * @return Resolves once the tab is selected.
- */
-export async function openAdminTab(page: Page, tab: RegExp): Promise<void> {
-	await page.goto('/settings/admin/dossiq', { waitUntil: 'domcontentloaded', timeout: 60_000 })
-	await expect(page).not.toHaveURL(/login/, { timeout: 10_000 })
-	const button = page.getByRole('tab', { name: tab }).first()
-	await expect(button, `the admin page should offer a ${tab} tab`).toBeVisible({ timeout: 60_000 })
-	await button.click()
-	await expect(button).toHaveAttribute('aria-selected', 'true')
 }
