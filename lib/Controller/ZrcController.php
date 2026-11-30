@@ -36,6 +36,7 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
+use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
@@ -44,10 +45,8 @@ use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
-use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Support\MapsZgwRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
@@ -119,6 +118,13 @@ class ZrcController extends ZgwController {
 	private ?ZrcClosedCaseState $closedState = null;
 
 	/**
+	 * Who may read which zaak, built on first use.
+	 *
+	 * @var ZrcCaseReadAccess|null
+	 */
+	private ?ZrcCaseReadAccess $caseReadAccess = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The incoming request
@@ -171,7 +177,7 @@ class ZrcController extends ZgwController {
 
 		// Zrc-006a: Filter zaken results based on consumer's vertrouwelijkheidaanduiding.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
-			$response = $this->filterCasesByAuthorisation(response: $response);
+			$response = $this->caseReadAccess()->filtered(response: $response);
 			// Related-case-linking: populate relevanteAndereZaken per result.
 			$response = $this->enrichCasesListRelevanteAndereCases(response: $response);
 		}
@@ -628,7 +634,7 @@ class ZrcController extends ZgwController {
 			return null;
 		}
 
-		return $this->checkCaseReadAccess(uuid: $uuid);
+		return $this->caseReadAccess()->refusal(uuid: $uuid);
 	}//end showRefusal()
 
 	/**
@@ -1111,151 +1117,6 @@ class ZrcController extends ZgwController {
 	}//end audittrailShow()
 
 	/**
-	 * Check zaak read access based on consumer scopes and vertrouwelijkheidaanduiding (zrc-006b).
-	 *
-	 * @param string $uuid The zaak UUID
-	 *
-	 * @return JSONResponse|null Permission denied response, or null if access is allowed
-	 */
-	private function checkCaseReadAccess(string $uuid): ?JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
-		if ($autorisaties === null) {
-			// Unrestricted (superuser or no consumer found).
-			return null;
-		}
-
-		$lezenAuths = (new CaseConfidentiality())->readAuthorisations(autorisaties: $autorisaties);
-		if ($lezenAuths === []) {
-			return $this->permissionDeniedResponse();
-		}
-
-		// Check vertrouwelijkheidaanduiding of the zaak.
-		return $this->checkCaseConfidentialityFailClosed(uuid: $uuid, lezenAuths: $lezenAuths);
-	}//end checkCaseReadAccess()
-
-	/**
-	 * Check the zaak's vertrouwelijkheidaanduiding, denying when the check itself fails.
-	 *
-	 * @param string $uuid The zaak UUID.
-	 * @param array $lezenAuths The consumer's read autorisaties.
-	 *
-	 * @return JSONResponse|null Permission denied response, or null if access is allowed.
-	 */
-	private function checkCaseConfidentialityFailClosed(string $uuid, array $lezenAuths): ?JSONResponse {
-		try {
-			return $this->checkCaseConfidentiality(uuid: $uuid, lezenAuths: $lezenAuths);
-		} catch (\InvalidArgumentException $e) {
-			// Expected: zaak or mapping config not found — deny to be safe.
-			$this->zgwService->getLogger()->warning(
-				'zrc-006b: Zaak read access check failed (expected), denying: ' . $e->getMessage()
-			);
-			return $this->permissionDeniedResponse();
-		} catch (\Throwable $e) {
-			// Unexpected failure (OR down, schema rename, etc.) — deny rather than
-			// silently allow access to potentially confidential data (fail-closed).
-			$this->zgwService->getLogger()->error(
-				'zrc-006b: Zaak read access check threw unexpected exception, denying: ' . $e->getMessage()
-			);
-			return $this->permissionDeniedResponse();
-		}//end try
-	}//end checkCaseConfidentialityFailClosed()
-
-	/**
-	 * Check the zaak's vertrouwelijkheidaanduiding against the consumer's read autorisaties.
-	 *
-	 * @param string $uuid The zaak UUID.
-	 * @param array $lezenAuths The consumer's read autorisaties.
-	 *
-	 * @return JSONResponse|null Permission denied response, or null if access is allowed.
-	 *
-	 * @throws \Throwable When the zaak cannot be read.
-	 */
-	private function checkCaseConfidentiality(string $uuid, array $lezenAuths): ?JSONResponse {
-		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
-		if ($mappingConfig === null) {
-			return null;
-		}
-
-		$caseData = $this->objectToArray(
-			row: $this->zgwService->getObjectService()->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				)
-			)
-		);
-		$caseVa = $caseData['confidentiality'] ?? ($caseData['vertrouwelijkheidaanduiding'] ?? 'openbaar');
-		if ((new CaseConfidentiality())->allows(lezenAuths: $lezenAuths, confidentiality: $caseVa) === true) {
-			return null;
-		}
-
-		// No matching autorisatie allows this vertrouwelijkheidaanduiding.
-		return $this->permissionDeniedResponse();
-	}//end checkCaseConfidentiality()
-
-	/**
-	 * Filter zaken results based on consumer's vertrouwelijkheidaanduiding (zrc-006a).
-	 *
-	 * @param JSONResponse $response The original index response
-	 *
-	 * @return JSONResponse The filtered response
-	 */
-	private function filterCasesByAuthorisation(JSONResponse $response): JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
-		if ($autorisaties === null) {
-			// Unrestricted — return all.
-			return $response;
-		}
-
-		$lezenAuths = (new CaseConfidentiality())->readAuthorisations(autorisaties: $autorisaties);
-		if ($lezenAuths === []) {
-			// No zaken.lezen scope at all — return empty.
-			return $this->emptiedList(response: $response);
-		}
-
-		$data = $response->getData();
-		if (is_array($data) === false || isset($data['results']) === false) {
-			return $response;
-		}
-
-		$confidentiality = new CaseConfidentiality();
-		$filtered = array_values(
-			array_filter(
-				$data['results'],
-				static fn ($case): bool => $confidentiality->allows(
-					lezenAuths: $lezenAuths,
-					confidentiality: ($case['vertrouwelijkheidaanduiding'] ?? 'openbaar')
-				)
-			)
-		);
-
-		$data['count'] = count($filtered);
-		$data['results'] = $filtered;
-		$response->setData($data);
-
-		return $response;
-	}//end filterCasesByAuthorisation()
-
-	/**
-	 * A list response emptied: no results and a count of zero; anything that is not a list object is left alone.
-	 *
-	 * @param JSONResponse $response The zaken list response.
-	 *
-	 * @return JSONResponse
-	 */
-	private function emptiedList(JSONResponse $response): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === true) {
-			$data['count'] = 0;
-			$data['results'] = [];
-			$response->setData($data);
-		}
-
-		return $response;
-	}//end emptiedList()
-
-	/**
 	 * Build a permission denied response (zrc-006/zrc-007).
 	 *
 	 * @return JSONResponse
@@ -1647,4 +1508,23 @@ class ZrcController extends ZgwController {
 
 		return $this->closedState;
 	}//end closedState()
+
+	/**
+	 * Who may read which zaak (zrc-006a, zrc-006b), built on first use.
+	 *
+	 * @return ZrcCaseReadAccess
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function caseReadAccess(): ZrcCaseReadAccess {
+		if ($this->caseReadAccess === null) {
+			$this->caseReadAccess = new ZrcCaseReadAccess(
+				zgwService: $this->zgwService,
+				request: $this->request,
+				denied: fn (): JSONResponse => $this->permissionDeniedResponse()
+			);
+		}
+
+		return $this->caseReadAccess;
+	}//end caseReadAccess()
 }//end class
