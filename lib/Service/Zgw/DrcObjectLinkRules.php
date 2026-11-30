@@ -57,6 +57,20 @@ class DrcObjectLinkRules {
 	];
 
 	/**
+	 * The ZGW `objectType` wire value to the object type the rules and the store name.
+	 *
+	 * A ZGW request says `zaak` or `besluit`; the stored objectinformatieobject and
+	 * every table below say `case` or `decision`. A request value is translated
+	 * once, on the way in, so drc-002c/d, drc-003 and drc-004 see the type at all.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ZGW_OBJECT_TYPES = [
+		'zaak' => 'case',
+		'besluit' => 'decision',
+	];
+
+	/**
 	 * The relation schema setting and its search field per object type (drc-004).
 	 *
 	 * @var array<string, array{schemaKey: string, searchField: string}>
@@ -101,6 +115,7 @@ class DrcObjectLinkRules {
 		$ioUrl      = $body['informatieobject'] ?? '';
 		$objectUrl  = $body['object'] ?? '';
 		$objectType = $body['objectType'] ?? '';
+		$objectType = (self::ZGW_OBJECT_TYPES[$objectType] ?? $objectType);
 
 		$error = null;
 		if ($objectUrl !== '') {
