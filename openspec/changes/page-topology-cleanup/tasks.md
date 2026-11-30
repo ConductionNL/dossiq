@@ -76,7 +76,8 @@
 
 ## G. Verify
 
-- [ ] G1 (CI Frontend Build; no local production build) `USE_LOCAL_LIB=false npm run build` compiles.
+- [x] G1 `USE_LOCAL_LIB=false npm run build` compiles. Done 30 Nov 2026 on development after #7549 (D2.2): webpack production build exit 0, no errors.
+- G2/G3 note (30 Nov 2026): on this branch's merge of #7549 neither tool reports anything this change added (PHPUnit fails the same 16 tests as development; the 8 hydra gate reds are development's own, same or lower counts). Both stay unticked because they are red on development itself, not because of this change.
 - [ ] G2 `composer check:strict` passes.
 - [ ] G3 `./scripts/run-hydra-gates.sh .` — no new findings.
 - [x] G4 `openspec validate page-topology-cleanup` passes (10 Oct, L3).
