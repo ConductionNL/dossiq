@@ -19,7 +19,7 @@
 		@closing="$emit('close')">
 		<div class="record-finding">
 			<p v-if="loading" data-testid="record-finding-loading">
-				{{ t('dossiq', 'Loading the verdicts of this case type …') }}
+				{{ t('dossiq', 'Loading the verdicts of this case type …') }}
 			</p>
 			<p v-else-if="verdicts.length === 0 && error === ''" data-testid="record-finding-empty">
 				{{ t('dossiq', 'This case type offers no verdicts to record.') }}
@@ -41,7 +41,8 @@
 					{{ t('dossiq', 'The finding is kept on the case. You still pick the result when you close the case.') }}
 				</p>
 			</template>
-			<p v-if="error"
+			<p
+v-if="error"
 				class="record-finding__error"
 				role="alert"
 				data-testid="record-finding-error">
@@ -52,14 +53,15 @@
 			<NcButton data-testid="record-finding-cancel" @click="$emit('close')">
 				{{ t('dossiq', 'Cancel') }}
 			</NcButton>
-			<NcButton data-testid="record-finding-submit"
+			<NcButton
+data-testid="record-finding-submit"
 				:disabled="!canSubmit || saving"
 				variant="primary"
 				@click="submit">
 				<template #icon>
 					<Gavel :size="20" />
 				</template>
-				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Record') }}
+				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Record') }}
 			</NcButton>
 		</template>
 	</NcDialog>

@@ -12,7 +12,8 @@
 -->
 <template>
 	<div v-if="sections.length > 0" class="case-overview-sections" data-testid="case-overview-sections">
-		<section v-for="section in sections"
+		<section
+v-for="section in sections"
 			:key="section.id"
 			class="case-overview-sections__card"
 			:aria-labelledby="`case-section-${section.id}`"
@@ -26,7 +27,8 @@
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
-			<dl v-if="section.rows.length > 0"
+			<dl
+v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
 				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
 				<div v-for="row in section.rows" :key="row.label">
@@ -100,6 +102,7 @@ export default {
 			const declared = rows.caseType?.overviewSections
 			return Array.isArray(declared) ? declared : []
 		},
+
 		/**
 		 * The case and the record schemas its sections name, as one key to watch.
 		 *
