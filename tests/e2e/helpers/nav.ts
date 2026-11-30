@@ -313,7 +313,10 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 	// The card's heading is the whole label: "Statuses, results and
 	// attributes" (the blueprint) must not pass for "Statuses".
 	const whole = new RegExp(tab.source.endsWith('$') ? tab.source : `${tab.source}$`, tab.flags)
-	const card = page.locator('.cn-widget-wrapper').filter({
+	// A declared widget draws its title in a .cn-widget-wrapper; a custom
+	// widget (the Workflow canvas, Translations, ...) has its title as the
+	// grid item's own heading, outside any wrapper.
+	const card = page.locator('.cn-widget-wrapper, .cn-detail-page__grid-item').filter({
 		has: page.getByRole('heading', { name: whole }),
 	})
 	await expect(strip.or(card).first()).toBeAttached({ timeout: 60_000 }).catch(() => {})
@@ -321,9 +324,15 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		await strip.first().click()
 		return
 	}
-	for (let i = 0; i < 12 && (await card.count()) === 0; i++) {
-		await page.mouse.wheel(0, 1500)
-		await page.waitForTimeout(400)
+	// Each card mounts only while its grid slot is near the viewport and
+	// unmounts again when scrolled far off, and the wheel scrolls only what
+	// is under the pointer. So walk the slots (each a group named by its
+	// widget id) into view one by one until the card is there.
+	const slots = page.locator('.cn-detail-page [role="group"][aria-label]')
+	const total = await slots.count()
+	for (let i = 0; i < total && (await card.count()) === 0; i++) {
+		await slots.nth(i).scrollIntoViewIfNeeded().catch(() => {})
+		await page.waitForTimeout(300)
 	}
 	await expect(card.first(), `the case type page should carry a ${tab} card or tab`).toBeAttached({
 		timeout: 60_000,
