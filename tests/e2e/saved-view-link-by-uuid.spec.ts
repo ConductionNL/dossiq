@@ -25,13 +25,6 @@ import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/na
 const CASES_URL = `/apps/${REGISTER}/cases`
 const VIEWS_API = '/index.php/apps/openregister/api/views'
 
-/**
- * Applying a view by uuid needs nextcloud-vue fix/saved-view-route-uuid.
- * Set DOSSIQ_E2E_UNRELEASED_NCV=1 on an instance built against it to run it
- * before the release.
- */
-const NEEDS_RELEASE = 'needs nextcloud-vue fix/saved-view-route-uuid (1476e90970), batch 24t1b, '
-	+ 'not in 2.127.0. Drop this fixme when dossiq\'s lock carries that release.'
 
 let api: APIRequestContext
 let token = ''
@@ -47,7 +40,9 @@ let viewUuid = ''
  */
 async function openByReference(page: Page, ref: string): Promise<void> {
 	const applied = page.waitForRequest(
-		(request) => request.url().includes('/api/objects/')
+		// The list reads OpenRegister's objects API, now under its versioned
+		// path (`/api/v1/objects/…`) as well as the unversioned one.
+		(request) => /\/api\/(v1\/)?objects\//.test(request.url())
 			&& new URL(request.url()).searchParams.get('_search') === RUN_PREFIX,
 		{ timeout: 45_000 },
 	)
@@ -101,7 +96,8 @@ test.describe('?savedView= applies the view it names', () => {
 
 	// @e2e openspec/specs/case-search-and-lists/spec.md#a-saved-view-narrows-the-list-at-the-pages-own-address
 	test('the uuid applies the same view', async ({ page }) => {
-		test.fixme(process.env.DOSSIQ_E2E_UNRELEASED_NCV !== '1', NEEDS_RELEASE)
+		// Applying a view by uuid came with nextcloud-vue
+		// fix/saved-view-route-uuid; the lock carries it (2.266.0, run live).
 		const errors = trackDossiqErrors(page)
 		await openByReference(page, viewUuid)
 		expect(errors).toEqual([])
