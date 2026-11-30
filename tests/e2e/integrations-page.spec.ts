@@ -54,6 +54,7 @@ const SEEDED_KEYS = [
 	'store',
 	'financial',
 	'brp',
+	'kadaster',
 	'kvk',
 	'pdok',
 	'berichtenbox',
@@ -91,15 +92,22 @@ const CONNECTIONS_API =
 	'/index.php/apps/openregister/api/objects/integriq/app_connection'
 
 /**
- * The two seams that ship a mock adapter.
+ * The seam that ships a mock adapter by default.
  *
- * These are the rows the page did not have and most needed. Both seams WORK:
+ * Berichtenbox was the second one; since digital post goes through integriq by
+ * default (the app says so: "Set berichtenbox_adapter to mock to go back to
+ * simulating"), it reads Not configured until a digital-post source is named.
+ *
+ * These are the rows the page did not have and most needed. The seams WORK:
  * the compose dialog opens, the send succeeds, an id comes back. Neither
  * reaches anything outside this instance. A row that read Configured or Not
  * available would be the same lie the page was built to remove, one layer
  * down, so the invariant asserted below is that they read as neither.
  */
-const SIMULATED_KEYS = ['berichtenbox', 'templates']
+const SIMULATED_KEYS = ['templates']
+
+/** Declared, and switched off in dossiq's settings until an admin turns it on. */
+const DISABLED_KEYS = ['kadaster']
 
 /** The ordinary user `ci-seed.sh` creates. */
 const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
@@ -149,6 +157,19 @@ async function integrationsByKey(
  *
  * @param page The Playwright page.
  */
+/**
+ * A row name pattern for a connection's title, its characters taken literally.
+ *
+ * Titles carry parentheses ("Kadaster (BRK) and WOZ"), which an unescaped
+ * pattern reads as a group and then never matches.
+ *
+ * @param title The connection's title.
+ * @return The pattern.
+ */
+function titlePattern(title: string): RegExp {
+	return new RegExp(String(title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+}
+
 async function openIntegrations(page: any) {
 	// The menu entry carries `query: {app: dossiq}`; open the page the way it does.
 	await page.goto('/apps/dossiq/settings/integrations?app=dossiq')
@@ -202,7 +223,7 @@ test.describe('Integrations', () => {
 		await openIntegrations(page)
 		for (const key of SEEDED_KEYS) {
 			await expect(
-				page.getByRole('row', { name: new RegExp(byKey[key].title, 'i') }),
+				page.getByRole('row', { name: titlePattern(byKey[key].title) }),
 			).toBeVisible({ timeout: 30_000 })
 		}
 	})
@@ -253,7 +274,7 @@ test.describe('Integrations', () => {
 		await openIntegrations(page)
 		for (const key of UNLINKED_KEYS) {
 			const row = page.getByRole('row', {
-				name: new RegExp(byKey[key].title, 'i'),
+				name: titlePattern(byKey[key].title),
 			})
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			// The whole point: the affordance is ABSENT, not disabled.
@@ -276,6 +297,10 @@ test.describe('Integrations', () => {
 			}
 			if (UNAVAILABLE_KEYS.includes(key)) {
 				expect(row.status).toBe('unavailable')
+				continue
+			}
+			if (DISABLED_KEYS.includes(key)) {
+				expect(row.status).toBe('disabled')
 				continue
 			}
 			if (DORMANT_KEYS.includes(key)) {
@@ -667,7 +692,7 @@ test.describe('Integrations', () => {
 		await openIntegrations(page)
 		for (const key of SIMULATED_KEYS) {
 			const row = page.getByRole('row', {
-				name: new RegExp(byKey[key].title, 'i'),
+				name: titlePattern(byKey[key].title),
 			})
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			// The reader must be able to see it WITHOUT opening a settings
