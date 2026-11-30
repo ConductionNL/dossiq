@@ -3136,8 +3136,11 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `storeUpdated()` and `updatedResponse()` to `Service/Zgw/ZgwUpdateStore` (`store()`, `answer()`), so neither
         class passes phpmd's coupling limit; `mapInbound()` and `outboundFor()`, shared with create, to
         `Service/Zgw/ZgwWriteMapping`. The decidiq records lookup is handed over as a closure and still asked when the
-        update is stored, inside the update's failure handling, as before. ZgwService keeps its write parts (rules,
-        mapping, update, delete) in one cache of parts built on first use, so it stays inside phpmd's field limit.
+        update is stored, inside the update's failure handling, as before; the logger is the ZGW service's. The five
+        write classes (8zg3 and 8zg4) take the ZGW service as `ZgwServiceInterface`, which declares every method they
+        ask, so the maintainability floor's module coupling holds (it dropped 5.25 to 5.22 typed on the class).
+        ZgwService keeps its write parts (rules, mapping, update, delete) in one cache of parts built on first use, so
+        it stays inside phpmd's field limit.
         1,793 lines to 1,641. phpmd: no new finding under both rulesets. Characterisation, green on the old service
         and unchanged after: `tests/Unit/Service/ZgwServiceWriteGoldenTest` (every update and patch path),
         `ZgwServiceStoreFailureTest` and `ZgwServiceBesluitBothStoresTest`. Own test:

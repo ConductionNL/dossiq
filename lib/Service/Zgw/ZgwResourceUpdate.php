@@ -24,10 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use Psr\Log\LoggerInterface;
 
 /**
  * Updates (PUT) or patches (PATCH) one stored object of a ZGW resource.
@@ -44,20 +43,18 @@ class ZgwResourceUpdate {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService      $zgw           The ZGW service: the request body.
-	 * @param ZgwWriteRules   $rules         The business rules of a write.
-	 * @param ZgwWriteMapping $mapping       The inbound mapping of a write.
-	 * @param ZgwUpdateStore  $store         Saves the update and answers it.
-	 * @param LoggerInterface $logger        The logger.
+	 * @param ZgwServiceInterface $zgw     The ZGW service: the request body and the logger.
+	 * @param ZgwWriteRules       $rules   The business rules of a write.
+	 * @param ZgwWriteMapping     $mapping The inbound mapping of a write.
+	 * @param ZgwUpdateStore      $store   Saves the update and answers it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwService $zgw,
+		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwWriteRules $rules,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly ZgwUpdateStore $store,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -100,7 +97,7 @@ class ZgwResourceUpdate {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function updateFailure(ResourceRoute $route, \Throwable $error): JSONResponse {
-		$this->logger->error(
+		$this->zgw->getLogger()->error(
 			'ZGW update error (' . $route->objectLabel() . '): ' . $error->getMessage(),
 			['exception' => $error, 'trace' => $error->getTraceAsString()]
 		);

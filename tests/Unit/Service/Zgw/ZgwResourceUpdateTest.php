@@ -117,13 +117,14 @@ final class ZgwResourceUpdateTest extends TestCase {
 			}
 		);
 
+		$zgw->method('getLogger')->willReturn($logger);
+
 		$mapping = new ZgwWriteMapping(zgw: $zgw);
 		return new ZgwResourceUpdate(
 			zgw: $zgw,
 			rules: new ZgwWriteRules(zgw: $zgw, rules: $rules, objectService: $store),
 			mapping: $mapping,
-			store: new ZgwUpdateStore(zgw: $zgw, mapping: $mapping, objectService: $store),
-			logger: $logger
+			store: new ZgwUpdateStore(zgw: $zgw, mapping: $mapping, objectService: $store)
 		);
 	}//end updater()
 

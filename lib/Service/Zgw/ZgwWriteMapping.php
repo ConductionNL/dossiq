@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 
 /**
  * Maps a validated write body inbound and a written object back outbound.
@@ -39,12 +39,12 @@ class ZgwWriteMapping {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgw The ZGW service: the mappings and the base URL.
+	 * @param ZgwServiceInterface $zgw The ZGW service: the mappings and the base URL.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwService $zgw,
+		private readonly ZgwServiceInterface $zgw,
 	) {
 	}//end __construct()
 

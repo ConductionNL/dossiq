@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
@@ -43,14 +43,14 @@ class ZgwUpdateStore {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService      $zgw           The ZGW service: the notification.
-	 * @param ZgwWriteMapping $mapping       The outbound mapping of a write.
-	 * @param object          $objectService OpenRegister's ObjectService.
+	 * @param ZgwServiceInterface $zgw           The ZGW service: the notification.
+	 * @param ZgwWriteMapping     $mapping       The outbound mapping of a write.
+	 * @param object              $objectService OpenRegister's ObjectService.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ZgwService $zgw,
+		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly object $objectService,
 	) {

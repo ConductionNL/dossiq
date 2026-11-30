@@ -1294,8 +1294,7 @@ class ZgwService implements ZgwServiceInterface {
 			zgw: $this,
 			rules: $this->writeRules(),
 			mapping: $this->writeMapping(),
-			store: new ZgwUpdateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService),
-			logger: $this->logger
+			store: new ZgwUpdateStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
 		));
 	}//end resourceUpdate()
 
