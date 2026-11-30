@@ -34,6 +34,40 @@ const panels = require('./helpers/casePanels.js')
 /** The `caseObject` schema. @return {object} The schema. */
 const caseObject = () => register.components.schemas.caseObject
 
+/**
+ * The links of caseObject's name chain, in order.
+ *
+ * OpenRegister resolves a relation in an objectNameField only inside a
+ * template, so the field is `{{ case | objectIdentification | objectType }}`
+ * (#7326, REQ-HINGE-04); the braces are the template, the links are inside.
+ *
+ * @return {string[]} The property names, first link first.
+ */
+const nameChain = () => {
+	const field = caseObject().configuration.objectNameField
+	const template = field.match(/^\{\{(.*)\}\}$/s)
+	expect(template, 'objectNameField is a {{ }} template').not.toBeNull()
+	return template[1].split('|').map((part) => part.trim())
+}
+
+/**
+ * Whether a semantic version is at least another one.
+ *
+ * @param {string} version The version to check.
+ * @param {string} floor The lowest version that passes.
+ * @return {boolean} True when version >= floor.
+ */
+const atLeast = (version, floor) => {
+	const a = version.split('.').map(Number)
+	const b = floor.split('.').map(Number)
+	for (let i = 0; i < 3; i++) {
+		if (a[i] !== b[i]) {
+			return a[i] > b[i]
+		}
+	}
+	return true
+}
+
 /** The `case-location` schema. @return {object} The schema. */
 const caseLocation = () => register.components.schemas['case-location']
 
@@ -134,9 +168,7 @@ describe('the declared list surface of caseObject', () => {
 
 describe('what names a case object', () => {
 	it('is the case, so the reverse view on the object reads as a list of cases', () => {
-		const chain = caseObject()
-			.configuration.objectNameField.split('|')
-			.map((part) => part.trim())
+		const chain = nameChain()
 		expect(chain[0]).toBe('case')
 	})
 
@@ -147,9 +179,7 @@ describe('what names a case object', () => {
 		// the mirror is empty on exactly the save that names the row. Resolving
 		// the relation needs no second save: MetadataHydrationHandler sees a
 		// `$ref` property and asks the name cache for the referenced record.
-		const chain = caseObject()
-			.configuration.objectNameField.split('|')
-			.map((part) => part.trim())
+		const chain = nameChain()
 		expect(caseObject().properties[chain[0]].$ref).toBe('case')
 		expect(
 			caseObject().configuration['x-openregister-calculations'],
@@ -160,17 +190,13 @@ describe('what names a case object', () => {
 		// A name field that resolves to nothing leaves the row named by whatever
 		// the common-field fallback finds, and a caseObject has none of those
 		// names. The last link is required, so the chain always lands.
-		const chain = caseObject()
-			.configuration.objectNameField.split('|')
-			.map((part) => part.trim())
+		const chain = nameChain()
 		expect(chain.length).toBeGreaterThan(1)
 		expect(caseObject().required).toContain(chain.at(-1))
 	})
 
 	it('names only properties the schema declares, at every link', () => {
-		const chain = caseObject()
-			.configuration.objectNameField.split('|')
-			.map((part) => part.trim())
+		const chain = nameChain()
 		for (const link of chain) {
 			expect(
 				caseObject().properties[link],
@@ -213,7 +239,9 @@ describe('what a case location inherits', () => {
 	})
 
 	it('bumps both schema versions, or the importer fast-skips them', () => {
-		expect(caseObject().version).toBe('1.2.0')
-		expect(caseLocation().version).toBe('1.1.0')
+		// At least the versions that carried these declarations: a later fix
+		// (#7326 named the row through a template, 1.2.1) bumps them again.
+		expect(atLeast(caseObject().version, '1.2.0')).toBe(true)
+		expect(atLeast(caseLocation().version, '1.1.0')).toBe(true)
 	})
 })
