@@ -3113,3 +3113,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (10). Own test: `tests/Unit/Service/Zgw/ZgwResourceShowTest` (2), seen red with the decidiq read dropped.
         `tests/Unit/Service/Zgw`, `tests/Unit/Controller` and `tests/Unit/Middleware` (3,274) green after; the full
         suite fails only its inherited tests that need an OpenRegister checkout beside the app.
+  - [x] 8zr1 `ZrcController` (the same five class-level suppressions; 1,230 lines). The delete path leaves it: a zaak
+        needs zaken.verwijderen, a reachable store and mapping and passes the stored-zaak refusals (C4), then its
+        ObjectInformatieObjecten in DRC, its relations and the object go and the delete is announced (zrc-023); a
+        sub-resource needs zaken.verwijderen (C3), resolves its zaak's closed state (zrc-007), and a deleted
+        ZaakInformatieObject also deletes its ObjectInformatieObject (zrc-005b). `destroySubResource()`,
+        `zioDataBeforeDestroy()`, `syncOioAfterDestroy()`, `destroyCase()`, `removeCase()` and `caseDeleteRefusal()`
+        move unchanged to `Controller/Support/ZrcDestroy` (`destroy()`; over the ZGW service, the request, the
+        controller's `ZrcDocumentLinkSync` and `ZrcClosedCaseState`, a `ZrcCaseRemoval` and the permission denied
+        answer), built on first use; the controller keeps the token check and its `caseRemoval()` accessor goes.
+        1,230 lines to 1,083 (class 1,008 lines against phpmd's 1,000, so ExcessiveClassLength stays with the other
+        four). phpmd: no new finding. Characterisation, green on the old controller first and unchanged after:
+        `ZrcDestroyCaseTest` (9), `ZrcDestroyCascadeScopeTest` (4), `ZrcShowDestroyTest` (2),
+        `ZrcControllerCoverageTest` (21). Own test: `tests/Unit/Controller/Support/ZrcDestroyTest` (7: both scope
+        refusals before any read, a deleted ZIO deletes its OIO with the closed state passed on, a failed or other
+        delete syncs nothing, no store or mapping answers the service's response, the zaak delete's five steps in
+        order, a refused OIO cleanup or failed object delete stops it), seen red with the 204 check on the OIO sync
+        dropped. `tests/Unit/Controller` (2,787) green after.
