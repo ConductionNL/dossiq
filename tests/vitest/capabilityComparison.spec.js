@@ -1059,6 +1059,14 @@ describe('a closure is recorded in a field, not only in prose', () => {
 							!['built', 'decided-no'].includes(
 								byId.get(id)?.built?.state,
 							),
+					)
+					// A row a later spot-check reopened (decision 389, 12 Nov
+					// 2026: 5.4, 6.5, 10.1) records that in its field, as
+					// evidence that starts "Not built:", so its old closure
+					// is not prose-only.
+					.filter(
+						(id) =>
+							!String(byId.get(id)?.built?.evidence ?? '').startsWith('Not built:'),
 					),
 			),
 		]
