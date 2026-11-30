@@ -1,0 +1,275 @@
+<?php
+
+/**
+ * Characterisation of what ZgwService reads from a ZGW request: the body,
+ * the uuid in the path and the base url of the resource.
+ *
+ * @category  Tests
+ * @package   OCA\Dossiq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service;
+
+use OCA\Dossiq\Service\NotificatieService;
+use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\ZgwBusinessRulesService;
+use OCA\Dossiq\Service\ZgwDocumentService;
+use OCA\Dossiq\Service\ZgwMappingService;
+use OCA\Dossiq\Service\ZgwPaginationHelper;
+use OCA\Dossiq\Service\ZgwService;
+use OCP\IRequest;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+
+/**
+ * Serves `php://input` from a string; every other php:// stream is refused.
+ */
+final class ZgwRequestInputStream {
+
+	/**
+	 * What php://input holds.
+	 *
+	 * @var string
+	 */
+	public static string $input = '';
+
+	/**
+	 * How often php://input was opened.
+	 *
+	 * @var int
+	 */
+	public static int $opened = 0;
+
+	/**
+	 * The stream context, set by PHP.
+	 *
+	 * @var resource|null
+	 */
+	public $context;
+
+	/**
+	 * How much has been read.
+	 *
+	 * @var int
+	 */
+	private int $offset = 0;
+
+	/**
+	 * Open the stream.
+	 *
+	 * @param string $path The url.
+	 *
+	 * @return bool Whether it is php://input.
+	 */
+	public function stream_open(string $path): bool {
+		$this->offset = 0;
+		self::$opened++;
+		return $path === 'php://input';
+	}
+
+	/**
+	 * Read from it.
+	 *
+	 * @param int $count How much.
+	 *
+	 * @return string The bytes.
+	 */
+	public function stream_read(int $count): string {
+		$chunk = substr(self::$input, $this->offset, $count);
+		$this->offset += strlen($chunk);
+		return $chunk;
+	}
+
+	/**
+	 * Whether it is all read.
+	 *
+	 * @return bool At the end.
+	 */
+	public function stream_eof(): bool {
+		return $this->offset >= strlen(self::$input);
+	}
+
+	/**
+	 * Its stat.
+	 *
+	 * @return array<int|string, int> Nothing worth knowing.
+	 */
+	public function stream_stat(): array {
+		return [];
+	}
+}//end class
+
+/**
+ * The body read once per request (JSON first, route keys merged back, the
+ * parameters when the input is not JSON), a field of it replaced, the uuid
+ * taken from the path over the injected one, and the resource's base url.
+ *
+ * @covers \OCA\Dossiq\Service\ZgwService
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+final class ZgwServiceRequestTest extends TestCase {
+
+	/**
+	 * Serve php://input from the stub.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		ZgwRequestInputStream::$input  = '';
+		ZgwRequestInputStream::$opened = 0;
+		stream_wrapper_unregister('php');
+		stream_wrapper_register('php', ZgwRequestInputStream::class);
+	}//end setUp()
+
+	/**
+	 * Put the real php:// streams back.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		stream_wrapper_restore('php');
+	}//end tearDown()
+
+	/**
+	 * A ZGW service over mocks.
+	 *
+	 * @return ZgwService
+	 */
+	private function service(): ZgwService {
+		return new ZgwService(
+			$this->createMock(ZgwMappingService::class),
+			$this->createMock(ZgwPaginationHelper::class),
+			$this->createMock(ZgwDocumentService::class),
+			$this->createMock(NotificatieService::class),
+			$this->createMock(ZgwBusinessRulesService::class),
+			$this->createMock(ApiCredentialResolver::class),
+			new NullLogger(),
+		);
+	}//end service()
+
+	/**
+	 * A request answering the given parameters.
+	 *
+	 * @param array<string, mixed> $params What getParams() answers.
+	 *
+	 * @return IRequest
+	 */
+	private function request(array $params): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn($params);
+		return $request;
+	}//end request()
+
+	/**
+	 * A JSON body is decoded as sent, its array values kept, and only the four route keys come back from the parameters.
+	 *
+	 * @return void
+	 */
+	public function testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters(): void {
+		ZgwRequestInputStream::$input = json_encode(['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]);
+		$request = $this->request(['_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken', 'uuid' => 'route-uuid', 'omschrijving' => 'flattened', 'other' => 'x']);
+
+		$this->assertSame(
+			['omschrijving' => 'Melding', 'uuid' => 'route-uuid', 'statustypen' => ['st-1'], '_route' => 'zgw.index', 'zgwApi' => 'zaken', 'resource' => 'zaken'],
+			$this->service()->getRequestBody($request)
+		);
+	}//end testAJsonBodyKeepsItsArraysAndTakesTheRouteKeysFromTheParameters()
+
+	/**
+	 * The body is read once per service: the second read answers the first, without opening the input again.
+	 *
+	 * @return void
+	 */
+	public function testTheBodyIsReadOnce(): void {
+		ZgwRequestInputStream::$input = '{"a":1}';
+		$service = $this->service();
+
+		$first = $service->getRequestBody($this->request([]));
+		ZgwRequestInputStream::$input = '{"a":2}';
+		$second = $service->getRequestBody($this->request(['ignored' => true]));
+
+		$this->assertSame(['a' => 1], $first);
+		$this->assertSame($first, $second);
+		$this->assertSame(1, ZgwRequestInputStream::$opened);
+	}//end testTheBodyIsReadOnce()
+
+	/**
+	 * Input that is not JSON (or none) falls back to the request parameters, and that answer is kept too.
+	 *
+	 * @return void
+	 */
+	public function testInputThatIsNotJsonFallsBackToTheParameters(): void {
+		ZgwRequestInputStream::$input = '{broken';
+		$service = $this->service();
+
+		$this->assertSame(['titel' => 'Formulier'], $service->getRequestBody($this->request(['titel' => 'Formulier'])));
+		$this->assertSame(['titel' => 'Formulier'], $service->getRequestBody($this->request(['titel' => 'Anders'])));
+
+		ZgwRequestInputStream::$input = '';
+		$this->assertSame(['leeg' => true], $this->service()->getRequestBody($this->request(['leeg' => true])));
+	}//end testInputThatIsNotJsonFallsBackToTheParameters()
+
+	/**
+	 * A field replaced in a body already read is what the next read answers; before any read it changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFieldIsReplacedOnlyInABodyAlreadyRead(): void {
+		ZgwRequestInputStream::$input = '{"informatieobjecttype":"Besluit"}';
+		$service = $this->service();
+
+		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$this->assertSame(['informatieobjecttype' => 'Besluit'], $service->getRequestBody($this->request([])));
+
+		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$service->updateCachedBodyField(key: 'nieuw', value: ['x']);
+		$this->assertSame(['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], $service->getRequestBody($this->request([])));
+	}//end testAFieldIsReplacedOnlyInABodyAlreadyRead()
+
+	/**
+	 * The first uuid in the path wins over the injected one, in any case; without one the injected one stays.
+	 *
+	 * @return void
+	 */
+	public function testThePathUuidWinsOverTheInjectedOne(): void {
+		$service = $this->service();
+		$path    = $this->createMock(IRequest::class);
+		$path->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444');
+		$none = $this->createMock(IRequest::class);
+		$none->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
+
+		$this->assertSame('AAAAAAAA-1111-2222-3333-444444444444', $service->resolvePathUuid($path, 'injected'));
+		$this->assertSame('injected', $service->resolvePathUuid($none, 'injected'));
+	}//end testThePathUuidWinsOverTheInjectedOne()
+
+	/**
+	 * The base url is the request's scheme and host, the app's ZGW route, the API with v1 and the resource.
+	 *
+	 * @return void
+	 */
+	public function testTheBaseUrlNamesTheApiAndTheResource(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn('dossiq.example');
+		$request->method('getServerProtocol')->willReturn('https');
+
+		$this->assertSame(
+			'https://dossiq.example/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen',
+			$this->service()->buildBaseUrl($request, 'catalogi', 'zaaktypen')
+		);
+	}//end testTheBaseUrlNamesTheApiAndTheResource()
+}//end class

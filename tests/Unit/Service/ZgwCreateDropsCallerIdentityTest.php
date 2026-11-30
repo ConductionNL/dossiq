@@ -37,6 +37,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
 class ZgwCreateDropsCallerIdentityTest extends TestCase {
 
@@ -103,9 +104,10 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		};
 		(new ReflectionProperty(ZgwService::class, 'objectService'))->setValue($service, $objects);
 		(new ReflectionProperty(ZgwService::class, 'mappingService'))->setValue($service, $mapper);
-		(new ReflectionProperty(ZgwService::class, 'cachedRequestBody'))->setValue($service, ['omschrijving' => 'Nieuw zaaktype']);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->handleCreate(request: $this->createMock(IRequest::class), zgwApi: 'catalogi', resource: 'zaaktypen');
+		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen');
 
 		$this->assertCount(1, $objects->saved);
 		$this->assertSame(['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], $objects->saved[0]['object']);
