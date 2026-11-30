@@ -92,7 +92,7 @@ class WooPartiesConfigurationTest extends TestCase {
 			actual: $schemas['brpPerson']['configuration']['x-openregister-party']
 		);
 		$this->assertSame(
-			expected: ['kind' => 'organisation', 'nameProperty' => 'tradeName', 'parentProperty' => 'parentOrganisation', 'maxDepth' => 10],
+			expected: ['kind' => 'organisation', 'profile' => 'registered-organisation', 'nameProperty' => 'tradeName', 'parentProperty' => 'parentOrganisation', 'maxDepth' => 10],
 			actual: $schemas['kvkCompany']['configuration']['x-openregister-party']
 		);
 		foreach (['brpPerson', 'kvkCompany'] as $schema) {
