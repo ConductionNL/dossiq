@@ -101,7 +101,7 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The created besluit, 201, or the 503 refusal
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -151,7 +151,7 @@ class ZgwWriteStore {
 	 * @param DecidiqBesluitRecords|null $records decidiq's besluiten when this route reads both stores, else null
 	 *
 	 * @return JSONResponse The updated object
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */

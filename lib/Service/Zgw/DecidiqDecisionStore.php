@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use RuntimeException;
  * (BesluitMigrationService::FIELD_MAP), so a besluit reads back the same
  * whether it was written here or migrated.
  *
- * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+ * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
  */
 class DecidiqDecisionStore {
 
@@ -122,7 +122,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @return bool True when new besluiten go to decidiq
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function receivesNewDecisions(): bool {
 		return $this->settings->decidiqDecisionSchemaId() !== '';
@@ -137,7 +137,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @throws RuntimeException When decidiq refused or did not answer, or the decision cannot be read back
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function write(array $besluit): array {
 		$decisionId = $this->delegation->raiseRecordedDecision(request: $this->requestFor(besluit: $besluit));
@@ -152,7 +152,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @return DelegatedDecisionRequest The filled request
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function requestFor(array $besluit): DelegatedDecisionRequest {
 		$request = new DelegatedDecisionRequest(
@@ -210,7 +210,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @throws RuntimeException When the decision cannot be read back
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function readBack(string $decisionId): array {
 		$objectService = $this->settings->getObjectService();
@@ -240,7 +240,7 @@ class DecidiqDecisionStore {
 	 *
 	 * @return array<string, mixed> The besluit, keeping the decision's identity
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function asBesluit(array $decision): array {
 		$besluit = array_intersect_key($decision, array_flip(['id', 'uuid', '@self']));

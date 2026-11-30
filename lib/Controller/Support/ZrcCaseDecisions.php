@@ -143,7 +143,7 @@ class ZrcCaseDecisions {
 	 *
 	 * @return array The paginated result (`results`, `total`)
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function localDecisionRows(array $params, array $mappingConfig): array {
 		$query = $this->zgwService->getObjectService()->buildSearchQuery(

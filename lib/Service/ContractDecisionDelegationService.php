@@ -264,7 +264,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	 *
 	 * @throws RuntimeException When decidiq is unavailable or the Decision could not be created.
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function raiseRecordedDecision(DelegatedDecisionRequest $request): string {
 		return $this->dispatchDecisionRequest(request: $request);

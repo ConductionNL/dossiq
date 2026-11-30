@@ -442,7 +442,7 @@ class BrcController extends ZgwController {
 	 *
 	 * @return JSONResponse|null The 404, or null when the resource exists
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function missingDecisionRefusal(string $resource, string $uuid): ?JSONResponse {
 		if ($resource === 'besluiten' && $this->decisionMapping(uuid: $uuid, mappingConfig: []) !== []) {
@@ -462,7 +462,7 @@ class BrcController extends ZgwController {
 	 *
 	 * @return array<string, mixed> The mapping to find the besluit with
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function decisionMapping(string $uuid, array $mappingConfig): array {
 		if ($this->besluitRecords === null) {

@@ -878,7 +878,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
 		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
@@ -1013,7 +1013,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return DecidiqDecisionStore|null The store, or null to write to the mapped schema
 	 *
-	 * @spec openspec/changes/brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	private function besluitStoreFor(ResourceRoute $route): ?DecidiqDecisionStore {
 		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
