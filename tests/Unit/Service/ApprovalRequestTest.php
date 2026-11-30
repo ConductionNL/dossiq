@@ -58,13 +58,21 @@ class ApprovalRequestTest extends TestCase {
 	private string $askedType = '';
 
 	/**
+	 * The payload decidiq was handed.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $askedPayload = [];
+
+	/**
 	 * The service over a decidiq that answers with an id, or not at all.
 	 *
 	 * @param string|null $answer The decision id decidiq answers, null for no listener.
+	 * @param string      $body   The governance body the gate names, '' for none.
 	 *
 	 * @return ApprovalRequest The service.
 	 */
-	private function requestOver(?string $answer): ApprovalRequest {
+	private function requestOver(?string $answer, string $body = 'body-ops-1'): ApprovalRequest {
 		$store = $this->createMock(originalClassName: CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'title' => 'Dakkapel', 'caseType' => 'ct-omgeving']);
 		$store->method('saveCase')->willReturnCallback(
@@ -78,7 +86,7 @@ class ApprovalRequestTest extends TestCase {
 		$resolver = $this->createMock(originalClassName: CaseTypeResolver::class);
 		$resolver->method('effectiveCaseType')->willReturn([
 			ApprovalGateDeclaration::DECLARATION => [
-				['act' => 'send-besluit', 'decisionType' => 'besluit-approval', 'label' => 'Approval by the teamleider'],
+				['act' => 'send-besluit', 'decisionType' => 'besluit-approval', 'label' => 'Approval by the teamleider', 'governanceBody' => $body],
 			],
 		]);
 
@@ -90,6 +98,7 @@ class ApprovalRequestTest extends TestCase {
 				}
 
 				$this->askedType = $event->getDecisionType();
+				$this->askedPayload = $event->getPayload();
 				$event->setHandled(true);
 				$event->setDecisionId($answer);
 			}
@@ -116,6 +125,7 @@ class ApprovalRequestTest extends TestCase {
 
 		self::assertSame(expected: 'dec-7f3c', actual: $link['decisionRef']);
 		self::assertSame(expected: 'besluit-approval', actual: $this->askedType);
+		self::assertSame(expected: 'body-ops-1', actual: $this->askedPayload['governanceBody'] ?? null);
 		self::assertSame(
 			expected: 'dec-7f3c',
 			actual: ApprovalGateDeclaration::referenceFor(case: $this->saved, act: 'send-besluit'),
@@ -137,6 +147,28 @@ class ApprovalRequestTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAnUngatedActIsRefused()
+
+	/**
+	 * A gate that names no governance body is refused before decidiq is asked,
+	 * naming the missing body: raised without one, decidiq files the approval
+	 * under the restricted domain where it can never be decided (decision
+	 * 30 Nov 2026, option a).
+	 *
+	 * @return void
+	 */
+	public function testAGateWithoutAGovernanceBodyIsRefusedNamingIt(): void {
+		try {
+			$this->requestOver(answer: 'dec-7f3c', body: '')->raise(caseId: 'case-1', act: 'send-besluit', userId: 'behandelaar');
+			self::fail(message: 'An approval without a governance body can never be decided, so it must not be raised.');
+		} catch (RefusedException $refusal) {
+			self::assertSame(expected: 'approval-governance-body-missing', actual: $refusal->getRule());
+			self::assertSame(expected: RefusedException::STATUS_UNPROCESSABLE, actual: $refusal->getStatus());
+			self::assertStringContainsString(needle: 'governance body', haystack: $refusal->getSentence());
+		}
+
+		self::assertSame(expected: '', actual: $this->askedType);
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAGateWithoutAGovernanceBodyIsRefusedNamingIt()
 
 	/**
 	 * A decidiq nobody can reach is a refusal with a status, and nothing is linked.
