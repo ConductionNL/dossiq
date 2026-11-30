@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for the decision guard and the appeal escalation listener.
+ * Golden test for the decision guard listener.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Listener
@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BeroepEscalationListener;
 use OCA\Dossiq\Listener\BezwaarDecisionListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
@@ -38,7 +37,6 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * Every config read, store call and log line of the two listeners, per world.
  *
  * @covers \OCA\Dossiq\Listener\BezwaarDecisionListener
- * @covers \OCA\Dossiq\Listener\BeroepEscalationListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -64,13 +62,6 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 	 */
 	public static function worlds(): array {
 		$decided = ['id' => 'b-1', 'status' => 'Decision on objection', '@self' => ['id' => 'b-1', 'schema' => 'objection']];
-		$appeal = [
-			'id' => 'a-1',
-			'sourceObjection' => 'b-1',
-			'contestedDecision' => 'd-1',
-			'appellantFilingDate' => '2026-01-10',
-			'@self' => ['schema' => 'appeal'],
-		];
 
 		return [
 			'decision guard reverts' => ['decision', 'updated', $decided, ['status' => 'Hearing held'], true],
@@ -80,12 +71,6 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 			'decision guard on another schema' => ['decision', 'updated', array_replace($decided, ['@self' => ['schema' => 'case']]), null, true],
 			'decision guard on a created object' => ['decision', 'created', $decided, null, true],
 			'decision guard on a plain event' => ['decision', 'plain', $decided, null, true],
-			'appeal on update' => ['appeal', 'updated', $appeal, null, true],
-			'appeal on create' => ['appeal', 'created', $appeal, null, true],
-			'appeal without a source objection' => ['appeal', 'created', array_diff_key($appeal, ['sourceObjection' => 1]), null, true],
-			'appeal on another schema' => ['appeal', 'created', array_replace($appeal, ['@self' => ['schema' => 'case']]), null, true],
-			'appeal without a store' => ['appeal', 'created', $appeal, null, false],
-			'appeal on a plain event' => ['appeal', 'plain', $appeal, null, true],
 			'decision guard, schema slug under self' => [
 				'decision',
 				'updated',
@@ -100,22 +85,13 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 				['status' => 'Hearing held'],
 				true,
 			],
-			'appeal, schema by url' => ['appeal', 'created', array_replace($appeal, ['@self' => ['schema' => 'https://x/schemas/appeal']]), null, true],
-			'appeal, schema slug at the top' => ['appeal', 'created', array_replace($appeal, ['@self' => [], 'schema' => 'appeal']), null, true],
-			'appeal on a terminal judgment' => ['appeal', 'updated', array_replace($appeal, ['judgmentOutcome' => 'upheld']), null, true],
-			'appeal with an open judgment' => ['appeal', 'updated', array_replace($appeal, ['judgmentOutcome' => 'pending']), null, true],
-			'appeal without a contested decision' => ['appeal', 'updated', array_replace($appeal, ['contestedDecision' => '']), null, true],
-			'appeal without a filing date' => ['appeal', 'updated', array_diff_key($appeal, ['appellantFilingDate' => 1]), null, true],
-			'appeal filed after its deadline' => ['appeal', 'updated', array_replace($appeal, ['filingDeadline' => '2026-01-01']), null, true],
-			'appeal filed before its deadline' => ['appeal', 'updated', array_replace($appeal, ['filingDeadline' => '2026-02-01']), null, true],
-			'appeal with an unreadable deadline' => ['appeal', 'updated', array_replace($appeal, ['filingDeadline' => 'not a date']), null, true],
 		];
 	}//end worlds()
 
 	/**
 	 * The calls match the recording.
 	 *
-	 * @param string                    $listener `decision` or `appeal`.
+	 * @param string                    $listener `decision`.
 	 * @param string                    $kind     `updated`, `created` or `plain`.
 	 * @param array<string, mixed>      $new      The new payload.
 	 * @param array<string, mixed>|null $old      The old payload.
@@ -150,9 +126,6 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 		}
 
 		$instance = new BezwaarDecisionListener(settingsService: $settings, logger: $logger);
-		if ($listener === 'appeal') {
-			$instance = new BeroepEscalationListener(settingsService: $settings, logger: $logger);
-		}
 
 		$instance->handle($this->event(kind: $kind, new: $new, old: $old));
 
