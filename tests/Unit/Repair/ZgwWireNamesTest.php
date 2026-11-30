@@ -22,12 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\Support\CaseResourceMappings;
-use OCA\Dossiq\Repair\Support\CatalogueResourceMappings;
-use OCA\Dossiq\Repair\Support\DocumentResourceMappings;
+use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
 use OCA\Dossiq\Repair\Support\ZgwWireNames;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * Live, a zaak came out of /zaken/v1/zaken with `caseType`, `notes`,
@@ -36,18 +33,14 @@ use ReflectionClass;
 class ZgwWireNamesTest extends TestCase {
 
 	/**
-	 * Every default mapping, by its constant.
+	 * Every default mapping, by its resource key.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function defaults(): array {
 		$mappings = [];
-		foreach ([CaseResourceMappings::class, CatalogueResourceMappings::class, DocumentResourceMappings::class] as $class) {
-			foreach ((new ReflectionClass($class))->getConstants() as $name => $value) {
-				if (is_array($value) === true && isset($value['zgwResource']) === true) {
-					$mappings[$name] = $value;
-				}
-			}
+		foreach ((new ZgwMappingFiles())->byResource() as $resourceKey => $entry) {
+			$mappings[$resourceKey] = $entry['mapping'];
 		}
 
 		return $mappings;
@@ -96,13 +89,13 @@ class ZgwWireNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheZaakSpeaksZgw(): void {
-		$keys = array_keys(CaseResourceMappings::CASE['propertyMapping']);
+		$keys = array_keys((new ZgwMappingFiles())->loadZaakMappings()['zaak']['propertyMapping']);
 
 		foreach (['toelichting', 'zaaktype', 'registratiedatum', 'einddatum'] as $zgw) {
 			$this->assertContains(needle: $zgw, haystack: $keys);
 		}
 
-		$queryKeys = array_keys(CaseResourceMappings::CASE['queryParameterMapping']);
+		$queryKeys = array_keys((new ZgwMappingFiles())->loadZaakMappings()['zaak']['queryParameterMapping']);
 		$this->assertSame(expected: ['zaaktype', 'einddatum'], actual: array_values(array_intersect(['zaaktype', 'einddatum'], $queryKeys)));
 	}//end testTheZaakSpeaksZgw()
 

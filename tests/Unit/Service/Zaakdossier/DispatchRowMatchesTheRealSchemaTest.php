@@ -10,7 +10,7 @@
  * no document ever got a dispatch row and every unit test stayed green (live
  * red: contacts-domain, the fixture copying the writer's shape answered 400).
  * The fields hold the uuid dossiq writes or the URL a ZGW client sends
- * (DocumentResourceMappings::VERZENDING maps informatieobject and betrokkene
+ * (the `verzending` mapping in lib/Settings/zgw_mappings/documents_mappings.json maps informatieobject and betrokkene
  * onto them), so neither carries a format. These tests hand the real row to
  * the merged register's own schema.
  *

@@ -31,11 +31,11 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\Contracts\LoadDefaultZgwMappingsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
-use OCA\Dossiq\Repair\Support\DefaultMappingTables;
 use OCA\Dossiq\Repair\Support\DefaultNotificationChannels;
 use OCA\Dossiq\Repair\Support\DefaultTestConsumers;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Repair\Support\StoredZgwWireNames;
+use OCA\Dossiq\Repair\Support\ZgwDefaultMappings;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
@@ -65,6 +65,13 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	private readonly DefaultNotificationChannels $channels;
 
 	/**
+	 * The default mappings, read from lib/Settings/zgw_mappings/, and their file versions.
+	 *
+	 * @var ZgwDefaultMappings
+	 */
+	private readonly ZgwDefaultMappings $defaults;
+
+	/**
 	 * Constructor for LoadDefaultZgwMappings.
 	 *
 	 * @param ZgwMappingServiceInterface $zgwMappingService The ZGW mapping service
@@ -80,6 +87,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	) {
 		$this->testConsumers = new DefaultTestConsumers();
 		$this->channels = new DefaultNotificationChannels();
+		$this->defaults = new ZgwDefaultMappings(settings: $settingsService);
 	}//end __construct()
 
 	/**
@@ -114,6 +122,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 
 		$loaded = $this->loadMissingMappings(defaults: $defaults);
 		$output->info("Loaded {$loaded} default ZGW mapping configurations.");
+		$this->reimportChangedFiles(defaults: $defaults, output: $output);
 
 		// Patch existing mappings that have known bugs (e.g., Twig renders false as "").
 		$this->patchExistingMappings(defaults: $defaults, output: $output);
@@ -162,6 +171,26 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 
 		return $loaded;
 	}//end loadMissingMappings()
+
+	/**
+	 * Write the defaults of every mapping file whose version changed since this instance imported it.
+	 *
+	 * A changed file replaces the stored mapping of each resource it holds, by resource key, so nothing is
+	 * duplicated. A file seen for the first time is only remembered (see ZgwDefaultMappings).
+	 *
+	 * @param array<string, array<string, mixed>> $defaults The defaults by resource key.
+	 * @param IOutput                             $output   The output interface for progress reporting
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	private function reimportChangedFiles(array $defaults, IOutput $output): void {
+		$written = $this->defaults->reimportChanged(store: $this->zgwMappingService, defaults: $defaults);
+		foreach ($written as $category => $count) {
+			$output->info("Re-imported {$count} {$category} ZGW mappings: their file version changed.");
+		}
+	}//end reimportChangedFiles()
 
 	/**
 	 * Seed the default test applicaties and notification channels, each phase warning rather than throwing.
@@ -333,32 +362,17 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	}//end logHealed()
 
 	/**
-	 * Get the default mapping configurations for all 12 ZGW resources.
+	 * Get the default mapping configurations for every ZGW resource, read from lib/Settings/zgw_mappings/.
 	 *
 	 * @param string $registerId The Dossiq register ID
 	 *
 	 * @return array<string, array> Mapping configurations keyed by resource key
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function getDefaultMappings(string $registerId): array {
-		$settings = $this->settingsService->getSettings();
-		$mappings = [];
-		foreach (DefaultMappingTables::BY_RESOURCE as $resourceKey => $entry) {
-			$mappings[$resourceKey] = $entry['mapping'];
-			if ($entry['schemaSetting'] !== null) {
-				$mappings[$resourceKey] = [
-					'zgwResource' => $entry['mapping']['zgwResource'],
-					'zgwApiVersion' => '1',
-					'sourceRegister' => $registerId,
-					'sourceSchema' => ($settings[$entry['schemaSetting']] ?? ''),
-					'enabled' => true,
-					'propertyMapping' => (DefaultMappingTables::RECORD_IDENTITY + $entry['mapping']['propertyMapping']),
-				] + $entry['mapping'];
-			}
-		}
-
-		return $mappings;
+		return $this->defaults->forRegister(registerId: $registerId);
 	}//end getDefaultMappings()
 
 	/**
