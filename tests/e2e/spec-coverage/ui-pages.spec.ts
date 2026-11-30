@@ -147,5 +147,17 @@ test.describe('Doorlooptijd page render', () => {
 			'the doorlooptijd page must render its title as board DqDoorlooptijd draws it',
 		).toBeVisible({ timeout: 15000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		// AND the body renders its widgets, not chrome alone: the same grid
+		// probe as the dashboard test above.
+		const grid = page
+			.locator('.app-content .cn-dashboard-grid, .app-content .cn-widget-grid')
+			.first()
+		await expect(grid, 'the doorlooptijd page must render its widget grid').toBeAttached({ timeout: 15000 })
+		await expect
+			.poll(() => grid.locator(':scope > *').count(), {
+				timeout: 20000,
+				message: 'the grid must hold at least one widget cell, not render empty',
+			})
+			.toBeGreaterThan(0)
 	})
 })
