@@ -3308,3 +3308,10 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8cb1 `ContractBindings` (2 class-level suppressions: CouplingBetweenObjects and ExcessiveMethodLength; one
+        `register()` of 464 `registerServiceAlias()` calls). The bindings are data, not logic, so they became one
+        `private const ALIASES` map (contract => implementation, same 464 pairs in the same order) and `register()`
+        loops it. Nothing else changed: same constructor (none), same caller (`ServiceRegistrar`), same aliases.
+        phpmd: no finding under either ruleset with both suppressions gone. Own test:
+        `tests/Unit/Service/ContractBindingsTest` (every contract bound once, to a class that implements it, 464 in
+        all), seen red with one binding pointed at the wrong class.
