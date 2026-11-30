@@ -1481,10 +1481,13 @@ export default {
 
 		/**
 		 * The organisation's working calendar in OpenRegister: the default
-		 * calendar dossiq's terms count on (`nl-national`).
+		 * calendar dossiq's terms count on (`nl-national`, OpenRegister's
+		 * `WorkingCalendar::DEFAULT_SLUG`), so a closure day added here is
+		 * skipped by the next term (REQ-CRS-20).
 		 *
 		 * @return {object} The widget content.
 		 * @spec openspec/specs/admin-settings/spec.md
+		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
 		 */
 		workingCalendarContent() {
 			return {
