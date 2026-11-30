@@ -252,4 +252,18 @@ class AanbestedingTenderChainTest extends TestCase {
 		$this->assertArrayHasKey($fields['receivedAt'], $bid['properties']);
 		$this->assertContains($fields['closesOn'], $names, 'the closing day is a date the tender case type declares');
 	}//end testTheClosingDateGuardReadsFieldsTheBidAndTheTenderHave()
+
+	/**
+	 * The tender's header row is board DqAanbesteding's: publish an answer, record the award decision as the primary.
+	 *
+	 * @return void
+	 */
+	public function testTheTenderHeaderRowIsTheBoards(): void {
+		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
+		$declared = array_column(array: (array)self::caseDetail(path: 'manifest.json')['config']['headerActions'], column_key: 'label', index_key: 'id');
+
+		$this->assertSame(expected: ['tender-answer-publish', 'award-propose'], actual: $caseType['headerActions']);
+		$this->assertSame(expected: 'award-propose', actual: $caseType['primaryAction']);
+		$this->assertSame(expected: 'Record award decision', actual: $declared['award-propose']);
+	}//end testTheTenderHeaderRowIsTheBoards()
 }//end class
