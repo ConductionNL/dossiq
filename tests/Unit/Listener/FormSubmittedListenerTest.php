@@ -114,6 +114,62 @@ class FormSubmittedListenerTest extends TestCase {
 	}//end testAFormObjectIsReadThroughItsGetter()
 
 	/**
+	 * Forms' entities are Nextcloud Entities: their columns are protected and their
+	 * getters are served by Entity::__call, which throws for a column the entity
+	 * does not have. The form's hash and the answers are still read.
+	 *
+	 * @return void
+	 */
+	public function testFormsEntitiesAreReadThroughTheirMagicGetters(): void {
+		$form    = self::entity(columns: ['hash' => 'h-2']);
+		$answers = [
+			self::entity(columns: ['questionId' => 'q-7', 'text' => 'Ja']),
+			self::entity(columns: ['questionId' => '', 'text' => 'skipped']),
+		];
+
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake->expects($this->once())->method('caseFor')->with('h-2', ['q-7' => 'Ja']);
+
+		(new FormSubmittedListener(intake: $intake))->handle($this->submitted(form: $form, answers: $answers));
+	}//end testFormsEntitiesAreReadThroughTheirMagicGetters()
+
+	/**
+	 * An object shaped like a Nextcloud Entity: protected columns, getters via __call.
+	 *
+	 * @param array<string, mixed> $columns The column values.
+	 *
+	 * @return object The entity.
+	 */
+	private static function entity(array $columns): object {
+		return new class ($columns) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed> $columns The columns.
+			 */
+			public function __construct(protected array $columns) {
+			}
+
+			/**
+			 * Serve getX() for a column and throw for anything else, as Entity::__call does.
+			 *
+			 * @param string            $name      The method.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $name, array $arguments): mixed {
+				$column = lcfirst(substr($name, 3));
+				if (str_starts_with($name, 'get') === true && array_key_exists($column, $this->columns) === true) {
+					return $this->columns[$column];
+				}
+
+				throw new \BadFunctionCallException($column . ' is not a valid attribute');
+			}
+		};
+	}//end entity()
+
+	/**
 	 * Events that open nothing.
 	 *
 	 * @return array<string, array{0: Event}>

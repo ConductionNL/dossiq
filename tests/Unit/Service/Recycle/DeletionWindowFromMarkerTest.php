@@ -28,6 +28,48 @@ class DeletionWindowFromMarkerTest extends TestCase {
 	private array $warnings = [];
 
 	/**
+	 * OpenRegister's ObjectEntity serves getDeleted() through Entity::__call, so the
+	 * marker is read the way the entity answers it.
+	 *
+	 * @return void
+	 */
+	public function testTheMarkerIsReadThroughTheMagicGetter(): void {
+		$entity = new class {
+			/**
+			 * The deletion marker, a protected column as on ObjectEntity.
+			 *
+			 * @var array<string, mixed>
+			 */
+			protected array $deleted = ['deletedAt' => '2026-11-01T10:00:00+00:00', 'purgeDate' => '2026-12-01T00:00:00+00:00', 'retentionPeriod' => 30];
+
+			/**
+			 * Serve getX() for a declared property, as Entity::__call does.
+			 *
+			 * @param string            $name      The method.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $name, array $arguments): mixed {
+				$property = lcfirst(substr($name, 3));
+				if (str_starts_with($name, 'get') === true && property_exists($this, $property) === true) {
+					return $this->$property;
+				}
+
+				throw new \BadFunctionCallException($name);
+			}
+		};
+
+		$reader = new DeletionWindowReader(
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		self::assertSame(expected: 30, actual: ($reader->fromMarker(entity: $entity)['retentionDays'] ?? null));
+		self::assertTrue(condition: $reader->isSoftDeleted(entity: $entity));
+	}//end testTheMarkerIsReadThroughTheMagicGetter()
+
+	/**
 	 * The window of an entity carrying `$marker`.
 	 *
 	 * @param mixed $marker What getDeleted answers.
