@@ -21642,7 +21642,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/admin-data-access",
+					"openspec/changes/archive/2026-11-30-admin-data-access",
 					"openspec/changes/case-type-rights-by-role"
 				]
 			},
@@ -21680,7 +21680,7 @@
 					"reason": "backend: access policies in OpenRegister"
 				},
 				"requirement": "openregister:openspec/specs/row-field-level-security :: Schemas MUST support row-level security rules via conditional authorization matching",
-				"plan": "openspec/changes/admin-data-access"
+				"plan": "openspec/changes/archive/2026-11-30-admin-data-access"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/PrivilegeService.php:255,267,272 a user reaches a case through a profile matched on organisation, sensitivity and a KLE LIKE pattern; lib/Service/PermissionService.php:141,159 read follows the profile level | round 2 drive: procest/opencase/round2/code-census.md:128 \"Access profile = unique tuple (organisation, KLE classification code, sensitivity)\"",
