@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
@@ -158,6 +159,13 @@ final class BrcStore {
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 final class BrcControllerTest extends TestCase {
+
+	/**
+	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $decidiq = null;
 	private const BESLUIT = '11111111-1111-4111-8111-111111111111';
 
 	private const ZAAK = '22222222-2222-4222-8222-222222222222';
@@ -324,6 +332,7 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
+		$zgw->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
 		$zgw->method('getBusinessRulesService')->willReturn($this->rules);
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
@@ -397,6 +406,50 @@ final class BrcControllerTest extends TestCase {
 
 		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings);
 	}//end controller()
+
+	/**
+	 * decidiq's besluiten, holding the one besluit of these tests.
+	 *
+	 * @return DecidiqBesluitRecords
+	 */
+	private function decidiqHoldingTheBesluit(): DecidiqBesluitRecords {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('mappingFor')->willReturnCallback(
+			static function (string $uuid, array $mappingConfig): array {
+				if ($uuid !== self::BESLUIT) {
+					return $mappingConfig;
+				}
+
+				return array_merge($mappingConfig, ['sourceRegister' => 'decidiq', 'sourceSchema' => '77']);
+			}
+		);
+
+		return $records;
+	}//end decidiqHoldingTheBesluit()
+
+	/**
+	 * REQ-BRC-023: a besluit decidiq holds has an audit trail and is deleted from decidiq's schema.
+	 *
+	 * @return void
+	 */
+	public function testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere(): void {
+		$this->decidiq = $this->decidiqHoldingTheBesluit();
+		$trail = $this->controller()->audittrailIndex(resource: 'besluiten', uuid: self::BESLUIT);
+		$this->assertSame(expected: ['by' => 'handleAudittrailIndex'], actual: $trail->getData());
+		$this->assertSame(expected: [], actual: $this->store->callsOf(method: 'find'));
+
+		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
+		$response = $this->controller()->destroy(resource: 'besluiten', uuid: self::BESLUIT);
+
+		$this->assertSame(expected: 204, actual: $response->getStatus());
+		$this->assertSame(expected: [self::BESLUIT, 'decidiq', '77'], actual: $this->store->callsOf(method: 'find')[0]);
+		$this->assertSame(expected: [self::BESLUIT, true, true], actual: $this->store->callsOf(method: 'deleteObject')[0]);
+
+		$failing = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$failing->method('mappingFor')->willThrowException(new \RuntimeException('decidiq down'));
+		$this->decidiq = $failing;
+		$this->assertSame(expected: 404, actual: $this->controller()->audittrailIndex(resource: 'besluiten', uuid: 'u-9')->getStatus());
+	}//end testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere()
 
 	/**
 	 * Every route, called with a besluit.

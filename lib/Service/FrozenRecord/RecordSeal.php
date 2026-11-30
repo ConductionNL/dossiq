@@ -114,12 +114,12 @@ class RecordSeal implements RecordSealInterface {
 	 *
 	 * @return string The hex digest.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CanonicalValue is the one stateless canonical form shared with the guard.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function hash(array $fields, array $record): string {
 		$sealed = [];
 		foreach ($fields as $field) {
-			$sealed[$field] = CanonicalValue::formOf(value: ($record[$field] ?? null));
+			$sealed[$field] = (new CanonicalValue())->formOf(value: ($record[$field] ?? null));
 		}
 
 		ksort($sealed, SORT_STRING);

@@ -43,6 +43,32 @@ describe('the verdict per document row', () => {
 	})
 })
 
+describe('a verdict another reviewer recorded and the caller may not read (REQ-WSA-004)', () => {
+	// woo-request-scoped-access 4.2: the dossier listing answers `assessed-by-another`
+	// for such a document (DocumentVerdicts::ASSESSED_BY_ANOTHER), never its verdict,
+	// grounds or author.
+	const column = props.columns.find((entry) => entry.key === 'reviewVerdict')
+
+	it('testAHiddenVerdictShowsAsAssessedByAnotherReviewer', () => {
+		const label = formatters.optionLabel('assessed-by-another', {}, {}, column.formatterOptions)
+		expect(label).toBe('Assessed by another reviewer')
+		expect(nl[label]).toBe('Beoordeeld door een andere beoordelaar')
+		// The neutral tone: no colour of a verdict the caller may not know.
+		expect(column.colorMap['assessed-by-another']).toBeUndefined()
+	})
+
+	it('offers no Assess button on that row, and still on every other row under review', () => {
+		const { conditionHolds } = require('@conduction/nextcloud-vue/src/utils/fieldCondition.js')
+		const wanted = props.rowButton.visibleIf.row.reviewVerdict
+		const offered = (value) => conditionHolds({ ...wanted, field: 'reviewVerdict' }, { reviewVerdict: value }, 'reviewVerdict')
+		expect(offered('assessed-by-another')).toBe(false)
+		expect(offered('open')).toBe(true)
+		expect(offered('deels_openbaar')).toBe(true)
+		expect(offered(undefined)).toBe(false)
+		expect(offered('')).toBe(false)
+	})
+})
+
 describe('the Beoordelen button on a document row', () => {
 	it('opens the assessment dialog with that document, primary while it is open, on a review case only', () => {
 		const button = props.rowButton
@@ -55,7 +81,7 @@ describe('the Beoordelen button on a document row', () => {
 		// The rows under review are the ones the verdict count reads, and only
 		// they carry a reviewVerdict ('open' until assessed). The case's own
 		// draft carries none, so it stays listed without the button.
-		expect(props.rowButton.visibleIf).toEqual({ row: { reviewVerdict: { notEmpty: true } } })
+		expect(props.rowButton.visibleIf.row.reviewVerdict.all).toContainEqual({ field: 'reviewVerdict', notEmpty: true })
 		expect(JSON.stringify(props.rowButton)).not.toMatch(/concept|\.docx/i)
 	})
 })

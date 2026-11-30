@@ -54,7 +54,7 @@ describe('a case type picks the tabs of its cases', () => {
 		for (const manifest of [simple, full]) {
 			const card = page(manifest, 'CaseTypeDetail').widgets.find((widget) => widget.id === 'case-type-case-page')
 			expect(card.type).toBe('data')
-			expect(card.content.include).toEqual(['tabs', 'sideCards', 'headerActions', 'primaryAction'])
+			expect(card.content.include).toEqual(['tabs', 'sideCards', 'headerActions', 'primaryAction', 'transitionActions'])
 		}
 		const tabs = page(simple, 'CaseTypeDetail').widgets.find((widget) => widget.type === 'tabs').content.tabs
 		expect(tabs.find((tab) => tab.widgetId === 'case-type-case-page')).toMatchObject({ id: 'case-page', overflow: true })
