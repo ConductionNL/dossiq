@@ -105,6 +105,7 @@ def build_case_type(spec, colours):
         'processesPersonalData': True,
         'personalDataCategories': spec.get('personalData', ['naw']),
         'remedy': spec.get('remedy', REMEDY_NONE),
+        'stepProgress': True,
     }
     case_type.update(spec.get('extra', {}))
 

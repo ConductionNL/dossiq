@@ -38,7 +38,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "bcd969fd-ae15-5c99-96d6-5e4635c2834f",
@@ -78,7 +79,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "74894db2-478a-5d8c-abff-3249d0b9d316",
@@ -119,7 +121,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "dbdc6a6c-aaa5-5391-9531-6b6c14905b27",
@@ -160,7 +163,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "fcbeea2b-6b6c-5054-9e4e-3b59862a7345",
@@ -201,7 +205,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "ef4869ad-08dd-526f-826a-21c4f2be224f",
@@ -241,7 +246,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "0083dbc1-3539-58ed-9f26-7e2e60ccdd1e",
@@ -283,7 +289,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
@@ -316,7 +323,8 @@
       ],
       "remedy": {
         "enabled": false
-      }
+      },
+      "stepProgress": true
     },
     {
       "id": "e231c5a1-1054-57fe-88b0-9d9b5235b3b6",
@@ -357,7 +365,8 @@
         "id": "objection",
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
-      }
+      },
+      "stepProgress": true
     }
   ],
   "propertyDefinitions": [
