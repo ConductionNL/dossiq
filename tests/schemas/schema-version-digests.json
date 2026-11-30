@@ -612,8 +612,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.2",
-        "digest": "6fbb59f1c7b33389d638c0d2a0b2df477dd91eaff37beaf9d92d46b49128ae3f"
+        "version": "1.54.3",
+        "digest": "bc822e511228a21e096e0dc30381aaf0e9cf596bad67dfbf6fba47db69d0e342"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",
@@ -1729,6 +1729,10 @@
     },
     "lib/Settings/register.d/92-admin-data-access.json::tenantUser": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/92-case-type-transition-actions.json::caseType": {
+        "version": "1.55.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/93-tenant-subscription.json::tenantSubscription": {
