@@ -125,7 +125,17 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ### ZgwRulesBase Decomposition (4 suppressions)
 
-- [ ] **TASK-DECOMP-041**: Move helper methods from ZgwRulesBase to FieldValidator and ZgwReferenceResolver
+- [x] **TASK-DECOMP-041**: Move helper methods from ZgwRulesBase to FieldValidator and ZgwReferenceResolver
+  - Done 2026-11-30: the field-format helpers already delegate to `FieldValidator` (036), the store reads to
+    `Zgw/ZgwRuleLookups` and the answers to `Zgw/ZgwRuleResults`. The last checks with their own logic, the URL
+    references of a body (type URL resolves to a published stored type, document URL, external URL ending in a
+    UUID), moved with their four private helpers and the URL error sentences into `lib/Service/Zgw/ZgwReferenceResolver.php`,
+    built in the base's constructor over the base's own lookups so it reads in the request's context. The base keeps the three
+    protected methods as one-line delegations, so no rules class changes. ZgwRulesBase 723 to 553 lines.
+    Behaviour pinned by the unchanged `ZgwRulesBaseRefusalsTest`; new `ZgwReferenceResolverTest` (published, serialised row,
+    draft or silent draft flag, missing type, no register or schema read, document miss logged, no store, external URL).
+    The outbound fetch stays in the base: `httpGet()` and `outboundGuard()` are the seams `OutboundFakes` overrides.
+    TASK-DECOMP-019's wider resolver (nested objects, circular references) is not part of this.
 - [ ] **TASK-DECOMP-042**: Keep base class lean: only shared error handling, logging, common type resolution
   - [x] The SSRF guard is out of the base, and out of two more classes that carried a copy of
         it: `NotificatieService` (subscriber callbacks) and `Ai/AiEndpointGuard` (the model
@@ -3210,3 +3220,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a failed update is not enriched, an updated join answers its relation, an updated zaak routes its related zaken
         in and out and a refused relation is the answer), seen red with the status check dropped.
         `tests/Unit/Controller` (2,789) green after.
+  - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
+        acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
+        mapping's register and schema and serialised; a failing read the store failure answer for the operation,
+        nothing stored the 404. `readExisting()` and `findSerialized()` move unchanged to
+        `Service/Zgw/ZgwStoredObject` (`read()`; two constructor parameters: the ZGW service as
+        `ZgwServiceInterface` and the object service), built on first use in the cache of write parts. The decidiq
+        records lookup is handed over as a closure and still asked inside the read's failure handling. The decidiq
+        lookups themselves (`besluitRecordsFor()`, `besluitStoreFor()`) stay: the characterisation tests set the
+        properties they read. 1,534 lines to 1,498. phpmd: no new finding under both rulesets. Characterisation, green on
+        the old service and unchanged after: `tests/Unit/Service/ZgwServiceStoreFailureTest`,
+        `ZgwServiceBesluitBothStoresTest` and `ZgwServiceWriteGoldenTest` (every update and delete of a missing or
+        unreadable object). Own test: `tests/Unit/Service/Zgw/ZgwStoredObjectTest` (3: the mapped schema read and an
+        entity serialised; nothing stored the 404 and a failing read the store failure; decidiq read first without
+        asking the local store, a failing lookup the store failure), seen red with the decidiq read dropped.
