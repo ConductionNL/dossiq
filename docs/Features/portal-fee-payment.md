@@ -41,7 +41,7 @@ signed `X-Portal-Subject` assertion and the body
 `{reference, amount, currency, description, returnUrl}`. Answers
 `201 {checkoutUrl, paymentIntentId, paymentRequestId}`, or 400 `invalid`,
 401, 403, 404 `not_found`, 409 `nothing_to_pay` or `payment_pending`, 503
-`payment_unavailable`. Spec: `openspec/changes/portal-fee-pay-action`.
+`payment_unavailable`. Spec: `openspec/specs/portal-contribution` (archived change `openspec/changes/archive/2026-11-29-portal-fee-pay-action`).
 
 The page the resident returns to after paying reads the state live through
 the action `feeStatus`: `POST /index.php/apps/dossiq/api/portal/fee/status`
