@@ -124,7 +124,7 @@ class ZrcCaseListsTest extends TestCase {
 		$zgw = $this->zgw(store: $store);
 
 		return new ZrcNestedController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
 		);

@@ -98,19 +98,25 @@ class ZrcNestedControllerTest extends TestCase {
 	 */
 	public function testEveryZakenRouteReachesAMethodOfItsController(): void {
 		$this->assertSame(
-			[
+			expected: [
 				'audittrailIndex', 'audittrailShow', 'zaakbesluitenIndex',
 				'zaakeigenschappenCreate', 'zaakeigenschappenDestroy', 'zaakeigenschappenIndex',
 				'zaakeigenschappenPatch', 'zaakeigenschappenShow', 'zaakeigenschappenUpdate',
 			],
-			$this->routedMethods(prefix: 'zrcNested')
+			actual: $this->routedMethods(prefix: 'zrcNested')
 		);
-		$this->assertSame($this->routedMethods(prefix: 'zrcNested'), $this->ownPublicMethods(class: ZrcNestedController::class));
 		$this->assertSame(
-			['create', 'destroy', 'index', 'patch', 'show', 'update', 'zoek'],
-			$this->routedMethods(prefix: 'zrc')
+			expected: $this->routedMethods(prefix: 'zrcNested'),
+			actual: $this->ownPublicMethods(class: ZrcNestedController::class)
 		);
-		$this->assertSame($this->routedMethods(prefix: 'zrc'), $this->ownPublicMethods(class: ZrcController::class));
+		$this->assertSame(
+			expected: ['create', 'destroy', 'index', 'patch', 'show', 'update', 'zoek'],
+			actual: $this->routedMethods(prefix: 'zrc')
+		);
+		$this->assertSame(
+			expected: $this->routedMethods(prefix: 'zrc'),
+			actual: $this->ownPublicMethods(class: ZrcController::class)
+		);
 	}//end testEveryZakenRouteReachesAMethodOfItsController()
 
 	/**
@@ -119,8 +125,8 @@ class ZrcNestedControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAuditTrailIsAnsweredForTheZakenRegister(): void {
-		$request = $this->createMock(IRequest::class);
-		$zgw = $this->createMock(ZgwService::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('validateJwtAuth')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
 		$entry = new JSONResponse(data: ['entry']);
@@ -133,14 +139,14 @@ class ZrcNestedControllerTest extends TestCase {
 			zaken: new ZrcController(
 				request: $request,
 				zgwService: $zgw,
-				l10n: $this->createMock(IL10N::class),
-				caseRelationService: $this->createMock(CaseRelationService::class),
-				statusEffects: $this->createMock(ZrcStatusEffects::class),
-				joinHoming: $this->createMock(DocumentJoinHoming::class),
+				l10n: $this->createMock(originalClassName: IL10N::class),
+				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
+				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
+				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 			),
 		);
 
-		$this->assertSame($list, $nested->audittrailIndex(resource: 'statussen', uuid: 's-1'));
-		$this->assertSame($entry, $nested->audittrailShow(resource: 'statussen', uuid: 's-1', auditUuid: 'a-1'));
+		$this->assertSame(expected: $list, actual: $nested->audittrailIndex(resource: 'statussen', uuid: 's-1'));
+		$this->assertSame(expected: $entry, actual: $nested->audittrailShow(resource: 'statussen', uuid: 's-1', auditUuid: 'a-1'));
 	}//end testTheAuditTrailIsAnsweredForTheZakenRegister()
 }//end class
