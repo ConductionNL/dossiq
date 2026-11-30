@@ -154,7 +154,8 @@ describe('no case-type-specific pages or menu entries', () => {
 		expect(view('subsidies').filters.caseType).toBe('b3c1a000-0000-4000-a000-0000000005ab')
 		expect(subsidie.pages.map((page) => page.id)).toEqual(['SubsidieDetail', 'Terugvorderingen'])
 		expect(subsidie.menu).toBeUndefined()
-		expect(routes).toMatch(/path: '\/subsidies',\n\t\tredirect: \{ name: 'Cases', query: \{ savedView: 'default:subsidies' \} \}/)
+		// viewOfCases keeps a deep link's query; retiredListAddressesKeepTheirQuery.spec.js drives it.
+		expect(routes).toMatch(/path: '\/subsidies',\n\t\tredirect: viewOfCases\('default:subsidies'\)/)
 	})
 
 	it('names no removed entry in either profile', () => {

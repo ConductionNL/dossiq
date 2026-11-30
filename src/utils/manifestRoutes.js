@@ -21,6 +21,22 @@ import { caseIdByReference } from '../services/caseByReference.js'
 import { currentPermissions, permits } from './permissions.js'
 
 /**
+ * A redirect onto the case list in one of its saved views, carrying the query.
+ *
+ * An old list address deep-linked WITH a filter (`/queue?caseType=…`,
+ * `/queue?title=…`) used to arrive on the view with the filter dropped, so the
+ * link showed the whole view instead of the slice it named. The incoming
+ * query is kept, and the view is the one the old address stood for.
+ *
+ * @param {string} savedView The view, such as `default:team-queue`.
+ * @return {function(object): object} The redirect.
+ * @spec openspec/specs/add-work-queue/spec.md
+ */
+export function viewOfCases(savedView) {
+	return (to) => ({ name: 'Cases', query: { ...(to?.query ?? {}), savedView } })
+}
+
+/**
  * Addresses of retired pages, each sent on to the page that replaced it, so a
  * bookmark lands where the feature now lives instead of on the dashboard.
  *
@@ -38,19 +54,19 @@ export const RETIRED_ROUTES = [
 	// Lists that became views of the case list (Ruben, 19 October 2026).
 	{
 		path: '/my-work',
-		redirect: { name: 'Cases', query: { savedView: 'default:my-work' } },
+		redirect: viewOfCases('default:my-work'),
 	},
 	{
 		path: '/queue',
-		redirect: { name: 'Cases', query: { savedView: 'default:team-queue' } },
+		redirect: viewOfCases('default:team-queue'),
 	},
 	{
 		path: '/privacy/requests',
-		redirect: { name: 'Cases', query: { savedView: 'default:data-subject-requests' } },
+		redirect: viewOfCases('default:data-subject-requests'),
 	},
 	{
 		path: '/subsidies',
-		redirect: { name: 'Cases', query: { savedView: 'default:subsidies' } },
+		redirect: viewOfCases('default:subsidies'),
 	},
 	// The sub-case pages; a sub-case is a case, listed on its parent's Related
 	// tab. The hash opens that tab (CnTabsWidget reads the tab id from it).
