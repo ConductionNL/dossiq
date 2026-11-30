@@ -3280,6 +3280,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         before-save refusal with nothing saved and an after-save refusal after the save; a saved zaak announced and
         answered 201 with its related zaken; a saved join answers its relation and is linked to the zaak and
         informatieobject it was sent, seen red with the link dropped) and `ZrcCreateEffectsTest` (3).
+  - [x] 8dr1 `DrcController` (1: TooManyPublicMethods, 13 public methods with the constructor against phpmd's 10;
+        its reason said one per route of the Documenten API). The four routes that act on the file of an
+        enkelvoudiginformatieobject leave it for their own controller, `DrcFileController` (`drcFile#*` in
+        `appinfo/routes.php`, same URLs, verbs, rate limits and auth attributes): `download`, `lock`, `unlock` and
+        `uploadChunk` (the upload in parts), with `authorisedObjectService()`, which nothing else in DrcController used.
+        It builds its own `DrcDocumentActs`, as DrcController does. DrcController keeps `index`, `create`, `show`,
+        `update`, `patch`, `destroy` and the two audit trail routes: 9 public methods with the constructor, so the
+        suppression goes (phpmd.suppressWarnings 157 to 156). 560 lines to 423. Bodies moved unchanged.
+        Characterisation, green on the old controller first and with the same counts after:
+        `DrcDownloadLockContractTest` (7), `DrcControllerContractTest` (11), `DrcControllerCoverageTest` (43) and
+        `DrcFlatListAuditAndLockFallbackTest` (10); they now reach the four routes through the file controller built
+        over the same collaborators (the two helper-built suites share one argument builder), no assertion changed.
+        The rate-limit and middleware tests list the new controller. Own test:
+        `tests/Unit/Controller/DrcFileControllerTest` (2: every `drc#` and `drcFile#` route names a public method of its
+        controller and every public method is routed, seen red with a route left on `drc#`; every file route answers
+        the token refusal before it reads the store).
   - [x] 8zg6 `ZgwService` (the same four class-level suppressions; 1,534 lines). The stored object an update or delete
         acts on leaves it: read in decidiq first when it holds the route's besluiten (REQ-BRC-023), else in the
         mapping's register and schema and serialised; a failing read the store failure answer for the operation,
