@@ -218,7 +218,7 @@ class TakeBackWindow implements TakeBackWindowInterface {
 				'offsetUnit'     => 'hours',
 				'notifyRole'     => [],
 				'escalateToRole' => [],
-				'priority'       => 'normal',
+				'priority'       => 'medium',
 				'message'        => 'zaak-teruggenomen',
 				'openIncident'   => false,
 			],

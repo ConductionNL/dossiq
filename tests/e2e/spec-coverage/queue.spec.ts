@@ -46,6 +46,18 @@ import {
 } from '../helpers/fixtures.ts'
 import { PAGE_LOAD } from '../helpers/nav.ts'
 
+/**
+ * The rows of the page's OWN list, never a side card's.
+ *
+ * The board look (DqTeamwachtrij) draws the queue as object rows, and its side
+ * panel holds a table of its own ("Work queue by case type", team-wide counts
+ * that do not follow the list's filters). A bare `table tbody tr` counted that
+ * card's rows as queue rows. The Cases index draws a table: its rows count, as
+ * long as the table is not inside the side panel.
+ */
+const MAIN_TABLE = '[data-testid="cn-index-page"] table:not([data-testid="cn-index-page-side-panel"] *)'
+const MAIN_ROWS = `[data-testid="cn-index-page"] .cn-object-list__item, ${MAIN_TABLE} tbody tr`
+
 let api: APIRequestContext
 let token: string
 let caseTypeId: string
@@ -247,9 +259,9 @@ test.describe('Queue', () => {
 			// count: `cn-page` becomes visible while the table is still fetching, so
 			// counting on that signal alone reads 0 from a page about to render.
 			await expect(
-				page.locator('.cn-index-page__empty, table tbody tr').first(),
+				page.locator(`.cn-index-page__empty, ${MAIN_ROWS}`).first(),
 			).toBeVisible({ timeout: 60_000 })
-			return await page.locator('table tbody tr').count()
+			return await page.locator(MAIN_ROWS).count()
 		}
 
 		expect(
@@ -299,13 +311,17 @@ test.describe('Queue', () => {
 			"the empty state carries the queue's own sentence, from the manifest",
 		).toContainText('Nothing is waiting')
 		await expect(
-			page.locator('table'),
+			page.locator(MAIN_ROWS),
+			'an empty queue must not render rows',
+		).toHaveCount(0)
+		await expect(
+			page.locator(MAIN_TABLE),
 			'an empty queue must not render a bare table',
 		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/add-work-queue/spec.md#the-queue-narrows-by-case-type
-	test('the case-type sidebar narrows the queue to that case type', async ({
+	test('the case-type chips narrow the queue to that case type', async ({
 		page,
 	}) => {
 		// 🔴 COUNT ONLY ONCE THE LIST HAS ANSWERED. A baseline read the moment the
@@ -323,22 +339,51 @@ test.describe('Queue', () => {
 			'the queue page must fetch its list',
 		)
 		await expect(
-			page.locator('.cn-index-page__empty, table tbody tr').first(),
+			page.locator(`.cn-index-page__empty, ${MAIN_ROWS}`).first(),
 			'the queue must answer before a case type is picked',
 		).toBeVisible({ timeout: 30_000 })
 
-		// The folder sidebar is the same control the Cases index carries. The
-		// entry for the fixture's own case type is picked by NAME, so the test
-		// knows which rows it should get back; `nth(1)` used to pick whatever
-		// sat second, and the whole assertion was wrapped in a count guard that
-		// passed silently when the sidebar was empty.
-		const entry = page
-			.locator('[data-testid="cn-folder-sidebar"] li, .cn-folder-sidebar li')
-			.filter({ hasText: caseTypeName })
-			.first()
+		// The board (DqTeamwachtrij) narrows the queue with the case-type chips
+		// on the toolbar row ("All types", then one chip per case type with
+		// waiting work), not with the Cases index's folder sidebar: the view sets
+		// `folderSidebar: null`. The chip for the fixture's own case type is
+		// picked by NAME, so the test knows which rows it should get back. Chips
+		// that do not fit the row move behind "N more filters"
+		// (`cn-quick-filter-more`), so the chip is looked for in both places.
+		// A case type's title is multilingual and the chip shows it in the
+		// page's language ("Environmental permit" on an English page), while
+		// the fixture read it without one ("Omgevingsvergunning"); so the label
+		// is read again in the language the page is drawn in.
+		const language = await page.evaluate(() => document.documentElement.lang || navigator.language)
+		const labelled = await api.get(
+			`/index.php/apps/openregister/api/v1/objects/dossiq/caseType/${caseTypeId}`,
+			{ headers: { 'Accept-Language': language, 'OCS-APIRequest': 'true' } },
+		)
+		const chipLabel = labelled.ok()
+			? String((await labelled.json()).title ?? caseTypeName)
+			: caseTypeName
+		const inline = page
+			.getByRole('group', { name: 'Quick filters' })
+			.getByRole('button')
+			.filter({ hasText: chipLabel })
+		const more = page.locator('[data-testid="cn-quick-filter-more"]')
+		await expect
+			.poll(async () => (await inline.count()) + (await more.count()), {
+				message: `the case-type chips must offer the case type "${caseTypeName}"`,
+				timeout: 30_000,
+			})
+			.toBeGreaterThan(0)
+		let entry = inline.first()
+		if ((await inline.count()) === 0) {
+			await more.first().click()
+			entry = page
+				.locator('[data-testid="cn-quick-filter-more-item"]')
+				.filter({ hasText: chipLabel })
+				.first()
+		}
 		await expect(
 			entry,
-			`the folder sidebar must offer the case type "${caseTypeName}"`,
+			`the case-type chips must offer the case type "${chipLabel}"`,
 		).toBeVisible({ timeout: 30_000 })
 
 		answers.length = 0

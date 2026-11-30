@@ -196,7 +196,7 @@ class StatusDwellTimer {
 				'offsetUnit' => TermijnTimerService::UNIT_BUSINESS_DAYS,
 				'notifyRole' => ['handler'],
 				'escalateToRole' => [],
-				'priority' => 'normal',
+				'priority' => 'medium',
 				'message' => self::BREACH_MESSAGE,
 				'openIncident' => false,
 			],

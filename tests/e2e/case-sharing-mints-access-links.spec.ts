@@ -40,6 +40,7 @@ import {
 	ensureCaseType,
 	getRequestToken,
 	objectId,
+	REGISTER,
 	RUN_PREFIX,
 	seedCase,
 } from './helpers/fixtures.ts'
@@ -52,6 +53,9 @@ const SHARES = '/index.php/apps/dossiq/api/shares'
 const LINKS = '/index.php/apps/dossiq/api/access-links'
 
 /** OpenRegister's holder-facing link surface, as #3817 published it. */
+/** OpenRegister's object read, for the handler's own view of the case. */
+const OR_OBJECTS = `/index.php/apps/openregister/api/objects/${REGISTER}/case`
+
 const PUBLIC_LINKS = '/index.php/apps/openregister/api/public/links'
 
 /** The `@self` keys OpenRegister publishes through a link. */
@@ -155,7 +159,14 @@ test.describe('A case share is an access link', () => {
 		expect(served.link.capabilities).toContain('comment')
 	})
 
-	// @e2e case-share-via-shares-leaf::the-preview-carries-no-case-internals
+	// Not a citation of the-preview-carries-no-case-internals, which the spec
+	// leaves to CaseAccessLinkServiceTest::testPreviewDropsSelfInternals. Its
+	// AND names the published date, and OpenRegister leaves `published` out of
+	// `@self` while it is null. This suite has no route that publishes a case,
+	// so it cannot stage the date (measured 2026-11-30: the preview carried
+	// id, name, description, summary, register, schema, created, updated). The
+	// unit fixture can, so the scenario stays there. This test still proves
+	// the strip on a real case, and that the id and name survive it.
 	//
 	// Asserted over the keys that came back rather than over a fixed list, so
 	// a key OpenRegister starts publishing tomorrow fails this rather than
@@ -178,6 +189,21 @@ test.describe('A case share is an access link', () => {
 			{ headers: { requesttoken: token } },
 		)
 
+		// The GIVEN first: the case as the handler reads it does carry the
+		// internals, so their absence below is the strip and not a case that
+		// never had them.
+		const handlerRead = await api.get(`${OR_OBJECTS}/${caseId}`, {
+			headers: { requesttoken: token },
+		})
+		expect(handlerRead.status(), await handlerRead.text()).toBe(200)
+		const internal = (await handlerRead.json())['@self'] ?? {}
+		for (const key of ['owner', 'organisation']) {
+			expect(
+				internal[key] ?? null,
+				`the handler's own read of the case must carry @self.${key}, or its absence from the preview proves nothing`,
+			).not.toBeNull()
+		}
+
 		expect(preview.status(), await preview.text()).toBe(200)
 		const self = (await preview.json()).preview.subject['@self'] ?? {}
 
@@ -187,6 +213,17 @@ test.describe('A case share is an access link', () => {
 				`@self carried ${key} to a holder`,
 			).toContain(key)
 		}
+		for (const key of ['owner', 'organisation', 'folder', 'groups']) {
+			expect(self, `@self carried ${key} to a holder`).not.toHaveProperty(key)
+		}
+
+		// The AND: the strip keeps what a holder needs to know what they are
+		// reading. A preview stripped to nothing passes every check above.
+		// OpenRegister publishes the uuid as `id`, measured 2026-11-30.
+		expect(self.id, 'the preview must still name the case it opens').toBe(caseId)
+		expect(self.name, 'the preview must still carry the name').toBe(
+			`${RUN_PREFIX} shared by link`,
+		)
 	})
 
 	// @e2e case-share-via-shares-leaf::the-handler-sees-the-state-of-every-link

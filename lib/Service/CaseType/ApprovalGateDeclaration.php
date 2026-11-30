@@ -84,7 +84,7 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 *
-	 * @return array<int, array{act: string, decisionType: string, label: string}> The active gates.
+	 * @return array<int, array{act: string, decisionType: string, label: string, governanceBody: string}> The active gates.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
@@ -107,6 +107,7 @@ final class ApprovalGateDeclaration {
 				'act' => $act,
 				'decisionType' => $decisionType,
 				'label' => $label,
+				'governanceBody' => trim((string)($row['governanceBody'] ?? '')),
 			];
 		}//end foreach
 
@@ -123,7 +124,7 @@ final class ApprovalGateDeclaration {
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 * @param string               $act      The act being asked about.
 	 *
-	 * @return array{act: string, decisionType: string, label: string}|array{} The gate, or [].
+	 * @return array{act: string, decisionType: string, label: string, governanceBody: string}|array{} The gate, or [].
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
