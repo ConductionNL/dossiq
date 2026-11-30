@@ -1,9 +1,33 @@
 # admin-data-access Specification
 
 ## Purpose
-What dossiq does for admin data access. The requirements were first written by the change `privacy-and-social-domain-groups` (archived 2026-10-30 under `openspec/changes/archive/2026-10-30-privacy-and-social-domain-groups/`) and cover: Privacy officers MUST read and handle data breaches; Social-domain staff MUST own the social-domain records; The role groups MUST be provisioned.
+What dossiq does for admin data access. The requirements were first written by the changes `admin-data-access` (archived 2026-11-30 under `openspec/changes/archive/2026-11-30-admin-data-access/`) and `privacy-and-social-domain-groups` (archived 2026-10-30 under `openspec/changes/archive/2026-10-30-privacy-and-social-domain-groups/`) and cover: The records behind admin-only pages MUST carry their own authorization; Privacy officers MUST read and handle data breaches; Social-domain staff MUST own the social-domain records; The role groups MUST be provisioned.
 
 ## Requirements
+
+### Requirement: The records behind admin-only pages MUST carry their own authorization
+
+avgIncident, supplierUser, tenantUser, tenantMandate and tenantBillingEvent SHALL each declare a schema-level authorization block, so the register block that grants every member of staff does not reach them. No verb SHALL be granted to `public` or `authenticated`, and update and delete SHALL be limited to admin and beheerders, with the background service account where a job writes and the role group that owns the record (`dossiq-privacy` for avgIncident, below).
+
+#### Scenario: A member of staff reads supplier accounts
+
+- **GIVEN** a user in `dossiq-medewerkers` who is not in `admin` or `beheerders`
+- **WHEN** they request the supplierUser objects from OpenRegister
+- **THEN** OpenRegister refuses the read
+
+#### Scenario: A member of staff reports a data breach
+
+- **GIVEN** a user in `dossiq-medewerkers`
+- **WHEN** they create an avgIncident
+- **THEN** OpenRegister accepts it
+- **AND** that user cannot read the list of breaches
+
+#### Scenario: The mandate check reads as the signed-in user
+
+- **GIVEN** a member of staff working in a tenant
+- **WHEN** MandateValidationMiddleware reads their tenantUser and tenantMandate rows
+- **THEN** the read is allowed
+- **AND** the same user cannot change those rows
 
 ### Requirement: Privacy officers MUST read and handle data breaches
 
