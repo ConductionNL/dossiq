@@ -297,7 +297,7 @@ class ZipManifestBuilderTest extends TestCase {
 			documentService: $documents,
 			accessGuard: $this->guard,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			rootFolder: $root
+			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root)
 		);
 		$docs = [
 			['id' => 'inf-1', 'fileName' => 'aanvraag.pdf', 'fileId' => 42, 'vertrouwelijkheidaanduiding' => 'openbaar'],
@@ -343,8 +343,7 @@ class ZipManifestBuilderTest extends TestCase {
 			documentService: $documents,
 			accessGuard: $this->guard,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			rootFolder: $root,
-			mountCache: $mountCache
+			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root, mountCache: $mountCache)
 		);
 		$docs = [
 			['id' => 'inf-1', 'fileName' => 'zip-1.pdf', 'fileId' => 42, 'vertrouwelijkheidaanduiding' => 'openbaar'],
