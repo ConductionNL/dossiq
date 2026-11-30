@@ -141,7 +141,13 @@ final class RecordedReportReadTest extends TestCase {
 		$report = $this->createMock(originalClassName: WooThroughputReportInterface::class);
 		$report->expects($this->exactly(count: 2))->method('forPeriod')
 			->willReturnCallback(
-				static fn (string $from, string $to, array $without = []): array => ($without === ['case-gone'] ? self::REPORT : $withGone)
+				static function (string $from, string $to, array $without = []) use ($withGone): array {
+					if ($without === ['case-gone']) {
+						return self::REPORT;
+					}
+
+					return $withGone;
+				}
 			);
 		$readLog = $this->createMock(originalClassName: WooReportReadLogInterface::class);
 		$readLog->expects($this->once())->method('recordThroughputRead')
@@ -171,7 +177,7 @@ final class RecordedReportReadTest extends TestCase {
 			->willReturnCallback(
 				static function (string $readerId, array $scope, array $caseIds) use (&$calls): array {
 					$calls[] = $caseIds;
-					return ['written' => 1, 'gone' => (in_array('case-gone', $caseIds, true) ? ['case-gone'] : [])];
+					return ['written' => 1, 'gone' => array_values(array_intersect($caseIds, ['case-gone']))];
 				}
 			);
 		$reads = new RecordedReportRead(report: $report, readLog: $readLog);

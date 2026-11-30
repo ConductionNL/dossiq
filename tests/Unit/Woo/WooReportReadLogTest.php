@@ -78,7 +78,7 @@ class WooReportReadLogTest extends TestCase {
 			caseIds: ['case-x', 'case-y', 'case-x', '']
 		);
 
-		$this->assertSame(['written' => 2, 'gone' => []], $written);
+		$this->assertSame(expected: ['written' => 2, 'gone' => []], actual: $written);
 		$this->assertSame(['case-x', 'case-y'], array_column($trail->rows, 'object'));
 		foreach ($trail->rows as $row) {
 			$this->assertSame(WooReportReadLog::ACTION_THROUGHPUT, $row['action']);
@@ -96,8 +96,8 @@ class WooReportReadLogTest extends TestCase {
 	 */
 	public function testAReadOfNoCaseWritesNothing(): void {
 		$this->assertSame(
-			['written' => 0, 'gone' => []],
-			$this->readLog(trail: null)->recordThroughputRead(readerId: 'lead', scope: ['case' => 'x'], caseIds: [])
+			expected: ['written' => 0, 'gone' => []],
+			actual: $this->readLog(trail: null)->recordThroughputRead(readerId: 'lead', scope: ['case' => 'x'], caseIds: [])
 		);
 	}//end testAReadOfNoCaseWritesNothing()
 
@@ -138,7 +138,7 @@ class WooReportReadLogTest extends TestCase {
 			caseIds: ['case-x', 'case-gone']
 		);
 
-		$this->assertSame(['written' => 1, 'gone' => ['case-gone']], $record);
-		$this->assertSame(['case-x'], array_column($trail->rows, 'object'));
+		$this->assertSame(expected: ['written' => 1, 'gone' => ['case-gone']], actual: $record);
+		$this->assertSame(expected: ['case-x'], actual: array_column($trail->rows, 'object'));
 	}//end testAGoneCaseGetsNoEntryAndIsNamedBack()
 }//end class

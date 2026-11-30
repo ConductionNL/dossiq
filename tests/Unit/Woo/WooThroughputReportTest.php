@@ -173,11 +173,11 @@ class WooThroughputReportTest extends TestCase {
 
 		$report = $this->report()->forPeriod(from: '2026-11-10', to: '2026-11-12', without: ['case-gone']);
 
-		$this->assertSame(['case-x'], $report['cases']);
-		$this->assertCount(1, $report['rows']);
-		$this->assertSame('reviewer-a', $report['rows'][0]['reviewer']);
-		$this->assertSame(1, $report['rows'][0]['total']);
-		$this->assertSame([], $this->report()->forCase(caseId: 'case-gone', without: ['case-gone'])['rows']);
+		$this->assertSame(expected: ['case-x'], actual: $report['cases']);
+		$this->assertCount(expectedCount: 1, haystack: $report['rows']);
+		$this->assertSame(expected: 'reviewer-a', actual: $report['rows'][0]['reviewer']);
+		$this->assertSame(expected: 1, actual: $report['rows'][0]['total']);
+		$this->assertSame(expected: [], actual: $this->report()->forCase(caseId: 'case-gone', without: ['case-gone'])['rows']);
 	}//end testTheAssessmentsOfAGoneCaseAreLeftOut()
 
 	/**
