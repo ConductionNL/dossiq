@@ -16,11 +16,14 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CaseReadStateTriggersListener;
 use OCA\Dossiq\Listener\CaseSchemaVocabularyListener;
 use OCA\Dossiq\Listener\PersonLinkListener;
+use OCA\Dossiq\Listener\RoleGenericRoleStampListener;
 use OCA\Dossiq\Listener\RoleRowPartyLinkListener;
 use OCA\Dossiq\Listener\RoleTypeVocabularyListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Event\PersonLinkedEvent;
 use OCA\OpenRegister\Event\PersonLinkUpdatedEvent;
 use OCA\OpenRegister\Event\PersonUnlinkedEvent;
@@ -62,6 +65,14 @@ class PersonListenerRegistrar {
 	];
 
 	/**
+	 * The pre-persist events on which a role row takes its role type's generic role.
+	 */
+	public const ROLE_ROW_SAVE_EVENTS = [
+		ObjectCreatingEvent::class,
+		ObjectUpdatingEvent::class,
+	];
+
+	/**
 	 * Register the person-link listener for all three, and the vocabulary
 	 * listener for every role type save and delete.
 	 *
@@ -71,6 +82,7 @@ class PersonListenerRegistrar {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach (self::PERSON_EVENTS as $event) {
@@ -84,6 +96,12 @@ class PersonListenerRegistrar {
 		// The other direction: a role row saved on a case links the party it names (REQ-ROLE-008).
 		foreach (self::ROLE_ROW_EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: RoleRowPartyLinkListener::class);
+		}
+
+		// A role row carries its role type's generic role, so the portal's
+		// shared-cases join can filter on the row itself (REQ-PORTAL-031).
+		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
+			$context->registerEventListener(event: $event, listener: RoleGenericRoleStampListener::class);
 		}
 
 		// A register import rewrites the case schema's link roles to the generic ones; this puts the role types back.
