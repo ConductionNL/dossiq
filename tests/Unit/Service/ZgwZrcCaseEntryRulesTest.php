@@ -146,18 +146,18 @@ class ZgwZrcCaseEntryRulesTest extends TestCase {
 		$concept = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
 		$this->assertFalse($concept['valid']);
 		$this->assertSame(400, $concept['status']);
-		$this->assertSame('Zaaktype is nog in concept.', $concept['detail']);
-		$this->assertSame('zaaktype', $concept['invalidParams'][0]['name']);
+		$this->assertSame(expected: 'Zaaktype is nog in concept.', actual: $concept['detail']);
+		$this->assertSame(expected: 'zaaktype', actual: $concept['invalidParams'][0]['name']);
 
 		$failing = $this->buildService(caseType: new \RuntimeException('gone'))->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
-		$this->assertSame('De zaaktype URL is ongeldig.', $failing['detail']);
+		$this->assertSame(expected: 'De zaaktype URL is ongeldig.', actual: $failing['detail']);
 
 		$notAUrl = $this->buildService(caseType: ['id' => self::TYPE_UUID, 'isDraft' => false])->rulesZakenCreate(['zaaktype' => 'zaaktype-7']);
-		$this->assertSame('De zaaktype URL is ongeldig.', $notAUrl['detail']);
+		$this->assertSame(expected: 'De zaaktype URL is ongeldig.', actual: $notAUrl['detail']);
 
 		// A body already in the stored names (`caseType`) is still checked.
 		$stored = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['caseType' => self::TYPE_URL]);
-		$this->assertSame('Zaaktype is nog in concept.', $stored['detail']);
+		$this->assertSame(expected: 'Zaaktype is nog in concept.', actual: $stored['detail']);
 	}//end testCreateRefusesAnUnusableZaaktype()
 
 	/**

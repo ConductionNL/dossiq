@@ -169,8 +169,11 @@ class ZgwZrcZaakinformatieobjectRulesTest extends TestCase {
 
 		// The request speaks ZGW (`zaak`); the stored row says `case`.
 		$this->assertFalse($result['valid']);
-		$this->assertSame('Het veld zaak mag niet gewijzigd worden.', $result['detail']);
-		$this->assertSame(['name' => 'zaak', 'code' => 'wijzigen-niet-toegelaten', 'reason' => 'Het veld zaak mag niet gewijzigd worden.'], $result['invalidParams'][0]);
+		$this->assertSame(expected: 'Het veld zaak mag niet gewijzigd worden.', actual: $result['detail']);
+		$this->assertSame(
+			expected: ['name' => 'zaak', 'code' => 'wijzigen-niet-toegelaten', 'reason' => 'Het veld zaak mag niet gewijzigd worden.'],
+			actual: $result['invalidParams'][0]
+		);
 	}//end testAnUpdateMayNotMoveToAnotherCase()
 
 	public function testAPatchMayNotMoveToAnotherDocumentStoredUnderDocument(): void {

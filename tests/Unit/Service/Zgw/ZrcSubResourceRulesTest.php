@@ -102,7 +102,8 @@ class ZrcSubResourceRulesTest extends TestCase {
 	public function testAZgwBodyNamesItsZaakZaak(string $rule, string $field, string $schemaKey): void {
 		$body  = ['zaak' => 'http://example.com/zaken/' . self::ZAAK, $field => 'http://example.com/types/' . self::TYPE];
 		$zaak  = [self::ZAAK . '@schema:case_schema' => ['caseType' => 'http://example.com/zaaktypen/' . self::ZAAKTYPE]];
-		$rules = $this->ruleGroup(class: ZrcSubResourceRules::class, objects: $zaak + [self::TYPE . '@schema:' . $schemaKey => ['caseType' => self::OTHER]]);
+		$types = [self::TYPE . '@schema:' . $schemaKey => ['caseType' => self::OTHER]];
+		$rules = $this->ruleGroup(class: ZrcSubResourceRules::class, objects: $zaak + $types);
 
 		$refused = $rules->{$rule}($body);
 
