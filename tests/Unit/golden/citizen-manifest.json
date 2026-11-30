@@ -967,7 +967,8 @@
                     "wooPublicationUrl",
                     "termNote",
                     "legalDecisionDate",
-                    "resultLink"
+                    "resultLink",
+                    "plannedDecisionDate"
                 ],
                 "columns": [
                     {
@@ -2313,7 +2314,8 @@
                     "wooPublicationUrl",
                     "termNote",
                     "legalDecisionDate",
-                    "resultLink"
+                    "resultLink",
+                    "plannedDecisionDate"
                 ],
                 "columns": [
                     {
