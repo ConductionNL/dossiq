@@ -7,7 +7,7 @@
  * (src/dialogs/CasePublishDialog.vue): when it reads, the request it makes,
  * the count per classification, and when it says it cannot.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md
  */
 
 import axios from '@nextcloud/axios'

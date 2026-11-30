@@ -227,7 +227,7 @@ test.describe('A blind second review of a Woo request', () => {
 		await Promise.all([admin?.dispose(), first?.dispose(), second?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-another-reviewer-s-assessment
+	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-another-reviewer-s-assessment
 	test('the second reviewer gets all ten documents, four of them assessed and unreadable (REQ-WSA-004)', async () => {
 		const read = await second.get(caseRoute(caseId, '/document-assessments'))
 		expect(read.status(), 'the batch reviewer may read the case').toBe(200)

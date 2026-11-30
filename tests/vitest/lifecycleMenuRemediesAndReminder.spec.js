@@ -7,7 +7,7 @@
  * ("Bezwaar registreren"), shown or refused with the server's sentence, and
  * Suspend offers to remind the requester when the case type sets reminders.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
