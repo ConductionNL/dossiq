@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Controller\AiSettingsController;
 use OCA\Dossiq\Controller\BackgroundServiceAccountController;
+use OCA\Dossiq\Controller\CaseEmailMatchController;
 use OCA\Dossiq\Controller\EmailSettingsController;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\StoreController;
@@ -109,6 +110,7 @@ class AdminSettingsReadsTest extends TestCase {
 				BackgroundServiceAccountController::class => $this->controller(new JSONResponse(['userId' => 'svc'])),
 				WidgetAudienceController::class => $this->controller(new JSONResponse(['audiences' => []])),
 				EmailSettingsController::class => $this->controller(new JSONResponse(['email_transport' => 'smtp'])),
+				CaseEmailMatchController::class => $this->controller(new JSONResponse(['email_case_matching_enabled' => 'no'])),
 				AiSettingsController::class => $this->controller(new JSONResponse(['settings' => ['enabled' => false]])),
 				StoreController::class => $this->controller(new JSONResponse(['sources' => []])),
 			]

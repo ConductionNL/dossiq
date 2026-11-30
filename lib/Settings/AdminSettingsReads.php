@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Settings;
 
 use OCA\Dossiq\Controller\AiSettingsController;
 use OCA\Dossiq\Controller\BackgroundServiceAccountController;
+use OCA\Dossiq\Controller\CaseEmailMatchController;
 use OCA\Dossiq\Controller\EmailSettingsController;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\StoreController;
@@ -64,6 +65,8 @@ class AdminSettingsReads {
 		'/apps/dossiq/api/settings/background-service-account' => [BackgroundServiceAccountController::class, 'show'],
 		'/apps/dossiq/api/settings/widget-audience' => [WidgetAudienceController::class, 'show'],
 		'/apps/dossiq/api/settings/email' => [EmailSettingsController::class, 'getSettings'],
+		'/apps/dossiq/api/settings/email/mail-accounts' => [EmailSettingsController::class, 'mailAccounts'],
+		'/apps/dossiq/api/settings/email-case-matching/instance' => [CaseEmailMatchController::class, 'getInstanceSettings'],
 		'/apps/dossiq/api/ai/settings' => [AiSettingsController::class, 'getSettings'],
 		'/apps/dossiq/api/store/settings' => [StoreController::class, 'getSettings'],
 	];
