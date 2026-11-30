@@ -115,10 +115,15 @@ delta specs and validates strictly.
         whose photo gate needs a photo is refused until the portal action
         carries uploads. Tests: `ExternalInspectionRunServiceTest`,
         `ExternalInspectionRunControllerTest`, `PortalInspectionControllerTest`,
-        the inspector case of `PortalContributionProviderTest`. Left open:
-        portaliq has no checklist field type, so its generic form cannot yet
-        render one answer per item; the collections and `submitChecklistRun`
-        retire in step 5.
+        the inspector case of `PortalContributionProviderTest`. The
+        collections and `submitChecklistRun` retire in step 5. One answer per
+        item (30 Nov 2026): the task also carries `metadata.checklist`
+        (`{field: responses, items: [{itemId, label, kind, required,
+        choices?, helpText?}]}`, `ChecklistTaskItems`, kinds yes_no_na,
+        number, choice, text; weights and photo gates stay in dossiq), which
+        portaliq draws as one answer per item (portaliq change
+        a-task-opens-the-app-action-that-completes-it 2.1). Tests:
+        `ChecklistTaskItemsTest`, `ExternalInspectionRunServiceTest`.
   - [ ] 4.4 Live pass (decision 139).
     - 29 Nov 2026, sandbox (NC 34.0.6, PostgreSQL 16, OpenRegister main 232b9774, dossiq development, VTH 1.4.1): `vth-inspection-result-authz.spec.ts` 5/7, then 7/7 after two app reds fixed in this PR: the template was read under the submitter's rights (the case's assignee outside every group got 422 "Unknown checklist template"), and `TaskService::complete(...)` no longer exists in OpenRegister (now `completeWithAnswer()` with a `TaskAnswer`). Not ticked: the offline leaf has not run on a device yet, and `packages/vth.spec.ts` "an administrator finds the six VTH case types, both handhaving routes and the checklists" is red before its checklist half: the case type page no longer names its flows by title (Versions shows the workflow descriptions only), which belongs to vth-workflow-templates.
 - [ ] 5 **Remove.** One release after step 4. Retire the six schemas and `checklistResult`, the

@@ -169,15 +169,21 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ### LoadDefaultZgwMappings Repair Step (4 suppressions)
 
-- [ ] **TASK-DECOMP-043**: Create `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json`, `catalogi_mappings.json`
-- [ ] **TASK-DECOMP-044**: Extract mapping loaders: `loadZaakMappings()`, `loadDocumentMappings()`, `loadBesluitMappings()`, `loadCatalogiMappings()` (REQ-DECOMP-10a)
-- [ ] **TASK-DECOMP-045**: Implement idempotent mapping updates using version field in JSON files (REQ-DECOMP-10c)
-- [ ] **TASK-DECOMP-046**: Verify LoadDefaultZgwMappings class length <=1000 lines
+- [x] **TASK-DECOMP-043**: Create `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json`, `catalogi_mappings.json`
+  - Built 2026-11-30: `lib/Settings/zgw_mappings/zaak_mappings.json`, `documents_mappings.json`, `besluit_mappings.json` and `catalogi_mappings.json` (`{"version": 1, "mappings": {<resource key>: <mapping>}}`), generated from the three constant classes `CaseResourceMappings`, `CatalogueResourceMappings` and `DocumentResourceMappings`, which are gone. Pinned by the unchanged `LoadDefaultZgwMappingsGoldenTest`: every resource's stored mapping and source setting is identical.
+- [x] **TASK-DECOMP-044**: Extract mapping loaders: `loadZaakMappings()`, `loadDocumentMappings()`, `loadBesluitMappings()`, `loadCatalogiMappings()` (REQ-DECOMP-10a)
+  - `Repair/Support/ZgwMappingFiles`: the four loaders, `byResource()` (order and schema setting stay in `DefaultMappingTables::SCHEMA_SETTINGS`), one read per process. `LoadDefaultZgwMappings::getDefaultMappings()` and `Zgw/ZgwStoredStringFields` read it. Own test: `ZgwMappingFilesTest` (5).
+- [x] **TASK-DECOMP-045**: Implement idempotent mapping updates using version field in JSON files (REQ-DECOMP-10c)
+  - `Repair/Support/ZgwDefaultMappings` (`forRegister()`, `reimportChanged()`) + `LoadDefaultZgwMappings::reimportChangedFiles()`: a file whose version differs from the one recorded in `zgw_default_mapping_versions` rewrites its resources by resource key (update, never a duplicate). A file with no recorded version is only recorded, so this release rewrites nothing on an existing instance. Tests: `ZgwDefaultMappingsTest` (4), two in `LoadDefaultZgwMappingsRunTest`.
+- [x] **TASK-DECOMP-046**: Verify LoadDefaultZgwMappings class length <=1000 lines
+  - 512 lines, no PHPMD suppression (the mapping data had already moved to the Support classes; now to the files).
 
 ### Single-Suppression Files (Coupling Reduction)
 
-- [ ] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
-- [ ] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+- [x] **TASK-DECOMP-047**: Extract `lib/Service/MappingTransformService.php` from ZgwMappingService (REQ-DECOMP-11a)
+  - Premise gone, measured 2026-11-30 on development: `ZgwMappingService` is 242 lines with no PHPMD suppression and no transformation logic left (it stores and reads mapping configs; the mapping data moved to `lib/Settings/zgw_mappings/` under 043). PHPMD reports nothing for it, so there is nothing for a `MappingTransformService` to take.
+- [x] **TASK-DECOMP-048**: Lazy-load rarely-used dependencies in ZgwDocumentService, NotificatieService, ZgwAuthMiddleware (REQ-DECOMP-11b)
+  - Premise gone, measured 2026-11-30 on development: `ZgwDocumentService` (457 lines), `NotificatieService` (441) and `ZgwAuthMiddleware` (433) carry no CouplingBetweenObjects suppression (the middleware keeps two UnusedFormalParameter ones the Middleware interface forces), and PHPMD with `phpmd.xml` reports nothing for any of them. No lazy loading needed.
 
 ### Verification Tasks (Priority 2)
 
@@ -190,7 +196,8 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 - [ ] **TASK-DOCS-001**: Update architecture documentation if handler/service patterns are novel
 - [ ] **TASK-DOCS-002**: Document FieldValidator, ZgwReferenceResolver, StatusTransitionValidator usage in code comments
-- [ ] **TASK-DOCS-003**: Add JSON schema for zgw_mappings files in `lib/Settings/zgw_mappings/README.md`
+- [x] **TASK-DOCS-003**: Add JSON schema for zgw_mappings files in `lib/Settings/zgw_mappings/README.md`
+  - `lib/Settings/zgw_mappings/README.md`: the files, their shape, and how a version change reaches installed instances.
 
 ## Final Acceptance
 
@@ -366,11 +373,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] `ZgwRulesBase::checkFieldUniqueness` (1): the per-hit match (including the coerced
         "000000000" / 0 / "" cases) is `storedValueMatches()`. Characterisation:
         `tests/Unit/Service/ZgwRulesBaseUniquenessTest.php` (4 tests, green before and after).
-  - [ ] LoadDefaultZgwMappings (2 method length + class length/complexity): NOT split. The
+  - [x] LoadDefaultZgwMappings (2 method length + class length/complexity): NOT split. The
         three long methods are mapping DATA (ZGW property templates per resource), not logic;
         cutting an array literal into pieces to pass a length rule hides nothing. Under decision 182
         the honest fix is to move the default mappings into a configuration file the repair step
         reads, which is a refactor-programme decision, not a decomposition slice. Left for that.
+        Done 2026-11-30 under TASK-DECOMP-043 to 046 (REQ-DECOMP-10 names the files): the data
+        is in `lib/Settings/zgw_mappings/`, the class carries no suppression.
   - [x] `ContactMomentService` (2: `mergeUpdate` CyclomaticComplexity and the class-level
         ExcessiveClassComplexity; #3563 has landed). What a contact moment may hold on create and
         on update moved to the new `lib/Service/Kcc/ContactMomentPayload.php` (`forCreate()`,

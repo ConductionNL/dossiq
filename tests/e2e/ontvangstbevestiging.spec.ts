@@ -51,6 +51,9 @@ import {
 	updateObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { occRunQueuedJobs } from './helpers/occ.ts'
+
+const ACKNOWLEDGEMENT_JOB = 'OCA\\Dossiq\\BackgroundJob\\AcknowledgementDispatchJob'
 
 /** The acknowledgement endpoints, which the case page's action also calls. */
 const DUTY = (id: string) => `/index.php/apps/dossiq/api/case/${id}/acknowledgement`
@@ -158,6 +161,11 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 		await expect
 			.poll(
 				async () => {
+					// The create listener queues AcknowledgementDispatchJob; a
+					// throwaway instance's cron runs minutes behind, so the job
+					// is run here (as forms-acknowledgement-follows-the-case-type
+					// does) rather than the test measuring the cron.
+					await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, id).catch(() => [])
 					const stored = await showObject(api, 'case', id)
 					return stored?.acknowledgementDuty?.status ?? 'pending'
 				},

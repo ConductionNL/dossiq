@@ -540,6 +540,10 @@
             "description": "The payment schedule of a case, for a reader of that case."
         },
         {
+            "name": "case-consent",
+            "description": "The consents recorded on a case: withdraw one."
+        },
+        {
             "name": "case-session",
             "description": "The declared sessions of a case: read them, and plan one."
         },
@@ -10583,6 +10587,69 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/consents/{consentId}/withdraw": {
+            "post": {
+                "operationId": "case-consent-withdraw",
+                "summary": "Withdraw a consent recorded on the case",
+                "description": "Withdraws one consent of the case for the signed-in user: `withdrawn` is set and `validTo` moves to today when it ran later or not at all. OpenRegister decides whether the user may read and change the consent. A consent of another case answers 404, a consent with `withdrawalPossible: false` answers 409. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-consent"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "consentId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The consent UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The consent was withdrawn (or already was).",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"

@@ -2,7 +2,7 @@
   "id": "bezwaar-beroep",
   "title": "Bezwaar en beroep",
   "summary": "Case type with hearing, advisory committee, 6-week term and the decision on objection.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "requires": [],
   "parts": [
     "case-type",
