@@ -22448,7 +22448,7 @@
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
 				"state": "specified",
-				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Subsidie with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
+				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Grant with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/subsidieverlening-keten",

@@ -363,12 +363,12 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 |---|---:|---|---|---|---|
 | `Controller/SubsidieController.php` | 389 | Controller exposing the subsidy lifecycle endpoints. | procedure logic | C26 case type + flow (no code) | case definition package |
 | `Controller/SubsidieRegisterController.php` | 203 | Public subsidieregister feed controller. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
-| `Service/Subsidie/BeschikkingService.php` | 319 | Grant-decision drafting, validation, signing and publication. | procedure logic | C03 decision document | dossiq decision-document core |
-| `Service/Subsidie/BewijsstukService.php` | 251 | Evidence document upload, retention, hashing and immutability. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
-| `Service/Subsidie/StaatssteunClassifier.php` | 169 | Pure EU state-aid classification helpers. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Subsidie/SubsidieRegisterExporter.php` | 127 | Wet open overheid subsidieregister feed builder. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
-| `Service/Subsidie/SubsidieService.php` | 473 | Core subsidy lifecycle service. | procedure logic | C26 case type + flow (no code) | case definition package |
-| `Service/Subsidie/TussenrapportageService.php` | 288 | Interim-report cadence, termijn binding and approval. | procedure logic | C20 periodic obligation | dossiq Obligations core |
+| `Service/Grant/GrantDecisionService.php` | 319 | Grant-decision drafting, validation, signing and publication. | procedure logic | C03 decision document | dossiq decision-document core |
+| `Service/Grant/BewijsstukService.php` | 251 | Evidence document upload, retention, hashing and immutability. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
+| `Service/Grant/StaatssteunClassifier.php` | 169 | Pure EU state-aid classification helpers. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Grant/GrantRegisterExporter.php` | 127 | Wet open overheid subsidieregister feed builder. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
+| `Service/Grant/GrantService.php` | 473 | Core subsidy lifecycle service. | procedure logic | C26 case type + flow (no code) | case definition package |
+| `Service/Grant/TussenrapportageService.php` | 288 | Interim-report cadence, termijn binding and approval. | procedure logic | C20 periodic obligation | dossiq Obligations core |
 
 ## money
 
@@ -377,9 +377,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/DwangsomPaymentCallbackController.php` | 202 | Public webhook endpoint for dwangsom payment confirmation callbacks. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 | `Service/DwangsomCalculationService.php` | 472 | Daily-accruing dwangsom calculator. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 | `Service/DwangsomUitbetalingService.php` | 381 | Payment-signal preparation + callback processing for dwangsom payouts. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/CofinancieringValidator.php` | 138 | Pure co-financing reconciliation and EU-detection helpers. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/TerugvorderingService.php` | 228 | Clawback lifecycle and invorderingsrente service. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/VaststellingService.php` | 232 | Settlement math and terugvordering trigger. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/CofinancieringValidator.php` | 138 | Pure co-financing reconciliation and EU-detection helpers. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/TerugvorderingService.php` | 228 | Clawback lifecycle and invorderingsrente service. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/VaststellingService.php` | 232 | Settlement math and terugvordering trigger. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 
 ## events
 
