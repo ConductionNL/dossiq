@@ -183,7 +183,13 @@ class BrcController extends ZgwController {
 			return $this->createDecisionWithCaseSync();
 		}
 
-		return $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, caseClosed: null, hasForceer: true);
+		return $this->zgwService->handleCreate(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			caseClosed: null,
+			hasForceer: true
+		);
 	}//end create()
 
 	/**
@@ -397,7 +403,13 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function createDecisionWithCaseSync(): JSONResponse {
-		$response = $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: 'besluiten', caseClosed: null, hasForceer: true);
+		$response = $this->zgwService->handleCreate(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: 'besluiten',
+			caseClosed: null,
+			hasForceer: true
+		);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
 		if ($response->getStatus() === Http::STATUS_CREATED) {

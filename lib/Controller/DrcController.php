@@ -197,7 +197,13 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten create — set indicatieGebruiksrecht to true on EIO.
 		if ($resource === 'gebruiksrechten') {
-			$response = $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, caseClosed: null, hasForceer: true);
+			$response = $this->zgwService->handleCreate(
+				request: $this->request,
+				zgwApi: self::ZGW_API,
+				resource: $resource,
+				caseClosed: null,
+				hasForceer: true
+			);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
 				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
@@ -207,7 +213,13 @@ class DrcController extends ZgwController {
 
 		// For non-EIO resources, use generic create.
 		if ($resource !== self::EIO_RESOURCE) {
-			return $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, caseClosed: null, hasForceer: true);
+			return $this->zgwService->handleCreate(
+				request: $this->request,
+				zgwApi: self::ZGW_API,
+				resource: $resource,
+				caseClosed: null,
+				hasForceer: true
+			);
 		}
 
 		return $this->createEio(resource: $resource);
