@@ -26,9 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\DeelzaakController;
+use OCA\Dossiq\Controller\SubCaseController;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
@@ -36,11 +36,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Golden test for DeelzaakController::validate and ::create.
+ * Golden test for SubCaseController::validate and ::create.
  *
- * @covers \OCA\Dossiq\Controller\DeelzaakController
+ * @covers \OCA\Dossiq\Controller\SubCaseController
  */
-class DeelzaakValidateCreateGoldenTest extends TestCase {
+class SubCaseValidateCreateGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
 	/**
@@ -85,9 +85,9 @@ class DeelzaakValidateCreateGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params The request parameters.
 	 * @param array<string, mixed> $world  The world.
 	 *
-	 * @return DeelzaakController
+	 * @return SubCaseController
 	 */
-	private function controllerFor(array $params, array $world): DeelzaakController {
+	private function controllerFor(array $params, array $world): SubCaseController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -104,7 +104,7 @@ class DeelzaakValidateCreateGoldenTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(DeelzaakService::class);
+		$service = $this->createMock(SubCaseService::class);
 		$service->method('validateCreate')->willReturnCallback(
 			function (string $parentCaseUuid, string $childCaseTypeId) use ($world): array {
 				$this->calls[] = 'validateCreate ' . json_encode([$parentCaseUuid, $childCaseTypeId]);
@@ -118,6 +118,6 @@ class DeelzaakValidateCreateGoldenTest extends TestCase {
 			}
 		);
 
-		return new DeelzaakController($request, $service, $session, $guard);
+		return new SubCaseController($request, $service, $session, $guard);
 	}//end controllerFor()
 }//end class

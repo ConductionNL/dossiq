@@ -22,7 +22,7 @@
  * does not reach the child, which is OpenRegister's rule and not ours.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Deelzaak
+ * @package  OCA\Dossiq\Service\SubCase
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -40,7 +40,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Deelzaak;
+namespace OCA\Dossiq\Service\SubCase;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;

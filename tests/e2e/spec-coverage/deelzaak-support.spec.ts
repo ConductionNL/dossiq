@@ -12,7 +12,7 @@
  * mismatch from a genuine UI defect (see the gate-19 live-verify deploy-reality
  * note). The pure badge/orphan copy + thresholds are unit-tested in
  * tests/vitest/deelzaakHelpers.spec.js; backend orphan-cleanup, counts, and the
- * caseType constraint are proven by PHPUnit (DeelzaakServiceTest /
+ * caseType constraint are proven by PHPUnit (SubCaseServiceTest /
  * CreateSubCaseHandlerTest) and Newman (deelzaken-api collection).
  *
  * The deelzaak surfaces are the Sub-cases section on a case's Related tab

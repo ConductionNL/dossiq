@@ -3545,6 +3545,31 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `TermsEndingFirstTest`, `OneStatutoryTermPerCaseListenerTest`, `CasePhaseTermListenerTest`).
         `StatelessReadersTest` now also holds TermKind to no static method, and `TermijnKindTest` pins the citizen read
         through an instance (an unknown kind shows as statutory, a phase and an internal target do not).
+  - [x] 8ss1 The ZGW search scope is read by an instance (6 method-level StaticAccess suppressions). Reading a
+        searchable scope off a stored ZGW mapping (`ofMapping()`, `isSearchable()` and the int-cast rule of
+        `toObjectStoreId()`) moved off the value object to the new stateless reader `Zgw/ZgwSearchScopes`; bodies
+        moved unchanged. `ZgwSearchScope` keeps its two ids and has no static method left; its constructor is
+        public and refuses an id that is not positive, so a scope built directly still names a register and a
+        schema a search can use. `ZrcUsageRights`, `DocumentReferences`, `BrcCrossRegisterSync`,
+        `BrcDecisionDeletion`, `ZrcDocumentLinkSync` and `ZgwMappingController` call `(new ZgwSearchScopes())->...`,
+        as in 8gv. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 92 to 86, `.debt-baseline.json`
+        with it. phpmd (both rulesets) and phpcs: no finding on the eight touched files.
+        Characterisation, green on development first and after: `ZgwSearchScopeTest` (now `ZgwSearchScopesTest`,
+        14 tests over every unsearchable spelling) and the 13 suites over the six callers (`ZgwMappingControllerTest`,
+        `ZrcControllerCoverageTest`, `ZrcDocumentLinkSyncTest`, the BRC sync, deletion and link suites,
+        `ZrcUsageRightsTest`, `DocumentReferencesTest` and the usage-rights rules), 161 tests. Own test: one more
+        in `ZgwSearchScopesTest` for a scope built directly and the three ids it refuses; `StatelessReadersTest`
+        holds both classes to no static method.
+  - [x] 8qp1 The quarter a complaint-patterns request names is read by an instance (1 class-level StaticAccess
+        suppression on `ComplaintPatternsController`). Reading a `YYYY-Qn` parameter, or the last full quarter when
+        it is empty, moved off the value object `Complaint/QuarterPeriod` (`fromParam()`) to the new stateless reader
+        `Complaint/QuarterParam` (`period()`); body moved unchanged. `QuarterPeriod` has no static method left; the
+        controller calls `(new QuarterParam())->period()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `QuarterPeriodTest`
+        (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
+        `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
+        to no static method.
   - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
         `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
         `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
@@ -3555,7 +3580,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
         keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
         it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
-        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 92 to 86 (after 8gw), `.debt-baseline.json` with it. phpmd:
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 79 (after 8ss1 and 8qp1), `.debt-baseline.json` with it. phpmd:
         no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
         three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
         old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and

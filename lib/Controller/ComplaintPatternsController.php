@@ -31,7 +31,7 @@ use OCA\Dossiq\Controller\Support\ReportingAudienceGuard;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
-use OCA\Dossiq\Service\Complaint\QuarterPeriod;
+use OCA\Dossiq\Service\Complaint\QuarterParam;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -47,8 +47,6 @@ use Throwable;
  * The complaint patterns, behind the reporting audience gate.
  *
  * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
- *
- * @SuppressWarnings(PHPMD.StaticAccess) QuarterPeriod::fromParam is a named constructor of a value object.
  */
 class ComplaintPatternsController extends Controller {
 	use ReportingAudienceGuard;
@@ -93,7 +91,7 @@ class ComplaintPatternsController extends Controller {
 			return $denied;
 		}
 
-		$period = QuarterPeriod::fromParam(param: $quarter);
+		$period = (new QuarterParam())->period(param: $quarter);
 		if ($period === null) {
 			return new JSONResponse(['message' => 'quarter must read YYYY-Qn'], Http::STATUS_BAD_REQUEST);
 		}
