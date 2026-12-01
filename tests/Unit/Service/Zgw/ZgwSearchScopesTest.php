@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ZgwSearchScope contract tests.
+ * ZgwSearchScopes contract tests: the scope a ZGW mapping can be searched with.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -11,6 +11,8 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -18,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,21 +29,26 @@ use PHPUnit\Framework\TestCase;
  * The rule is not "looks like a reference" but "survives the `(int)` cast that
  * `ObjectService::buildSearchQuery()` applies". A slug and a uuid both name a
  * real register on the write side and both arrive at the mapper as `0`.
+ *
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
-final class ZgwSearchScopeTest extends TestCase {
+final class ZgwSearchScopesTest extends TestCase {
 	/**
 	 * A numeric id, as a string or an int, is the only searchable reference.
 	 *
 	 * @return void
 	 */
 	public function testNumericIdsAreSearchable(): void {
-		$scope = ZgwSearchScope::fromMapping(
+		$scope = (new ZgwSearchScopes())->ofMapping(
 			mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => 34]
 		);
 
-		$this->assertNotNull($scope);
-		$this->assertSame(12, $scope->register);
-		$this->assertSame(34, $scope->schema);
+		$this->assertNotNull(actual: $scope);
+		$this->assertSame(expected: 12, actual: $scope->register);
+		$this->assertSame(expected: 34, actual: $scope->schema);
 	}//end testNumericIdsAreSearchable()
 
 	/**
@@ -75,7 +83,7 @@ final class ZgwSearchScopeTest extends TestCase {
 	 */
 	public function testUnsearchableReferencesYieldNoScope(mixed $register, mixed $schema): void {
 		$this->assertNull(
-			ZgwSearchScope::fromMapping(
+			actual: (new ZgwSearchScopes())->ofMapping(
 				mappingConfig: ['sourceRegister' => $register, 'sourceSchema' => $schema]
 			)
 		);
@@ -87,9 +95,10 @@ final class ZgwSearchScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullMappingIsNotSearchable(): void {
-		$this->assertFalse(ZgwSearchScope::isSearchable(mappingConfig: null));
-		$this->assertFalse(ZgwSearchScope::isSearchable(mappingConfig: []));
+		$this->assertFalse(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: null));
+		$this->assertFalse(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: []));
 	}//end testNullMappingIsNotSearchable()
+
 	/**
 	 * Surrounding whitespace is trimmed off a numeric string, and such a mapping is searchable.
 	 *
@@ -98,11 +107,11 @@ final class ZgwSearchScopeTest extends TestCase {
 	public function testAPaddedNumericStringIsTrimmedAndSearchable(): void {
 		$mapping = ['sourceRegister' => ' 7 ', 'sourceSchema' => "\t8\n"];
 
-		$scope = ZgwSearchScope::fromMapping(mappingConfig: $mapping);
+		$scope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $mapping);
 
-		$this->assertNotNull($scope);
-		$this->assertSame([7, 8], [$scope->register, $scope->schema]);
-		$this->assertTrue(ZgwSearchScope::isSearchable(mappingConfig: $mapping));
+		$this->assertNotNull(actual: $scope);
+		$this->assertSame(expected: [7, 8], actual: [$scope->register, $scope->schema]);
+		$this->assertTrue(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: $mapping));
 	}//end testAPaddedNumericStringIsTrimmedAndSearchable()
 
 	/**
@@ -112,8 +121,36 @@ final class ZgwSearchScopeTest extends TestCase {
 	 */
 	public function testZeroAndOtherTypesAreNotIds(): void {
 		foreach ([0, '00', 12.0, true, ['12']] as $reference) {
-			$this->assertNull(ZgwSearchScope::fromMapping(mappingConfig: ['sourceRegister' => $reference, 'sourceSchema' => '34']), var_export($reference, true));
-			$this->assertFalse(ZgwSearchScope::isSearchable(mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => $reference]), var_export($reference, true));
+			$label = var_export(value: $reference, return: true);
+			$this->assertNull(
+				actual: (new ZgwSearchScopes())->ofMapping(mappingConfig: ['sourceRegister' => $reference, 'sourceSchema' => '34']),
+				message: $label
+			);
+			$this->assertFalse(
+				condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => $reference]),
+				message: $label
+			);
 		}
 	}//end testZeroAndOtherTypesAreNotIds()
+
+	/**
+	 * A scope built directly keeps its ids, and refuses an id no search can use.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAScopeBuiltDirectlyNeedsPositiveIds(): void {
+		$scope = new ZgwSearchScope(register: 3, schema: 9);
+		$this->assertSame(expected: [3, 9], actual: [$scope->register, $scope->schema]);
+
+		foreach ([[0, 9], [3, 0], [-1, 9]] as [$register, $schema]) {
+			try {
+				new ZgwSearchScope(register: $register, schema: $schema);
+				$this->fail(message: 'A scope with register ' . $register . ' and schema ' . $schema . ' was built.');
+			} catch (\InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: 'positive register and schema id', haystack: $e->getMessage());
+			}
+		}
+	}//end testAScopeBuiltDirectlyNeedsPositiveIds()
 }//end class

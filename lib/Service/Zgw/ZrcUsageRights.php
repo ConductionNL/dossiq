@@ -240,10 +240,10 @@ class ZrcUsageRights {
 	 *
 	 * @return bool|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named constructor on a value object.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function usageRightsFound(string $docUuid): ?bool {
-		$grScope = ZgwSearchScope::fromMapping(mappingConfig: $this->zgwService->getZgwMappingService()->getMapping('gebruiksrechten'));
+		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->getZgwMappingService()->getMapping('gebruiksrechten'));
 		if ($grScope === null) {
 			$this->zgwService->getLogger()->warning(
 				'zrc-007b: gebruiksrechten mapping has no searchable register/schema, '
