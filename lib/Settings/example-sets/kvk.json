@@ -701,7 +701,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0412",
-				"title": "Inschrijving eenmanszaak {{cast:goudenkorst.name}}",
+				"title": "{{cast:goudenkorst.name}}",
 				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, zes dagen voor haar startdatum, en kwam vandaag op afspraak naar het KVK-kantoor. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
@@ -2724,7 +2724,7 @@
 			],
 			"data": {
 				"identifier": "HR-2026-0349",
-				"title": "Deponering jaarrekening 2025 {{cast:kwakkel.name}}",
+				"title": "{{cast:kwakkel.name}}, boekjaar 2025",
 				"description": "Alle aandeelhouders zijn bestuurder, dus ondertekenen is vaststellen. De uiterste deponeerdatum is voorbij en de jaarrekening is er niet. Na een herinnering stelt Lotte het signaal aan het Openbaar Ministerie samen.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-te-laat}}",
