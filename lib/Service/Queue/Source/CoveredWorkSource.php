@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IL10N;
+use OCP\IUserManager;
 
 /**
  * Cases and tasks routed to the reader by an active substitution.
@@ -55,6 +56,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @param SubstitutionService $substitutions Who is away and who covers them.
 	 * @param IL10N               $l10n          Translations.
+	 * @param IUserManager|null   $users         Display names of the absentees; their user id without it.
 	 *
 	 * @return void
 	 *
@@ -63,6 +65,7 @@ class CoveredWorkSource implements QueueSource {
 	public function __construct(
 		private readonly SubstitutionService $substitutions,
 		private readonly IL10N $l10n,
+		private readonly ?IUserManager $users = null,
 	) {
 	}//end __construct()
 
@@ -183,7 +186,7 @@ class CoveredWorkSource implements QueueSource {
 
 		$due = $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']);
 
-		return new QueueItem(
+		$item = new QueueItem(
 			source: $this->name(),
 			subjectType: $subjectType,
 			subjectId: $id,
@@ -193,7 +196,50 @@ class CoveredWorkSource implements QueueSource {
 			coveredFor: $absentee,
 			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
 		);
+
+		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
 	}//end itemOf()
+
+	/**
+	 * The absentee's display name, or their user id when none is known.
+	 *
+	 * @param string $userId The absentee.
+	 *
+	 * @return string The name the queue shows.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 */
+	private function displayNameOf(string $userId): string {
+		$name = $this->users?->getDisplayName($userId);
+		if ($name === null || trim($name) === '') {
+			return $userId;
+		}
+
+		return trim($name);
+	}//end displayNameOf()
+
+	/**
+	 * The last day the reader covers a row (`_substituted.until`), as `Y-m-d`.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The day, or null when the row carries none.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 */
+	private function untilOf(array $row): ?string {
+		$context = ($row['_substituted'] ?? []);
+		$until   = '';
+		if (is_array($context) === true) {
+			$until = trim((string)($context['until'] ?? ''));
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}/', $until) !== 1) {
+			return null;
+		}
+
+		return substr($until, 0, 10);
+	}//end untilOf()
 
 	/**
 	 * Whom a covered row is covered for.

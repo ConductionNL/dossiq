@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -102,12 +103,12 @@ final class ZrcCreateChecksTest extends TestCase {
 	public function testTheRulesKnowWhetherTheZaakIsClosed(): void {
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 		$seen = [];
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static function (...$args) use (&$seen): array {
 				$seen[] = [$args[8], $args[9]];
 				return ['valid' => true];
 			}
-		);
+		));
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 		$this->zgw->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
 		$this->scopes['zaken.geforceerd-bijwerken'] = false;

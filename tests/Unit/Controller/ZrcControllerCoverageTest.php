@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -367,7 +368,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 		$rules->expects($this->once())->method('validate')
-			->with('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false)
+			->with(ZgwWriteCheckArguments::startsWith('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false))
 			->willReturn(['valid' => false, 'status' => 400]);
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 

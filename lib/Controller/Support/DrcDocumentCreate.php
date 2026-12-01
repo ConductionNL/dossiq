@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -113,14 +114,10 @@ final class DrcDocumentCreate {
 	private function validatedEioBody(string $resource, array $mappingConfig): array|JSONResponse {
 		$body = $this->zgwService->getRequestBody($this->request);
 
-		$ruleResult = $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $resource,
-			action: 'create',
-			body: $body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $mappingConfig
-		);
+		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
+		$check->objectService = $this->zgwService->getObjectService();
+		$check->mappingConfig = $mappingConfig;
+		$ruleResult           = $this->zgwService->getBusinessRulesService()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->buildValidationError($ruleResult),
