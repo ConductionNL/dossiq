@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -89,13 +90,13 @@ final class ZgwResourceWriteTest extends TestCase {
 		};
 
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function () use (&$steps, $refusal): array {
 				$steps[] = ['validate'];
 				$accepted = ['valid' => true, 'status' => 200, 'enrichedBody' => ['naam' => 'Nieuw', '_directFields' => ['tags' => ['a'], 'uuid' => 'kaping']]];
 				return ($refusal ?? $accepted);
 			}
-		);
+		));
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('getRequestBody')->willReturn(['naam' => 'Nieuw']);

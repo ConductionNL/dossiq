@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -211,12 +212,12 @@ class DrcEioUpdateGoldenTest extends TestCase {
 	 */
 	private function rulesAccept(): array {
 		$seen = [];
-		$this->rules->method('validate')->willReturnCallback(
+		$this->rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (string $zgwApi, string $resource, string $action, array $body, ...$rest) use (&$seen): array {
 				$this->calls[] = ['validate', $zgwApi, $resource, $action, $body, $rest];
 				return ['valid' => true, 'enrichedBody' => $body + ['enriched' => true]];
 			}
-		);
+		));
 
 		return $seen;
 	}//end rulesAccept()

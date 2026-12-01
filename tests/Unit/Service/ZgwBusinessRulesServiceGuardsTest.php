@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -117,7 +118,16 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 			}
 		);
 
-		$result = $this->rules()->validate(zgwApi: 'catalogi', resource: 'statustypen', action: 'create', body: ['a' => 1], parentCaseTypeDraft: true, mappingConfig: ['m' => 1]);
+		$result = $this->rules()->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'catalogi',
+				resource: 'statustypen',
+				action: 'create',
+				body: ['a' => 1],
+				parentCaseTypeDraft: true,
+				mappingConfig: ['m' => 1]
+			)
+		);
 
 		$this->assertSame(['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => ['a' => 1, 'concept' => true]], $result);
 		$this->assertSame(
@@ -142,7 +152,16 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 		$this->ztc->method('checkConceptProtection')->willReturn($refusal);
 		$this->ztc->expects($this->never())->method('validatePublish');
 
-		$result = $this->rules()->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'patch', body: ['isDraft' => false], existingObject: ['id' => 'ct', 'isDraft' => true], mappingConfig: ['sourceRegister' => 'r']);
+		$result = $this->rules()->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'catalogi',
+				resource: 'zaaktypen',
+				action: 'patch',
+				body: ['isDraft' => false],
+				existingObject: ['id' => 'ct', 'isDraft' => true],
+				mappingConfig: ['sourceRegister' => 'r']
+			)
+		);
 
 		$this->assertSame($refusal, $result);
 		$this->assertSame(['preserveConcept', 'zaaktypen'], $this->calls[2]);
@@ -158,7 +177,16 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 		$this->ztc->method('checkConceptProtection')->willReturn(null);
 		$this->ztc->expects($this->once())->method('validatePublish')->with('r', 'ct')->willReturn(['no status', 'no end']);
 
-		$result = $this->rules()->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], existingObject: ['id' => 'ct', 'isDraft' => true], mappingConfig: ['sourceRegister' => 'r']);
+		$result = $this->rules()->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'catalogi',
+				resource: 'zaaktypen',
+				action: 'update',
+				body: ['isDraft' => false],
+				existingObject: ['id' => 'ct', 'isDraft' => true],
+				mappingConfig: ['sourceRegister' => 'r']
+			)
+		);
 
 		$this->assertSame(
 			['valid' => false, 'status' => 422, 'detail' => 'no status; no end', 'code' => 'publish_validation_failed', 'enrichedBody' => ['isDraft' => false, 'preserved' => true]],
@@ -179,15 +207,93 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 		$register = ['sourceRegister' => 'r'];
 
 		$saves = [
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], existingObject: $draft, mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => true], existingObject: $draft, mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['x' => 1], existingObject: $draft, mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], existingObject: ['id' => 'ct'], mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'statustypen', action: 'update', body: ['isDraft' => false], existingObject: $draft, mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], existingObject: $draft),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'update', body: ['isDraft' => false], existingObject: ['isDraft' => true], mappingConfig: $register),
-			$rules->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'destroy', body: [], mappingConfig: $register),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					existingObject: $draft,
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => true],
+					existingObject: $draft,
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['x' => 1],
+					existingObject: $draft,
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					existingObject: ['id' => 'ct'],
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'statustypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					existingObject: $draft,
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					existingObject: $draft
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'update',
+					body: ['isDraft' => false],
+					existingObject: ['isDraft' => true],
+					mappingConfig: $register
+				)
+			),
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'catalogi',
+					resource: 'zaaktypen',
+					action: 'destroy',
+					body: [],
+					mappingConfig: $register
+				)
+			),
 		];
 
 		foreach ($saves as $result) {
@@ -212,12 +318,38 @@ final class ZgwBusinessRulesServiceGuardsTest extends TestCase {
 				'invalidParams' => [['name' => 'nonFieldErrors', 'code' => 'zaak-closed', 'reason' => 'De zaak is afgesloten.']],
 				'enrichedBody' => [],
 			],
-			$rules->validate(zgwApi: 'zaken', resource: 'zaken', action: 'patch', body: ['a' => 1], caseClosed: true, hasGeforceerd: false)
+			$rules->validate(
+				write: ZgwWriteCheckArguments::check(
+					zgwApi: 'zaken',
+					resource: 'zaken',
+					action: 'patch',
+					body: ['a' => 1],
+					caseClosed: true,
+					hasGeforceerd: false
+				)
+			)
 		);
 		$this->assertCount(2, $this->calls, 'a refused write is not dispatched');
 
-		$this->assertTrue($rules->validate(zgwApi: 'zaken', resource: 'zaken', action: 'patch', body: ['a' => 1], caseClosed: true)['valid']);
-		$this->assertTrue($rules->validate(zgwApi: 'zaken', resource: 'zaken', action: 'patch', body: ['a' => 1], caseClosed: false, hasGeforceerd: false)['valid']);
+		$this->assertTrue(condition: $rules->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'zaken',
+				resource: 'zaken',
+				action: 'patch',
+				body: ['a' => 1],
+				caseClosed: true
+			)
+		)['valid']);
+		$this->assertTrue(condition: $rules->validate(
+			write: ZgwWriteCheckArguments::check(
+				zgwApi: 'zaken',
+				resource: 'zaken',
+				action: 'patch',
+				body: ['a' => 1],
+				caseClosed: false,
+				hasGeforceerd: false
+			)
+		)['valid']);
 		$this->assertSame(['dispatch', 'zaken', 'zaken', 'patch', ['a' => 1], null], $this->calls[4]);
 	}//end testAClosedCaseNeedsTheForcedUpdateScope()
 }//end class

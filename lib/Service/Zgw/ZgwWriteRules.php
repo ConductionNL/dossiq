@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -65,18 +66,15 @@ class ZgwWriteRules {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function check(ResourceWrite $write, RuleFlags $flags): array {
-		return $this->rules->validate(
-			zgwApi: $write->route->api,
-			resource: $write->route->resource,
-			action: $flags->action,
-			body: $write->body,
-			existingObject: $write->existing,
-			objectService: $this->objectService,
-			mappingConfig: $write->mapping,
-			parentCaseTypeDraft: $flags->parentCaseTypeDraft,
-			caseClosed: $flags->caseClosed,
-			hasGeforceerd: $flags->hasGeforceerd
-		);
+		$check = new ZgwWriteCheck(zgwApi: $write->route->api, resource: $write->route->resource, action: $flags->action, body: $write->body);
+		$check->existingObject      = $write->existing;
+		$check->objectService       = $this->objectService;
+		$check->mappingConfig       = $write->mapping;
+		$check->parentCaseTypeDraft = $flags->parentCaseTypeDraft;
+		$check->caseClosed          = $flags->caseClosed;
+		$check->hasGeforceerd       = $flags->hasGeforceerd;
+
+		return $this->rules->validate(write: $check);
 	}//end check()
 
 	/**
