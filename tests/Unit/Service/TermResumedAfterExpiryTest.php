@@ -36,8 +36,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\DeadlinePauseService
  * @covers \OCA\Dossiq\Service\TermijnService
  * @uses \OCA\Dossiq\Service\Term\DayCount
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
 class TermResumedAfterExpiryTest extends TestCase {

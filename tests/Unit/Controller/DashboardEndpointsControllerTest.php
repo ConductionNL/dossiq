@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Queue\QueueSourceStatus;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
-use OCA\Dossiq\Service\Termijn\TermsEndingFirst;
+use OCA\Dossiq\Service\Term\TermsEndingFirst;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;

@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\CaseAttentionMarkerService;
 use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Relation\CaseRelationCodec;
-use OCA\Dossiq\Service\Termijn\TermCaseTypeResolver;
+use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -52,7 +52,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\CasePriorityService
  * @covers \OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget
  * @covers \OCA\Dossiq\Service\Relation\CaseRelationCodec
- * @covers \OCA\Dossiq\Service\Termijn\TermCaseTypeResolver
+ * @covers \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ReferenceId

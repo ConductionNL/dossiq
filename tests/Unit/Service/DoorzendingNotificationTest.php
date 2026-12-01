@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\TermijnNotificationService
- * @uses \OCA\Dossiq\Service\Termijn\TermLetters
+ * @uses \OCA\Dossiq\Service\Term\TermLetters
  * @uses \OCA\Dossiq\Service\Term\TermLetter
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses \OCA\Dossiq\Service\Support\ReadableDay
@@ -176,7 +176,7 @@ class DoorzendingNotificationTest extends TestCase {
 		$service = new TermijnNotificationService(
 			notices: new TermNoticeSources(
 				termService: $this->createMock(originalClassName: \OCA\Dossiq\Service\TermijnService::class),
-				sender: $this->createMock(originalClassName: \OCA\Dossiq\Service\Termijn\TermNoticeSender::class),
+				sender: $this->createMock(originalClassName: \OCA\Dossiq\Service\Term\TermNoticeSender::class),
 			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);

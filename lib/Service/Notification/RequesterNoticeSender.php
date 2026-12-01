@@ -60,7 +60,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
