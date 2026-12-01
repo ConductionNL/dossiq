@@ -358,7 +358,10 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	private function validated(array $input): array {
 		$plan = [
 			'custodians' => $this->custodians(input: $input),
-			'systems' => array_values(array_unique(array_filter(array_map('strval', (array)($input['systems'] ?? [])), [DisclosureSources::class, 'isKnown']))),
+			'systems' => array_values(array_unique(array_filter(
+				array_map('strval', (array)($input['systems'] ?? [])),
+				[DisclosureSources::class, 'isKnown']
+			))),
 			'periodFrom' => trim((string)($input['periodFrom'] ?? '')),
 			'periodTo' => trim((string)($input['periodTo'] ?? '')),
 			'terms' => trim((string)($input['terms'] ?? '')),

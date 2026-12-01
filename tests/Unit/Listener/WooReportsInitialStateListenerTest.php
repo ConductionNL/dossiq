@@ -111,7 +111,10 @@ class WooReportsInitialStateListenerTest extends TestCase {
 
 		$this->assertSame(['throughput' => false, 'parties' => true], $this->provided(stored: $on, uid: 'reviewer-a'));
 		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: $on, uid: null));
-		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: [DisclosureReportSwitches::PARTIES => 'false'], uid: 'reviewer-a'));
+		$this->assertSame(
+			expected: ['throughput' => false, 'parties' => false],
+			actual: $this->provided(stored: [DisclosureReportSwitches::PARTIES => 'false'], uid: 'reviewer-a')
+		);
 	}//end testThePartiesReportIsOfferedWhileItIsOn()
 
 	/**

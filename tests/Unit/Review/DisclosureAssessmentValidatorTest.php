@@ -60,7 +60,7 @@ class DisclosureAssessmentValidatorTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->grounds);
 		$this->validator = new DisclosureAssessmentValidator(
-			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->createMock(LoggerInterface::class))
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end setUp()
 

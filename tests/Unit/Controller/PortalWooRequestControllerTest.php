@@ -295,7 +295,7 @@ class PortalWooRequestControllerTest extends TestCase {
 	 */
 	public function testARefusalAnswersItsStatus(string $reason, int $status): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['onderwerp' => 'x']);
-		$this->intake->method('start')->willThrowException(new DisclosureRequestRefused($reason, 'detail'));
+		$this->intake->method('start')->willThrowException(new DisclosureRequestRefused(reason: $reason, detail: 'detail'));
 
 		$response = $controller->start();
 

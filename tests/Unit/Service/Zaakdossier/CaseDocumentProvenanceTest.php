@@ -66,7 +66,11 @@ class CaseDocumentProvenanceTest extends TestCase {
 
 		$this->provenance = new CaseDocumentProvenance(
 			store: new DocumentRecordStore(settingsService: $settings),
-			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class)),
+			caseDocuments: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
 		);
 	}//end setUp()
 

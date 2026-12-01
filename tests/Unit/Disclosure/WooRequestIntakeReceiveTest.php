@@ -390,7 +390,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			$this->intake()->start(['onderwerp' => 'Parkeren', 'omschrijving' => '', 'origin' => 'portal']);
 			self::fail('A portal request without a resident was accepted.');
 		} catch (DisclosureRequestRefused $e) {
-			self::assertSame(DisclosureRequestRefused::INVALID, $e->getReason());
+			self::assertSame(expected: DisclosureRequestRefused::INVALID, actual: $e->getReason());
 			self::assertSame('The request names no resident.', $e->getDetail());
 		}
 

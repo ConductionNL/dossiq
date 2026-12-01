@@ -54,7 +54,7 @@ class RefusalGroundsSnapshotTest extends TestCase {
 
 		$byCode = [];
 		foreach ($snapshot['grounds'] as $ground) {
-			$this->assertSame(DisclosureRefusalGrounds::KEYS, array_keys($ground));
+			$this->assertSame(expected: DisclosureRefusalGrounds::KEYS, actual: array_keys($ground));
 			$byCode[$ground['code']] = $ground;
 		}
 

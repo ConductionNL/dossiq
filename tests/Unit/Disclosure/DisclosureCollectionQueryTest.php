@@ -67,6 +67,11 @@ class DisclosureCollectionQueryTest extends TestCase {
 	 */
 	private array $files = [];
 
+	/**
+	 * The sources under test.
+	 *
+	 * @var DisclosureSources
+	 */
 	private DisclosureSources $sources;
 
 	/**
@@ -99,14 +104,14 @@ class DisclosureCollectionQueryTest extends TestCase {
 			settingsService: $settings,
 			rootFolder: $root,
 			sources: $this->sources,
-			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $this->createMock(LoggerInterface::class)),
+			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			access: $this->caseReviewerAccessOver($settings),
 		);
 	}//end queries()
 
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
-		$this->sources = $this->createMock(DisclosureSources::class);
+		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
 	}//end setUp()
 
 	/**
@@ -135,7 +140,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 		self::assertSame('pjansen', $stored['runBy']);
 		self::assertSame([], (new RealSchemaValidator())->errors(slug: 'wooCollectionQuery', payload: $stored));
 
-		$this->expectException(DisclosureCorpusRefused::class);
+		$this->expectException(exception: DisclosureCorpusRefused::class);
 		$this->queries()->store(caseId: self::CASE_ID, search: ['source' => 'dropbox'], userId: 'pjansen');
 	}//end testASearchIsStoredWithItsResultKeys()
 
@@ -179,7 +184,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 		$this->register->hiddenFromCaller = ['wooCollectionQuery'];
 
 		self::assertSame([], $this->queries()->forCase(caseId: self::CASE_ID));
-		$this->expectException(DisclosureCorpusRefused::class);
+		$this->expectException(exception: DisclosureCorpusRefused::class);
 		$this->expectExceptionMessage('query_not_found');
 		$this->queries()->rerun(caseId: self::CASE_ID, queryId: $stored['id'], userId: 'colleague');
 	}//end testAQueryTheCallerCannotReadIsNotRerun()
@@ -201,7 +206,7 @@ class DisclosureCollectionQueryTest extends TestCase {
 
 		self::assertSame('integriq-not-installed', $this->queries()->rerun(caseId: self::CASE_ID, queryId: $stored['id'], userId: 'abakker')['refusal']);
 
-		$this->expectException(DisclosureCorpusRefused::class);
+		$this->expectException(exception: DisclosureCorpusRefused::class);
 		$this->queries()->rerun(caseId: '22222222-2222-4222-8222-222222222222', queryId: $stored['id'], userId: 'abakker');
 	}//end testAMicrosoft365RerunGoesThroughIntegriqAndPassesARefusalOn()
 }//end class

@@ -42,10 +42,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
  * @covers \OCA\Dossiq\Woo\WooRequestIntake
- * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
- * @uses \OCA\Dossiq\Service\Intake\CollectionLinkQueue
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
+ * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLinkQueue
  *
  * The two readers the intake builds for itself: what the case type asks about
  * the requester, and what the write answered. They are used here, not covered:
@@ -446,7 +446,7 @@ class WooRequestIntakeTest extends TestCase {
 				$this->intake->start($this->request($overrides));
 				self::fail('a refused answer must not open a case: ' . (string)json_encode($overrides));
 			} catch (DisclosureRequestRefused $refused) {
-				self::assertSame(DisclosureRequestRefused::INVALID, $refused->getReason());
+				self::assertSame(expected: DisclosureRequestRefused::INVALID, actual: $refused->getReason());
 			}
 
 			self::assertCount($before, $this->store->all(schema: 'case'), 'nothing was written');
@@ -651,7 +651,7 @@ class WooRequestIntakeTest extends TestCase {
 			$this->intake->start($this->request(['subjectRef' => 'subject-ref-bob']));
 			self::fail('another subject must not start a request from this dossier');
 		} catch (DisclosureRequestRefused $refused) {
-			self::assertSame(DisclosureRequestRefused::NOT_FOUND, $refused->getReason());
+			self::assertSame(expected: DisclosureRequestRefused::NOT_FOUND, actual: $refused->getReason());
 		}
 
 		self::assertSame([], $this->store->all(schema: 'case'));
@@ -670,7 +670,7 @@ class WooRequestIntakeTest extends TestCase {
 			$this->intake->start($this->request(['subjectRef' => 'subject-ref-bob']));
 			self::fail('another subject must not start a request from this dossier');
 		} catch (DisclosureRequestRefused $refused) {
-			self::assertSame(DisclosureRequestRefused::NOT_FOUND, $refused->getReason());
+			self::assertSame(expected: DisclosureRequestRefused::NOT_FOUND, actual: $refused->getReason());
 		}
 
 		self::assertSame($writes, $this->store->writes);
@@ -683,8 +683,8 @@ class WooRequestIntakeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingDossierIsNotFound(): void {
-		$this->expectException(DisclosureRequestRefused::class);
-		$this->expectExceptionMessage(DisclosureRequestRefused::NOT_FOUND);
+		$this->expectException(exception: DisclosureRequestRefused::class);
+		$this->expectExceptionMessage(message: DisclosureRequestRefused::NOT_FOUND);
 		$this->intake->start($this->request(['collectionId' => 'ffffffff-0000-4000-a000-000000000000']));
 	}//end testAMissingDossierIsNotFound()
 
@@ -746,7 +746,7 @@ class WooRequestIntakeTest extends TestCase {
 			$this->intake->start($this->request($overrides));
 			self::fail('the request must be refused');
 		} catch (DisclosureRequestRefused $refused) {
-			self::assertSame(DisclosureRequestRefused::INVALID, $refused->getReason());
+			self::assertSame(expected: DisclosureRequestRefused::INVALID, actual: $refused->getReason());
 		}
 
 		self::assertSame([], $this->store->all(schema: 'case'));
@@ -759,8 +759,8 @@ class WooRequestIntakeTest extends TestCase {
 	 */
 	public function testWithoutTheCaseTypeTheIntakeIsUnavailable(): void {
 		unset($this->store->rows['caseType'][WooRequestIntake::CASE_TYPE_ID]);
-		$this->expectException(DisclosureRequestRefused::class);
-		$this->expectExceptionMessage(DisclosureRequestRefused::UNAVAILABLE);
+		$this->expectException(exception: DisclosureRequestRefused::class);
+		$this->expectExceptionMessage(message: DisclosureRequestRefused::UNAVAILABLE);
 		$this->intake->start($this->request());
 	}//end testWithoutTheCaseTypeTheIntakeIsUnavailable()
 	/**

@@ -108,7 +108,7 @@ class RecallSamplesTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$caseDocuments = $this->createMock(DisclosureCaseDocuments::class);
+		$caseDocuments = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
 		$caseDocuments->method('idsFor')->willReturn($this->documents);
 		$this->batches = $this->createMock(ReviewBatches::class);
 		$this->batches->method('createSampleBatch')->willReturn(['id' => 'batch-s']);

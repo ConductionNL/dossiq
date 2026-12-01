@@ -97,7 +97,7 @@ class DisclosureReceivedAnswersTest extends TestCase {
 		self::assertSame('website', $answers->intakeChannel(answers: [], origin: 'portal-form'));
 		self::assertSame('other', $answers->intakeChannel(answers: [], origin: 'opencatalogi'));
 
-		$this->expectException(DisclosureRequestRefused::class);
+		$this->expectException(exception: DisclosureRequestRefused::class);
 		$answers->intakeChannel(answers: ['channel' => 'fax'], origin: 'portal-form');
 	}//end testChannelsMapAndAnUnknownOneIsRefused()
 
@@ -113,7 +113,7 @@ class DisclosureReceivedAnswersTest extends TestCase {
 				$answers->toRequest(answers: $given, origin: $origin);
 				self::fail('Accepted ' . json_encode($given) . ' from ' . $origin);
 			} catch (DisclosureRequestRefused $e) {
-				self::assertSame(DisclosureRequestRefused::INVALID, $e->getReason());
+				self::assertSame(expected: DisclosureRequestRefused::INVALID, actual: $e->getReason());
 			}
 		}
 	}//end testAnotherOriginOrNothingAskedIsRefused()

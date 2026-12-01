@@ -75,8 +75,8 @@ class DisclosureCollectionQueryStoreTest extends TestCase {
 		return new DisclosureCollectionQueries(
 			settingsService: $settings,
 			rootFolder: $root,
-			sources: $this->createMock(DisclosureSources::class),
-			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $this->createMock(LoggerInterface::class)),
+			sources: $this->createMock(originalClassName: DisclosureSources::class),
+			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			access: $this->caseReviewerAccessOver($settings),
 		);
 	}//end queries()

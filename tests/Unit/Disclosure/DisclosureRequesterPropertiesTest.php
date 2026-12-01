@@ -72,7 +72,7 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 			]
 		);
 
-		$entries = (new DisclosureRequesterProperties($this->settings, $this->logger))->forCaseType(
+		$entries = (new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType(
 			$service,
 			'dossiq',
 			'ct-1',
@@ -95,7 +95,12 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			(new DisclosureRequesterProperties($this->settings, $this->logger))->forCaseType($service, 'dossiq', 'ct-1', ['verzoekerNaam' => '  ', 'subject' => 'x'])
+			(new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType(
+				$service,
+				'dossiq',
+				'ct-1',
+				['verzoekerNaam' => '  ', 'subject' => 'x']
+			)
 		);
 		$this->assertSame([], $service->searches);
 	}//end testWithoutRequesterAnswersNothingIsRead()
@@ -106,7 +111,7 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			(new DisclosureRequesterProperties($this->settings, $this->logger))->forCaseType($service, 'dossiq', 'ct-1', ['verzoekerNaam' => 'J. Jansen'])
+			(new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType($service, 'dossiq', 'ct-1', ['verzoekerNaam' => 'J. Jansen'])
 		);
 		$this->assertSame([], $service->searches);
 	}//end testWithoutADefinitionSchemaNothingIsStored()
@@ -120,7 +125,12 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			(new DisclosureRequesterProperties($this->settings, $this->logger))->forCaseType($this->objectService(null), 'dossiq', 'ct-1', ['verzoekerNaam' => 'J. Jansen'])
+			(new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType(
+				$this->objectService(rows: null),
+				'dossiq',
+				'ct-1',
+				['verzoekerNaam' => 'J. Jansen']
+			)
 		);
 	}//end testAFailingReadIsLoggedAndKeepsTheDetailsOnTheRequestOnly()
 }//end class

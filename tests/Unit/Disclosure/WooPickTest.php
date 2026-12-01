@@ -24,8 +24,15 @@ use PHPUnit\Framework\TestCase;
  */
 class WooPickTest extends TestCase {
 
+	/**
+	 * A pick run over one pick.
+	 *
+	 * @param array<string, mixed> $pick The pick.
+	 *
+	 * @return DisclosurePickRun The run.
+	 */
 	private function pickRun(array $pick): DisclosurePickRun {
-		return new DisclosurePickRun(caseId: 'case-1', terms: 'subsidie', user: $this->createMock(IUser::class), custodians: ['team-a'], pick: $pick);
+		return new DisclosurePickRun(caseId: 'case-1', terms: 'subsidie', user: $this->createMock(originalClassName: IUser::class), custodians: ['team-a'], pick: $pick);
 	}//end run()
 
 	public function testThePickedEntryIsReadWithKeyAndCustodianTrimmed(): void {

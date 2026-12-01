@@ -111,6 +111,11 @@ class DisclosureCaseDocumentsTest extends TestCase {
 			 */
 			public array $pages = [];
 
+			/**
+			 * Constructor.
+			 *
+			 * @param DisclosureCaseDocumentsTest $test The test that builds the doubles.
+			 */
 			public function __construct(private readonly DisclosureCaseDocumentsTest $test) {
 			}
 

@@ -139,7 +139,11 @@ class WooPublicationDeliveredSetTest extends TestCase {
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
 			logger: new NullLogger(),
-			caseLedger: new CasePublicationState(settingsService: $settings, logger: new NullLogger(), deliveredSets: new DisclosureDeliveredSetWriter(settings: $settings)),
+			caseLedger: new CasePublicationState(
+				settingsService: $settings,
+				logger: new NullLogger(),
+				deliveredSets: new DisclosureDeliveredSetWriter(settings: $settings)
+			),
 		);
 	}//end service()
 
@@ -173,7 +177,12 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame('doc-3-red', $set['items'][2]['deliveredRef']);
 		$this->assertSame('doc-3', $set['items'][2]['originalRef']);
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
-		$this->assertSame((new DisclosureDeliveredSetWriter(settings: $this->createMock(SettingsService::class)))->setHash(items: $set['items']), $set['setHash']);
+		$this->assertSame(
+			expected: (
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+			)->setHash(items: $set['items']),
+			actual: $set['setHash']
+		);
 	}//end testAPublishWritesAFrozenSet()
 
 	/**

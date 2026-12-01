@@ -150,7 +150,7 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	 */
 	public function testARefusedSendLetsTheKeyGo(): void {
 		$this->intake->expects(self::exactly(2))->method('start')->willReturnOnConsecutiveCalls(
-			self::throwException(new DisclosureRequestRefused(DisclosureRequestRefused::INVALID, 'Fill in the subject.', 'onderwerp')),
+			self::throwException(exception: new DisclosureRequestRefused(reason: DisclosureRequestRefused::INVALID, detail: 'Fill in the subject.', field: 'onderwerp')),
 			['caseId' => 'case-1', 'caseUrl' => 'https://x/case-1']
 		);
 

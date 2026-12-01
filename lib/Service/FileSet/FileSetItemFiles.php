@@ -63,7 +63,8 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureCaseDocumentsInterface $documents Reads a case document with its file bytes (Woo-named, generic in behaviour; refactor programme).
+	 * @param DisclosureCaseDocumentsInterface $documents Reads a case document with its file bytes
+	 *                                                   (generic in behaviour; refactor programme).
 	 */
 	public function __construct(
 		private readonly DisclosureCaseDocumentsInterface $documents,

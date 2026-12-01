@@ -227,7 +227,7 @@ class WooDeliveredSetGuardTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment', 'woo_delivered_set_schema' => 'wooDeliveredSet'][$key] ?? $default)
 		);
-		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
+		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriter::class);
 		$sets->method('frozenSets')->willThrowException(new \RuntimeException('register offline'));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));

@@ -112,7 +112,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 
 		$assessment = $this->store->row(schema: 'wooDocumentAssessment', uuid: 'a-1');
 		$this->assertSame(['5.1.2.e', '5.1.2.b', '5.2.1'], $assessment['weigeringsgronden']);
-		$this->assertSame(DisclosureRefusalGrounds::LIST_VERSION, $assessment['groundsListVersion']);
+		$this->assertSame(expected: DisclosureRefusalGrounds::LIST_VERSION, actual: $assessment['groundsListVersion']);
 		$this->assertSame(['5.2.1'], $this->store->row(schema: 'decision', uuid: 'd-1')['weigeringsgronden']);
 
 		$register = new RealSchemaValidator();

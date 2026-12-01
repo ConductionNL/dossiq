@@ -58,6 +58,11 @@ class DisclosureSearchPlansTest extends TestCase {
 
 	private InMemoryRegister $register;
 
+	/**
+	 * The search plans under test.
+	 *
+	 * @var DisclosureSearchPlans
+	 */
 	private DisclosureSearchPlans $plans;
 
 	/**
@@ -102,7 +107,11 @@ class DisclosureSearchPlansTest extends TestCase {
 				'woo_request_configuration_schema' => 'wooRequestConfiguration',
 			][$key] ?? $default
 		);
-		$this->plans = new DisclosureSearchPlans(settingsService: $settings, templates: $this->templates(), access: $this->caseReviewerAccessOver($settings));
+		$this->plans = new DisclosureSearchPlans(
+			settingsService: $settings,
+			templates: $this->templates(),
+			access: $this->caseReviewerAccessOver(settings: $settings)
+		);
 	}//end setUp()
 
 	/**
@@ -346,7 +355,7 @@ class DisclosureSearchPlansTest extends TestCase {
 		$input = $this->input();
 		$input['custodians'] = ['', ['name' => '  ']];
 
-		$this->expectException(DisclosureCorpusRefused::class);
+		$this->expectException(exception: DisclosureCorpusRefused::class);
 		$this->expectExceptionMessage('plan_incomplete_custodians');
 
 		$this->plans->record(caseId: self::CASE_ID, input: $input, userId: 'pjansen');
@@ -367,7 +376,7 @@ class DisclosureSearchPlansTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq'][$key] ?? $default
 		);
-		$plans = new DisclosureSearchPlans(settingsService: $settings, templates: $this->templates(), access: $this->caseReviewerAccessOver($settings));
+		$plans = new DisclosureSearchPlans(settingsService: $settings, templates: $this->templates(), access: $this->caseReviewerAccessOver(settings: $settings));
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The Woo corpus schemas are not configured');

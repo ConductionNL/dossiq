@@ -50,7 +50,7 @@ class PublicationSourcesLoadingTest extends TestCase {
 	}//end sources()
 
 	public function testTheCasesOwnUploadIsReadWhenWired(): void {
-		$documents = $this->createMock(DisclosureCaseDocuments::class);
+		$documents = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
 		$documents->expects($this->once())->method('load')->with('doc-1')->willReturn(['fileName' => 'upload.pdf', 'content' => 'eQ==']);
 
 		$delivery = $this->sources(['woo_assessment_schema' => 'assessment'], $documents)->delivery($this->store, 'dossiq', 'case-1');

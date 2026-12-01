@@ -143,7 +143,10 @@ class DisclosureRequestForm {
 	private static function requireOriginSubjectAndTopic(array $fields): void {
 		$origin = $fields['origin'];
 		if (in_array($origin, WooRequestIntake::ORIGINS, true) === false) {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::INVALID, 'The origin must be one of: ' . implode(', ', WooRequestIntake::ORIGINS) . '.');
+			throw new DisclosureRequestRefused(
+				DisclosureRequestRefused::INVALID,
+				'The origin must be one of: ' . implode(', ', WooRequestIntake::ORIGINS) . '.'
+			);
 		}
 
 		// A PORTAL DOSSIER AND A PIPELINQ TICKET ALWAYS HAVE A RESIDENT; an
@@ -300,7 +303,11 @@ class DisclosureRequestForm {
 			return $value;
 		}
 
-		throw new DisclosureRequestRefused(DisclosureRequestRefused::INVALID, 'Fill in an e-mail address, for example naam@voorbeeld.nl.', 'verzoekerEmail');
+		throw new DisclosureRequestRefused(
+			DisclosureRequestRefused::INVALID,
+			'Fill in an e-mail address, for example naam@voorbeeld.nl.',
+			'verzoekerEmail'
+		);
 	}//end email()
 
 	/**

@@ -77,7 +77,15 @@ class WooStartFromListenerTest extends TestCase {
 		$slugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$slugs->method('resolveFromPayload')->willReturnCallback(fn (): string => $this->slug);
 
-		return new WooStartFromListener(plans: new DisclosureSearchPlans(settingsService: $settings, templates: $this->createMock(RecordTemplateReader::class), access: $this->caseReviewerAccessOver($settings)), slugResolver: $slugs, logger: $this->createMock(LoggerInterface::class));
+		return new WooStartFromListener(
+			plans: new DisclosureSearchPlans(
+				settingsService: $settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $this->caseReviewerAccessOver(settings: $settings)
+			),
+			slugResolver: $slugs,
+			logger: $this->createMock(LoggerInterface::class)
+		);
 	}//end listener()
 
 	/**

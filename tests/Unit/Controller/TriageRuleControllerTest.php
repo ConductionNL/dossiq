@@ -92,7 +92,7 @@ class TriageRuleControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger);
 		$guard = $this->createMock(CaseAccessGuard::class);
 		$guard->method('hasCaseReadAccess')->willReturn($read);
 		$guard->method('hasCaseMutationAccess')->willReturn($mutate);

@@ -205,7 +205,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '') {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'OpenRegister or the dossiq register is missing.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'OpenRegister or the dossiq register is missing.');
 		}
 
 		return [$objectService, $register];
@@ -230,7 +230,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 		if ($wooRequest['collectionId'] !== '') {
 			$collection = $this->collections->owned(objectService: $objectService, collectionId: $wooRequest['collectionId'], subjectRef: $subjectRef);
 			if ($collection === null) {
-				throw new DisclosureRequestRefused(DisclosureRequestRefused::NOT_FOUND, 'No such dossier.');
+				throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::NOT_FOUND, detail: 'No such dossier.');
 			}
 		}
 
@@ -381,7 +381,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 		[$receivedAt, $origin] = [$arrival['receivedAt'], $arrival['origin']];
 		$answersMap = $this->receivedAnswers;
 		if ($answersMap === null) {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'The date reader is not available.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The date reader is not available.');
 		}
 
 		$wooRequest = (new DisclosureRequestForm())->normalise(request: $answersMap->toRequest(answers: $answers, origin: $origin));
@@ -403,7 +403,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '') {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'OpenRegister or the dossiq register is missing.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'OpenRegister or the dossiq register is missing.');
 		}
 
 		// NO TERM ENGINE, NO CASE. A Woo request without a running
@@ -411,7 +411,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 		// it is refused before anything is written (REQ-WTO-002).
 		$receivedTerm = $this->receivedTerm;
 		if ($receivedTerm === null || $receivedTerm->isAvailable() === false) {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'The term engine is not available.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The term engine is not available.');
 		}
 
 		return [$objectService, $register, $receivedTerm];
@@ -454,7 +454,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	private function caseType(IntakeRegister $target): array {
 		$caseType = $this->cases->currentCaseType(objectService: $target->objectService, register: $target->register, caseTypeId: self::CASE_TYPE_ID);
 		if ($caseType === null) {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'The Woo request case type is not installed.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The Woo request case type is not installed.');
 		}
 
 		return $caseType;
@@ -600,11 +600,11 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 */
 	private function writtenCase(?array $written): array {
 		if ($written === null) {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'The case could not be written.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The case could not be written.');
 		}
 
 		if ($written['id'] === '') {
-			throw new DisclosureRequestRefused(DisclosureRequestRefused::UNAVAILABLE, 'The case was written without an id.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The case was written without an id.');
 		}
 
 		return $written;

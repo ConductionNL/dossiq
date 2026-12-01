@@ -61,7 +61,7 @@ class DisclosureReportReadLogTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
 		);
 
-		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
+		return new DisclosureReportReadLog(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end readLog()
 
 	/**
@@ -81,7 +81,7 @@ class DisclosureReportReadLogTest extends TestCase {
 		$this->assertSame(expected: ['written' => 2, 'gone' => []], actual: $written);
 		$this->assertSame(['case-x', 'case-y'], array_column($trail->rows, 'object'));
 		foreach ($trail->rows as $row) {
-			$this->assertSame(DisclosureReportReadLog::ACTION_THROUGHPUT, $row['action']);
+			$this->assertSame(expected: DisclosureReportReadLog::ACTION_THROUGHPUT, actual: $row['action']);
 			$this->assertSame('lead', $row['actor']);
 			$this->assertSame('lead', $row['context']['reader']);
 			$this->assertSame(['from' => '2026-11-01', 'to' => '2026-11-30'], $row['context']['scope']);

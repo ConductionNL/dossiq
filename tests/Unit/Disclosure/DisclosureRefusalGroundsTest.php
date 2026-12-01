@@ -63,7 +63,7 @@ class DisclosureRefusalGroundsTest extends TestCase {
 
 		$this->assertCount(25, $list);
 		foreach ($list as $ground) {
-			$this->assertSame(DisclosureRefusalGrounds::KEYS, array_keys($ground));
+			$this->assertSame(expected: DisclosureRefusalGrounds::KEYS, actual: array_keys($ground));
 		}
 
 		$codes = array_column($list, 'code');
@@ -110,7 +110,7 @@ class DisclosureRefusalGroundsTest extends TestCase {
 			$this->assertStringContainsString('cannot be read', $e->getMessage());
 		}
 
-		$this->expectException(DisclosureRefusalGroundsUnavailable::class);
+		$this->expectException(exception: DisclosureRefusalGroundsUnavailable::class);
 		$this->grounds(store: new RefusalGroundStore())->list();
 	}//end testAFailedReadThrowsAndNeverAnswersEmpty()
 

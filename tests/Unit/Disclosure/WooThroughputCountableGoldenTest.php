@@ -43,6 +43,11 @@ class WooThroughputCountableGoldenTest extends TestCase {
 		}
 	}//end setUp()
 
+	/**
+	 * The throughput report under test.
+	 *
+	 * @return DisclosureThroughputReport The report.
+	 */
 	private function report(): DisclosureThroughputReport {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
@@ -50,7 +55,11 @@ class WooThroughputCountableGoldenTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'][$key] ?? $default)
 		);
 
-		return new DisclosureThroughputReport(settingsService: $settings, caseDates: $this->caseDates(zone: 'UTC'), userManager: $this->createMock(IUserManager::class));
+		return new DisclosureThroughputReport(
+			settingsService: $settings,
+			caseDates: $this->caseDates(zone: 'UTC'),
+			userManager: $this->createMock(originalClassName: IUserManager::class)
+		);
 	}//end report()
 
 	private function summary(array $report): array {

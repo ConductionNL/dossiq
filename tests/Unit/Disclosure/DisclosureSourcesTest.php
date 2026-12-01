@@ -63,7 +63,10 @@ class DisclosureSourcesTest extends TestCase {
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === DisclosureSources::CONNECTION_KEY) ? 'm365-zuiddrecht' : $default
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				DisclosureSources::CONNECTION_KEY => 'm365-zuiddrecht',
+				default => $default,
+			}
 		);
 
 		$settings = $this->createMock(SettingsService::class);
@@ -216,9 +219,9 @@ class DisclosureSourcesTest extends TestCase {
 	}//end testAFetchAnswersTheFileOrNull()
 
 	public function testOnlyTheThreeSourcesAreKnown(): void {
-		self::assertTrue(DisclosureSources::isKnown('files'));
-		self::assertTrue(DisclosureSources::isKnown('microsoft365'));
-		self::assertFalse(DisclosureSources::isKnown('dropbox'));
+		self::assertTrue(condition: DisclosureSources::isKnown('files'));
+		self::assertTrue(condition: DisclosureSources::isKnown('microsoft365'));
+		self::assertFalse(condition: DisclosureSources::isKnown('dropbox'));
 	}//end testOnlyTheThreeSourcesAreKnown()
 
 	public function testAListenerThatThrowsIsTreatedAsNoAnswer(): void {

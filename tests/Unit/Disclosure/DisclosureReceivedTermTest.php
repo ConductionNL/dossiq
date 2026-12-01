@@ -103,7 +103,7 @@ class DisclosureReceivedTermTest extends TestCase {
 	public function testWithoutTheEngineOrTheServiceItIsNotAvailable(): void {
 		self::assertFalse($this->term([], engine: false)->isAvailable());
 
-		$bare = new DisclosureReceivedTerm(settingsService: $this->createMock(SettingsService::class));
+		$bare = new DisclosureReceivedTerm(settingsService: $this->createMock(originalClassName: SettingsService::class));
 		self::assertFalse($bare->isAvailable());
 		self::assertSame('the term service is not available.', $bare->refusal(caseId: 'c1', deadline: ''));
 	}//end testWithoutTheEngineOrTheServiceItIsNotAvailable()

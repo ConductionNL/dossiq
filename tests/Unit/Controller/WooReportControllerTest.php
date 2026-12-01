@@ -288,7 +288,7 @@ class WooReportControllerTest extends TestCase {
 		);
 		$this->assertCount(1, $this->trail->rows);
 		$this->assertSame('case-x', $this->trail->rows[0]['object']);
-		$this->assertSame(DisclosureReportReadLog::ACTION_THROUGHPUT, $this->trail->rows[0]['action']);
+		$this->assertSame(expected: DisclosureReportReadLog::ACTION_THROUGHPUT, actual: $this->trail->rows[0]['action']);
 		$this->assertSame('lead', $this->trail->rows[0]['context']['reader']);
 		$this->assertSame(['case' => 'case-x'], $this->trail->rows[0]['context']['scope']);
 	}//end testAReadIsAudited()

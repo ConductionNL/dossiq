@@ -550,8 +550,8 @@ class SettingsServiceTest extends TestCase {
 			$this->appConfig,
 			$this->createMock(\OCP\IGroupManager::class)
 		);
-		$this->assertFalse($switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::THROUGHPUT));
-		$this->assertFalse($switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::PARTIES));
+		$this->assertFalse(condition: $switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::THROUGHPUT));
+		$this->assertFalse(condition: $switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::PARTIES));
 	}//end testBothWooReportsAreOffOnAFreshInstall()
 
 	/**

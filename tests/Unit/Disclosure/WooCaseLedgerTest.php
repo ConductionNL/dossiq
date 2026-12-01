@@ -79,6 +79,15 @@ class WooCaseLedgerTest extends TestCase {
 		};
 	}//end objectService()
 
+	/**
+	 * The case ledger over the given store, links and delivered-set writer.
+	 *
+	 * @param object|null                       $objectService The store, or null for none.
+	 * @param IURLGenerator|null                $urls          The link builder.
+	 * @param DisclosureDeliveredSetWriter|null $sets          The delivered-set writer.
+	 *
+	 * @return CasePublicationState The ledger.
+	 */
 	private function ledger(?object $objectService, ?IURLGenerator $urls = null, ?DisclosureDeliveredSetWriter $sets = null): CasePublicationState {
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		return new CasePublicationState($this->settings, $this->logger, $urls, $sets);
@@ -187,7 +196,7 @@ class WooCaseLedgerTest extends TestCase {
 	}//end testWithoutADeliveredSetWriterTheSendAloneAnswers()
 
 	public function testWithADeliveredSetWriterDeliveryAndWithdrawalGoThroughIt(): void {
-		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
+		$sets = $this->createMock(originalClassName: DisclosureDeliveredSetWriter::class);
 		$send = static fn (): string => 'pub-1';
 		$sets->expects($this->once())->method('deliver')
 			->with('case-1', 'dec-1', [['id' => 'f-1']], $send)

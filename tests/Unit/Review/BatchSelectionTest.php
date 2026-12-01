@@ -93,7 +93,7 @@ class BatchSelectionTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
 			provenance: new CaseDocumentProvenance(
 				store: new DocumentRecordStore(settingsService: $settings),
-				caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
+				caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger),
 			),
 		);
 	}//end setUp()

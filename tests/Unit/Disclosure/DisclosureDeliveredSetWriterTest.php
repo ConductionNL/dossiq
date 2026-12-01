@@ -215,13 +215,15 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 		$settings->method('getObjectService')->willReturn(null);
 		$sent = false;
 		try {
-			(new DisclosureDeliveredSetWriter(settings: $settings))->deliver(caseId: 'case-3', decisionId: 'dec-3', delivered: [], send: static function () use (&$sent): string {
+			(
+				new DisclosureDeliveredSetWriter(settings: $settings)
+			)->deliver(caseId: 'case-3', decisionId: 'dec-3', delivered: [], send: static function () use (&$sent): string {
 				$sent = true;
 				return 'pub-3';
 			});
 			$this->fail('no store must refuse the delivery');
 		} catch (\RuntimeException $e) {
-			$this->assertSame(DisclosureDeliveredSetWriter::SET_NOT_WRITTEN, $e->getMessage());
+			$this->assertSame(expected: DisclosureDeliveredSetWriter::SET_NOT_WRITTEN, actual: $e->getMessage());
 		}
 
 		$this->assertFalse($sent);
@@ -239,7 +241,10 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getFileService')->willReturn($files);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
-			static fn (string $class): ?object => ($class === DisclosureDeliveredSetWriter::ARCHIVE_HANDLER ? $handler : null)
+			static fn (string $class): ?object => match ($class) {
+				DisclosureDeliveredSetWriter::ARCHIVE_HANDLER => $handler,
+				default => null,
+			}
 		);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)

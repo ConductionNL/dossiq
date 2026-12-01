@@ -441,7 +441,13 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
 
-			return new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger));
+			return new WOODocumentAssessmentService(
+				settingsService: $settings,
+				userSession: $this->userSession,
+				logger: $this->logger,
+				caseDocuments: null,
+				refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger)
+			);
 		};
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'];
 
@@ -566,7 +572,13 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 				'woo_exclusion_schema' => 'wooExclusion',
 			][$key] ?? $default
 		);
-		$service = new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger));
+		$service = new WOODocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger)
+		);
 
 		$this->assertSame(['count' => 1, 'documents' => ['doc-3']], $service->getOutstanding('case-1'));
 	}//end testAnExcludedDocumentIsNotOutstanding()
@@ -594,7 +606,14 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new WOODocumentAssessmentService($settings, $session, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger), reviewerAccess: $access);
+		return new WOODocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $session,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
+			reviewerAccess: $access
+		);
 	}//end serviceWithAccess()
 
 	/**
@@ -762,7 +781,13 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 				'woo_assessment_schema' => 'wooDocumentAssessment',
 			][$key] ?? $default
 		);
-		$service = new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger));
+		$service = new WOODocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger)
+		);
 
 		$this->assertSame(['count' => 1, 'documents' => ['doc-2']], $service->getOutstanding('case-1'));
 	}//end testAnUnreadableAssessmentStillCountsAsAssessed()
@@ -879,7 +904,14 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new WOODocumentAssessmentService($settings, $session, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger), reviews: new \OCA\Dossiq\Review\DocumentRelevance(settingsService: $settings, logger: $this->logger));
+		return new WOODocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $session,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
+			reviews: new \OCA\Dossiq\Review\DocumentRelevance(settingsService: $settings, logger: $this->logger)
+		);
 	}//end reviewedCaseAssessedBy()
 
 	/**
@@ -969,7 +1001,13 @@ class WOODocumentAssessmentServiceTest extends TestCase {
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
 
-			return new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger));
+			return new WOODocumentAssessmentService(
+				settingsService: $settings,
+				userSession: $this->userSession,
+				logger: $this->logger,
+				caseDocuments: null,
+				refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger)
+			);
 		};
 
 		$this->assertSame(['partlyPublic' => 3, 'waiting' => ['doc-1', '']], $service($register, $config)->partlyPublicWithoutCopy('case-1'));

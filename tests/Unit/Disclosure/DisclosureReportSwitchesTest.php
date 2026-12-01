@@ -71,11 +71,11 @@ class DisclosureReportSwitchesTest extends TestCase {
 	public function testAnythingButAYesIsOff(): void {
 		foreach (['', 'false', '0', 'nee', 'maybe'] as $value) {
 			$switches = $this->switches(stored: [DisclosureReportSwitches::PARTIES => $value]);
-			$this->assertFalse($switches->isOn(switch: DisclosureReportSwitches::PARTIES), 'value '.$value);
+			$this->assertFalse(condition: $switches->isOn(switch: DisclosureReportSwitches::PARTIES), message: 'value '.$value);
 		}
 
-		$this->assertTrue($this->switches(stored: [DisclosureReportSwitches::PARTIES => 'true'])->isOn(switch: DisclosureReportSwitches::PARTIES));
-		$this->assertTrue($this->switches(stored: [DisclosureReportSwitches::PARTIES => '1'])->isOn(switch: DisclosureReportSwitches::PARTIES));
+		$this->assertTrue(condition: $this->switches(stored: [DisclosureReportSwitches::PARTIES => 'true'])->isOn(switch: DisclosureReportSwitches::PARTIES));
+		$this->assertTrue(condition: $this->switches(stored: [DisclosureReportSwitches::PARTIES => '1'])->isOn(switch: DisclosureReportSwitches::PARTIES));
 		$this->assertFalse($this->switches(stored: ['other' => 'true'])->isOn(switch: 'other'));
 	}//end testAnythingButAYesIsOff()
 
@@ -86,8 +86,8 @@ class DisclosureReportSwitchesTest extends TestCase {
 	 */
 	public function testThroughputIsOffWhenItsReaderGroupIsGone(): void {
 		$on = [DisclosureReportSwitches::THROUGHPUT => 'true', DisclosureReportSwitches::READERS => 'woo-leiding'];
-		$this->assertTrue($this->switches(stored: $on)->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
-		$this->assertFalse($this->switches(stored: $on, groups: [])->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
+		$this->assertTrue(condition: $this->switches(stored: $on)->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
+		$this->assertFalse(condition: $this->switches(stored: $on, groups: [])->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
 		$this->assertFalse(
 			$this->switches(stored: [DisclosureReportSwitches::THROUGHPUT => 'true'])->isOn(switch: DisclosureReportSwitches::THROUGHPUT)
 		);
@@ -130,7 +130,7 @@ class DisclosureReportSwitchesTest extends TestCase {
 				$subject->assertSaveAllowed(data: $data);
 				$this->fail('Refusal expected for '.json_encode($data));
 			} catch (RefusedException $e) {
-				$this->assertSame(DisclosureReportSwitches::RULE_NEEDS_READERS, $e->getRule());
+				$this->assertSame(expected: DisclosureReportSwitches::RULE_NEEDS_READERS, actual: $e->getRule());
 				$this->assertSame(422, $e->getStatus());
 			}
 		}
@@ -146,13 +146,13 @@ class DisclosureReportSwitchesTest extends TestCase {
 	public function testTheEarlierKeyIsReadUntilTheCurrentOneIsWritten(): void {
 		$legacy = ['wooReviewerThroughputReport' => 'true', 'wooReviewerThroughputReaders' => 'woo-leiding', 'wooCollectionPartiesReport' => 'true'];
 		$switches = $this->switches(stored: $legacy);
-		$this->assertTrue($switches->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
-		$this->assertTrue($switches->isOn(switch: DisclosureReportSwitches::PARTIES));
+		$this->assertTrue(condition: $switches->isOn(switch: DisclosureReportSwitches::THROUGHPUT));
+		$this->assertTrue(condition: $switches->isOn(switch: DisclosureReportSwitches::PARTIES));
 		$this->assertSame('woo-leiding', $switches->readerGroup());
 
 		// Written under the current key, even empty, the current key wins.
 		$switches = $this->switches(stored: $legacy + [DisclosureReportSwitches::PARTIES => 'false', DisclosureReportSwitches::READERS => '']);
-		$this->assertFalse($switches->isOn(switch: DisclosureReportSwitches::PARTIES));
+		$this->assertFalse(condition: $switches->isOn(switch: DisclosureReportSwitches::PARTIES));
 		$this->assertSame('', $switches->readerGroup());
 	}//end testTheEarlierKeyIsReadUntilTheCurrentOneIsWritten()
 
@@ -168,7 +168,10 @@ class DisclosureReportSwitchesTest extends TestCase {
 		);
 		$this->assertSame(
 			[DisclosureReportSwitches::PARTIES => 'false', 'wooCollectionPartiesReport' => 'true'],
-			(new RenamedSettingKeys(earlierKeys: DisclosureReportSwitches::LEGACY_KEYS))->carry(data: [DisclosureReportSwitches::PARTIES => 'false', 'wooCollectionPartiesReport' => 'true'])
+			(new RenamedSettingKeys(earlierKeys: DisclosureReportSwitches::LEGACY_KEYS))->carry(data: [
+				DisclosureReportSwitches::PARTIES => 'false',
+				'wooCollectionPartiesReport' => 'true'
+			])
 		);
 	}//end testASaveUnderTheEarlierKeysCarriesOntoTheCurrentOnes()
 	/**
@@ -197,7 +200,11 @@ class DisclosureReportSwitchesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsOfferedWithoutASignedInUser(): void {
-		$on = [DisclosureReportSwitches::THROUGHPUT => 'true', DisclosureReportSwitches::READERS => 'woo-leiding', DisclosureReportSwitches::PARTIES => 'true'];
+		$on = [
+			DisclosureReportSwitches::THROUGHPUT => 'true',
+			DisclosureReportSwitches::READERS => 'woo-leiding',
+			DisclosureReportSwitches::PARTIES => 'true'
+		];
 		$none = ['throughput' => false, 'parties' => false];
 
 		$this->assertSame(expected: $none, actual: $this->switches(stored: $on, session: $this->sessionOf(uid: null))->offeredToCurrentUser());
@@ -210,7 +217,11 @@ class DisclosureReportSwitchesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMenuOffersEachReportByItsOwnRule(): void {
-		$on = [DisclosureReportSwitches::THROUGHPUT => 'true', DisclosureReportSwitches::READERS => 'woo-leiding', DisclosureReportSwitches::PARTIES => 'true'];
+		$on = [
+			DisclosureReportSwitches::THROUGHPUT => 'true',
+			DisclosureReportSwitches::READERS => 'woo-leiding',
+			DisclosureReportSwitches::PARTIES => 'true'
+		];
 
 		$this->assertSame(
 			expected: ['throughput' => true, 'parties' => true],
@@ -221,7 +232,11 @@ class DisclosureReportSwitchesTest extends TestCase {
 			actual: $this->switches(stored: $on, session: $this->sessionOf(uid: 'clerk'))->offeredToCurrentUser()
 		);
 
-		$off = [DisclosureReportSwitches::THROUGHPUT => 'false', DisclosureReportSwitches::READERS => 'woo-leiding', DisclosureReportSwitches::PARTIES => 'no'];
+		$off = [
+			DisclosureReportSwitches::THROUGHPUT => 'false',
+			DisclosureReportSwitches::READERS => 'woo-leiding',
+			DisclosureReportSwitches::PARTIES => 'no'
+		];
 		$this->assertSame(
 			expected: ['throughput' => false, 'parties' => false],
 			actual: $this->switches(stored: $off, session: $this->sessionOf(uid: 'lead'))->offeredToCurrentUser()
