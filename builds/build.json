@@ -85,7 +85,7 @@
         "BezwaarCommitteesMenu"
       ],
       "services": [
-        "OCA\\Dossiq\\Service\\Bezwaar\\AdvisoryCommitteeService"
+        "OCA\\Dossiq\\Service\\Objection\\AdvisoryCommitteeService"
       ],
       "listeners": [
         "OCA\\Dossiq\\Listener\\BezwaarAdviceRequestedListener"
@@ -113,7 +113,7 @@
       "schemas": ["hearingSession"],
       "manifestPages": ["BezwaarHearings", "BezwaarHearingDetail"],
       "menuEntries": ["BezwaarHearings"],
-      "services": ["OCA\\Dossiq\\Service\\Bezwaar\\HearingService"],
+      "services": ["OCA\\Dossiq\\Service\\Objection\\HearingService"],
       "listeners": ["OCA\\Dossiq\\Listener\\BezwaarHearingScheduledListener"],
       "controllers": [],
       "endpoints": [],

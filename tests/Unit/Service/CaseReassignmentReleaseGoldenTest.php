@@ -234,7 +234,7 @@ class CaseReassignmentReleaseGoldenTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($this->notification($seen));
 		$this->notificationManager->expects($this->once())->method('notify');
 
-		$result = $this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord');
+		$result = $this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord', false);
 
 		$this->assertSame(
 			[['id' => 't1', 'title' => 'Task 1', 'success' => true], ['id' => 't2', 'title' => '', 'success' => false]],
@@ -262,7 +262,7 @@ class CaseReassignmentReleaseGoldenTest extends TestCase {
 		$this->handoff->method('create')->willReturn(['id' => 9]);
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord');
+		$this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord', false);
 	}//end testNoTasksMeansNoDigest()
 
 	/**
@@ -285,7 +285,7 @@ class CaseReassignmentReleaseGoldenTest extends TestCase {
 			}
 		);
 
-		$result = $this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord');
+		$result = $this->service()->releaseCaseload('jan', 'pieter', 'Jan left', null, 'coord', false);
 
 		$this->assertCount(1, $result['tasks']);
 		$this->assertSame('Reassignment digest notification failed', $warned[0]);

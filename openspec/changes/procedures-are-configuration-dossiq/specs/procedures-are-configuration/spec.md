@@ -18,8 +18,8 @@ When a lane moves a procedure onto a package, it MUST delete that procedure's PH
 
 #### Scenario: Bezwaar moves
 
-- **GIVEN** `tests/Unit/Service/Bezwaar/*` exists
+- **GIVEN** `tests/Unit/Service/Objection/*` exists
 - **WHEN** lane R7 moves bezwaar onto its package
 - **THEN** `tests/integration/packages/bezwaar.postman_collection.json` and a bezwaar Playwright journey exist and pass
-- **AND** `tests/Unit/Service/Bezwaar/` is gone
+- **AND** `tests/Unit/Service/Objection/` is gone
 - @e2e exclude process rule, checked in review

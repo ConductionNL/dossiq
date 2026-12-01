@@ -16,8 +16,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AppointmentService;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
-use OCA\Dossiq\Service\Bezwaar\DecisionValidator;
+use OCA\Dossiq\Service\Objection\DecisionService;
+use OCA\Dossiq\Service\Objection\DecisionValidator;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
@@ -136,7 +136,7 @@ class ObjectNamingStore {
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @covers \OCA\Dossiq\Service\HearingService
  * @covers \OCA\Dossiq\Service\DispositionService
- * @covers \OCA\Dossiq\Service\Bezwaar\DecisionService
+ * @covers \OCA\Dossiq\Service\Objection\DecisionService
  * @covers \OCA\Dossiq\Service\Subsidie\BeschikkingService
  * @covers \OCA\Dossiq\Service\Subsidie\SubsidieService
  * @covers \OCA\Dossiq\Service\Subsidie\TussenrapportageService
@@ -151,7 +151,7 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Bezwaar\DecisionValidator
+ * @uses \OCA\Dossiq\Service\Objection\DecisionValidator
  * @uses \OCA\Dossiq\Service\Subsidie\StaatssteunClassifier
  * @uses \OCA\Dossiq\Service\Subsidie\CofinancieringValidator
  * @uses \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
