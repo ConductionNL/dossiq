@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 /**
  * The chosen intervention, its justification and the role the caller claims.

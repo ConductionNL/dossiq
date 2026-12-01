@@ -279,10 +279,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/InspectionChecklistService.php` | 447 | Service for managing inspection checklists (admin CRUD + case completion). Distinct from the existing ChecklistService (which handles... | procedure logic | C18 checklist on a task | OpenRegister task + checklist form (PRs #3610/#3611) |
 | `Service/LhsLookupService.php` | 186 | Service for LHS matrix lookups. Reads `lhsMatrixCell` records from OpenRegister to resolve the recommended intervention for a given... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
 | `Service/NoticeOfDefaultService.php` | 300 | AWB 4:17 ingebrekestelling registration + DwangsomBerekening creation. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Vth/LhsDecisionTableLookup.php` | 248 | Evaluates the projected LHS decision table. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsMatrixDecisionTableMigrator.php` | 496 | Project each LHS matrix onto a decision table. The Landelijke Handhavingsstrategie matrix is a three-axis lookup: severity by behaviour... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsRecommendationService.php` | 361 | LHS recommendation engine. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsRecommendationStore.php` | 266 | The OpenRegister reads and writes the LHS recommendation engine needs. Split out of {@see LhsRecommendationService} so that class holds... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsDecisionTableLookup.php` | 248 | Evaluates the projected LHS decision table. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsMatrixDecisionTableMigrator.php` | 496 | Project each LHS matrix onto a decision table. The Landelijke Handhavingsstrategie matrix is a three-axis lookup: severity by behaviour... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsRecommendationService.php` | 361 | LHS recommendation engine. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsRecommendationStore.php` | 266 | The OpenRegister reads and writes the LHS recommendation engine needs. Split out of {@see LhsRecommendationService} so that class holds... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
 
 ## mandaat
 

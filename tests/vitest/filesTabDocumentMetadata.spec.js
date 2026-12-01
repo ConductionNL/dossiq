@@ -13,7 +13,7 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))

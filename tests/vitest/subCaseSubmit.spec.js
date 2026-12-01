@@ -3,8 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Characterisation tests for DeelzaakCreateModal's `submit`
- * (src/modals/DeelzaakCreateModal.vue): the server-side check, the record it
+ * Characterisation tests for SubCaseCreateModal's `submit`
+ * (src/modals/SubCaseCreateModal.vue): the server-side check, the record it
  * derives (with a frozen clock), what it emits, and every refusal path.
  *
  * @spec openspec/specs/deelzaak-support/spec.md
@@ -23,14 +23,14 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 const refreshes = []
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name) => refreshes.push(name) }))
 const createSubCase = vi.fn()
-vi.mock('../../src/services/deelzaakApi.js', () => ({ createSubCase: (args) => createSubCase(args) }))
+vi.mock('../../src/services/subCaseApi.js', () => ({ createSubCase: (args) => createSubCase(args) }))
 
-const { default: DeelzaakCreateModal } = await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
 const NOW = new Date('2026-03-02T10:30:00Z')
 
@@ -51,7 +51,7 @@ function instance(caseType, check = { ok: true }) {
 		selectedCaseType: caseType,
 		form: { title: '  Advies brandweer ', description: ' Graag binnen tien dagen ', caseType: caseType.id },
 		validate: () => true,
-		deelzaakStore: { validateSubCase: vi.fn().mockResolvedValue(check) },
+		subCaseStore: { validateSubCase: vi.fn().mockResolvedValue(check) },
 		$emit: (name, value) => emitted.push([name, value]),
 	}
 }
@@ -65,7 +65,7 @@ const FULL_TYPE = {
 	initialStatus: { id: 'st-1' },
 }
 
-describe('DeelzaakCreateModal submit', () => {
+describe('SubCaseCreateModal submit', () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['Date'] })
 		vi.setSystemTime(NOW)
@@ -83,16 +83,16 @@ describe('DeelzaakCreateModal submit', () => {
 
 	it('does nothing but clear the error when the form is invalid', async () => {
 		const vm = { ...instance(FULL_TYPE), validate: () => false }
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.serverError).toBe('')
 		expect(vm.saving).toBe(false)
-		expect(vm.deelzaakStore.validateSubCase).not.toHaveBeenCalled()
+		expect(vm.subCaseStore.validateSubCase).not.toHaveBeenCalled()
 	})
 
 	it('derives the full sub-case record and emits the created id', async () => {
 		const vm = instance(FULL_TYPE)
-		await DeelzaakCreateModal.methods.submit.call(vm)
-		expect(vm.deelzaakStore.validateSubCase).toHaveBeenCalledWith({ parentCaseUuid: 'parent-1', childCaseTypeId: 'ct-child' })
+		await SubCaseCreateModal.methods.submit.call(vm)
+		expect(vm.subCaseStore.validateSubCase).toHaveBeenCalledWith({ parentCaseUuid: 'parent-1', childCaseTypeId: 'ct-child' })
 		expect(createSubCase).toHaveBeenCalledTimes(1)
 		expect(createSubCase.mock.calls[0][0]).toEqual({
 			parentCaseUuid: 'parent-1',
@@ -136,7 +136,7 @@ describe('DeelzaakCreateModal submit', () => {
 	it('leaves out the status and falls back on a bare case type and no user', async () => {
 		currentUser = null
 		const vm = instance({ id: 'ct-bare', title: 'Kaal' })
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		const record = createSubCase.mock.calls[0][0].object
 		expect('status' in record).toBe(false)
 		expect(record.deadline).toBeNull()
@@ -148,7 +148,7 @@ describe('DeelzaakCreateModal submit', () => {
 
 	it('falls back to unknown for a user without a uid', async () => {
 		currentUser = { uid: '' }
-		await DeelzaakCreateModal.methods.submit.call(instance(FULL_TYPE))
+		await SubCaseCreateModal.methods.submit.call(instance(FULL_TYPE))
 		expect(JSON.parse(createSubCase.mock.calls[0][0].object.statusHistory)[0].changedBy).toBe('unknown')
 	})
 
@@ -157,7 +157,7 @@ describe('DeelzaakCreateModal submit', () => {
 		[{ ok: false }, 'Sub-case validation failed.'],
 	])('stops on the server check %j', async (check, message) => {
 		const vm = instance(FULL_TYPE, check)
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.serverError).toBe(message)
 		expect(vm.saving).toBe(false)
 		expect(createSubCase).not.toHaveBeenCalled()
@@ -165,7 +165,7 @@ describe('DeelzaakCreateModal submit', () => {
 	})
 
 	it.each([null, undefined, { ok: true }])('goes on when the server check answers %j', async (check) => {
-		await DeelzaakCreateModal.methods.submit.call(instance(FULL_TYPE, check))
+		await SubCaseCreateModal.methods.submit.call(instance(FULL_TYPE, check))
 		expect(createSubCase).toHaveBeenCalledTimes(1)
 	})
 
@@ -175,7 +175,7 @@ describe('DeelzaakCreateModal submit', () => {
 	])('shows a refused derive %j', async (result, message) => {
 		createSubCase.mockResolvedValue(result)
 		const vm = instance(FULL_TYPE)
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.serverError).toBe(message)
 		expect(vm.emitted).toEqual([])
 		expect(refreshes).toEqual([])
@@ -190,7 +190,7 @@ describe('DeelzaakCreateModal submit', () => {
 	])('emits what it can name of the created case for %j', async (result, created) => {
 		createSubCase.mockResolvedValue(result)
 		const vm = instance(FULL_TYPE)
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.emitted).toEqual([['created', created], ['close', undefined]])
 	})
 
@@ -201,9 +201,9 @@ describe('DeelzaakCreateModal submit', () => {
 	])('shows a thrown failure', async (thrown, message) => {
 		createSubCase.mockRejectedValue(thrown)
 		const vm = instance(FULL_TYPE)
-		await DeelzaakCreateModal.methods.submit.call(vm)
+		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.serverError).toBe(message)
-		expect(console.error).toHaveBeenCalledWith('[DeelzaakCreateModal] Failed to create sub-case', thrown)
+		expect(console.error).toHaveBeenCalledWith('[SubCaseCreateModal] Failed to create sub-case', thrown)
 		expect(vm.saving).toBe(false)
 	})
 })

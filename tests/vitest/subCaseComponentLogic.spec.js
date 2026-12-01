@@ -9,7 +9,7 @@
  * leaves here. Instead we replicate the pure, side-effect-free computed logic
  * that drives each new component's rendering and assert it directly:
  *
- *   - DeelzaakCreateModal.availableCaseTypes (filter to parent.subCaseTypes)
+ *   - SubCaseCreateModal.availableCaseTypes (filter to parent.subCaseTypes)
  *
  * Each function below is a faithful copy of the component's computed/method
  * body (kept in lock-step with the source). Behavioural drift in the source
@@ -20,7 +20,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-// --- DeelzaakCreateModal.availableCaseTypes (verbatim filter) ---------------
+// --- SubCaseCreateModal.availableCaseTypes (verbatim filter) ---------------
 function availableCaseTypes(caseTypes, parentCaseType) {
 	const allowed = parentCaseType?.subCaseTypes || []
 	if (!Array.isArray(allowed) || allowed.length === 0) {
@@ -35,7 +35,7 @@ function availableCaseTypes(caseTypes, parentCaseType) {
 	)
 }
 
-describe('DeelzaakCreateModal.availableCaseTypes', () => {
+describe('SubCaseCreateModal.availableCaseTypes', () => {
 	const caseTypes = [
 		{ id: 'ct-1', title: 'Permit' },
 		{ id: 'ct-2', title: 'Objection' },

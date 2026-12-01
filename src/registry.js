@@ -181,7 +181,7 @@ const SearchPlanDialog = lazyComponent(() => import('./dialogs/SearchPlanDialog.
 const TaskAssignDialog = lazyComponent(() => import('./dialogs/TaskAssignDialog.vue'), 'TaskAssignDialog')
 const AanvullingVragenModal = lazyComponent(() => import('./modals/AanvullingVragenModal.vue'), 'AanvullingVragenModal')
 const BulkDocumentActionDialog = lazyComponent(() => import('./modals/BulkDocumentActionDialog.vue'), 'BulkDocumentActionDialog')
-const DeelzaakCreateModal = lazyComponent(() => import('./modals/DeelzaakCreateModal.vue'), 'DeelzaakCreateModal')
+const SubCaseCreateModal = lazyComponent(() => import('./modals/SubCaseCreateModal.vue'), 'SubCaseCreateModal')
 const DocumentMetadataDialog = lazyComponent(() => import('./modals/DocumentMetadataDialog.vue'), 'DocumentMetadataDialog')
 const DossierExportPanel = lazyComponent(() => import('./modals/DossierExportPanel.vue'), 'DossierExportPanel')
 const FileRequestDialog = lazyComponent(() => import('./modals/FileRequestDialog.vue'), 'FileRequestDialog')
@@ -434,9 +434,9 @@ const registry = {
 	// @spec openspec/specs/case-management/spec.md
 	// @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	// @spec openspec/specs/deelzaak-support/spec.md#requirement-sub-case-creation-from-parent-case
-	DeelzaakCreateModal: {
+	SubCaseCreateModal: {
 		kind: 'modal',
-		component: DeelzaakCreateModal,
+		component: SubCaseCreateModal,
 		propsSchema: {},
 		_note: "CaseDetail `case-sub-cases` list's create action. Creates the sub-case through /api/deelzaken (validate, then derive), so it inherits what case.parentCase declares; the list's own create form would save the case directly and inherit nothing. parentCase arrives as the resolved `@objectId`; the modal reads the parent and its case type itself and says why when the parent cannot take a sub-case.",
 	},

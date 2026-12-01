@@ -24,7 +24,7 @@ vi.mock('../../src/store/modules/object.js', () => ({
 		return store
 	},
 }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 
 const { default: formatters, resetRelatedLabels } = await import('../../src/services/formatters.js')
 

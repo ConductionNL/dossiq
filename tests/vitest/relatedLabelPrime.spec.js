@@ -15,7 +15,7 @@ const store = {
 	fetchCollectionForOptions: vi.fn(() => Promise.resolve([{ id: 's-1', name: 'Received' }])),
 }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 
 const { default: formatters, primeRelatedLabels, resetRelatedLabels } = await import('../../src/services/formatters.js')
 const { installRelatedLabelPrime, isLabelListRoute, primeForRoute } = await import('../../src/services/relatedLabelPrime.js')

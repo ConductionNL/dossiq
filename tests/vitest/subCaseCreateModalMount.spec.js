@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DeelzaakCreateModal mounted: how it reads the parent case and the case
+ * SubCaseCreateModal mounted: how it reads the parent case and the case
  * types, which sub-case types it offers, when it refuses, and how the form
  * reacts to the handler before anything is submitted.
  *
@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('../../src/services/deelzaakApi.js', () => ({ createSubCase: vi.fn() }))
+vi.mock('../../src/services/subCaseApi.js', () => ({ createSubCase: vi.fn() }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => null } }))
 
 const loggerError = vi.fn()
@@ -23,12 +23,12 @@ vi.mock('../../src/logger.js', () => ({ default: { error: (...a) => loggerError(
 
 const objectStore = { fetchObject: vi.fn(), fetchCollection: vi.fn() }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
-const deelzaakStore = { validateSubCase: vi.fn() }
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => deelzaakStore }))
+const subCaseStore = { validateSubCase: vi.fn() }
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
 
 vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
 
-const { default: DeelzaakCreateModal } = await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
 const PARENT = 'aaaaaaaa-0000-4000-8000-000000000001'
 const CASE_TYPES = [
@@ -64,12 +64,12 @@ function storeAnswers(parent, parentType = PARENT_TYPE) {
  * @return {Promise<object>} The wrapper.
  */
 async function mountModal(props = {}) {
-	const wrapper = mount(DeelzaakCreateModal, { props: { parentCase: PARENT, ...props } })
+	const wrapper = mount(SubCaseCreateModal, { props: { parentCase: PARENT, ...props } })
 	await flushPromises()
 	return wrapper
 }
 
-describe('DeelzaakCreateModal mounted', () => {
+describe('SubCaseCreateModal mounted', () => {
 	beforeEach(() => {
 		objectStore.fetchObject.mockReset()
 		objectStore.fetchCollection.mockReset()
@@ -120,8 +120,8 @@ describe('DeelzaakCreateModal mounted', () => {
 		storeAnswers({ id: PARENT, caseType: 'ct-parent', parentCase: 'grandparent' })
 		const wrapper = await mountModal()
 
-		expect(wrapper.find('[data-testid="deelzaak-create-refusal"] strong').text()).toBe('No sub-case can be added here')
-		expect(wrapper.find('[data-testid="deelzaak-create-refusal"] p').text()).toBe('Sub-cases cannot themselves have sub-cases.')
+		expect(wrapper.find('[data-testid="sub-case-create-refusal"] strong').text()).toBe('No sub-case can be added here')
+		expect(wrapper.find('[data-testid="sub-case-create-refusal"] p').text()).toBe('Sub-cases cannot themselves have sub-cases.')
 		expect(wrapper.find('.nc-button--primary').exists()).toBe(false)
 	})
 
@@ -129,7 +129,7 @@ describe('DeelzaakCreateModal mounted', () => {
 		storeAnswers({ id: PARENT, caseType: 'ct-parent', endDate: '2026-01-01' })
 		const wrapper = await mountModal()
 
-		expect(wrapper.find('[data-testid="deelzaak-create-refusal"] p').text()).toBe('This case is closed; sub-cases can no longer be added.')
+		expect(wrapper.find('[data-testid="sub-case-create-refusal"] p').text()).toBe('This case is closed; sub-cases can no longer be added.')
 	})
 
 	it('logs a parent that cannot be read and still stops loading', async () => {
@@ -137,7 +137,7 @@ describe('DeelzaakCreateModal mounted', () => {
 		objectStore.fetchObject.mockRejectedValue(failure)
 		const wrapper = await mountModal()
 
-		expect(loggerError).toHaveBeenCalledWith('DeelzaakCreateModal: failed to load the parent case', { error: failure })
+		expect(loggerError).toHaveBeenCalledWith('SubCaseCreateModal: failed to load the parent case', { error: failure })
 		expect(wrapper.find('.nc-loading').exists()).toBe(false)
 		expect(wrapper.find('.nc-empty strong').text()).toBe('No allowed sub-case types')
 	})
@@ -147,7 +147,7 @@ describe('DeelzaakCreateModal mounted', () => {
 		objectStore.fetchCollection.mockRejectedValueOnce(new Error('timeout'))
 		const failed = await mountModal()
 		expect(failed.vm.caseTypes).toEqual([])
-		expect(console.error).toHaveBeenCalledWith('[DeelzaakCreateModal] Failed to load caseTypes', expect.any(Error))
+		expect(console.error).toHaveBeenCalledWith('[SubCaseCreateModal] Failed to load caseTypes', expect.any(Error))
 		expect(failed.find('.nc-empty strong').text()).toBe('No allowed sub-case types')
 
 		objectStore.fetchCollection.mockResolvedValueOnce({ results: CASE_TYPES })

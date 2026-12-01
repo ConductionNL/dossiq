@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 /**
  * Matrix cells to decision rules; reads no store.

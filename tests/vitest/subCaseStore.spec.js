@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Component-layer unit tests for the deelzaak (sub-case) Pinia store
- * (src/store/modules/deelzaak.js) — the data backbone the new
- * sub-case count badge and DeelzaakCreateModal consume.
+ * (src/store/modules/subCase.js) — the data backbone the new
+ * sub-case count badge and SubCaseCreateModal consume.
  *
  * The store is the cleanest real target for the new sub-case UI: every
  * deelzaak component reads `getSubCases` / `getParentCase` / `getSubCaseCount`
  * and drives `fetchSubCases` / `fetchParentCase` / `fetchSubCaseCounts` /
  * `validateSubCase` / `unlinkSubCases`. We mount the REAL store on a fresh
- * Pinia and stub only the network seam (`services/deelzaakApi.js`) so the
+ * Pinia and stub only the network seam (`services/subCaseApi.js`) so the
  * action/getter/state wiring + the cache-eviction logic are asserted exactly.
  *
  * @spec openspec/changes/deelzaak-support/tasks.md#T04
@@ -24,14 +24,14 @@ import {
 	fetchSubCases as apiFetchSubCases,
 	unlinkSubCases as apiUnlinkSubCases,
 	validateSubCase as apiValidateSubCase,
-} from '../../src/services/deelzaakApi.js'
-import { useDeelzaakStore } from '../../src/store/modules/deelzaak.js'
+} from '../../src/services/subCaseApi.js'
+import { useSubCaseStore } from '../../src/store/modules/subCase.js'
 
-// Stub the network seam: the store talks to deelzaakApi, which itself wraps
+// Stub the network seam: the store talks to subCaseApi, which itself wraps
 // @nextcloud/axios + @nextcloud/router (no runtime under Vitest). Mocking the
 // api module keeps these tests pure-logic while still exercising the real
 // store actions/getters/state transitions.
-vi.mock('../../src/services/deelzaakApi.js', () => ({
+vi.mock('../../src/services/subCaseApi.js', () => ({
 	fetchSubCases: vi.fn(),
 	fetchParentCase: vi.fn(),
 	fetchSubCaseCounts: vi.fn(),
@@ -44,7 +44,7 @@ describe('deelzaak store', () => {
 
 	beforeEach(() => {
 		setActivePinia(createPinia())
-		store = useDeelzaakStore()
+		store = useSubCaseStore()
 		vi.clearAllMocks()
 	})
 

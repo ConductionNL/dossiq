@@ -38,8 +38,8 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => storeStub,
 }))
 
-vi.mock('../../src/store/modules/deelzaak.js', () => ({
-	useDeelzaakStore: () => ({ subCaseCounts: {}, async fetchSubCaseCounts() {} }),
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({ subCaseCounts: {}, async fetchSubCaseCounts() {} }),
 }))
 
 const { default: formatters } = await import('../../src/services/formatters.js')

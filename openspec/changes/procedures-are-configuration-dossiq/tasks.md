@@ -15,6 +15,6 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
 - [ ] **T12** R9 mandate registry in decidiq
 - [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
-  - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Left: the Vue store, modal and API service names, the schema.
+  - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
 - [ ] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane

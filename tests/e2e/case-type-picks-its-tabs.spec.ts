@@ -14,6 +14,11 @@
  * tabs are not ours to change. The cases cannot be deleted (the `case` schema
  * is archival), so the run's sweep leaves them, as every case spec does.
  *
+ * The Case page card and the case-type tab strip are drawn in the simple
+ * structure only (`menu-layout.simple.json`); the suite's baseline is the full
+ * one (ci-seed.sh), so this spec turns the setting to `simple` for its run and
+ * puts back what it found, as case-access-card.spec.ts does.
+ *
  * @spec openspec/changes/archive/2026-11-30-case-type-picks-its-tabs/specs/case-page/spec.md
  */
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -29,6 +34,9 @@ import {
 	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
+
+/** The admin settings endpoint that holds `menu_structure`. */
+const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 
 /** The four tabs of the spec's Inschrijving scenario, by id and by label. */
 const PICKED = ['overview', 'case-files', 'case-tasks-card', 'case-timeline-panel']
@@ -71,6 +79,22 @@ test.describe('a case type picks the tabs of its cases', () => {
 	let pickingType = ''
 	let pickingCase = ''
 	let plainCase = ''
+	let menuBefore = ''
+
+	/**
+	 * Store the menu structure the instance runs on.
+	 *
+	 * @param api   Authenticated request context.
+	 * @param token CSRF request-token.
+	 * @param value `simple` or `full`.
+	 */
+	async function saveMenuStructure(api: APIRequestContext, token: string, value: string): Promise<void> {
+		const saved = await api.post(SETTINGS_API, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { menu_structure: value },
+		})
+		expect(saved.status(), `POST /api/settings menu_structure=${value}`).toBe(200)
+	}
 
 	test.beforeAll(async ({ playwright, baseURL }, testInfo) => {
 		const storageState = testInfo.project.use.storageState as string | undefined
@@ -85,6 +109,18 @@ test.describe('a case type picks the tabs of its cases', () => {
 		const plainTypeId = plainType ? objectId(plainType) : await seedType(api, token, 'plain')
 		plainCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} keeps every tab`, caseType: plainTypeId, startDate: today }))
 
+		const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		const body = await current.json()
+		menuBefore = String((body.config ?? body).menu_structure ?? '')
+		await saveMenuStructure(api, token, 'simple')
+
+		await api.dispose()
+	})
+
+	test.afterAll(async ({ playwright, baseURL }, testInfo) => {
+		const storageState = testInfo.project.use.storageState as string | undefined
+		const api = await playwright.request.newContext({ baseURL, storageState })
+		await saveMenuStructure(api, await getRequestToken(api), menuBefore === 'full' ? 'full' : 'simple')
 		await api.dispose()
 	})
 

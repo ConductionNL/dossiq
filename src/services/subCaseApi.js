@@ -1,5 +1,5 @@
 /**
- * Deelzaak (sub-case) API service for Dossiq.
+ * Sub-case API service for Dossiq.
  *
  * Wraps the parent-child case relation endpoints exposed by
  * `lib/Controller/SubCaseController.php`:

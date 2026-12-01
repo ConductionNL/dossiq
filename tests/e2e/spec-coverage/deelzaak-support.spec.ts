@@ -11,7 +11,7 @@
  * with a clear reason rather than failing — distinguishing a deploy/data
  * mismatch from a genuine UI defect (see the gate-19 live-verify deploy-reality
  * note). The pure badge/orphan copy + thresholds are unit-tested in
- * tests/vitest/deelzaakHelpers.spec.js; backend orphan-cleanup, counts, and the
+ * tests/vitest/subCaseHelpers.spec.js; backend orphan-cleanup, counts, and the
  * caseType constraint are proven by PHPUnit (SubCaseServiceTest /
  * CreateSubCaseHandlerTest) and Newman (deelzaken-api collection).
  *
@@ -96,7 +96,7 @@ async function ensureCaseId(page): Promise<string | null> {
  * Seed a parent case, and by default one sub-case hanging off it.
  *
  * The orphan-deletion branch is decided by how many sub-cases the parent has
- * (`requiresOrphanWarning` in src/utils/deelzaakHelpers.js), so a test that
+ * (`requiresOrphanWarning` in src/utils/subCaseHelpers.js), so a test that
  * reads whatever the register happens to hold asserts whichever branch it
  * lands on. Each side seeds its own shape instead.
  *
@@ -442,7 +442,7 @@ test.describe('Sub-case count badge (deelzaak-support REQ — case list)', () =>
 		test.slow()
 		// 🔴 THE OLD LOCATOR WAS DUTCH AND THE INSTANCE IS ENGLISH.
 		// It matched `/\d+ deelzaken/i`. `subCaseCountBadge()` in
-		// src/utils/deelzaakHelpers.js returns `t('dossiq', '{count}
+		// src/utils/subCaseHelpers.js returns `t('dossiq', '{count}
 		// sub-cases')`, and "N deelzaken" is only what l10n/nl.json renders
 		// that into. So on the English CI instance the badge is on the page and
 		// the assertion could not see it, which is why the old body could only
@@ -763,7 +763,7 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
  * The creation refusals, each against its own fixture.
  *
  * The Create sub-case action is the `case-sub-cases` section's `createAction`
- * on the parent's Related tab. It opens DeelzaakCreateModal, which validates
+ * on the parent's Related tab. It opens SubCaseCreateModal, which validates
  * against `POST /api/deelzaken/validate` before it writes, and the manifest
  * shows it only on an open case that is not itself a sub-case.
  *
@@ -826,7 +826,7 @@ async function seedCaseType(
 		description: 'Seeded by deelzaak-support.spec.ts.',
 		isDraft: false,
 		// SET ON PURPOSE, and it hides a product defect this test is not
-		// about. `DeelzaakCreateModal` copies the child type's confidentiality
+		// about. `SubCaseCreateModal` copies the child type's confidentiality
 		// onto the new case and falls back to 'public' when there is none, but
 		// the case schema's enum is Dutch ('openbaar', 'intern', ...) and
 		// refuses 'public' with a 400. Without this line the create fails
