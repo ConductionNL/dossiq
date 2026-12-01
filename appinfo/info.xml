@@ -228,6 +228,11 @@ Vrij en open source onder de EUPL-1.2-licentie.
             `stale` over the last state anybody knew.
         -->
         <job>OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob</job>
+        <!-- OpenRegister withholds object events during a system operation
+             (example-set and package installs), so a case type written that
+             way never reaches CaseTeamAccessListener. The sweep writes the
+             handling team rules again; the projector writes only on a change. -->
+        <job>OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob</job>
         <job>OCA\Dossiq\BackgroundJob\PlannedFollowUpSweepJob</job>
         <!-- A sweep rather than a timer per item: four other acts can end a
              triage item's life, and a timer armed against an entry that is
