@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -132,13 +133,9 @@ final class BrcDecisionDeletion {
 		$existingData = $this->objectToArray(row: $existingObj);
 
 		// Run destroy business rules.
-		$ruleResult = $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: self::DECISION_RESOURCE,
-			action: 'destroy',
-			body: [],
-			existingObject: $existingData
-		);
+		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: self::DECISION_RESOURCE, action: 'destroy', body: []);
+		$check->existingObject = $existingData;
+		$ruleResult            = $this->zgwService->getBusinessRulesService()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->buildValidationError($ruleResult),

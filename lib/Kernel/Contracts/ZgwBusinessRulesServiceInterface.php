@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use OCA\Dossiq\Service\ZgwWriteCheck;
+
 /**
  * Contract of ZgwBusinessRulesService.
  *
@@ -38,36 +40,17 @@ interface ZgwBusinessRulesServiceInterface {
 	/**
 	 * Validate and enrich a request body before saving.
 	 *
-	 * @param string $zgwApi The ZGW API group (e.g. 'zaken', 'besluiten')
-	 * @param string $resource The ZGW resource name (e.g. 'zaken', 'besluiten')
-	 * @param string $action The action ('create', 'update', 'patch', 'destroy')
-	 * @param array $body The ZGW request body (Dutch field names)
-	 * @param array|null $existingObject The existing object data (for update/patch/destroy)
-	 * @param object|null $objectService The OpenRegister ObjectService
-	 * @param array|null $mappingConfig The mapping config
-	 * @param bool|null $parentCaseTypeDraft Whether the parent zaaktype isDraft (for ztc-010)
-	 * @param bool|null $caseClosed Whether the (parent) zaak is closed (for zrc-007)
-	 * @param bool $hasGeforceerd Whether consumer has geforceerd-bijwerken scope
+	 * @param ZgwWriteCheck $write The write: API group, resource, action and body, with the stored object, the
+	 *                             ObjectService, the mapping config and the parent and scope flags it carries.
+	 *                             The catalogi concept rules enrich its body in place.
 	 *
 	 * @return array{valid: bool, status: int, detail: string, enrichedBody: array}
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    — ZGW scope flag from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function validate(
-		string $zgwApi,
-		string $resource,
-		string $action,
-		array $body,
-		?array $existingObject = null,
-		?object $objectService = null,
-		?array $mappingConfig = null,
-		?bool $parentCaseTypeDraft = null,
-		?bool $caseClosed = null,
-		bool $hasGeforceerd = true,
-	): array;
+	public function validate(ZgwWriteCheck $write): array;
 
 	/**
 	 * The CT-02b publish guard for the ZGW publish endpoint, which saves a stored type back as published.
