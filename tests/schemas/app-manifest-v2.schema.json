@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.210.0",
+	"version": "2.212.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -3639,7 +3639,7 @@
 					"type": "object",
 					"required": ["register", "schema"],
 					"additionalProperties": false,
-					"description": "api-call / navigate: look up a record before the action renders and again before it runs (the first OpenRegister object of register/schema matching filter; filter values take the action token grammar, e.g. @objectId). Its fields are @resolved.<path> in url, target and payload. Without a match the action is disabled with `reason` as its title, or hidden with unresolved: hide.",
+					"description": "api-call / navigate / open-form (2.205.0): look up a record before the action renders and again before it runs (or its form opens) (the first OpenRegister object of register/schema matching filter; filter values take the action token grammar, e.g. @objectId). Its fields are @resolved.<path> in url, target, payload and an open-form's props, and {resolved.<path>} in the label. Without a match the action is disabled with `reason` as its title, or hidden with unresolved: hide.",
 					"properties": {
 						"register": { "type": "string", "minLength": 1 },
 						"schema": { "type": "string", "minLength": 1 },
@@ -3799,6 +3799,23 @@
 				"inputs": { "type": "object", "description": "object-action: fixed inputs sent with the run; @-tokens resolve (object-actions)." },
 				"disabledWhen": { "$ref": "#/$defs/visibleWhen", "description": "The action stays drawn but disabled while this condition holds (the visibleWhen shape: an endpoint, a source, reader groups, an installed app or a field), with `disabledReason` as the reason (action-disabled-when)." },
 				"disabledReason": { "type": "string", "description": "Why the action is disabled while `disabledWhen` holds, through the app's translate, shown as its tooltip or under it in a menu (action-disabled-when)." },
+				"requires": {
+					"description": "cross-app-quick-actions (2.205.0): a permission the reader must hold before the action writes, asked of OpenRegister's effective scopes (/api/scopes) when the action renders and again, uncached, when it is pressed. `true` takes the action's own register and schema with action create. Refused, the action is disabled with `requiresReason` as its title (or hidden with whenDenied: hide); a press shows the reason and runs nothing. A failed read counts as refused.",
+					"anyOf": [
+						{ "type": "boolean", "const": true },
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"register": { "type": "string", "minLength": 1 },
+								"schema": { "type": "string", "minLength": 1 },
+								"action": { "type": "string", "enum": ["create", "read", "update", "delete", "list"], "default": "create" },
+								"whenDenied": { "type": "string", "enum": ["disable", "hide"], "default": "disable" }
+							}
+						}
+					]
+				},
+				"requiresReason": { "type": "string", "description": "i18n key / why the reader may not run the action, shown as its title while `requires` is refused and as the error when it is pressed (cross-app-quick-actions)." },
 				"visibleWhen": {
 					"$ref": "#/$defs/visibleWhen",
 					"description": "#91 Wave 3: an optional predicate gating whether the action renders — the shared banner shape ({ endpoint | source | field, op, value }). The `field`-only LOCAL form evaluates against the page object context (a detail action shown only in the right lifecycle state); endpoint / source forms fetch. Fail-safe: a broken predicate hides the action."
@@ -6098,6 +6115,7 @@
 									"defaultSort": { "type": "array", "description": "The default sort while the preset applies; same shape as config.defaultSort." },
 									"viewSwitch": { "type": "array", "items": { "type": "string", "enum": ["table", "cards", "board", "map", "list"] }, "description": "The drawn view segments while the preset applies." },
 									"addLabel": { "type": "string", "minLength": 1, "description": "The add button label while the preset applies (index-scope-presentation)." },
+									"rowRoute": { "type": "string", "minLength": 1, "description": "The route a row opens while the preset applies (a page id), e.g. a separate detail page for organisations; same as config.rowRoute." },
 									"showAdd": { "type": "boolean", "description": "Whether the Add button shows while the preset applies: false hides it on a view whose own header button adds something else (query-preset-show-add)." },
 									"headerButtons": { "type": "array", "description": "The header buttons while the preset applies; same shape as config.headerButtons (index-scope-presentation)." },
 									"breadcrumb": { "description": "The breadcrumb while the preset applies; same shape as config.breadcrumb (index-scope-presentation).", "anyOf": [{ "$ref": "#/$defs/breadcrumbCrumb" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/breadcrumbCrumb" } }] },
