@@ -103,7 +103,7 @@ class SubsidieServicePersistenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAanvraagUsesTheTimerToRollTheTerm(): void {
-		$timer = $this->createMock(TermTimerService::class);
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
 		$timer->expects($this->once())->method('rollTermEndFor')
 			->willReturn(new \DateTimeImmutable('2030-01-02'));
 		$service = new GrantService(settingsService: $this->settings(objectService: $this->store), logger: new NullLogger(), timerService: $timer);
