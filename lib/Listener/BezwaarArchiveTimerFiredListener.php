@@ -4,9 +4,9 @@
  * Dossiq bezwaartermijn timer fired-listener.
  *
  * Consumes OpenRegister's `FlowTimerFiredEvent` for the timers
- * {@see BezwaarArchiveTimer} arms. On the breach rung it reads the trigger
+ * {@see ObjectionPeriodArchiveTimer} arms. On the breach rung it reads the trigger
  * FRESH (an objection may have come in after the timer was armed) and hands
- * it to {@see BezwaarArchiveTrigger}, which archives the beschikking or, with
+ * it to {@see ObjectionPeriodArchiveTrigger}, which archives the beschikking or, with
  * an objection, only switches the trigger off. The fire comes from the
  * engine's cron worker with nobody signed in, so it writes as the background
  * service account, as BezwaarTermijnJob did.
@@ -32,8 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Listener\Support\TimerFire;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
@@ -53,12 +53,12 @@ class BezwaarArchiveTimerFiredListener implements IEventListener {
 	/**
 	 * Build the listener.
 	 *
-	 * @param BezwaarArchiveTriggerInterface    $trigger        Reads and acts on the trigger.
+	 * @param ObjectionPeriodArchiveTriggerInterface    $trigger        Reads and acts on the trigger.
 	 * @param BackgroundServiceAccount $serviceAccount The identity a cron-driven fire writes as.
 	 * @param LoggerInterface          $logger         Logs a failed fire.
 	 */
 	public function __construct(
-		private readonly BezwaarArchiveTriggerInterface $trigger,
+		private readonly ObjectionPeriodArchiveTriggerInterface $trigger,
 		private readonly BackgroundServiceAccount $serviceAccount,
 		private readonly LoggerInterface $logger,
 	) {
@@ -80,7 +80,7 @@ class BezwaarArchiveTimerFiredListener implements IEventListener {
 			return;
 		}
 
-		$metadata  = (new TimerFire())->metadataFrom(event: $event, source: BezwaarArchiveTimerInterface::METADATA_SOURCE);
+		$metadata  = (new TimerFire())->metadataFrom(event: $event, source: ObjectionPeriodArchiveTimerInterface::METADATA_SOURCE);
 		$triggerId = (string) ($metadata['triggerId'] ?? '');
 		if ($metadata === null || $triggerId === '' || (new TimerFire())->isBreach(event: $event) === false) {
 			return;

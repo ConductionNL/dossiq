@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\RoleResolverService;
 use OCA\Dossiq\Service\Routing\AreaRouting;
@@ -52,7 +52,7 @@ use RuntimeException;
 /**
  * A store that could not be read is a refusal, not an empty result.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\MandaatVerifier
+ * @covers \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @covers \OCA\Dossiq\Service\MandaatCheckService
  * @uses \OCA\Dossiq\Service\Mandate\MandateConditions
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows

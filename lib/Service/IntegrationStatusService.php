@@ -32,9 +32,9 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\IntegrationStatusServiceInterface;
-use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\TemplateAdapterChoice;
+use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar;
 use OCP\EventDispatcher\Event;
