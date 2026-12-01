@@ -90,17 +90,17 @@ class InformationRequestService {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService $termService The term instances on a case.
+	 * @param TermService $termService The term instances on a case.
 	 * @param DeadlinePauseService $pause Opschorten and hervatten (Awb 4:5, 4:15).
-	 * @param TermijnNotificationService $notifications The letter, rendered and routed.
+	 * @param TermNotificationService $notifications The letter, rendered and routed.
 	 * @param CaseTermsService $terms The one place that turns a day count into a date
 	 *        on the administered calendar.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly DeadlinePauseService $pause,
-		private readonly TermijnNotificationService $notifications,
+		private readonly TermNotificationService $notifications,
 		private readonly CaseTermsService $terms,
 		private readonly LoggerInterface $logger,
 	) {

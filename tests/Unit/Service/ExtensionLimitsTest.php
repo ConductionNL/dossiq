@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\ExtensionLimits;
 use OCA\Dossiq\Service\ExtensionRun;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -50,7 +50,7 @@ class ExtensionLimitsTest extends TestCase {
 		}
 
 		return new ExtensionLimits(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			dates: $this->caseDates(),
 			declarations: $declarations
 		);

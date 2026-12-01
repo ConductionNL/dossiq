@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +77,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$caseTypes->method('read')->willReturn(['suspensionAllowed' => true, 'extensionAllowed' => false]);
 		$caseTypes->method('isFinalStatus')->willReturn(false);
 
-		$termService = $this->createMock(TermijnService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		return new CaseLifecycleService(
@@ -105,7 +105,7 @@ class CaseLifecycleSuspendPauseReasonTest extends TestCase {
 		$reader->method('forCase')->willReturn($reasons);
 
 		return new DeadlinePauseService(
-			termService: $this->createMock(TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			reasons: $reader,
 		);
 	}//end pauses()

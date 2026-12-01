@@ -15,7 +15,7 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (_app, text) => ({ Yes: 'Ja', No: 'Nee' }[text] || text),
 	translatePlural: (_app, one, other, count) => (count === 1 ? one : other),

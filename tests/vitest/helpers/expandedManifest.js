@@ -14,7 +14,7 @@
  * throws, naming the instance, rather than leaving a page a spec silently
  * cannot find.
  *
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 
 import { expandPageTemplates } from '@conduction/nextcloud-vue/src/utils/expandPageTemplates.js'
@@ -28,7 +28,7 @@ const ROOT = path.resolve(__dirname, '../../..')
  *
  * @param {object} manifest A manifest, raw as written.
  * @return {object} A new manifest with every instance a concrete page.
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 export function expandManifest(manifest) {
 	return expandPageTemplates(manifest, { throwOnError: true }).manifest
@@ -38,7 +38,7 @@ export function expandManifest(manifest) {
  * `src/manifest.json`, expanded.
  *
  * @return {object} The manifest with every page instance a concrete page.
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 export function expandedManifest() {
 	return expandManifest(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8')))

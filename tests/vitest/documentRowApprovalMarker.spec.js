@@ -136,11 +136,11 @@ describe('dossiq stores no copy of the route state', () => {
 			'utf8',
 		)
 
-		expect(routes).toContain("'name' => 'zaakdossier#approvalMarkers'")
+		expect(routes).toContain("'name' => 'case_documents#approvalMarkers'")
 		expect(routes).toContain('/api/informatieobjecten/approval-markers')
 
 		const controller = fs.readFileSync(
-			path.join(ROOT, 'lib', 'Controller', 'ZaakdossierController.php'),
+			path.join(ROOT, 'lib', 'Controller', 'CaseDocumentsController.php'),
 			'utf8',
 		)
 		expect(

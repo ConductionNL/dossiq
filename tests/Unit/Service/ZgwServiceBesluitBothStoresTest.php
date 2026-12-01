@@ -189,7 +189,9 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return JSONResponse
 	 */
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
-		return $service->handleUpdate($this->request(uuid: $uuid, params: $params), 'besluiten', 'besluiten', $uuid, $partial);
+		$request = $this->request(uuid: $uuid, params: $params);
+
+		return $service->handleUpdate($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -201,7 +203,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid)->getStatus();
+		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
 	}//end destroy()
 
 	/**

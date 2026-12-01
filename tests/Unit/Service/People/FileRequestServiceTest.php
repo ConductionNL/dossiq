@@ -13,7 +13,7 @@ use OCA\Dossiq\Service\People\FileRequestService;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCP\Constants;
 use OCP\Files\Folder;
 use OCP\IUser;

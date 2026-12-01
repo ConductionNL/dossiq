@@ -20,8 +20,8 @@ use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
@@ -46,16 +46,16 @@ class ApplicantMessageTest extends TestCase {
 	/**
 	 * The message service over the given notifications and timeline.
 	 *
-	 * @param TermijnNotificationService $notifications The transport.
+	 * @param TermNotificationService $notifications The transport.
 	 * @param CaseTimeline               $timeline      The timeline.
 	 *
 	 * @return ApplicantMessage The service.
 	 */
-	private function messages(TermijnNotificationService $notifications, CaseTimeline $timeline): ApplicantMessage {
+	private function messages(TermNotificationService $notifications, CaseTimeline $timeline): ApplicantMessage {
 		return new ApplicantMessage(
 			moments: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
 			contacts: new CaseContactDirectory(),
-			terms: $this->createMock(TermijnService::class),
+			terms: $this->createMock(originalClassName: TermService::class),
 			notifications: $notifications,
 			timeline: $timeline,
 			logger: new NullLogger(),
@@ -68,7 +68,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -94,7 +94,7 @@ class ApplicantMessageTest extends TestCase {
 	 */
 	public function testAPortalOnlyResidentIsHandedToTheSenderWithTheCase(): void {
 		$case = ['id' => 'case-1', 'portalSubject' => 'ps-abc'];
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'ps-abc', self::anything(), $case)
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
@@ -112,7 +112,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOutcomeOfASend(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'aanvrager@example.nl', ['case' => 'Z-7', 'extra' => 'x'], self::anything())
 			->willReturn([]);

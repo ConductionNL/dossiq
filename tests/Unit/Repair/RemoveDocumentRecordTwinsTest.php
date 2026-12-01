@@ -16,7 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Repair\RemoveDocumentRecordTwins;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;

@@ -31,8 +31,8 @@ namespace OCA\Dossiq\Service\Redaction;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FindsFilesById;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\RestrictedDocumentReaders;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use RuntimeException;

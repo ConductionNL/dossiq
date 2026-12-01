@@ -179,7 +179,7 @@
     "row": "4.1",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/ZaakdossierService.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -379,7 +379,7 @@
     "row": "8.6",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermijnNotificationService.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermNotificationService.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -395,7 +395,7 @@
     "row": "8.9",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Service/TermijnTimerService.php; lib/Listener/TermijnTimerFiredListener.php; lib/Repair/ArmTermijnEngineTimers.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Service/TermTimerService.php; lib/Listener/TermTimerFiredListener.php; lib/Repair/ArmTermijnEngineTimers.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -923,7 +923,7 @@
     "row": "wr-deadline",
     "matrix": "opencatalogi",
     "decision": "existing",
-    "reason": "The owner ships it through the generic term engine: the Woo request case type (2026-06-13-woo-case-type, lib/Settings/templates/woo-verzoek.json) declares processingDeadline P28D with a P14D extension, so every Woo case gets its computed deadline, the escalation ladder (DeadlineEscalationService, fired by TermijnTimerFiredListener) and the dt-woo widget on the Doorlooptijd page. The Woo-specific WOODeadlineCheckJob is dark: it filters status on the names open and in_handling while status is a uuid reference, and reads handler, which the case schema does not have. Listed for the coordinator to set built.state built; the dark job is reported, not fixed here.",
+    "reason": "The owner ships it through the generic term engine: the Woo request case type (2026-06-13-woo-case-type, lib/Settings/templates/woo-verzoek.json) declares processingDeadline P28D with a P14D extension, so every Woo case gets its computed deadline, the escalation ladder (DeadlineEscalationService, fired by TermTimerFiredListener) and the dt-woo widget on the Doorlooptijd page. The Woo-specific WOODeadlineCheckJob is dark: it filters status on the names open and in_handling while status is a uuid reference, and reads handler, which the case schema does not have. Listed for the coordinator to set built.state built; the dark job is reported, not fixed here.",
     "change": "2026-06-13-woo-case-type",
     "decidedOn": "2026-09-27"
   },

@@ -12,7 +12,7 @@ Binds every zaak to a matching TermijnDefinitie and auto-creates its TermijnInst
 ### Requirement: A term ends on a day, not at a moment (REQ-TERM-DAY-001)
 
 A term's end SHALL be stored as a calendar date in `Y-m-d` form, counted and
-rolled in one call (`lib/Service/TermijnService.php`, `endDateFor()` and the
+rolled in one call (`lib/Service/TermService.php`, `endDateFor()` and the
 `format('Y-m-d')` that follows it). When the end falls on a Saturday, a Sunday
 or a public holiday it SHALL move to the first ordinary day after it, on the
 working calendar the organisation administers in OpenRegister
@@ -296,7 +296,7 @@ term.
 - **AND** a `TermijnGebeurtenis` of type `start` SHALL be recorded with the term's start as its moment and "AWB 4:13" as its basis
 
 #### Scenario: TermijnDefinitie versioning does not affect existing instances
-@e2e exclude a versioning rule over stored rows; covered by the TermijnService unit tests
+@e2e exclude a versioning rule over stored rows; covered by the TermService unit tests
 
 - **GIVEN** a `TermijnDefinitie` is updated (e.g. duration 56 → 70 days)
 - **WHEN** the change takes effect
@@ -316,7 +316,7 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
-@e2e exclude the write happens in TermijnService behind the pause route; covered by tests/Unit/Service/Term/CaseDeadlineMirrorTest.php and tests/Unit/Service/TermijnServiceTest.php
+@e2e exclude the write happens in TermService behind the pause route; covered by tests/Unit/Service/Term/CaseDeadlineMirrorTest.php and tests/Unit/Service/TermServiceTest.php
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days
@@ -382,7 +382,7 @@ term from, with the term's own length as its SLA, so it breaches at the start of
 the day after the end day.
 
 #### Scenario: The timer does not mark a term exceeded on its last day
-@e2e exclude an engine timer configuration; covered by tests/Unit/Service/TermijnTimerServiceTest.php
+@e2e exclude an engine timer configuration; covered by tests/Unit/Service/TermTimerServiceTest.php
 
 - **GIVEN** a statutory term starting 2026-10-01 at 14:00 and ending 2026-10-29
 - **WHEN** its beslistermijn timer is armed
@@ -415,7 +415,7 @@ the upgrade.
 
 ### Requirement: A case type can anchor its deadline on dates on the case (REQ-TERM-ANCHOR-01)
 
-A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, offset, label}`, and an optional `opensAt` of the same shape. On every create and update of a case of that type, the system SHALL set `deadline` to the earliest date over the terms whose anchor holds a date, where each date is the anchor's date plus its signed ISO 8601 offset. It SHALL set `deadlineOpensAt` to the `opensAt` date, and `deadlineBasis` to one row per declared edge and term naming its label, anchor, anchor date, offset, date and whether it decided. An anchor is a case field or the name of an answered case property. A rule that sets `rollToWorkingDay: true` SHALL move each term date that falls on a Saturday, a Sunday or a recognised holiday to the next ordinary day through the one term-end roll (`TermijnTimerService::rollTermEndFor()`), keep the counted date on that basis row as `countedDate`, and leave `deadlineOpensAt` unrolled; without the flag every date stays in calendar days.
+A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, offset, label}`, and an optional `opensAt` of the same shape. On every create and update of a case of that type, the system SHALL set `deadline` to the earliest date over the terms whose anchor holds a date, where each date is the anchor's date plus its signed ISO 8601 offset. It SHALL set `deadlineOpensAt` to the `opensAt` date, and `deadlineBasis` to one row per declared edge and term naming its label, anchor, anchor date, offset, date and whether it decided. An anchor is a case field or the name of an answered case property. A rule that sets `rollToWorkingDay: true` SHALL move each term date that falls on a Saturday, a Sunday or a recognised holiday to the next ordinary day through the one term-end roll (`TermTimerService::rollTermEndFor()`), keep the counted date on that basis row as `countedDate`, and leave `deadlineOpensAt` unrolled; without the flag every date stays in calendar days.
 
 #### Scenario: A window around the start of business
 @e2e exclude a pre-persist listener with no screen of its own; covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php

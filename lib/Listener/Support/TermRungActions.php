@@ -3,7 +3,7 @@
 /**
  * Dossiq Term Rung Actions.
  *
- * What one rung of a known term timer does, once `TermijnTimerFiredListener`
+ * What one rung of a known term timer does, once `TermTimerFiredListener`
  * has told the fire is a dossiq term's and found its TermijnInstance. A
  * beslistermijn rung does the threshold bookkeeping through
  * {@see DeadlineEscalationServiceInterface::notifyThreshold()} and the breach
@@ -33,9 +33,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
-use OCA\Dossiq\Listener\TermijnRungFire;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
+use OCA\Dossiq\Listener\TermRungFire;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use Psr\Log\LoggerInterface;
 
@@ -56,7 +56,7 @@ final class TermRungActions {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnServiceInterface $termService Instance lookup, updates and events.
+	 * @param TermServiceInterface $termService Instance lookup, updates and events.
 	 * @param DeadlineEscalationServiceInterface $escalationService Threshold bookkeeping and dispatch.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TermPauseFollowUp $followUp The optional collaborators of a suspended term: the
@@ -65,7 +65,7 @@ final class TermRungActions {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly TermijnServiceInterface $termService,
+		private readonly TermServiceInterface $termService,
 		private readonly DeadlineEscalationServiceInterface $escalationService,
 		private readonly LoggerInterface $logger,
 		private readonly TermPauseFollowUp $followUp,
@@ -85,7 +85,7 @@ final class TermRungActions {
 		$timer = $event->getTimer();
 		$metadata = ($timer->getMetadata() ?? []);
 		if ((string)$timer->getAppId() !== 'dossiq'
-			|| (string)($metadata['source'] ?? '') !== TermijnTimerServiceInterface::METADATA_SOURCE
+			|| (string)($metadata['source'] ?? '') !== TermTimerServiceInterface::METADATA_SOURCE
 		) {
 			return null;
 		}
@@ -106,9 +106,9 @@ final class TermRungActions {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function route(string $rungKey, array $instance, string $instanceId, array $metadata): void {
-		$fire = new TermijnRungFire(rungKey: $rungKey, instance: $instance, instanceId: $instanceId);
+		$fire = new TermRungFire(rungKey: $rungKey, instance: $instance, instanceId: $instanceId);
 		$kind = (string)($metadata['kind'] ?? '');
-		if ($kind === TermijnTimerServiceInterface::KIND_HERSTELTERMIJN) {
+		if ($kind === TermTimerServiceInterface::KIND_HERSTELTERMIJN) {
 			$this->handleHersteltermijnRung(fire: $fire);
 			return;
 		}
@@ -119,13 +119,13 @@ final class TermRungActions {
 	/**
 	 * A hersteltermijn rung: a reminder inside the term, or the term running out.
 	 *
-	 * @param TermijnRungFire $fire The rung's key, the TermijnInstance row and its id.
+	 * @param TermRungFire $fire The rung's key, the TermijnInstance row and its id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function handleHersteltermijnRung(TermijnRungFire $fire): void {
+	private function handleHersteltermijnRung(TermRungFire $fire): void {
 		// Two kinds of rung live on the helper now. `slaBreached:0` is the
 		// hersteltermijn running out; every `preBreach:<days>` rung is a
 		// reminder due inside it. They are told apart by the trigger rather
@@ -142,13 +142,13 @@ final class TermRungActions {
 	/**
 	 * A beslistermijn rung: threshold bookkeeping, breach flip, accrual sync.
 	 *
-	 * @param TermijnRungFire $fire The rung's key, the TermijnInstance row and its id.
+	 * @param TermRungFire $fire The rung's key, the TermijnInstance row and its id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function handleBeslistermijnRung(TermijnRungFire $fire): void {
+	private function handleBeslistermijnRung(TermRungFire $fire): void {
 		$instance = $fire->instance;
 		$instanceId = $fire->instanceId;
 		if (in_array((string)($instance['status'] ?? ''), self::TERMINAL_STATUSES, true) === true) {

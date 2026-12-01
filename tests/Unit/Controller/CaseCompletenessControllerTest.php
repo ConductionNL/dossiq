@@ -25,8 +25,8 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\ZaakdossierService;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -68,9 +68,9 @@ class CaseCompletenessControllerTest extends TestCase {
 	/**
 	 * Dossier mock.
 	 *
-	 * @var ZaakdossierService|MockObject
+	 * @var CaseDocumentsService|MockObject
 	 */
-	private ZaakdossierService $dossier;
+	private CaseDocumentsService $dossier;
 
 	/**
 	 * Document reader mock.
@@ -92,7 +92,7 @@ class CaseCompletenessControllerTest extends TestCase {
 		$this->access    = $this->createMock(CaseAccessGuard::class);
 		$this->cases     = $this->createMock(CaseStatusStore::class);
 		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
-		$this->dossier   = $this->createMock(ZaakdossierService::class);
+		$this->dossier   = $this->createMock(CaseDocumentsService::class);
 		$this->reader    = $this->createMock(InformatieobjectReader::class);
 
 		return new CaseCompletenessController(

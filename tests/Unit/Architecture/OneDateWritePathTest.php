@@ -73,7 +73,7 @@ class OneDateWritePathTest extends TestCase {
 		'Controller/PayoutCallbackController.php' => 'parseDate',
 		'Service/WOODeadlineService.php' => 'parseIsoDate',
 		'Service/WorkQueueService.php' => 'parseDateOnly',
-		'Service/TermijnTimerService.php' => 'dateOrNull',
+		'Service/TermTimerService.php' => 'dateOrNull',
 		'Service/ProcessMiningService.php' => 'parseDate',
 		'Service/ProcessMining/DwellTimeAnalyzer.php' => 'parseDate',
 		'Service/ProcessMining/ThroughputTrendCalculator.php' => 'parseDate',

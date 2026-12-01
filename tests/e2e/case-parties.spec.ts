@@ -1046,45 +1046,23 @@ test.describe('Case detail — the Parties tab', () => {
 			).toBeVisible()
 		})
 
-		// 🔴 NO CITATION, AND THE MEASUREMENT IS WHY. This carried
-		// `role-routing-via-or-rbac#assign-a-case-to-a-team`, whose second
-		// THEN is "the Team facet SHALL list Team Permits with a count of
-		// one". That is a claim about what a reader is SHOWN, and nothing on
-		// this page shows it.
+		// The scenario's last THEN, "the Team facet SHALL list it with a count
+		// of one", as the reader sees it: the filter sidebar lists the team
+		// with 1 beside it. Until 1 Dec 2026 this test carried no citation,
+		// because nextcloud-vue fed the sidebar the manifest's facet config
+		// instead of the live facets and every filter read "No results"
+		// (nextcloud-vue#1110); measured again on 1 Dec 2026 (NC 34, OR main,
+		// dossiq development on nextcloud-vue 2.273) the sidebar lists the live
+		// buckets, so the rendered list is asserted below and the citation is
+		// back. It also still proves the facet in the payload counts one, and
+		// that filtering on the team returns exactly the case it counted.
 		//
-		// Measured on the shared instance 2026-09-12, signed in as admin on
-		// the Cases page with the sidebar open: the Team filter opens and its
-		// dropdown holds exactly one entry, "No results". Case type behaves
-		// identically, so it is the binding and not the data. CnIndexPage
-		// passes `:facet-data="resolvedSidebar.facets || {}"`, which is the
-		// MANIFEST's sidebar config; the live facets the store just parsed
-		// never reach `getFilterOptions`. (The `isSelfFetchMode` branch that
-		// DOES read `list.facets` feeds `folderSidebarFacetValues`, the folder
-		// pane, not the filter list.) nextcloud-vue#1110 fixes it upstream and
-		// is not in 2.48.2, the newest published version and the one this app
-		// pins.
-		//
-		// So the citation comes down rather than claiming a rendered list
-		// nobody can see. The scenario keeps its own spec-side pointer at this
-		// file, and its first THEN, the Team column, is proven by the two
-		// tests above.
-		//
-		// (That sentence deliberately does not spell the directive out. The
-		// audit extractor matches the token anywhere in a comment, prose
-		// included, and a line break after it made the target parse as `//`,
-		// so this paragraph was being counted as a broken citation. Prose
-		// about citations should not look like one.)
-		//
-		// The test stays, and proves what IS true: OpenRegister computes the
-		// facet, counts one for this team over two marked cases, and that
-		// count matches what filtering on the team actually returns. Re-cite
-		// it when the sidebar is fed its live facets.
-		//
-		// STILL NOT RUN (the permission is pending): the server-side mutation
-		// for the facet itself. Break, then the assertion that must redden:
-		//   lib/Settings/dossiq_register.json `case.assignedGroup.facetable: false`,
-		//   imported with `version` pinned on both the break and the restore
-		//     -> "the Team facet must list the team with a count of one"
+		// MUTATION POINT, NOT YET RUN: lib/Settings/dossiq_register.json
+		// `case.assignedGroup.facetable: false` (imported with `version` moved
+		// on both the break and the restore) reddens "the Team facet must list
+		// the team with a count of one".
+		// @e2e openspec/specs/role-routing-via-or-rbac/spec.md#assign-a-case-to-a-team
+		// @e2e role-routing-via-or-rbac::assign-a-case-to-a-team
 		test('the Team facet lists the team with a count of one', async ({
 			page,
 		}) => {
@@ -1170,25 +1148,17 @@ test.describe('Case detail — the Parties tab', () => {
 				'and not the other marked case, so the count of one is a count',
 			).toHaveCount(0)
 
-			// 🔴 AND THE SIDEBAR SHOWS NONE OF IT. The rendered Team filter is
-			// asserted NOWHERE here because it lists nothing to assert:
-			// `CnIndexPage` passes `:facet-data="resolvedSidebar.facets || {}"`,
-			// which is the MANIFEST's sidebar config and never the live facets
-			// the store just parsed, so `getFilterOptions` falls through to
-			// `filter.options` and every filter in the sidebar renders "No
-			// results" — Team, Case type, Status and the rest alike. Measured
-			// on this instance with the bucket above present in the response,
-			// and re-checked 2026-09-12: nextcloud-vue#1110 fixes it upstream
-			// but the newest published version is 2.48.2, which this app pins
-			// and which still binds `resolvedSidebar.facets`. Since
-			// one-team-model the bucket key is the group id, so the uuid label
-			// that used to sit behind it is gone.
-			//
-			// So the scenario's "lists Team Permits" half is still NOT proven
-			// on screen, and cannot be until dossiq takes a nextcloud-vue that
-			// feeds the sidebar its live facets. What is proven is that the
-			// facet exists, counts one, and that the one it counts is the one
-			// case the filter returns.
+			// AND THE READER SEES IT: the filter sidebar's Team facet lists the
+			// team with a count of one, over the same two marked cases (the
+			// other one counts under No value).
+			await openIndex(page, '/cases', { competentAuthority: TEAM_MARKER })
+			await expect(indexRows(page)).toHaveCount(2, { timeout: 30_000 })
+			await page.getByRole('button', { name: /^Filter/ }).first().click()
+			const escaped = teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+			await expect(
+				page.locator('.cn-index-sidebar-panel'),
+				'the Team facet in the filter sidebar must list the team with a count of one',
+			).toContainText(new RegExp(`Team\\s*Team\\s*${escaped}\\s*1(?!\\d)`), { timeout: 30_000 })
 		})
 
 		// 🔴 REMOVED 2026-09-11: `a task with a team shows it on its row and

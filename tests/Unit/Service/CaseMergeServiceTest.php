@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\Cases\CaseMergeRelink;
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,9 +51,9 @@ class CaseMergeServiceTest extends TestCase {
 	/**
 	 * The term writer, as a double of the real class.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * Build the fakes.
@@ -63,7 +63,7 @@ class CaseMergeServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->objects = new FakeMergeObjectService();
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 	}//end setUp()
 
 	/**

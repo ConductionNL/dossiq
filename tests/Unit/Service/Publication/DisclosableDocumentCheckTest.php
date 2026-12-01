@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for DisclosableDocumentCheck.
  *
  * @covers \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
- * @uses   \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  *
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */

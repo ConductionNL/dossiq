@@ -66,7 +66,7 @@
       {"file": "lib/Listener/ChecklistRunImmutabilityListener.php", "spec_tag": "openspec/changes/inspection-checklists/tasks.md"},
       {"file": "lib/Repair/SeedLhsMatrix.php", "spec_tag": "openspec/changes/enforcement-lhs/tasks.md"},
       {"file": "lib/Controller/LhsController.php", "methods_annotated": 3, "methods_total": 3, "spec_tag": "openspec/changes/enforcement-lhs/tasks.md"},
-      {"file": "lib/Service/Vth/LhsRecommendationService.php", "spec_tag": "openspec/changes/enforcement-lhs/tasks.md"},
+      {"file": "lib/Service/Enforcement/LhsRecommendationService.php", "spec_tag": "openspec/changes/enforcement-lhs/tasks.md"},
       {"file": "lib/Service/ZgwZrcRulesService.php", "methods_annotated": 1, "methods_total": 19, "spec_tag": "openspec/changes/zgw-business-rules-compliance/.../spec.md (only 1/19 methods)"},
       {"file": "lib/Service/WorkflowTemplateLoader.php", "methods_annotated": 1, "methods_total": 6, "spec_tag": "1 method tagged"}
     ],

@@ -43,7 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
  * @uses   \OCA\Dossiq\Service\Kcc\RuleConditions
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
 class RoutingRuleServiceTest extends TestCase {
 

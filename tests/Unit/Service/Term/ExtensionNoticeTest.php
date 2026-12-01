@@ -19,7 +19,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -35,12 +35,12 @@ class ExtensionNoticeTest extends TestCase {
 	/**
 	 * The notice over a register holding one case, and the given notification service.
 	 *
-	 * @param TermijnNotificationService $notifications The notification service.
+	 * @param TermNotificationService $notifications The notification service.
 	 * @param bool                       $configured    Whether the register is configured.
 	 *
 	 * @return ExtensionNotice The notice.
 	 */
-	private function notice(TermijnNotificationService $notifications, bool $configured = true): ExtensionNotice {
+	private function notice(TermNotificationService $notifications, bool $configured = true): ExtensionNotice {
 		$store = new FakeTermijnStore();
 		$store->seed('case', ['id' => 'case-woo', 'identifier' => 'WOO-2026-7', 'portalSubject' => 'ps-abc']);
 
@@ -63,7 +63,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testASentNoticeHandsTheCaseTheReasonAndTheNewEnd(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',
@@ -85,7 +85,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsAnAnswerWithItsReason(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(new NoticeNotSentException(reasonCode: 'no-channel', reason: 'No address.'));
 
 		$answer = $this->notice(notifications: $notifications)->tell('case-woo', 'ti-woo', 'Zienswijzen', '2026-11-16');
@@ -101,7 +101,7 @@ class ExtensionNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureOrAnUnreadableCaseNeverThrows(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')
 			->with('extension', 'ti-woo', '', self::anything(), ['id' => 'case-woo'])
 			->willThrowException(new RuntimeException('boom'));

@@ -264,6 +264,13 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 			ZgwService::class
 		)();
 
+		// The scope flags have no default (method-decomposition 8bf4): a row that names none passes what the default was.
+		$args += match ($handler) {
+			'create' => ['caseClosed' => null, 'hasForceer' => true],
+			'update' => ['partial' => false, 'parentZtDraft' => null, 'caseClosed' => null, 'hasForceer' => true],
+			'destroy' => ['parentZtDraft' => null, 'caseClosed' => null, 'hasForceer' => true],
+		};
+
 		$response = match ($handler) {
 			'create' => $service->handleCreate($request, ...$args),
 			'update' => $service->handleUpdate($request, ...$args),

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\Transfer\DoorzendingNotifier;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Transfer\DoorzendingNotifier
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @uses \OCA\Dossiq\Service\TermijnNotificationService
+ * @uses \OCA\Dossiq\Service\TermNotificationService
  * @uses \OCA\Dossiq\Service\Term\TermLetters
  * @uses \OCA\Dossiq\Service\Term\TermLetter
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
@@ -71,7 +71,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testADoorzendingTellsTheApplicant(): void {
-		$notifications = $this->createMock(originalClassName: TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())
 			->method('sendTermijnNotification')
 			->with(
@@ -101,7 +101,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(originalClassName: TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -124,7 +124,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testAnInternalMoveIsNotAnnounced(): void {
-		$notifications = $this->createMock(originalClassName: TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::never())->method('sendTermijnNotification');
 
 		$result = $this->notifier(notifications: $notifications)->announce(
@@ -144,7 +144,7 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testACaseWithNoAddressReportsThatNobodyWasTold(): void {
-		$notifications = $this->createMock(originalClassName: TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::never())->method('sendTermijnNotification');
 
 		$contacts = $this->createMock(originalClassName: CaseContactDirectory::class);
@@ -173,9 +173,9 @@ class DoorzendingNotificationTest extends TestCase {
 	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testTheWordingNamesTheDestinationInBothLanguages(): void {
-		$service = new TermijnNotificationService(
+		$service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: $this->createMock(originalClassName: \OCA\Dossiq\Service\TermijnService::class),
+				termService: $this->createMock(originalClassName: \OCA\Dossiq\Service\TermService::class),
 				sender: $this->createMock(originalClassName: \OCA\Dossiq\Service\Term\TermNoticeSender::class),
 			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -205,11 +205,11 @@ class DoorzendingNotificationTest extends TestCase {
 	/**
 	 * A notifier over a case that carries one address.
 	 *
-	 * @param TermijnNotificationService $notifications The sender double.
+	 * @param TermNotificationService $notifications The sender double.
 	 *
 	 * @return DoorzendingNotifier The service under test.
 	 */
-	private function notifier(TermijnNotificationService $notifications): DoorzendingNotifier {
+	private function notifier(TermNotificationService $notifications): DoorzendingNotifier {
 		$contacts = $this->createMock(originalClassName: CaseContactDirectory::class);
 		$contacts->method('collectAddresses')->willReturn(['aanvrager@example.org']);
 

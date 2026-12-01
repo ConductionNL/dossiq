@@ -146,7 +146,7 @@ test.describe('Dossiq — deelzaak (sub-case) + case-email', () => {
 
 	test('a deelzaak (sub-case) persists and round-trips through the deelzaken API', async () => {
 		// Seed a parent + a child linked via `parentCase` — exactly the shape
-		// DeelzaakCreateModal.vue persists through the OpenRegister object store.
+		// SubCaseCreateModal.vue persists through the OpenRegister object store.
 		const parent = await seedCase(api, token, {
 			title: `${RUN_PREFIX} DZ Parent`,
 			caseType: caseTypeId,

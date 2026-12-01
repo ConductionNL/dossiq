@@ -15,7 +15,7 @@ const store = {
 	fetchCollectionForOptions: vi.fn(() => Promise.resolve([{ id: 's-b012', name: 'In behandeling' }])),
 }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 
 const { default: formatters, resetRelatedLabels } = await import('../../src/services/formatters.js')
 

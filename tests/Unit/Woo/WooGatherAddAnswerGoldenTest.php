@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Woo;
 
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Woo\WooCollection;
 use OCA\Dossiq\Service\Documents\CallerReadable;
 use OCA\Dossiq\Woo\WooGatherAdd;

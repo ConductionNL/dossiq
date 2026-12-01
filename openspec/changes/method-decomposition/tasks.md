@@ -697,7 +697,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation: the existing `LhsMatrixDecisionTableMigratorTest` (each cell a rule, the
         cell off its axis, the whole projected table) and `...FailuresTest`, green before and
         unchanged after but for one `@uses` line each. Own test:
-        `tests/Unit/Service/Vth/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
+        `tests/Unit/Service/Enforcement/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
         (checked).
   - [x] 8v `Scoring/FormulaScorer` (1: ExcessiveClassComplexity 51 against 50). Splitting an
         expression into its tokens moved to the new `Scoring/FormulaTokens` (`split()`; was the
@@ -1442,23 +1442,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         green before and unchanged after but for two `@uses` lines.
         Own tests: `tests/Unit/Repair/Support/DefaultTestConsumersTest` (2: the frozen defaults, create and update) and
         `DefaultNotificationChannelsTest` (3: the five channels, readiness with its two skip lines, the report).
-  - [x] 8bu `Listener/TermijnTimerFiredListener` (1: CouplingBetweenObjects 14 against 13). What a rung of a known term
+  - [x] 8bu `Listener/TermTimerFiredListener` (1: CouplingBetweenObjects 14 against 13). What a rung of a known term
         does is its own concern, so it moved to the new `Listener/Support/TermRungActions`: whether a fire is a dossiq
         term timer's (`termMetadata()`, was `termijnMetadata()`), the rung routed by the kind of term its timer carries
-        (`route()`, was `routeRung()`, now building the `TermijnRungFire` itself), the beslistermijn breach flip and
+        (`route()`, was `routeRung()`, now building the `TermRungFire` itself), the beslistermijn breach flip and
         threshold bookkeeping (`handleBeslistermijnRung()` with `bucketFromRungKey()`), and the hersteltermijn reminder
         or expired pause (`handleHersteltermijnRung()`, `isChaseRung()`, `handleChase()`, `handlePauseExpiry()`,
         `expireRequest()`, `resumeExpired()`, `noticeFor()`). Bodies moved unchanged. The four optional collaborators of
         a suspended term travel as one value, `Listener/Support/TermPauseFollowUp`, so the new constructor takes four
         parameters (gate-122). The listener keeps the instance lookup and the run under the background service
-        account; it no longer names `TermijnRungFire`, `TermijnTimerServiceInterface` or `\Throwable`, so its coupling
+        account; it no longer names `TermRungFire`, `TermTimerServiceInterface` or `\Throwable`, so its coupling
         goes from 14 to 13 (moving only the pause expiry left it at 14). The listener builds the actions in its
         constructor, so its constructor signature and the container are unchanged. Coupling 13, 8 and 4, complexity
         11, 34 and 1 (pdepend); phpmd: no CouplingBetweenObjects finding with the suppression gone, and no new finding
         on the three files under both rulesets (the StaticAccess on `TimerFire` in `handle()` was there before).
         `@SuppressWarnings(PHPMD.*)` lines in `lib/` 192 to 191.
-        Characterisation: the existing `TermijnTimerFiredListenerTest`, `TermijnTimerFiredListenerEdgesTest`,
-        `TermijnTimerFiredListenerServiceAccountTest`, `TimerFiredListenersGoldenTest` and
+        Characterisation: the existing `TermTimerFiredListenerTest`, `TermTimerFiredListenerEdgesTest`,
+        `TermTimerFiredListenerServiceAccountTest`, `TimerFiredListenersGoldenTest` and
         `DeadlineMonitoringEndToEndTest` (62: the breach flip, the thresholds, the reminder, the expired pause with its
         failing request, the unknown instance, the unreadable key), green before and unchanged after but for two
         `@uses` lines in three.
@@ -2113,8 +2113,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Coupling 14 to 13 (saver 3); phpmd: zero findings on both files under both rulesets.
         Characterisation, green before and after: `SamenwerkverzoekServiceTest`, `DsoCaseMutationsGoldenTest`,
         `DsoControllerTest` and `DsoControllerContractTest`. Own test: `tests/Unit/Service/Support/SavedObjectArrayTest` (1).
-  - [x] 8dx `TermijnService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). How a statutory term starts (the
-        resolution's definition, else the case type's active one, refused with `NoTermijnDefinitieException` without
+  - [x] 8dx `TermService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). How a statutory term starts (the
+        resolution's definition, else the case type's active one, refused with `NoTermDefinitionException` without
         either; the start date and duration) and storing its first instance (a running `statutory` term, its end counted
         and rolled by the definition, the rule that produced it; refused when the store answers nothing) moved to
         `Service/Term/TermStarts` (in the generic `Term` folder, so the procedure-named file count does not grow) (`begin()`, `store()`; bodies moved unchanged, the definition read straight from
@@ -2403,7 +2403,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller suites. `ZaakdossierRegisterContextTest` now reads the register through `DossierRecords::context()`,
         where the reading moved. Own tests: `DossierRecordsTest` (7) and `UploadedDocumentWriterTest` (3); saving the
         upload without the record the file already has turns `UploadedDocumentWriterTest` red (checked).
-  - [x] 8ev `Service/TermijnTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
+  - [x] 8ev `Service/TermTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
         engine's FlowTimerService moved to `Service/Term/EngineTimerCalls`: `arm()` (with its log line), `suspend()`,
         `resume()`, `extendBy()` (no days, no call; the supervisor path through `extendWithOverride()`) and `cancel()`, an
         absent or refusing engine logged and answered as nothing done. The four `FlowTimerAct::of()` calls (four inherited
@@ -2416,10 +2416,10 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         guards on an instance without an id or a start, and reading the engine timer id off the instance; it builds both
         helpers in its constructor, so its constructor, interface and container are unchanged. Coupling 20 to 11 (calls
         12, configs 8); phpmd: zero findings on the three files under both rulesets, four StaticAccess findings fewer.
-        Characterisation, green before and after: `TermijnTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
+        Characterisation, green before and after: `TermTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
         `AccrualNoticeServiceTest` and the `Termijn`, `Pause` and `Deadline` suites. Own tests:
         `tests/Unit/Service/Term/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
-        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
+        itself turns `TermTimerConfigsTest` and `TermTimerServiceTest` red (checked). The swallowing catch of `arm()`
         moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
         ceiling is unchanged.
   - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
@@ -3496,6 +3496,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
         `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
         `StatelessReadersTest` now also holds both to no static method.
+  - [x] 8ch1 A held-case refusal is read back by an instance (1 method-level StaticAccess suppression on
+        `ZrcCaseRemoval::deleteCaseObject()`). Recognising the held-case body in a stopped delete event's errors moved off
+        `CaseHeldException::fromHookErrors()` to the new stateless reader `Exception/HeldCaseErrors::heldCase()`; body
+        moved unchanged, reading the exception's public `ERROR_CODE` and `RULES`. `CaseHeldException` has no static
+        method left; `ZrcCaseRemoval` calls `(new HeldCaseErrors())->heldCase()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `CaseHeldExceptionTest`,
+        `CaseDeleteGuardListenerTest` (the guard's body read back, a foreign refusal not rebuilt), `ZrcCaseRemovalTest`
+        and `ZrcDestroyTest`. Own test: `CaseHeldExceptionTest::testNoMethodIsStatic` holds both classes to no static
+        method.
   - [x] 8bf2 The recycle bin's two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8bf1).
         `CaseDestructionService::destroy(string $caseId, bool $waiveWindow)` and
         `CaseRecycleService::deletedCases(string $forUser, bool $isAdmin, int $limit, int $offset, string $search)`,
@@ -3570,6 +3580,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
         `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
         to no static method.
+  - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
+        `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
+        `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
+        default, and neither do the `$caseClosed` and `$parentZtDraft` before them (a required argument may not follow
+        optional ones). `ZrcUpdate` and `ZrcDestroy` already passed all of them; `NrcController`, `BrcController`,
+        `DrcController`, `Support/DrcDocumentRemoval` and `ZtcController` now say what the default said: case not
+        closed (`null`) and the forced scope granted (`true`), which is what their writes always meant. Argument order
+        unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
+        keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
+        it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 79 (after 8ss1 and 8qp1), `.debt-baseline.json` with it. phpmd:
+        no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
+        three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
+        old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and
+        after. New: `tests/Unit/Service/ZgwScopeFlagsArePassedTest` (18) holds each argument to no default on the
+        contract and the class.
   - [x] 8bf5 `ZgwBusinessRulesService::validate()` takes its `ZgwWriteCheck` (the last 2 BooleanArgumentFlag
         suppressions on the ZGW rules surface: the service and its contract; 8bf4 left them because a ten-parameter
         signature on contract and class is a gate-122 duplicated fragment once touched). The service already built
@@ -3580,7 +3606,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         that has them, as `guardPublishEndpoint()` already did. Callers: `Zgw/ZgwWriteRules`,
         `Zgw/BrcDocumentLinkHandler`, `Zgw/BrcDecisionDeletion`, `Support/ZrcCreateChecks`, `Support/DrcDocumentCreate`,
         `Support/DrcDocumentUpdate`; each sets what it passed before and nothing else, so no behaviour change.
-        `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 83, `.debt-baseline.json` with it. Characterisation: the goldens
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 79 to 77, `.debt-baseline.json` with it. Characterisation: the goldens
         that record what the rules are handed (`ZgwServiceWriteGoldenTest`, `DrcEioUpdateGoldenTest`,
         `ZgwResourceDestroyTest`) unchanged and green, and every stand-in for the rules answers, records and matches
         on the ten arguments in their old order through `tests/Unit/Support/ZgwWriteCheckArguments` (`spread()`,

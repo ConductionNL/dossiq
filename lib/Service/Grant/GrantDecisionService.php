@@ -32,7 +32,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
@@ -62,7 +62,7 @@ class GrantDecisionService {
 	 * @param GrantService $subsidyService Core service (voorschot validation, nummers).
 	 * @param IUserSession $userSession Acting identity source.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param StaatssteunClassifier $stateAid Which state-aid ground a grant sits
 	 *        on (REQ-SUB-008). Defaulted for the same reason the validator beside
@@ -73,7 +73,7 @@ class GrantDecisionService {
 		private readonly GrantService $subsidyService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly StaatssteunClassifier $stateAid = new StaatssteunClassifier(),
 	) {
 	}//end __construct()

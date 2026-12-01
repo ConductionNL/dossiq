@@ -23,8 +23,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\ZaakdossierService;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocumentsService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +45,7 @@ class CaseCompletenessCountsTest extends TestCase {
 		return new CaseCompleteness(
 			cases: $this->createMock(CaseStatusStore::class),
 			caseTypes: $this->createMock(CaseTypeResolver::class),
-			dossier: $this->createMock(ZaakdossierService::class),
+			dossier: $this->createMock(CaseDocumentsService::class),
 			reader: $this->createMock(InformatieobjectReader::class),
 		);
 	}//end service()

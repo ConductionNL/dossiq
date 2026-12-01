@@ -17,7 +17,7 @@
  * definition closes the prior version (`validUntil = today`) and creates a new
  * one (`validFrom = today + 1`), so cases in flight keep the definition they
  * started under. This controller persists what it is given and does not
- * re-derive those dates; `TermijnService::getTermijnDefinitie()` is what reads
+ * re-derive those dates; `TermService::getTermijnDefinitie()` is what reads
  * them back, and it already selects the version active on a given day.
  *
  * @category Controller
@@ -99,7 +99,7 @@ class TermijnDefinitieController extends Controller {
 	 *
 	 * The admin tab shows the full version history and decides for itself which
 	 * rows are currently in force, so this deliberately does not filter by
-	 * validity — unlike `TermijnService::getTermijnDefinitie()`, which resolves
+	 * validity — unlike `TermService::getTermijnDefinitie()`, which resolves
 	 * the one version active on a given day.
 	 *
 	 * @return JSONResponse The definitions as a JSON array.

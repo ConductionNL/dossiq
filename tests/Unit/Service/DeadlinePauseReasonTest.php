@@ -24,8 +24,8 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,9 +49,9 @@ class DeadlinePauseReasonTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * What the case type declared.
@@ -63,9 +63,9 @@ class DeadlinePauseReasonTest extends TestCase {
 	/**
 	 * The engine bridge.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timerService;
+	private TermTimerService $timerService;
 
 	/**
 	 * The patches written onto the instance.
@@ -80,9 +80,9 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
-		$this->timerService = $this->createMock(TermijnTimerService::class);
+		$this->timerService = $this->createMock(originalClassName: TermTimerService::class);
 		$this->patches = [];
 
 		$this->termService->method('getTermijnInstance')->willReturn(
@@ -211,7 +211,7 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	public function testResumingClearsTheReasonAndTheCounters(): void {
-		$termService = $this->createMock(TermijnService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$patches = [];
 		$termService->method('getTermijnInstance')->willReturn(
 			[

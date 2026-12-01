@@ -79,7 +79,7 @@
       "count": 1
     }
   },
-  "src/modals/DeelzaakCreateModal.vue": {
+  "src/modals/SubCaseCreateModal.vue": {
     "no-console": {
       "count": 2
     }

@@ -33,7 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\OutstandingDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 
 /**
  * Names the documents of a case that still wait for an assessment.

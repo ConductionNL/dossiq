@@ -9,7 +9,7 @@
  * term. Before this class they were computed apart and disagreed (one term
  * engine, Ruben 2026-10-09).
  *
- * Two callers. {@see \OCA\Dossiq\Service\TermijnService} calls `follow()`
+ * Two callers. {@see \OCA\Dossiq\Service\TermService} calls `follow()`
  * after it saves a statutory instance, which writes the date onto the case.
  * {@see \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener} calls
  * `deadlineFor()` inside every save of a case, which keeps that date against

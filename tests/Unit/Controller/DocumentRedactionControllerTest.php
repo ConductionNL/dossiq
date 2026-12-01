@@ -20,7 +20,7 @@ use OCA\Dossiq\Controller\DocumentRedactionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCP\IRequest;
 use OCP\IUser;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Controller\DocumentRedactionController
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler
  */
 class DocumentRedactionControllerTest extends TestCase {
 
@@ -80,7 +80,7 @@ class DocumentRedactionControllerTest extends TestCase {
 			redactions: $this->redactions,
 			caseAccess: $access,
 			uploads: new DossierUploadHandler(
-				fileService: $this->createMock(\OCA\Dossiq\Service\ZaakdossierService::class),
+				fileService: $this->createMock(\OCA\Dossiq\Service\CaseDocumentsService::class),
 				caseAccessGuard: $access,
 				quotaGate: $this->createMock(\OCA\Dossiq\Service\QuotaGate::class)
 			),

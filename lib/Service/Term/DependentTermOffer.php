@@ -46,8 +46,8 @@ use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -81,23 +81,23 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 * Constructor.
 	 *
 	 * @param CaseRelationStore        $store     The reverse relation index.
-	 * @param TermijnService           $terms     Term instances and their events.
+	 * @param TermService           $terms     Term instances and their events.
 	 * @param DeadlineExtensionService $extension The one way a term moves.
 	 * @param EngineTaskGateway        $tasks     The engine task the offer is.
 	 * @param LoggerInterface          $logger    Logger.
-	 * @param TermijnTimerService|null $timerService The working calendar the
-	 *                                               proposed end date is rolled on.
+	 * @param TermTimerService|null $timerService The working calendar the
+	 *                                            proposed end date is rolled on.
 	 * @param IUserSession|null        $userSession  Who moved the term, when a person did.
 	 * @param BackgroundServiceAccount|null $serviceAccount The account a move
 	 *                                               without a session is offered as.
 	 */
 	public function __construct(
 		private readonly CaseRelationStore $store,
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly DeadlineExtensionService $extension,
 		private readonly EngineTaskGateway $tasks,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly ?IUserSession $userSession = null,
 		private readonly ?BackgroundServiceAccount $serviceAccount = null,
 	) {

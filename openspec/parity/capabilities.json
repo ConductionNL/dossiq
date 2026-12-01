@@ -161,7 +161,7 @@
 			"from": null,
 			"to": "yes",
 			"cause": "added",
-			"reason": "Round 3 row. TermijnService stores both end dates as a date. A Dutch term expires at the close of a day, so storing a timestamp would be wrong here."
+			"reason": "Round 3 row. TermService stores both end dates as a date. A Dutch term expires at the close of a day, so storing a timestamp would be wrong here."
 		},
 		{
 			"id": "9.13",
@@ -345,7 +345,7 @@
 			"from": "partial",
 			"to": "yes",
 			"cause": "corrected",
-			"reason": "The same files browser binds dragover and drop on its root and PUTs the dropped files over DAV, beside the New menu's upload entry. `lib/Service/Zaakdossier/DossierUploadHandler.php` still serves the ZGW upload path."
+			"reason": "The same files browser binds dragover and drop on its root and PUTs the dropped files over DAV, beside the New menu's upload entry. `lib/Service/CaseDocuments/DossierUploadHandler.php` still serves the ZGW upload path."
 		},
 		{
 			"id": "5.1",
@@ -14628,10 +14628,10 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Dmn/StoredDecisionTables.php; lib/Service/TermijnService.php; openregister lib/Service/Dmn/DecisionTableStore.php",
+				"evidence": "lib/Service/Dmn/StoredDecisionTables.php; lib/Service/TermService.php; openregister lib/Service/Dmn/DecisionTableStore.php",
 				"owner": "ConductionNL/openregister",
 				"change": "openregister/2026-06-14-computed-fields",
-				"note": "OpenSpec pass 2026-09-27: Open Register's half shipped in openregister openspec/changes/archive/2026-06-14-computed-fields (save-time computed fields with date arithmetic); dossiq's half is its decision tables, now stored and evaluated in OpenRegister through lib/Service/Dmn/StoredDecisionTables.php, and lib/Service/TermijnService.php. The missing scalar functions are openregister's calc-engine-scalar-functions (corrected 2026-09-28).",
+				"note": "OpenSpec pass 2026-09-27: Open Register's half shipped in openregister openspec/changes/archive/2026-06-14-computed-fields (save-time computed fields with date arithmetic); dossiq's half is its decision tables, now stored and evaluated in OpenRegister through lib/Service/Dmn/StoredDecisionTables.php, and lib/Service/TermService.php. The missing scalar functions are openregister's calc-engine-scalar-functions (corrected 2026-09-28).",
 				"screen": {
 					"board": null,
 					"reason": "backend: computed fields in OpenRegister"
@@ -14911,7 +14911,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/ZaakdossierService.php",
+				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -15194,7 +15194,7 @@
 				"state": "built",
 				"owner": "ConductionNL/dossiq",
 				"change": "case-files-list-columns",
-				"evidence": "src/manifest.json CaseDetail case-files props.columns (documentType, direction, partyName in the Columns chooser, reviewVerdict when the case type reviews its documents) over rowDataUrl /api/cases/{objectId}/dossier; lib/Service/Zaakdossier/DocumentListingLabels.php (documentType, partyName on the dossier listing); provider nextcloud-vue files-browser-columns (CnFilesBrowser columns, CnFilesTab rowDataUrl)",
+				"evidence": "src/manifest.json CaseDetail case-files props.columns (documentType, direction, partyName in the Columns chooser, reviewVerdict when the case type reviews its documents) over rowDataUrl /api/cases/{objectId}/dossier; lib/Service/CaseDocuments/DocumentListingLabels.php (documentType, partyName on the dossier listing); provider nextcloud-vue files-browser-columns (CnFilesBrowser columns, CnFilesTab rowDataUrl)",
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/nextcloud-vue openspec/changes/files-browser-columns (nextcloud-vue lane). Built in dossiq by case-files-list-columns (30 Oct, lane dq-build-4).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
@@ -15228,7 +15228,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/ZaakdossierController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
+				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
 				"readOn": "2026-10-07",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/document-zaakdossier",
@@ -15427,7 +15427,7 @@
 						"mergedAt": "2026-09-18T12:00:00Z"
 					}
 				],
-				"evidence": "lib/Service/Zaakdossier/DossierZipExporter.php; lib/Service/EmailArchivalService.php",
+				"evidence": "lib/Service/CaseDocuments/DossierZipExporter.php; lib/Service/EmailArchivalService.php",
 				"owner": "ConductionNL/filinq",
 				"screen": {
 					"canvas": "design-system",
@@ -15747,7 +15747,7 @@
 						"mergedAt": "2026-09-13T17:16:30Z"
 					}
 				],
-				"evidence": "lib/Service/Zaakdossier/DossierUploadHandler.php; dossiq#2642 a4685e7a6",
+				"evidence": "lib/Service/CaseDocuments/DossierUploadHandler.php; dossiq#2642 a4685e7a6",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
@@ -16870,7 +16870,7 @@
 						"mergedAt": "2026-09-18T17:40:00Z"
 					}
 				],
-				"evidence": "lib/Service/TermijnNotificationService.php; lib/Flow/DossiqScheduleReminderNode.php; openregister#3912 042864247",
+				"evidence": "lib/Service/TermNotificationService.php; lib/Flow/DossiqScheduleReminderNode.php; openregister#3912 042864247",
 				"owner": "ConductionNL/openregister",
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/send-at-on-the-messaging-leaf (openregister lane).",
 				"screen": {
@@ -17806,7 +17806,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermijnNotificationService.php",
+				"evidence": "lib/BackgroundJob/DeadlineNotificationDispatchJob.php; lib/Service/TermNotificationService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-escalation",
@@ -17923,7 +17923,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/TermijnTimerService.php; lib/Listener/TermijnTimerFiredListener.php; lib/Repair/ArmTermijnEngineTimers.php",
+				"evidence": "lib/Service/TermTimerService.php; lib/Listener/TermTimerFiredListener.php; lib/Repair/ArmTermijnEngineTimers.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"change": "every-term-on-the-engine-calendar",
@@ -17965,7 +17965,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "specified",
-				"evidence": "Not built: when the pause runs out, TermijnTimerFiredListener::handlePauseExpiry only records pause-expired and the term stays paused until a handler resumes it (REQ-TERM-002); decision 391 makes it resume by itself and tell the handler. Was: lib/Service/DeadlinePauseService.php",
+				"evidence": "Not built: when the pause runs out, TermTimerFiredListener::handlePauseExpiry only records pause-expired and the term stays paused until a handler resumes it (REQ-TERM-002); decision 391 makes it resume by itself and tell the handler. Was: lib/Service/DeadlinePauseService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-pause-extension",
@@ -18060,7 +18060,7 @@
 						"mergedAt": "2026-09-18T12:15:00Z"
 					}
 				],
-				"evidence": "openregister lib/Service/Flow/Timer/WorkingCalendarService.php, lib/Controller/WorkingCalendarController.php and src/modals/settings/EditWorkingCalendarModal.vue (the one working calendar, administered in OpenRegister); lib/Service/TermijnTimerService.php CALENDAR_SERVICE_CLASS; dossiq#2941 b72f2f3f",
+				"evidence": "openregister lib/Service/Flow/Timer/WorkingCalendarService.php, lib/Controller/WorkingCalendarController.php and src/modals/settings/EditWorkingCalendarModal.vue (the one working calendar, administered in OpenRegister); lib/Service/TermTimerService.php CALENDAR_SERVICE_CLASS; dossiq#2941 b72f2f3f",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "design-system",
@@ -18070,7 +18070,7 @@
 					"openspec/specs/termijnbewaking-schemas :: Every working-day answer reads the administered calendar (REQ-TERM-026)",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas :: An administrator maintains the working calendar in one place (REQ-CRS-20)"
 				],
-				"note": "Closing round 12 Nov: the missing part is openregister's (the working calendar is OpenRegister's WorkingCalendarService (lib/Service/TermijnTimerService.php CALENDAR_SERVICE_CLASS); dossiq has no settings entry for it); specified in change capability-rows-say-the-whole-capability.",
+				"note": "Closing round 12 Nov: the missing part is openregister's (the working calendar is OpenRegister's WorkingCalendarService (lib/Service/TermTimerService.php CALENDAR_SERVICE_CLASS); dossiq has no settings entry for it); specified in change capability-rows-say-the-whole-capability.",
 				"plan": "openspec/changes/woo-term-is-computed-and-reported-right"
 			},
 			"evidence": {
@@ -18137,7 +18137,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/DeadlineEscalationService.php:58 DEFAULT_MATRIX four rungs (14d handler, 7d plus teamleader, 2d plus manager, 0d overschreden critical), fired by lib/Listener/TermijnTimerFiredListener.php:204 notifyThreshold(); share based rungs in lib/Service/Term/ThresholdShares.php:73 rulesFor()",
+				"evidence": "lib/Service/DeadlineEscalationService.php:58 DEFAULT_MATRIX four rungs (14d handler, 7d plus teamleader, 2d plus manager, 0d overschreden critical), fired by lib/Listener/TermTimerFiredListener.php:204 notifyThreshold(); share based rungs in lib/Service/Term/ThresholdShares.php:73 rulesFor()",
 				"reachedOn": "background timer, delivered as Nextcloud notifications; terms overview on #TermijnDashboard (menu src/manifest.json:396)",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-escalation",
@@ -18176,7 +18176,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/TermijnService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Term/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
+				"evidence": "lib/Service/TermService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Term/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
 				"reachedOn": "#CaseDetail sidebar tab \"Terms\" (src/manifest.json:3136, CaseTermsTab) and the Deadline tile (src/manifest.json:2097)",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-binding",
@@ -22649,7 +22649,7 @@
 			"status": "pending",
 			"source": "round 4 batch 1",
 			"dossiq": "no",
-			"dossiqNote": "`lib/Service/TermijnService.php:109` is `modify('+N days')` unconditionally. Calendar days for everything, and not a choice.",
+			"dossiqNote": "`lib/Service/TermService.php:109` is `modify('+N days')` unconditionally. Calendar days for everything, and not a choice.",
 			"opencase": "partial",
 			"gzac": "no",
 			"zaaksysteem": "yes",

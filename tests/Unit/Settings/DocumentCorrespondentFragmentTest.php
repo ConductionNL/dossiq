@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
 use PHPUnit\Framework\TestCase;
 
 /**

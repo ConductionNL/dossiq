@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 

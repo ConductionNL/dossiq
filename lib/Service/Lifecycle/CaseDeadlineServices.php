@@ -24,8 +24,8 @@ namespace OCA\Dossiq\Service\Lifecycle;
 
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 
 /**
  * The services a case's deadline is read and moved through: its terms, pauses and extensions.
@@ -36,16 +36,16 @@ final class CaseDeadlineServices {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService           $termService      Statutory-term instances
+	 * @param TermService           $termService      Statutory-term instances
 	 * @param DeadlinePauseService     $pauseService     Opschorten / hervatten (Awb 4:5)
 	 * @param DeadlineExtensionService $extensionService Verlengen (Awb 4:14)
-	 * @param TermijnTimerService|null $timerService     The engine calendar bridge; a statutory term end lands on a day the administered calendar works.
+	 * @param TermTimerService|null $timerService     The engine calendar bridge; a statutory term end lands on a day the administered calendar works.
 	 */
 	public function __construct(
-		public readonly TermijnService $termService,
+		public readonly TermService $termService,
 		public readonly DeadlinePauseService $pauseService,
 		public readonly DeadlineExtensionService $extensionService,
-		public readonly ?TermijnTimerService $timerService = null,
+		public readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 }//end class

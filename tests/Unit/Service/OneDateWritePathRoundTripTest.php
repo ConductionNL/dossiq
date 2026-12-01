@@ -47,7 +47,7 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\WOODeadlineService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
@@ -271,7 +271,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function termijnVoltooiDatum(string $submitted): string {
 		$captured = null;
-		$term = $this->createMock(originalClassName: TermijnService::class);
+		$term = $this->createMock(originalClassName: TermService::class);
 		$term->method('markTermijnCompleted')->willReturnCallback(
 			function (string $id, ?DateTimeImmutable $voltooiDatum = null, string $link = '') use (&$captured): ?array {
 				$captured = $voltooiDatum;
@@ -309,7 +309,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$controller = $this->termijnController(term: $this->createMock(originalClassName: TermijnService::class), extension: $extension);
+		$controller = $this->termijnController(term: $this->createMock(originalClassName: TermService::class), extension: $extension);
 		$response = PhpInputStream::with(
 			(string)json_encode(['rationale' => 'Awb 4:14 lid 1', 'newEinddatum' => $submitted]),
 			static fn () => $controller->verleng('instance-1')
@@ -325,12 +325,12 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	/**
 	 * A TermijnController with a signed-in caller and a body the test controls.
 	 *
-	 * @param TermijnService $term The termijn service.
+	 * @param TermService $term The termijn service.
 	 * @param DeadlineExtensionService $extension The extension service.
 	 *
 	 * @return TermijnController
 	 */
-	private function termijnController(TermijnService $term, DeadlineExtensionService $extension): TermijnController {
+	private function termijnController(TermService $term, DeadlineExtensionService $extension): TermijnController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);

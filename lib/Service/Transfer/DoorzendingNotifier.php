@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transfer;
 
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,14 +64,14 @@ class DoorzendingNotifier {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnNotificationService $notifications The renderer and the berichtenbox router.
+	 * @param TermNotificationService $notifications The renderer and the berichtenbox router.
 	 * @param CaseContactDirectory       $contacts      The addresses registered on a case.
 	 * @param LoggerInterface            $logger        Says why an announcement could not be made.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function __construct(
-		private readonly TermijnNotificationService $notifications,
+		private readonly TermNotificationService $notifications,
 		private readonly CaseContactDirectory $contacts,
 		private readonly LoggerInterface $logger,
 	) {

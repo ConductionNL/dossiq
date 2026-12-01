@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,12 +48,12 @@ class ResumeTermHandler implements ActionHandlerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService       $terms  Finds the case's term instance.
+	 * @param TermService       $terms  Finds the case's term instance.
 	 * @param DeadlinePauseService $pauses Lifts the pause and re-projects the end date.
 	 * @param LoggerInterface      $logger The logger.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly DeadlinePauseService $pauses,
 		private readonly LoggerInterface $logger,
 	) {

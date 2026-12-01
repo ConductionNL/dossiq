@@ -12,7 +12,7 @@
  * rather than as an end date, because an end date carries the old duration
  * with it.
  *
- * Split out of {@see \OCA\Dossiq\Service\TermijnService}, which was over its
+ * Split out of {@see \OCA\Dossiq\Service\TermService}, which was over its
  * complexity ceiling. The lifecycle of one term instance is that service's;
  * moving a case's clocks from one definition to another is the rebind's, and
  * the rebind is this class's only caller.
@@ -39,11 +39,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -59,13 +59,13 @@ class TermRearm {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService          $terms           The one writer of a term instance.
+	 * @param TermService          $terms           The one writer of a term instance.
 	 * @param SettingsService         $settingsService Register and schema ids, and the object service.
 	 * @param LoggerInterface         $logger          Logger.
 	 * @param CaseDateNormaliser|null $dates           The one date path, absent in the narrowest test builds.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?CaseDateNormaliser $dates = null,
@@ -205,7 +205,7 @@ class TermRearm {
 		$carried = $this->carriedEvents(termInstanceId: $instanceId);
 		try {
 			$successor = $this->successorOf(instance: $instance, rebind: $rebind);
-		} catch (NoTermijnDefinitieException | RuntimeException $e) {
+		} catch (NoTermDefinitionException | RuntimeException $e) {
 			// The successor is created BEFORE the old one is closed, so a
 			// failure here leaves the case with the clock it already had
 			// rather than with none at all.
@@ -225,7 +225,7 @@ class TermRearm {
 	 *
 	 * @return array<string, mixed> The successor.
 	 *
-	 * @throws NoTermijnDefinitieException|RuntimeException When it cannot be created.
+	 * @throws NoTermDefinitionException|RuntimeException When it cannot be created.
 	 */
 	private function successorOf(array $instance, TermRebind $rebind): array {
 		$startDate = $this->startOf(instance: $instance);
