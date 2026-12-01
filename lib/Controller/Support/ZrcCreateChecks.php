@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -87,16 +88,13 @@ class ZrcCreateChecks {
 			$hasGeforceerd = $denial === null;
 		}
 
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $resource,
-			action: 'create',
-			body: $body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $mappingConfig,
-			caseClosed: $caseClosed,
-			hasGeforceerd: $hasGeforceerd
-		);
+		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
+		$check->objectService = $this->zgwService->getObjectService();
+		$check->mappingConfig = $mappingConfig;
+		$check->caseClosed    = $caseClosed;
+		$check->hasGeforceerd = $hasGeforceerd;
+
+		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
 	}//end rulesResult()
 
 	/**

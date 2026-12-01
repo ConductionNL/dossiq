@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
 use OCA\Dossiq\Service\Queue\Source\CoveredWorkSource;
 use OCA\Dossiq\Service\SubstitutionService;
+use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -61,6 +62,64 @@ class CoveredWorkSourceTest extends TestCase {
 		$this->assertSame(['2026-12-03', 'carol'], [$items[2]->dueAt, $items[2]->coveredFor]);
 		$this->assertSame(['name' => 'TaskDetail', 'params' => ['id' => 't-1']], $items[2]->route);
 	}//end testCoveredCasesThenTasksBecomeRowsNamingTheAbsentee()
+
+	/**
+	 * A covered item says whose work it is by name and until when, so the
+	 * queue can write "For Bob Jansen, until 2 Nov" (board DqAssignedToMe);
+	 * the reader's own work carries neither.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 *
+	 * @return void
+	 */
+	public function testACoveredItemCarriesTheAbsenteesNameAndTheLastDay(): void {
+		$this->substitutions->method('getSubstitutedWorkFor')->willReturn(
+			[
+				'cases' => [
+					['id' => 'case-1', '_substituted' => ['absentee' => 'bob', 'until' => '2026-11-02']],
+					['id' => 'case-2', '_substituted' => ['absentee' => 'ghost', 'until' => '2026-11-02T00:00:00+00:00']],
+					['id' => 'case-3', '_substituted' => ['absentee' => 'bob', 'until' => 'soon']],
+				],
+			]
+		);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('getDisplayName')->willReturnMap([['bob', 'Bob Jansen'], ['ghost', null]]);
+
+		$source = new CoveredWorkSource(substitutions: $this->substitutions, l10n: $this->l10n(), users: $users);
+		$items  = $source->itemsFor(userId: 'alice');
+
+		$this->assertSame(expected: ['Bob Jansen', '2026-11-02'], actual: [$items[0]->coveredForName(), $items[0]->coveredUntil()]);
+		$this->assertSame(expected: ['ghost', '2026-11-02'], actual: [$items[1]->coveredForName(), $items[1]->coveredUntil()]);
+		$this->assertSame(expected: ['Bob Jansen', null], actual: [$items[2]->coveredForName(), $items[2]->coveredUntil()]);
+
+		$wire = $items[0]->jsonSerialize();
+		$this->assertSame(
+			expected: ['bob', true, 'Bob Jansen', '2026-11-02'],
+			actual: [$wire['coveredFor'], $wire['covered'], $wire['coveredForName'], $wire['coveredUntil']]
+		);
+	}//end testACoveredItemCarriesTheAbsenteesNameAndTheLastDay()
+
+	/**
+	 * Without a user manager the name is the user id; the reader's own
+	 * items carry no name and no last day on the wire.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserManagerTheNameIsTheUserIdAndOwnWorkCarriesNeither(): void {
+		$this->substitutions->method('getSubstitutedWorkFor')->willReturn(['cases' => [['id' => 'case-1', '_substituted' => ['absentee' => 'bob']]]]);
+
+		$source = new CoveredWorkSource(substitutions: $this->substitutions, l10n: $this->l10n());
+		$items  = $source->itemsFor(userId: 'alice');
+
+		$this->assertSame(expected: ['bob', null], actual: [$items[0]->coveredForName(), $items[0]->coveredUntil()]);
+		$own = (new \OCA\Dossiq\Service\Queue\QueueItem(source: 'cases', subjectType: 'case', subjectId: 'c', title: 'Own'))
+			->withCover(name: 'X', until: '2026-11-02')
+			->jsonSerialize();
+		$this->assertArrayNotHasKey(key: 'coveredForName', array: $own);
+		$this->assertArrayNotHasKey(key: 'coveredUntil', array: $own);
+	}//end testWithoutAUserManagerTheNameIsTheUserIdAndOwnWorkCarriesNeither()
 
 	public function testNoOrMalformedCoveredWorkGivesNoRows(): void {
 		$this->substitutions->method('getSubstitutedWorkFor')->willReturnOnConsecutiveCalls([], ['cases' => 'none', 'tasks' => null]);

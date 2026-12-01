@@ -3481,6 +3481,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
         `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
         `Routing/RefusalOutcome`, and the method-level ones on `DisclosureDecisionService::publicationSummary()` and
+        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
         `RewriteDisclosurePublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
         `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
         the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
@@ -3596,3 +3597,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and
         after. New: `tests/Unit/Service/ZgwScopeFlagsArePassedTest` (18) holds each argument to no default on the
         contract and the class.
+  - [x] 8bf5 `ZgwBusinessRulesService::validate()` takes its `ZgwWriteCheck` (the last 2 BooleanArgumentFlag
+        suppressions on the ZGW rules surface: the service and its contract; 8bf4 left them because a ten-parameter
+        signature on contract and class is a gate-122 duplicated fragment once touched). The service already built
+        that check from its ten arguments on its first line; now the caller builds it and hands it over, so the
+        signature is one parameter and the scope flag is a fact on the check, not an argument with a default.
+        `ZgwWriteCheck` gets a constructor for the four facts every write has (API group, resource, action, body);
+        the stored object, the ObjectService, the mapping config and the parent and scope flags are set by the caller
+        that has them, as `guardPublishEndpoint()` already did. Callers: `Zgw/ZgwWriteRules`,
+        `Zgw/BrcDocumentLinkHandler`, `Zgw/BrcDecisionDeletion`, `Support/ZrcCreateChecks`, `Support/DrcDocumentCreate`,
+        `Support/DrcDocumentUpdate`; each sets what it passed before and nothing else, so no behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 79 to 77, `.debt-baseline.json` with it. Characterisation: the goldens
+        that record what the rules are handed (`ZgwServiceWriteGoldenTest`, `DrcEioUpdateGoldenTest`,
+        `ZgwResourceDestroyTest`) unchanged and green, and every stand-in for the rules answers, records and matches
+        on the ten arguments in their old order through `tests/Unit/Support/ZgwWriteCheckArguments` (`spread()`,
+        `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
+        `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
+        contract and class).

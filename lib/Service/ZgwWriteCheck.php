@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 /**
- * The state of one write check; it never leaves the rules service that built it.
+ * The state of one write check: the caller builds it and hands it to the rules service.
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
@@ -103,4 +103,23 @@ final class ZgwWriteCheck {
 	 * @var boolean
 	 */
 	public bool $hasGeforceerd = true;
+
+	/**
+	 * A write of one resource; the facts about the stored object and its parent are set by the caller that has them.
+	 *
+	 * @param string $zgwApi   The ZGW API group (e.g. 'zaken', 'catalogi').
+	 * @param string $resource The ZGW resource name (e.g. 'zaaktypen').
+	 * @param string $action   The action ('create', 'update', 'patch', 'destroy').
+	 * @param array  $body     The request body (Dutch field names).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function __construct(string $zgwApi, string $resource, string $action, array $body) {
+		$this->zgwApi   = $zgwApi;
+		$this->resource = $resource;
+		$this->action   = $action;
+		$this->body     = $body;
+	}//end __construct()
 }//end class
