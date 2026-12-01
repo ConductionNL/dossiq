@@ -2008,15 +2008,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `BrcControllerTest` (the deleted besluit with its mirrors, the refused
         delete, the missing resource), `BrcNrcWriteGateGoldenTest`, `ZgwRateLimitTest` and `ZgwAuthMiddlewareTest`.
         Own test: `tests/Unit/Service/Zgw/BrcDecisionDeletionTest` (3).
-  - [x] 8dm `Bezwaar/BezwaarAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `BezwaarEntryCommand`,
+  - [x] 8dm `Bezwaar/ObjectionAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `ObjectionEntryCommand`,
         which holds the record's register, schema and uuid, now names the deletion of that record (`recordDeletion()`)
         for the write-or-undo path; and an entry is stamped with `date(DATE_ATOM)` instead of a `DateTimeImmutable`
         formatted as ATOM: the same string in the same time zone. Coupling 15 to 12; phpmd: no new findings (the
         StaticAccess on `ObjectAuditEvents` in `writeEvent()` was there on development).
-        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `BezwaarAuditTrailTest` and run green on
+        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `ObjectionAuditTrailTest` and run green on
         the old code first (in a development worktree), beside `BezwaarAuditWriteOrUndoTest`,
         `BezwaarRecordThenApplyGoldenTest` and the other Bezwaar suites. Own test:
-        `tests/Unit/Service/Bezwaar/BezwaarEntryCommandTest` (1).
+        `tests/Unit/Service/Objection/ObjectionEntryCommandTest` (1).
   - [x] 8dn `Recycle/CaseDestructionService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The permanent
         delete of a destroyed case from its register and case schema moved to `Service/Recycle/CasePurge::delete()`
         (body unchanged), and the record's `destroyedAt` is `date(DATE_ATOM)`, the same stamp as before. The audit
@@ -3496,3 +3496,36 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
         `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
         `StatelessReadersTest` now also holds both to no static method.
+  - [x] 8bf2 The recycle bin's two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8bf1).
+        `CaseDestructionService::destroy(string $caseId, bool $waiveWindow)` and
+        `CaseRecycleService::deletedCases(string $forUser, bool $isAdmin, int $limit, int $offset, string $search)`,
+        each with its contract in `lib/Kernel/Contracts/`. `deletedCases()` takes the caller and its authority first,
+        because a required argument may not follow optional ones; every caller already passed both by name
+        (`CaseRecycleController::deletedPage()`), so the order changes no call. `destroy()` was already called with the
+        waiver by its one production caller (`CaseRecycleController::destroy()`); the unit tests now say
+        `waiveWindow: false` where they meant it. A plain call can no longer waive the recovery window or widen the
+        deleted-case lens without saying so. No behaviour change. A fresh measurement of every remaining
+        `@SuppressWarnings(PHPMD.*)` in `lib/` (each lifted alone, both rulesets) found none stale: all 108 still report.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 108 to 104, `.debt-baseline.json` with it. phpmd: no finding on the five
+        touched files under both rulesets. Characterisation, green on the old code first and unchanged after but for
+        passing the flag and one mock callback taking the new order: `CaseDestructionTest` (11), `CaseRecycleServiceTest`
+        (12), `CaseRecycleControllerTest` (11), `CaseRecycleLiveCaseTest` and `LiveCaseRetentionClocksTest`. New:
+        `tests/Unit/Service/Recycle/RecycleFlagsArePassedTest` (6) holds both flags and the caller to no default on the
+        contract and the service; it does not load on the old code (the defaults are back).
+  - [x] 8bf3 Three declared flags lose their default (7 BooleanArgumentFlag suppressions, as 8bf1 and 8bf2), each on
+        the service and its contract in `lib/Kernel/Contracts/`:
+        `CaseTransferService::handToTeam()` and `Transfer/InternalHandover::initiate()` take `$doorzending` (the Awb
+        2:3 declaration) from every caller; `CaseHandoverController` already passed it. `CaseReassignmentService::
+        releaseCaseload()` takes `$filter`, `$actorId` and `$commit` from every caller (a required argument may not
+        follow optional ones); `LeaverHandoverService` already passed all three, and `SubstitutionController` now says
+        `commit: false`, the rehearsal it always meant. `BerichtenboxService::recordDeliveryStatus()` takes
+        `$lastError` and `$simulated`; `DigitalPostDeliveredListener` already passed both. Argument order unchanged, so
+        the positional mock expectations hold. A plain call can no longer commit a release, drop the doorzending
+        declaration or record a simulated letter as real without saying so. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 104 to 97 (stacked on 8bf2), `.debt-baseline.json` with it. phpmd: no
+        finding on the eight touched files under both rulesets. Characterisation: the 93 test files that name the
+        transfer, handover, reassignment, substitution, leaver or berichtenbox classes, green on the old code and
+        unchanged after but for passing the argument (`InternalCaseHandoverTest`, `CaseTransferServiceGoldenTest`,
+        `CaseReassignmentServiceTest`, `CaseReassignmentReleaseGoldenTest`, `BerichtenboxDeliveryStatusTest`,
+        `BerichtenboxServiceAccountTest`). New: `tests/Unit/Service/DeclaredFlagsArePassedTest` (10) holds each argument
+        to no default on the contract and the class.
