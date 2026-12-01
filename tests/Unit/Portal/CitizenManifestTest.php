@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -125,6 +125,6 @@ class CitizenManifestTest extends TestCase {
 		};
 
 		$this->assertSame(expected: 'ct-woo-v2', actual: $caseTypeOf(new CitizenManifest(caseTypes: ['startWooVerzoekAlgemeen' => ' ct-woo-v2 '])));
-		$this->assertSame(expected: DisclosureRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
+		$this->assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
 	}//end testTheWooRequestOpensTheCurrentVersion()
 }//end class

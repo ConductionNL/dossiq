@@ -19,7 +19,7 @@
 		},
 		"lib/Controller/PortalWooRequestController.php::refusalBody::$sentence": {
 			"source": "tree",
-			"from": "DisclosureRequestRefused details, written where lib/Woo throws them"
+			"from": "WooRequestRefused details, written where lib/Woo throws them"
 		},
 		"lib/Controller/Support/AutorisatieScopeFields.php::missingRequiredFields::$field['reason']": {
 			"source": "tree",

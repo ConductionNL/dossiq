@@ -114,7 +114,7 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 	public function testAFailingReadIsLoggedAndKeepsTheDetailsOnTheRequestOnly(): void {
 		$this->settings->method('getConfigValue')->willReturn('property_definition');
 		$this->logger->expects($this->once())->method('warning')->with(
-			'DisclosureRequestIntake: the case type property definitions could not be read, so the requester details are kept on the request only',
+			'WooRequestIntake: the case type property definitions could not be read, so the requester details are kept on the request only',
 			['error' => 'index down']
 		);
 

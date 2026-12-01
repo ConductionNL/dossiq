@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Disclosure;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReportReadLogInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -51,7 +52,7 @@ class DisclosureContractRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DisclosureReportReadLogInterface::class, DisclosureReportReadLog::class);
-		$context->registerServiceAlias(DisclosureRequestIntakeInterface::class, DisclosureRequestIntake::class);
+		$context->registerServiceAlias(DisclosureRequestIntakeInterface::class, WooRequestIntake::class);
 		$context->registerServiceAlias(DisclosureThroughputReportInterface::class, DisclosureThroughputReport::class);
 	}//end register()
 }//end class

@@ -1,7 +1,7 @@
 # woo-request-intake Specification
 
 ## Purpose
-How a Woo request enters dossiq: one intake service (`DisclosureRequestIntake`) opens every Woo request case, whether a resident starts it from a portal dossier or from the request form in steps, on the seeded Woo request case type, and answers with the case number and the deadline.
+How a Woo request enters dossiq: one intake service (`WooRequestIntake`) opens every Woo request case, whether a resident starts it from a portal dossier or from the request form in steps, on the seeded Woo request case type, and answers with the case number and the deadline.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ pipelinq alike" (the case "shows under Mijn zaken with its legal deadline").
 - **AND** a new case of this type MUST get a deadline 28 days after its start
 
 ### Requirement: One service creates every Woo request (REQ-WRI-002)
-`OCA\Dossiq\Disclosure\DisclosureRequestIntake::start(array $request): array` MUST be the
+`OCA\Dossiq\Woo\WooRequestIntake::start(array $request): array` MUST be the
 only code that opens a Woo request for a resident. It MUST take
 `{subjectRef, collectionId?, onderwerp, omschrijving, periodeVan, periodeTot,
 origin, originReference}`, with `origin` `portal` or `pipelinq`, and return
@@ -166,7 +166,7 @@ A rule that holds for Woo requests only SHALL hold for a case on any version of 
 A Woo request that carries a requester name SHALL write that name as the case's `initiatorDisplayName`, unless the writer set one, whichever path wrote it: the intake writes it, and a case written straight into the case schema (portaliq's create, decision 179) gets it from the answer its case type's `portalIntake.requesterName` names. The case page's Requester SHALL show `initiatorDisplayName`, so a request filed by a resident without a register row reads with their name, and a case naming nobody reads as empty.
 
 #### Scenario: A portal request shows its requester
-@e2e exclude filing a request mutates a shared instance; covered by DisclosureRequestIntakeTest and formatters.spec.js
+@e2e exclude filing a request mutates a shared instance; covered by WooRequestIntakeTest and formatters.spec.js
 - **GIVEN** a resident who files a Woo request on the portal as "Sanne de Vries"
 - **WHEN** a handler opens the case
 - **THEN** Requester reads "Sanne de Vries"
@@ -178,7 +178,7 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
 
 #### Scenario: A request without a name names nobody
-@e2e exclude covered by DisclosureRequestIntakeTest
+@e2e exclude covered by WooRequestIntakeTest
 - **GIVEN** a request converted from a phone call without a requester name
 - **WHEN** the case is written
 - **THEN** it carries no `initiatorDisplayName`
@@ -188,7 +188,7 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 When a Woo request starts from the resident's own dossier, `start()` SHALL check the dossier is the resident's before it writes the case (REQ-WRI-003, unchanged), and SHALL answer the case without waiting for the dossier link: it SHALL queue one `LinkCollectionToCaseJob` with the register, the case, the dossier and the resident. The job SHALL check again that the dossier is the resident's and SHALL then write one case object per dossier item and record the case in the dossier's `sourceOf` once, exactly as REQ-WRI-004 describes. Where no job list is available the link SHALL be written before answering, as before.
 
 #### Scenario: The case is answered before the dossier is linked
-<!-- @e2e exclude Timing; pinned by DisclosureRequestIntakeTest::testWithAJobListTheDossierIsLinkedAfterTheCaseIsAnswered. -->
+<!-- @e2e exclude Timing; pinned by WooRequestIntakeTest::testWithAJobListTheDossierIsLinkedAfterTheCaseIsAnswered. -->
 
 - **GIVEN** a resident's dossier with two publications
 - **WHEN** they start a Woo request from it

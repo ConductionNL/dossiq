@@ -339,7 +339,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/DsoCaseService.php` | 476 | Service for DSO Omgevingsloket case management. Creates Dossiq zaken from DSO vergunningaanvragen, transitions statuses, and computes... | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `SetupCheck/DsoIntakeCheck.php` | 115 | Warns while DSO intake is off. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Woo/DisclosureRequestForm.php` | 283 | Validates a Woo request and reduces it to what the case keeps. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
-| `Woo/DisclosureRequestIntake.php` | 493 | Opens a Woo request case for a resident, optionally from their dossier. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
+| `Woo/WooRequestIntake.php` | 493 | Opens a Woo request case for a resident, optionally from their dossier. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Woo/DisclosureRequestRefused.php` | 89 | A Woo request that was refused, with the reason as a code. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Woo/DisclosureRequesterProperties.php` | 174 | The requester details as entries of a case's `properties` bag. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Service/Intake/WrittenCase.php` (was `Woo/WooWrittenCase.php`) | 128 | The id, number and deadline of a case that was just written. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |

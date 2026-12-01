@@ -22,7 +22,7 @@
  * nobody can probe which ids exist.
  *
  * @category Woo
- * @package  OCA\Dossiq\Disclosure
+ * @package  OCA\Dossiq\Woo
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -38,11 +38,17 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Disclosure;
+namespace OCA\Dossiq\Woo;
 
+use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
+use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
+use OCA\Dossiq\Disclosure\DisclosureRequestForm;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequesterProperties;
+use OCA\Dossiq\Disclosure\IntakeRegister;
 use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
-use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Intake\CollectionCaseLinks;
 use OCA\Dossiq\Service\Intake\SystemCaseStore;
 use OCP\IURLGenerator;
@@ -54,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
  * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  */
-class DisclosureRequestIntake implements DisclosureRequestIntakeInterface {
+class WooRequestIntake implements DisclosureRequestIntakeInterface {
 
 	/**
 	 * The case object type of a publication from a dossier.

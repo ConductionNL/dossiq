@@ -4,9 +4,9 @@
   - Files: lib/Service/Intake/CaseOpeningDefaults.php
 - [x] 1.2 `CaseCreationAnnouncer`: dispatch the withheld `ObjectCreatedEvent` inside a system operation
   - Files: lib/Service/Intake/CaseCreationAnnouncer.php
-- [x] 1.3 `SystemCaseStore::write()` applies both; `DisclosureRequestIntake` hands it the announcer
-  - Files: lib/Service/Intake/SystemCaseStore.php, lib/Disclosure/DisclosureRequestIntake.php
-- [x] 1.4 Test through the real caller, `DisclosureRequestIntake::start()`, ending at the real acknowledgement listener
+- [x] 1.3 `SystemCaseStore::write()` applies both; `WooRequestIntake` hands it the announcer
+  - Files: lib/Service/Intake/SystemCaseStore.php, lib/Woo/WooRequestIntake.php
+- [x] 1.4 Test through the real caller, `WooRequestIntake::start()`, ending at the real acknowledgement listener
   - Test: tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php
 - [x] 1.6 The case schema grants create to `app:portaliq` (decision 29 Nov 2026, option (a); OpenRegister half openregister#11435, `runForOrganisationAsApp`), create only
   - Files: lib/Settings/register.d/99-case-create-by-portaliq.json

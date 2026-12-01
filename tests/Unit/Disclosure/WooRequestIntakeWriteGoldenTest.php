@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for the case DisclosureRequestIntake writes.
+ * Golden test for the case WooRequestIntake writes.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Disclosure
@@ -28,7 +28,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Every case write `start()` and `receive()` hand to the case store, and what they answer.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestIntake
+ * @covers \OCA\Dossiq\Woo\WooRequestIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/woo-request-intake/spec.md
  */
-class DisclosureRequestIntakeWriteGoldenTest extends TestCase {
+class WooRequestIntakeWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
 
 	private const EARLIER = '4d4d4d4d-0000-4000-a000-0000000000aa';
@@ -186,7 +186,7 @@ class DisclosureRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param DisclosureReceivedTerm|null      $term        The term reader for `receive()`.
 	 * @param DisclosureReceivedAnswers|null   $answers     The answers reader for `receive()`.
 	 *
-	 * @return DisclosureRequestIntake
+	 * @return WooRequestIntake
 	 */
 	private function intake(
 		array $caseType,
@@ -194,14 +194,14 @@ class DisclosureRequestIntakeWriteGoldenTest extends TestCase {
 		bool $definitions,
 		?DisclosureReceivedTerm $term = null,
 		?DisclosureReceivedAnswers $answers = null,
-	): DisclosureRequestIntake {
+	): WooRequestIntake {
 		$register = new InMemoryRegister();
 		if ($definitions === true) {
 			foreach (['verzoekerNaam', 'verzoekerEmail', 'verzoekerType'] as $index => $name) {
 				$register->seed(
 					schema: 'propertyDefinition',
 					uuid: 'definition-' . ($index + 1),
-					row: ['caseType' => (string)($caseType['id'] ?? DisclosureRequestIntake::CASE_TYPE_ID), 'name' => $name]
+					row: ['caseType' => (string)($caseType['id'] ?? WooRequestIntake::CASE_TYPE_ID), 'name' => $name]
 				);
 			}
 		}
@@ -236,7 +236,7 @@ class DisclosureRequestIntakeWriteGoldenTest extends TestCase {
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $path): string => 'https://gemeente.test' . $path);
 
-		return new DisclosureRequestIntake(
+		return new WooRequestIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

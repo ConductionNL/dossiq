@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob;
 use OCA\Dossiq\Service\Intake\CollectionLinkQueue;
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestIntake
+ * @covers \OCA\Dossiq\Woo\WooRequestIntake
  * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses \OCA\Dossiq\Service\Intake\CollectionLinkQueue
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses   \OCA\Dossiq\Service\Intake\CollectionLinkQueue
  */
-class DisclosureRequestIntakeTest extends TestCase {
+class WooRequestIntakeTest extends TestCase {
 
 	private const RESIDENT = 'subject-ref-anna';
 
@@ -84,9 +84,9 @@ class DisclosureRequestIntakeTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var DisclosureRequestIntake
+	 * @var WooRequestIntake
 	 */
-	private DisclosureRequestIntake $intake;
+	private WooRequestIntake $intake;
 
 	/**
 	 * Seed the Woo type and one dossier in the exact C1 shape.
@@ -98,7 +98,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 		$this->store = new InMemoryRegister();
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: DisclosureRequestIntake::CASE_TYPE_ID,
+			uuid: WooRequestIntake::CASE_TYPE_ID,
 			row: ['title' => 'Woo-verzoek', 'identifier' => 'woo-verzoek', 'initialStatus' => 'status-ontvangst']
 		);
 		// The three requester questions the Woo type asks, as
@@ -107,7 +107,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 			$this->store->seed(
 				schema: 'propertyDefinition',
 				uuid: 'definition-' . ($index + 1),
-				row: ['caseType' => DisclosureRequestIntake::CASE_TYPE_ID, 'name' => $name, 'propertyType' => 'string']
+				row: ['caseType' => WooRequestIntake::CASE_TYPE_ID, 'name' => $name, 'propertyType' => 'string']
 			);
 		}
 
@@ -136,10 +136,10 @@ class DisclosureRequestIntakeTest extends TestCase {
 	 *
 	 * @param object $store The register the intake reads and writes.
 	 *
-	 * @return DisclosureRequestIntake
+	 * @return WooRequestIntake
 	 */
-	private function intakeOn(object $store, ?IJobList $jobList = null): DisclosureRequestIntake {
-		return new DisclosureRequestIntake(
+	private function intakeOn(object $store, ?IJobList $jobList = null): WooRequestIntake {
+		return new WooRequestIntake(
 			settingsService: $this->settingsOn(store: $store),
 			urlGenerator: $this->urls(),
 			logger: $this->createMock(LoggerInterface::class),
@@ -298,7 +298,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 		$result = $this->intake->start($this->request());
 
 		$case = $this->store->row(schema: 'case', uuid: $result['caseId']);
-		self::assertSame(DisclosureRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame(self::RESIDENT, $case['portalSubject']);
 		self::assertSame('subject:' . self::RESIDENT, $case['portalParty'], 'the party is the person, typed, never a BSN');
 		self::assertSame('Parkeerbeleid centrum', $case['title']);
@@ -535,7 +535,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 		self::assertCount(2, $objects);
 		foreach ($objects as $object) {
 			self::assertSame($result['caseId'], $object['case']);
-			self::assertSame(DisclosureRequestIntake::OBJECT_TYPE, $object['objectType']);
+			self::assertSame(WooRequestIntake::OBJECT_TYPE, $object['objectType']);
 		}
 
 		self::assertSame(
@@ -697,7 +697,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 		$result = $this->intake->start($this->request(['origin' => 'pipelinq', 'originReference' => 'pipelinq:ticket:42']));
 
 		$case = $this->store->row(schema: 'case', uuid: $result['caseId']);
-		self::assertSame(DisclosureRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame(self::RESIDENT, $case['portalSubject']);
 		self::assertSame('other', $case['intakeChannel']);
 		self::assertSame('pipelinq:ticket:42', $case['wooRequest']['originReference']);
@@ -758,7 +758,7 @@ class DisclosureRequestIntakeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheCaseTypeTheIntakeIsUnavailable(): void {
-		unset($this->store->rows['caseType'][DisclosureRequestIntake::CASE_TYPE_ID]);
+		unset($this->store->rows['caseType'][WooRequestIntake::CASE_TYPE_ID]);
 		$this->expectException(DisclosureRequestRefused::class);
 		$this->expectExceptionMessage(DisclosureRequestRefused::UNAVAILABLE);
 		$this->intake->start($this->request());

@@ -31,7 +31,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The intake on an in-memory register that plays OpenRegister's part: a case
  * write gets an identifier, and the deadline the term engine mirrors onto it.
  *
- * @covers \OCA\Dossiq\Disclosure\DisclosureRequestIntake
+ * @covers \OCA\Dossiq\Woo\WooRequestIntake
  * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
  * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedTerm
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  */
-class DisclosureRequestIntakeReceiveTest extends TestCase {
+class WooRequestIntakeReceiveTest extends TestCase {
 
 	use MakesCaseDateNormaliser;
 
@@ -167,7 +167,7 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 		};
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: DisclosureRequestIntake::CASE_TYPE_ID,
+			uuid: WooRequestIntake::CASE_TYPE_ID,
 			row: ['title' => 'Woo-verzoek', 'identifier' => 'woo-verzoek', 'initialStatus' => '3c0f5a00-0000-4000-a000-00000000b001']
 		);
 		$this->instances = [
@@ -181,9 +181,9 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 	 *
 	 * @param bool $withTerms Whether a term service is wired.
 	 *
-	 * @return DisclosureRequestIntake
+	 * @return WooRequestIntake
 	 */
-	private function intake(bool $withTerms = true): DisclosureRequestIntake {
+	private function intake(bool $withTerms = true): WooRequestIntake {
 		/** @var SettingsService&MockObject $settings */
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
@@ -209,7 +209,7 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 
-		return new DisclosureRequestIntake(
+		return new WooRequestIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
 			logger: $this->createMock(LoggerInterface::class),
@@ -255,7 +255,7 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 		self::assertSame('https://gemeente.test/index.php/apps/dossiq/cases/generated-1', $answer['caseUrl']);
 
 		$case = $this->store->row(schema: 'case', uuid: 'generated-1');
-		self::assertSame(DisclosureRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame('website', $case['intakeChannel']);
 		self::assertSame('Alle adviezen over de Stationsweg 2025', $case['title']);
 		self::assertArrayNotHasKey('portalSubject', $case);
@@ -285,7 +285,7 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 	public function testARequestIsFiledOnTheCurrentVersionOfTheCaseType(): void {
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: DisclosureRequestIntake::CASE_TYPE_ID,
+			uuid: WooRequestIntake::CASE_TYPE_ID,
 			row: [
 				'title'         => 'Woo-verzoek',
 				'identifier'    => 'woo-verzoek',
@@ -302,7 +302,7 @@ class DisclosureRequestIntakeReceiveTest extends TestCase {
 				'identifier'      => 'woo-verzoek',
 				'version'         => 2,
 				'initialStatus'   => 'woo-v2-ontvangen',
-				'previousVersion' => DisclosureRequestIntake::CASE_TYPE_ID,
+				'previousVersion' => WooRequestIntake::CASE_TYPE_ID,
 			]
 		);
 

@@ -29,7 +29,7 @@ use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCA\Dossiq\Tests\Unit\Portal\InMemoryMemcache;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\ICacheFactory;
 use OCP\IRequest;
@@ -60,13 +60,13 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	/**
 	 * The intake, shared by every send of one test.
 	 *
-	 * @var DisclosureRequestIntake&MockObject
+	 * @var WooRequestIntake&MockObject
 	 */
-	private DisclosureRequestIntake&MockObject $intake;
+	private WooRequestIntake&MockObject $intake;
 
 	protected function setUp(): void {
 		$this->cache  = new InMemoryMemcache();
-		$this->intake = $this->createMock(DisclosureRequestIntake::class);
+		$this->intake = $this->createMock(WooRequestIntake::class);
 	}//end setUp()
 
 	/**

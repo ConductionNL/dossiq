@@ -29,7 +29,7 @@ use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -84,7 +84,7 @@ class WooClarificationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = new InMemoryRegister();
-		$this->store->seed(schema: 'case', uuid: 'woo-1', row: ['caseType' => DisclosureRequestIntake::CASE_TYPE_ID, 'portalSubject' => 'subject-ref-anna']);
+		$this->store->seed(schema: 'case', uuid: 'woo-1', row: ['caseType' => WooRequestIntake::CASE_TYPE_ID, 'portalSubject' => 'subject-ref-anna']);
 		$this->store->seed(schema: 'case', uuid: 'omv-1', row: ['caseType' => 'omgevingsvergunning-type']);
 
 		$settings = $this->createMock(SettingsService::class);

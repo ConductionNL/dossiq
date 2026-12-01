@@ -105,7 +105,7 @@ describe('the tour follows board DqTour', () => {
 })
 
 describe('the Woo refusal grounds list', () => {
-	const page = manifest.pages.find((p) => p.id === 'DisclosureRefusalGrounds')
+	const page = manifest.pages.find((p) => p.id === 'WooRefusalGrounds')
 
 	it('shows its title', () => {
 		expect(page.title).toBe('Woo refusal grounds')

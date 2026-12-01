@@ -24,7 +24,7 @@ use OCA\Dossiq\Controller\PortalWooRequestController;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -44,9 +44,9 @@ class PortalWooRequestControllerTest extends TestCase {
 	/**
 	 * The intake the controller calls.
 	 *
-	 * @var DisclosureRequestIntake&MockObject
+	 * @var WooRequestIntake&MockObject
 	 */
-	private DisclosureRequestIntake&MockObject $intake;
+	private WooRequestIntake&MockObject $intake;
 
 	/**
 	 * Build the controller for one request.
@@ -63,7 +63,7 @@ class PortalWooRequestControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$this->intake = $this->createMock(DisclosureRequestIntake::class);
+		$this->intake = $this->createMock(WooRequestIntake::class);
 
 		return new PortalWooRequestController(
 			appName: 'dossiq',

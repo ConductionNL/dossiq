@@ -69,7 +69,7 @@ portaliq derives, as `portalSubject` is today.
 ## D3. The branch
 
 Unchanged from `portal-case-list-declarations` D3: `portalBranch` on the case, copied from the
-session by `IntakeFanOut` and `DisclosureRequestIntake`, and `branchField: 'portalBranch'` on
+session by `IntakeFanOut` and `WooRequestIntake`, and `branchField: 'portalBranch'` on
 `mijnZaken`. This change lands it for `business` as well as `supplier`.
 
 ## D4. Who acted

@@ -49,7 +49,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\Dossiq\Disclosure\DisclosureGatherAdd;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReportReadLog;
-use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCA\Dossiq\Disclosure\DisclosureThroughputReport;
@@ -71,7 +71,7 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	private const EXPECTED = [
 		[DisclosureReportReadLogInterface::class, DisclosureReportReadLog::class],
-		[DisclosureRequestIntakeInterface::class, DisclosureRequestIntake::class],
+		[DisclosureRequestIntakeInterface::class, WooRequestIntake::class],
 		[DisclosureThroughputReportInterface::class, DisclosureThroughputReport::class],
 		[DisclosureCaseDocumentsInterface::class, DisclosureCaseDocuments::class],
 		[DisclosureCollectionInterface::class, DisclosureCollection::class],

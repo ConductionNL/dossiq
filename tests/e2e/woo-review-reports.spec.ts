@@ -298,7 +298,7 @@ test.describe('Review reports', () => {
 		await navToRoute(page, '/document-review-reports')
 
 		// The report is a widget over the route, for the page's own period, and
-		// it reads only when asked. The counts themselves are DisclosureThroughputReportTest's.
+		// it reads only when asked. The counts themselves are WooThroughputReportTest's.
 		await expect(page.getByText('Assessments per reviewer per day')).toBeVisible(PAGE_LOAD)
 		const shown = page.waitForResponse((res) => res.url().includes('/document-review/reports/throughput'))
 		// The parties report is off here, so its Show button is not on the page.

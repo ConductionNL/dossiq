@@ -31,9 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Disclosure;
 
+use OCA\Dossiq\Disclosure\Support\ReadsScalarText;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
-use OCA\Dossiq\Disclosure\Support\ReadsScalarText;
+use OCA\Dossiq\Woo\WooRequestIntake;
 
 /**
  * Maps opencatalogi's Woo answer keys onto the request a Woo case keeps.
@@ -84,10 +85,10 @@ class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function toRequest(array $answers, string $origin): array {
-		if (in_array($origin, DisclosureRequestIntake::SUBJECTLESS_ORIGINS, true) === false) {
+		if (in_array($origin, WooRequestIntake::SUBJECTLESS_ORIGINS, true) === false) {
 			throw new DisclosureRequestRefused(
 				DisclosureRequestRefused::INVALID,
-				'The origin must be one of: ' . implode(', ', DisclosureRequestIntake::SUBJECTLESS_ORIGINS) . '.'
+				'The origin must be one of: ' . implode(', ', WooRequestIntake::SUBJECTLESS_ORIGINS) . '.'
 			);
 		}
 
@@ -124,7 +125,7 @@ class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 	public function intakeChannel(array $answers, string $origin): string {
 		$channel = $this->text(value: ($answers['channel'] ?? null));
 		if ($channel === '') {
-			return DisclosureRequestIntake::INTAKE_CHANNEL[$origin];
+			return WooRequestIntake::INTAKE_CHANNEL[$origin];
 		}
 
 		if (array_key_exists($channel, self::CHANNELS) === false) {
