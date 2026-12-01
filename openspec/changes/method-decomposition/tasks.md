@@ -3496,3 +3496,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
         `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
         `StatelessReadersTest` now also holds both to no static method.
+  - [x] 8bf2 The recycle bin's two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8bf1).
+        `CaseDestructionService::destroy(string $caseId, bool $waiveWindow)` and
+        `CaseRecycleService::deletedCases(string $forUser, bool $isAdmin, int $limit, int $offset, string $search)`,
+        each with its contract in `lib/Kernel/Contracts/`. `deletedCases()` takes the caller and its authority first,
+        because a required argument may not follow optional ones; every caller already passed both by name
+        (`CaseRecycleController::deletedPage()`), so the order changes no call. `destroy()` was already called with the
+        waiver by its one production caller (`CaseRecycleController::destroy()`); the unit tests now say
+        `waiveWindow: false` where they meant it. A plain call can no longer waive the recovery window or widen the
+        deleted-case lens without saying so. No behaviour change. A fresh measurement of every remaining
+        `@SuppressWarnings(PHPMD.*)` in `lib/` (each lifted alone, both rulesets) found none stale: all 108 still report.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 108 to 104, `.debt-baseline.json` with it. phpmd: no finding on the five
+        touched files under both rulesets. Characterisation, green on the old code first and unchanged after but for
+        passing the flag and one mock callback taking the new order: `CaseDestructionTest` (11), `CaseRecycleServiceTest`
+        (12), `CaseRecycleControllerTest` (11), `CaseRecycleLiveCaseTest` and `LiveCaseRetentionClocksTest`. New:
+        `tests/Unit/Service/Recycle/RecycleFlagsArePassedTest` (6) holds both flags and the caller to no default on the
+        contract and the service; it does not load on the old code (the defaults are back).

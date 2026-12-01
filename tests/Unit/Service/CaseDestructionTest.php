@@ -232,7 +232,7 @@ class CaseDestructionTest extends TestCase {
 		$this->groupManager->method('isInGroup')->willReturn(false);
 
 		try {
-			$this->service()->destroy(caseId: 'case-9');
+			$this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 			$this->fail('A handler without the declared role destroyed a case.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('destroy_role_missing', $e->getMessage());
@@ -255,7 +255,7 @@ class CaseDestructionTest extends TestCase {
 			static fn (string $userId, string $group): bool => ($group === 'recordmanagers')
 		);
 
-		$result = $this->service()->destroy(caseId: 'case-9');
+		$result = $this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 
 		$this->assertTrue($result['success']);
 		$this->assertTrue($this->objectService->purged);
@@ -277,7 +277,7 @@ class CaseDestructionTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('destroy_role_undeclared');
 
-		$this->service()->destroy(caseId: 'case-9');
+		$this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 	}//end testAnUndeclaredRoleRefuses()
 
 	/**
@@ -296,7 +296,7 @@ class CaseDestructionTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('case_not_deleted');
 
-		$this->service()->destroy(caseId: 'case-live');
+		$this->service()->destroy(caseId: 'case-live', waiveWindow: false);
 	}//end testALiveCaseCannotBeDestroyed()
 
 	/**
@@ -314,7 +314,7 @@ class CaseDestructionTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
 		try {
-			$this->service()->destroy(caseId: 'case-9');
+			$this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 			$this->fail('A case inside its recovery window was destroyed.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('recovery_window_open', $e->getMessage());
@@ -339,7 +339,7 @@ class CaseDestructionTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
 		try {
-			$this->service()->destroy(caseId: 'case-9');
+			$this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 			$this->fail('A case whose clocks disagree was destroyed.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('retention_clocks_disagree', $e->getMessage());
@@ -379,7 +379,7 @@ class CaseDestructionTest extends TestCase {
 	public function testAnUndeclaredScopeIsAValidAnswer(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
-		$result = $this->service()->destroy(caseId: 'case-9');
+		$result = $this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 
 		$this->assertSame([], $result['scope']['scope']);
 		$this->assertTrue($result['scope']['destroyable']);
@@ -397,7 +397,7 @@ class CaseDestructionTest extends TestCase {
 	public function testTheRecordNamesWhoDecided(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 
-		$record = $this->service()->destroy(caseId: 'case-9')['destruction'];
+		$record = $this->service()->destroy(caseId: 'case-9', waiveWindow: false)['destruction'];
 
 		$this->assertSame('behandelaar', $record['destroyedBy']);
 		$this->assertSame('case-type-destroying-role', $record['rule']);
@@ -423,7 +423,7 @@ class CaseDestructionTest extends TestCase {
 		$audit = new RecordingAuditTrailMapper();
 		$this->openRegisterClasses[CaseRecycleService::AUDIT_MAPPER] = $audit;
 
-		$this->service()->destroy(caseId: 'case-9');
+		$this->service()->destroy(caseId: 'case-9', waiveWindow: false);
 
 		$this->assertCount(1, $audit->rows);
 		$this->assertSame(CaseDestructionService::DESTROY_ACTION, $audit->rows[0]['action']);
