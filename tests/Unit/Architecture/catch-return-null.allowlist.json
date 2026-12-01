@@ -178,14 +178,14 @@
       "reason": "`resolveTmloService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs nothing and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Bezwaar/AdvisoryCommitteeService.php",
+      "file": "lib/Service/Objection/AdvisoryCommitteeService.php",
       "method": "autoAssignDefaultCommittee",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`autoAssignDefaultCommittee()` answers `return null` when the read fails; the catch logs at error (\"Dossiq BAC: auto-assignment failed for bezwaar\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Bezwaar/HearingService.php",
+      "file": "lib/Service/Objection/HearingService.php",
       "method": "seedDefaultHearing",
       "occurrence": 1,
       "class": "read-miss",

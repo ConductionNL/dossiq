@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
 use OCA\Dossiq\Service\BesluitMaterialisationService;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Product\CaseOutcomeProductIssuer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
@@ -65,9 +65,9 @@ interface ConcludedObjectServiceStub {
  * @covers \OCA\Dossiq\Listener\DecisionConcludedListener
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Support\FlowDecisionSubject
- * @uses \OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses \OCA\Dossiq\Service\Flow\WaitingRunResumer
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -733,7 +733,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	/**
 	 * A deviating decision writes an Awb art. 7:13 row on the advice request (REQ-BAT-001).
 	 *
-	 * Through the listener, on the real AdvisoryCommitteeService and BezwaarAuditTrail.
+	 * Through the listener, on the real AdvisoryCommitteeService and ObjectionAuditTrail.
 	 *
 	 * @return void
 	 */

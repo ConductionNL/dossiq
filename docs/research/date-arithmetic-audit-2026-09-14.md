@@ -111,9 +111,9 @@ consults for the day a date lands on, after this change.
 | `lib/Service/Archival/ArchivalNominationDeriver.php` | 259 | neither | | a retention period counted in years, where a weekend cannot move the answer |
 | `lib/Service/DecisionDocument/ObjectionTermScheduler.php` | 76, 77, 114 | statutory | engine calendar | Awb 6:7, the six week bezwaartermijn and its reminder; line 114 is the archive trigger the day after and follows the rolled end |
 | `lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php` | 121, 153 | neither | | a retention period from the selectielijst, in years |
-| `lib/Service/Bezwaar/AdvisoryCommitteeService.php` | 178 | business | | the committee's own advice deadline, a house norm the Awb does not name |
-| `lib/Service/Bezwaar/HearingSchedulePlanner.php` | 106, 153 | neither | | the Awb 7:4 lid 2 inzage floor is a minimum notice counted backwards from the hearing; rolling an end date forward would shorten it |
-| `lib/Service/Bezwaar/HearingService.php` | 570 | neither | | a proposed hearing date two weeks out, which the planner then reschedules |
+| `lib/Service/Objection/AdvisoryCommitteeService.php` | 178 | business | | the committee's own advice deadline, a house norm the Awb does not name |
+| `lib/Service/Objection/HearingSchedulePlanner.php` | 106, 153 | neither | | the Awb 7:4 lid 2 inzage floor is a minimum notice counted backwards from the hearing; rolling an end date forward would shorten it |
+| `lib/Service/Objection/HearingService.php` | 570 | neither | | a proposed hearing date two weeks out, which the planner then reschedules |
 | `lib/Service/CaseTermsService.php` | 249 | statutory | engine calendar | binds the planned end, the internal target, the phase term and a case type's fixed closing date; every one of them is a date somebody is held to, and `endAfter()` is the single line that turns a day count into one |
 | `lib/Service/ComplaintAnalyticsService.php` | 247 | neither | | a six month reporting window |
 | `lib/Service/Complaint/ComplaintPatternFigures.php` | 278 | neither | | the Awb handling term a complaint without its own deadline is measured against, for a quarter report; it sets no deadline |
@@ -195,7 +195,7 @@ reader running the same grep and reaching the same uncertainty.
 
 Two rows deserve their own sentence.
 
-- `lib/Service/Bezwaar/HearingSchedulePlanner.php` looks statutory and is
+- `lib/Service/Objection/HearingSchedulePlanner.php` looks statutory and is
   not, in the sense this audit means. Awb 7:4 lid 2 gives a minimum of
   seven days between the inzage and the hearing. Algemene termijnenwet
   art. 1 lengthens a term by moving its end forward; applied to a floor

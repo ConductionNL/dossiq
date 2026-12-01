@@ -12,7 +12,7 @@
  * and write no audit entry, so this operation needs a domain endpoint.
  *
  * Scoped deliberately to the one domain operation on
- * {@see \OCA\Dossiq\Service\Bezwaar\HearingService} that has no other way
+ * {@see \OCA\Dossiq\Service\Objection\HearingService} that has no other way
  * in — scheduling, waiver and minutes are reached through the bezwaar
  * lifecycle listener and are not re-exposed here.
  *

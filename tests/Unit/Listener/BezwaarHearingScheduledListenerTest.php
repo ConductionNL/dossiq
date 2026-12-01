@@ -3,7 +3,7 @@
 /**
  * A hearing seeded by the listener carries its Awb art. 7:2 row on its own trail.
  *
- * Built on the real listener, HearingService and BezwaarAuditTrail. Only the
+ * Built on the real listener, HearingService and ObjectionAuditTrail. Only the
  * OpenRegister seams are doubled: one in-memory store and a recording audit
  * mapper.
  *
@@ -39,10 +39,10 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingService
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingSchedulePlanner
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingMinutesRecorder
+ * @uses \OCA\Dossiq\Service\Objection\HearingService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\HearingSchedulePlanner
+ * @uses \OCA\Dossiq\Service\Objection\HearingMinutesRecorder
  * @uses \OCA\Dossiq\Service\Hearing\HearingPlan
  * @uses \OCA\Dossiq\Service\Hearing\NewSession
  * @uses \OCA\Dossiq\Service\Hearing\SessionPatch

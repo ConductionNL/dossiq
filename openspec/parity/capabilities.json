@@ -17440,7 +17440,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "src/manifest.json#BezwaarDetail; lib/Service/Bezwaar/*",
+				"evidence": "src/manifest.json#BezwaarDetail; lib/Service/Objection/*",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
