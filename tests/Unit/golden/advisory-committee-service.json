@@ -60,7 +60,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -138,7 +138,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -216,7 +216,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -302,7 +302,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -444,7 +444,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -517,7 +517,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -677,7 +677,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -815,7 +815,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -894,7 +894,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -1497,7 +1497,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordRefusal",
+                "ObjectionAuditTrail::recordRefusal",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -1556,7 +1556,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordRefusal",
+                "ObjectionAuditTrail::recordRefusal",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -1857,7 +1857,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -1875,11 +1875,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -1965,7 +1965,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -1983,11 +1983,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2073,7 +2073,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2091,11 +2091,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2181,7 +2181,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2199,11 +2199,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2282,7 +2282,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ]
         ],
@@ -2336,7 +2336,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ]
         ],
@@ -2390,7 +2390,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ]
         ],
@@ -2444,7 +2444,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2521,7 +2521,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2539,11 +2539,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2621,7 +2621,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2639,11 +2639,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2719,7 +2719,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2737,11 +2737,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2830,7 +2830,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
@@ -2848,11 +2848,11 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -2937,7 +2937,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ]
         ],
@@ -3076,7 +3076,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ]
         ],
@@ -3204,15 +3204,15 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -3297,15 +3297,15 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::resolveActor",
+                "ObjectionAuditTrail::resolveActor",
                 []
             ],
             [
-                "BezwaarAuditTrail::recordThenApply",
+                "ObjectionAuditTrail::recordThenApply",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -3397,7 +3397,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::recordForNewRecord",
+                "ObjectionAuditTrail::recordForNewRecord",
                 {
                     "objectService": [],
                     "register": "reg",
@@ -3516,7 +3516,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::record",
+                "ObjectionAuditTrail::record",
                 {
                     "register": "reg",
                     "schema": "req",
@@ -3645,7 +3645,7 @@
                 }
             ],
             [
-                "BezwaarAuditTrail::record",
+                "ObjectionAuditTrail::record",
                 {
                     "register": "reg",
                     "schema": "req",

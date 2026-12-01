@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Hearing;
 
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,13 +46,13 @@ class SessionWrites {
 	/**
 	 * Constructor.
 	 *
-	 * @param BezwaarAuditTrail $auditTrail Writes each entry onto OpenRegister's audit trail.
+	 * @param ObjectionAuditTrail $auditTrail Writes each entry onto OpenRegister's audit trail.
 	 * @param LoggerInterface   $logger     Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly BezwaarAuditTrail $auditTrail,
+		private readonly ObjectionAuditTrail $auditTrail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -111,7 +111,7 @@ class SessionWrites {
 				objectUuid: $patch->sessionId,
 				event: 'verslag-recorded',
 				payload: $patch->entries[0],
-				tag: BezwaarAuditTrail::TAG_VERSLAG,
+				tag: ObjectionAuditTrail::TAG_VERSLAG,
 				apply: fn (): array => $this->patchSession(store: $store, patch: $patch),
 			);
 		} catch (\Throwable $e) {
@@ -142,7 +142,7 @@ class SessionWrites {
 				objectUuid: $patch->sessionId,
 				event: 'attendance-late-correction',
 				payload: $correction,
-				tag: BezwaarAuditTrail::TAG_VERSLAG,
+				tag: ObjectionAuditTrail::TAG_VERSLAG,
 			);
 		}
 	}//end recordLateCorrections()
@@ -166,7 +166,7 @@ class SessionWrites {
 				objectUuid: $patch->sessionId,
 				event: 'attendance-late-correction-not-applied',
 				payload: $correction + ['error' => $e->getMessage()],
-				tag: BezwaarAuditTrail::TAG_VERSLAG,
+				tag: ObjectionAuditTrail::TAG_VERSLAG,
 			);
 		}
 	}//end recordUnappliedCorrections()

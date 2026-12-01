@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Dossiq\Tests\Unit\Support\DeclaredManifestPages;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -200,7 +201,9 @@ class OrganisationContactPersonsTest extends TestCase {
 	 */
 	public function testTheOrganisationPageDrawsTheMainContactAndTheTab(): void {
 		$page = null;
-		foreach ($this->json(path: 'src/manifest.json')['pages'] as $candidate) {
+		// The page is an instance of cn:organisation-detail; its side column and
+		// its own widgets are what dossiq declares on it.
+		foreach (DeclaredManifestPages::of(manifest: $this->json(path: 'src/manifest.json')) as $candidate) {
 			if (($candidate['id'] ?? '') === 'OrganisationDetail') {
 				$page = $candidate['config'];
 			}

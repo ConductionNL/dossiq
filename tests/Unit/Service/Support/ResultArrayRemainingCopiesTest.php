@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use ArrayObject;
 use JsonSerializable;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
+use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -41,7 +41,7 @@ use stdClass;
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\AuditPacketBuilder
+ * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @covers \OCA\Dossiq\Service\Bulk\BulkJobHandoff
  *
  * @spec openspec/specs/case-management/spec.md

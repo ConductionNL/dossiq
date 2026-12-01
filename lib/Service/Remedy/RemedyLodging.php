@@ -40,7 +40,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\RemedyLodgingInterface;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;

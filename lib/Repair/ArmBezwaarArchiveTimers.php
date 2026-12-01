@@ -30,8 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RepairSchema;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
@@ -54,14 +54,14 @@ class ArmBezwaarArchiveTimers implements IRepairStep {
 	 * Build the step.
 	 *
 	 * @param SettingsServiceInterface       $settingsService Reaches OpenRegister and the schema.
-	 * @param BezwaarArchiveTimerInterface   $timer           Arms each trigger's timer.
-	 * @param BezwaarArchiveTriggerInterface $trigger         Acts on the triggers already due.
+	 * @param ObjectionPeriodArchiveTimerInterface   $timer           Arms each trigger's timer.
+	 * @param ObjectionPeriodArchiveTriggerInterface $trigger         Acts on the triggers already due.
 	 * @param LoggerInterface       $logger          Logs the counts.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly BezwaarArchiveTimerInterface $timer,
-		private readonly BezwaarArchiveTriggerInterface $trigger,
+		private readonly ObjectionPeriodArchiveTimerInterface $timer,
+		private readonly ObjectionPeriodArchiveTriggerInterface $trigger,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -89,7 +89,7 @@ class ArmBezwaarArchiveTimers implements IRepairStep {
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = (string) $this->settingsService->getConfigValue('register');
-		$schema        = (string) $this->settingsService->getConfigValue(BezwaarArchiveTriggerInterface::SCHEMA_CONFIG_KEY);
+		$schema        = (string) $this->settingsService->getConfigValue(ObjectionPeriodArchiveTriggerInterface::SCHEMA_CONFIG_KEY);
 		if ($this->migrationReady(objectService: $objectService, register: $register, schema: $schema) === false) {
 			$output->warning('OpenRegister or the bezwaarTrigger schema is not available. Skipping bezwaartermijn timer migration.');
 			return;
@@ -197,18 +197,18 @@ class ArmBezwaarArchiveTimers implements IRepairStep {
 	 */
 	private function syncOne(array $trigger, array &$counts): void {
 		$outcome = $this->timer->sync(trigger: $trigger);
-		if ($outcome === BezwaarArchiveTimerInterface::ARMED) {
+		if ($outcome === ObjectionPeriodArchiveTimerInterface::ARMED) {
 			$counts['armed']++;
 			return;
 		}
 
-		if ($outcome === BezwaarArchiveTimerInterface::DUE) {
+		if ($outcome === ObjectionPeriodArchiveTimerInterface::DUE) {
 			$this->trigger->process(trigger: $trigger);
 			$counts['due']++;
 			return;
 		}
 
-		if ($outcome === BezwaarArchiveTimerInterface::UNAVAILABLE) {
+		if ($outcome === ObjectionPeriodArchiveTimerInterface::UNAVAILABLE) {
 			$counts['failed']++;
 		}
 	}//end syncOne()

@@ -172,6 +172,20 @@ class AdviceTimerListenerTest extends TestCase {
 	}//end testAnotherSchemaIsLeftAlone()
 
 	/**
+	 * Another schema's object is turned away before it is serialised.
+	 *
+	 * @return void
+	 */
+	public function testAnotherSchemaIsNotSerialised(): void {
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity->method('getSchema')->willReturn('7');
+		$entity->expects($this->never())->method('jsonSerialize');
+		$this->timer->expects($this->never())->method('sync');
+
+		$this->listener()->handle(event: new ObjectCreatedEvent($entity));
+	}//end testAnotherSchemaIsNotSerialised()
+
+	/**
 	 * A request saved with a deadline already past is expired now.
 	 *
 	 * @return void

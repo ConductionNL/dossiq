@@ -8,12 +8,10 @@
  * @spec openspec/changes/archive/2026-11-25-organisation-contact-persons-tab/specs/party-pages/spec.md#requirement-an-organisations-contact-persons-have-their-own-tab
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const config = expandedManifest()
 	.pages.find((page) => page.id === 'OrganisationDetail').config
 const tabs = config.widgets.find((widget) => widget.id === 'contact-panels').content.tabs
 

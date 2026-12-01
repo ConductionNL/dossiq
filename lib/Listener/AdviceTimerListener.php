@@ -88,9 +88,14 @@ class AdviceTimerListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		try {
+			$schema = (string) $this->settingsService->getConfigValue(self::SCHEMA_CONFIG_KEY);
+			if ($this->savedOutsideSchema(event: $event, configured: $schema) === true) {
+				return;
+			}
+
 			$advice = $this->savedObject(event: $event);
 			if ($advice === null
-				|| $this->inSchema(object: $advice, configured: (string) $this->settingsService->getConfigValue(self::SCHEMA_CONFIG_KEY)) === false
+				|| $this->inSchema(object: $advice, configured: $schema) === false
 				|| $this->unchanged(before: $this->previousObject(event: $event), after: $advice, fields: ['status', 'deadline']) === true
 			) {
 				return;

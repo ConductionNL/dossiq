@@ -20,10 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
+use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\StateMachineService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,9 +46,9 @@ class DecisionDocumentArchiveTest extends TestCase {
 	/**
 	 * Beschikking persistence.
 	 *
-	 * @var BeschikkingRepository&MockObject
+	 * @var DecisionDocumentRepository&MockObject
 	 */
-	private BeschikkingRepository&MockObject $repository;
+	private DecisionDocumentRepository&MockObject $repository;
 
 	/**
 	 * The durable store.
@@ -72,7 +72,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
-		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
 		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
 	}//end setUp()

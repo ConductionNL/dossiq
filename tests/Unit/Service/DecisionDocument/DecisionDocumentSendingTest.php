@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
 use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\StateMachineService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
@@ -42,8 +42,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
  *
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRun
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class DecisionDocumentSendingTest extends TestCase {
@@ -58,23 +58,23 @@ class DecisionDocumentSendingTest extends TestCase {
 	/**
 	 * Beschikking persistence.
 	 *
-	 * @var BeschikkingRepository&MockObject
+	 * @var DecisionDocumentRepository&MockObject
 	 */
-	private BeschikkingRepository&MockObject $repository;
+	private DecisionDocumentRepository&MockObject $repository;
 
 	/**
 	 * The transport.
 	 *
-	 * @var BeschikkingDelivery&MockObject
+	 * @var DecisionDocumentDelivery&MockObject
 	 */
-	private BeschikkingDelivery&MockObject $delivery;
+	private DecisionDocumentDelivery&MockObject $delivery;
 
 	/**
 	 * The objection term scheduler.
 	 *
-	 * @var BezwaarTermijnScheduler&MockObject
+	 * @var ObjectionTermScheduler&MockObject
 	 */
-	private BezwaarTermijnScheduler&MockObject $scheduler;
+	private ObjectionTermScheduler&MockObject $scheduler;
 
 	/**
 	 * The case's remedy and clock.
@@ -98,9 +98,9 @@ class DecisionDocumentSendingTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
-		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
-		$this->delivery = $this->createMock(originalClassName: BeschikkingDelivery::class);
-		$this->scheduler = $this->createMock(originalClassName: BezwaarTermijnScheduler::class);
+		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
+		$this->delivery = $this->createMock(originalClassName: DecisionDocumentDelivery::class);
+		$this->scheduler = $this->createMock(originalClassName: ObjectionTermScheduler::class);
 		$this->remedy = $this->createMock(originalClassName: CaseRemedy::class);
 		$this->timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed', 'caseId' => 'case-9']);

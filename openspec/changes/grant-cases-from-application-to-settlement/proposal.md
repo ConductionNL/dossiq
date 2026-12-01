@@ -9,7 +9,7 @@ Row 15.2 (process grants from application through advances to final settlement).
 - The grant case page shows the grant's chain as widgets on the case (configured on the subsidie case type, decision 182): the decision with its advance schedule, the interim reports, the evidence, the settlement and any recovery.
 - Header actions for the steps a handler takes: record an interim report, assess it, settle the grant, start a recovery. Each calls the existing route.
 - Advances are a generic payment schedule on a decision: dates and amounts, each raised with the finance app as a payable (decision 192) when due.
-- The procedure-named services (`lib/Service/Subsidie/*`) move onto generic names in the refactor programme (decision 184); this change only adds callers and does not add any new `Subsidie*` class.
+- The procedure-named services (`lib/Service/Grant/*`) move onto generic names in the refactor programme (decision 184); this change only adds callers and does not add any new `Subsidie*` class.
 
 ## Not in this change
 
