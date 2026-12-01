@@ -127,7 +127,7 @@ class AdvisoryCommitteeServiceTest extends TestCase {
 					->transitionAdviceStatus(requestId: $request, newStatus: $status, payload: ['signatureEvidence' => 'forged']);
 				$this->fail($uid . ' must not sign ' . $request);
 			} catch (RuntimeException $refused) {
-				$this->assertSame(\OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::NOT_CHAIR, $refused->getCode());
+				$this->assertSame(expected: \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService::NOT_CHAIR, actual: $refused->getCode());
 			}
 
 			$this->assertSame('in-deliberation', $this->store->row('bacAdviceRequest', $request)['status']);

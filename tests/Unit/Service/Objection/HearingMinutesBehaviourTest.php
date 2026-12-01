@@ -47,7 +47,7 @@ class HearingMinutesBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->audit = $this->createMock(ObjectionAuditTrail::class);
+		$this->audit = $this->createMock(originalClassName: ObjectionAuditTrail::class);
 		$this->recorder = new HearingMinutesRecorder(auditTrail: $this->audit);
 	}//end setUp()
 

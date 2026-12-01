@@ -102,7 +102,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 			}
 		};
 
-		$this->expectException(ObjectionEntryNotWrittenException::class);
+		$this->expectException(exception: ObjectionEntryNotWrittenException::class);
 		try {
 			$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $objects, register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
 		} finally {
@@ -177,7 +177,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 		self::assertSame(['dossiq.bezwaar.verslag-recorded', 'dossiq.bezwaar.verslag-recorded-not-applied'], $this->trail->actionsOn('session-1'));
 		$context = $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.verslag-recorded-not-applied');
 		self::assertSame(['summary' => 'x', 'error' => 'save failed'], $context['payload']);
-		self::assertSame(ObjectionAuditTrail::TAG_VERSLAG, $context['tag']);
+		self::assertSame(expected: ObjectionAuditTrail::TAG_VERSLAG, actual: $context['tag']);
 	}//end testAFailedChangeIsRecordedAsNotAppliedAndRethrown()
 
 	public function testARefusalAnswersWhetherItsEntryWasWritten(): void {

@@ -83,6 +83,10 @@ class NoEmbeddedBezwaarAuditWriteTest extends TestCase {
 		$this->assertSame([], $hits, 'code under lib/ writes an embedded bezwaar auditTrail (REQ-BAT-001)');
 
 		$writer = (string) file_get_contents($root.'/lib/Service/Objection/ObjectionAuditTrail.php');
-		$this->assertDoesNotMatchRegularExpression('/public function append\\(/', $writer, 'ObjectionAuditTrail must not offer append()');
+		$this->assertDoesNotMatchRegularExpression(
+			pattern: '/public function append\\(/',
+			string: $writer,
+			message: 'ObjectionAuditTrail must not offer append()'
+		);
 	}//end testNoBezwaarServiceWritesTheAuditTrailProperty()
 }//end class

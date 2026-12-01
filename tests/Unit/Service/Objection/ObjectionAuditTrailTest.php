@@ -70,7 +70,14 @@ class ObjectionAuditTrailTest extends TestCase {
 	 */
 	public function testTheContextKeepsTheEntryKeyOrder(): void {
 		$trail = $this->bezwaarAuditTrail();
-		$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-waived', payload: [], tag: ObjectionAuditTrail::TAG_WAIVER);
+		$trail->record(
+			register: 'dossiq',
+			schema: 'hearingSession',
+			objectUuid: 'session-1',
+			event: 'hearing-waived',
+			payload: [],
+			tag: ObjectionAuditTrail::TAG_WAIVER
+		);
 		$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'panel-member-added', payload: []);
 
 		$this->assertSame(['event', 'tag', 'actor', 'at', 'payload'], array_keys($this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.hearing-waived')));
@@ -139,7 +146,7 @@ class ObjectionAuditTrailTest extends TestCase {
 		$this->assertSame([], $this->trail->rows, 'a refused write must leave no row');
 
 		$this->trail->failsAll = true;
-		$this->expectException(ObjectionEntryNotWrittenException::class);
+		$this->expectException(exception: ObjectionEntryNotWrittenException::class);
 		$this->bezwaarAuditTrail()->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
 	}
 }

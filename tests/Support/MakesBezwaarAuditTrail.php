@@ -201,7 +201,11 @@ trait MakesBezwaarAuditTrail {
 	 *
 	 * @return AdvisoryCommitteeService The service.
 	 */
-	private function realAdvisoryService(ObjectionAuditTrail $trail, ?string $conflict = null, ?GovernanceBodyReader $governanceBodies = null): AdvisoryCommitteeService {
+	private function realAdvisoryService(
+		ObjectionAuditTrail $trail,
+		?string $conflict = null,
+		?GovernanceBodyReader $governanceBodies = null
+	): AdvisoryCommitteeService {
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('dec-1');
 

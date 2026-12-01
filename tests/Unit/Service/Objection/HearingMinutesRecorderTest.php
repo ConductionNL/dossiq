@@ -42,7 +42,7 @@ class HearingMinutesRecorderTest extends TestCase {
 		$class = new ReflectionClass(HearingMinutesRecorder::class);
 
 		$constructor = array_map(static fn ($p): string => (string) $p->getType(), $class->getConstructor()?->getParameters() ?? []);
-		$this->assertContains(ObjectionAuditTrail::class, $constructor);
+		$this->assertContains(needle: ObjectionAuditTrail::class, haystack: $constructor);
 		$this->assertFalse($class->hasMethod('appendLateCorrectionAudit'), 'nothing may append to an embedded trail');
 
 		$guard = $class->getMethod('guardRecordingConsent');
@@ -52,7 +52,7 @@ class HearingMinutesRecorderTest extends TestCase {
 			$this->assertNotSame('audit', $parameter->getName());
 		}
 
-		$recorder = new HearingMinutesRecorder(auditTrail: $this->createMock(ObjectionAuditTrail::class));
+		$recorder = new HearingMinutesRecorder(auditTrail: $this->createMock(originalClassName: ObjectionAuditTrail::class));
 		$this->assertSame(
 			['invitee' => 'person-1', 'present' => true, 'correctionReason' => 'Te laat aangemeld'],
 			$recorder->lateCorrectionPayload(entry: ['invitee' => 'person-1', 'present' => true, 'correctionReason' => 'Te laat aangemeld'])

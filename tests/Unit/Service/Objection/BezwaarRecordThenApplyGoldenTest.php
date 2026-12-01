@@ -75,7 +75,7 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 		$this->assertSame(['dossiq.bezwaar.hearing-held'], $this->trail->actionsOn('session-1'));
 		$context = $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.hearing-held');
 		$this->assertSame(['case' => 'case-1'], $context['payload']);
-		$this->assertSame(ObjectionAuditTrail::TAG_SCHEDULED, $context['tag']);
+		$this->assertSame(expected: ObjectionAuditTrail::TAG_SCHEDULED, actual: $context['tag']);
 		$this->assertSame([], $this->auditErrors);
 	}//end testTheEntryComesFirstAndTheChangesAnswerIsReturned()
 

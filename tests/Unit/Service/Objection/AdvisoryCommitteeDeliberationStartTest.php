@@ -69,7 +69,7 @@ class AdvisoryCommitteeDeliberationStartTest extends TestCase {
 		parent::setUp();
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->independence    = $this->createMock(PanelIndependenceChecker::class);
-		$this->auditTrail      = $this->createMock(ObjectionAuditTrail::class);
+		$this->auditTrail      = $this->createMock(originalClassName: ObjectionAuditTrail::class);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'reg', 'bac_advice_request_schema' => 'adviceRequest'][$key] ?? ''
 		);
