@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed.",
+	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed. Sanne Verhoeven has her own saved views Inschrijvingen vandaag and Termijn deze week in her menu (`views` and `pref_cn_saved_view_menu`), as board kvk/Sidebar draws them under Mijn weergaven.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -70,6 +70,86 @@
 			"user": "{{cast:lotte.uid}}",
 			"key": "pref_walkthrough_completed_version",
 			"value": "1.2.0"
+		},
+		{
+			"user": "{{cast:sanneverhoeven.uid}}",
+			"key": "pref_cn_saved_view_menu",
+			"value": "[{\"id\":\"{{view:sanne-inschrijvingen-vandaag.uuid}}\",\"page\":\"Cases\",\"name\":\"Inschrijvingen vandaag\"},{\"id\":\"{{view:sanne-termijn-deze-week.uuid}}\",\"page\":\"Cases\",\"name\":\"Termijn deze week\"}]"
+		}
+	],
+	"views": [
+		{
+			"key": "sanne-inschrijvingen-vandaag",
+			"data": {
+				"name": "Inschrijvingen vandaag",
+				"description": "Inschrijvingen, vandaag ontvangen",
+				"owner": "{{cast:sanneverhoeven.uid}}",
+				"isPublic": false,
+				"query": {
+					"filters": {
+						"tags": "inschrijving",
+						"receivedAt[gte]": "@today",
+						"isFinalStatus": false,
+						"statusHiddenInLists": false,
+						"isDraft": false
+					},
+					"search": "",
+					"sort": [
+						{
+							"key": "deadline",
+							"order": "asc"
+						},
+						{
+							"key": "receivedAt",
+							"order": "asc"
+						}
+					],
+					"scope": "dossiq/case",
+					"registers": [
+						"dossiq"
+					],
+					"schemas": [
+						"case"
+					]
+				}
+			}
+		},
+		{
+			"key": "sanne-termijn-deze-week",
+			"data": {
+				"name": "Termijn deze week",
+				"description": "Mijn zaken, termijn binnen 7 dagen",
+				"owner": "{{cast:sanneverhoeven.uid}}",
+				"isPublic": false,
+				"query": {
+					"filters": {
+						"assignee": "@me",
+						"isFinalStatus": false,
+						"statusHiddenInLists": false,
+						"isDraft": false,
+						"deadline[gte]": "@today",
+						"deadline[lt]": "@today+7d"
+					},
+					"search": "",
+					"sort": [
+						{
+							"key": "deadline",
+							"order": "asc"
+						},
+						{
+							"key": "receivedAt",
+							"order": "asc"
+						}
+					],
+					"scope": "dossiq/case",
+					"registers": [
+						"dossiq"
+					],
+					"schemas": [
+						"case"
+					]
+				}
+			}
 		}
 	],
 	"appConfig": [
@@ -713,7 +793,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-5}}",
+				"startDate": "{{date:-56}}",
 				"receivedAt": "{{datetime:-5 09:41}}",
 				"currentStatusEnteredAt": "{{datetime:0 11:20}}",
 				"lastActivityAt": "{{datetime:0 11:20}}",
@@ -2737,7 +2817,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:lotte.uid}}",
 				"assignedGroup": "{{cast:deponeringen.gid}}",
-				"startDate": "{{date:-333}}",
+				"startDate": "{{date:-387}}",
 				"receivedAt": "{{datetime:-333 00:05}}",
 				"currentStatusEnteredAt": "{{datetime:-20 09:30}}",
 				"lastActivityAt": "{{datetime:-20 09:30}}",
@@ -3450,7 +3530,7 @@
 				"confidentiality": "vertrouwelijk",
 				"assignee": "{{cast:iris.uid}}",
 				"assignedGroup": "{{cast:ubo.gid}}",
-				"startDate": "{{date:-6}}",
+				"startDate": "{{date:-8}}",
 				"receivedAt": "{{datetime:-6 15:20}}",
 				"currentStatusEnteredAt": "{{datetime:-4 11:00}}",
 				"lastActivityAt": "{{datetime:-4 11:00}}",
@@ -3602,7 +3682,7 @@
 				"confidentiality": "zeer_geheim",
 				"assignee": "{{cast:noor.uid}}",
 				"assignedGroup": "{{cast:afscherming.gid}}",
-				"startDate": "{{date:0}}",
+				"startDate": "{{date:-1}}",
 				"receivedAt": "{{datetime:0 08:12}}",
 				"currentStatusEnteredAt": "{{datetime:0 10:15}}",
 				"lastActivityAt": "{{datetime:0 10:15}}",
@@ -3985,7 +4065,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-8}}",
+				"startDate": "{{date:-6}}",
 				"receivedAt": "{{datetime:-8 19:30}}",
 				"currentStatusEnteredAt": "{{datetime:-7 09:40}}",
 				"lastActivityAt": "{{datetime:-7 09:40}}",
