@@ -187,7 +187,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
-| `AppInfo/Registrar/BeschikkingAdapterRegistrar.php` | 118 | Registers the beschikking signing and archival adapters. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `AppInfo/Registrar/DecisionDocumentAdapterRegistrar.php` | 118 | Registers the beschikking signing and archival adapters. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BeschikkingController.php` | 428 | Controller for beschikking lifecycle endpoints. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BezwaarDecisionController.php` | 167 | Draft a decision on an objection, and send it to be decided. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Listener/DecisionDocumentImmutabilityListener.php` | 315 | Reject a content edit or a delete on a signed beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
@@ -349,7 +349,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
 | `Command/Backfill/AwbProceedingScanner.php` | 288 | Finds the cases that still carry an open Awb proceeding. | one-off migration | - | retire after it has run on every instance |
-| `Command/MigrateBesluitenToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
+| `Command/MigrateDecisionsToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
 | `Repair/BackfillAdviceRequestObjection.php` | 202 | Copy the legacy objection key onto the schema-declared one. | one-off migration | - | retire after it has run on every instance |
 | `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |

@@ -66,7 +66,7 @@ class ServiceRegistrar {
 		(new MiddlewareRegistrar())->register(context: $context);
 		(new SaasServiceRegistrar())->register(context: $context);
 
-		(new BeschikkingAdapterRegistrar())->register(context: $context);
+		(new DecisionDocumentAdapterRegistrar())->register(context: $context);
 		(new SubstitutableAdapterRegistrar())->register(context: $context);
 		(new ExternalRegisterRegistrar())->register(context: $context);
 

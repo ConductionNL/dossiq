@@ -37,7 +37,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-set-is-re-verifiable-req-wds-003
  */
-class VerifyWooDeliveredSetCommand extends Command {
+class VerifyDisclosureDeliveredSetCommand extends Command {
 
 	/**
 	 * Constructor.

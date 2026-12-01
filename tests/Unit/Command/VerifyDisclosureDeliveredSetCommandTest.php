@@ -20,16 +20,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Command;
 
-use OCA\Dossiq\Command\VerifyWooDeliveredSetCommand;
+use OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * @covers \OCA\Dossiq\Command\VerifyWooDeliveredSetCommand
+ * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
  */
-class VerifyWooDeliveredSetCommandTest extends TestCase {
+class VerifyDisclosureDeliveredSetCommandTest extends TestCase {
 
 	/**
 	 * Run the command for set 'set-1' over a verifier answering $result.
@@ -44,7 +44,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 		$verifier->expects($this->once())->method('find')->with('set-1')->willReturn($set);
 		$verifier->expects($this->once())->method('verify')->with($set)->willReturn($result);
 
-		$tester = new CommandTester(new VerifyWooDeliveredSetCommand(verifier: $verifier));
+		$tester = new CommandTester(new VerifyDisclosureDeliveredSetCommand(verifier: $verifier));
 		$code   = $tester->execute(['setId' => 'set-1']);
 
 		return [$code, $tester->getDisplay()];
@@ -56,7 +56,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testItIsNamedWithARequiredArgument(): void {
-		$command = new VerifyWooDeliveredSetCommand(verifier: $this->createMock(originalClassName: DisclosureDeliveredSetVerifier::class));
+		$command = new VerifyDisclosureDeliveredSetCommand(verifier: $this->createMock(originalClassName: DisclosureDeliveredSetVerifier::class));
 
 		self::assertSame('dossiq:woo:verify-delivered-set', $command->getName());
 		self::assertTrue($command->getDefinition()->getArgument('setId')->isRequired());
@@ -72,7 +72,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 		$verifier->expects($this->once())->method('find')->with('nope')->willReturn(null);
 		$verifier->expects($this->never())->method('verify');
 
-		$tester = new CommandTester(new VerifyWooDeliveredSetCommand(verifier: $verifier));
+		$tester = new CommandTester(new VerifyDisclosureDeliveredSetCommand(verifier: $verifier));
 		$code   = $tester->execute(['setId' => 'nope']);
 
 		self::assertSame(Command::FAILURE, $code);
