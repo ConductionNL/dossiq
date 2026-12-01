@@ -42,7 +42,7 @@ use OCA\Dossiq\Service\DeadlineReportingService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Dossiq\Service\Term\FirstResponseOutcome;
-use OCA\Dossiq\Service\Termijn\PenaltyPaymentRows;
+use OCA\Dossiq\Service\Term\PenaltyPaymentRows;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -59,14 +59,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\DeadlineReportingService
  * @uses \OCA\Dossiq\Service\Reporting\ReportingAudience
  * @uses \OCA\Dossiq\Service\Term\FirstResponseOutcome
- * @uses \OCA\Dossiq\Service\Termijn\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Termijn\TermOutcome
+ * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
+ * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Termijn\TermDashboardFigures
+ * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
  * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
- * @uses \OCA\Dossiq\Service\Termijn\TermLookups
+ * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class DeadlineReportingControllerContractTest extends TestCase {

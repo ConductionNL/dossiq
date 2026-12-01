@@ -48,9 +48,9 @@ use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\Term\TermsByKind;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermMoveHistory;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermMoveHistory;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 
 /**

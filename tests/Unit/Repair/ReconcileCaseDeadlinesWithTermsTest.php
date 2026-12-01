@@ -15,8 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -24,8 +24,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms
- * @uses   \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
 class ReconcileCaseDeadlinesWithTermsTest extends TestCase {

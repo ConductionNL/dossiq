@@ -39,10 +39,10 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
 use OCA\Dossiq\Service\Term\ThresholdShares;
-use OCA\Dossiq\Service\Termijn\EngineTimerCalls;
-use OCA\Dossiq\Service\Termijn\TermEndRoll;
-use OCA\Dossiq\Service\Termijn\TermTimerConfigs;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\EngineTimerCalls;
+use OCA\Dossiq\Service\Term\TermEndRoll;
+use OCA\Dossiq\Service\Term\TermTimerConfigs;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 
 /**
