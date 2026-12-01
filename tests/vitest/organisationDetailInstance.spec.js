@@ -16,7 +16,7 @@
  *    `helpers/expandedManifest.js`; this one also builds it the way
  *    `src/main.js` does.
  *
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 
 import { LIBRARY_PAGE_TEMPLATES } from '@conduction/nextcloud-vue/src/pageTemplates/index.js'

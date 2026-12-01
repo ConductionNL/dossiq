@@ -35,15 +35,15 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentDefaults;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Service\Email\MessageThreadReader;
-use OCA\Dossiq\Service\Zaakdossier\CaseMailThreads;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\MailHeaderReader;
+use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
 use OCA\Dossiq\Tests\Support\HeaderParsingTextExtraction;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -76,10 +76,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentDefaults
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -88,15 +88,15 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses   \OCA\Dossiq\Service\Zaakdossier\MailHeaderReader
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseFileCollector
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseFileCollector
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Zaakdossier\CaseMailThreads
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CaseMailThreads
  * @uses \OCA\Dossiq\Service\Email\MessageThreadHeaders
  * @uses \OCA\Dossiq\Service\Email\MessageThreadReader
  * @uses \OCA\Dossiq\Service\Email\CompoundFileStreams

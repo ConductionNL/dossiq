@@ -43,7 +43,7 @@ use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TranslatedText;
-use OCA\Dossiq\Service\Zaakdossier\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
 
 /**
  * The letter of a decision: found on the case by type, linked at recording.

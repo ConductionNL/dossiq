@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionRule;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IUser;

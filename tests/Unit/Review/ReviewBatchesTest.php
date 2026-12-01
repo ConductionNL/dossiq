@@ -23,8 +23,8 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\BatchSelection;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -48,8 +48,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\ReviewConfiguration
  * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @covers \OCA\Dossiq\Review\BatchSelection
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  *
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  * @uses \OCA\Dossiq\Exception\RefusedException

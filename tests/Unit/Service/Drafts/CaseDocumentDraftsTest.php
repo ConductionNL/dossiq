@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\Drafts\CaseDraftData;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Drafts\CaseDraftData
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentTypeResolver
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  */
 class CaseDocumentDraftsTest extends TestCase {
