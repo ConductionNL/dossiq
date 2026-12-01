@@ -3481,7 +3481,6 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
         `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
         `Routing/RefusalOutcome`, and the method-level ones on `DisclosureDecisionService::publicationSummary()` and
-        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
         `RewriteDisclosurePublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
         `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
         the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
