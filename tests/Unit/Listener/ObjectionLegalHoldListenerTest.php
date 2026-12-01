@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -32,12 +32,12 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\BezwaarLegalHoldListener
- * @uses \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @covers \OCA\Dossiq\Listener\ObjectionLegalHoldListener
+ * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
-class BezwaarLegalHoldListenerTest extends TestCase {
+class ObjectionLegalHoldListenerTest extends TestCase {
 
 	/**
 	 * The holds the listener tried to apply: [caseId, place].
@@ -72,9 +72,9 @@ class BezwaarLegalHoldListenerTest extends TestCase {
 	 *
 	 * @param string $slug The slug.
 	 *
-	 * @return BezwaarLegalHoldListener
+	 * @return ObjectionLegalHoldListener
 	 */
-	private function listener(string $slug): BezwaarLegalHoldListener {
+	private function listener(string $slug): ObjectionLegalHoldListener {
 		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			function () use ($slug): string {
@@ -92,7 +92,11 @@ class BezwaarLegalHoldListenerTest extends TestCase {
 			}
 		);
 
-		return new BezwaarLegalHoldListener($this->createMock(ContainerInterface::class), $resolver, $logger);
+		return new ObjectionLegalHoldListener(
+			container: $this->createMock(originalClassName: ContainerInterface::class),
+			slugResolver: $resolver,
+			logger: $logger
+		);
 	}//end listener()
 
 	/**

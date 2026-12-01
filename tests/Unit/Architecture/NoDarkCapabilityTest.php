@@ -122,7 +122,10 @@ class NoDarkCapabilityTest extends TestCase {
 			.' BLOCKED on the R5 PRs that move BeschikkingService, Grant\\GrantDecisionService, WOODecisionService and'
 			.' Bezwaar\\DecisionService onto it, after L10, L4, L6 and L1 land; nothing moves in the PR that adds it, so inventing a'
 			.' caller here would ship their decisions inside a class nobody designed.',
-		'FrozenRecordSuccessor' => 'C04 (frozen-record, ADR-118): the numbered successor of a sealed record of any kind. BLOCKED on the later R5 PRs that move BeschikkingImmutabilityListener, BewijsstukImmutabilityListener and the Woo delivered set guard onto the generic freeze, after the build lanes\' open PRs on them land; nothing moves in the PR that adds it.',
+		'FrozenRecordSuccessor' => 'C04 (frozen-record, ADR-118): the numbered successor of a sealed record of any kind. BLOCKED on the later'
+			.' R5 PRs that move DecisionDocumentImmutabilityListener, BewijsstukImmutabilityListener and the Woo'
+			.' delivered set guard onto the generic freeze, after the build lanes\' open PRs on them land; nothing moves'
+			.' in the PR that adds it.',
 	];
 
 	/**

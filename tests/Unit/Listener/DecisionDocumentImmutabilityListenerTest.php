@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeschikkingImmutabilityListener Unit Tests
+ * DecisionDocumentImmutabilityListener Unit Tests
  *
  * REQ-BES-008: a beschikking at `signed` or later is frozen. These tests
  * exercise the guard at the persistence boundary rather than the service
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BeschikkingImmutabilityListener;
+use OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,12 +40,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Listener\BeschikkingImmutabilityListener
+ * @covers \OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener
  *
  * @uses \OCA\Dossiq\Service\StateMachineService
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
-class BeschikkingImmutabilityListenerTest extends TestCase {
+class DecisionDocumentImmutabilityListenerTest extends TestCase {
 	/**
 	 * Schema id the listener is configured to recognise.
 	 */
@@ -54,9 +54,9 @@ class BeschikkingImmutabilityListenerTest extends TestCase {
 	/**
 	 * The listener under test.
 	 *
-	 * @var BeschikkingImmutabilityListener
+	 * @var DecisionDocumentImmutabilityListener
 	 */
-	private BeschikkingImmutabilityListener $listener;
+	private DecisionDocumentImmutabilityListener $listener;
 
 	/**
 	 * Set up the listener with the REAL StateMachineService, so the test
@@ -74,10 +74,10 @@ class BeschikkingImmutabilityListenerTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$this->listener = new BeschikkingImmutabilityListener(
-			$settingsService,
-			new StateMachineService($this->createMock(SettingsService::class), $logger),
-			$logger,
+		$this->listener = new DecisionDocumentImmutabilityListener(
+			settingsService: $settingsService,
+			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger),
+			logger: $logger,
 		);
 	}//end setUp()
 

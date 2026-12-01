@@ -9,7 +9,7 @@
  * register() has run, so from register() the guard is boot-order dependent and
  * every app registering before OpenRegister silently took the unfiltered
  * fallback. The deliberately unnarrowed registrations stay in
- * {@see BezwaarListenerRegistrar}.
+ * {@see ObjectionListenerRegistrar}.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\Listener\Registrar
@@ -33,8 +33,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
-use OCA\Dossiq\Listener\BezwaarLifecycleListener;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLifecycleListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class BezwaarSubscriptionRegistrar {
+class ObjectionSubscriptionRegistrar {
 	/**
 	 * The bezwaar lifecycle observer's schema interest.
 	 *
@@ -116,7 +116,7 @@ class BezwaarSubscriptionRegistrar {
 				dispatcher: $dispatcher,
 				subscription: new FilteredSubscription(
 					event: $event,
-					listener: BezwaarLifecycleListener::class,
+					listener: ObjectionLifecycleListener::class,
 					schemas: self::LIFECYCLE_SCHEMAS
 				)
 			);
@@ -134,7 +134,7 @@ class BezwaarSubscriptionRegistrar {
 				dispatcher: $dispatcher,
 				subscription: new FilteredSubscription(
 					event: $event,
-					listener: BezwaarLegalHoldListener::class,
+					listener: ObjectionLegalHoldListener::class,
 					schemas: self::LEGAL_HOLD_SCHEMAS
 				)
 			);

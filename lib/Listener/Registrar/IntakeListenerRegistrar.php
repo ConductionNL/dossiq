@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\WooStartFromListener;
+use OCA\Dossiq\Listener\DisclosureStartFromListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
 use OCA\Dossiq\Listener\MailCreateDialogListener;
 use OCA\Dossiq\Listener\ReportGroupingOnCreateListener;
@@ -117,7 +117,7 @@ class IntakeListenerRegistrar {
 		// configuration (woo-request-corpus-collection REQ-WRC-005).
 		$context->registerEventListener(
 			event: ObjectCreatedEvent::class,
-			listener: WooStartFromListener::class
+			listener: DisclosureStartFromListener::class
 		);
 	}//end registerCaseIntakeListeners()
 

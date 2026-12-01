@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Test
- * @package  OCA\Dossiq\Tests\Unit\Service\Vth
+ * @package  OCA\Dossiq\Tests\Unit\Service\Enforcement
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/dossiq

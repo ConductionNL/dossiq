@@ -45,7 +45,7 @@
 > `lib/Service/Objection/AdvisoryCommitteeService.php` is 672 lines and reads
 > the committee locally in `assignToCommittee()` before it validates
 > `active`, and the same resolution has to move in
-> `PanelIndependenceChecker.php`, `BezwaarAdviceRequestedListener.php`,
+> `PanelIndependenceChecker.php`, `ObjectionAdviceRequestedListener.php`,
 > `ObjectionAuditTrail.php`, `SettingsService.php` and
 > `Settings/SchemaSlugMap.php`. The constraint that makes it a design job
 > rather than a search-and-replace is that ADR-022/066 forbid reading
@@ -57,7 +57,7 @@
 
 ### Task 3: Read path with a permanent fallback
 - **spec_ref**: `...#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally`
-- **files**: `lib/Service/Objection/AdvisoryCommitteeService.php`, `lib/Service/Objection/PanelIndependenceChecker.php`, `lib/Listener/BezwaarAdviceRequestedListener.php`, `lib/Service/Objection/ObjectionAuditTrail.php`, `lib/Service/SettingsService.php`, `lib/Service/Settings/SchemaSlugMap.php`
+- **files**: `lib/Service/Objection/AdvisoryCommitteeService.php`, `lib/Service/Objection/PanelIndependenceChecker.php`, `lib/Listener/ObjectionAdviceRequestedListener.php`, `lib/Service/Objection/ObjectionAuditTrail.php`, `lib/Service/SettingsService.php`, `lib/Service/Settings/SchemaSlugMap.php`
 - **acceptance_criteria**:
   - GIVEN decidiq absent THEN reads fall back locally with no error
   - GIVEN a migrated committee with `active: false` THEN the archive refusal still fires
@@ -70,7 +70,7 @@
   it before the archive check. Of the files first listed here, only
   `AdvisoryCommitteeService` reads the committee to decide anything:
   `PanelIndependenceChecker` reads no committee row,
-  `BezwaarAdviceRequestedListener` reaches it through `autoAssignDefaultCommittee()`,
+  `ObjectionAdviceRequestedListener` reaches it through `autoAssignDefaultCommittee()`,
   and `ObjectionAuditTrail`, `SettingsService` and `SchemaSlugMap` only name the
   schema key.
 - [x] Test — `tests/Unit/Service/Governance/GovernanceBodyReaderTest.php`: a found

@@ -39,7 +39,7 @@ use OCP\EventDispatcher\IEventListener;
  * The frontend (src/App.vue) reads it to hold the support note back until the welcome tour
  * is finished or skipped, so a new user meets the tour first (N-7). A
  * listener rather than a line in the page controller, for the reason
- * WooReportsInitialStateListener gives: that controller sits on the coupling
+ * DisclosureReportsInitialStateListener gives: that controller sits on the coupling
  * ceiling.
  *
  * @template-implements IEventListener<Event>

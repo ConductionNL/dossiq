@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -35,7 +35,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\BezwaarLegalHoldListener
+ * @covers \OCA\Dossiq\Listener\ObjectionLegalHoldListener
  */
 class BezwaarLegalHoldApplyTest extends TestCase {
 
@@ -194,7 +194,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 			$event = new ObjectUpdatedEvent($entity);
 		}
 
-		$listener = new BezwaarLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
+		$listener = new ObjectionLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
 		$listener->handle(event: $event);
 	}//end created()
 

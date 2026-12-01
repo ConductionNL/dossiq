@@ -764,7 +764,7 @@ class WooRequestIntakeTest extends TestCase {
 		$this->intake->start($this->request());
 	}//end testWithoutTheCaseTypeTheIntakeIsUnavailable()
 	/**
-	 * A request that names an earlier Woo case carries it on the case for WooStartFromListener (REQ-WRC-005).
+	 * A request that names an earlier Woo case carries it on the case for DisclosureStartFromListener (REQ-WRC-005).
 	 *
 	 * @return void
 	 *

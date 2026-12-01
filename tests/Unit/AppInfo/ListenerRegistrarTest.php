@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\Listener\Registrar\BezwaarListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar;
 use OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar;
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\BezwaarListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
@@ -57,7 +57,7 @@ class ListenerRegistrarTest extends TestCase {
 			new CaseTypeListenerRegistrar(),
 			new CasePriorityListenerRegistrar(),
 			new DerivedStatusListenerRegistrar(),
-			new BezwaarListenerRegistrar(),
+			new ObjectionListenerRegistrar(),
 			new WorkflowListenerRegistrar(),
 			new IntakeObligationListenerRegistrar(),
 			new TermTimerRegistrar(),

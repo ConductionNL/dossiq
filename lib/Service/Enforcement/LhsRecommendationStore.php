@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category  Service
- * @package   OCA\Dossiq\Service\Vth
+ * @package   OCA\Dossiq\Service\Enforcement
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2

@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-class BezwaarArchiveTimerFiredListener implements IEventListener {
+class ObjectionPeriodArchiveTimerFiredListener implements IEventListener {
 
 	/**
 	 * Build the listener.

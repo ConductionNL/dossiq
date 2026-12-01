@@ -4,7 +4,7 @@
  * Dossiq dossiq:legal-hold:backfill command.
  *
  * Repairs the cases that passed through an Awb bezwaar/beroep proceeding while
- * {@see \OCA\Dossiq\Listener\BezwaarLegalHoldListener} was dead and therefore
+ * {@see \OCA\Dossiq\Listener\ObjectionLegalHoldListener} was dead and therefore
  * never received the legal hold archiving law requires (procest#694).
  *
  * The listener was inert for its entire life: `resolveCaseObject()` called

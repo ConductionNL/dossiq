@@ -4,7 +4,7 @@
  * Tests for the LHS recommendation store.
  *
  * @category Test
- * @package  OCA\Dossiq\Tests\Unit\Service\Vth
+ * @package  OCA\Dossiq\Tests\Unit\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

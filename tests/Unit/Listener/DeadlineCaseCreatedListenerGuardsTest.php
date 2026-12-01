@@ -47,7 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses   \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
  */
 class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 

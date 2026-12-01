@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\WooDeliveredSetGuard;
+use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
@@ -36,12 +36,12 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WDS-002 through the real OpenRegister event classes.
  *
- * @covers \OCA\Dossiq\Listener\WooDeliveredSetGuard
+ * @covers \OCA\Dossiq\Listener\DisclosureDeliveredSetGuard
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
-class WooDeliveredSetGuardTest extends TestCase {
+class DisclosureDeliveredSetGuardTest extends TestCase {
 
 	/**
 	 * The store.
@@ -97,9 +97,9 @@ class WooDeliveredSetGuardTest extends TestCase {
 	/**
 	 * The guard over the store.
 	 *
-	 * @return WooDeliveredSetGuard
+	 * @return DisclosureDeliveredSetGuard
 	 */
-	private function guard(): WooDeliveredSetGuard {
+	private function guard(): DisclosureDeliveredSetGuard {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -108,7 +108,7 @@ class WooDeliveredSetGuardTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 
-		return new WooDeliveredSetGuard(
+		return new DisclosureDeliveredSetGuard(
 			settings: $settings,
 			sets: new DisclosureDeliveredSetWriter(settings: $settings),
 			l10n: $l10n,
@@ -231,7 +231,7 @@ class WooDeliveredSetGuardTest extends TestCase {
 		$sets->method('frozenSets')->willThrowException(new \RuntimeException('register offline'));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
-		$guard = new WooDeliveredSetGuard(settings: $settings, sets: $sets, l10n: $l10n, logger: new NullLogger());
+		$guard = new DisclosureDeliveredSetGuard(settings: $settings, sets: $sets, l10n: $l10n, logger: new NullLogger());
 
 		$old = $this->entity(schema: 'wooDocumentAssessment', uuid: 'as-1', data: ['caseRef' => 'case-1', 'classification' => 'openbaar']);
 		$new = $this->entity(schema: 'wooDocumentAssessment', uuid: 'as-1', data: ['caseRef' => 'case-1', 'classification' => 'niet_openbaar']);

@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/archief-edepot-handover/spec.md
  */
-class BezwaarLegalHoldListener implements IEventListener {
+class ObjectionLegalHoldListener implements IEventListener {
 
 	/**
 	 * OpenRegister LegalHoldService FQN (resolved lazily).

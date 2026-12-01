@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarDecisionListener;
+use OCA\Dossiq\Listener\ObjectionDecisionListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -36,7 +36,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * Every config read, store call and log line of the two listeners, per world.
  *
- * @covers \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @covers \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -125,7 +125,7 @@ class ObjectionGuardListenersGoldenTest extends TestCase {
 			);
 		}
 
-		$instance = new BezwaarDecisionListener(settingsService: $settings, logger: $logger);
+		$instance = new ObjectionDecisionListener(settingsService: $settings, logger: $logger);
 
 		$instance->handle($this->event(kind: $kind, new: $new, old: $old));
 

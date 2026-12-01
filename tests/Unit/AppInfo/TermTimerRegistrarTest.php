@@ -31,8 +31,8 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\TermTimerRegistrar;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
@@ -68,9 +68,9 @@ class TermTimerRegistrarTest extends TestCase {
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', AdviceTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', AdviceTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', AdviceTimerListener::class],
-			['OCA\OpenRegister\Event\FlowTimerFiredEvent', BezwaarArchiveTimerFiredListener::class],
-			['OCA\OpenRegister\Event\ObjectCreatedEvent', BezwaarArchiveTimerListener::class],
-			['OCA\OpenRegister\Event\ObjectUpdatedEvent', BezwaarArchiveTimerListener::class],
+			['OCA\OpenRegister\Event\FlowTimerFiredEvent', ObjectionPeriodArchiveTimerFiredListener::class],
+			['OCA\OpenRegister\Event\ObjectCreatedEvent', ObjectionPeriodArchiveTimerListener::class],
+			['OCA\OpenRegister\Event\ObjectUpdatedEvent', ObjectionPeriodArchiveTimerListener::class],
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', DsoDeadlineTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', DsoDeadlineTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', DsoDeadlineTimerListener::class],

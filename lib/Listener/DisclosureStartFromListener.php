@@ -45,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-case-type/spec.md#requirement-a-new-request-starts-from-the-configuration-of-an-earlier-one-req-wrc-005
  */
-class WooStartFromListener implements IEventListener {
+class DisclosureStartFromListener implements IEventListener {
 
 	/**
 	 * Constructor.

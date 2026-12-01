@@ -43,7 +43,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
-class WooReportsInitialStateListener implements IEventListener {
+class DisclosureReportsInitialStateListener implements IEventListener {
 
 	use ProvidesOnOwnPage;
 

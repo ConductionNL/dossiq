@@ -11,7 +11,7 @@ Probe on :8080, 14 October (case 2026-0104): a Woo request filed through the por
 
 Two causes, both generic:
 
-1. `SystemCaseStore::write()` saves inside OpenRegister's `runAsSystem()`. OpenRegister withholds `ObjectCreatedEvent` for every write in a system operation (`MagicMapper::suppressLifecycleEvents()`), so seed imports do not wake every app. A portal case is not seed data, yet every listener that answers a new case missed it: `AcknowledgementOnCreateListener` (no `AcknowledgementDispatchJob`, so no receipt and no `acknowledgementDuty`), the term, the chain of custody, the case number backfill and `WooStartFromListener`. The pre-save `ObjectCreatingEvent` is not withheld.
+1. `SystemCaseStore::write()` saves inside OpenRegister's `runAsSystem()`. OpenRegister withholds `ObjectCreatedEvent` for every write in a system operation (`MagicMapper::suppressLifecycleEvents()`), so seed imports do not wake every app. A portal case is not seed data, yet every listener that answers a new case missed it: `AcknowledgementOnCreateListener` (no `AcknowledgementDispatchJob`, so no receipt and no `acknowledgementDuty`), the term, the chain of custody, the case number backfill and `DisclosureStartFromListener`. The pre-save `ObjectCreatingEvent` is not withheld.
 2. A staff create gets its opening fields from the create form (the `caseType` prefill and the form's own fields). A system write has no form.
 
 ## What changes
