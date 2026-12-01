@@ -27,9 +27,9 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\Registrar\BezwaarListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\PanelIndependenceChecker;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\Dossiq\Tests\Support\RefusableRegister;
@@ -51,15 +51,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
  * @covers \OCA\Dossiq\Listener\Registrar\BezwaarListenerRegistrar
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Bezwaar\PanelIndependenceChecker
+ * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryCommand
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
  */
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -197,7 +197,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 		$recorded = [];
-		$trail = $this->createMock(originalClassName: BezwaarAuditTrail::class);
+		$trail = $this->createMock(originalClassName: ObjectionAuditTrail::class);
 		$trail->method('recordRefusal')->willReturnCallback(
 			static function (string $register, string $schema, string $objectUuid, string $event) use (&$recorded): bool {
 				$recorded[] = [$register, $schema, $objectUuid, $event];

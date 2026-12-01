@@ -61,7 +61,7 @@ use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
@@ -508,11 +508,11 @@ use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
 use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTimer;
 use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTrigger;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
-use OCA\Dossiq\Service\Bezwaar\HearingService;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
+use OCA\Dossiq\Service\Objection\DecisionService;
+use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
@@ -882,7 +882,7 @@ final class ContractBindings {
 		BewijsstukServiceInterface::class => BewijsstukService::class,
 		BezwaarArchiveTimerInterface::class => BezwaarArchiveTimer::class,
 		BezwaarArchiveTriggerInterface::class => BezwaarArchiveTrigger::class,
-		BezwaarAuditTrailInterface::class => BezwaarAuditTrail::class,
+		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
 		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,

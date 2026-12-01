@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BezwaarAdviceRequestController;
 use OCA\Dossiq\Repair\ProvisionAssignedGroups;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;

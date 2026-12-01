@@ -46,7 +46,7 @@ Kept for one release only:
 ### Audit (rule 2): 3 files, about 1,030 LOC
 
 - `TenantAuditTrailService` writes through OpenRegister's `AuditTrailMapper`. ADR-004 covers it under rule 4, but no ADR covers it under rule 2.
-- `BezwaarAuditTrail` writes through `AuditTrailMapper`. It also owns the Awb and AVG tag vocabulary that every reader of these entries depends on.
+- `ObjectionAuditTrail` writes through `AuditTrailMapper`. It also owns the Awb and AVG tag vocabulary that every reader of these entries depends on.
 - `CopyEmbeddedBezwaarAuditTrail` is a repair step. It copies the embedded arrays of older objection records onto the OpenRegister trail.
 
 ### Workflow and status (rule 5, ADR-005): 2 files named by the gate, about 1,000 LOC
@@ -66,7 +66,7 @@ Kept for one release only:
    - the authentication matrix;
    - the consumers flagged by name only;
    - `StatusTransitionService`, until OpenRegister has a definition-driven lifecycle.
-5. Add rule 2 to ADR-004 for `TenantAuditTrailService`, and write an ADR for `BezwaarAuditTrail` that names its tag vocabulary as the reason it stays.
+5. Add rule 2 to ADR-004 for `TenantAuditTrailService`, and write an ADR for `ObjectionAuditTrail` that names its tag vocabulary as the reason it stays.
 
 Cost: small, about 500 LOC removed and three ADR edits. Risk: SIG still sees the kept classes, and a boundary ADR needs Ruben to accept that these capabilities stay in dossiq.
 

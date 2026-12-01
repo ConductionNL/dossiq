@@ -3,7 +3,7 @@
 /**
  * An advice request assigned by the listener carries its panel row on its own trail.
  *
- * Built on the real listener, AdvisoryCommitteeService and BezwaarAuditTrail,
+ * Built on the real listener, AdvisoryCommitteeService and ObjectionAuditTrail,
  * with one in-memory store and a recording audit mapper.
  *
  * @category Tests
@@ -38,9 +38,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
 class BezwaarAdviceRequestedListenerTest extends TestCase {

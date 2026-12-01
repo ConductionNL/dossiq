@@ -2008,15 +2008,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `BrcControllerTest` (the deleted besluit with its mirrors, the refused
         delete, the missing resource), `BrcNrcWriteGateGoldenTest`, `ZgwRateLimitTest` and `ZgwAuthMiddlewareTest`.
         Own test: `tests/Unit/Service/Zgw/BrcDecisionDeletionTest` (3).
-  - [x] 8dm `Bezwaar/BezwaarAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `BezwaarEntryCommand`,
+  - [x] 8dm `Bezwaar/ObjectionAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `ObjectionEntryCommand`,
         which holds the record's register, schema and uuid, now names the deletion of that record (`recordDeletion()`)
         for the write-or-undo path; and an entry is stamped with `date(DATE_ATOM)` instead of a `DateTimeImmutable`
         formatted as ATOM: the same string in the same time zone. Coupling 15 to 12; phpmd: no new findings (the
         StaticAccess on `ObjectAuditEvents` in `writeEvent()` was there on development).
-        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `BezwaarAuditTrailTest` and run green on
+        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `ObjectionAuditTrailTest` and run green on
         the old code first (in a development worktree), beside `BezwaarAuditWriteOrUndoTest`,
         `BezwaarRecordThenApplyGoldenTest` and the other Bezwaar suites. Own test:
-        `tests/Unit/Service/Bezwaar/BezwaarEntryCommandTest` (1).
+        `tests/Unit/Service/Objection/ObjectionEntryCommandTest` (1).
   - [x] 8dn `Recycle/CaseDestructionService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The permanent
         delete of a destroyed case from its register and case schema moved to `Service/Recycle/CasePurge::delete()`
         (body unchanged), and the record's `destroyedAt` is `date(DATE_ATOM)`, the same stamp as before. The audit
