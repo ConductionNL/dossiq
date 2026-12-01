@@ -156,7 +156,7 @@
 		{
 			"key": "menu_overlay",
 			"$comment": "The navigation of the KvK boards (Sidebar, app dossiq): the cases caption reads Handelsregister and holds the case types, the relations are Ondernemingen and Personen, and Objecten is not part of the story. Applied over the simple structure profile (MenuOverlay). The Werkvoorraad entry opens the cases list on the team view werkvoorraad (board DqWorkQueue): every case of the reader's team, the columns Zaak, Onderneming, KVK-nummer (the case's own answers handelsnaam and kvkNummer), Stap, Status, Termijn and Behandelaar, and the tabs Open, Termijn deze week, Wacht op ondernemer and Afgesloten. The companies are Ondernemingen as the board DqCompany draws them: the list is called that and drops the municipality's place filter (the register is national), and a company's header carries the Ondernemingen breadcrumb, its legal status pill (Actief), its KVK number and the line ingeschreven <date>.",
-			"value": "{\"menu\":[{\"id\":\"Queue\",\"label\":\"Werkvoorraad\",\"query\":{\"savedView\":\"default:werkvoorraad\"},\"count\":{\"register\":\"dossiq\",\"schema\":\"case\",\"filter\":{\"assignedGroup\":\"@myTeam\",\"isFinalStatus\":false,\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false}}},{\"id\":\"CasesCaption\",\"label\":\"Handelsregister\"},{\"id\":\"CaseTypesMenu\",\"section\":\"main\",\"order\":29},{\"id\":\"OrganisationsMenu\",\"label\":\"Ondernemingen\",\"order\":81},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":83}],\"removals\":[\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"CaseTypes\",\"title\":\"Zaaktypen Handelsregister\"},{\"id\":\"Cases\",\"configAppend\":{\"defaultSavedViews\":[{\"slug\":\"werkvoorraad\",\"icon\":\"AccountGroupOutline\",\"name\":\"Werkvoorraad\",\"description\":\"Alle zaken van mijn team\",\"secondary\":true,\"filters\":{\"assignedGroup\":\"@myTeam\"},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Werkvoorraad Handelsregister\",\"showTitle\":true,\"breadcrumb\":{\"label\":\"Handelsregister\",\"route\":\"Cases\"},\"headerMeta\":\"{total} zaken\",\"searchPlaceholder\":\"Zoek in de werkvoorraad\",\"lockedFilters\":{\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false},\"columns\":[{\"key\":\"title\",\"label\":\"Zaak\",\"secondary\":\"{identifier}\"},{\"id\":\"onderneming\",\"key\":\"properties\",\"label\":\"Onderneming\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"handelsnaam\"}},{\"id\":\"kvk-nummer\",\"key\":\"properties\",\"label\":\"KVK-nummer\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"kvkNummer\"}},{\"key\":\"step\",\"label\":\"Stap\",\"sortable\":false,\"hidden\":false,\"widget\":\"steps\",\"widgetProps\":{\"stepsSource\":{\"url\":\"/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId\",\"path\":\"statusTypes\",\"labelField\":\"name\",\"orderField\":\"order\",\"dateField\":\"reachedAt\",\"offPathField\":\"offPath\"},\"currentField\":\"status\",\"missedWhenSkipped\":\"caseType.stepProgress\"}},{\"key\":\"status\",\"label\":\"Status\",\"formatter\":\"statusTypeName\",\"widget\":\"badge\",\"widgetProps\":{\"resolve\":{\"register\":\"dossiq\",\"schema\":\"statusType\",\"colorField\":\"colour\"}}},{\"key\":\"deadline\",\"label\":\"Termijn\",\"widget\":\"date\",\"widgetProps\":{\"due\":{\"upcomingLabel\":{\"one\":\"{count} day left\",\"other\":\"{count} days left\"}}}},{\"key\":\"assignee\",\"label\":\"Behandelaar\"}],\"quickFilters\":[{\"label\":\"Open\",\"filter\":{\"isFinalStatus\":false},\"default\":true,\"showCount\":true},{\"label\":\"Termijn deze week\",\"filter\":{\"isFinalStatus\":false,\"deadline[gte]\":\"@today\",\"deadline[lt]\":\"@today+7d\"},\"showCount\":true},{\"label\":\"Wacht op ondernemer\",\"filter\":{\"isFinalStatus\":false,\"waitingOnApplicant\":true},\"showCount\":true},{\"label\":\"Afgesloten\",\"filter\":{\"isFinalStatus\":true},\"showCount\":true}],\"quickFilterMaxVisible\":0}}]}},{\"id\":\"Organisations\",\"title\":\"Ondernemingen\",\"config\":{\"defaultFilters\":null,\"searchPlaceholder\":\"Zoek op naam, KVK-nummer of plaats\"}},{\"id\":\"OrganisationDetail\",\"config\":{\"breadcrumb\":{\"label\":\"Ondernemingen\",\"route\":\"Organisations\"},\"statusPill\":{\"field\":\"legalStatus\",\"variant\":\"success\"},\"headerFields\":[{\"key\":\"kvkNumber\",\"format\":\"mono\"}],\"headerMeta\":\"ingeschreven {registeredOn|longdate:year}\",\"headerMetaCounts\":null}}]}"
+			"value": "{\"menu\":[{\"id\":\"Queue\",\"label\":\"Werkvoorraad\",\"query\":{\"savedView\":\"default:werkvoorraad\"},\"count\":{\"register\":\"dossiq\",\"schema\":\"case\",\"filter\":{\"assignedGroup\":\"@myTeam\",\"isFinalStatus\":false,\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false}}},{\"id\":\"CasesCaption\",\"label\":\"Handelsregister\"},{\"id\":\"CaseTypesMenu\",\"section\":\"main\",\"order\":29},{\"id\":\"OrganisationsMenu\",\"label\":\"Ondernemingen\",\"order\":81},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":83}],\"removals\":[\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"CaseTypes\",\"title\":\"Zaaktypen Handelsregister\"},{\"id\":\"Cases\",\"configAppend\":{\"defaultSavedViews\":[{\"slug\":\"werkvoorraad\",\"icon\":\"AccountGroupOutline\",\"name\":\"Werkvoorraad\",\"description\":\"Alle zaken van mijn team\",\"secondary\":true,\"filters\":{\"assignedGroup\":\"@myTeam\"},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Werkvoorraad Handelsregister\",\"showTitle\":true,\"breadcrumb\":{\"label\":\"Handelsregister\",\"route\":\"Cases\"},\"headerMeta\":\"{total} zaken\",\"searchPlaceholder\":\"Zoek in de werkvoorraad\",\"lockedFilters\":{\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false},\"columns\":[{\"key\":\"title\",\"label\":\"Zaak\",\"secondary\":\"{identifier}\"},{\"id\":\"onderneming\",\"key\":\"properties\",\"label\":\"Onderneming\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"handelsnaam\"}},{\"id\":\"kvk-nummer\",\"key\":\"properties\",\"label\":\"KVK-nummer\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"kvkNummer\"}},{\"key\":\"step\",\"label\":\"Stap\",\"sortable\":false,\"hidden\":false,\"widget\":\"steps\",\"widgetProps\":{\"stepsSource\":{\"url\":\"/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId\",\"path\":\"statusTypes\",\"labelField\":\"name\",\"orderField\":\"order\",\"dateField\":\"reachedAt\",\"offPathField\":\"offPath\"},\"currentField\":\"status\",\"missedWhenSkipped\":\"caseType.stepProgress\"}},{\"key\":\"status\",\"label\":\"Status\",\"formatter\":\"statusTypeName\",\"widget\":\"badge\",\"widgetProps\":{\"resolve\":{\"register\":\"dossiq\",\"schema\":\"statusType\",\"colorField\":\"colour\"}}},{\"key\":\"deadline\",\"label\":\"Termijn\",\"widget\":\"date\",\"widgetProps\":{\"due\":{\"upcomingLabel\":{\"one\":\"{count} day left\",\"other\":\"{count} days left\"}}}},{\"key\":\"assignee\",\"label\":\"Behandelaar\",\"widget\":\"avatar\",\"widgetProps\":{\"user\":true,\"size\":28}}],\"quickFilters\":[{\"label\":\"Open (state)\",\"filter\":{\"isFinalStatus\":false},\"default\":true,\"showCount\":true},{\"label\":\"Termijn deze week\",\"filter\":{\"isFinalStatus\":false,\"deadline[gte]\":\"@today\",\"deadline[lt]\":\"@today+7d\"},\"showCount\":true},{\"label\":\"Wacht op ondernemer\",\"filter\":{\"isFinalStatus\":false,\"waitingOnApplicant\":true},\"showCount\":true},{\"label\":\"Afgesloten\",\"filter\":{\"isFinalStatus\":true},\"showCount\":true}],\"quickFilterMaxVisible\":0}}]}},{\"id\":\"Organisations\",\"title\":\"Ondernemingen\",\"config\":{\"defaultFilters\":null,\"searchPlaceholder\":\"Zoek op naam, KVK-nummer of plaats\"}},{\"id\":\"OrganisationDetail\",\"config\":{\"breadcrumb\":{\"label\":\"Ondernemingen\",\"route\":\"Organisations\"},\"statusPill\":{\"field\":\"legalStatus\",\"variant\":\"success\"},\"headerFields\":[{\"key\":\"kvkNumber\",\"format\":\"mono\"}],\"headerMeta\":\"ingeschreven {registeredOn|longdate:year}\",\"headerMetaCounts\":null}}]}"
 		}
 	],
 	"objects": [
@@ -4143,6 +4143,20 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
 					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
 				}
 			},
 			"jsonFields": [
@@ -4173,6 +4187,18 @@
 				],
 				"tags": [
 					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99067760"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Tegelhuis Meerzicht B.V."
+					}
 				]
 			}
 		},
@@ -4192,6 +4218,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4223,6 +4263,18 @@
 				],
 				"tags": [
 					"wijziging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99696375"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Fietsmakerij Het Spaakwiel"
+					}
 				]
 			}
 		},
@@ -4242,6 +4294,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4273,6 +4339,18 @@
 				],
 				"tags": [
 					"nevenvestiging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "95256176"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Koffiebranderij Bonenberg B.V."
+					}
 				]
 			}
 		},
@@ -4292,6 +4370,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Wacht op aanvulling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4323,6 +4415,18 @@
 				],
 				"tags": [
 					"voortzetting"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "97586813"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Schildersbedrijf Kleurrijk VOF"
+					}
 				]
 			}
 		},
@@ -4342,6 +4446,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4373,6 +4491,18 @@
 				],
 				"tags": [
 					"ontbinding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92228313"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Vrienden van de Weerdsluis"
+					}
 				]
 			}
 		},
@@ -4392,6 +4522,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4423,6 +4567,18 @@
 				],
 				"tags": [
 					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "95334755"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Vereniging Moestuin Lunetten"
+					}
 				]
 			}
 		},
@@ -4442,6 +4598,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4473,6 +4643,18 @@
 				],
 				"tags": [
 					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92459089"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Drukkerij Letterzetter B.V."
+					}
 				]
 			}
 		},
@@ -4492,6 +4674,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4523,6 +4719,18 @@
 				],
 				"tags": [
 					"uitschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "97505436"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Hoveniersbedrijf De Groene Duim"
+					}
 				]
 			}
 		},
@@ -4542,6 +4750,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4573,6 +4795,18 @@
 				],
 				"tags": [
 					"wijziging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "95245445"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Atelier Zilverdraad"
+					}
 				]
 			}
 		},
@@ -4592,6 +4826,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4623,6 +4871,18 @@
 				],
 				"tags": [
 					"uitschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "93450297"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Bloemenkiosk Neude"
+					}
 				]
 			}
 		},
@@ -4642,6 +4902,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4673,6 +4947,18 @@
 				],
 				"tags": [
 					"nevenvestiging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "98744982"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Lunchroom De Zoete Inval"
+					}
 				]
 			}
 		},
@@ -4692,6 +4978,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4723,6 +5023,18 @@
 				],
 				"tags": [
 					"wijziging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "96251977"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Studio Vlakglas"
+					}
 				]
 			}
 		},
@@ -4742,6 +5054,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4773,6 +5099,18 @@
 				],
 				"tags": [
 					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99067760"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Tegelhuis Meerzicht B.V."
+					}
 				]
 			}
 		},
@@ -4792,6 +5130,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Beoordeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4823,6 +5175,18 @@
 				],
 				"tags": [
 					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92228313"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Vrienden van de Weerdsluis"
+					}
 				]
 			}
 		},
@@ -4842,6 +5206,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4873,6 +5251,18 @@
 				],
 				"tags": [
 					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "95256176"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Koffiebranderij Bonenberg B.V."
+					}
 				]
 			}
 		},
@@ -4892,6 +5282,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4923,6 +5327,18 @@
 				],
 				"tags": [
 					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92459089"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Drukkerij Letterzetter B.V."
+					}
 				]
 			}
 		},
@@ -4942,6 +5358,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Voornemen verzonden"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -4973,6 +5403,18 @@
 				],
 				"tags": [
 					"deregistratie"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92699388"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Webwinkel Vonkenregen"
+					}
 				]
 			}
 		},
@@ -4992,6 +5434,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Geselecteerd"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5023,6 +5479,18 @@
 				],
 				"tags": [
 					"deregistratie"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "96973695"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Klussenservice Oudwijk"
+					}
 				]
 			}
 		},
@@ -5042,6 +5510,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Geselecteerd"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5073,6 +5555,18 @@
 				],
 				"tags": [
 					"ontbinding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "98806408"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Beheer Maliebaan B.V."
+					}
 				]
 			}
 		},
@@ -5092,6 +5586,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In onderzoek"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5123,6 +5631,18 @@
 				],
 				"tags": [
 					"terugmelding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "90592574"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Kapsalon Knipkunst"
+					}
 				]
 			}
 		},
@@ -5142,6 +5662,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5173,6 +5707,18 @@
 				],
 				"tags": [
 					"terugmelding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "90515527"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Muziekschool Oost"
+					}
 				]
 			}
 		},
@@ -5192,6 +5738,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Wacht op aanvulling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5223,6 +5783,18 @@
 				],
 				"tags": [
 					"terugmelding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "94593189"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Autobedrijf Vechtzicht"
+					}
 				]
 			}
 		},
@@ -5257,6 +5829,20 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "boekjaar"
 					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
 				}
 			},
 			"jsonFields": [
@@ -5289,6 +5875,16 @@
 					"jaarrekening"
 				],
 				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "98806408"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Beheer Maliebaan B.V."
+					},
 					{
 						"propertyDefinition": "{{lookup:veld-boekjaar}}",
 						"name": "boekjaar",
@@ -5333,6 +5929,20 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "boekjaar"
 					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
 				}
 			},
 			"jsonFields": [
@@ -5366,6 +5976,16 @@
 				],
 				"properties": [
 					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "92459089"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Drukkerij Letterzetter B.V."
+					},
+					{
 						"propertyDefinition": "{{lookup:veld-boekjaar}}",
 						"name": "boekjaar",
 						"value": "2025"
@@ -5394,6 +6014,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5425,6 +6059,18 @@
 				],
 				"tags": [
 					"afscherming"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "95245445"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Atelier Zilverdraad"
+					}
 				]
 			}
 		},
@@ -5545,6 +6191,20 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
 					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
 				}
 			},
 			"jsonFields": [
@@ -5574,6 +6234,18 @@
 				],
 				"tags": [
 					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "96207886"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Zonnepark Rijnvelden B.V."
+					}
 				]
 			}
 		},
@@ -5593,6 +6265,20 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "Ontvangen"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
 					}
 				}
 			},
@@ -5623,6 +6309,18 @@
 				],
 				"tags": [
 					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99020254"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Bouwbedrijf Domstad B.V."
+					}
 				]
 			}
 		}
