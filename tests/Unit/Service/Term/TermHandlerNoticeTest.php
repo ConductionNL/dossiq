@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermHandlerNotice;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
@@ -253,7 +253,7 @@ class TermHandlerNoticeTest extends TestCase {
 		$raiser->method('raiseForThreshold')->willReturn('normal');
 
 		$escalation = new DeadlineEscalationService(
-			termService: $this->createMock(TermijnService::class),
+			termService: $this->createMock(TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->createMock(LoggerInterface::class),
 			handlerNotice: $this->notice(),

@@ -25,9 +25,9 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
@@ -39,21 +39,21 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Edge paths of TermijnTimerFiredListener.
+ * Edge paths of TermTimerFiredListener.
  *
- * @covers \OCA\Dossiq\Listener\TermijnTimerFiredListener
+ * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
  * @uses   \OCA\Dossiq\Listener\Support\TimerFire
  * @uses   \OCA\Dossiq\Listener\Support\TermRungActions
  * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  */
-class TermijnTimerFiredListenerEdgesTest extends TestCase {
+class TermTimerFiredListenerEdgesTest extends TestCase {
 
 	/**
 	 * The term service.
 	 *
-	 * @var TermijnServiceInterface&MockObject
+	 * @var TermServiceInterface&MockObject
 	 */
-	private TermijnServiceInterface&MockObject $terms;
+	private TermServiceInterface&MockObject $terms;
 
 	/**
 	 * The escalation service.
@@ -76,7 +76,7 @@ class TermijnTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermijnServiceInterface::class);
+		$this->terms = $this->createMock(TermServiceInterface::class);
 		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
@@ -122,7 +122,7 @@ class TermijnTimerFiredListenerEdgesTest extends TestCase {
 		$chases->expects(self::once())->method('chaseIfDue')->with($instance);
 
 		$this->listener(chases: $chases)->handle(
-			self::fire(rungKey: 'preBreach:3', metaKind: TermijnTimerServiceInterface::KIND_HERSTELTERMIJN)
+			self::fire(rungKey: 'preBreach:3', metaKind: TermTimerServiceInterface::KIND_HERSTELTERMIJN)
 		);
 	}//end testAReminderRungOnAHersteltermijnChases()
 
@@ -167,7 +167,7 @@ class TermijnTimerFiredListenerEdgesTest extends TestCase {
 		);
 
 		$this->listener(aanvullingen: $requests, pauses: $pauses, cases: $cases)->handle(
-			self::fire(rungKey: 'slaBreached:0', metaKind: TermijnTimerServiceInterface::KIND_HERSTELTERMIJN)
+			self::fire(rungKey: 'slaBreached:0', metaKind: TermTimerServiceInterface::KIND_HERSTELTERMIJN)
 		);
 	}//end testAFailingRequestExpiryIsLoggedAndTheTermStillResumes()
 
@@ -179,18 +179,18 @@ class TermijnTimerFiredListenerEdgesTest extends TestCase {
 	 * @param DeadlinePauseServiceInterface|null                $pauses       The pause service.
 	 * @param CaseObjectReaderInterface|null                    $cases        The case reader.
 	 *
-	 * @return TermijnTimerFiredListener The listener.
+	 * @return TermTimerFiredListener The listener.
 	 */
 	private function listener(
 		?AanvullingsverzoekResolutionServiceInterface $aanvullingen = null,
 		?PauseChaseServiceInterface $chases = null,
 		?DeadlinePauseServiceInterface $pauses = null,
 		?CaseObjectReaderInterface $cases = null,
-	): TermijnTimerFiredListener {
+	): TermTimerFiredListener {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
-		return new TermijnTimerFiredListener(
+		return new TermTimerFiredListener(
 			termService: $this->terms,
 			escalationService: $this->escalation,
 			logger: $this->logger,
@@ -216,7 +216,7 @@ class TermijnTimerFiredListenerEdgesTest extends TestCase {
 		$timer->setUuid('timer-1');
 		$timer->setAppId('dossiq');
 		$timer->setMetadata([
-			'source' => TermijnTimerServiceInterface::METADATA_SOURCE,
+			'source' => TermTimerServiceInterface::METADATA_SOURCE,
 			'kind' => $metaKind,
 			'termijnInstanceId' => 'ti-1',
 		]);

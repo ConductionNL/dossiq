@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -45,7 +45,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermBeingCreatedIsNotActedOn(): void {
-		$terms = $this->createMock(TermijnServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms)->handle(new ObjectCreatingEvent(self::term()));
@@ -57,7 +57,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutATermSchemaNothingIsWithdrawn(): void {
-		$terms = $this->createMock(TermijnServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms, schema: '')->handle(new ObjectCreatedEvent(self::term()));
@@ -69,7 +69,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermWithoutACaseWithdrawsNothing(): void {
-		$terms = $this->createMock(TermijnServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms)->handle(new ObjectCreatedEvent(self::term(case: '')));
@@ -81,7 +81,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedWithTheCase(): void {
-		$terms = $this->createMock(TermijnServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willThrowException(new RuntimeException('register down'));
 		$terms->expects(self::never())->method('updateTermijnInstance');
 
@@ -100,7 +100,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWithdrawalIsLogged(): void {
-		$terms = $this->createMock(TermijnServiceInterface::class);
+		$terms = $this->createMock(TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'engine-term', 'case' => 'case-1', 'status' => 'lopend'],
 			['id' => 'set-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend'],
@@ -121,13 +121,13 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	/**
 	 * The listener.
 	 *
-	 * @param TermijnServiceInterface $terms  The term service.
+	 * @param TermServiceInterface $terms  The term service.
 	 * @param string                  $schema The configured term-instance schema.
 	 * @param LoggerInterface|null    $logger The logger.
 	 *
 	 * @return OneStatutoryTermPerCaseListener The listener.
 	 */
-	private function listener(TermijnServiceInterface $terms, string $schema = '17', ?LoggerInterface $logger = null): OneStatutoryTermPerCaseListener {
+	private function listener(TermServiceInterface $terms, string $schema = '17', ?LoggerInterface $logger = null): OneStatutoryTermPerCaseListener {
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnMap([['termijn_instance_schema', '', $schema]]);
 

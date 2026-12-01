@@ -40,7 +40,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Term\DayCount;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -54,7 +54,7 @@ class CaseEnricher {
 	 *
 	 * @param LoggerInterface $logger Logger, for unparseable caseType durations.
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param LanguageMapText $text A translatable title or name as one string.
 	 * @param DayCount $days Counts the days between two moments.
@@ -64,7 +64,7 @@ class CaseEnricher {
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly DayCount $days = new DayCount(),
 	) {

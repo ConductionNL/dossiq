@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RearmBeslistermijnTimers unit tests (REQ-OTE-05, REQ-OTE-08).
+ * RearmDecisionTermTimers unit tests (REQ-OTE-05, REQ-OTE-08).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -13,24 +13,24 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\RearmBeslistermijnTimers;
+use OCA\Dossiq\Repair\RearmDecisionTermTimers;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
+ * @covers \OCA\Dossiq\Repair\RearmDecisionTermTimers
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
-class RearmBeslistermijnTimersTest extends TestCase {
+class RearmDecisionTermTimersTest extends TestCase {
 
 	/**
 	 * Only a running statutory term with an old timer is re-armed, and marked.
@@ -57,14 +57,14 @@ class RearmBeslistermijnTimersTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->expects(self::once())->method('cancelForInstance')->with('old', self::anything())->willReturn(1);
 		$timers->expects(self::once())->method('armBeslistermijn')->willReturn('timer-rearmed');
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->expects(self::once())->method('updateTermijnInstance')
 			->with('old', ['engineTimerId' => 'timer-rearmed', 'timerBreachesAfterLastDay' => true]);
 
-		$step = new RearmBeslistermijnTimers(
+		$step = new RearmDecisionTermTimers(
 			settingsService: $settings,
 			termService: $terms,
 			timerService: $timers,

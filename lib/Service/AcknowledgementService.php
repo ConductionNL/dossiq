@@ -9,7 +9,7 @@
  *
  * WHAT WAS ALREADY HERE AND WHY IT DID NOTHING. The text, the renderer and the
  * requirement all shipped: `lib/Settings/templates/ontvangstbevestiging.json`,
- * {@see TermijnNotificationService::renderTemplate()} and REQ-TERM-008. Nothing
+ * {@see TermNotificationService::renderTemplate()} and REQ-TERM-008. Nothing
  * triggered any of them. The only caller of `sendTermijnNotification()` is a
  * queued job, nothing enqueued one on case creation, and REQ-TERM-008's
  * scenario reads "WHEN the ontvangstbevestiging is sent" without ever saying

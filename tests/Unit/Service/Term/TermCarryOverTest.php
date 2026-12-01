@@ -21,8 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,16 +41,16 @@ class TermCarryOverTest extends TestCase {
 	/**
 	 * The term service double.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The timer service double.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * Fresh doubles per test.
@@ -59,8 +59,8 @@ class TermCarryOverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermijnService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
 	}//end setUp()
 
 	/**

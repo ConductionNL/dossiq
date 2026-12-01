@@ -26,8 +26,8 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\ChainTermSplitter;
 use OCA\Dossiq\Service\PhaseTermService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,9 +50,9 @@ class PhaseTermTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The declarations.
@@ -88,9 +88,9 @@ class PhaseTermTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];

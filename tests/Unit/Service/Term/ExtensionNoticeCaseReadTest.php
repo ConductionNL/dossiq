@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ExtensionNotice;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,12 +42,12 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 	/**
 	 * The notice over a store whose reads fail, logging to the given logger.
 	 *
-	 * @param TermijnNotificationService $notifications The sender.
+	 * @param TermNotificationService $notifications The sender.
 	 * @param LoggerInterface            $logger        The logger.
 	 *
 	 * @return ExtensionNotice
 	 */
-	private function notice(TermijnNotificationService $notifications, LoggerInterface $logger): ExtensionNotice {
+	private function notice(TermNotificationService $notifications, LoggerInterface $logger): ExtensionNotice {
 		$store = new class extends FakeTermijnStore {
 			/**
 			 * Every single-object read fails.
@@ -92,7 +92,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 			->with('Dossiq: the case behind an extension notice could not be read', ['case' => 'case-9']);
 		$logger->expects(self::never())->method('error');
 
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',
@@ -119,7 +119,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testASendWithoutAChannelHasNone(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturn([]);
 
 		$answer = $this->notice(notifications: $notifications, logger: $this->createMock(LoggerInterface::class))->tell('case-9', 'ti-9', 'Advies', '2026-12-01');

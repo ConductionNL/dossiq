@@ -5,7 +5,7 @@
  *
  * The case and its type, the moment the term starts, the resolution that
  * picked its definition (when one did), and the definition itself: the state
- * TermijnService::createTermijnInstance() builds and its steps read.
+ * TermService::createTermijnInstance() builds and its steps read.
  *
  * @category Service
  * @package  OCA\Dossiq\Service

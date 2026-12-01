@@ -36,8 +36,8 @@ namespace OCA\Dossiq\Repair;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Repair\Support\RepairSchemas;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-class ArmTermijnEngineTimers implements IRepairStep {
+class ArmTermEngineTimers implements IRepairStep {
 	use RunsUnderSystemIdentity;
 	use SearchesObjects;
 
@@ -65,14 +65,14 @@ class ArmTermijnEngineTimers implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Settings + ObjectService access.
-	 * @param TermijnServiceInterface $termService Instance updates.
-	 * @param TermijnTimerServiceInterface $timerService Engine timer mapping.
+	 * @param TermServiceInterface $termService Instance updates.
+	 * @param TermTimerServiceInterface $timerService Engine timer mapping.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly TermijnServiceInterface $termService,
-		private readonly TermijnTimerServiceInterface $timerService,
+		private readonly TermServiceInterface $termService,
+		private readonly TermTimerServiceInterface $timerService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

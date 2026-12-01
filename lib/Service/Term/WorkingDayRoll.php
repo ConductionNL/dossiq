@@ -8,7 +8,7 @@
  *
  * WHY THIS IS STATUTORY AND NOT COSMETIC. The Algemene termijnenwet, art. 1,
  * says a term ending on a Saturday, Sunday or recognised holiday ends on the
- * next ordinary day instead. `TermijnService` computed `+N days` and stopped,
+ * next ordinary day instead. `TermService` computed `+N days` and stopped,
  * so roughly a third of the terms dossiq stores landed on a day the law says
  * must move. Nobody sees that on screen: the date is a plausible date, the
  * badge counts down to it, and the applicant is told a deadline that is not
@@ -280,7 +280,7 @@ class WorkingDayRoll {
 	 * Working days are the ENGINE'S, per ADR-022 and for the same reason the
 	 * roll below is. When the calendar does not answer, the caller is told so
 	 * rather than handed a calendar-day date that looks like a working-day
-	 * one: null is the answer, and `TermijnService` degrades and logs.
+	 * one: null is the answer, and `TermService` degrades and logs.
 	 *
 	 * @param DateTimeImmutable $start The day the term starts.
 	 * @param int               $days  How many days it runs.

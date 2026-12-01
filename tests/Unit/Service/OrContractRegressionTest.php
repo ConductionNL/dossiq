@@ -42,13 +42,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use TypeError;
 
 /**
- * @covers \OCA\Dossiq\Service\TermijnService
+ * @covers \OCA\Dossiq\Service\TermService
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
@@ -58,7 +58,7 @@ class OrContractRegressionTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 
-	private TermijnService $service;
+	private TermService $service;
 
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
@@ -76,7 +76,7 @@ class OrContractRegressionTest extends TestCase {
 			},
 		);
 
-		$this->service = new TermijnService($settings, $this->createMock(LoggerInterface::class));
+		$this->service = new TermService($settings, $this->createMock(LoggerInterface::class));
 
 		$this->objects->seed('deadlineDefinition', [
 			'id' => 'td-omgevingsvergunning-regulier',
@@ -89,7 +89,7 @@ class OrContractRegressionTest extends TestCase {
 
 	/**
 	 * Defect 1 pin: the termijn persist survives the real saveObject()
-	 * signature. Before the fix, TermijnService called
+	 * signature. Before the fix, TermService called
 	 * `saveObject($register, $schema, $object)` — string into the
 	 * `array|ObjectEntity $object` slot — so every live persist threw and
 	 * no beslistermijn ever armed.

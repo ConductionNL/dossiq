@@ -10,7 +10,7 @@
  * listener with nobody signed in. The breach rung then flips the instance to
  * exceeded and records the event, and OpenRegister refused both writes as
  * Anonymous: the term stayed "lopend" past its end date. These tests run the
- * real listener, TermijnService and DeadlineEscalationService against a register that refuses a write from
+ * real listener, TermService and DeadlineEscalationService against a register that refuses a write from
  * nobody, the way OpenRegister does.
  *
  * @category Tests
@@ -27,11 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -45,7 +45,7 @@ use Psr\Log\NullLogger;
 /**
  * Tests the identity the timer fire writes as.
  */
-class TermijnTimerFiredListenerServiceAccountTest extends TestCase {
+class TermTimerFiredListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesCaseDateNormaliser;
 
@@ -132,9 +132,9 @@ class TermijnTimerFiredListenerServiceAccountTest extends TestCase {
 	/**
 	 * The real listener over the real term services.
 	 *
-	 * @return TermijnTimerFiredListener The listener.
+	 * @return TermTimerFiredListener The listener.
 	 */
-	private function listener(): TermijnTimerFiredListener {
+	private function listener(): TermTimerFiredListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -149,10 +149,10 @@ class TermijnTimerFiredListenerServiceAccountTest extends TestCase {
 		);
 
 		$logger = new NullLogger();
-		$terms = new TermijnService(settingsService: $settings, logger: $logger);
+		$terms = new TermService(settingsService: $settings, logger: $logger);
 
 		return $this->buildWith(
-			TermijnTimerFiredListener::class,
+			TermTimerFiredListener::class,
 			[
 				'termService' => $terms,
 				'escalationService' => new DeadlineEscalationService(

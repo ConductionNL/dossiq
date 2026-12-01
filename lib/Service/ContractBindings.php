@@ -446,9 +446,9 @@ use OCA\Dossiq\Kernel\Contracts\TenantOnboardingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnNotificationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\TermsEndingFirstInterface;
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
@@ -1270,9 +1270,9 @@ final class ContractBindings {
 		TermResolutionInterface::class => TermResolution::class,
 		TermStatusClockInterface::class => TermStatusClock::class,
 		TermToolsInterface::class => TermTools::class,
-		TermijnNotificationServiceInterface::class => TermijnNotificationService::class,
-		TermijnServiceInterface::class => TermijnService::class,
-		TermijnTimerServiceInterface::class => TermijnTimerService::class,
+		TermNotificationServiceInterface::class => TermNotificationService::class,
+		TermServiceInterface::class => TermService::class,
+		TermTimerServiceInterface::class => TermTimerService::class,
 		TermsEndingFirstInterface::class => TermsEndingFirst::class,
 		TimelineKindsInterface::class => TimelineKinds::class,
 		TranscriptionServiceInterface::class => TranscriptionService::class,

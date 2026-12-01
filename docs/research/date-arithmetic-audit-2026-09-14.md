@@ -64,7 +64,7 @@ Awb counts sixty days of nobody answering, the period is a gemeente's own settin
 it to a working day would move a date nobody is owed. Every other date in that change goes
 through `CaseDateNormaliser`, which is why only this one line matches the patterns.
 
-The set grew by one file, and by nothing else: `lib/Service/TermijnTimerService.php`
+The set grew by one file, and by nothing else: `lib/Service/TermTimerService.php`
 now calls the engine's `SlaCalculator::add()`, which the `->add(` pattern
 matches. It is the bridge, not a term, and its row says so.
 
@@ -150,21 +150,21 @@ consults for the day a date lands on, after this change.
 | `lib/Service/Subsidie/SubsidieService.php` | 151 | statutory | engine calendar | the Awb decision term of a subsidy application |
 | `lib/Service/Subsidie/TerugvorderingService.php` | 88, 101 | statutory | engine calendar | the bezwaartermijn and the payment term of a clawback decision |
 | `lib/Service/Subsidie/TussenrapportageService.php` | 99 | statutory | engine calendar | the assessment term of an interim report, the date the applicant is answered by |
-| `lib/Service/TermijnNotificationService.php` | 97 | neither | | not date arithmetic: `IJobList::add()` matched the `->add(` pattern |
+| `lib/Service/TermNotificationService.php` | 97 | neither | | not date arithmetic: `IJobList::add()` matched the `->add(` pattern |
 | `lib/Service/Term/FirstResponseOutcome.php` | 243 | business | `WorkingDayCalculator` | the overrun on a first-response term (`term-configuration-beyond-the-case-type`). The `+1 day` is not a term end: it is where the count of days we were late STARTS, because the day we promised by is not a day we were late. The counting itself is the calculator's, so this file keeps no holiday list of its own. It moves to the engine calendar when one answers "how many working days between these two dates"; `WorkingDayRoll` rolls a single date and cannot answer that yet |
 | `lib/Service/Term/FirstResponseOnSend.php` | 183 | business | `WorkingDayCalculator` | the day a first response is promised by, counted from the case's start date (REQ-TCF-01, decision of 30 Nov 2026). A first-response term is a service norm, not an Awb term: nobody's legal position moves with it, so it is not rolled off a weekend. Working days are the calculator's; a calendar-day term adds days. Same verdict as `FirstResponseOutcome`, which counts the overrun against this date |
-| `lib/Service/TermijnTimerService.php` | 481 | neither | itself | not date arithmetic: the engine's `SlaCalculator::add()` matched the `->add(` pattern. This file IS the bridge; it asks the engine for the roll and computes no date of its own |
-| `lib/Service/TermijnService.php` | 109 | statutory | engine calendar | `endDateCalculated`. Taken by `terms-on-the-engine-calendar`: `createTermijnInstance()` routes through `TermijnTimerService::rollTermEndFor()`, the one call every other term site makes, so the stored date and the armed timer come from one computation |
+| `lib/Service/TermTimerService.php` | 481 | neither | itself | not date arithmetic: the engine's `SlaCalculator::add()` matched the `->add(` pattern. This file IS the bridge; it asks the engine for the roll and computes no date of its own |
+| `lib/Service/TermService.php` | 109 | statutory | engine calendar | `endDateCalculated`. Taken by `terms-on-the-engine-calendar`: `createTermijnInstance()` routes through `TermTimerService::rollTermEndFor()`, the one call every other term site makes, so the stored date and the armed timer come from one computation |
 | `lib/Service/WOODeadlineService.php` | 101, 172 | statutory | engine calendar | Woo art. 4.4: the decision term and its statutory extension |
 | `lib/Service/Custody/CaseTakeoverRequest.php` | 299 | business | | the answer period a handler has before a takeover request escalates. An internal service clock, not a term the applicant is owed, so it counts calendar days on purpose and reaches no calendar: the escalation is about how long the request has sat, and a weekend it sat through is time it sat |
-| `lib/Service/Term/DependentTermOffer.php` | 228 | statutory | allowlisted | the end date a dependent-term offer PROPOSES, `endDateCurrent + N days`, which a handler then approves. It is a statutory end date and it does not reach the calendar, so an offer can propose a Saturday. Owned by `dependent-term-follows-predecessor`; the one-line fix is to route it through `TermijnTimerService::rollTermEndFor()`, in that change rather than in a build fix |
-| `lib/Service/Term/WorkingDayRoll.php` | 196 | neither | itself | not date arithmetic of its own: it ASKS the engine calendar (`SlaCalculator::add()` of zero business days, which matched the `->add(` pattern) for the first working moment at or after an instant. This file is the calendar accessor the intake start uses; it holds no list, decides no policy, and since #2951 it does not read `rollToWorkingDay` either, because `TermijnTimerService::rollEnabled()` is the one place that decides |
-| `lib/Service/Term/TermEndRoll.php` | 221 | neither | itself | not date arithmetic of its own: it ASKS the engine calendar (`SlaCalculator::add()` of zero business days, which matched the `->add(` pattern) to roll a statutory end date off a weekend or a holiday. This is the Algemene termijnenwet roll, split out of `TermijnTimerService` so the admin screen can ask the roll whether a calendar answers without asking the timer service. The computation did not change when it moved, and the file it moved out of already carried this verdict |
-| `lib/Service/Term/TermDefinitions.php` | 247, 260 | statutory | engine calendar | `endDateCalculated`, which is the row `lib/Service/TermijnService.php` carried at line 109 until the definitions got their own class. The computation did not change when it moved: `TermijnService::createTermijnInstance()` still routes the answer through `TermijnTimerService::rollTermEndFor()`, the one call every other term site makes, so the stored date and the armed timer come from one computation. Working-day definitions reach `WorkingDayRoll` from here, and a calendar that does not answer is logged at warning as a term that is SHORTER than it is owed |
+| `lib/Service/Term/DependentTermOffer.php` | 228 | statutory | allowlisted | the end date a dependent-term offer PROPOSES, `endDateCurrent + N days`, which a handler then approves. It is a statutory end date and it does not reach the calendar, so an offer can propose a Saturday. Owned by `dependent-term-follows-predecessor`; the one-line fix is to route it through `TermTimerService::rollTermEndFor()`, in that change rather than in a build fix |
+| `lib/Service/Term/WorkingDayRoll.php` | 196 | neither | itself | not date arithmetic of its own: it ASKS the engine calendar (`SlaCalculator::add()` of zero business days, which matched the `->add(` pattern) for the first working moment at or after an instant. This file is the calendar accessor the intake start uses; it holds no list, decides no policy, and since #2951 it does not read `rollToWorkingDay` either, because `TermTimerService::rollEnabled()` is the one place that decides |
+| `lib/Service/Term/TermEndRoll.php` | 221 | neither | itself | not date arithmetic of its own: it ASKS the engine calendar (`SlaCalculator::add()` of zero business days, which matched the `->add(` pattern) to roll a statutory end date off a weekend or a holiday. This is the Algemene termijnenwet roll, split out of `TermTimerService` so the admin screen can ask the roll whether a calendar answers without asking the timer service. The computation did not change when it moved, and the file it moved out of already carried this verdict |
+| `lib/Service/Term/TermDefinitions.php` | 247, 260 | statutory | engine calendar | `endDateCalculated`, which is the row `lib/Service/TermService.php` carried at line 109 until the definitions got their own class. The computation did not change when it moved: `TermService::createTermijnInstance()` still routes the answer through `TermTimerService::rollTermEndFor()`, the one call every other term site makes, so the stored date and the armed timer come from one computation. Working-day definitions reach `WorkingDayRoll` from here, and a calendar that does not answer is logged at warning as a term that is SHORTER than it is owed |
 | `lib/Service/WorkingDayCalculator.php` | 170, 204 | neither | itself | the calendar. It is the fallback the three sites use when the engine is absent, and the only holiday list dossiq is allowed to hold |
 | `lib/Woo/WooThroughputReport.php` | 164 | neither | | the throughput report adds one verdict to a per-reviewer, per-day tally through its own `add()` method. It counts work done on a day; no term is computed and nobody is held to a date |
 | `lib/Service/Term/ApplicantTermNote.php` | 256 | neither | | not date arithmetic: it parses the case type's `extensionPeriod` (ISO 8601) into a `DateInterval` only to say the period in words ("twee weken") in the sentence the applicant reads. No date is computed; the day the decision is due is copied from the case deadline the term engine keeps |
-| `lib/Service/Term/AnchoredDeadline.php` | 164 | statutory | `rollTermEndFor` | a case type's `deadlineRule` counts the deadline from dates on the case (a start of business, an adoption date) plus an ISO period, and takes the earliest term. Those are statutory terms (Hrw 20, BW2 394), counted in calendar days by default; a rule that sets `rollToWorkingDay` sends each term end through `TermijnTimerService::rollTermEndFor()` (`deadlines-anchored-on-case-dates`), the window start never moves |
+| `lib/Service/Term/AnchoredDeadline.php` | 164 | statutory | `rollTermEndFor` | a case type's `deadlineRule` counts the deadline from dates on the case (a start of business, an adoption date) plus an ISO period, and takes the earliest term. Those are statutory terms (Hrw 20, BW2 394), counted in calendar days by default; a rule that sets `rollToWorkingDay` sends each term end through `TermTimerService::rollTermEndFor()` (`deadlines-anchored-on-case-dates`), the window start never moves |
 
 ## Rows added after the reading
 
@@ -181,8 +181,8 @@ the same reason. The counts below describe the reading, not the table.
 
 `lib/Service/Term/TermDefinitions.php` and
 `lib/Service/Term/TermEndRoll.php` are the third and the fourth. Neither existed at
-`16f00124a`: the roll moved out of `lib/Service/TermijnTimerService.php` and the
-definitions out of `lib/Service/TermijnService.php`, both when those classes went
+`16f00124a`: the roll moved out of `lib/Service/TermTimerService.php` and the
+definitions out of `lib/Service/TermService.php`, both when those classes went
 over their complexity ceiling. Each row carries the verdict the file it left
 already carried, because each call is the same call.
 
@@ -201,7 +201,7 @@ Two rows deserve their own sentence.
   art. 1 lengthens a term by moving its end forward; applied to a floor
   counted backwards it would shorten the citizen's inzage, which is the
   opposite of what the Awt is for. The floor stays raw, deliberately.
-- `lib/Service/TermijnService.php` is the one statutory file this change
+- `lib/Service/TermService.php` is the one statutory file this change
   does not fix. It is the file `terms-on-the-engine-calendar` names as its
   motivating defect, and taking it here would edit another lane's open
   change. It is allowlisted with that change as its owner.

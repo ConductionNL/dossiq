@@ -38,7 +38,7 @@ use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -55,12 +55,12 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService            $settings      The register, the case schema and the object service.
-	 * @param TermijnNotificationService $notifications Renders the extension letter and hands it to the sender.
+	 * @param TermNotificationService $notifications Renders the extension letter and hands it to the sender.
 	 * @param LoggerInterface            $logger        Logger.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
-		private readonly TermijnNotificationService $notifications,
+		private readonly TermNotificationService $notifications,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

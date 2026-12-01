@@ -46,7 +46,7 @@ namespace OCA\Dossiq\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 
 /**
@@ -77,11 +77,11 @@ class TermResolution implements TermResolutionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService             $terms        The store of term definitions.
+	 * @param TermService             $terms        The store of term definitions.
 	 * @param TermDeclarationReader|null $declarations Reads the second statutory term a case type picks.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly ?TermDeclarationReader $declarations = null,
 	) {
 	}//end __construct()

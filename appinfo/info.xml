@@ -204,7 +204,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!--
             The daily termijn scan (DailyDeadlineScanJob) is RETIRED: the
             OpenRegister FlowTimerWorker sweep fires the armed termijn
-            timers, and TermijnTimerFiredListener does the domain side.
+            timers, and TermTimerFiredListener does the domain side.
             See openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers.
         -->
         <job>OCA\Dossiq\BackgroundJob\InboundEmailJob</job>
@@ -680,10 +680,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 terminal rows, and never throws: an unreachable engine is a
                 warning plus a failed count, not a broken upgrade. Catch-up
                 rung fires after migration are absorbed by the
-                notificatiesVerstuurd dedup in TermijnTimerFiredListener.
+                notificatiesVerstuurd dedup in TermTimerFiredListener.
                 POST-MIGRATION only: a fresh install has no instances to arm.
             -->
-            <step>OCA\Dossiq\Repair\ArmTermijnEngineTimers</step>
+            <step>OCA\Dossiq\Repair\ArmTermEngineTimers</step>
             <!-- Arms the advice timer of every request open before
                  AdviceDeadlineJob retired, expiring the overdue ones.
                  Supersedes, so a second run arms nothing twice. -->
@@ -700,7 +700,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- one-term-engine (REQ-OTE-08): every case's deadline is written
                  from its statutory term, through the same mirror the term
                  engine uses when a term moves. Cases saved before that carry
-                 the calculated date. Runs after ArmTermijnEngineTimers, under
+                 the calculated date. Runs after ArmTermEngineTimers, under
                  the system identity; idempotent, counted, non-fatal.
                  Post-migration only: a fresh install has no cases. -->
             <step>OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms</step>
@@ -710,7 +710,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  again at the day after the start day, once, marked by
                  timerBreachesAfterLastDay. Counted, non-fatal. Post-migration
                  only: a fresh install has no running terms. -->
-            <step>OCA\Dossiq\Repair\RearmBeslistermijnTimers</step>
+            <step>OCA\Dossiq\Repair\RearmDecisionTermTimers</step>
             <!-- Rewrites stored flows that still name a retired node type
                  (RetiredNodeMap). Post-migration only: a fresh install has
                  no stored flow to rewrite. -->
@@ -982,13 +982,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigrateSubsidieRegelingToCaseType moves existing subsidieRegeling rows
               MigrateAiOversightToHermiq        replays existing audit history
               MigrateCommitteesToDecidiq        raises existing committees; none are seeded
-              ArmTermijnEngineTimers            arms existing TermijnInstances; none exist yet
+              ArmTermEngineTimers            arms existing TermijnInstances; none exist yet
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
               ArmBezwaarArchiveTimers           arms existing bezwaar triggers; none exist yet
               ArmDsoDeadlineTimers              arms existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet
               ReconcileCaseDeadlinesWithTerms   writes existing case deadlines from their terms; none exist yet
-              RearmBeslistermijnTimers          re-arms existing running term timers; none exist yet
+              RearmDecisionTermTimers          re-arms existing running term timers; none exist yet
               RetireOriRegister                 retires a register a fresh install never had
               SupersedeDuplicateSeededCaseTypes supersedes copies earlier seed runs stored; a fresh install has none
               FoldCasePropertiesOntoCase        backfill over existing cases

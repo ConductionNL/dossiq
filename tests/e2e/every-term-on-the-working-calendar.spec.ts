@@ -8,7 +8,7 @@
  * DECISION: given an engine calendar, each service asks it for the day its
  * term lands on. What it cannot prove is that the wiring exists, because it
  * builds every service by hand and hands it the bridge itself. A container
- * that never injects `TermijnTimerService` leaves each site's nullsafe call
+ * that never injects `TermTimerService` leaves each site's nullsafe call
  * unevaluated, every unit assertion still passes, and every statutory date in
  * production stays on the Sunday it was computed onto. Only a real POST
  * through the real app shows that the roll is reached.

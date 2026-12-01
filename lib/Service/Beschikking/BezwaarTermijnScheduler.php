@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Service\Beschikking;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -55,7 +55,7 @@ class BezwaarTermijnScheduler {
 	 *
 	 * @param SettingsService $settingsService The settings/config service.
 	 * @param LoggerInterface $logger The logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; the
+	 * @param TermTimerService|null $timerService The engine calendar bridge; the
 	 *        bezwaartermijn rolls on the administered calendar through it.
 	 *
 	 * @return void
@@ -63,7 +63,7 @@ class BezwaarTermijnScheduler {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 

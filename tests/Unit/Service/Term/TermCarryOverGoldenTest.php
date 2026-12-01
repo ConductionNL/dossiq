@@ -15,8 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -26,7 +26,7 @@ class TermCarryOverGoldenTest extends TestCase {
 
 	private function carryOver(mixed $instances, ?string $timer = 'timer-1', ?array $written = null): TermCarryOver {
 		$calls = &$this->calls;
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			static function (string $caseId) use ($instances): array {
 				if ($instances === 'fail') {
@@ -60,7 +60,7 @@ class TermCarryOverGoldenTest extends TestCase {
 				return null;
 			}
 		);
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('cancelForInstance')->willReturnCallback(
 			static function (string $instanceId, string $reason) use (&$calls): int {
 				$calls[] = ['cancel', $instanceId, $reason];

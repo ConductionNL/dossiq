@@ -26,8 +26,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\InformationRequestService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,9 +50,9 @@ class RequestInformationSuspendsTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * Opschorten and hervatten.
@@ -64,9 +64,9 @@ class RequestInformationSuspendsTest extends TestCase {
 	/**
 	 * The transport.
 	 *
-	 * @var TermijnNotificationService&MockObject
+	 * @var TermNotificationService&MockObject
 	 */
-	private TermijnNotificationService $notifications;
+	private TermNotificationService $notifications;
 
 	/**
 	 * Every event the store was handed.
@@ -81,9 +81,9 @@ class RequestInformationSuspendsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
-		$this->notifications = $this->createMock(TermijnNotificationService::class);
+		$this->notifications = $this->createMock(TermNotificationService::class);
 
 		$this->instances = [
 			array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1']),

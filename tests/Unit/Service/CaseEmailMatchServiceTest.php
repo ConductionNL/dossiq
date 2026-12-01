@@ -43,7 +43,7 @@ use OCA\Dossiq\Service\Email\CaseEmailMatchPreferences;
 use OCA\Dossiq\Service\Email\CaseNumberRecognizer;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCP\Config\IUserConfig;
@@ -611,7 +611,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 			logger: $logger,
 			mergeService: new CaseMergeService(
 				settingsService: $settings,
-				termijnService: $this->createMock(TermijnService::class),
+				termijnService: $this->createMock(TermService::class),
 				store: $mergeStore,
 				rule: $mergeRule,
 				relink: new CaseMergeRelink($mergeRule, $mergeStore),

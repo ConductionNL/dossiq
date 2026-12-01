@@ -73,7 +73,7 @@ class OneDateWritePathTest extends TestCase {
 		'Controller/PayoutCallbackController.php' => 'parseDate',
 		'Service/WOODeadlineService.php' => 'parseIsoDate',
 		'Service/WorkQueueService.php' => 'parseDateOnly',
-		'Service/TermijnTimerService.php' => 'dateOrNull',
+		'Service/TermTimerService.php' => 'dateOrNull',
 		'Service/ProcessMiningService.php' => 'parseDate',
 		'Service/ProcessMining/DwellTimeAnalyzer.php' => 'parseDate',
 		'Service/ProcessMining/ThroughputTrendCalculator.php' => 'parseDate',
@@ -148,7 +148,7 @@ class OneDateWritePathTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const PARSER_ALLOWLIST = [
-		'Repair/ArmTermijnEngineTimers.php::dateOrNull' => 'one-shot repair step arming engine timers; it reads stored values rather'
+		'Repair/ArmTermEngineTimers.php::dateOrNull' => 'one-shot repair step arming engine timers; it reads stored values rather'
 			. ' than writing a case date, and it retires with the repair step itself',
 		'Service/Beschikking/OpenRegisterArchivalAdapter.php::computeDestructionDate' => 'archival retention arithmetic, not a case'
 			. ' date write; belongs to the archival capability and its own change',

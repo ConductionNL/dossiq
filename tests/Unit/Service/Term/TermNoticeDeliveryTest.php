@@ -5,7 +5,7 @@
  *
  * The real path from the detector to the mailer: PauseChaseService (the
  * reminder on a suspended term, run by PauseChaseJob and the engine rung) to
- * TermijnNotificationService to TermNoticeSender, which asks integriq through
+ * TermNotificationService to TermNoticeSender, which asks integriq through
  * dossiq's OptOutGate and mails with the unsubscribe link and headers. Only
  * the integriq listener, the mailer and the database are doubles.
  *
@@ -46,8 +46,8 @@ use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\FakeIntegriqOptOuts;
@@ -205,16 +205,16 @@ class TermNoticeDeliveryTest extends TestCase {
 	 * @param array<string, mixed> $instance The instance.
 	 * @param TermNoticeSender     $sender   The sender.
 	 *
-	 * @return array{0: TermijnNotificationService, 1: TermijnService} The service and its term store.
+	 * @return array{0: TermNotificationService, 1: TermService} The service and its term store.
 	 */
 	private function notifications(array $instance, TermNoticeSender $sender): array {
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(TermService::class);
 		$terms->method('getTermijnInstance')->willReturn($instance);
 		$terms->method('updateTermijnInstance')->willReturnCallback(static fn (string $id, array $patch): array => array_merge(['id' => $id], $patch));
 		$terms->method('recordEvent')->willReturn([]);
 
 		return [
-			new TermijnNotificationService(
+			new TermNotificationService(
 				notices: new TermNoticeSources(termService: $terms, sender: $sender),
 				logger: $this->logger()
 			),
@@ -225,13 +225,13 @@ class TermNoticeDeliveryTest extends TestCase {
 	/**
 	 * The detector: the reminder on a suspended term, as PauseChaseJob runs it.
 	 *
-	 * @param TermijnNotificationService $notifications The real notification service.
-	 * @param TermijnService             $terms         The term store.
+	 * @param TermNotificationService $notifications The real notification service.
+	 * @param TermService             $terms         The term store.
 	 * @param string                     $recipient     The address on the open request.
 	 *
 	 * @return PauseChaseService The service.
 	 */
-	private function chases(TermijnNotificationService $notifications, TermijnService $terms, string $recipient): PauseChaseService {
+	private function chases(TermNotificationService $notifications, TermService $terms, string $recipient): PauseChaseService {
 		$reasons = $this->createMock(PauseReasonReader::class);
 		$reasons->method('caseTypeForCase')->willReturn(['handling' => ['automaticMessages' => [PauseChaseService::TEMPLATE]]]);
 		$reasons->method('reasonsIn')->willReturn(

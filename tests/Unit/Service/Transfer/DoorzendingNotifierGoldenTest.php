@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transfer;
 
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\Transfer\DoorzendingNotifier;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -28,7 +28,7 @@ class DoorzendingNotifierGoldenTest extends TestCase {
 	private int $lookups = 0;
 
 	private function notifier(array $addresses, bool $fail = false): DoorzendingNotifier {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$sent          = &$this->sent;
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			static function (...$args) use (&$sent, $fail): array {

@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -67,13 +67,13 @@ class CasePhaseTermListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param PhaseTermServiceInterface $phases Starting and stopping phase clocks.
-	 * @param TermijnServiceInterface $termService The term instances on a case.
+	 * @param TermServiceInterface $termService The term instances on a case.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly PhaseTermServiceInterface $phases,
-		private readonly TermijnServiceInterface $termService,
+		private readonly TermServiceInterface $termService,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly LoggerInterface $logger,
 	) {

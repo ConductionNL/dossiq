@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Mcp\TermTools;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -47,7 +47,7 @@ class TermToolsTest extends TestCase {
 
 	private CaseAccessGuard&MockObject $guard;
 
-	private TermijnService&MockObject $terms;
+	private TermService&MockObject $terms;
 
 	private DeadlineExtensionService&MockObject $extension;
 
@@ -58,7 +58,7 @@ class TermToolsTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessGuard::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->tools = new TermTools(

@@ -23,8 +23,8 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\InformationRequestService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -180,7 +180,7 @@ class InformationRequestAskFlowTest extends TestCase {
 	 * @return InformationRequestService
 	 */
 	private function service(): InformationRequestService {
-		$termService = $this->createMock(TermijnService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('instancesForCase')->willReturn(
 			[array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1'])]
 		);
@@ -211,7 +211,7 @@ class InformationRequestAskFlowTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (string $template, string $instanceId, string $recipient, array $variables, array $requester = []): array {
 				$this->calls[] = ['send', $template, $instanceId, $recipient, $variables];

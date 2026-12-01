@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ArmTermijnEngineTimers unit tests: the skipped runs, a failed arm, the stored
+ * ArmTermEngineTimers unit tests: the skipped runs, a failed arm, the stored
  * definition lookup and carrying a pause onto the new timer.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Repair\ArmTermijnEngineTimers;
+use OCA\Dossiq\Repair\ArmTermEngineTimers;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,9 +28,9 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
+ * @covers \OCA\Dossiq\Repair\ArmTermEngineTimers
  */
-class ArmTermijnEngineTimersBranchesTest extends TestCase {
+class ArmTermEngineTimersBranchesTest extends TestCase {
 
 	/**
 	 * The settings double.
@@ -42,16 +42,16 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	/**
 	 * The timer service double.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * The term service double.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The logger double.
@@ -74,8 +74,8 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->timers = $this->createMock(TermTimerService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()
@@ -262,10 +262,10 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	/**
 	 * The step over the doubles.
 	 *
-	 * @return ArmTermijnEngineTimers
+	 * @return ArmTermEngineTimers
 	 */
-	private function step(): ArmTermijnEngineTimers {
-		return new ArmTermijnEngineTimers(
+	private function step(): ArmTermEngineTimers {
+		return new ArmTermEngineTimers(
 			settingsService: $this->settings,
 			termService: $this->terms,
 			timerService: $this->timers,

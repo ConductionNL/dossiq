@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for TermijnTimerFiredListener.
+ * Unit tests for TermTimerFiredListener.
  *
  * Drives real engine-shaped FlowTimerFiredEvent objects (via the stubs
  * that mirror the engine's constructor) through the listener against the
@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
@@ -39,7 +39,7 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
@@ -50,11 +50,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\TermijnTimerFiredListener
+ * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
  *
  * @uses \OCA\Dossiq\Service\DeadlineEscalationService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
@@ -64,12 +64,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\Term\DayCount
  */
-class TermijnTimerFiredListenerTest extends TestCase {
+class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
-	private TermijnService $termService;
-	private TermijnTimerFiredListener $listener;
+	private TermService $termService;
+	private TermTimerFiredListener $listener;
 
 	/**
 	 * The logger every listener in this test writes to.
@@ -111,14 +111,14 @@ class TermijnTimerFiredListenerTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->termService = new TermijnService($settings, $logger);
+		$this->termService = new TermService($settings, $logger);
 		// These tests are about the term, not the writer: the account runs the
-		// fire as it comes. TermijnTimerFiredListenerServiceAccountTest covers who writes.
+		// fire as it comes. TermTimerFiredListenerServiceAccountTest covers who writes.
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->logger = $logger;
 		$this->account = $account;
-		$this->listener = new TermijnTimerFiredListener(
+		$this->listener = new TermTimerFiredListener(
 			$this->termService,
 			new DeadlineEscalationService(
 				termService: $this->termService,
@@ -395,7 +395,7 @@ class TermijnTimerFiredListenerTest extends TestCase {
 			'Dossiq termijn: a term whose pause ran out could not be resumed',
 			self::callback(static fn (array $context): bool => $context['error'] === 'store down')
 		);
-		$listener = new TermijnTimerFiredListener(
+		$listener = new TermTimerFiredListener(
 			$this->termService,
 			$this->createMock(DeadlineEscalationService::class),
 			$logger,
@@ -418,10 +418,10 @@ class TermijnTimerFiredListenerTest extends TestCase {
 	 *
 	 * @param CaseObjectReader $cases The case reader.
 	 *
-	 * @return TermijnTimerFiredListener
+	 * @return TermTimerFiredListener
 	 */
-	private function resumingListener(CaseObjectReader $cases): TermijnTimerFiredListener {
-		return new TermijnTimerFiredListener(
+	private function resumingListener(CaseObjectReader $cases): TermTimerFiredListener {
+		return new TermTimerFiredListener(
 			$this->termService,
 			$this->createMock(DeadlineEscalationService::class),
 			$this->logger,

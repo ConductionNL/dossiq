@@ -34,8 +34,8 @@ namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Repair\Support\RepairSchemas;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -49,7 +49,7 @@ use Throwable;
  *
  * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
  */
-class RearmBeslistermijnTimers implements IRepairStep {
+class RearmDecisionTermTimers implements IRepairStep {
 	use RunsUnderSystemIdentity;
 	use SearchesObjects;
 
@@ -68,15 +68,15 @@ class RearmBeslistermijnTimers implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface     $settingsService Settings and ObjectService access.
-	 * @param TermijnServiceInterface      $termService     Writes the new timer id and the mark.
-	 * @param TermijnTimerServiceInterface $timerService    Cancels and arms the engine timer.
+	 * @param TermServiceInterface      $termService     Writes the new timer id and the mark.
+	 * @param TermTimerServiceInterface $timerService    Cancels and arms the engine timer.
 	 * @param CaseDeadlineMirrorInterface  $mirror          Which terms are statutory.
 	 * @param LoggerInterface     $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly TermijnServiceInterface $termService,
-		private readonly TermijnTimerServiceInterface $timerService,
+		private readonly TermServiceInterface $termService,
+		private readonly TermTimerServiceInterface $timerService,
 		private readonly CaseDeadlineMirrorInterface $mirror,
 		private readonly LoggerInterface $logger,
 	) {

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermRearm;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -23,7 +23,7 @@ use RuntimeException;
 
 class TermRearmGoldenTest extends TestCase {
 
-	private TermijnService&MockObject $terms;
+	private TermService&MockObject $terms;
 
 	private object $objects;
 
@@ -53,7 +53,7 @@ class TermRearmGoldenTest extends TestCase {
 			}
 		};
 
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$calls       = &$this->calls;
 		$runningFor  = &$this->runningFor;
 		$this->terms->method('instancesForCase')->willReturnCallback(
@@ -71,7 +71,7 @@ class TermRearmGoldenTest extends TestCase {
 			static function (string $caseId, string $caseType, $startDate = null) use (&$calls): array {
 				$calls[] = ['create', $caseId, $caseType, $startDate];
 				if ($caseId === 'case-fail') {
-					throw new NoTermijnDefinitieException('no definition');
+					throw new NoTermDefinitionException('no definition');
 				}
 
 				return ($caseId === 'case-noid') ? [] : ['id' => 'new-' . count($calls), 'endDateCalculated' => '2026-08-24'];

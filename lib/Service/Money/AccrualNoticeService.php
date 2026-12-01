@@ -39,8 +39,8 @@ use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaWriter;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -72,16 +72,16 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service.
-	 * @param TermijnService $termService TermijnService.
+	 * @param TermService $termService TermService.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; the
+	 * @param TermTimerService|null $timerService The engine calendar bridge; the
 	 *        grace period lands on a day the administered calendar works.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 

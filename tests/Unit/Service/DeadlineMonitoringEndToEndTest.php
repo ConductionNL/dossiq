@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Term\TermNoticeSources;
 use DateTimeImmutable;
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
@@ -43,8 +43,8 @@ use OCA\Dossiq\Service\Money\AccruingAmountSettler;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -61,15 +61,15 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 	private SettingsService $settings;
-	private TermijnService $termService;
+	private TermService $termService;
 	private DeadlinePauseService $pauseService;
 	private DeadlineExtensionService $extService;
 	private AccrualNoticeService $ingService;
 	private AccruingAmountSettler $settler;
 	private PayoutService $outService;
 	private AmountObjectionService $bezService;
-	private TermijnNotificationService $notifService;
-	private TermijnTimerFiredListener $firedListener;
+	private TermNotificationService $notifService;
+	private TermTimerFiredListener $firedListener;
 
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
@@ -92,14 +92,14 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		$this->settings = $settings;
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->termService = new TermijnService($settings, $logger);
+		$this->termService = new TermService($settings, $logger);
 		$this->pauseService = new DeadlinePauseService($this->termService);
 		$this->extService = new DeadlineExtensionService(termService: $this->termService, dates: $this->caseDates());
 		$this->ingService = new AccrualNoticeService($settings, $this->termService, $logger);
 		$this->settler = new AccruingAmountSettler(settingsService: $settings, dates: $this->caseDates());
 		$this->outService = new PayoutService(settingsService: $settings, dates: $this->caseDates());
 		$this->bezService = new AmountObjectionService($settings, $this->termService, $logger);
-		$this->notifService = new TermijnNotificationService(
+		$this->notifService = new TermNotificationService(
 			notices: new TermNoticeSources(
 				termService: $this->termService,
 				sender: $this->createMock(originalClassName: TermNoticeSender::class),
@@ -109,10 +109,10 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		// The retired daily scan's role is now split: the engine sweep
 		// fires the armed timers, and this listener does the domain side.
 		// These tests are about the term, not the writer: the account runs the
-		// fire as it comes. TermijnTimerFiredListenerServiceAccountTest covers who writes.
+		// fire as it comes. TermTimerFiredListenerServiceAccountTest covers who writes.
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-		$this->firedListener = new TermijnTimerFiredListener(
+		$this->firedListener = new TermTimerFiredListener(
 			$this->termService,
 			new DeadlineEscalationService(
 				termService: $this->termService,

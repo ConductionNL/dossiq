@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -88,7 +88,7 @@ class SubsidieService implements SubsidieServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param CofinancieringValidator $cofinanciering Whether the budget adds up
 	 *        (REQ-SUB-008). Defaulted rather than required: this service is
@@ -99,7 +99,7 @@ class SubsidieService implements SubsidieServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly CofinancieringValidator $cofinanciering = new CofinancieringValidator(),
 	) {
 	}//end __construct()

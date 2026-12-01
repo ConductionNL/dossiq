@@ -33,7 +33,7 @@ use OCA\Shillinq\Event\PayableCancelRequestedEvent;
 use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Money\AmountObjectionService
  *
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Money\PayoutService
  * @uses \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\PayoutRequester
@@ -80,7 +80,7 @@ class AmountObjectionServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new AmountObjectionService(
 			$settings,
-			new TermijnService($settings, $logger),
+			new TermService($settings, $logger),
 			$logger
 		);
 
@@ -184,7 +184,7 @@ class AmountObjectionServiceTest extends TestCase {
 			'status' => 'voorbereid',
 		]);
 
-		return new AmountObjectionService($this->settings, new TermijnService($this->settings, $logger), $logger, $payouts);
+		return new AmountObjectionService($this->settings, new TermService($this->settings, $logger), $logger, $payouts);
 	}//end withFinance()
 
 	/**
@@ -219,7 +219,7 @@ class AmountObjectionServiceTest extends TestCase {
 		$requester = new PayoutRequester(dispatcher: $dispatcher);
 		$service = new AmountObjectionService(
 			$this->settings,
-			new TermijnService($this->settings, $logger),
+			new TermService($this->settings, $logger),
 			$logger,
 			new PayoutService(settingsService: $this->settings, dates: $this->caseDates(), payouts: $requester),
 			new PayoutReader(dispatcher: $dispatcher),
@@ -295,7 +295,7 @@ class AmountObjectionServiceTest extends TestCase {
 		$bare->method('getObjectService')->willReturn($this->objects);
 		$bare->method('getConfigValue')->willReturn('');
 		$logger  = $this->createMock(LoggerInterface::class);
-		$service = new AmountObjectionService($bare, new TermijnService($bare, $logger), $logger);
+		$service = new AmountObjectionService($bare, new TermService($bare, $logger), $logger);
 		foreach ([fn () => $service->registerObjection('b-1', 'a', 'b'), fn () => $service->resolveObjection('b-1', 1, 'a')] as $call) {
 			try {
 				$call();

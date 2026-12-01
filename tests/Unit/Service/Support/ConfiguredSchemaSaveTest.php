@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\Mandaat\MandaatRepository;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -103,7 +103,7 @@ final class ConfiguredSchemaSaveTest extends TestCase {
 		$service = new MandaatEscalatieService(settingsService: $settings, logger: $logger);
 		$method  = 'save';
 		if ($which === 'accrual') {
-			$service = new AccrualNoticeService(settingsService: $settings, termService: $this->createMock(TermijnService::class), logger: $logger);
+			$service = new AccrualNoticeService(settingsService: $settings, termService: $this->createMock(TermService::class), logger: $logger);
 			$method  = 'saveSchema';
 		}
 

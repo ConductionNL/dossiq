@@ -45,8 +45,8 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
@@ -139,7 +139,7 @@ class AcknowledgementCaseStore {
  * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnNotificationService
+ * @uses \OCA\Dossiq\Service\TermNotificationService
  * @uses \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Term\TermLetters
  * @uses \OCA\Dossiq\Service\Term\TermLetter
@@ -233,12 +233,12 @@ class AcknowledgementDutyTest extends TestCase {
 			static fn (mixed $value): string => (string)$value
 		);
 
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturnCallback(fn (): ?array => $this->term);
 
 		// The sender reads the same term back by its id, the way production does,
 		// so a term whose case link is a UUID reaches the letter the way it does live.
-		$noticeTerms = $this->createMock(originalClassName: TermijnService::class);
+		$noticeTerms = $this->createMock(originalClassName: TermService::class);
 		$noticeTerms->method('getTermijnInstance')->willReturnCallback(fn (): ?array => $this->term);
 
 		return new AcknowledgementService(
@@ -254,7 +254,7 @@ class AcknowledgementDutyTest extends TestCase {
 			),
 			terms: new AcknowledgementTerms(
 				termService: $terms,
-				notifications: new TermijnNotificationService(
+				notifications: new TermNotificationService(
 					notices: new TermNoticeSources(termService: $noticeTerms, sender: ($sender ?? $this->sentNotices())),
 					logger: $logger,
 					requester: ($requester ?? new RequesterNoticeSender(

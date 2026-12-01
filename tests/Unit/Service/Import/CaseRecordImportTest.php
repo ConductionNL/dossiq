@@ -27,8 +27,8 @@ use OCA\Dossiq\Service\Import\RecordImportSteps;
 use DateTime;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Import\CaseRecordImport;
@@ -272,10 +272,10 @@ class CaseRecordImportTest extends TestCase {
 	 *
 	 * @param InMemoryRegister $store The store the cases are in.
 	 *
-	 * @return TermijnService
+	 * @return TermService
 	 */
-	private function terms(InMemoryRegister $store): TermijnService {
-		$terms = $this->createMock(TermijnService::class);
+	private function terms(InMemoryRegister $store): TermService {
+		$terms = $this->createMock(TermService::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			function (string $caseId) use ($store): array {
 				$case = $store->row('case', $caseId);
@@ -323,10 +323,10 @@ class CaseRecordImportTest extends TestCase {
 	/**
 	 * The timer service, recording what it was asked.
 	 *
-	 * @return TermijnTimerService
+	 * @return TermTimerService
 	 */
-	private function timers(): TermijnTimerService {
-		$timers = $this->createMock(TermijnTimerService::class);
+	private function timers(): TermTimerService {
+		$timers = $this->createMock(TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance): ?string {
 				if ($this->engine === false) {

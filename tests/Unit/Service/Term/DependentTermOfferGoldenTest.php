@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,9 +49,9 @@ class DependentTermOfferGoldenTest extends TestCase {
 	/**
 	 * Term instances.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The one way a term moves.
@@ -82,7 +82,7 @@ class DependentTermOfferGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store     = $this->createMock(CaseRelationStore::class);
-		$this->terms     = $this->createMock(TermijnService::class);
+		$this->terms     = $this->createMock(TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->tasks     = $this->createMock(EngineTaskGateway::class);
 		$this->logged    = [];

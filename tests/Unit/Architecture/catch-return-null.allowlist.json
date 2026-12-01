@@ -27,7 +27,7 @@
     "The refusal class is deliberately absent: a site where a rule said no is converted to a RefusedException and leaves this file (REQ-QG-CRN-2). Four left it on 2026-09-13, all four in the guard-resolver class hydra gate 8 exists for. Any entry below may turn out to be a refusal when someone reads it; that is what the next batch is for.",
     "The proposal measured 47 sites over a three-LINE window. This instrument counts three STATEMENTS, because a multi-line logger call in front of the return is the same shape and a line window cannot see it. The same tree reads 90 by lines and 203 by statements.",
     "Merging development on 2026-09-14 brought new sites with it, and moved one. #2719 added `Substitution/HumaniqLeaveReader::readLeave#1`. #2732 split `Flow/CaseFlowActions` and added `Flow/PlannedSeriesLedger::optional#1`, `::plannedFlows#1` and `::rowsOf#1`, which is also where `CaseFlowActions::plannedFlows` went, so that entry is removed here rather than kept. The ceiling went 203 to 206 for those four sites and nothing else.",
-    "2026-09-14, openspec/changes/one-date-write-path: three nulling date parsers left lib/ (CaseEnricher::normaliseDate, TermijnTimerService::dateOrNull, WorkQueueService::parseDateOnly) and three CaseDateNormaliser sites arrived, two zone-resolution degradations and one read-path reader. The ceiling is unchanged at 206; every write path refuses now instead of answering null.",
+    "2026-09-14, openspec/changes/one-date-write-path: three nulling date parsers left lib/ (CaseEnricher::normaliseDate, TermTimerService::dateOrNull, WorkQueueService::parseDateOnly) and three CaseDateNormaliser sites arrived, two zone-resolution degradations and one read-path reader. The ceiling is unchanged at 206; every write path refuses now instead of answering null.",
     "2026-09-14, openspec/changes/archive/2026-11-24-inbound-mail-filters: nine sites arrived with the mail intake path. Eight are degradations of an OPTIONAL app, Nextcloud Mail, which is absent on most instances and whose service, account, attachment, folder and event readers each log at warning and answer the documented empty value; the ninth is the read-miss on an intake log entry. The ceiling went 206 to 215 for those nine and nothing else.",
     "2026-09-14, openspec/changes/case-grants-name-their-source: four sites arrived with OpenRegisterGrantsGateway, the one place dossiq asks OpenRegister who may do what on a case. All four are degradations of an app that may be absent or may predate openregister#3726, and each logs at warning naming what was absent. The null is load-bearing rather than tolerated: the caller reads null as \"carry on\" and false as \"OpenRegister refused\", and collapsing the two would lock every handler out of every case on an instance that has not upgraded. The ceiling went 215 to 219 for those four and nothing else.",
     "2026-09-15, openspec/changes/handing-a-case-over: four sites arrived with the internal handover. All four read something and answer the documented empty list when the read cannot be made: three are degradations of OpenRegister being absent or unconfigured and each logs at warning naming what it was reading, and the fourth is a read miss on a case. None is a refusal: every rule this change enforces throws RefusedException and is translated by the controller, which is why the handover's own refusals (an unresolvable team, a settled handover, an unreadable case) are nowhere on this list. The ceiling went 219 to 223 for those four and nothing else.",
@@ -1218,7 +1218,7 @@
       "method": "workingDayEnd",
       "occurrence": 1,
       "class": "degradation",
-      "reason": "`workingDayEnd()`, the working-day branch of `endAfter()`, answers `return null` when the organisation calendar refuses a working-day end date; the catch logs at warning. Null is deliberately NOT a date: `TermijnService::endDateFor()` reads it as \"the calendar did not answer\", logs that the term is SHORTER than it is owed, and counts calendar days, which is the documented D-2 degradation."
+      "reason": "`workingDayEnd()`, the working-day branch of `endAfter()`, answers `return null` when the organisation calendar refuses a working-day end date; the catch logs at warning. Null is deliberately NOT a date: `TermService::endDateFor()` reads it as \"the calendar did not answer\", logs that the term is SHORTER than it is owed, and counts calendar days, which is the documented D-2 degradation."
     },
     {
       "file": "lib/Service/Term/WorkingDayRoll.php",
@@ -1253,35 +1253,35 @@
       "method": "allActiveFor",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`allActiveFor()` answers `return []` when the read fails; the catch logs at warning (\"TermDefinitions.allActiveFor lookup failed\"), so a failed read and a case type with no definition are the same answer. It was `TermijnService::definitionsFor()` until the definitions got their own class, and `getTermijnDefinitie#1` before that. The entry moved with the catch each time rather than being added, so the ceiling does not rise for a catch that already existed."
+      "reason": "`allActiveFor()` answers `return []` when the read fails; the catch logs at warning (\"TermDefinitions.allActiveFor lookup failed\"), so a failed read and a case type with no definition are the same answer. It was `TermService::definitionsFor()` until the definitions got their own class, and `getTermijnDefinitie#1` before that. The entry moved with the catch each time rather than being added, so the ceiling does not rise for a catch that already existed."
     },
     {
       "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "read",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`read()` answers `return null` when the lookup fails; the catch logs at warning (\"TermInstanceStore.read failed\"), so a failed lookup and an absent record are the same answer. It was `TermijnService::getTermijnInstance()` until the term instance store was split out; the entry moved with the catch rather than being added."
+      "reason": "`read()` answers `return null` when the lookup fails; the catch logs at warning (\"TermInstanceStore.read failed\"), so a failed lookup and an absent record are the same answer. It was `TermService::getTermijnInstance()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "latestForCase",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`latestForCase()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermijnService::getTermijnInstanceForZaak()` until the term instance store was split out; the entry moved with the catch rather than being added."
+      "reason": "`latestForCase()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermService::getTermijnInstanceForZaak()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "save",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`save()` answers `return null` when the write fails; the catch logs at error (\"TermInstanceStore persist failed\"), so a refused write and an absent record are the same answer. It was `TermijnService::save()` until the term instance store was split out; the entry moved with the catch rather than being added."
+      "reason": "`save()` answers `return null` when the write fails; the catch logs at error (\"TermInstanceStore persist failed\"), so a refused write and an absent record are the same answer. It was `TermService::save()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Term/EngineTimerCalls.php",
       "method": "arm",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermijnTimerService::arm()` until the engine timer calls were split out; the entry moved with the catch rather than being added."
+      "reason": "`arm()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermTimerService::arm()` until the engine timer calls were split out; the entry moved with the catch rather than being added."
     },
     {
       "file": "lib/Service/Transfer/InternalHandover.php",

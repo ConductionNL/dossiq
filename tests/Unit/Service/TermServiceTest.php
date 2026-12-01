@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for TermijnService.
+ * Unit tests for TermService.
  *
  * Drives termijn instance creation, definition version resolution,
  * completion, and error handling against an in-memory ObjectService fake.
@@ -29,24 +29,24 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\TermijnService
+ * @covers \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\TermKind
  */
-class TermijnServiceTest extends TestCase {
+class TermServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 
-	private TermijnService $service;
+	private TermService $service;
 
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
@@ -64,7 +64,7 @@ class TermijnServiceTest extends TestCase {
 			},
 		);
 
-		$this->service = new TermijnService($settings, $this->createMock(LoggerInterface::class));
+		$this->service = new TermService($settings, $this->createMock(LoggerInterface::class));
 
 		// Seed two definitions: omgevingsvergunning 56d (active) + Wmo 42d (active).
 		$this->objects->seed('deadlineDefinition',
@@ -131,7 +131,7 @@ class TermijnServiceTest extends TestCase {
 		);
 		$l10n = $this->createMock(originalClassName: \OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'EN: '.$text);
-		$service = new TermijnService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class), l10n: $l10n);
+		$service = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class), l10n: $l10n);
 
 		$service->createTermijnInstance(
 			caseId: 'Z/2026/127',
@@ -192,7 +192,7 @@ class TermijnServiceTest extends TestCase {
 				};
 			},
 		);
-		$service = new TermijnService($settings, $this->createMock(LoggerInterface::class));
+		$service = new TermService($settings, $this->createMock(LoggerInterface::class));
 
 		$resolved = $service->getTermijnDefinitie('omgevingsvergunning-regulier');
 		self::assertNotNull($resolved);
@@ -295,7 +295,7 @@ class TermijnServiceTest extends TestCase {
 				};
 			},
 		);
-		$freshService = new TermijnService($settings, $this->createMock(LoggerInterface::class));
+		$freshService = new TermService($settings, $this->createMock(LoggerInterface::class));
 
 		$fresh = $freshService->createTermijnInstance(
 			'Z/2026/301',
@@ -309,9 +309,9 @@ class TermijnServiceTest extends TestCase {
 	/**
 	 * A service whose saves bring the case in line (REQ-OTE-01).
 	 *
-	 * @return TermijnService The service, writing case deadlines through the mirror.
+	 * @return TermService The service, writing case deadlines through the mirror.
 	 */
-	private function mirroringService(): TermijnService {
+	private function mirroringService(): TermService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -326,7 +326,7 @@ class TermijnServiceTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new TermijnService(
+		return new TermService(
 			settingsService: $settings,
 			logger: $logger,
 			mirror: new CaseDeadlineMirror(

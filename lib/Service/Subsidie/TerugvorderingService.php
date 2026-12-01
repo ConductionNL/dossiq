@@ -32,7 +32,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DayCount;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
@@ -70,14 +70,14 @@ class TerugvorderingService {
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly DayCount $days = new DayCount(),
 	) {
 	}//end __construct()

@@ -30,8 +30,8 @@ use OCA\Dossiq\Service\Pause\PauseChaseSources;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -59,16 +59,16 @@ class PauseChaseServiceSweepTest extends TestCase {
 	/**
 	 * The term store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The one outbound route a citizen letter leaves by.
 	 *
-	 * @var TermijnNotificationService&MockObject
+	 * @var TermNotificationService&MockObject
 	 */
-	private TermijnNotificationService $notifications;
+	private TermNotificationService $notifications;
 
 	/**
 	 * The one log a handler reads.
@@ -118,8 +118,8 @@ class PauseChaseServiceSweepTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
-		$this->notifications = $this->createMock(TermijnNotificationService::class);
+		$this->termService = $this->createMock(TermService::class);
+		$this->notifications = $this->createMock(TermNotificationService::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekService::class);

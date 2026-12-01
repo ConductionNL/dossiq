@@ -89,21 +89,21 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
-| `AppInfo/Registrar/TermijnTimerRegistrar.php` | 78 | Registers the engine timer fired-listener. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `AppInfo/Registrar/TermTimerRegistrar.php` | 78 | Registers the engine timer fired-listener. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `BackgroundJob/WOODeadlineCheckJob.php` | 246 | Daily timed job that checks WOO case deadlines and emits T-7 warnings. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Controller/TermijnController.php` | 398 | REST surface for TermijnInstance lifecycle. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Controller/TermijnDefinitieController.php` | 214 | Admin CRUD for TermijnDefinities. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Exception/NoTermijnDefinitieException.php` | 45 | No active TermijnDefinitie matches a case type (REQ-TERM-001-A). | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Exception/NoTermDefinitionException.php` | 45 | No active TermijnDefinitie matches a case type (REQ-TERM-001-A). | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Lifecycle/BezwaarDeadlineGuard.php` | 99 | Allows the bezwaar `beslissen` transition only while the statutory decision deadline (AWB art. 7:10) has not been exceeded. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/BezwaarArchiveTimerFiredListener.php` | 112 | Turns a bezwaartermijn breach into the archive or the switch-off. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/BezwaarArchiveTimerListener.php` | 103 | Syncs the bezwaartermijn timer on every save that moved its dates or switch. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/DsoDeadlineTimerFiredListener.php` | 143 | Turns a DSO term rung into the notification or the overdue marker. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/DsoDeadlineTimerListener.php` | 109 | Syncs the DSO timer on every case save that moved its status or deadline. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Listener/TermijnTimerFiredListener.php` | 383 | Maps engine rung fires onto the AWB termijn domain actions. service account's refusal: a fire from cron writes as that account or not at... | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Listener/TermTimerFiredListener.php` | 383 | Maps engine rung fires onto the AWB termijn domain actions. service account's refusal: a fire from cron writes as that account or not at... | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmBezwaarArchiveTimers.php` | 158 | Syncs the timer of every active bezwaar trigger once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmDsoDeadlineTimers.php` | 150 | Syncs the timer of every open DSO case once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Repair/ArmTermijnEngineTimers.php` | 270 | Arms engine timers for existing in-flight TermijnInstances. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Repair/RearmBeslistermijnTimers.php` | 233 | Re-arms every running beslistermijn timer once, so it breaches the day after the last day. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Repair/ArmTermEngineTimers.php` | 270 | Arms engine timers for existing in-flight TermijnInstances. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Repair/RearmDecisionTermTimers.php` | 233 | Re-arms every running beslistermijn timer once, so it breaches the day after the last day. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Beschikking/BezwaarArchiveTimer.php` | 272 | Keeps one engine timer per active bezwaar trigger in step with the trigger. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Beschikking/BezwaarTermijnScheduler.php` | 160 | Computes and schedules the Awb 6:7 bezwaartermijn of a beschikking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Dso/DsoDeadlineActs.php` | 188 | Notifies the assignee and marks an overdue DSO case. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
@@ -118,9 +118,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Term/TermNoticeSender.php` | 401 | Mails one term notice, once, if integriq allows it. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Term/TermRearm.php` | 367 | Re-arming a case's running terms against another case type's definition. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Term/WorkingDayRoll.php` | 496 | Rolls a date to the next ordinary day, on the engine's calendar. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Service/TermijnNotificationService.php` | 244 | Burger notification template renderer + dispatcher. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
-| `Service/TermijnService.php` | 534 | Server-authoritative TermijnInstance lifecycle. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Service/TermijnTimerService.php` | 698 | Arms, suspends, resumes, extends and cancels engine timers for AWB terms. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Service/TermNotificationService.php` | 244 | Burger notification template renderer + dispatcher. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
+| `Service/TermService.php` | 534 | Server-authoritative TermijnInstance lifecycle. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Service/TermTimerService.php` | 698 | Arms, suspends, resumes, extends and cancels engine timers for AWB terms. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/WOODeadlineService.php` | 370 | Service for WOO-mandated deadline calculation and tracking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Woo/WooDecisionNotice.php` | 160 | Tells the resident that the decision on their Woo request is published. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
 

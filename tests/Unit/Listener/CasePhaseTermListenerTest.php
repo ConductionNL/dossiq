@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\CasePhaseTermListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\PhaseTermService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
@@ -54,9 +54,9 @@ class CasePhaseTermListenerTest extends TestCase {
 	/**
 	 * The term service.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The logger.
@@ -72,7 +72,7 @@ class CasePhaseTermListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->phases = $this->createMock(PhaseTermService::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 

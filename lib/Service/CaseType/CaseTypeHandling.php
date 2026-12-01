@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
  * the handler came from `defaultAssignee`, read separately in
  * ZgwZrcRulesService and Email\UnmatchedMailIntake; the acknowledgement mail
  * was decided in CaseTypeAcknowledgement and the termijn mails in
- * TermijnNotificationService, from a hardcoded list. An administrator changing
+ * TermNotificationService, from a hardcoded list. An administrator changing
  * the handling group therefore had to find four screens, and one of the four
  * kept the old answer.
  *
@@ -80,7 +80,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	/**
 	 * The messages that may be named in `automaticMessages`.
 	 *
-	 * Mirrors {@see \OCA\Dossiq\Service\TermijnNotificationService::TEMPLATES},
+	 * Mirrors {@see \OCA\Dossiq\Service\TermNotificationService::TEMPLATES},
 	 * which is the sender, and the fragment's enum, which is the authoring
 	 * surface. Three copies of one vocabulary is one too many, so the test
 	 * asserts the two PHP lists are equal rather than trusting they are.

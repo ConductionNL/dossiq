@@ -5,7 +5,7 @@
  *
  * Cron has no user, so OpenRegister refused the case write as Anonymous: the
  * mail went out and the duty never read met. These tests drive the REAL job
- * and the REAL AcknowledgementService, CaseFieldWriter and TermijnService into
+ * and the REAL AcknowledgementService, CaseFieldWriter and TermService into
  * a register that refuses a write from nobody and records who wrote.
  *
  * Mocked, because none of them writes to OpenRegister: the case type lookups
@@ -44,8 +44,8 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
@@ -77,8 +77,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
- * @uses \OCA\Dossiq\Service\TermijnNotificationService
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermNotificationService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\TermLetters
@@ -255,7 +255,7 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 			$sender = $realSender;
 		}
 
-		$terms = new TermijnService(settingsService: $settings, logger: new NullLogger());
+		$terms = new TermService(settingsService: $settings, logger: new NullLogger());
 
 		$acknowledgement = new AcknowledgementService(
 			cases: new AcknowledgementCaseRecord(
@@ -270,7 +270,7 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 			),
 			terms: new AcknowledgementTerms(
 				termService: $terms,
-				notifications: new TermijnNotificationService(
+				notifications: new TermNotificationService(
 					notices: new TermNoticeSources(termService: $terms, sender: $sender),
 					logger: new NullLogger(),
 					requester: new RequesterNoticeSender(email: $sender, settings: $settings, writer: new CaseFieldWriter()),

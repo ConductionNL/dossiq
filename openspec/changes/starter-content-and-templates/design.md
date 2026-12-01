@@ -23,7 +23,7 @@ reachable.
 C-configuration-3 is a matrix hole because the behaviour exists and is
 scattered. The default group is read in the routing strategies, the
 default handler in `CaseTypeReader`, the mails in
-`TermijnNotificationService`, the intake screen in the manifest.
+`TermNotificationService`, the intake screen in the manifest.
 
 The switches move onto `caseType` as one declared block and every reader
 reads that block. Nothing else changes behaviour. A switch with no reader

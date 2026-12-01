@@ -23,7 +23,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -66,9 +66,9 @@ class CaseLifecycleServiceTest extends TestCase {
 	/**
 	 * The statutory-term instances.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * Opschorten / hervatten.
@@ -130,7 +130,7 @@ class CaseLifecycleServiceTest extends TestCase {
 		);
 		$this->caseTypes->method('statusBelongsTo')->willReturn(true);
 
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(TermService::class);
 		$this->termService->method('getTermijnInstanceForZaak')->willReturn(null);
 		$this->pauseService = $this->createMock(DeadlinePauseService::class);
 		$this->extensionService = $this->createMock(DeadlineExtensionService::class);
@@ -238,7 +238,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendPausesTheStatutoryClockWhenThereIsOne(): void {
-		$termService = $this->createMock(TermijnService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -493,7 +493,7 @@ class CaseLifecycleServiceTest extends TestCase {
 			return ['id' => 'ti-1', 'endDateCurrent' => $end];
 		};
 
-		$termService = $this->createMock(TermijnService::class);
+		$termService = $this->createMock(TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);

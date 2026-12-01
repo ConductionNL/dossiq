@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the ArmTermijnEngineTimers repair step.
+ * Unit tests for the ArmTermEngineTimers repair step.
  *
  * Migration onto engine timers (REQ-TOT-006): in-flight instances are
  * armed at their CURRENT deadline, paused rows are suspended right after
@@ -29,10 +29,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\ArmTermijnEngineTimers;
+use OCA\Dossiq\Repair\ArmTermEngineTimers;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use OCP\Migration\IOutput;
@@ -41,11 +41,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
+ * @covers \OCA\Dossiq\Repair\ArmTermEngineTimers
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
@@ -55,12 +55,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\TermTimerFields
  * @uses \OCA\Dossiq\Service\TimerArmRun
  */
-class ArmTermijnEngineTimersTest extends TestCase {
+class ArmTermEngineTimersTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
 	private FlowTimerEngineFake $engine;
-	private ArmTermijnEngineTimers $step;
+	private ArmTermEngineTimers $step;
 
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
@@ -69,7 +69,7 @@ class ArmTermijnEngineTimersTest extends TestCase {
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')
-			->with(TermijnTimerService::ENGINE_CLASS)
+			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn($this->engine);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -84,11 +84,11 @@ class ArmTermijnEngineTimersTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$termService = new TermijnService($settings, $logger);
-		$this->step = new ArmTermijnEngineTimers(
+		$termService = new TermService($settings, $logger);
+		$this->step = new ArmTermEngineTimers(
 			$settings,
 			$termService,
-			new TermijnTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates()),
+			new TermTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates()),
 			$logger
 		);
 

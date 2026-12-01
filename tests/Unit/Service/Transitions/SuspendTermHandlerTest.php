@@ -15,7 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Transitions\SuspendTermHandler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 
 class SuspendTermHandlerTest extends TestCase {
 
-	private TermijnService&MockObject $terms;
+	private TermService&MockObject $terms;
 
 	private DeadlinePauseService&MockObject $pauses;
 
@@ -31,7 +31,7 @@ class SuspendTermHandlerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(TermService::class);
 		$this->pauses = $this->createMock(DeadlinePauseService::class);
 		$this->handler = new SuspendTermHandler($this->terms, $this->pauses, $this->createMock(LoggerInterface::class));
 	}//end setUp()

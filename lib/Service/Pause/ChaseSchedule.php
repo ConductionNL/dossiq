@@ -61,7 +61,7 @@ class ChaseSchedule {
 	 * Constructor.
 	 *
 	 * @param WorkingDayCalculator $calendar The working-day walk. The engine's calendar
-	 *        answers a term END date through TermijnTimerService; a reminder is not a
+	 *        answers a term END date through TermTimerService; a reminder is not a
 	 *        term end and no citizen is held to it, so the app calendar is enough and
 	 *        the schedule stays pure.
 	 * @param CaseDateNormaliser $dates The one rule for what a stored date means. A

@@ -201,7 +201,7 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testATermEndingInAWeekendRunsToTheNextWorkingDay(): void {
 		// 2026-11-07 plus 42 days is Saturday 2026-12-19.
-		$timer = $this->createMock(\OCA\Dossiq\Service\TermijnTimerService::class);
+		$timer = $this->createMock(\OCA\Dossiq\Service\TermTimerService::class);
 		$timer->expects($this->atLeastOnce())
 			->method('rollTermEndFor')
 			->with($this->callback(static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-19'))

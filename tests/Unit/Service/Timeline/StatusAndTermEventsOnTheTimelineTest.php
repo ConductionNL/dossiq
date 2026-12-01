@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
@@ -91,7 +91,7 @@ interface StatusStoreObjectServiceStub {
  * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
  *
  * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
  * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
  * @uses \OCA\Dossiq\Service\CaseTypeResolver
@@ -553,11 +553,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 	}//end statusStore()
 
 	/**
-	 * A TermijnService over one seeded, running statutory term.
+	 * A TermService over one seeded, running statutory term.
 	 *
-	 * @return TermijnService The service under test.
+	 * @return TermService The service under test.
 	 */
-	private function termService(): TermijnService {
+	private function termService(): TermService {
 		$objects = new FakeTermijnStore();
 		$objects->seed(
 			'deadlineInstance',
@@ -582,6 +582,6 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 			][$key] ?? '')
 		);
 
-		return new TermijnService($settings, new NullLogger(), null, new TermEventEntry($this->timeline));
+		return new TermService($settings, new NullLogger(), null, new TermEventEntry($this->timeline));
 	}//end termService()
 }//end class

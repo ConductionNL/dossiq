@@ -40,8 +40,8 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
@@ -306,7 +306,7 @@ class RemedyTermBindingTest extends TestCase {
 		$today = new DateTimeImmutable('2026-10-21');
 		$sent = $today->modify('-50 days');
 
-		$termService = $this->createMock(originalClassName: TermijnService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			[
 				'id' => 'term-remedy',
@@ -321,7 +321,7 @@ class RemedyTermBindingTest extends TestCase {
 			sources: new CaseTermSources(
 				termService: $termService,
 				declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-				timers: $this->createMock(originalClassName: TermijnTimerService::class),
+				timers: $this->createMock(originalClassName: TermTimerService::class),
 			),
 			logger: new NullLogger(),
 		);
