@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTransitionWriter;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,9 +40,9 @@ use PHPUnit\Framework\TestCase;
 class AdviceTransitionWriterTest extends TestCase {
 
 	/**
-	 * @var BezwaarAuditTrail&MockObject
+	 * @var ObjectionAuditTrail&MockObject
 	 */
-	private BezwaarAuditTrail&MockObject $auditTrail;
+	private ObjectionAuditTrail&MockObject $auditTrail;
 
 	/**
 	 * Set up the trail.
@@ -51,7 +51,7 @@ class AdviceTransitionWriterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrail = $this->createMock(originalClassName: BezwaarAuditTrail::class);
+		$this->auditTrail = $this->createMock(originalClassName: ObjectionAuditTrail::class);
 	}//end setUp()
 
 	/**

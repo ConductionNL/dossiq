@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BezwaarHearingController;
-use OCA\Dossiq\Service\Bezwaar\HearingService;
+use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
@@ -46,10 +46,10 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Controller\BezwaarHearingController
  * @uses \OCA\Dossiq\Service\Archival\ReadsConfiguredRows
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingMinutesRecorder
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingSchedulePlanner
- * @uses \OCA\Dossiq\Service\Bezwaar\HearingService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\HearingMinutesRecorder
+ * @uses \OCA\Dossiq\Service\Objection\HearingSchedulePlanner
+ * @uses \OCA\Dossiq\Service\Objection\HearingService
  * @uses \OCA\Dossiq\Service\Hearing\HearingPlan
  * @uses \OCA\Dossiq\Service\Hearing\NewSession
  * @uses \OCA\Dossiq\Service\Hearing\SessionPatch
@@ -281,7 +281,7 @@ final class BezwaarHearingControllerRecordAttendanceTest extends TestCase {
 	/**
 	 * A late correction writes an Awb art. 7:7 row with its reason (REQ-BAT-001).
 	 *
-	 * Through the controller, on the real HearingService and BezwaarAuditTrail.
+	 * Through the controller, on the real HearingService and ObjectionAuditTrail.
 	 * The hearing was a day ago, so its one-hour grace window has passed.
 	 *
 	 * @return void

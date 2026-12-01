@@ -33,8 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Registrar;
 
-use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\OpenRegisterArchivalAdapter;
+use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**

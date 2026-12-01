@@ -2,7 +2,7 @@
 
 ## Why
 
-Row 12.11 (external document generation service, SmartDocuments or Xential). The dossiq seam is done: `lib/Service/Beschikking/TemplateAdapterChoice.php` binds `FilinqTemplateEngineAdapter` when filinq is enabled and `beschikking_template_adapter` is empty, and integriq ships the SmartDocuments and Xential bindings (archived `document-generation-vendor-adapter`, integriq#2080). The middle link is missing: filinq has no template engine that renders through a vendor (ConductionNL/filinq#1253, open). So no decision reaches SmartDocuments or Xential from a case. dossiq#3131 (mock bound by default) is answered by `TemplateAdapterChoice` and can be closed once this change is checked live.
+Row 12.11 (external document generation service, SmartDocuments or Xential). The dossiq seam is done: `lib/Service/DecisionDocument/TemplateAdapterChoice.php` binds `FilinqTemplateEngineAdapter` when filinq is enabled and `beschikking_template_adapter` is empty, and integriq ships the SmartDocuments and Xential bindings (archived `document-generation-vendor-adapter`, integriq#2080). The middle link is missing: filinq has no template engine that renders through a vendor (ConductionNL/filinq#1253, open). So no decision reaches SmartDocuments or Xential from a case. dossiq#3131 (mock bound by default) is answered by `TemplateAdapterChoice` and can be closed once this change is checked live.
 
 ## What changes
 

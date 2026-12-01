@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Advice;
 
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
@@ -42,11 +42,11 @@ class AdviceTransitionWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param BezwaarAuditTrail   $auditTrail     Records the chair's signature on the request's trail
+	 * @param ObjectionAuditTrail   $auditTrail     Records the chair's signature on the request's trail
 	 * @param InternalWriteMarker $internalWrites Marks the transition's own save for DeliberationStartGuard
 	 */
 	public function __construct(
-		private readonly BezwaarAuditTrail $auditTrail,
+		private readonly ObjectionAuditTrail $auditTrail,
 		private readonly InternalWriteMarker $internalWrites,
 	) {
 	}//end __construct()

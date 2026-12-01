@@ -33,9 +33,9 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Hearing\SessionWrites
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryCommand
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
  * @uses \OCA\Dossiq\Service\Hearing\SessionPatch
  * @uses \OCA\Dossiq\Service\Hearing\SessionStore
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents

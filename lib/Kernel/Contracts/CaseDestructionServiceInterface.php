@@ -41,20 +41,16 @@ interface CaseDestructionServiceInterface {
 	 * Destroy a deleted case, and record who decided it.
 	 *
 	 * @param string $caseId The case UUID.
-	 * @param bool $waiveWindow Whether the caller waived the open recovery window.
+	 * @param bool $waiveWindow Whether the caller waived the open recovery window;
+	 *                          every caller says so, so a plain call cannot waive it by accident.
 	 *
 	 * @return array<string, mixed> What went, and the record of the act.
 	 *
 	 * @throws RuntimeException One of {@see self::REFUSALS}.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the waiver
-	 * itself, not a mode switch: destroying inside the recovery window is the
-	 * SAME act with the window explicitly set aside, and a second method would
-	 * duplicate the role check, both clocks and the record to express it.
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function destroy(string $caseId, bool $waiveWindow = false): array;
+	public function destroy(string $caseId, bool $waiveWindow): array;
 
 	/**
 	 * What a destruction would take with the case, before it runs.

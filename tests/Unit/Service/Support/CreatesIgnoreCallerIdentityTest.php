@@ -16,8 +16,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AppointmentService;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
-use OCA\Dossiq\Service\Bezwaar\DecisionValidator;
+use OCA\Dossiq\Service\Objection\DecisionService;
+use OCA\Dossiq\Service\Objection\DecisionValidator;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
@@ -32,10 +32,10 @@ use OCA\Dossiq\Service\HearingCalendarService;
 use OCA\Dossiq\Service\HearingService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StatusTransitionService;
-use OCA\Dossiq\Service\Subsidie\BeschikkingService;
-use OCA\Dossiq\Service\Subsidie\BewijsstukService;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
+use OCA\Dossiq\Service\Grant\BewijsstukService;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\TussenrapportageService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -136,11 +136,11 @@ class ObjectNamingStore {
  * @covers \OCA\Dossiq\Service\ConsultationService
  * @covers \OCA\Dossiq\Service\HearingService
  * @covers \OCA\Dossiq\Service\DispositionService
- * @covers \OCA\Dossiq\Service\Bezwaar\DecisionService
- * @covers \OCA\Dossiq\Service\Subsidie\BeschikkingService
- * @covers \OCA\Dossiq\Service\Subsidie\SubsidieService
- * @covers \OCA\Dossiq\Service\Subsidie\TussenrapportageService
- * @covers \OCA\Dossiq\Service\Subsidie\BewijsstukService
+ * @covers \OCA\Dossiq\Service\Objection\DecisionService
+ * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
+ * @covers \OCA\Dossiq\Service\Grant\GrantService
+ * @covers \OCA\Dossiq\Service\Grant\TussenrapportageService
+ * @covers \OCA\Dossiq\Service\Grant\BewijsstukService
  * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @uses \OCA\Dossiq\Service\Support\CallerIdentity
  * @uses \OCA\Dossiq\Service\SubCase\SubCaseLink
@@ -151,11 +151,11 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Bezwaar\DecisionValidator
- * @uses \OCA\Dossiq\Service\Subsidie\StaatssteunClassifier
- * @uses \OCA\Dossiq\Service\Subsidie\CofinancieringValidator
+ * @uses \OCA\Dossiq\Service\Objection\DecisionValidator
+ * @uses \OCA\Dossiq\Service\Grant\StaatssteunClassifier
+ * @uses \OCA\Dossiq\Service\Grant\CofinancieringValidator
  * @uses \OCA\Dossiq\Service\AppointmentBackend\RestAppointmentBackend
- * @uses \OCA\Dossiq\Service\Subsidie\SubsidieSchemaLookup
+ * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
@@ -271,8 +271,14 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 			'disposition' => (new DispositionService($this->settings, $logger))->submitDisposition('complaint-1', self::FORGED + ['opinion' => 'dismissed', 'reasoning' => 'R']),
 			'decision' => (new DecisionService($this->settings, $users, $this->createMock(StatusTransitionService::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
-			'beschikking' => (new BeschikkingService($this->settings, new SubsidieService($this->settings, $logger), $users, $logger))->createDraft('request-1', self::FORGED + ['grantedAmount' => 1000], 1),
-			'aanvraag' => (new SubsidieService($this->settings, $logger))->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
+			'beschikking' => (new GrantDecisionService(
+				settingsService: $this->settings,
+				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
+				userSession: $users,
+				logger: $logger
+			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
+			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
+				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
 			'tussenrapportage' => (new TussenrapportageService($this->settings, $users, $logger))->createExpected('uitvoering-1', self::FORGED),
 			'bewijsstuk' => (new BewijsstukService($this->settings, $logger))->create(payload: self::FORGED + ['linkedIn' => 'request', 'evidenceType' => 'budget']),
 			'subCase' => (new SubCaseDeriver($this->settings, $logger))->derive(parentCaseUuid: 'parent-1', childData: self::FORGED + ['title' => 'Deelzaak']),

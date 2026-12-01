@@ -269,7 +269,7 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	 * @param string                    $fromUser      The departing handler.
 	 * @param string                    $toUser        The receiving handler.
 	 * @param string                    $justification Why the caseload is being moved.
-	 * @param array<string, mixed>|null $filter        Optional filter, e.g. ['caseType' => 'uuid'].
+	 * @param array<string, mixed>|null $filter        A filter, e.g. ['caseType' => 'uuid'], or null for every case.
 	 * @param string                    $actorId       The acting coordinator.
 	 * @param bool                      $commit        Whether to start the act, or leave it rehearsed.
 	 *
@@ -278,21 +278,17 @@ class CaseReassignmentService implements CaseReassignmentServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When a handler, the receiver or the reason is missing.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two gestures differ in
-	 * exactly this: a coordinator RELEASING a caseload reads the rehearsal and
-	 * decides, an administrator handing over a leaver's work is executing an
-	 * act somebody already decided. Splitting them into two methods would
-	 * duplicate the selection build, which is the part that must not drift.
-	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function releaseCaseload(
 		string $fromUser,
 		string $toUser,
 		string $justification,
-		?array $filter = null,
-		string $actorId = '',
-		bool $commit = false,
+		?array $filter,
+		string $actorId,
+		bool $commit,
 	): array {
 		$run = new CaseloadReleaseRun(
 			fromUser: trim($fromUser), toUser: trim($toUser), justification: trim($justification),

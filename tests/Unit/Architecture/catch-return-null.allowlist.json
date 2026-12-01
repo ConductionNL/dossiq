@@ -150,42 +150,42 @@
       "reason": "`loadBelplannen()` answers `return []` when the read fails; the catch logs at error (\"Dossiq: failed to load belplannen\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/AuditPacketBuilder.php",
+      "file": "lib/Service/DecisionDocument/AuditPacketBuilder.php",
       "method": "findStateMachineLogs",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`findStateMachineLogs()` answers `return []` when the read fails; the catch logs at error (\"BeschikkingService: findStateMachineLogs failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/BeschikkingRepository.php",
+      "file": "lib/Service/DecisionDocument/DecisionDocumentRepository.php",
       "method": "find",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`find()` answers `return null` when the read fails; the catch logs at error (\"BeschikkingService: find failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/FilinqTemplateEngineAdapter.php",
+      "file": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php",
       "method": "versionInForce",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`versionInForce()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"Filinq could not say which version of a beschikking template was in force\") and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Beschikking/OpenRegisterArchivalAdapter.php",
+      "file": "lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php",
       "method": "resolveTmloService",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`resolveTmloService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs nothing and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Bezwaar/AdvisoryCommitteeService.php",
+      "file": "lib/Service/Objection/AdvisoryCommitteeService.php",
       "method": "autoAssignDefaultCommittee",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`autoAssignDefaultCommittee()` answers `return null` when the read fails; the catch logs at error (\"Dossiq BAC: auto-assignment failed for bezwaar\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Bezwaar/HearingService.php",
+      "file": "lib/Service/Objection/HearingService.php",
       "method": "seedDefaultHearing",
       "occurrence": 1,
       "class": "read-miss",
