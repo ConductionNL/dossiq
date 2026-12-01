@@ -58,7 +58,7 @@
     "@nextcloud/router": "^3.2.0",
     "@nextcloud/vue": "^9.13.1",
     "@vue/compat": "^3.5.13",
-    "@vueuse/core": "^14.4.0",
+    "@vueuse/core": "^15.1.0",
     "dexie": "^4.4.6",
     "dompurify": "^3.4.17",
     "gridstack": "^14.1.0",
