@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieRegisterExporterInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantRegisterExporterInterface;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
@@ -52,12 +52,12 @@ class SubsidieRegisterController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param SettingsServiceInterface $settingsService Schema/register bridge.
-	 * @param SubsidieRegisterExporterInterface $exporter Feed builder.
+	 * @param GrantRegisterExporterInterface $exporter Feed builder.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly SubsidieRegisterExporterInterface $exporter,
+		private readonly GrantRegisterExporterInterface $exporter,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

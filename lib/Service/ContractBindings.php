@@ -426,8 +426,8 @@ use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieRegisterExporterInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantRegisterExporterInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\RaiseDecisionHandlerInterface;
@@ -737,11 +737,11 @@ use OCA\Dossiq\Service\Status\StatusDeclarations;
 use OCA\Dossiq\Service\Stuf\NeedsInputDispatcher;
 use OCA\Dossiq\Service\Stuf\StufIntegriqBridge;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
-use OCA\Dossiq\Service\Subsidie\BewijsstukService;
-use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\InterimReportSteps;
-use OCA\Dossiq\Service\Subsidie\VaststellingService;
+use OCA\Dossiq\Service\Grant\BewijsstukService;
+use OCA\Dossiq\Service\Grant\GrantRegisterExporter;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\InterimReportSteps;
+use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
@@ -1247,8 +1247,8 @@ final class ContractBindings {
 		StoredDecisionTablesInterface::class => StoredDecisionTables::class,
 		StufIntegriqBridgeInterface::class => StufIntegriqBridge::class,
 		StufRegisterAccessInterface::class => StufRegisterAccess::class,
-		SubsidieRegisterExporterInterface::class => SubsidieRegisterExporter::class,
-		SubsidieServiceInterface::class => SubsidieService::class,
+		GrantRegisterExporterInterface::class => GrantRegisterExporter::class,
+		GrantServiceInterface::class => GrantService::class,
 		SubstitutionAuditServiceInterface::class => SubstitutionAuditService::class,
 		SubstitutionServiceInterface::class => SubstitutionService::class,
 		RaiseDecisionHandlerInterface::class => RaiseDecisionHandler::class,

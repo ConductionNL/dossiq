@@ -3437,7 +3437,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a forced import. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 140 (development measured
         144 against a baseline of 143), `.debt-baseline.json` `phpmd.suppressWarnings` to 140; its other metrics are
         left as they stand. phpmd: no finding on the six files under both rulesets. Characterisation, green on the old
-        code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
+        code first and unchanged after but for passing the flag: `tests/Unit/Service/Grant` (111 tests) and the
         settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
         to `force: false`; `InstallShippedPackagesTest` already did.
   - [x] 8ml1 The inbound-mail value objects are built and read without static calls (11 class-level StaticAccess

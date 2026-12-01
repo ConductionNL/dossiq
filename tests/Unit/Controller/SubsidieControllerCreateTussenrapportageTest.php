@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
-use OCA\Dossiq\Service\Subsidie\BeschikkingService;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
-use OCA\Dossiq\Service\Subsidie\VaststellingService;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\TussenrapportageService;
+use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
@@ -87,8 +87,8 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 
 		$this->controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(SubsidieService::class),
-			decisionService: $this->createMock(BeschikkingService::class),
+			subsidyService: $this->createMock(GrantService::class),
+			decisionService: $this->createMock(GrantDecisionService::class),
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->createMock(VaststellingService::class),
 			userSession: $this->userSession,

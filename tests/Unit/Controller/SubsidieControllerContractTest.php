@@ -44,10 +44,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
-use OCA\Dossiq\Service\Subsidie\BeschikkingService;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\TussenrapportageService;
-use OCA\Dossiq\Service\Subsidie\VaststellingService;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\TussenrapportageService;
+use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
@@ -73,9 +73,9 @@ class SubsidieControllerContractTest extends TestCase {
 	/**
 	 * The grant-decision service mock.
 	 *
-	 * @var BeschikkingService|MockObject
+	 * @var GrantDecisionService|MockObject
 	 */
-	private BeschikkingService $decisionService;
+	private GrantDecisionService $decisionService;
 
 	/**
 	 * The interim-report service mock.
@@ -114,14 +114,14 @@ class SubsidieControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->decisionService = $this->createMock(BeschikkingService::class);
+		$this->decisionService = $this->createMock(GrantDecisionService::class);
 		$this->tussenrapportage = $this->createMock(TussenrapportageService::class);
 		$this->determinationService = $this->createMock(VaststellingService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(SubsidieService::class),
+			subsidyService: $this->createMock(GrantService::class),
 			decisionService: $this->decisionService,
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->determinationService,
