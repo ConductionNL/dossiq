@@ -44,7 +44,7 @@ final class DeclaredManifestPages {
 	 *
 	 * @return array<int, array<string, mixed>> The pages.
 	 *
-	 * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
 	 */
 	public static function of(array $manifest): array {
 		$pages = array_values((array)($manifest['pages'] ?? []));
@@ -62,7 +62,7 @@ final class DeclaredManifestPages {
 	 *
 	 * @return array<string, mixed> The page.
 	 *
-	 * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+	 * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
 	 */
 	private static function instancePage(array $instance): array {
 		$params   = (array)($instance['params'] ?? []);

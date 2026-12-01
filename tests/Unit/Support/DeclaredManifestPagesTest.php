@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * DeclaredManifestPages over a small manifest and over the shipped one.
  *
- * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
+ * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 class DeclaredManifestPagesTest extends TestCase {
 	/**
