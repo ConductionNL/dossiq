@@ -506,24 +506,16 @@ const OVERLAY_ID_LISTS = ['removals', 'settingsSection', 'integrationsSection']
  */
 export function withProfileOverlay(profileFile, overlay) {
 	const file = profileFile || {}
-	if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
+	if (!isPlainObject(overlay)) {
 		return file
 	}
 	const overlayMenu = listOf(overlay.menu).filter((entry) => entry && typeof entry.id === 'string')
-	const broughtBack = new Set(overlayMenu.map((entry) => entry.id))
-	const out = { ...file }
+	const out = { ...file, ...overlaidIdLists(file, overlay, new Set(overlayMenu.map((entry) => entry.id))) }
 	if (overlayMenu.length > 0) {
 		out.menu = [...overlayMenu, ...listOf(file.menu)]
 	}
-	for (const key of OVERLAY_ID_LISTS) {
-		const own = listOf(file[key]).filter((id) => key === 'integrationsSection' || !broughtBack.has(id))
-		const added = listOf(overlay[key]).filter((id) => !own.includes(id))
-		if (file[key] !== undefined || added.length > 0) {
-			out[key] = [...own, ...added]
-		}
-	}
 	for (const key of ['relocations', 'nav']) {
-		if (overlay[key] && typeof overlay[key] === 'object' && !Array.isArray(overlay[key])) {
+		if (isPlainObject(overlay[key])) {
 			out[key] = { ...(file[key] || {}), ...overlay[key] }
 		}
 	}
@@ -531,4 +523,39 @@ export function withProfileOverlay(profileFile, overlay) {
 		out.pages = [...listOf(file.pages), ...listOf(overlay.pages)]
 	}
 	return out
+}
+
+/**
+ * Whether a value is a plain object (not null, not a list).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that is not a list.
+ *
+ * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The profile's id lists with the overlay's ids joined: an id the overlay
+ * brings back in its `menu` comes off `removals` and `settingsSection`.
+ *
+ * @param {object} file The profile's layout file.
+ * @param {object} overlay The instance's overlay.
+ * @param {Set<string>} broughtBack The ids the overlay lists in its `menu`.
+ * @return {object} The id lists that changed or that the profile declares.
+ *
+ * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+ */
+function overlaidIdLists(file, overlay, broughtBack) {
+	const lists = {}
+	for (const key of OVERLAY_ID_LISTS) {
+		const own = listOf(file[key]).filter((id) => key === 'integrationsSection' || !broughtBack.has(id))
+		const added = listOf(overlay[key]).filter((id) => !own.includes(id))
+		if (file[key] !== undefined || added.length > 0) {
+			lists[key] = [...own, ...added]
+		}
+	}
+	return lists
 }

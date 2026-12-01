@@ -52,6 +52,13 @@ class MenuStructure {
 	public const KEY = 'menu_structure';
 
 	/**
+	 * The appconfig and initial-state key of the instance's overlay, {@see MenuOverlay::KEY}.
+	 *
+	 * @var string
+	 */
+	public const OVERLAY_KEY = MenuOverlay::KEY;
+
+	/**
 	 * The default structure.
 	 *
 	 * @var string
@@ -85,4 +92,20 @@ class MenuStructure {
 
 		return self::SIMPLE;
 	}//end normalise()
+
+	/**
+	 * This instance's overlay on the structure profile, from its stored value.
+	 *
+	 * The page provides it beside the structure (`MenuOverlay::KEY`); what a
+	 * stored value means is decided in one place, {@see MenuOverlay::decode()}.
+	 *
+	 * @param string $stored The stored `menu_overlay` appconfig value.
+	 *
+	 * @return array<string, mixed> The overlay; empty without one.
+	 *
+	 * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+	 */
+	public function overlay(string $stored): array {
+		return (new MenuOverlay())->decode(stored: $stored);
+	}//end overlay()
 }//end class

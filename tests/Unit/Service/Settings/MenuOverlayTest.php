@@ -46,7 +46,11 @@ final class MenuOverlayTest extends TestCase {
 	 */
 	public function testAnythingThatIsNotAnObjectReadsAsNoOverlay(): void {
 		foreach (['', '  ', 'menu', '[]', '[{"id":"Cases"}]', '42', '"text"', '{broken'] as $stored) {
-			$this->assertSame([], (new MenuOverlay())->decode($stored), sprintf("'%s' should read as no overlay.", $stored));
+			$this->assertSame(
+				expected: [],
+				actual: (new MenuOverlay())->decode(stored: $stored),
+				message: sprintf("'%s' should read as no overlay.", $stored)
+			);
 		}
 	}//end testAnythingThatIsNotAnObjectReadsAsNoOverlay()
 
@@ -68,12 +72,12 @@ final class MenuOverlayTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				'menu'     => [['id' => 'CasesCaption', 'label' => 'Register']],
 				'removals' => ['CaseObjectsMenu'],
 				'nav'      => ['primaryAction' => ['label' => 'New']],
 			],
-			(new MenuOverlay())->decode((string) $stored)
+			actual: (new MenuOverlay())->decode(stored: (string) $stored)
 		);
 	}//end testKeepsOnlyTheKeysAProfileFileHas()
 
@@ -84,7 +88,7 @@ final class MenuOverlayTest extends TestCase {
 	 */
 	public function testThePageReceivesTheStoredOverlay(): void {
 		$asked     = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$asked): string {
 				$asked = [$app, $key];
@@ -94,16 +98,16 @@ final class MenuOverlayTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->createMock(IInitialState::class),
-			$appConfig,
-			new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $this->createMock(originalClassName: IInitialState::class),
+			appConfig: $appConfig,
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
 		);
 		$method     = new ReflectionMethod(DashboardController::class, 'menuOverlay');
 		$method->setAccessible(true);
 
-		$this->assertSame(['removals' => ['CaseObjectsMenu']], $method->invoke($controller));
-		$this->assertSame(['dossiq', MenuOverlay::KEY], $asked);
+		$this->assertSame(expected: ['removals' => ['CaseObjectsMenu']], actual: $method->invoke($controller));
+		$this->assertSame(expected: ['dossiq', MenuOverlay::KEY], actual: $asked);
 	}//end testThePageReceivesTheStoredOverlay()
 
 	/**
@@ -112,7 +116,7 @@ final class MenuOverlayTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSettingsEndpointAcceptsTheKey(): void {
-		$this->assertContains(MenuOverlay::KEY, ConfigKeys::ALL);
+		$this->assertContains(needle: MenuOverlay::KEY, haystack: ConfigKeys::ALL);
 	}//end testTheSettingsEndpointAcceptsTheKey()
 
 	/**
@@ -122,8 +126,8 @@ final class MenuOverlayTest extends TestCase {
 	 */
 	public function testBothHalvesSpellTheKeyTheSameWay(): void {
 		$source = file_get_contents(__DIR__.'/../../../../src/utils/structureProfile.js');
-		$this->assertIsString($source);
-		$this->assertSame(1, preg_match("/export const OVERLAY_SETTING = '([^']+)'/", $source, $matches));
-		$this->assertSame(MenuOverlay::KEY, $matches[1]);
+		$this->assertIsString(actual: $source);
+		$this->assertSame(expected: 1, actual: preg_match("/export const OVERLAY_SETTING = '([^']+)'/", $source, $matches));
+		$this->assertSame(expected: MenuOverlay::KEY, actual: $matches[1]);
 	}//end testBothHalvesSpellTheKeyTheSameWay()
 }//end class
