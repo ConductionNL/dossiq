@@ -175,7 +175,8 @@
       "order": 4,
       "isFinal": false,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
-      "colour": "orange"
+      "colour": "orange",
+      "role": "review"
     },
     {
       "id": "d869452c-7b01-5de7-b7b9-454cae126e65",
@@ -185,7 +186,8 @@
       "order": 5,
       "isFinal": true,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
-      "colour": "green"
+      "colour": "green",
+      "role": "closed"
     },
     {
       "id": "c9a60ec7-2ddd-5b88-a690-2c3b884c23de",
@@ -195,7 +197,8 @@
       "order": 6,
       "isFinal": true,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
-      "colour": "grey"
+      "colour": "grey",
+      "role": "closed"
     }
   ],
   "roleTypes": [

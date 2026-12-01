@@ -118,6 +118,7 @@ class OrganisationOnboardingPackageTest extends TestCase {
 		$target = $this->statusType(id: $action['to']);
 		$this->assertSame(expected: 'Beëindigd', actual: $target['name']);
 		$this->assertTrue(condition: $target['isFinal']);
+		$this->assertSame(expected: 'closed', actual: $target['role'], message: 'a final status the flow closes on carries role closed');
 	}//end testAfbrekenAsksWhyAndEndsTheCase()
 
 	/**
