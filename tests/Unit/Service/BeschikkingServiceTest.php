@@ -29,20 +29,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BerichtenboxService;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
+use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
 use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
-use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\OpenRegisterArchivalAdapter;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
@@ -167,29 +167,29 @@ class FakeObjectService {
  *
  * @covers \OCA\Dossiq\Service\BeschikkingService
  *
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingDelivery
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Beschikking\AuditPacketBuilder
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingRepository
- * @uses \OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler
- * @uses \OCA\Dossiq\Service\Beschikking\MandaatVerifier
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
+ * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler
+ * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\OpenRegisterArchivalAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
  * @uses \OCA\Dossiq\Service\StateMachineService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRecorder
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingSendRun
- * @uses \OCA\Dossiq\Service\Beschikking\SuccessorRequest
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
+ * @uses \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
@@ -258,9 +258,9 @@ class BeschikkingServiceTest extends TestCase {
 	/**
 	 * The repository over the in-memory store.
 	 *
-	 * @var BeschikkingRepository
+	 * @var DecisionDocumentRepository
 	 */
-	private BeschikkingRepository $repository;
+	private DecisionDocumentRepository $repository;
 
 	/**
 	 * The remedy the case's decisions carry, driven per test.
@@ -347,9 +347,9 @@ class BeschikkingServiceTest extends TestCase {
 		);
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'zaak-2026-wmo-1', 'identifier' => 'ZAAK-2026-1']);
-		$delivery = new BeschikkingDelivery(
-			new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
-			$cases,
+		$delivery = new DecisionDocumentDelivery(
+			sender: new RequesterNoticeSender(email: $this->createMock(originalClassName: TermNoticeSender::class), digitalPost: $post),
+			cases: $cases,
 		);
 
 		// Filinq's side of the signing request: a dispatcher that takes the
@@ -374,7 +374,7 @@ class BeschikkingServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $key === DocumentSigningRequester::LEVEL_KEY ? 'QES' : $default
 		);
 
-		$this->repository = new BeschikkingRepository(settingsService: $settings, logger: $logger);
+		$this->repository = new DecisionDocumentRepository(settingsService: $settings, logger: $logger);
 		$this->service = new BeschikkingService(
 			$stateMachine,
 			new DecisionDocumentSending(
@@ -382,7 +382,7 @@ class BeschikkingServiceTest extends TestCase {
 				repository: $this->repository,
 				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
 				objectionTerm: new DecisionObjectionTerm(
-					bezwaarScheduler: new BezwaarTermijnScheduler(settingsService: $settings, logger: $logger),
+					bezwaarScheduler: new ObjectionTermScheduler(settingsService: $settings, logger: $logger),
 					remedy: $this->remedy,
 				),
 			),

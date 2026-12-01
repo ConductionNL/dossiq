@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
 use OCA\Dossiq\Listener\BezwaarArchiveTimerListener;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTimer;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTrigger;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\FlowTimer;
@@ -54,16 +54,16 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	/**
 	 * The trigger service.
 	 *
-	 * @var BezwaarArchiveTrigger&MockObject
+	 * @var ObjectionPeriodArchiveTrigger&MockObject
 	 */
-	private BezwaarArchiveTrigger&MockObject $trigger;
+	private ObjectionPeriodArchiveTrigger&MockObject $trigger;
 
 	/**
 	 * The timer service.
 	 *
-	 * @var BezwaarArchiveTimer&MockObject
+	 * @var ObjectionPeriodArchiveTimer&MockObject
 	 */
-	private BezwaarArchiveTimer&MockObject $timer;
+	private ObjectionPeriodArchiveTimer&MockObject $timer;
 
 	/**
 	 * Build the collaborators.
@@ -71,8 +71,8 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->trigger = $this->createMock(BezwaarArchiveTrigger::class);
-		$this->timer   = $this->createMock(BezwaarArchiveTimer::class);
+		$this->trigger = $this->createMock(originalClassName: ObjectionPeriodArchiveTrigger::class);
+		$this->timer   = $this->createMock(originalClassName: ObjectionPeriodArchiveTimer::class);
 	}//end setUp()
 
 	/**
@@ -116,7 +116,7 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 *
 	 * @return FlowTimerFiredEvent
 	 */
-	private function fire(string $rungKey = 'slaBreached:0', string $source = BezwaarArchiveTimer::METADATA_SOURCE): FlowTimerFiredEvent {
+	private function fire(string $rungKey = 'slaBreached:0', string $source = ObjectionPeriodArchiveTimer::METADATA_SOURCE): FlowTimerFiredEvent {
 		$timer = new FlowTimer();
 		$timer->setAppId('dossiq');
 		$timer->setMetadata(['source' => $source, 'triggerId' => 'trig-1']);
@@ -177,7 +177,7 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewOrMovedTriggerIsSynced(): void {
-		$this->timer->expects($this->exactly(2))->method('sync')->willReturn(BezwaarArchiveTimer::ARMED);
+		$this->timer->expects($this->exactly(count: 2))->method('sync')->willReturn(ObjectionPeriodArchiveTimer::ARMED);
 		$this->trigger->expects($this->never())->method('process');
 		$listener = $this->saved();
 
@@ -214,7 +214,7 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 * @return void
 	 */
 	public function testADueTriggerIsActedOnNow(): void {
-		$this->timer->method('sync')->willReturn(BezwaarArchiveTimer::DUE);
+		$this->timer->method('sync')->willReturn(ObjectionPeriodArchiveTimer::DUE);
 		$this->trigger->expects($this->once())->method('process')
 			->with($this->callback(static fn (array $t): bool => $t['id'] === 'trig-1'));
 

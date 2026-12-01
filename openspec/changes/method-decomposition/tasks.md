@@ -842,7 +842,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green on the single class first (own commit): 1 test added to
         `BeschikkingServiceTest` (28 in all) for the original's template, the one the handler names
         and the default when the original names none. Own test:
-        `tests/Unit/Service/Beschikking/SuccessorRequestTest` (3); preferring the original's template
+        `tests/Unit/Service/DecisionDocument/SuccessorRequestTest` (3); preferring the original's template
         over the named one turns 2 tests red (checked).
   - [x] 8ag `Flow/PlannedSeriesLedger` (1: ExcessiveClassComplexity 53 against 50). Two parts that
         need no case lookup moved out. Reading a `findAll()` answer as the `{id, title}` of every
@@ -2715,8 +2715,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         constructor arguments against 10; the reason said fourteen and was stale). Three acts leave as classes of their own
         in the generic `Service/DecisionDocument/`, named by what they do, so no procedure-named file is added (gate-119);
         bodies moved unchanged. `DecisionDocumentSending` (`send()`: the status check, the declared term read before
-        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `BeschikkingSendRun` and
-        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `BeschikkingSendRecorder`) and
+        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `DecisionDocumentSendRun` and
+        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `DecisionDocumentSendRecorder`) and
         `DecisionObjectionTerm` (the declared days, the term and the clock), so that no constructor takes five arguments.
         `DecisionSignatureRequest` (`request()`: the status check, the open-request refusal, the coordinator's seat before
         filinq is asked, the `signing` record) owns the `REQUESTED` constant, which the service keeps as the alias

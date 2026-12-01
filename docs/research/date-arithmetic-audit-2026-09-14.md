@@ -109,8 +109,8 @@ consults for the day a date lands on, after this change.
 | `lib/Listener/Support/InheritedCaseDeadline.php` | 118 | statutory | engine calendar | a deelzaak inherits the parent case type's term, so it inherits the term's end date |
 | `lib/Service/Actions/ScheduleReminderHandler.php` | 162, 167 | neither | | when a reminder background job runs |
 | `lib/Service/Archival/ArchivalNominationDeriver.php` | 259 | neither | | a retention period counted in years, where a weekend cannot move the answer |
-| `lib/Service/Beschikking/BezwaarTermijnScheduler.php` | 76, 77, 114 | statutory | engine calendar | Awb 6:7, the six week bezwaartermijn and its reminder; line 114 is the archive trigger the day after and follows the rolled end |
-| `lib/Service/Beschikking/OpenRegisterArchivalAdapter.php` | 121, 153 | neither | | a retention period from the selectielijst, in years |
+| `lib/Service/DecisionDocument/ObjectionTermScheduler.php` | 76, 77, 114 | statutory | engine calendar | Awb 6:7, the six week bezwaartermijn and its reminder; line 114 is the archive trigger the day after and follows the rolled end |
+| `lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php` | 121, 153 | neither | | a retention period from the selectielijst, in years |
 | `lib/Service/Objection/AdvisoryCommitteeService.php` | 178 | business | | the committee's own advice deadline, a house norm the Awb does not name |
 | `lib/Service/Objection/HearingSchedulePlanner.php` | 106, 153 | neither | | the Awb 7:4 lid 2 inzage floor is a minimum notice counted backwards from the hearing; rolling an end date forward would shorten it |
 | `lib/Service/Objection/HearingService.php` | 570 | neither | | a proposed hearing date two weeks out, which the planner then reschedules |

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
-use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
+use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseType\CaseTypeReachability;
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Unit tests for the findings and warnings of PublicationChecks.
  *
  * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
- * @uses   \OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration
+ * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses   \OCA\Dossiq\Service\CaseType\InheritedRowValues
