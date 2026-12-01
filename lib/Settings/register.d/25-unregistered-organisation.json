@@ -1,0 +1,49 @@
+{
+    "components": {
+        "registers": {
+            "dossiq": {
+                "schemas": ["unregisteredOrganisation"]
+            }
+        },
+        "schemas": {
+            "unregisteredOrganisation": {
+                "slug": "unregisteredOrganisation",
+                "icon": "Domain",
+                "version": "1.0.0",
+                "x-schema-org": "schema:Organization",
+                "x-zgw-equivalent": "Rol betrokkene niet_natuurlijk_persoon",
+                "title": "Organisation without a registry entry",
+                "description": "An organisation that has no entry in a Dutch registry, such as a foreign municipality or a European agency. It has no KVK number, so it cannot be a kvkCompany row, and nothing looks it up or syncs it. It is a party like the registry sets: a case can name it as requester, and the master entity ref links it to the records other apps keep about the same organisation.",
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                    "name": { "type": "string", "maxLength": 255, "title": "Name", "description": "The name the organisation is known by." },
+                    "officialName": { "type": "string", "maxLength": 255, "title": "Official name", "description": "The full official name, when it differs from the name." },
+                    "country": { "type": "string", "maxLength": 64, "title": "Country", "description": "The country the organisation is established in." },
+                    "address": {
+                        "type": "object",
+                        "title": "Address",
+                        "description": "The visiting address. Fields are optional.",
+                        "properties": {
+                            "streetName": { "type": "string", "title": "Street name", "description": "Street name of the address." },
+                            "houseNumber": { "type": "string", "title": "House number", "description": "House number of the address, with any addition." },
+                            "postcode": { "type": "string", "title": "Postcode", "description": "Postal code of the address." },
+                            "place": { "type": "string", "title": "Place", "description": "City or town of the address." },
+                            "country": { "type": "string", "title": "Country", "description": "Country of the address." }
+                        }
+                    },
+                    "description": { "type": "string", "title": "Description", "description": "A note on who the organisation is." },
+                    "masterEntityRef": { "type": "string", "maxLength": 64, "title": "Master entity ref", "facetable": true, "description": "The master entity this party is, shared by the records in other apps that describe the same organisation (pipelinq's client carries the same value). A host app reads the organisation's cases by it." }
+                },
+                "configuration": {
+                    "x-openregister-party": { "kind": "organisation", "nameProperty": "name" },
+                    "objectNameField": "name",
+                    "objectDescriptionField": "description",
+                    "implements": [
+                        "https://openregister.app/ns#Requester"
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -4,9 +4,10 @@
  * Dossiq requester projection.
  *
  * A case names its requester by one uuid, `requester`, pointing at a
- * `brpPerson` or a `kvkCompany` row. The case list, its filter and the case
- * page read three projected fields instead: `initiatorType`,
- * `initiatorSourceId` (the BSN or the KvK number) and `initiatorDisplayName`.
+ * `brpPerson`, a `kvkCompany` or an `unregisteredOrganisation` row. The case
+ * list, its filter and the case page read three projected fields instead:
+ * `initiatorType`, `initiatorSourceId` (the BSN or the KvK number; empty for
+ * an organisation without a registry entry) and `initiatorDisplayName`.
  * This class makes those three from the row the uuid names, in the shape the
  * picker writes them (src/services/initiatorSearch.js personResult and
  * companyResult), so a projection made on save reads the same as one a picker
@@ -56,6 +57,7 @@ class RequesterProjection implements RequesterProjectionInterface {
 	public const SETS = [
 		'brpPerson' => 'person',
 		'kvkCompany' => 'company',
+		'unregisteredOrganisation' => 'organisation',
 	];
 
 	/**
@@ -143,12 +145,21 @@ class RequesterProjection implements RequesterProjectionInterface {
 	/**
 	 * The projection of one register row.
 	 *
-	 * @param string               $type `person` or `company`.
+	 * @param string               $type `person`, `company` or `organisation`.
 	 * @param array<string, mixed> $row  The row.
 	 *
 	 * @return array{initiatorType: string, initiatorSourceId: string, initiatorDisplayName: string}
 	 */
 	private function shape(string $type, array $row): array {
+		if ($type === 'organisation') {
+			// No registry number to show: it projects as a company without a source id.
+			return [
+				'initiatorType' => 'company',
+				'initiatorSourceId' => '',
+				'initiatorDisplayName' => (string)($row['name'] ?? ''),
+			];
+		}
+
 		if ($type === 'company') {
 			return [
 				'initiatorType' => 'company',

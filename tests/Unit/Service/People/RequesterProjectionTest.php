@@ -163,6 +163,25 @@ class RequesterProjectionTest extends TestCase {
 	}//end testACompanyIsProjectedWithItsKvkNumberAndTradeName()
 
 	/**
+	 * An organisation without a registry entry projects as a company with no source number.
+	 *
+	 * @return void
+	 */
+	public function testAnUnregisteredOrganisationIsProjectedByNameWithoutANumber(): void {
+		$projection = $this->projection(rows: [
+			'brpPerson' => [],
+			'kvkCompany' => [],
+			'unregisteredOrganisation' => [['name' => 'Stadt Freiburg', 'country' => 'Duitsland']],
+		]);
+
+		self::assertSame(
+			['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => 'Stadt Freiburg'],
+			$projection->forRequester(uuid: 'o-1')
+		);
+		self::assertSame(['brpPerson', 'kvkCompany', 'unregisteredOrganisation'], array_column($this->objects->calls, 1));
+	}//end testAnUnregisteredOrganisationIsProjectedByNameWithoutANumber()
+
+	/**
 	 * A set that cannot be read is skipped, and the next set still answers.
 	 *
 	 * @return void
