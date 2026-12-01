@@ -11,10 +11,11 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const config = read('src/manifest.json').pages.find((page) => page.id === 'OrganisationDetail').config
+const config = expandedManifest().pages.find((page) => page.id === 'OrganisationDetail').config
 const nl = read('l10n/nl.json').translations
 
 describe('organisation header open cases (DqOrganisation)', () => {
@@ -30,6 +31,9 @@ describe('organisation header open cases (DqOrganisation)', () => {
 	})
 
 	it('draws no open-case pill any more', () => {
-		expect(config.statusPill).toBeUndefined()
+		// The template's legal-status pill stays, drawn for no value (an empty
+		// `values` list), and it counts nothing: the count is the header line's.
+		expect(config.statusPill?.countFrom).toBeUndefined()
+		expect(config.statusPill?.values ?? []).toEqual([])
 	})
 })

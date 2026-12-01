@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\StateMachineService;
 use RuntimeException;
 
@@ -49,7 +49,7 @@ class DecisionDocumentArchive {
 	 * Constructor.
 	 *
 	 * @param StateMachineService      $stateMachine    The state-machine guard.
-	 * @param BeschikkingRepository    $repository      Beschikking persistence.
+	 * @param DecisionDocumentRepository    $repository      Beschikking persistence.
 	 * @param ArchivalAdapterInterface $archivalAdapter The OpenRegister archival adapter.
 	 * @param AuditPacketBuilder       $auditPacket     Verifiable audit-pakket assembly.
 	 *
@@ -57,7 +57,7 @@ class DecisionDocumentArchive {
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 		private readonly ArchivalAdapterInterface $archivalAdapter,
 		private readonly AuditPacketBuilder $auditPacket,
 	) {

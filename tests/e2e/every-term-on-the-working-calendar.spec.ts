@@ -22,7 +22,7 @@
  * WHAT THIS SUITE DOES NOT ASSERT. The `rollToWorkingDay` false half of the
  * fixture pairs. That flag is declared by `terms-on-the-engine-calendar` and
  * is not on a definition yet, so the raw half is pinned in
- * `tests/Unit/Service/Beschikking/BezwaarTermijnSchedulerTest.php` and
+ * `tests/Unit/Service/DecisionDocument/ObjectionTermSchedulerTest.php` and
  * `tests/Unit/Service/TermijnTimerRollTest.php` instead, both by name.
  */
 

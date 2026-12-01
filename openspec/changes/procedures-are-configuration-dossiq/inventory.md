@@ -104,8 +104,8 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Repair/ArmDsoDeadlineTimers.php` | 150 | Syncs the timer of every open DSO case once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmTermijnEngineTimers.php` | 270 | Arms engine timers for existing in-flight TermijnInstances. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/RearmBeslistermijnTimers.php` | 233 | Re-arms every running beslistermijn timer once, so it breaches the day after the last day. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Service/Beschikking/BezwaarArchiveTimer.php` | 272 | Keeps one engine timer per active bezwaar trigger in step with the trigger. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Service/Beschikking/BezwaarTermijnScheduler.php` | 160 | Computes and schedules the Awb 6:7 bezwaartermijn of a beschikking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Service/DecisionDocument/ObjectionPeriodArchiveTimer.php` | 272 | Keeps one engine timer per active bezwaar trigger in step with the trigger. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Service/DecisionDocument/ObjectionTermScheduler.php` | 160 | Computes and schedules the Awb 6:7 bezwaartermijn of a beschikking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Dso/DsoDeadlineActs.php` | 188 | Notifies the assignee and marks an overdue DSO case. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
 | `Service/Dso/DsoDeadlineTimer.php` | 310 | Keeps one engine timer per open DSO case in step with the case. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/Term/CaseDeadlineMirror.php` | 322 | Which statutory term decides a case's deadline, and the write that applies it. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
@@ -138,7 +138,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Listener/BezwaarHearingScheduledListener.php` | 217 | Seeds a default hearingSession when bezwaar status becomes "Hearing planned". | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Listener/BezwaarLegalHoldListener.php` | 389 | Translates Awb bezwaar/beroep lifecycle events into OpenRegister legal holds. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
 | `Service/BeroepDossierExport.php` | 172 | Builds the ordered, numbered export plan for a beroep dossier. | procedure logic | C11 linked case with a role | dossiq Relation core |
-| `Service/Beschikking/BezwaarArchiveTrigger.php` | 180 | Archives a beschikking whose objection term ran out, and switches the trigger off. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
+| `Service/DecisionDocument/ObjectionPeriodArchiveTrigger.php` | 180 | Archives a beschikking whose objection term ran out, and switches the trigger off. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
 | `Service/Objection/AdvisoryCommitteeService.php` | 705 | BAC service: committee assignment + advice request lifecycle. | procedure logic | C13 advisory body and advice request | decidiq governance body |
 | `Service/Objection/BeroepService.php` | 546 | Beroep service: filing, file-inspection requests, judgment, cascade. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/Objection/ObjectionAuditTrail.php` | 404 | Writes bezwaar entries onto OpenRegister's audit trail of their record. | procedure logic | C14 legal hold and archival trigger | OpenRegister audit trail (L5) |
@@ -192,22 +192,22 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/BezwaarDecisionController.php` | 167 | Draft a decision on an objection, and send it to be decided. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Listener/BeschikkingImmutabilityListener.php` | 315 | Reject a content edit or a delete on a signed beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
 | `Listener/BezwaarDecisionListener.php` | 414 | Guards bezwaar transitions into "Decision on objection" by requiring a published bezwaarDecision to exist for the bezwaar. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Service/Beschikking/ArchivalAdapterInterface.php` | 51 | Ingests a beschikking into durable archival storage (OpenRegister). | generic, procedure name | C14 legal hold and archival trigger | OpenRegister Archival |
-| `Service/Beschikking/AuditPacketBuilder.php` | 249 | Builds the verifiable audit-pakket ZIP for a beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
-| `Service/Beschikking/BeschikkingRepository.php` | 180 | Reads and writes beschikking objects via OpenRegister. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Service/Beschikking/CaseRemedy.php` | 163 | Answers the clause a case's decisions print and binds the clock they start. | generic, procedure name | C03 decision document | dossiq decision-document core (remedy clause is config) |
-| `Service/Beschikking/FilinqTemplateEngineAdapter.php` | 441 | Renders a beschikking through filinq's document pipeline. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/Beschikking/LibresignApiClient.php` | 198 | Thin HTTP client for LibreSign's local OCS API. | standards adapter | - | filinq signing |
-| `Service/Beschikking/LibresignResultAssembler.php` | 256 | Builds dossiq's signed-result and validatierapport contracts. | standards adapter | - | filinq signing |
-| `Service/Beschikking/LibresignSigningAdapter.php` | 273 | LibreSign-backed implementation of the beschikking signing adapter. Owns the LibreSign conversation only; the shape of what dossiq hands... | standards adapter | - | filinq signing |
-| `Service/Beschikking/LibresignStatusMapper.php` | 137 | Maps LibreSign status values onto dossiq's internal signing vocabulary. | standards adapter | - | filinq signing |
-| `Service/Beschikking/MockSigningAdapter.php` | 81 | Mock implementation of the signing adapter. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/Beschikking/MockTemplateEngineAdapter.php` | 79 | Mock implementation of the template-engine adapter. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/Beschikking/OpenRegisterArchivalAdapter.php` | 181 | OpenRegister-backed implementation of the archival adapter. | generic, procedure name | C14 legal hold and archival trigger | OpenRegister Archival |
-| `Service/Beschikking/RemedyClauseDeclaration.php` | 230 | Reads the remedy a case type declares, and writes the clause its decisions print. | generic, procedure name | C03 decision document | dossiq decision-document core (remedy clause is config) |
-| `Service/Beschikking/SigningAdapterInterface.php` | 61 | Signs a beschikking PDF via an eIDAS-qualified TSP (OpenConnector). | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/Beschikking/TemplateAdapterChoice.php` | 75 | ONE RULE FOR THE SEAM AND THE CARD. A named class is what the admin chose; an empty `beschikking_template_adapter` binds filinq's... | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
-| `Service/Beschikking/TemplateEngineAdapterInterface.php` | 61 | Renders a beschikking template (Docudesk) to PDF/A-3. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/ArchivalAdapterInterface.php` | 51 | Ingests a beschikking into durable archival storage (OpenRegister). | generic, procedure name | C14 legal hold and archival trigger | OpenRegister Archival |
+| `Service/DecisionDocument/AuditPacketBuilder.php` | 249 | Builds the verifiable audit-pakket ZIP for a beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
+| `Service/DecisionDocument/DecisionDocumentRepository.php` | 180 | Reads and writes beschikking objects via OpenRegister. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Service/DecisionDocument/CaseRemedy.php` | 163 | Answers the clause a case's decisions print and binds the clock they start. | generic, procedure name | C03 decision document | dossiq decision-document core (remedy clause is config) |
+| `Service/DecisionDocument/FilinqTemplateEngineAdapter.php` | 441 | Renders a beschikking through filinq's document pipeline. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/LibresignApiClient.php` | 198 | Thin HTTP client for LibreSign's local OCS API. | standards adapter | - | filinq signing |
+| `Service/DecisionDocument/LibresignResultAssembler.php` | 256 | Builds dossiq's signed-result and validatierapport contracts. | standards adapter | - | filinq signing |
+| `Service/DecisionDocument/LibresignSigningAdapter.php` | 273 | LibreSign-backed implementation of the beschikking signing adapter. Owns the LibreSign conversation only; the shape of what dossiq hands... | standards adapter | - | filinq signing |
+| `Service/DecisionDocument/LibresignStatusMapper.php` | 137 | Maps LibreSign status values onto dossiq's internal signing vocabulary. | standards adapter | - | filinq signing |
+| `Service/DecisionDocument/MockSigningAdapter.php` | 81 | Mock implementation of the signing adapter. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/MockTemplateEngineAdapter.php` | 79 | Mock implementation of the template-engine adapter. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/OpenRegisterArchivalAdapter.php` | 181 | OpenRegister-backed implementation of the archival adapter. | generic, procedure name | C14 legal hold and archival trigger | OpenRegister Archival |
+| `Service/DecisionDocument/RemedyClauseDeclaration.php` | 230 | Reads the remedy a case type declares, and writes the clause its decisions print. | generic, procedure name | C03 decision document | dossiq decision-document core (remedy clause is config) |
+| `Service/DecisionDocument/SigningAdapterInterface.php` | 61 | Signs a beschikking PDF via an eIDAS-qualified TSP (OpenConnector). | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/TemplateAdapterChoice.php` | 75 | ONE RULE FOR THE SEAM AND THE CARD. A named class is what the admin chose; an empty `beschikking_template_adapter` binds filinq's... | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
+| `Service/DecisionDocument/TemplateEngineAdapterInterface.php` | 61 | Renders a beschikking template (Docudesk) to PDF/A-3. | generic, procedure name | C03 decision document | filinq render/sign seam (rename) |
 | `Service/BeschikkingGenerationService.php` | 340 | Service that generates beschikking documents for DSO vergunningaanvragen. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/BeschikkingService.php` | 557 | Beschikking lifecycle orchestrator. threshold, and the one that crossed it is `CoordinatorRequirement`: the seat a case type may insist... | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/BesluitMaterialisationService.php` | 186 | Materialises the ZGW Besluit from a decidesk Decision outcome. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
@@ -291,7 +291,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/MandaatController.php` | 137 | Controller for mandate validation endpoints. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
 | `Controller/MandaatMatrixController.php` | 469 | REST surface for the mandaat-matrix backend. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
 | `Controller/MandaatRegistryController.php` | 174 | Admin CRUD for the mandate decision registries. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
-| `Service/Beschikking/MandaatVerifier.php` | 237 | Resolves and verifies the mandaat covering a beschikking approval. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
+| `Service/DecisionDocument/MandaatVerifier.php` | 237 | Resolves and verifies the mandaat covering a beschikking approval. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
 | `Service/Mandaat/MandaatCsvParser.php` | 146 | Parses the Decidesk mandaat CSV export and its cell dialects. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
 | `Service/Mandaat/MandaatRegistryService.php` | 266 | Administrator read/write surface for the mandate-matrix registries. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
 | `Service/Mandaat/MandaatRepository.php` | 277 | OpenRegister access for MandateringsBesluiten, Mandaten and OrganisatieRollen. | generic, procedure name | C17 delegated authority check | decidiq mandate registry + dossiq guard |
@@ -363,12 +363,12 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 |---|---:|---|---|---|---|
 | `Controller/SubsidieController.php` | 389 | Controller exposing the subsidy lifecycle endpoints. | procedure logic | C26 case type + flow (no code) | case definition package |
 | `Controller/SubsidieRegisterController.php` | 203 | Public subsidieregister feed controller. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
-| `Service/Subsidie/BeschikkingService.php` | 319 | Grant-decision drafting, validation, signing and publication. | procedure logic | C03 decision document | dossiq decision-document core |
-| `Service/Subsidie/BewijsstukService.php` | 251 | Evidence document upload, retention, hashing and immutability. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
-| `Service/Subsidie/StaatssteunClassifier.php` | 169 | Pure EU state-aid classification helpers. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Subsidie/SubsidieRegisterExporter.php` | 127 | Wet open overheid subsidieregister feed builder. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
-| `Service/Subsidie/SubsidieService.php` | 473 | Core subsidy lifecycle service. | procedure logic | C26 case type + flow (no code) | case definition package |
-| `Service/Subsidie/TussenrapportageService.php` | 288 | Interim-report cadence, termijn binding and approval. | procedure logic | C20 periodic obligation | dossiq Obligations core |
+| `Service/Grant/GrantDecisionService.php` | 319 | Grant-decision drafting, validation, signing and publication. | procedure logic | C03 decision document | dossiq decision-document core |
+| `Service/Grant/BewijsstukService.php` | 251 | Evidence document upload, retention, hashing and immutability. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
+| `Service/Grant/StaatssteunClassifier.php` | 169 | Pure EU state-aid classification helpers. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Grant/GrantRegisterExporter.php` | 127 | Wet open overheid subsidieregister feed builder. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi |
+| `Service/Grant/GrantService.php` | 473 | Core subsidy lifecycle service. | procedure logic | C26 case type + flow (no code) | case definition package |
+| `Service/Grant/TussenrapportageService.php` | 288 | Interim-report cadence, termijn binding and approval. | procedure logic | C20 periodic obligation | dossiq Obligations core |
 
 ## money
 
@@ -377,9 +377,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/DwangsomPaymentCallbackController.php` | 202 | Public webhook endpoint for dwangsom payment confirmation callbacks. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 | `Service/DwangsomCalculationService.php` | 472 | Daily-accruing dwangsom calculator. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 | `Service/DwangsomUitbetalingService.php` | 381 | Payment-signal preparation + callback processing for dwangsom payouts. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/CofinancieringValidator.php` | 138 | Pure co-financing reconciliation and EU-detection helpers. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/TerugvorderingService.php` | 228 | Clawback lifecycle and invorderingsrente service. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Subsidie/VaststellingService.php` | 232 | Settlement math and terugvordering trigger. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/CofinancieringValidator.php` | 138 | Pure co-financing reconciliation and EU-detection helpers. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/TerugvorderingService.php` | 228 | Clawback lifecycle and invorderingsrente service. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
+| `Service/Grant/VaststellingService.php` | 232 | Settlement math and terugvordering trigger. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
 
 ## events
 
