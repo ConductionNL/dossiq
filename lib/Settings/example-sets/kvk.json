@@ -5349,21 +5349,21 @@
 			}
 		},
 		{
-			"key": "kvk-werkvoorraad-b-2026-0031",
+			"key": "kvk-werkvoorraad-br-2026-0031",
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
 				"caseType": {
 					"schema": "caseType",
 					"where": {
-						"identifier": "bezwaar"
+						"identifier": "beroep"
 					}
 				},
-				"status-in-behandeling": {
+				"status-verweerschrift-in-voorbereiding": {
 					"schema": "statusType",
 					"where": {
 						"caseType": "{{lookup:caseType}}",
-						"name": "In behandeling"
+						"name": "Verweerschrift in voorbereiding"
 					}
 				}
 			},
@@ -5371,11 +5371,11 @@
 				"statusHistory"
 			],
 			"data": {
-				"identifier": "B-2026-0031",
-				"title": "Bezwaar weigering inschrijving Handelsonderneming Oostpoort",
+				"identifier": "BR-2026-0031",
+				"title": "Beroep tegen beslissing op bezwaar, Handelsonderneming Oostpoort",
 				"description": "Werkvoorraad, Handelsonderneming Oostpoort.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-in-behandeling}}",
+				"status": "{{lookup:status-verweerschrift-in-voorbereiding}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "Handelsonderneming Oostpoort",
 				"intakeChannel": "post",
@@ -5389,31 +5389,31 @@
 				"lastActivityAt": "{{datetime:-18 09:35}}",
 				"statusHistory": [
 					{
-						"status": "{{lookup:status-in-behandeling}}",
+						"status": "{{lookup:status-verweerschrift-in-voorbereiding}}",
 						"enteredAt": "{{datetime:-18 09:35}}"
 					}
 				],
 				"tags": [
-					"bezwaar"
+					"beroep"
 				]
 			}
 		},
 		{
-			"key": "kvk-werkvoorraad-b-2026-0034",
+			"key": "kvk-werkvoorraad-br-2026-0034",
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
 				"caseType": {
 					"schema": "caseType",
 					"where": {
-						"identifier": "bezwaar"
+						"identifier": "beroep"
 					}
 				},
-				"status-ontvankelijkheidstoets": {
+				"status-beroep-ontvangen": {
 					"schema": "statusType",
 					"where": {
 						"caseType": "{{lookup:caseType}}",
-						"name": "Ontvankelijkheidstoets"
+						"name": "Beroep ontvangen"
 					}
 				}
 			},
@@ -5421,11 +5421,11 @@
 				"statusHistory"
 			],
 			"data": {
-				"identifier": "B-2026-0034",
-				"title": "Bezwaar ambtshalve uitschrijving Webwinkel Lichtstraal",
+				"identifier": "BR-2026-0034",
+				"title": "Beroep tegen beslissing op bezwaar, Webwinkel Lichtstraal",
 				"description": "Werkvoorraad, Webwinkel Lichtstraal.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-ontvankelijkheidstoets}}",
+				"status": "{{lookup:status-beroep-ontvangen}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "Webwinkel Lichtstraal",
 				"intakeChannel": "post",
@@ -5439,12 +5439,12 @@
 				"lastActivityAt": "{{datetime:-9 09:36}}",
 				"statusHistory": [
 					{
-						"status": "{{lookup:status-ontvankelijkheidstoets}}",
+						"status": "{{lookup:status-beroep-ontvangen}}",
 						"enteredAt": "{{datetime:-9 09:36}}"
 					}
 				],
 				"tags": [
-					"bezwaar"
+					"beroep"
 				]
 			}
 		},
