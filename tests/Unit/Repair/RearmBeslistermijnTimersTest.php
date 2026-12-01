@@ -17,8 +17,8 @@ use OCA\Dossiq\Repair\RearmBeslistermijnTimers;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -57,10 +57,10 @@ class RearmBeslistermijnTimersTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects(self::once())->method('cancelForInstance')->with('old', self::anything())->willReturn(1);
 		$timers->expects(self::once())->method('armBeslistermijn')->willReturn('timer-rearmed');
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->expects(self::once())->method('updateTermijnInstance')
 			->with('old', ['engineTimerId' => 'timer-rearmed', 'timerBreachesAfterLastDay' => true]);
 

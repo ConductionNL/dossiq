@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +47,7 @@ class TermResumedAfterPauseRuleTest extends TestCase {
 	public function testTheEventDeclaresEveryNoticeField(): void {
 		$schema = $this->eventSchema();
 
-		foreach (TermijnService::NOTICE_FIELDS as $field) {
+		foreach (TermService::NOTICE_FIELDS as $field) {
 			$this->assertArrayHasKey($field, $schema['properties'], $field . ' is written but not declared');
 			$this->assertSame('string', $schema['properties'][$field]['type']);
 		}

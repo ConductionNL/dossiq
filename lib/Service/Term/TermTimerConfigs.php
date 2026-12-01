@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Term\ThresholdShares;
 use OCA\Dossiq\Service\TermTimerFields;
@@ -113,7 +113,7 @@ final class TermTimerConfigs {
 			'anchorEvent' => 'hersteltermijn_start',
 			'metadata' => (new TermTimerFields())->metadata(
 				instance: $instance,
-				kind: TermijnTimerServiceInterface::KIND_HERSTELTERMIJN
+				kind: TermTimerServiceInterface::KIND_HERSTELTERMIJN
 			) + ['basis' => 'AWB 4:5'],
 		];
 	}//end hersteltermijn()
@@ -171,8 +171,8 @@ final class TermTimerConfigs {
 	 *  catch is not present. Reading `countingMode` here instead would put the
 	 *  rule that decides calendar against working days in two places, and the two
 	 *  disagreeing is how a ten day term silently becomes fourteen. It was
-	 *  `TermijnService::countingModeOf()` until the definitions got their own
-	 *  class; injecting either is still not open, because TermijnService already
+	 *  `TermService::countingModeOf()` until the definitions got their own
+	 *  class; injecting either is still not open, because TermService already
 	 *  depends on this one.
 	 */
 	private function slaFor(TimerArmRun $run): array {

@@ -3,7 +3,7 @@
 /**
  * One rung of a term timer that fired, for a known term instance.
  *
- * Built by `TermijnTimerFiredListener` once the fire names a known TermijnInstance, and handed through
+ * Built by `TermTimerFiredListener` once the fire names a known TermijnInstance, and handed through
  * the steps that route and handle the rung: the rung's key, the instance row and its id.
  *
  * @category Listener
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Listener;
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
-final class TermijnRungFire {
+final class TermRungFire {
 
 	/**
 	 * Constructor.

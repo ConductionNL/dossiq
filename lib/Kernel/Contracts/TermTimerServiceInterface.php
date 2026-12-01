@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of TermijnTimerService
+ * Contract of TermTimerService
  *
- * The public surface of TermijnTimerService that other components call, so they depend
+ * The public surface of TermTimerService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use DateTimeImmutable;
 
 /**
- * Contract of TermijnTimerService.
+ * Contract of TermTimerService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,7 +35,7 @@ use DateTimeImmutable;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface TermijnTimerServiceInterface {
+interface TermTimerServiceInterface {
 
 	/**
 	 * The engine service class, resolved lazily.

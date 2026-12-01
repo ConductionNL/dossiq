@@ -101,7 +101,7 @@ test.describe('A case is never deleted, held or not, and it is still there after
 
 	// @e2e case-management::an-open-term-blocks-the-delete
 	//
-	// The term is seeded `lopend`, which is the status TermijnService writes
+	// The term is seeded `lopend`, which is the status TermService writes
 	// when it starts a beslistermijn, so this is the shape a real running case
 	// has rather than one invented for the test.
 	test('a case with an open term is not deleted', async () => {

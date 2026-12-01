@@ -84,7 +84,7 @@ final class TermTimerFields {
 	 */
 	public function metadata(array $instance, string $kind): array {
 		return [
-			'source' => TermijnTimerService::METADATA_SOURCE,
+			'source' => TermTimerService::METADATA_SOURCE,
 			'kind' => $kind,
 			'termijnInstanceId' => (string)($instance['id'] ?? ''),
 			'caseId' => (string)($instance['case'] ?? ''),

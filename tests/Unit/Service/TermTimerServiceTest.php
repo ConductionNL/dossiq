@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for TermijnTimerService — the arm mapping onto the engine.
+ * Unit tests for TermTimerService — the arm mapping onto the engine.
  *
  * Uses the shared {@see FlowTimerEngineFake} fixture, which mirrors the
  * REAL FlowTimerService signatures (parameter names included, because
@@ -31,35 +31,40 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TermijnTimerService
+ * @covers \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\TermTimerFields
  * @uses \OCA\Dossiq\Service\TimerArmRun
  */
-class TermijnTimerServiceTest extends TestCase {
+class TermTimerServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FlowTimerEngineFake $engine;
-	private TermijnTimerService $service;
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermTimerService
+	 */
+	private TermTimerService $service;
 
 	protected function setUp(): void {
 		$this->engine = new FlowTimerEngineFake();
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')
-			->with(TermijnTimerService::ENGINE_CLASS)
+			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn($this->engine);
-		$this->service = new TermijnTimerService(
+		$this->service = new TermTimerService(
 			settingsService: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(),
@@ -235,7 +240,7 @@ class TermijnTimerServiceTest extends TestCase {
 	public function testAbsentEngineDegradesToNoOp(): void {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
-		$service = new TermijnTimerService(
+		$service = new TermTimerService(
 			settingsService: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(),

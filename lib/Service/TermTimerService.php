@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq TermijnTimerService.
+ * Dossiq TermTimerService.
  *
  * The arm mapping between the AWB termijnbewaking and OpenRegister's
  * business-timer engine (flow-business-timers). One `due`/`wettelijk`
@@ -37,7 +37,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\Term\ThresholdShares;
 use OCA\Dossiq\Service\Term\EngineTimerCalls;
 use OCA\Dossiq\Service\Term\TermEndRoll;
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
-class TermijnTimerService implements TermijnTimerServiceInterface {
+class TermTimerService implements TermTimerServiceInterface {
 
 	/**
 	 * The engine's working-calendar resolver, resolved lazily.

@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermTimerFields;
 use PHPUnit\Framework\TestCase;
 
@@ -75,7 +75,7 @@ class TermTimerFieldsTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'source' => TermijnTimerService::METADATA_SOURCE,
+				'source' => TermTimerService::METADATA_SOURCE,
 				'kind' => 'pause',
 				'termijnInstanceId' => '42',
 				'caseId' => 'case-1',
@@ -84,7 +84,7 @@ class TermTimerFieldsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['source' => TermijnTimerService::METADATA_SOURCE, 'kind' => 'due', 'termijnInstanceId' => '', 'caseId' => ''],
+			expected: ['source' => TermTimerService::METADATA_SOURCE, 'kind' => 'due', 'termijnInstanceId' => '', 'caseId' => ''],
 			actual: $fields->metadata(instance: [], kind: 'due')
 		);
 	}//end testMetadataCarriesSourceKindAndIds()

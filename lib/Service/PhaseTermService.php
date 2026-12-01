@@ -67,7 +67,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService $termService The one writer of a term instance.
+	 * @param TermService $termService The one writer of a term instance.
 	 * @param CaseTermsService $terms Binding and reading the clocks on a case.
 	 * @param TermDeclarationReader $declarations What the case type and its phases declare.
 	 * @param ChainTermSplitter $splitter Splitting one chain term over its steps.
@@ -75,7 +75,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly CaseTermsService $terms,
 		private readonly TermDeclarationReader $declarations,
 		private readonly ChainTermSplitter $splitter,

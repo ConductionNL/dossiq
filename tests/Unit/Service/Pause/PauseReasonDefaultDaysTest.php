@@ -21,7 +21,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,7 +65,7 @@ class PauseReasonDefaultDaysTest extends TestCase {
 			(new PauseReason())->normalise(row: ['key' => 'machtiging', 'name' => 'Machtiging', 'legalBasis' => 'Awb 4:5', 'defaultDays' => 28]),
 			(new PauseReason())->normalise(row: ['key' => 'advies', 'name' => 'Advies', 'legalBasis' => 'Awb 4:15']),
 		]);
-		$service = new DeadlinePauseService(termService: $this->createMock(originalClassName: TermijnService::class), reasons: $reader);
+		$service = new DeadlinePauseService(termService: $this->createMock(originalClassName: TermService::class), reasons: $reader);
 
 		$this->assertSame(
 			expected: [

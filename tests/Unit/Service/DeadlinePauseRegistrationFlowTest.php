@@ -20,8 +20,8 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -192,12 +192,12 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	/**
 	 * The service over a store that writes down every call.
 	 *
-	 * @param TermijnTimerService|null $timers The engine bridge, or none.
+	 * @param TermTimerService|null $timers The engine bridge, or none.
 	 *
 	 * @return DeadlinePauseService
 	 */
-	private function service(?TermijnTimerService $timers): DeadlinePauseService {
-		$store = $this->createMock(TermijnService::class);
+	private function service(?TermTimerService $timers): DeadlinePauseService {
+		$store = $this->createMock(originalClassName: TermService::class);
 		$store->method('getTermijnInstance')->willReturnCallback(fn (string $id): ?array => $this->instance);
 		$store->method('updateTermijnInstance')->willReturnCallback(
 			function (string $id, array $patch): array {
@@ -220,10 +220,10 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 *
 	 * @param string|null $timerId The id the helper is armed under, or null.
 	 *
-	 * @return TermijnTimerService
+	 * @return TermTimerService
 	 */
-	private function timers(?string $timerId): TermijnTimerService {
-		$timers = $this->createMock(TermijnTimerService::class);
+	private function timers(?string $timerId): TermTimerService {
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			function (DateTimeImmutable $date): DateTimeImmutable {
 				$this->calls[] = ['roll'];

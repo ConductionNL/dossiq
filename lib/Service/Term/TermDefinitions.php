@@ -7,7 +7,7 @@
  * which one a case falls back to, whether a term is counted in calendar days
  * or working days, and the end date a declared duration implies.
  *
- * Split out of {@see \OCA\Dossiq\Service\TermijnService}, which was over its
+ * Split out of {@see \OCA\Dossiq\Service\TermService}, which was over its
  * complexity ceiling. Reading the definitions is not running a term: a case
  * type can carry several definitions, one per participating organisation,
  * service and priority, and choosing between them is
@@ -39,7 +39,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 
@@ -65,14 +65,14 @@ class TermDefinitions {
 	 * @param SettingsService     $settingsService Register and schema ids, and the object service.
 	 * @param LoggerInterface     $logger          Logger.
 	 * @param WorkingDayRoll|null      $roll            Counts a term in working days when its definition asks.
-	 * @param TermijnTimerService|null $timer           The one Algemene termijnenwet roll. Absent, an end
+	 * @param TermTimerService|null $timer           The one Algemene termijnenwet roll. Absent, an end
 	 *        date is answered unrolled, which is what every build without an engine already did.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?WorkingDayRoll $roll = null,
-		private readonly ?TermijnTimerService $timer = null,
+		private readonly ?TermTimerService $timer = null,
 	) {
 	}//end __construct()
 
@@ -393,7 +393,7 @@ class TermDefinitions {
 	 *
 	 * The armed timer inherits the rolled date without a third rule: it derives
 	 * its SLA from `endDateCurrent` through
-	 * {@see TermijnTimerService::slaDaysFor()}, so one computation decides both
+	 * {@see TermTimerService::slaDaysFor()}, so one computation decides both
 	 * the stored date and the deadline the engine counts to.
 	 *
 	 * @param DateTimeImmutable    $date      The counted end date.

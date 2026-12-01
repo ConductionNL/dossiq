@@ -10,7 +10,7 @@
  * than answering an empty list, because a case with no clocks and a case whose
  * clocks could not be read are opposite facts.
  *
- * Split out of {@see \OCA\Dossiq\Service\TermijnService}, which was over its
+ * Split out of {@see \OCA\Dossiq\Service\TermService}, which was over its
  * complexity ceiling. What is left there is the lifecycle of a term: creating
  * one, completing one, recording what happened to it. What moved here is where
  * all of that is kept.

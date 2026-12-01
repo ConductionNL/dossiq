@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of TermijnNotificationService
+ * Contract of TermNotificationService
  *
- * The public surface of TermijnNotificationService that other components call, so they depend
+ * The public surface of TermNotificationService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 
 /**
- * Contract of TermijnNotificationService.
+ * Contract of TermNotificationService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,7 +35,7 @@ use OCA\Dossiq\Exception\NoticeNotSentException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface TermijnNotificationServiceInterface {
+interface TermNotificationServiceInterface {
 
 	/**
 	 * Send a templated termijnbewaking notification.

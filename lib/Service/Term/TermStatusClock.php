@@ -42,8 +42,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -82,13 +82,13 @@ class TermStatusClock implements TermStatusClockInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService      $terms  The instance and its definition.
-	 * @param TermijnTimerService $timers The engine's suspend and resume.
+	 * @param TermService      $terms  The instance and its definition.
+	 * @param TermTimerService $timers The engine's suspend and resume.
 	 * @param LoggerInterface     $logger Logger.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
-		private readonly TermijnTimerService $timers,
+		private readonly TermService $terms,
+		private readonly TermTimerService $timers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

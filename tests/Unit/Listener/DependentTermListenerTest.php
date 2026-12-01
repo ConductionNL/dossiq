@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\DependentTermListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -142,7 +142,7 @@ class DependentTermListenerTest extends TestCase {
 		);
 		$settings->method('getObjectService')->willReturn(null);
 
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'term-1', 'case' => 'case-a']);
 
 		$offers = $this->createMock(DependentTermOffer::class);

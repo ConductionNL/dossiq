@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Listener\Support;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -47,7 +47,7 @@ final class InheritedCaseDeadline {
 	 *
 	 * @param CaseTypeResolverInterface         $resolver     The effective blueprint of a case type.
 	 * @param LoggerInterface                   $logger       Structured logger.
-	 * @param TermijnTimerServiceInterface|null $timerService The engine calendar bridge; a
+	 * @param TermTimerServiceInterface|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
@@ -55,7 +55,7 @@ final class InheritedCaseDeadline {
 	public function __construct(
 		private readonly CaseTypeResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerServiceInterface $timerService = null,
+		private readonly ?TermTimerServiceInterface $timerService = null,
 	) {
 	}//end __construct()
 

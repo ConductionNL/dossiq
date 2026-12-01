@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of TermijnService
+ * Contract of TermService
  *
- * The public surface of TermijnService that other components call, so they depend
+ * The public surface of TermService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Exception\RefusedException;
 use RuntimeException;
 
 /**
- * Contract of TermijnService.
+ * Contract of TermService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -38,7 +38,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface TermijnServiceInterface {
+interface TermServiceInterface {
 
 	/**
 	 * Create a new TermijnInstance for a zaak.
@@ -63,7 +63,7 @@ interface TermijnServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws NoTermijnDefinitieException When no TermijnDefinitie matches the zaaktype.
+	 * @throws NoTermDefinitionException When no TermijnDefinitie matches the zaaktype.
 	 * @throws RuntimeException When the instance cannot be persisted.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md

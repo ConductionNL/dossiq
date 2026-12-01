@@ -20,7 +20,7 @@ use OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar;
-use OCA\Dossiq\Listener\Registrar\TermijnTimerRegistrar;
+use OCA\Dossiq\Listener\Registrar\TermTimerRegistrar;
 use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\TermijnTimerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
@@ -60,7 +60,7 @@ class ListenerRegistrarTest extends TestCase {
 			new ObjectionListenerRegistrar(),
 			new WorkflowListenerRegistrar(),
 			new IntakeObligationListenerRegistrar(),
-			new TermijnTimerRegistrar(),
+			new TermTimerRegistrar(),
 			new CaseMergeRegistrar(),
 			new BulkActionRegistrar(),
 			new CrossAppListenerRegistrar(),

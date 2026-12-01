@@ -69,7 +69,7 @@ tree shows unwired.
 | Q4.25 | no | partial | openregister `openspec/specs/text-extraction/spec.md` is `status: done`; nothing in dossiq enables content search on its register | gap stays; the dossiq half is one configuration task, listed in the umbrella |
 | Q2.27 | partial | partial | openregister `openspec/changes/generated-identifier` is still an open change | gap stays |
 | Q2.30 | no | no | as Q2.27 | gap stays |
-| Q8.19 | partial | partial | `lib/Service/TermijnService.php:109` runs `modify('+N days')` on a date string with no zone; `grep -rn -i "timezone\|DateTimeZone\|Europe/Amsterdam" lib/Service/Termijn*.php lib/Service/WorkingDayCalculator.php` returns nothing | gap stays; the zone statement is a requirement of `working-calendar-on-every-term` |
+| Q8.19 | partial | partial | `lib/Service/TermService.php:109` runs `modify('+N days')` on a date string with no zone; `grep -rn -i "timezone\|DateTimeZone\|Europe/Amsterdam" lib/Service/Termijn*.php lib/Service/WorkingDayCalculator.php` returns nothing | gap stays; the zone statement is a requirement of `working-calendar-on-every-term` |
 
 ## Addendum: rows read on the way
 

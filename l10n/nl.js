@@ -8919,6 +8919,7 @@ OC.L10N.register(
         "Some parts were not installed: {schemas}": "Sommige onderdelen zijn niet geïnstalleerd: {schemas}",
         "Somebody": "Iemand",
         "Someone else is already handling this case.": "Iemand anders behandelt deze zaak al.",
+        "Someone else registers a substitute for me": "Iemand anders regelt een waarnemer voor mij",
         "Someone new, without a BSN": "Iemand nieuw, zonder BSN",
         "Someone outside the organisation": "Iemand buiten de organisatie",
         "Something is holding this case here.": "Er houdt iets deze zaak hier vast.",

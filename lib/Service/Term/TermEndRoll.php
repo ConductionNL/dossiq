@@ -9,7 +9,7 @@
  * gets the roll and the flag exists only to switch it off for a term the Awt
  * does not govern.
  *
- * Split out of {@see \OCA\Dossiq\Service\TermijnTimerService}, which was over
+ * Split out of {@see \OCA\Dossiq\Service\TermTimerService}, which was over
  * its complexity ceiling. That class keeps its four public roll methods as
  * one-line calls into this one, so the twenty-odd sites that ask it to roll a
  * date did not move.
@@ -40,7 +40,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermCalendarGuard;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use Psr\Log\LoggerInterface;
@@ -183,8 +183,8 @@ class TermEndRoll implements TermEndRollInterface {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function calendarAnswers(): bool {
-		return ($this->settingsService->getOpenRegisterClass(TermijnTimerService::CALENDAR_SERVICE_CLASS) !== null
-			&& $this->settingsService->getOpenRegisterClass(TermijnTimerService::SLA_CALCULATOR_CLASS) !== null);
+		return ($this->settingsService->getOpenRegisterClass(TermTimerService::CALENDAR_SERVICE_CLASS) !== null
+			&& $this->settingsService->getOpenRegisterClass(TermTimerService::SLA_CALCULATOR_CLASS) !== null);
 	}//end calendarAnswers()
 
 	/**
@@ -196,8 +196,8 @@ class TermEndRoll implements TermEndRollInterface {
 	 */
 	private function rollOnCalendar(TermEndAsk $ask): DateTimeImmutable {
 		$engine = [
-			'calendars' => $this->settingsService->getOpenRegisterClass(TermijnTimerService::CALENDAR_SERVICE_CLASS),
-			'calculator' => $this->settingsService->getOpenRegisterClass(TermijnTimerService::SLA_CALCULATOR_CLASS),
+			'calendars' => $this->settingsService->getOpenRegisterClass(TermTimerService::CALENDAR_SERVICE_CLASS),
+			'calculator' => $this->settingsService->getOpenRegisterClass(TermTimerService::SLA_CALCULATOR_CLASS),
 		];
 
 		// A term that NAMES a calendar refuses when that calendar does not
@@ -233,7 +233,7 @@ class TermEndRoll implements TermEndRollInterface {
 			// The engine answers an instant on the calendar's clock; the end is the DAY it names.
 			return (new CalendarDay())->dayNamed(
 				answered: $engine['calculator']->add(
-					new SlaAddition(start: $ask->date, value: 0.0, unit: TermijnTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
+					new SlaAddition(start: $ask->date, value: 0.0, unit: TermTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
 				),
 				calendar: $calendar,
 				asked: $ask->date->getTimezone()

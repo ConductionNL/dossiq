@@ -11,9 +11,9 @@
  *
  * 🔴 IT COMPUTES DATES AND THEREFORE REACHES THE CALENDAR (REQ-TERM-060).
  * Every end date it decides is rolled through
- * {@see TermijnTimerService::rollTermEndFor()}, so the organisation's own
+ * {@see TermTimerService::rollTermEndFor()}, so the organisation's own
  * working calendar decides the day a term lands on and this app never holds a
- * second holiday list. The statutory path inside {@see TermijnService} is
+ * second holiday list. The statutory path inside {@see TermService} is
  * deliberately NOT touched here: it is allowlisted to
  * `terms-on-the-engine-calendar`, and moving it would take another lane's task.
  *

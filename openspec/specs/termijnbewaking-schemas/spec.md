@@ -53,7 +53,7 @@ and `endDateCalculated` SHALL be computed in the same mode, so the two
 agree at day granularity.
 
 #### Scenario: A working-day term skips the weekend
-@e2e exclude covered by the TermijnService fixture pair (D-3); the calendar is seeded, not driven through the UI
+@e2e exclude covered by the TermService fixture pair (D-3); the calendar is seeded, not driven through the UI
 
 - **GIVEN** a definition of 5 `workingDays` and a case started on a Thursday
 - **WHEN** the instance is created
@@ -91,7 +91,7 @@ beside the working weekdays and the opening hours. A default nobody could
 change was the risk; a default somebody administers is a decision.
 
 #### Scenario: A term ending on Koningsdag rolls
-@e2e exclude covered by the TermijnService fixture pair (D-1) on the seeded calendar
+@e2e exclude covered by the TermService fixture pair (D-1) on the seeded calendar
 
 - **GIVEN** a definition with `rollToWorkingDay` true and a term that ends on 27 April
 - **WHEN** the instance is created
@@ -161,13 +161,13 @@ on the page can tell from a correct one.
 
 ### Requirement: Term dates count in the organisation calendar's zone (REQ-TERM-016)
 
-`TermijnService` SHALL build every term date in the organisation
+`TermService` SHALL build every term date in the organisation
 calendar's time zone as answered by the engine, and SHALL NOT read
 `tenantConfiguration.timezone` for it. The zone SHALL be stated in the
 termijn settings.
 
 #### Scenario: The zone is the calendar's
-@e2e exclude covered by TermijnServiceTest::testDatesAreBuiltInCalendarZone with a stubbed calendar answering Europe/Amsterdam
+@e2e exclude covered by TermServiceTest::testDatesAreBuiltInCalendarZone with a stubbed calendar answering Europe/Amsterdam
 
 - **GIVEN** the organisation calendar answers Europe/Amsterdam
 - **WHEN** an instance is created at 23:30 UTC on 1 June

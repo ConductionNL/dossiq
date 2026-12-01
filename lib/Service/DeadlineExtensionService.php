@@ -75,9 +75,9 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService $termService TermijnService.
+	 * @param TermService $termService TermService.
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param TermijnTimerService|null $timerService Engine timer mapping (optional while the engine rolls out).
+	 * @param TermTimerService|null $timerService Engine timer mapping (optional while the engine rolls out).
 	 * @param TermDeclarationReader|null $declarations What the case type declares about
 	 *        extending, so `extensionPeriod` is read by the service that moves the
 	 *        deadline rather than only by the ZGW mapping. Optional so an existing
@@ -92,9 +92,9 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly ?TermDeclarationReader $declarations = null,
 		private readonly ?CaseDeadlineMirror $mirror = null,
 		private readonly ?ExtensionNotice $notice = null,

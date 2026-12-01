@@ -13,7 +13,7 @@
  * computed on a different set of holidays is a statutory date that is wrong with
  * nothing on screen to say so.
  *
- * It lives here rather than inside {@see TermijnTimerService} because the
+ * It lives here rather than inside {@see TermTimerService} because the
  * refusal is its own concern and because folding it into `rollOnCalendar()` put
  * that class over its complexity ceiling. The timer service asks this once and
  * keeps the shape it shipped with.

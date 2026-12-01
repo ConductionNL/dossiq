@@ -19,8 +19,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Notification;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,7 +43,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $moments       The declared moments.
 	 * @param array<int, string>               $addresses     The case's addresses.
-	 * @param TermijnNotificationService|null  $notifications The transport.
+	 * @param TermNotificationService|null  $notifications The transport.
 	 * @param CaseTimeline|null                $timeline      The timeline.
 	 * @param array<string, mixed>|null        $term          The case's term instance.
 	 *
@@ -52,7 +52,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	private function messages(
 		array $moments,
 		array $addresses = [],
-		?TermijnNotificationService $notifications = null,
+		?TermNotificationService $notifications = null,
 		?CaseTimeline $timeline = null,
 		?array $term = null,
 	): ApplicantMessage {
@@ -60,7 +60,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 		$ack->method('momentsFor')->willReturn($moments);
 		$contacts = $this->createMock(CaseContactDirectory::class);
 		$contacts->method('collectAddresses')->willReturn($addresses);
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturn($term);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'error'] as $level) {
@@ -73,7 +73,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 			moments: $ack,
 			contacts: $contacts,
 			terms: $terms,
-			notifications: ($notifications ?? $this->createMock(TermijnNotificationService::class)),
+			notifications: ($notifications ?? $this->createMock(originalClassName: TermNotificationService::class)),
 			timeline: ($timeline ?? $this->createMock(CaseTimeline::class)),
 			logger: $logger,
 		);
@@ -104,7 +104,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testADisabledMomentSendsNothing(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects($this->never())->method('sendTermijnNotification');
 
 		$outcome = $this->messages([['moment' => 'case-decided', 'enabled' => false]], ['a@example.nl'], $notifications)
@@ -131,7 +131,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingTransportIsNotRecorded(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(new RuntimeException('smtp down'));
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->expects($this->never())->method('record');
@@ -150,7 +150,7 @@ final class ApplicantMessageEdgeTest extends TestCase {
 	 */
 	public function testTheNoticeIsPlacedOnTheTerm(): void {
 		$case = ['uuid' => ' case-u ', 'identifier' => 'Z-9'];
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects($this->once())->method('sendTermijnNotification')
 			->with('tpl', 'term-u', 'a@example.nl', ['case' => 'override', 'x' => 1], $case)
 			->willReturn([]);

@@ -27,12 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -61,9 +61,9 @@ class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 	/**
 	 * The term service.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The other clocks.
@@ -78,7 +78,7 @@ class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->caseTerms = $this->createMock(CaseTermsService::class);
 	}//end setUp()
 
@@ -218,7 +218,7 @@ class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDefinitionStillBindsTheOtherClocks(): void {
-		$this->terms->method('createTermijnInstance')->willThrowException(new NoTermijnDefinitieException(message: 'none'));
+		$this->terms->method('createTermijnInstance')->willThrowException(new NoTermDefinitionException(message: 'none'));
 		$this->caseTerms->expects($this->once())->method('bindForCase')->willReturn([]);
 
 		$this->listener()->handle(self::created('case-5', ['caseType' => 'ct-uuid']));

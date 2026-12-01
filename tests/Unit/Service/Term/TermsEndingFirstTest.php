@@ -24,8 +24,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\Term\TermsEndingFirst;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -192,9 +192,9 @@ class TermsEndingFirstTest extends TestCase {
 	 */
 	private function terms(): CaseTermsService {
 		$sources = new CaseTermSources(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-			timers: $this->createMock(originalClassName: TermijnTimerService::class),
+			timers: $this->createMock(originalClassName: TermTimerService::class),
 		);
 
 		return new CaseTermsService(sources: $sources, logger: $this->createMock(originalClassName: LoggerInterface::class));

@@ -9044,6 +9044,7 @@
         "Some parts were not installed: {schemas}": "Some parts were not installed: {schemas}",
         "Somebody": "Somebody",
         "Someone else is already handling this case.": "Someone else is already handling this case.",
+        "Someone else registers a substitute for me": "Someone else registers a substitute for me",
         "Someone new, without a BSN": "Someone new, without a BSN",
         "Someone outside the organisation": "Someone outside the organisation",
         "Something is holding this case here.": "Something is holding this case here.",

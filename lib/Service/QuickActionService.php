@@ -71,7 +71,7 @@ class QuickActionService implements QuickActionServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param CaseTypeReferenceResolver $caseTypes The case type code, to its row.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 */
 	public function __construct(
@@ -80,7 +80,7 @@ class QuickActionService implements QuickActionServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly CaseTypeReferenceResolver $caseTypes,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 

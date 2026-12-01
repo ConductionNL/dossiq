@@ -8,7 +8,7 @@
  *
  * Loaded via tests/bootstrap.php so individual test files can run
  * standalone — previously the class was declared at the bottom of
- * TermijnServiceTest.php, which meant any --filter run against a single
+ * TermServiceTest.php, which meant any --filter run against a single
  * other test file fataled with "Class FakeTermijnStore not found".
  *
  * @category Tests
