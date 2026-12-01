@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\ComplaintAnalyticsService;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\DoorlooptijdService;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\HearingService;
@@ -47,7 +47,7 @@ use ReflectionNamedType;
  *
  * @covers \OCA\Dossiq\Service\ComplaintAnalyticsService
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
- * @covers \OCA\Dossiq\Service\DeelzaakService
+ * @covers \OCA\Dossiq\Service\SubCaseService
  * @covers \OCA\Dossiq\Service\DoorlooptijdService
  * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @covers \OCA\Dossiq\Service\HearingService
@@ -75,7 +75,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 			'email templates' => [CaseEmailRepository::class . '::findTemplatesForCaseType', ['ct-1'], 'email_template_schema', ['caseType' => 'ct-1', '_limit' => 100]],
 			'consultations' => [ConsultationRepository::class . '::getConsultationsForCase', ['c-1'], 'consultation_schema', ['parentCase' => 'c-1', '_limit' => 100]],
 			'hearings' => [HearingService::class . '::getHearingsForComplaint', ['k-1'], 'hearing_schema', ['complaint' => 'k-1']],
-			'sub-cases' => [DeelzaakService::class . '::listSubCases', ['c-1'], 'case_schema', ['parentCase' => 'c-1', '_limit' => 200]],
+			'sub-cases' => [SubCaseService::class . '::listSubCases', ['c-1'], 'case_schema', ['parentCase' => 'c-1', '_limit' => 200]],
 			'complaints in range' => [
 				ComplaintAnalyticsService::class . '::fetchComplaintsInRange',
 				['2026-01-01', '2026-03-31'],
@@ -150,7 +150,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->expects(self::never())->method('getObjectService');
 
-		self::assertSame(expected: [], actual: $this->load(loader: DeelzaakService::class . '::listSubCases', arguments: [''], settings: $settings));
+		self::assertSame(expected: [], actual: $this->load(loader: SubCaseService::class . '::listSubCases', arguments: [''], settings: $settings));
 	}//end testSubCasesOfNoParentAreNone()
 
 	/**

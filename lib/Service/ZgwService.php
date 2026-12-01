@@ -939,16 +939,15 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleCreate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $caseClosed,
+		bool $hasForceer,
 		?bool $parentCaseTypeDraft = null,
 	): JSONResponse {
 		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
@@ -1113,19 +1112,18 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleUpdate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		bool $partial = false,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		bool $partial,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse {
 		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
@@ -1213,18 +1211,17 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleDestroy(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse {
 		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
 		$flags = new RuleFlags(action: 'destroy', parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);

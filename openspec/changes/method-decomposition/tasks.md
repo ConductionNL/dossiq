@@ -697,7 +697,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation: the existing `LhsMatrixDecisionTableMigratorTest` (each cell a rule, the
         cell off its axis, the whole projected table) and `...FailuresTest`, green before and
         unchanged after but for one `@uses` line each. Own test:
-        `tests/Unit/Service/Vth/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
+        `tests/Unit/Service/Enforcement/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
         (checked).
   - [x] 8v `Scoring/FormulaScorer` (1: ExcessiveClassComplexity 51 against 50). Splitting an
         expression into its tokens moved to the new `Scoring/FormulaTokens` (`split()`; was the
@@ -3560,3 +3560,29 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ZrcUsageRightsTest`, `DocumentReferencesTest` and the usage-rights rules), 161 tests. Own test: one more
         in `ZgwSearchScopesTest` for a scope built directly and the three ids it refuses; `StatelessReadersTest`
         holds both classes to no static method.
+  - [x] 8qp1 The quarter a complaint-patterns request names is read by an instance (1 class-level StaticAccess
+        suppression on `ComplaintPatternsController`). Reading a `YYYY-Qn` parameter, or the last full quarter when
+        it is empty, moved off the value object `Complaint/QuarterPeriod` (`fromParam()`) to the new stateless reader
+        `Complaint/QuarterParam` (`period()`); body moved unchanged. `QuarterPeriod` has no static method left; the
+        controller calls `(new QuarterParam())->period()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `QuarterPeriodTest`
+        (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
+        `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
+        to no static method.
+  - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
+        `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
+        `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
+        default, and neither do the `$caseClosed` and `$parentZtDraft` before them (a required argument may not follow
+        optional ones). `ZrcUpdate` and `ZrcDestroy` already passed all of them; `NrcController`, `BrcController`,
+        `DrcController`, `Support/DrcDocumentRemoval` and `ZtcController` now say what the default said: case not
+        closed (`null`) and the forced scope granted (`true`), which is what their writes always meant. Argument order
+        unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
+        keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
+        it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 79 (after 8ss1 and 8qp1), `.debt-baseline.json` with it. phpmd:
+        no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
+        three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
+        old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and
+        after. New: `tests/Unit/Service/ZgwScopeFlagsArePassedTest` (18) holds each argument to no default on the
+        contract and the class.

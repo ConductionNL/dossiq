@@ -131,7 +131,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/BezwaarHearingController.php` | 143 | Controller for bezwaar hearing (hoorzitting) attendance capture. The endpoint carries the NoAdminRequired annotation and requires an... | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Controller/BezwaarObjectionController.php` | 135 | Say which besluit a bezwaar case is against, and open the objection. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Controller/ComplaintHearingController.php` | 163 | Controller for complaint hearings (hoorgesprekken). | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
-| `Controller/DeelzaakController.php` | 298 | REST controller for sub-case operations. | procedure logic | C11 linked case with a role | dossiq Relation core |
+| `Controller/SubCaseController.php` | 298 | REST controller for sub-case operations. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Flow/DossiqEnsureCommitteeNode.php` | 392 | Make sure the objection's advisory committee exists as a governance body. COMMITTEES ARE THE DECISION APP'S. A bezwaaradviescommissie is... | procedure logic | C13 advisory body and advice request | decidiq governance body |
 | `Listener/BeroepEscalationListener.php` | 345 | Derives the dwingendStatus marker on the source bezwaar when a non-terminal beroep exists within the 6-week filing window. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Listener/BezwaarAdviceRequestedListener.php` | 222 | Auto-assigns the default BAC when bezwaar enters "Hearing planned". | procedure logic | C13 advisory body and advice request | decidiq governance body |
@@ -149,7 +149,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Objection/HearingSchedulePlanner.php` | 191 | Computes hearing dates, the inspection-of-file floor, and invitee stamps. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/Objection/HearingService.php` | 718 | Hearing service: scheduling, waiver, attendance and minutes capture. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/Objection/PanelIndependenceChecker.php` | 249 | Verifies that no BAC panel member authored the contested primair besluit. | procedure logic | C13 advisory body and advice request | decidiq governance body |
-| `Service/DeelzaakService.php` | 460 | Service for parent-child (deelzaak) case relations. | procedure logic | C11 linked case with a role | dossiq Relation core |
+| `Service/SubCaseService.php` | 460 | Service for parent-child (deelzaak) case relations. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/DwangsomBezwaarService.php` | 292 | Bezwaar lifecycle for a DwangsomBerekening. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/HearingCalendarService.php` | 407 | Writes the calendar event for a hearing. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/HearingService.php` | 256 | Service for hearing (hoorgesprek) management within the complaint workflow. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
@@ -279,10 +279,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/InspectionChecklistService.php` | 447 | Service for managing inspection checklists (admin CRUD + case completion). Distinct from the existing ChecklistService (which handles... | procedure logic | C18 checklist on a task | OpenRegister task + checklist form (PRs #3610/#3611) |
 | `Service/LhsLookupService.php` | 186 | Service for LHS matrix lookups. Reads `lhsMatrixCell` records from OpenRegister to resolve the recommended intervention for a given... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
 | `Service/NoticeOfDefaultService.php` | 300 | AWB 4:17 ingebrekestelling registration + DwangsomBerekening creation. | procedure logic | C16 money calculation and payment | OpenRegister Calculation + shillinq |
-| `Service/Vth/LhsDecisionTableLookup.php` | 248 | Evaluates the projected LHS decision table. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsMatrixDecisionTableMigrator.php` | 496 | Project each LHS matrix onto a decision table. The Landelijke Handhavingsstrategie matrix is a three-axis lookup: severity by behaviour... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsRecommendationService.php` | 361 | LHS recommendation engine. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
-| `Service/Vth/LhsRecommendationStore.php` | 266 | The OpenRegister reads and writes the LHS recommendation engine needs. Split out of {@see LhsRecommendationService} so that class holds... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsDecisionTableLookup.php` | 248 | Evaluates the projected LHS decision table. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsMatrixDecisionTableMigrator.php` | 496 | Project each LHS matrix onto a decision table. The Landelijke Handhavingsstrategie matrix is a three-axis lookup: severity by behaviour... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsRecommendationService.php` | 361 | LHS recommendation engine. | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
+| `Service/Enforcement/LhsRecommendationStore.php` | 266 | The OpenRegister reads and writes the LHS recommendation engine needs. Split out of {@see LhsRecommendationService} so that class holds... | procedure logic | C15 decision table recommendation | OpenRegister Dmn |
 
 ## mandaat
 
