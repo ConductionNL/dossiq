@@ -3570,3 +3570,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
         `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
         to no static method.
+  - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
+        `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
+        `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
+        default, and neither do the `$caseClosed` and `$parentZtDraft` before them (a required argument may not follow
+        optional ones). `ZrcUpdate` and `ZrcDestroy` already passed all of them; `NrcController`, `BrcController`,
+        `DrcController`, `Support/DrcDocumentRemoval` and `ZtcController` now say what the default said: case not
+        closed (`null`) and the forced scope granted (`true`), which is what their writes always meant. Argument order
+        unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
+        keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
+        it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 79 (after 8ss1 and 8qp1), `.debt-baseline.json` with it. phpmd:
+        no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
+        three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
+        old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and
+        after. New: `tests/Unit/Service/ZgwScopeFlagsArePassedTest` (18) holds each argument to no default on the
+        contract and the class.
