@@ -1,6 +1,6 @@
 # ADR-005: The workflow and transition services are an ADR-022 documented exception
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-006 on 2026-12-01 for the classes ADR-006 names: `lib/Service/StatusTransitionService.php` and `lib/Service/StateMachineService.php` (gate 23 rules: none). Accepted for the rest.
 - **Date:** 2026-09-11
 - **Sunset:** 2027-01-31
 - **Gate 23 rules:** 5
