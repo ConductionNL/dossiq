@@ -1,6 +1,6 @@
 # example-sets Specification
 
-**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_
+**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_
 
 ## Purpose
 
@@ -31,3 +31,66 @@ The KvK example set MUST hold at least three open cases in status "Ontvangen" wi
 - WHEN Sanne (registration group) opens the cases without a handler
 - THEN she sees HR-2026-0414 (Sem de Bruijn), HR-2026-0401 (Groenwerk Van Dijk vof) and HR-2026-0380 (Stichting Buurtkracht Oost)
 - AND each was received one or two days ago and is in status "Ontvangen"
+
+### Requirement: The KvK set puts today's appointments in the staff's calendars
+
+Dossiq's part of the `kvk` example set MUST declare Sanne Verhoeven's appointments of today at 09:30, 11:00, 14:00 and
+15:30, each linked to the case it is about, so the start page's agenda is not empty.
+
+#### Scenario: Sanne opens her start page
+
+- GIVEN the `kvk` example set is installed with `--daily`
+- WHEN Sanne Verhoeven opens her start page on any day
+- THEN the agenda lists the weekstart at 09:30, Fenna Roelofs at 11:00, Sem de Bruijn at 14:00 and the UBO meeting at 15:30
+
+### Requirement: The cases about a company have that company as requester
+
+A case in the `kvk` set about Groenwerk Van Dijk B.V. MUST have the bv as `requester`, and its `initiatorDisplayName`
+MUST be the bv's name, as Dossiq's requester projection writes it.
+
+#### Scenario: the bv's company page
+
+- GIVEN the `kvk` example set is installed
+- WHEN a colleague who may read the cases opens Groenwerk Van Dijk B.V. in Dossiq
+- THEN its cases list holds HR-2026-0378, HR-2026-0379 and HR-2026-0399
+
+### Requirement: The KvK set's parties share their master entity with Pipelinq's clients
+
+Every `kvkCompany` of the `kvk` example set, and every `brpPerson` who is also a Pipelinq client, SHALL carry the
+`masterEntityRef` Pipelinq's `kvk` set gives the same party.
+
+#### Scenario: Pipelinq lists a company's cases
+- **GIVEN** both apps' `kvk` example sets are installed
+- **WHEN** Pipelinq asks `byMasterEntity` for Groenwerk Van Dijk B.V.'s ref
+- **THEN** Dossiq SHALL return the cases Groenwerk Van Dijk B.V. requested
+
+### Requirement: The KvK set carries the team caseload of the team lead's board
+
+Dossiq's part of the `kvk` example set MUST hold 42 open cases (cases without an end date), assigned as board
+kvk/LpTeamLead draws them: Yusuf Demir 9, Sanne Verhoeven 7, Iris Brouwer 6, Petra Kwakman 5, Marco Hendriks 4,
+Lotte de Graaf 3, Noor El Idrissi 2, Thomas Akkerman 2, and 4 without an assignee.
+
+#### Scenario: Ruud opens his start page
+
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud Hofstede opens the team lead's start page
+- THEN the team has 42 open cases and the workload per colleague reads 9, 7, 6, 5, 4, 3, 2 and 2
+
+#### Scenario: the change of officers is Sanne's and due this week
+
+- GIVEN the `kvk` example set is installed
+- WHEN the team lead reads the at-risk deadlines
+- THEN HR-2026-0380 is assigned to Sanne Verhoeven and its term falls three days after the install day
+
+### Requirement: The KvK agendas read as the start page boards
+
+Sanne Verhoeven's appointments of today MUST read as board kvk/LpStart draws them (Weekstart team registratie,
+Afspraak Fenna Roelofs at balie 2, Terugbellen Sem de Bruijn, Werkinstructie UBO-opgave 2.3), and Ruud Hofstede's
+agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:00, 15:30 and 16:30, each on a case.
+
+#### Scenario: Ruud opens his start page
+
+- GIVEN the `kvk` example set is installed with `--daily`
+- WHEN Ruud Hofstede opens his start page on any day
+- THEN the agenda lists the weekstart, the bila with Lotte de Graaf, the KCC meeting, the UBO work instruction and the
+  Saturday counter rota
