@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\RewriteWooPublicationSummaries;
+use OCA\Dossiq\Repair\RewriteDisclosurePublicationSummaries;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -34,13 +34,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\RewriteWooPublicationSummaries
+ * @covers \OCA\Dossiq\Repair\RewriteDisclosurePublicationSummaries
  *
  * @uses \OCA\Dossiq\Repair\SummaryTarget
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
  */
-class RewriteWooPublicationSummariesEdgesTest extends TestCase {
+class RewriteDisclosurePublicationSummariesEdgesTest extends TestCase {
 	private const OLD = 'WOO besluit voor zaak b9e5d911-16ef-4cbc-9d6d-659b5585e1f7';
 
 	/**
@@ -132,9 +132,9 @@ class RewriteWooPublicationSummariesEdgesTest extends TestCase {
 	 * @param string               $publication The Woo publication register and schema.
 	 * @param LoggerInterface|null $logger      The logger.
 	 *
-	 * @return RewriteWooPublicationSummaries
+	 * @return RewriteDisclosurePublicationSummaries
 	 */
-	private function step(?object $store, array $config, string $publication, ?LoggerInterface $logger = null): RewriteWooPublicationSummaries {
+	private function step(?object $store, array $config, string $publication, ?LoggerInterface $logger = null): RewriteDisclosurePublicationSummaries {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -142,7 +142,7 @@ class RewriteWooPublicationSummariesEdgesTest extends TestCase {
 		);
 		$settings->method('getWooPublicationConfigValue')->willReturn($publication);
 
-		return new RewriteWooPublicationSummaries(
+		return new RewriteDisclosurePublicationSummaries(
 			settingsService: $settings,
 			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
 		);

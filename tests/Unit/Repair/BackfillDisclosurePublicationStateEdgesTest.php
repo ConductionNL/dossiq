@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\BackfillWooPublicationState;
+use OCA\Dossiq\Repair\BackfillDisclosurePublicationState;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
@@ -35,13 +35,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Failure tallies and the completion key.
  *
- * @covers \OCA\Dossiq\Repair\BackfillWooPublicationState
+ * @covers \OCA\Dossiq\Repair\BackfillDisclosurePublicationState
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
- * @uses \OCA\Dossiq\Repair\WooBackfillStore
+ * @uses \OCA\Dossiq\Repair\DisclosureBackfillStore
  */
-class BackfillWooPublicationStateEdgesTest extends TestCase {
+class BackfillDisclosurePublicationStateEdgesTest extends TestCase {
 
 	/**
 	 * Cases and decisions.
@@ -80,9 +80,9 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 	 *
 	 * @param LoggerInterface|null $logger The logger, a stub when null.
 	 *
-	 * @return BackfillWooPublicationState The step.
+	 * @return BackfillDisclosurePublicationState The step.
 	 */
-	private function step(?LoggerInterface $logger = null): BackfillWooPublicationState {
+	private function step(?LoggerInterface $logger = null): BackfillDisclosurePublicationState {
 		$keys = ['register' => 'dossiq', 'decision_schema' => 'decision', 'case_schema' => 'case'];
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
@@ -101,7 +101,7 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 			}
 		);
 
-		return new BackfillWooPublicationState(
+		return new BackfillDisclosurePublicationState(
 			settingsService: $settings,
 			appConfig: $appConfig,
 			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
@@ -111,11 +111,11 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 	/**
 	 * Run a step.
 	 *
-	 * @param BackfillWooPublicationState $step The step.
+	 * @param BackfillDisclosurePublicationState $step The step.
 	 *
 	 * @return void
 	 */
-	private function runStep(BackfillWooPublicationState $step): void {
+	private function runStep(BackfillDisclosurePublicationState $step): void {
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
@@ -144,7 +144,7 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 			expected: ['Woo publication state backfill: 0 cases updated, 0 already right, 0 without their case, 0 failed.'],
 			actual: $this->said
 		);
-		$this->assertArrayNotHasKey(key: BackfillWooPublicationState::CONFIG_KEY, array: $this->config);
+		$this->assertArrayNotHasKey(key: BackfillDisclosurePublicationState::CONFIG_KEY, array: $this->config);
 	}//end testAnUnreadableDecisionPageLeavesTheBackfillUnmarked()
 
 	/**
@@ -163,7 +163,7 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 			expected: ['Woo publication state backfill: 0 cases updated, 0 already right, 1 without their case, 0 failed.'],
 			actual: $this->said
 		);
-		$this->assertSame(expected: BackfillWooPublicationState::VERSION, actual: $this->config[BackfillWooPublicationState::CONFIG_KEY]);
+		$this->assertSame(expected: BackfillDisclosurePublicationState::VERSION, actual: $this->config[BackfillDisclosurePublicationState::CONFIG_KEY]);
 	}//end testADecisionWithoutItsCaseCountsAsMissing()
 
 	/**
@@ -189,7 +189,7 @@ class BackfillWooPublicationStateEdgesTest extends TestCase {
 			expected: ['Woo publication state backfill: 0 cases updated, 0 already right, 0 without their case, 1 failed.'],
 			actual: $this->said
 		);
-		$this->assertArrayNotHasKey(key: BackfillWooPublicationState::CONFIG_KEY, array: $this->config);
+		$this->assertArrayNotHasKey(key: BackfillDisclosurePublicationState::CONFIG_KEY, array: $this->config);
 	}//end testAFailingWriteIsCountedAndLeavesTheBackfillUnmarked()
 
 	/**

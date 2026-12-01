@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BezwaarAuditCopy carries the values it is built with.
+ * ObjectionAuditCopy carries the values it is built with.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -13,14 +13,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\BezwaarAuditCopy;
+use OCA\Dossiq\Repair\ObjectionAuditCopy;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Repair\BezwaarAuditCopy
+ * @covers \OCA\Dossiq\Repair\ObjectionAuditCopy
  */
-class BezwaarAuditCopyTest extends TestCase {
+class ObjectionAuditCopyTest extends TestCase {
 
 	/**
 	 * Every property reads back the value it was built with.
@@ -32,7 +32,7 @@ class BezwaarAuditCopyTest extends TestCase {
 		$schema = 'value-2';
 		$output = $this->createMock(originalClassName: IOutput::class);
 
-		$value = new BezwaarAuditCopy(
+		$value = new ObjectionAuditCopy(
 			register: $register,
 			schema: $schema,
 			output: $output,

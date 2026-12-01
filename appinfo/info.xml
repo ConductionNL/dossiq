@@ -414,7 +414,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 still reports a count, which is the kind of reassuring noise
                 that makes a real zero hard to notice.
             -->
-            <step>OCA\Dossiq\Repair\MigrateSubsidieRegelingToCaseType</step>
+            <step>OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType</step>
             <step>OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep</step>
             <!--
                 AFTER THE CASE TYPE SEEDS. Thirteen shipped case types were seeded
@@ -649,7 +649,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 original time and actor in the context. The arrays are left as
                 written. Idempotent: a copied index is skipped.
             -->
-            <step>OCA\Dossiq\Repair\CopyEmbeddedBezwaarAuditTrail</step>
+            <step>OCA\Dossiq\Repair\CopyEmbeddedObjectionAuditTrail</step>
             <!--
                 one-team-model. A case's team is a Nextcloud group id; a case
                 stored before held an organisation role uuid. This moves each
@@ -691,7 +691,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- Arms the bezwaartermijn timer of every trigger active before
                  BezwaarTermijnJob retired, handling the ones already due.
                  Supersedes, so a second run arms nothing twice. -->
-            <step>OCA\Dossiq\Repair\ArmBezwaarArchiveTimers</step>
+            <step>OCA\Dossiq\Repair\ArmObjectionPeriodArchiveTimers</step>
             <!-- Arms the DSO term timer of every open DSO case and the milestone
                  stall timer of every case, now that their daily jobs are
                  retired. Both supersede, so a second run arms nothing twice. -->
@@ -719,14 +719,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  decisions and their publications to the wording new decisions
                  carry (#3259). Only exact matches, idempotent, non-fatal.
                  Post-migration only: a fresh install has no old decisions. -->
-            <step>OCA\Dossiq\Repair\RewriteWooPublicationSummaries</step>
+            <step>OCA\Dossiq\Repair\RewriteDisclosurePublicationSummaries</step>
             <!-- woo-refusal-grounds-list REQ-WRG-006: maps the grounds stored on
                  Woo assessments and decisions onto the settled list of design D-2.
                  Six old codes are also new codes, so each mapped row is marked
                  with groundsListVersion and a marked row is skipped: a second run
                  changes nothing. Unmapped codes are kept, listed on the row and in
                  the output. Post-migration only: a fresh install has none. -->
-            <step>OCA\Dossiq\Repair\MapWooRefusalGroundCodes</step>
+            <step>OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes</step>
             <!-- woo-review-triage: a document assessed before relevance existed
                  gets one in-scope review, so it does not read as unmarked and
                  hold up its case. Idempotent; sets no grant. -->
@@ -736,7 +736,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  Idempotent (app config key woo_publication_state_backfill),
                  non-fatal. Post-migration only: a fresh install has no Woo
                  cases. -->
-            <step>OCA\Dossiq\Repair\BackfillWooPublicationState</step>
+            <step>OCA\Dossiq\Repair\BackfillDisclosurePublicationState</step>
             <!-- R8 G3 (decision 182, Q-R8-1): a decision type the app ships
                  names its publication category in its register fragment; a
                  stored row from before the property existed gets it, so the
@@ -979,12 +979,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigrateArchivalToOpenRegister     one-way migration
               MigratePartnersToOrganisations    moves existing ketenpartner rows
               MigrateTenantsToOrganisations     moves existing legacy tenant rows
-              MigrateSubsidieRegelingToCaseType moves existing subsidieRegeling rows
+              MigrateGrantSchemeToCaseType      moves existing subsidieRegeling rows
               MigrateAiOversightToHermiq        replays existing audit history
               MigrateCommitteesToDecidiq        raises existing committees; none are seeded
               ArmTermijnEngineTimers            arms existing TermijnInstances; none exist yet
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
-              ArmBezwaarArchiveTimers           arms existing bezwaar triggers; none exist yet
+              ArmObjectionPeriodArchiveTimers   arms existing bezwaar triggers; none exist yet
               ArmDsoDeadlineTimers              arms existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet
               ReconcileCaseDeadlinesWithTerms   writes existing case deadlines from their terms; none exist yet
@@ -994,12 +994,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
               FoldCasePropertiesOntoCase        backfill over existing cases
               BackfillInformatieobjectMetadata  backfill over existing documents
               BackfillAdviceRequestObjection    backfill over existing bacAdviceRequests
-              CopyEmbeddedBezwaarAuditTrail     copies entries a fresh install never wrote
-              RewriteWooPublicationSummaries    rewrites existing Woo decisions and publications
-              MapWooRefusalGroundCodes          rewrites refusal ground codes on existing Woo assessments and decisions
+              CopyEmbeddedObjectionAuditTrail   copies entries a fresh install never wrote
+              RewriteDisclosurePublicationSummaries rewrites existing Woo decisions and publications
+              MapDisclosureRefusalGroundCodes   rewrites refusal ground codes on existing Woo assessments and decisions
               CreateDocumentReviews          marks existing assessed Woo documents in scope; a fresh install has none
               ReconcileCaseRecordGrants      grants the people on existing cases their private records; a fresh install has none
-              BackfillWooPublicationState       shows the publication state on existing Woo cases; a fresh install has none
+              BackfillDisclosurePublicationState shows the publication state on existing Woo cases; a fresh install has none
               CopyShippedPublicationCategories  copies a shipped category onto a stored decision type; a fresh install imports it with the row
               CopyShippedStatusPhases           copies a shipped phase onto a stored status type; a fresh install imports it with the row
               MigrateCaseTeamsToGroups          moves existing cases from a role to its group; a fresh install has none

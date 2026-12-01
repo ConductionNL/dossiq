@@ -56,7 +56,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class MigrateSubsidieRegelingToCaseType implements IRepairStep {
+class MigrateGrantSchemeToCaseType implements IRepairStep {
 	use RunsUnderSystemIdentity;
 
 	/**

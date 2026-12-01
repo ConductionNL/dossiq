@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\BackfillWooPublicationState;
+use OCA\Dossiq\Repair\BackfillDisclosurePublicationState;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
@@ -35,13 +35,13 @@ use Psr\Log\NullLogger;
 /**
  * Design D-2 through the repair step's run().
  *
- * @covers \OCA\Dossiq\Repair\BackfillWooPublicationState
+ * @covers \OCA\Dossiq\Repair\BackfillDisclosurePublicationState
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
-class BackfillWooPublicationStateTest extends TestCase {
+class BackfillDisclosurePublicationStateTest extends TestCase {
 
 	/**
 	 * Cases and decisions.
@@ -109,7 +109,7 @@ class BackfillWooPublicationStateTest extends TestCase {
 			$this->said[] = $line;
 		});
 
-		(new BackfillWooPublicationState(
+		(new BackfillDisclosurePublicationState(
 			settingsService: $settings,
 			appConfig: $appConfig,
 			logger: new NullLogger(),
@@ -174,7 +174,7 @@ class BackfillWooPublicationStateTest extends TestCase {
 
 		$this->assertSame(1, $writes);
 		$this->assertSame($writes, $this->store->writes);
-		$this->assertSame(BackfillWooPublicationState::VERSION, $this->config[BackfillWooPublicationState::CONFIG_KEY]);
+		$this->assertSame(BackfillDisclosurePublicationState::VERSION, $this->config[BackfillDisclosurePublicationState::CONFIG_KEY]);
 	}//end testASecondRunChangesNothing()
 
 	/**
@@ -199,7 +199,7 @@ class BackfillWooPublicationStateTest extends TestCase {
 	public function testWithoutOpenRegisterItSkipsAndStaysUnmarked(): void {
 		$this->runStep(withOpenRegister: false);
 
-		$this->assertArrayNotHasKey(BackfillWooPublicationState::CONFIG_KEY, $this->config);
+		$this->assertArrayNotHasKey(BackfillDisclosurePublicationState::CONFIG_KEY, $this->config);
 		$this->assertNotEmpty(array_filter($this->said, static fn (string $line): bool => str_contains($line, 'skipping')));
 	}//end testWithoutOpenRegisterItSkipsAndStaysUnmarked()
 }//end class

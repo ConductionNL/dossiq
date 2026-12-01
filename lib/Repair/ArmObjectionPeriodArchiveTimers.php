@@ -46,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-class ArmBezwaarArchiveTimers implements IRepairStep {
+class ArmObjectionPeriodArchiveTimers implements IRepairStep {
 	use RunsUnderSystemIdentity;
 	use SearchesObjects;
 

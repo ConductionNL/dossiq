@@ -3,7 +3,7 @@
 /**
  * One subsidy scheme whose case type was created, on its way to its property definitions.
  *
- * Built by `MigrateSubsidieRegelingToCaseType` once the case type has an id, and handed through the
+ * Built by `MigrateGrantSchemeToCaseType` once the case type has an id, and handed through the
  * steps that save its property definitions: the source scheme, its name, the new case type, the
  * register and the upgrade output.
  *

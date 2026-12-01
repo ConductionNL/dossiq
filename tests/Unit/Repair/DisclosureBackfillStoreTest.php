@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit test for WooBackfillStore.
+ * Unit test for DisclosureBackfillStore.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Repair
@@ -20,15 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\WooBackfillStore;
+use OCA\Dossiq\Repair\DisclosureBackfillStore;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Repair\WooBackfillStore
+ * @covers \OCA\Dossiq\Repair\DisclosureBackfillStore
  */
-class WooBackfillStoreTest extends TestCase {
+class DisclosureBackfillStoreTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.
 	 *
@@ -40,7 +40,7 @@ class WooBackfillStoreTest extends TestCase {
 		$decisionSchema = 'decisionSchema-value';
 		$caseSchema = 'caseSchema-value';
 
-		$value = new WooBackfillStore(
+		$value = new DisclosureBackfillStore(
 			objectService: $objectService,
 			register: $register,
 			decisionSchema: $decisionSchema,

@@ -47,7 +47,7 @@ Kept for one release only:
 
 - `TenantAuditTrailService` writes through OpenRegister's `AuditTrailMapper`. ADR-004 covers it under rule 4, but no ADR covers it under rule 2.
 - `ObjectionAuditTrail` writes through `AuditTrailMapper`. It also owns the Awb and AVG tag vocabulary that every reader of these entries depends on.
-- `CopyEmbeddedBezwaarAuditTrail` is a repair step. It copies the embedded arrays of older objection records onto the OpenRegister trail.
+- `CopyEmbeddedObjectionAuditTrail` is a repair step. It copies the embedded arrays of older objection records onto the OpenRegister trail.
 
 ### Workflow and status (rule 5, ADR-005): 2 files named by the gate, about 1,000 LOC
 
@@ -59,7 +59,7 @@ Kept for one release only:
 ### Option A: retire what has a target, record the rest as a permanent boundary
 
 1. `StateMachineService`: declare the decision lifecycle on the register, move the "immutable from signed" rule into a guard, and delete the class. This is the only clear duplicate.
-2. `CopyEmbeddedBezwaarAuditTrail`: delete it once its dry run reports zero embedded arrays left on any instance.
+2. `CopyEmbeddedObjectionAuditTrail`: delete it once its dry run reports zero embedded arrays left on any instance.
 3. `TenantMigrationService`: delete it at task 6.4, as already planned.
 4. Turn ADR-004 and ADR-005 from sunsetting exceptions into boundary decisions without a sunset. They would cover:
    - the decision 2b satellites;

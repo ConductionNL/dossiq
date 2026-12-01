@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\CopyEmbeddedBezwaarAuditTrail;
+use OCA\Dossiq\Repair\CopyEmbeddedObjectionAuditTrail;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
@@ -35,13 +35,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\CopyEmbeddedBezwaarAuditTrail
+ * @covers \OCA\Dossiq\Repair\CopyEmbeddedObjectionAuditTrail
  *
  * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
  * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
-class CopyEmbeddedBezwaarAuditTrailTest extends TestCase {
+class CopyEmbeddedObjectionAuditTrailTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
 	/**
@@ -88,7 +88,7 @@ class CopyEmbeddedBezwaarAuditTrailTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Db\\AuditTrailMapper')->willReturn($this->trail);
 
-		(new CopyEmbeddedBezwaarAuditTrail(
+		(new CopyEmbeddedObjectionAuditTrail(
 			settingsService: $this->bezwaarSettings(),
 			auditTrail: $this->bezwaarAuditTrail(uid: null),
 			container: $container,
@@ -178,6 +178,6 @@ class CopyEmbeddedBezwaarAuditTrailTest extends TestCase {
 		$this->assertNotFalse($info);
 		$steps = array_map('strval', iterator_to_array($info->{'repair-steps'}->{'post-migration'}->step, false));
 
-		$this->assertContains(CopyEmbeddedBezwaarAuditTrail::class, $steps);
+		$this->assertContains(CopyEmbeddedObjectionAuditTrail::class, $steps);
 	}
 }

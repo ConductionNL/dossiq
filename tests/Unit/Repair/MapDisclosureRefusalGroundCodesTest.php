@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\MapWooRefusalGroundCodes;
+use OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
@@ -35,14 +35,14 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WRG-006 through the repair step's run().
  *
- * @covers \OCA\Dossiq\Repair\MapWooRefusalGroundCodes
+ * @covers \OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
  */
-class MapWooRefusalGroundCodesTest extends TestCase {
+class MapDisclosureRefusalGroundCodesTest extends TestCase {
 
 	/**
 	 * The assessments and decisions.
@@ -92,7 +92,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 			$this->said[] = $line;
 		});
 
-		(new MapWooRefusalGroundCodes(
+		(new MapDisclosureRefusalGroundCodes(
 			settingsService: $settings,
 			grounds: new DisclosureRefusalGrounds(settingsService: $groundSettings, logger: new NullLogger()),
 			logger: new NullLogger(),
@@ -173,7 +173,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('OpenRegister unavailable, skipping the Woo refusal ground mapping.');
 
-		(new MapWooRefusalGroundCodes(
+		(new MapDisclosureRefusalGroundCodes(
 			settingsService: $settings,
 			grounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: new NullLogger()),
 			logger: new NullLogger(),

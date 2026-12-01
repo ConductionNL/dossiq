@@ -69,7 +69,7 @@ async function readAll(request, schema) {
  *
  * So these assertions verify the SHAPE both paths must produce — and in CI
  * they measure the seeder reaching it, not the migration. The migration's own
- * behaviour is covered by MigrateSubsidieRegelingToCaseTypeTest. Reading a
+ * behaviour is covered by MigrateGrantSchemeToCaseTypeTest. Reading a
  * green run here as "the migration works" would be reading it about the wrong
  * writer, which is the whole reason this note exists.
  *

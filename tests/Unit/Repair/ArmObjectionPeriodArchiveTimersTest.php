@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\ArmBezwaarArchiveTimers;
+use OCA\Dossiq\Repair\ArmObjectionPeriodArchiveTimers;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\SettingsService;
@@ -43,7 +43,7 @@ require_once __DIR__.'/../Service/BeschikkingServiceTest.php';
 /**
  * Only active triggers synced, due ones handled, OpenRegister absent skipped.
  */
-class ArmBezwaarArchiveTimersTest extends TestCase {
+class ArmObjectionPeriodArchiveTimersTest extends TestCase {
 
 	/**
 	 * Settings over a fake store.
@@ -91,7 +91,7 @@ class ArmBezwaarArchiveTimersTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Bezwaartermijn timer migration: 1 armed, 1 due and handled, 0 failed.');
 
-		(new ArmBezwaarArchiveTimers(
+		(new ArmObjectionPeriodArchiveTimers(
 			settingsService: $this->settings(objects: $objects),
 			timer: $timer,
 			trigger: $trigger,
@@ -110,7 +110,7 @@ class ArmBezwaarArchiveTimersTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 
-		$step = new ArmBezwaarArchiveTimers(
+		$step = new ArmObjectionPeriodArchiveTimers(
 			settingsService: $this->settings(objects: new FakeObjectService(), orUp: false),
 			timer: $timer,
 			trigger: $this->createMock(originalClassName: ObjectionPeriodArchiveTrigger::class),
