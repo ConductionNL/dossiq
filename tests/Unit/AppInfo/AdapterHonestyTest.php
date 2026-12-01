@@ -199,7 +199,7 @@ class AdapterHonestyTest extends TestCase {
 	 * @return object The adapter the seam bound.
 	 */
 	private function resolveBerichtenbox(string $named): object {
-		return ConfiguredAdapter::resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $this->container(named: $named),
 			configKey: SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
 			interface: BerichtenboxAdapterInterface::class,

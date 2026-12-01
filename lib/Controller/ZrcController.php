@@ -33,16 +33,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
-use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
-use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
-use OCA\Dossiq\Controller\Support\ZrcCreate;
-use OCA\Dossiq\Controller\Support\ZrcCreateEffects;
-use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
-use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
-use OCA\Dossiq\Controller\Support\ZrcDestroy;
-use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
-use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
-use OCA\Dossiq\Controller\Support\ZrcUpdate;
+use OCA\Dossiq\Controller\Support\ZrcCaseParts;
+use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
@@ -63,8 +55,6 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class ZrcController extends ZgwController {
@@ -79,60 +69,18 @@ class ZrcController extends ZgwController {
 	private const ZGW_API = 'zaken';
 
 	/**
-	 * The DRC document links, built on first use.
+	 * The parts that read or check one zaak, built on first use.
 	 *
-	 * @var ZrcDocumentLinkSync|null
+	 * @var ZrcCaseParts|null
 	 */
-	private ?ZrcDocumentLinkSync $documentLinks = null;
+	private ?ZrcCaseParts $caseParts = null;
 
 	/**
-	 * The zaak body checks, built on first use.
+	 * The paths that change a zaak or a sub-resource, built on first use.
 	 *
-	 * @var ZrcCaseBodyChecks|null
+	 * @var ZrcWriteParts|null
 	 */
-	private ?ZrcCaseBodyChecks $bodyChecks = null;
-
-	/**
-	 * The relevanteAndereZaken mapping, built on first use.
-	 *
-	 * @var ZrcRelatedCases|null
-	 */
-	private ?ZrcRelatedCases $relatedCases = null;
-
-	/**
-	 * The delete path of a zaak or a zaak sub-resource, built on first use.
-	 *
-	 * @var ZrcDestroy|null
-	 */
-	private ?ZrcDestroy $destroyPath = null;
-
-	/**
-	 * The update and patch path after its refusals, built on first use.
-	 *
-	 * @var ZrcUpdate|null
-	 */
-	private ?ZrcUpdate $updatePath = null;
-
-	/**
-	 * Who may read which zaak, built on first use.
-	 *
-	 * @var ZrcCaseReadAccess|null
-	 */
-	private ?ZrcCaseReadAccess $caseReadAccess = null;
-
-	/**
-	 * The checks a create passes before its save, built on first use.
-	 *
-	 * @var ZrcCreateChecks|null
-	 */
-	private ?ZrcCreateChecks $createChecks = null;
-
-	/**
-	 * The create path after its refusals, built on first use.
-	 *
-	 * @var ZrcCreate|null
-	 */
-	private ?ZrcCreate $createPath = null;
+	private ?ZrcWriteParts $writeParts = null;
 
 	/**
 	 * Constructor.
@@ -189,9 +137,9 @@ class ZrcController extends ZgwController {
 
 		// Zrc-006a: Filter zaken results based on consumer's vertrouwelijkheidaanduiding.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
-			$response = $this->caseReadAccess()->filtered(response: $response);
+			$response = $this->caseParts()->caseReadAccess()->filtered(response: $response);
 			// Related-case-linking: populate relevanteAndereZaken per result.
-			$response = $this->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
+			$response = $this->caseParts()->relatedCases()->enrichCasesListRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -227,7 +175,7 @@ class ZrcController extends ZgwController {
 		}
 
 		try {
-			return $this->createPath()->run(resource: $resource, mappingConfig: $mappingConfig);
+			return $this->writeParts()->createPath()->run(resource: $resource, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
 			return $this->createFailure(e: $e);
 		}//end try
@@ -305,7 +253,7 @@ class ZrcController extends ZgwController {
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
-			$response = $this->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
+			$response = $this->caseParts()->relatedCases()->enrichCaseRelevanteAndereCases(response: $response);
 		}
 
 		return $response;
@@ -332,7 +280,7 @@ class ZrcController extends ZgwController {
 			return null;
 		}
 
-		return $this->caseReadAccess()->refusal(uuid: $uuid);
+		return $this->caseParts()->caseReadAccess()->refusal(uuid: $uuid);
 	}//end showRefusal()
 
 	/**
@@ -361,7 +309,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
+		return $this->writeParts()->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: false);
 	}//end update()
 
 	/**
@@ -388,7 +336,7 @@ class ZrcController extends ZgwController {
 		// the existing object, so validation errors are returned even
 		// when the OpenRegister find() call fails transiently.
 		if ($resource === 'zaken') {
-			return $this->bodyChecks()->bodyRefusal();
+			return $this->caseParts()->bodyChecks()->bodyRefusal();
 		}
 
 		return null;
@@ -420,7 +368,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		return $this->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
+		return $this->writeParts()->updatePath()->applyUpdate(resource: $resource, uuid: $uuid, isPatch: true);
 	}//end patch()
 
 	/**
@@ -451,12 +399,12 @@ class ZrcController extends ZgwController {
 		}
 
 		// C3, C4: both the zaak and the sub-resource delete need zaken.verwijderen first.
-		$scopeDenial = $this->scopeDenial(scope: 'zaken.verwijderen');
+		$scopeDenial = $this->writeParts()->scopeDenial(scope: 'zaken.verwijderen');
 		if ($scopeDenial !== null) {
 			return $scopeDenial;
 		}
 
-		return $this->destroyPath()->destroy(resource: $resource, uuid: $uuid);
+		return $this->writeParts()->destroyPath()->destroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 
@@ -532,150 +480,37 @@ class ZrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function permissionDeniedResponse(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'detail' => $this->l10n->t('You do not have the correct permissions for this action.'),
-				'code' => 'permission_denied',
-			],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
+		return $this->caseParts()->deniedResponse();
 	}//end permissionDeniedResponse()
 
 	/**
-	 * The zaak body checks, built on first use.
+	 * The parts that read or check one zaak, built on first use.
 	 *
-	 * @return ZrcCaseBodyChecks
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function bodyChecks(): ZrcCaseBodyChecks {
-		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-	}//end bodyChecks()
-
-	/**
-	 * The zaak's relevanteAndereZaken, both ways, built on first use.
-	 *
-	 * @return ZrcRelatedCases
+	 * @return ZrcCaseParts
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function relatedCases(): ZrcRelatedCases {
-		return $this->relatedCases ??= new ZrcRelatedCases(
-			caseRelationService: $this->caseRelationService,
-			zgwService: $this->zgwService,
-			request: $this->request
-		);
-	}//end relatedCases()
-
-	/**
-	 * The DRC document links of this request's zaken, built on first use.
-	 *
-	 * @return ZrcDocumentLinkSync
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function documentLinks(): ZrcDocumentLinkSync {
-		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
-	}//end documentLinks()
-
-	/**
-	 * The update and patch path after its refusals, built on first use.
-	 *
-	 * @return ZrcUpdate
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function updatePath(): ZrcUpdate {
-		return $this->updatePath ??= new ZrcUpdate(zgwService: $this->zgwService, request: $this->request, relatedCases: $this->relatedCases());
-	}//end updatePath()
-
-	/**
-	 * The delete path of a zaak or a zaak sub-resource, built on first use.
-	 *
-	 * @return ZrcDestroy
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function destroyPath(): ZrcDestroy {
-		return $this->destroyPath ??= new ZrcDestroy(
+	private function caseParts(): ZrcCaseParts {
+		return $this->caseParts ??= new ZrcCaseParts(
 			zgwService: $this->zgwService,
 			request: $this->request,
-			documentLinks: $this->documentLinks(),
-			caseRemoval: new ZrcCaseRemoval(
-				zgwService: $this->zgwService,
-				request: $this->request,
-				l10n: $this->l10n,
-				caseRelationService: $this->caseRelationService
-			)
+			l10n: $this->l10n,
+			caseRelationService: $this->caseRelationService
 		);
-	}//end destroyPath()
+	}//end caseParts()
 
 	/**
-	 * Who may read which zaak (zrc-006a, zrc-006b), built on first use.
+	 * The paths that change a zaak or a sub-resource, built on first use.
 	 *
-	 * @return ZrcCaseReadAccess
+	 * @return ZrcWriteParts
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function caseReadAccess(): ZrcCaseReadAccess {
-		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			denied: fn (): JSONResponse => $this->permissionDeniedResponse()
-		);
-	}//end caseReadAccess()
-
-	/**
-	 * The rules run of a create and its refusals before the save, built on first use.
-	 *
-	 * @return ZrcCreateChecks
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function createChecks(): ZrcCreateChecks {
-		return $this->createChecks ??= new ZrcCreateChecks(
-			zgwService: $this->zgwService,
+	private function writeParts(): ZrcWriteParts {
+		return $this->writeParts ??= new ZrcWriteParts(
+			caseParts: $this->caseParts(),
 			statusEffects: $this->statusEffects,
-			joinHoming: $this->joinHoming,
-			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+			joinHoming: $this->joinHoming
 		);
-	}//end createChecks()
-
-	/**
-	 * The create path after its refusals, built on first use.
-	 *
-	 * @return ZrcCreate
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function createPath(): ZrcCreate {
-		return $this->createPath ??= new ZrcCreate(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			checks: $this->createChecks(),
-			effects: new ZrcCreateEffects(
-				relatedCases: $this->relatedCases(),
-				documentLinks: $this->documentLinks(),
-				statusEffects: $this->statusEffects,
-				joinHoming: $this->joinHoming
-			)
-		);
-	}//end createPath()
-
-	/**
-	 * The permission denied response when the consumer lacks the given ZRC scope, else null.
-	 *
-	 * @param string $scope The ZRC scope.
-	 *
-	 * @return JSONResponse|null
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $scope) === false) {
-			return $this->permissionDeniedResponse();
-		}
-
-		return null;
-	}//end scopeDenial()
+	}//end writeParts()
 }//end class

@@ -40,11 +40,6 @@ use OCA\Dossiq\Service\Email\JunkRules;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class JunkFilter implements InboundMailFilter {
 
@@ -97,10 +92,11 @@ class JunkFilter implements InboundMailFilter {
 	public function decide(InboundMessage $message): FilterVerdict {
 		$rule = $this->rules->matching(message: $message);
 		if ($rule === null) {
-			return FilterVerdict::pass(filterName: self::NAME);
+			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
-		return FilterVerdict::quarantine(
+		return new FilterVerdict(
+			outcome: FilterOutcome::QUARANTINE,
 			filterName: self::NAME,
 			reason: 'Rule ' . $rule['name'] . ': ' . $rule['description']
 		);

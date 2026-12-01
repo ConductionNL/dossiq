@@ -39,7 +39,10 @@ class WooPublicationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesTheRequestByTheCaseTitle(): void {
-		$this->assertSame('Besluit op het Woo-verzoek "Raadsstukken"', WooPublicationSummary::forTitle(caseTitle: '  Raadsstukken '));
+		$this->assertSame(
+			expected: 'Besluit op het Woo-verzoek "Raadsstukken"',
+			actual: (new WooPublicationSummary())->forTitle(caseTitle: '  Raadsstukken ')
+		);
 	}//end testNamesTheRequestByTheCaseTitle()
 
 	/**
@@ -48,8 +51,8 @@ class WooPublicationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutATitleGetsTheGenericLine(): void {
-		$this->assertSame('Besluit op een Woo-verzoek', WooPublicationSummary::forTitle(caseTitle: ''));
-		$this->assertSame('Besluit op een Woo-verzoek', WooPublicationSummary::forTitle(caseTitle: "\t "));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: (new WooPublicationSummary())->forTitle(caseTitle: ''));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: (new WooPublicationSummary())->forTitle(caseTitle: "\t "));
 	}//end testACaseWithoutATitleGetsTheGenericLine()
 
 	/**
@@ -58,6 +61,9 @@ class WooPublicationSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionServiceAnswersTheSameLine(): void {
-		$this->assertSame(WooPublicationSummary::forTitle(caseTitle: 'Brug'), WOODecisionService::publicationSummary(caseTitle: 'Brug'));
+		$this->assertSame(
+			expected: (new WooPublicationSummary())->forTitle(caseTitle: 'Brug'),
+			actual: WOODecisionService::publicationSummary(caseTitle: 'Brug')
+		);
 	}//end testTheDecisionServiceAnswersTheSameLine()
 }//end class

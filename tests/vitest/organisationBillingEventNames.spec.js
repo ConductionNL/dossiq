@@ -76,6 +76,8 @@ describe('tenant header (DqTenant)', () => {
 	it('names the slug in a soft pill', () => {
 		expect(config.headerFields).toEqual([{ key: 'slug', format: 'pill' }])
 		const schema = read('tests/schemas/app-manifest-v2.schema.json')
-		expect(JSON.stringify(schema)).toContain('"enum":["text","mono","badge","user","date","strong","pill"]')
+		// The header field formats the library accepts; read as a list, so a format added later does not break this.
+		const formats = JSON.parse(JSON.stringify(schema).match(/"enum":(\[[^\]]*"strong"[^\]]*\])/)[1])
+		expect(formats).toContain('pill')
 	})
 })

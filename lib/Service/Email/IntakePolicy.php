@@ -53,11 +53,6 @@ use Throwable;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class IntakePolicy implements IntakePolicyInterface {
 
@@ -185,7 +180,7 @@ class IntakePolicy implements IntakePolicyInterface {
 	 */
 	public function outcomeFor(string $policy, array $results): string {
 		foreach ($results as $result) {
-			if (AuthenticationResult::isFailure(value: $result) === true) {
+			if ((new AuthenticationResult())->isFailure(value: $result) === true) {
 				return $this->normalise(value: $policy);
 			}
 		}

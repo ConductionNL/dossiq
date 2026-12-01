@@ -28,15 +28,12 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
-use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\MailAddress;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * The forward and move acts on one intake log entry.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — `InboundMessage::addressIn()` is a pure
- *  normaliser of an address, the same one the intake path writes with.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -98,7 +95,7 @@ class ForwardActs {
 			entryId: $forward['entryId'],
 			changes: [
 				'outcome' => IntakeLogInterface::OUTCOME_FORWARDED,
-				'forwardedTo' => InboundMessage::addressIn(value: $forward['address']),
+				'forwardedTo' => (new MailAddress())->bare(value: $forward['address']),
 				'forwardedBy' => $this->entries->callerId(),
 				'forwardedReason' => $forward['reason'],
 			]

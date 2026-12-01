@@ -3267,6 +3267,26 @@
 						"_note": "one-case-list A22. A raw ISO date makes every reader do the same subtraction once per row and get it wrong on the rows that matter. The library's `date` cell with `due` renders the days left, \"Due today\" on the last day and, from the day after, the days overdue in the error colour, with the full date as the tooltip; a case without a deadline shows the library's dash. The column stays sortable: CnDataTable sorts on the stored `deadline`, not on the rendered text."
 					},
 					{
+						"key": "step",
+						"label": "Step",
+						"sortable": false,
+						"hidden": true,
+						"widget": "steps",
+						"widgetProps": {
+							"stepsSource": {
+								"url": "/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId",
+								"path": "statusTypes",
+								"labelField": "name",
+								"orderField": "order",
+								"dateField": "reachedAt",
+								"offPathField": "offPath"
+							},
+							"currentField": "status",
+							"missedWhenSkipped": "caseType.stepProgress"
+						},
+						"_note": "step-progress (KvK board DqWerkvoorraad, column Stap). Where the case stands in its case type's statuses: \"Step 4 of 5\" over a dot per status, done, current, missed or todo, through the library `steps` cell (nextcloud-vue CnStepProgress). It reads the same blueprint the case page's stage strip reads, per case, because only a per-case read carries the reached dates that tell a skipped status; a status skipped on a case type with `stepProgress` reads as missed. One small request per row, so the column is hidden by default and a list that wants it shows it: a saved view's `columns`, or the column picker. Not sortable: it names no stored property."
+					},
+					{
 						"key": "currentStatusDwellDays",
 						"label": "Days in status",
 						"widget": "number",
@@ -3345,6 +3365,27 @@
 				"register": "dossiq",
 				"schema": "case",
 				"subtitleField": "identifier",
+				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
+				"headerFields": [
+					{
+						"key": "step",
+						"format": "steps",
+						"visibleWhen": {"field": "@context.caseType.stepProgress", "op": "eq", "value": true},
+						"widgetProps": {
+							"stepsSource": {
+								"url": "/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId",
+								"path": "statusTypes",
+								"labelField": "name",
+								"orderField": "order",
+								"dateField": "reachedAt",
+								"offPathField": "offPath"
+							},
+							"currentField": "status",
+							"missedWhenSkipped": "caseType.stepProgress",
+							"dots": false
+						}
+					}
+				],
 				"_columnOptsNote": "REQ-CDV-14 and REQ-CDV-16: the identity tiles stand side by side and the tab strip above the fold at 1024. The library default stacks the body grid to one column below 1000px of GRID width, which a 1280 window with the app navigation already is, so every tile spanned the row and the strip fell below a 768px fold. 12 columns at 600px are 50px a column, enough for a tile; below 600px it stacks as the default does.",
 				"columnOpts": {
 					"columnMax": 12,
@@ -3602,6 +3643,8 @@
 							"transition": {
 								"kind": "lifecycle"
 							},
+							"_missedWhenSkippedNote": "step-progress. A status this case passed without reaching it is drawn as missed (red, with \"Missed\" beside it) when its case type sets `stepProgress`: the blueprint carries the case type, and the widget reads `caseType.stepProgress` off it. Every other case type draws its strip as before.",
+							"missedWhenSkipped": "caseType.stepProgress",
 							"unreachableReason": "Not possible from the current status"
 						}
 					},
@@ -17215,6 +17258,196 @@
 					}
 				],
 				"widgets": [
+						{
+							"id": "org-key-facts",
+							"type": "facts",
+							"title": "Key facts",
+							"icon": "OfficeBuildingOutline",
+							"content": {
+								"columns": 2,
+								"fields": [
+									{
+										"path": "kvkNumber",
+										"label": "KvK number"
+									},
+									{
+										"path": "legalForm",
+										"label": "Legal form"
+									},
+									{
+										"path": "statutoryName",
+										"label": "Statutory name"
+									},
+									{
+										"path": "statutorySeat",
+										"label": "Statutory seat"
+									},
+									{
+										"path": "incorporatedOn",
+										"label": "Incorporated on",
+										"format": "longdate"
+									},
+									{
+										"path": "registeredOn",
+										"label": "Registered on",
+										"format": "longdate"
+									},
+									{
+										"path": "deregisteredOn",
+										"label": "Deregistered on",
+										"format": "longdate"
+									},
+									{
+										"path": "activityCodes",
+										"label": "Activities",
+										"itemTemplate": "{code} {description}"
+									},
+									{
+										"path": "employees",
+										"label": "Employees"
+									},
+									{
+										"path": "financialYearEnd",
+										"label": "Financial year ends"
+									}
+								]
+							},
+							"_note": "Board kvk/DqOnderneming Kerngegevens over the registered-organisation profile; same card as nextcloud-vue cn:organisation-detail."
+						},
+						{
+							"id": "org-establishments",
+							"type": "field-list",
+							"title": "Establishments",
+							"icon": "StoreOutline",
+							"content": {
+								"field": "establishments",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "identifier",
+										"header": "Establishment number",
+										"code": true
+									},
+									{
+										"path": "name",
+										"header": "Name"
+									},
+									{
+										"header": "Visiting address",
+										"template": [
+											"{address.street} {address.houseNumber}, {address.postcode} {address.place}",
+											"{address.street} {address.houseNumber}, {address.place}",
+											"{address.place}"
+										]
+									},
+									{
+										"path": "main",
+										"header": "Kind",
+										"map": {
+											"true": "Main establishment",
+											"false": "Branch"
+										}
+									},
+									{
+										"path": "employees",
+										"header": "People"
+									}
+								],
+								"emptyText": "No establishments registered"
+							}
+						},
+						{
+							"id": "org-officers",
+							"type": "field-list",
+							"title": "Officers",
+							"icon": "AccountTieOutline",
+							"content": {
+								"field": "officers",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "name",
+										"header": "Name",
+										"strong": true
+									},
+									{
+										"path": "role",
+										"header": "Role"
+									},
+									{
+										"path": "authority",
+										"header": "Authority"
+									},
+									{
+										"path": "since",
+										"header": "In office since",
+										"format": "date-long"
+									}
+								],
+								"emptyText": "No officers registered"
+							}
+						},
+						{
+							"id": "org-beneficial-owners",
+							"type": "field-list",
+							"title": "Beneficial owners",
+							"icon": "ShieldAccountOutline",
+							"subtitle": "Restricted: only shown to staff allowed to read it",
+							"visibleWhen": {
+								"field": "beneficialOwners",
+								"op": "notEmpty"
+							},
+							"content": {
+								"field": "beneficialOwners",
+								"readOnly": true,
+								"variant": "table",
+								"columns": [
+									{
+										"path": "name",
+										"header": "Name",
+										"strong": true
+									},
+									{
+										"path": "natureOfInterest",
+										"header": "Nature of interest"
+									},
+									{
+										"path": "interestBand",
+										"header": "Size"
+									},
+									{
+										"path": "since",
+										"header": "Since",
+										"format": "date-long"
+									}
+								],
+								"emptyText": "No beneficial owners registered"
+							}
+						},
+						{
+							"id": "org-related",
+							"type": "field-list",
+							"title": "Related organisations",
+							"icon": "Link",
+							"visibleWhen": {
+								"field": "relatedOrganisations",
+								"op": "notEmpty"
+							},
+							"content": {
+								"field": "relatedOrganisations",
+								"readOnly": true,
+								"row": {
+									"title": "name",
+									"meta": [
+										"identifier",
+										"relation",
+										"note"
+									]
+								}
+							}
+						},
 					{
 						"id": "contact-card",
 						"type": "facts",
@@ -17631,9 +17864,28 @@
 										"contact-open-cases",
 										"contact-open-tickets",
 										"org-contact-persons",
-										"contact-latest-moments"
+										"contact-latest-moments",
+										"org-key-facts",
+										"org-establishments",
+										"org-officers",
+										"org-beneficial-owners"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "org-establishments",
+									"label": "Establishments",
+									"countField": "establishments"
+								},
+								{
+									"widgetId": "org-officers",
+									"label": "Officers",
+									"countField": "officers"
+								},
+								{
+									"widgetId": "org-beneficial-owners",
+									"label": "Beneficial owners",
+									"countField": "beneficialOwners"
 								},
 								{
 									"widgetId": "contact-cases",
@@ -17934,6 +18186,7 @@
 							"emptyText": "No open tickets"
 						}
 					},
+					"org-related",
 					{
 						"id": "side-history",
 						"type": "facts",

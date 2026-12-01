@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\InboundMessageRow;
+use OCA\Dossiq\Service\Email\MailAddress;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 class InboundMessageTest extends TestCase {
 
 	public function testFromRowReadsTheRowAndLowerCasesHeaderNames(): void {
-		$message = InboundMessage::fromRow(
+		$message = (new InboundMessageRow())->message(
 			row: [
 				'uid' => '17',
 				'mailMessageId' => 'abc@mail',
@@ -47,7 +49,7 @@ class InboundMessageTest extends TestCase {
 	}//end testFromRowReadsTheRowAndLowerCasesHeaderNames()
 
 	public function testTheRowsOwnAccountAndMailboxWinAndMessageIdIsPreferred(): void {
-		$message = InboundMessage::fromRow(
+		$message = (new InboundMessageRow())->message(
 			row: ['accountId' => 9, 'mailbox' => 'Archief', 'messageId' => 'own@id', 'mailMessageId' => 'other@id', 'headers' => 'not a list'],
 			accountId: 4,
 			mailbox: 'INBOX',
@@ -68,7 +70,7 @@ class InboundMessageTest extends TestCase {
 
 	public function testTheSenderAddressIsTheBracketedPartLowerCased(): void {
 		self::assertSame('jan@example.com', (new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, from: '"Jan, de Vries" <Jan@Example.COM>'))->senderAddress());
-		self::assertSame('jan@example.com', InboundMessage::addressIn(value: '  JAN@example.com '));
+		self::assertSame(expected: 'jan@example.com', actual: (new MailAddress())->bare(value: '  JAN@example.com '));
 	}//end testTheSenderAddressIsTheBracketedPartLowerCased()
 
 	public function testReferencedIdsComeFromInReplyToAndReferencesDeduplicated(): void {
@@ -119,7 +121,7 @@ class InboundMessageTest extends TestCase {
 		$enriched = $message->withSource(source: $source);
 
 		self::assertSame(expected: 'ahmed.bakker@example.org', actual: $enriched->senderAddress());
-		self::assertSame(expected: 'zaken@zuiddrecht.example', actual: InboundMessage::addressIn(value: $enriched->to));
+		self::assertSame(expected: 'zaken@zuiddrecht.example', actual: (new MailAddress())->bare(value: $enriched->to));
 	}//end testWithSourceNamesSenderAndRecipientARowLeftEmpty()
 
 	/**

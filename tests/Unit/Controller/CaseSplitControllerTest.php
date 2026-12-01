@@ -249,7 +249,7 @@ class CaseSplitControllerTest extends TestCase {
 	public function testDivisibleIndeterminateIsA503Warning(): void {
 		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
 		$this->splits->method('divisibleParts')->willThrowException(
-			RefusedException::indeterminate(rule: 'case-type-unreadable', sentence: '')
+			new RefusedException(rule: 'case-type-unreadable', sentence: '', status: RefusedException::STATUS_INDETERMINATE)
 		);
 		$this->logger->expects($this->once())->method('warning')
 			->with(

@@ -235,6 +235,21 @@ class ZrcStatusEffectsTest extends TestCase {
 		$this->assertCount(2, $this->store->saved, 'the case and the one document without an indication');
 	}
 
+	/**
+	 * A ZGW status body names its zaak `zaak` (zrc-007a): the final status closes that zaak too.
+	 *
+	 * @return void
+	 */
+	public function testAZgwBodyNamingItsZaakZaakClosesIt(): void {
+		$body = $this->body(statustype: self::ST_FINAL);
+		$body['zaak'] = $body['case'];
+		unset($body['case']);
+
+		$this->effects()->applyStatusEffect($body, []);
+
+		$this->assertSame(expected: '2026-03-04', actual: $this->savedCase()['endDate']);
+	}
+
 	public function testAnExplicitFlagClosesOnTodayWithoutADate(): void {
 		$this->store->rows['12'][self::ST_FIRST]['isFinal'] = 'true';
 

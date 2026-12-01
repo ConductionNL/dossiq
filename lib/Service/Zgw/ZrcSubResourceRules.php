@@ -128,7 +128,7 @@ class ZrcSubResourceRules extends ZgwRulesBase {
 	 */
 	private function typedSubResource(array $body, array $type): array {
 		$typeUrl = $body[$type['field']] ?? '';
-		$caseUrl = $body['case'] ?? '';
+		$caseUrl = ($body['zaak'] ?? ($body['case'] ?? ''));
 		if ($typeUrl !== '' && $caseUrl !== '') {
 			$error = $this->validateSubResourceType(caseUrl: $caseUrl, type: $type + ['url' => $typeUrl]);
 			if ($error !== null) {

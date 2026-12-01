@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline.",
+	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -340,7 +340,13 @@
 					"postcode": "{{cast:goudenkorst.address.postcode}}",
 					"place": "{{cast:goudenkorst.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:goudenkorst.legalStatus}}",
+				"statutorySeat": "{{cast:goudenkorst.statutorySeat}}",
+				"financialYearEnd": "{{cast:goudenkorst.financialYearEnd}}",
+				"activityCodes": "{{cast:goudenkorst.activityCodes}}",
+				"establishments": "{{cast:goudenkorst.establishments}}",
+				"officers": "{{cast:goudenkorst.officers}}"
 			}
 		},
 		{
@@ -357,7 +363,16 @@
 					"postcode": "{{cast:groenwerkvof.address.postcode}}",
 					"place": "{{cast:groenwerkvof.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:groenwerkvof.legalStatus}}",
+				"statutorySeat": "{{cast:groenwerkvof.statutorySeat}}",
+				"registeredOn": "{{cast:groenwerkvof.registeredOn}}",
+				"financialYearEnd": "{{cast:groenwerkvof.financialYearEnd}}",
+				"activityCodes": "{{cast:groenwerkvof.activityCodes}}",
+				"establishments": "{{cast:groenwerkvof.establishments}}",
+				"officers": "{{cast:groenwerkvof.officers}}",
+				"beneficialOwners": "{{cast:groenwerkvof.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:groenwerkvof.relatedOrganisations}}"
 			}
 		},
 		{
@@ -374,7 +389,18 @@
 					"postcode": "{{cast:groenwerkbv.address.postcode}}",
 					"place": "{{cast:groenwerkbv.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:groenwerkbv.legalStatus}}",
+				"statutoryName": "{{cast:groenwerkbv.statutoryName}}",
+				"statutorySeat": "{{cast:groenwerkbv.statutorySeat}}",
+				"incorporatedOn": "{{cast:groenwerkbv.incorporatedOn}}",
+				"registeredOn": "{{cast:groenwerkbv.registeredOn}}",
+				"financialYearEnd": "{{cast:groenwerkbv.financialYearEnd}}",
+				"activityCodes": "{{cast:groenwerkbv.activityCodes}}",
+				"establishments": "{{cast:groenwerkbv.establishments}}",
+				"officers": "{{cast:groenwerkbv.officers}}",
+				"beneficialOwners": "{{cast:groenwerkbv.beneficialOwners}}",
+				"relatedOrganisations": "{{cast:groenwerkbv.relatedOrganisations}}"
 			}
 		},
 		{
@@ -391,7 +417,17 @@
 					"postcode": "{{cast:notariskantoor.address.postcode}}",
 					"place": "{{cast:notariskantoor.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:notariskantoor.legalStatus}}",
+				"statutoryName": "{{cast:notariskantoor.statutoryName}}",
+				"statutorySeat": "{{cast:notariskantoor.statutorySeat}}",
+				"incorporatedOn": "{{cast:notariskantoor.incorporatedOn}}",
+				"registeredOn": "{{cast:notariskantoor.registeredOn}}",
+				"financialYearEnd": "{{cast:notariskantoor.financialYearEnd}}",
+				"activityCodes": "{{cast:notariskantoor.activityCodes}}",
+				"establishments": "{{cast:notariskantoor.establishments}}",
+				"officers": "{{cast:notariskantoor.officers}}",
+				"beneficialOwners": "{{cast:notariskantoor.beneficialOwners}}"
 			}
 		},
 		{
@@ -408,7 +444,17 @@
 					"postcode": "{{cast:buurtkracht.address.postcode}}",
 					"place": "{{cast:buurtkracht.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:buurtkracht.legalStatus}}",
+				"statutoryName": "{{cast:buurtkracht.statutoryName}}",
+				"statutorySeat": "{{cast:buurtkracht.statutorySeat}}",
+				"incorporatedOn": "{{cast:buurtkracht.incorporatedOn}}",
+				"registeredOn": "{{cast:buurtkracht.registeredOn}}",
+				"financialYearEnd": "{{cast:buurtkracht.financialYearEnd}}",
+				"activityCodes": "{{cast:buurtkracht.activityCodes}}",
+				"establishments": "{{cast:buurtkracht.establishments}}",
+				"officers": "{{cast:buurtkracht.officers}}",
+				"beneficialOwners": "{{cast:buurtkracht.beneficialOwners}}"
 			}
 		},
 		{
@@ -425,7 +471,17 @@
 					"postcode": "{{cast:kwakkel.address.postcode}}",
 					"place": "{{cast:kwakkel.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:kwakkel.legalStatus}}",
+				"statutoryName": "{{cast:kwakkel.statutoryName}}",
+				"statutorySeat": "{{cast:kwakkel.statutorySeat}}",
+				"incorporatedOn": "{{cast:kwakkel.incorporatedOn}}",
+				"registeredOn": "{{cast:kwakkel.registeredOn}}",
+				"financialYearEnd": "{{cast:kwakkel.financialYearEnd}}",
+				"activityCodes": "{{cast:kwakkel.activityCodes}}",
+				"establishments": "{{cast:kwakkel.establishments}}",
+				"officers": "{{cast:kwakkel.officers}}",
+				"beneficialOwners": "{{cast:kwakkel.beneficialOwners}}"
 			}
 		},
 		{
@@ -442,7 +498,17 @@
 					"postcode": "{{cast:nordlicht.address.postcode}}",
 					"place": "{{cast:nordlicht.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:nordlicht.legalStatus}}",
+				"statutoryName": "{{cast:nordlicht.statutoryName}}",
+				"statutorySeat": "{{cast:nordlicht.statutorySeat}}",
+				"incorporatedOn": "{{cast:nordlicht.incorporatedOn}}",
+				"registeredOn": "{{cast:nordlicht.registeredOn}}",
+				"financialYearEnd": "{{cast:nordlicht.financialYearEnd}}",
+				"activityCodes": "{{cast:nordlicht.activityCodes}}",
+				"establishments": "{{cast:nordlicht.establishments}}",
+				"officers": "{{cast:nordlicht.officers}}",
+				"beneficialOwners": "{{cast:nordlicht.beneficialOwners}}"
 			}
 		},
 		{
@@ -459,7 +525,14 @@
 					"postcode": "{{cast:klusbedrijf.address.postcode}}",
 					"place": "{{cast:klusbedrijf.address.city}}"
 				},
-				"description": ""
+				"description": "",
+				"legalStatus": "{{cast:klusbedrijf.legalStatus}}",
+				"statutorySeat": "{{cast:klusbedrijf.statutorySeat}}",
+				"registeredOn": "{{cast:klusbedrijf.registeredOn}}",
+				"financialYearEnd": "{{cast:klusbedrijf.financialYearEnd}}",
+				"activityCodes": "{{cast:klusbedrijf.activityCodes}}",
+				"establishments": "{{cast:klusbedrijf.establishments}}",
+				"officers": "{{cast:klusbedrijf.officers}}"
 			}
 		},
 		{
@@ -878,7 +951,6 @@
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
 				"startDate": "{{date:-1}}",
 				"receivedAt": "{{datetime:-1 21:08}}",
@@ -1750,13 +1822,6 @@
 						"name": "Ontvangen"
 					}
 				},
-				"status-in-behandeling": {
-					"schema": "statusType",
-					"where": {
-						"caseType": "{{lookup:caseType}}",
-						"name": "In behandeling"
-					}
-				},
 				"veld-kvkNummer": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -1801,27 +1866,22 @@
 				"title": "Uitschrijving {{cast:groenwerkvof.name}}",
 				"description": "Gerrit en Mila schrijven de vof uit per de dag dat de bv verderging.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-in-behandeling}}",
+				"status": "{{lookup:status-ontvangen}}",
 				"requester": "{{object:bedrijf-groenwerkvof.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkvof.name}}",
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-7}}",
-				"receivedAt": "{{datetime:-7 16:45}}",
-				"currentStatusEnteredAt": "{{datetime:-6 09:20}}",
-				"lastActivityAt": "{{datetime:-6 09:20}}",
+				"startDate": "{{date:-2}}",
+				"receivedAt": "{{datetime:-2 16:45}}",
+				"currentStatusEnteredAt": "{{datetime:-2 16:45}}",
+				"lastActivityAt": "{{datetime:-2 16:45}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-7 16:45}}"
-					},
-					{
-						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-6 09:20}}"
+						"enteredAt": "{{datetime:-2 16:45}}"
 					}
 				],
 				"tags": [
@@ -2241,13 +2301,6 @@
 						"name": "Ontvangen"
 					}
 				},
-				"status-in-behandeling": {
-					"schema": "statusType",
-					"where": {
-						"caseType": "{{lookup:caseType}}",
-						"name": "In behandeling"
-					}
-				},
 				"veld-kvkNummer": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -2306,27 +2359,22 @@
 				"title": "Wijziging functionaris {{cast:buurtkracht.name}}",
 				"description": "Oud-voorzitter Joris Meulenbelt geeft het nieuwe bestuur van de stichting op.",
 				"caseType": "{{lookup:caseType}}",
-				"status": "{{lookup:status-in-behandeling}}",
+				"status": "{{lookup:status-ontvangen}}",
 				"requester": "{{object:persoon-joris.id}}",
 				"initiatorType": "person",
 				"initiatorDisplayName": "{{cast:joris.displayName}}",
 				"intakeChannel": "post",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-11}}",
-				"receivedAt": "{{datetime:-11 11:05}}",
-				"currentStatusEnteredAt": "{{datetime:-10 09:30}}",
-				"lastActivityAt": "{{datetime:-10 09:30}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 11:05}}",
+				"currentStatusEnteredAt": "{{datetime:-1 11:05}}",
+				"lastActivityAt": "{{datetime:-1 11:05}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-11 11:05}}"
-					},
-					{
-						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-10 09:30}}"
+						"enteredAt": "{{datetime:-1 11:05}}"
 					}
 				],
 				"tags": [

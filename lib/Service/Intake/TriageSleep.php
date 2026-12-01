@@ -51,10 +51,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.StaticAccess) — `RefusedException::indeterminate()` is
- *  a named constructor, not a service call. It holds no state and exists so a
- *  caller cannot build a refusal with the wrong status on it.
- *
  * @spec openspec/specs/kcc-routing/spec.md
  */
 class TriageSleep implements TriageSleepInterface {
@@ -151,9 +147,10 @@ class TriageSleep implements TriageSleepInterface {
 	 */
 	private function recorded(string $entryId, array $record): array {
 		if ($this->log->amend(entryId: $entryId, changes: $record) === false) {
-			throw RefusedException::indeterminate(
+			throw new RefusedException(
 				rule: self::RULE_NO_ITEM,
 				sentence: 'The sleep could not be recorded on the item, so nothing was slept.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			);
 		}
 

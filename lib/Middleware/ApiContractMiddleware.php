@@ -181,13 +181,11 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ApiPathAliases is a pure lookup that routes.php shares, outside any container.
-	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	private function announceSuccessor(Response $response): void {
 		$path      = (string) $this->request->getPathInfo();
-		$successor = ApiPathAliases::successorOf(path: $path);
+		$successor = (new ApiPathAliases())->successorOf(path: $path);
 		if ($successor === null) {
 			return;
 		}

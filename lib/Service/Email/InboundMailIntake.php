@@ -60,11 +60,6 @@ use Throwable;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class InboundMailIntake implements InboundMailIntakeInterface {
 
@@ -183,7 +178,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		$this->log->record(
 			message: $message,
 			verdict: $verdict,
-			results: AuthenticationVerdict::unknown(),
+			results: AuthenticationVerdict::UNKNOWN,
 			outcome: IntakeLog::OUTCOME_REFUSED,
 			reason: $verdict->reason
 		);
@@ -488,7 +483,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
-		$threadingResult = ($results['threading'] ?? AuthenticationResult::UNAVAILABLE);
+		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
 		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === false) {
 			$this->logger->warning(
 				'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
@@ -542,7 +537,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function hydrate(array $row, int $accountId, string $mailbox): InboundMessage {
-		$message = InboundMessage::fromRow(row: $row, accountId: $accountId, mailbox: $mailbox);
+		$message = (new InboundMessageRow())->message(row: $row, accountId: $accountId, mailbox: $mailbox);
 		$source = $this->gateway->source($message->accountId, $message->mailbox, $message->uid);
 		if ($source === '') {
 			return $message;

@@ -37,6 +37,7 @@ import {
 	showObject,
 } from '../helpers/fixtures.ts'
 import { dismissSupportDialog } from '../helpers/nav.ts'
+import { occRunQueuedJobs } from '../helpers/occ.ts'
 import {
 	// WHY THESE TESTS USED TO SKIP ON EVERY RUN, diagnosed by #2480 and kept here
 	// because the reason was not what the skip said. The old guards waited for a
@@ -168,6 +169,27 @@ const STAMPED_LATER = 'task-completed'
  */
 function isoDay(days: number): string {
 	return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
+}
+
+/**
+ * The in-app notifications standing for the context's user about one object,
+ * by subject.
+ *
+ * @param ctx The signed-in request context of the recipient.
+ * @param objectId The object the notification is about.
+ * @return The subjects, in the order Nextcloud lists them.
+ */
+async function notificationSubjectsAbout(ctx: APIRequestContext, objectId: string): Promise<string[]> {
+	const res = await ctx.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	if (!res.ok()) {
+		return []
+	}
+	const rows = (await res.json().catch(() => ({})))?.ocs?.data ?? []
+	return rows
+		.filter((row: { object_id?: string }) => String(row?.object_id ?? '') === objectId)
+		.map((row: { subject?: string }) => String(row?.subject ?? ''))
 }
 
 /**
@@ -630,6 +652,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			String(stored?.createdBy ?? ''),
 			'createdBy = the handler who registered it, not the coordinator path',
 		).toBe(PLAIN_USER)
+
+		// AND the waarnemer is told, about THIS registration and naming whom
+		// they cover. OpenRegister dispatches the schema's
+		// `substitutionRegisteredForSubstitute` rule after the response (a
+		// deferred job when deferral is on), so the queued job for this row is
+		// run now rather than waiting on the instance's cron.
+		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await expect
+			.poll(async () => (await notificationSubjectsAbout(api, id)).join(' | '), {
+				message: `the waarnemer (${ADMIN_USER}) must be notified of this registration`,
+				timeout: 60_000,
+			})
+			.toMatch(new RegExp(`waarnemer (for|voor) ${PLAIN_USER}`))
 	})
 
 	/**

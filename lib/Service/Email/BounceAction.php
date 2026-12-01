@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -55,11 +56,6 @@ use Throwable;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class BounceAction implements BounceActionInterface {
 
@@ -124,10 +120,16 @@ class BounceAction implements BounceActionInterface {
 	 */
 	private function loggedForward(InboundMessage $message, array $forwarded): string {
 		$bounce = $forwarded['bounce'];
-		$recorded = self::recordedResults(results: $forwarded['results']);
-		$verdict = FilterVerdict::forward(filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient);
+		$verdict = new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: self::NAME, reason: $bounce->reason, forwardTo: $bounce->recipient);
 		$noted = $this->recordedReason(bounce: $bounce, sent: $forwarded['sent']);
-		$entryId = $this->log->record(message: $message, verdict: $verdict, results: $recorded, outcome: IntakeLog::OUTCOME_FORWARDED, reason: $noted);
+		// No results are recorded as `unavailable` by the log itself, never as a pass.
+		$entryId = $this->log->record(
+			message: $message,
+			verdict: $verdict,
+			results: $forwarded['results'],
+			outcome: IntakeLog::OUTCOME_FORWARDED,
+			reason: $noted
+		);
 
 		$this->amendForwarded(entryId: $entryId, bounce: $bounce);
 
@@ -145,7 +147,7 @@ class BounceAction implements BounceActionInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function usableRecipient(InboundMessage $message, string $toAddress): string {
-		$recipient = InboundMessage::addressIn(value: $toAddress);
+		$recipient = (new MailAddress())->bare(value: $toAddress);
 		if ($recipient === '' || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
 			$this->logger->warning(
 				'Dossiq: a bounce was asked for without a usable address, so nothing was sent',
@@ -156,24 +158,6 @@ class BounceAction implements BounceActionInterface {
 
 		return $recipient;
 	}//end usableRecipient()
-
-	/**
-	 * The authentication results the log records: the given ones, or unknown when none were given.
-	 *
-	 * @param array<string, string> $results The four authentication results.
-	 *
-	 * @return array<string, string> The results to record.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private static function recordedResults(array $results): array {
-		$recorded = $results;
-		if ($recorded === []) {
-			$recorded = AuthenticationVerdict::unknown();
-		}
-
-		return $recorded;
-	}//end recordedResults()
 
 	/**
 	 * Write where a bounce went, by whom and why onto its log entry, when there is one.

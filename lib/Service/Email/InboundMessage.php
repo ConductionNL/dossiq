@@ -72,53 +72,6 @@ final class InboundMessage {
 	}//end __construct()
 
 	/**
-	 * Build a message from the row a gateway hands over.
-	 *
-	 * @param array<string, mixed> $row       The normalised row.
-	 * @param integer              $accountId The account, when the row omits it.
-	 * @param string               $mailbox   The folder, when the row omits it.
-	 *
-	 * @return self The message.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function fromRow(array $row, int $accountId = 0, string $mailbox = ''): self {
-		$headers = self::rowHeaders(row: $row);
-
-		return new self(
-			accountId: (int)($row['accountId'] ?? $accountId),
-			mailbox: (string)($row['mailbox'] ?? $mailbox),
-			uid: (int)($row['uid'] ?? 0),
-			messageId: (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
-			subject: (string)($row['subject'] ?? ''),
-			from: (string)($row['from'] ?? ''),
-			to: (string)($row['to'] ?? ''),
-			sentAt: (string)($row['sentAt'] ?? ''),
-			headers: $headers,
-			source: (string)($row['source'] ?? ''),
-		);
-	}//end fromRow()
-
-	/**
-	 * The row's headers, keyed by lower-case name; none when the row carries no list.
-	 *
-	 * @param array<string, mixed> $row The normalised row.
-	 *
-	 * @return array<string, string> The headers.
-	 */
-	private static function rowHeaders(array $row): array {
-		$headers = [];
-		$raw = ($row['headers'] ?? []);
-		if (is_array($raw) === true) {
-			foreach ($raw as $name => $value) {
-				$headers[strtolower((string)$name)] = (string)$value;
-			}
-		}
-
-		return $headers;
-	}//end rowHeaders()
-
-	/**
 	 * The same message with its raw source read in.
 	 *
 	 * Headers parsed from the source are merged UNDER the ones already present,
@@ -205,7 +158,7 @@ final class InboundMessage {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function senderAddress(): string {
-		return self::addressIn(value: $this->from);
+		return (new MailAddress())->bare(value: $this->from);
 	}//end senderAddress()
 
 	/**
@@ -257,23 +210,6 @@ final class InboundMessage {
 			'sentAt' => $this->sentAt,
 		];
 	}//end toArray()
-
-	/**
-	 * Pull the bare address out of a `Name <a@b>` style value.
-	 *
-	 * @param string $value The header value.
-	 *
-	 * @return string The address, lowercased.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function addressIn(string $value): string {
-		if (preg_match('/<([^<>]+)>/', $value, $matches) === 1) {
-			return strtolower(trim($matches[1]));
-		}
-
-		return strtolower(trim($value));
-	}//end addressIn()
 
 	/**
 	 * Parse the header block off a raw message source.

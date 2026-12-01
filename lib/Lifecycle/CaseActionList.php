@@ -275,6 +275,22 @@ class CaseActionList {
 	}//end resultOptions()
 
 	/**
+	 * Where the work on this case happens, as a sentence, or '' when it happens here.
+	 *
+	 * Public for the write path: {@see CaseActionProvider::execute()} refuses
+	 * a posted move with the same sentence the list blocks it with.
+	 *
+	 * @param array<string, mixed> $object The loaded case payload.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	public function whereTheWorkIs(array $object): string {
+		return $this->externalHome->whereTheWorkIs(case: $object);
+	}//end whereTheWorkIs()
+
+	/**
 	 * Disable the acts that perform work on a case handled elsewhere.
 	 *
 	 * @param list<array<string, mixed>> $actions The moves as published.

@@ -367,9 +367,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	public function testTheApplicableListDoesNotSwallowARefusal(): void {
 		$check = $this->createMock(originalClassName: MandaatCheckService::class);
 		$check->method('getApplicableForUser')->willThrowException(
-			RefusedException::indeterminate(
+			new RefusedException(
 				rule: 'mandaat-register-unreadable',
 				sentence: 'The mandate register could not be read, so this decision cannot be authorised right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			)
 		);
 
@@ -407,9 +408,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
 		$service = $this->createMock(originalClassName: BeschikkingService::class);
 		$service->method('akkoord')->willThrowException(
-			RefusedException::indeterminate(
+			new RefusedException(
 				rule: 'mandaat-regeling-unreadable',
 				sentence: 'The mandate scheme could not be read, so this approval cannot be checked right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			)
 		);
 
@@ -467,9 +469,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 		$response = $middleware->afterException(
 			$this->createMock(originalClassName: Controller::class),
 			'update',
-			RefusedException::indeterminate(
+			new RefusedException(
 				rule: 'tenant-mandate-matrix-unreadable',
 				sentence: 'The mandate matrix could not be read, so this action cannot be checked right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
 			)
 		);
 		$body = (array)$response->getData();
@@ -516,7 +519,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 		self::assertSame(expected: 409, actual: $refusal->getStatus());
 		self::assertStringContainsString(needle: 'Reload it', haystack: $refusal->getSentence());
 
-		$indeterminate = RefusedException::indeterminate(rule: 'x-unreadable', sentence: 'Could not tell.');
+		$indeterminate = new RefusedException(rule: 'x-unreadable', sentence: 'Could not tell.', status: RefusedException::STATUS_INDETERMINATE);
 		self::assertSame(expected: 503, actual: $indeterminate->getStatus());
 	}//end testTheRefusalCarriesAllFourFacts()
 }//end class

@@ -17,11 +17,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Lifecycle\CaseActionList;
 use OCA\Dossiq\Lifecycle\CaseActionProvider;
+use OCA\Dossiq\Lifecycle\CaseClaimRule;
 use OCA\Dossiq\Lifecycle\LifecycleRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +72,7 @@ class LifecycleRegistrarTest extends TestCase {
 		$deps = [
 			StatusTransitionServiceInterface::class   => $this->createMock(originalClassName: StatusTransitionServiceInterface::class),
 			OpenRegisterGrantsGatewayInterface::class => $this->createMock(originalClassName: OpenRegisterGrantsGatewayInterface::class),
-			ExternalHomeInterface::class              => $this->createMock(originalClassName: ExternalHomeInterface::class),
+			CaseClaimRule::class                      => $this->createMock(originalClassName: CaseClaimRule::class),
 			CaseActionList::class                     => $this->createMock(originalClassName: CaseActionList::class),
 			LoggerInterface::class                    => $this->createMock(originalClassName: LoggerInterface::class),
 		];
@@ -95,7 +95,7 @@ class LifecycleRegistrarTest extends TestCase {
 			[
 				StatusTransitionServiceInterface::class,
 				OpenRegisterGrantsGatewayInterface::class,
-				ExternalHomeInterface::class,
+				CaseClaimRule::class,
 				CaseActionList::class,
 				LoggerInterface::class,
 			],
@@ -105,7 +105,7 @@ class LifecycleRegistrarTest extends TestCase {
 		$slots = [
 			'transitionEngine' => StatusTransitionServiceInterface::class,
 			'grants'           => OpenRegisterGrantsGatewayInterface::class,
-			'externalHome'     => ExternalHomeInterface::class,
+			'claim'            => CaseClaimRule::class,
 			'actions'          => CaseActionList::class,
 			'logger'           => LoggerInterface::class,
 		];

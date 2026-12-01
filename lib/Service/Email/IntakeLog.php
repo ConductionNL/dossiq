@@ -55,11 +55,6 @@ use Throwable;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class IntakeLog implements IntakeLogInterface {
 
@@ -550,7 +545,7 @@ class IntakeLog implements IntakeLogInterface {
 			'mailbox' => $message->mailbox,
 			'uid' => $message->uid,
 			'sender' => $message->senderAddress(),
-			'recipient' => InboundMessage::addressIn(value: $message->to),
+			'recipient' => (new MailAddress())->bare(value: $message->to),
 			'subject' => mb_substr($message->subject, 0, 255),
 			'receivedAt' => $this->time->getDateTime()->format(DATE_ATOM),
 			'sentAt' => $message->sentAt,

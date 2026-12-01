@@ -55,9 +55,6 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
  * The reminder schedule a pause reason declares (REQ-TERM-011).
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see PauseReason} is a vocabulary of
- * constants and pure functions over an array, with nothing to inject.
  */
 class ChaseSchedule {
 	/**
@@ -88,7 +85,7 @@ class ChaseSchedule {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function nextChaseOn(array $instance, array $reason): ?DateTimeImmutable {
-		if (PauseReason::chases(reason: $reason) === false) {
+		if ((new PauseReason())->chases(reason: $reason) === false) {
 			return null;
 		}
 
@@ -149,7 +146,7 @@ class ChaseSchedule {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function escalationDue(array $instance, array $reason, ?DateTimeImmutable $now = null): bool {
-		if (PauseReason::chases(reason: $reason) === false) {
+		if ((new PauseReason())->chases(reason: $reason) === false) {
 			return false;
 		}
 
@@ -206,7 +203,7 @@ class ChaseSchedule {
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	public function rungOffsets(array $reason, int $durationDays): array {
-		if (PauseReason::chases(reason: $reason) === false || $durationDays <= 0) {
+		if ((new PauseReason())->chases(reason: $reason) === false || $durationDays <= 0) {
 			return [];
 		}
 

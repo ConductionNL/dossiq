@@ -60,10 +60,6 @@ use Throwable;
  * Says whether a gated act may be performed, and what the case is waiting on.
  *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see ApprovalGateDeclaration} is a
- * reader over two arrays with no state and nothing to inject. Making it an
- * instance would add a constructor dependency to hide a `::` behind a `->`.
  */
 class ApprovalGate {
 
@@ -140,7 +136,7 @@ class ApprovalGate {
 			return $this->unreadable();
 		}
 
-		$gate = ApprovalGateDeclaration::gateFor(caseType: $caseType, act: $act);
+		$gate = (new ApprovalGateDeclaration())->gateFor(caseType: $caseType, act: $act);
 		if ($gate === []) {
 			return $this->ungated();
 		}
@@ -175,7 +171,7 @@ class ApprovalGate {
 	 * @return array<string, mixed>
 	 */
 	private function gatedVerdict(array $gate, array $asker): array {
-		$reference = ApprovalGateDeclaration::referenceFor(case: $asker['case'], act: $asker['act']);
+		$reference = (new ApprovalGateDeclaration())->referenceFor(case: $asker['case'], act: $asker['act']);
 		if ($reference === '') {
 			return $this->refused(
 				refusal: [
@@ -215,7 +211,7 @@ class ApprovalGate {
 		}
 
 		$waiting = [];
-		foreach (ApprovalGateDeclaration::declaredOn(caseType: $caseType) as $gate) {
+		foreach ((new ApprovalGateDeclaration())->declaredOn(caseType: $caseType) as $gate) {
 			$verdict = $this->verdictFor(case: $case, act: $gate['act'], userId: $userId);
 			if ($verdict['allowed'] === true) {
 				continue;

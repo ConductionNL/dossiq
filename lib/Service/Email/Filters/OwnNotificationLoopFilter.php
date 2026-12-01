@@ -43,11 +43,6 @@ use OCP\IAppConfig;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class OwnNotificationLoopFilter implements InboundMailFilter {
 
@@ -107,7 +102,8 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 	 */
 	public function decide(InboundMessage $message): FilterVerdict {
 		if ($message->hasHeader(name: self::NOTIFICATION_HEADER) === true) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message carries ' . self::NOTIFICATION_HEADER . ', so dossiq sent it.'
 			);
@@ -117,16 +113,17 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 			$this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', '')
 		));
 		if ($ourAddress === '') {
-			return FilterVerdict::pass(filterName: self::NAME);
+			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
 		if ($message->senderAddress() === $ourAddress) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The sender is this instance\'s own from-address, so the message came back to us.'
 			);
 		}
 
-		return FilterVerdict::pass(filterName: self::NAME);
+		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 	}//end decide()
 }//end class

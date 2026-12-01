@@ -42,6 +42,7 @@ namespace OCA\Dossiq\Service\Settings;
 
 use OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector;
 use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
+use OCA\Dossiq\Service\Support\SystemOperation;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -325,12 +326,7 @@ class SchemaAnnotationReconciler {
 	 */
 	private function writeElevated(callable $write, string $slug): int {
 		try {
-			if (class_exists(\OCA\OpenRegister\Service\SystemOperationContext::class) === false) {
-				$write();
-				return 1;
-			}
-
-			\OCA\OpenRegister\Service\SystemOperationContext::run($write);
+			(new SystemOperation())->run($write);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Dossiq: Failed to reconcile declarative configuration for schema ' . $slug,

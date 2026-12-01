@@ -25,11 +25,20 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Controller\Support\SignedIn;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\SerialisedObject;
+use OCA\Dossiq\Middleware\Support\ApiPathAliases;
 use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
+use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
+use OCA\Dossiq\Service\Email\AuthenticationResult;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
+use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
+use OCA\Dossiq\Service\Email\InboundMessageRow;
+use OCA\Dossiq\Service\Email\MailAddress;
 use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
 use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
 use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
+use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Queue\JsonPreference;
+use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
 use OCA\Dossiq\Service\Routing\RoutingNote;
 use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
@@ -37,6 +46,7 @@ use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCA\Dossiq\Woo\WooPublicationSummary;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -114,6 +124,16 @@ final class StatelessReadersTest extends TestCase {
 			JsonPreference::class,
 			CanonicalValue::class,
 			StatusPublicLabels::class,
+			AuthenticationResult::class,
+			FilterOutcome::class,
+			FilterVerdict::class,
+			MailAddress::class,
+			InboundMessageRow::class,
+			PauseReason::class,
+			WooPublicationSummary::class,
+			ApprovalGateDeclaration::class,
+			ApiPathAliases::class,
+			ConfiguredAdapter::class,
 			TermKind::class,
 		];
 		foreach ($classes as $class) {

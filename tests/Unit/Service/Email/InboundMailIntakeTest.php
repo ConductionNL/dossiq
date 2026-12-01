@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMailIntake;
 use OCA\Dossiq\Service\Email\InboundMessage;
@@ -152,7 +153,7 @@ final class InboundMailIntakeTest extends TestCase {
 		$this->gateway->method('source')->willReturn('');
 
 		$this->pipeline = $this->createMock(FilterPipeline::class);
-		$this->pipeline->method('run')->willReturn(FilterVerdict::accept());
+		$this->pipeline->method('run')->willReturn(new FilterVerdict(outcome: FilterOutcome::ACCEPT));
 
 		$this->verdicts = $this->createMock(AuthenticationVerdict::class);
 		$this->verdicts->method('forMessage')->willReturn(
@@ -250,7 +251,7 @@ final class InboundMailIntakeTest extends TestCase {
 	public function testARejectedMessageIsRecordedAsRefused(): void {
 		$this->pipeline = $this->createMock(FilterPipeline::class);
 		$this->pipeline->method('run')->willReturn(
-			FilterVerdict::reject('auto-reply', 'The message carries auto-submitted: auto-replied.')
+			new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'auto-reply', reason: 'The message carries auto-submitted: auto-replied.')
 		);
 
 		$outcome = $this->intake()->process(message: $this->message());
@@ -267,7 +268,7 @@ final class InboundMailIntakeTest extends TestCase {
 	public function testAForwardRequestWaitsInTheInboxUntilSomebodyPerformsIt(): void {
 		$this->pipeline = $this->createMock(FilterPipeline::class);
 		$this->pipeline->method('run')->willReturn(
-			FilterVerdict::forward('misdirected', 'Not ours', 'info@anderegemeente.nl')
+			new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: 'misdirected', reason: 'Not ours', forwardTo: 'info@anderegemeente.nl')
 		);
 
 		$outcome = $this->intake()->process(message: $this->message());

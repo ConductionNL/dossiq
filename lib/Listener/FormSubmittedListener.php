@@ -167,15 +167,19 @@ class FormSubmittedListener implements IEventListener {
 			return null;
 		}
 
+		// Forms' entities serve their getters through Entity::__call, so
+		// method_exists() is false for them, and their columns are PROTECTED,
+		// so reading the property from here threw. Ask whether the getter can
+		// be called; Entity::__call throws for a column the entity lacks.
 		$getter = 'get' . ucfirst($key);
-		if (method_exists($subject, $getter) === true) {
-			return $subject->$getter();
+		if (is_callable([$subject, $getter]) === true) {
+			try {
+				return $subject->$getter();
+			} catch (\BadFunctionCallException $e) {
+				return null;
+			}
 		}
 
-		if (property_exists($subject, $key) === true) {
-			return $subject->$key;
-		}
-
-		return null;
+		return (get_object_vars($subject)[$key] ?? null);
 	}//end read()
 }//end class

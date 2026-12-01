@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Controller\ManualFiling;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -35,10 +36,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * The acts that put an intake log entry's message somewhere by hand, each recorded on the entry.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — a release and a filing by hand are accept
- *  verdicts named after their act, built through `FilterVerdict::accept()` so the
- *  verdict is never half-built.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -95,7 +92,8 @@ class IntakeFilingActs {
 	private function fileReleased(array $entry): string {
 		return $this->intake->fileOnCase(
 			message: $this->entries->messageOf(entry: $entry),
-			verdict: FilterVerdict::accept(
+			verdict: new FilterVerdict(
+				outcome: FilterOutcome::ACCEPT,
 				filterName: 'release',
 				reason: 'Released by hand after a failing sender-authentication verdict.'
 			),
@@ -221,7 +219,8 @@ class IntakeFilingActs {
 
 		$outcome = $this->intake->fileOnCase(
 			message: $this->entries->messageOf(entry: $filing->entry),
-			verdict: FilterVerdict::accept(
+			verdict: new FilterVerdict(
+				outcome: FilterOutcome::ACCEPT,
 				filterName: 'file-on-case',
 				reason: $filing->reason
 			),
