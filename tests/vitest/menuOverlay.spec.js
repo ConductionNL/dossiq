@@ -128,4 +128,43 @@ describe('the kvk example set\'s overlay', () => {
 		expect(byId(menu, 'OrganisationsMenu').label).toBe('Ondernemingen')
 		expect(byId(menu, 'Contacts').label).toBe('Personen')
 	})
+
+	it('opens Werkvoorraad on the team view of the cases list, counting the team\'s open cases', () => {
+		const menu = build(withProfileOverlay(simpleFile, JSON.parse(entry.value))).menu
+		const queue = byId(menu, 'Queue')
+		expect(queue.label).toBe('Werkvoorraad')
+		expect(queue.route).toBe('Cases')
+		expect(queue.query).toEqual({ savedView: 'default:werkvoorraad' })
+		expect(queue.count.filter).toMatchObject({ assignedGroup: '@myTeam', isFinalStatus: false })
+		expect(queue.count.filter.assignee).toBeUndefined()
+	})
+
+	it('adds the werkvoorraad view to the cases list with the board\'s columns and tabs', () => {
+		const pages = build(withProfileOverlay(simpleFile, JSON.parse(entry.value))).pages
+		const cases = pages.find((page) => page.id === 'Cases')
+		const views = cases.config.defaultSavedViews
+		const view = views.find((item) => item.slug === 'werkvoorraad')
+		expect(view.filters).toEqual({ assignedGroup: '@myTeam' })
+		expect(view.overrides.title).toBe('Werkvoorraad Handelsregister')
+		expect(view.overrides.columns.map((col) => col.label)).toEqual([
+			'Zaak', 'Onderneming', 'KVK-nummer', 'Stap', 'Status', 'Termijn', 'Behandelaar',
+		])
+		const answers = view.overrides.columns.filter((col) => col.formatter === 'caseAnswer')
+		expect(answers.map((col) => col.formatterOptions.name)).toEqual(['handelsnaam', 'kvkNummer'])
+		expect(view.overrides.columns.find((col) => col.key === 'step').hidden).toBe(false)
+		expect(view.overrides.quickFilters.map((tab) => tab.label)).toEqual([
+			'Open', 'Termijn deze week', 'Wacht op ondernemer', 'Afgesloten',
+		])
+		// The shipped views stay; the overlay only adds one.
+		expect(views.some((item) => item.slug === 'team-queue')).toBe(true)
+	})
+
+	it('names only answers the kvk cases carry', () => {
+		const cases = set.objects.filter((object) => object.schema === 'case')
+		const open = cases.filter((object) => Array.isArray(object.data?.properties))
+		expect(open.length).toBeGreaterThan(0)
+		const named = (object, name) => object.data.properties.some((answer) => answer.name === name)
+		expect(open.filter((object) => named(object, 'kvkNummer')).length).toBeGreaterThan(open.length / 2)
+		expect(open.filter((object) => named(object, 'handelsnaam')).length).toBeGreaterThan(open.length / 2)
+	})
 })
