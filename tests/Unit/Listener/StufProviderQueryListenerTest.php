@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\StufProviderQueryListener;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Listener\StufProviderQueryListener
- * @uses \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
+ * @uses \OCA\Dossiq\Service\SubCase\CaseObjectReader
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Listener\DependentTermListener
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult

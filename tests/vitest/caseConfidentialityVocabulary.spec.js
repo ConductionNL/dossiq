@@ -9,7 +9,7 @@
  * `vertrouwelijkheidaanduiding` enum, in Dutch, with hard validation on. Two
  * places in the front end spoke English to it, and OpenRegister refused both:
  *
- *  - DeelzaakCreateModal fell back to `'public'` when the chosen sub-case
+ *  - SubCaseCreateModal fell back to `'public'` when the chosen sub-case
  *    type had no confidentiality, so a sub-case could not be created for any
  *    such type. Nine of the 23 case types on the dev instance have none. The
  *    modal now derives the sub-case through `createSubCase()`, so the payload
@@ -38,8 +38,8 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({
-	useDeelzaakStore: () => ({}),
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
 }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
@@ -47,7 +47,7 @@ vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({})
 // payload is captured: a save with parentCase filled in builds the hierarchy
 // and inherits nothing, which is what the derive replaced.
 const derived = { object: null }
-vi.mock('../../src/services/deelzaakApi.js', () => ({
+vi.mock('../../src/services/subCaseApi.js', () => ({
 	createSubCase: async ({ object }) => {
 		derived.object = object
 		return {
@@ -59,8 +59,8 @@ vi.mock('../../src/services/deelzaakApi.js', () => ({
 	},
 }))
 
-const { default: DeelzaakCreateModal } =
-	await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } =
+	await import('../../src/modals/SubCaseCreateModal.vue')
 
 const caseEnum = register.components.schemas.case.properties.confidentiality.enum
 
@@ -85,11 +85,11 @@ async function submitSubCase(caseType) {
 		statusTypes: [{ id: 'st-1', order: 1 }],
 		form: { title: 'Advies brandweer', description: '', caseType: 'ct-1' },
 		validate: () => true,
-		deelzaakStore: { validateSubCase: async () => ({ ok: true }) },
+		subCaseStore: { validateSubCase: async () => ({ ok: true }) },
 		$emit: () => {},
 	}
 
-	await DeelzaakCreateModal.methods.submit.call(context)
+	await SubCaseCreateModal.methods.submit.call(context)
 	expect(context.serverError).toBe('')
 
 	return derived.object

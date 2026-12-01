@@ -31,7 +31,7 @@
     "2026-09-14, openspec/changes/archive/2026-11-24-inbound-mail-filters: nine sites arrived with the mail intake path. Eight are degradations of an OPTIONAL app, Nextcloud Mail, which is absent on most instances and whose service, account, attachment, folder and event readers each log at warning and answer the documented empty value; the ninth is the read-miss on an intake log entry. The ceiling went 206 to 215 for those nine and nothing else.",
     "2026-09-14, openspec/changes/case-grants-name-their-source: four sites arrived with OpenRegisterGrantsGateway, the one place dossiq asks OpenRegister who may do what on a case. All four are degradations of an app that may be absent or may predate openregister#3726, and each logs at warning naming what was absent. The null is load-bearing rather than tolerated: the caller reads null as \"carry on\" and false as \"OpenRegister refused\", and collapsing the two would lock every handler out of every case on an instance that has not upgraded. The ceiling went 215 to 219 for those four and nothing else.",
     "2026-09-15, openspec/changes/handing-a-case-over: four sites arrived with the internal handover. All four read something and answer the documented empty list when the read cannot be made: three are degradations of OpenRegister being absent or unconfigured and each logs at warning naming what it was reading, and the fourth is a read miss on a case. None is a refusal: every rule this change enforces throws RefusedException and is translated by the controller, which is why the handover's own refusals (an unresolvable team, a settled handover, an unreadable case) are nowhere on this list. The ceiling went 219 to 223 for those four and nothing else.",
-    "2026-09-15, openspec/changes/dependent-term-follows-predecessor (REQ-RCL-12/13): three sites arrived with the typed relation labels and the derived sub-case. Two are degradations of OpenRegister answering badly rather than being absent, and each logs at warning naming what could not be read: the relation rows behind the Related cases tab, and the parentCase inheritance declaration. The third is a read miss on the parent of a sub-case. None is a refusal: every rule this change enforces is a guard in DeelzaakService or CaseRelationService that answers a reason the controller translates, which is why the duplicate, the self-relation, the hierarchy overlap and the case-type refusal are nowhere on this list. Merging development took the ceiling to 222 first, so it went 222 to 225 for those three and nothing else.",
+    "2026-09-15, openspec/changes/dependent-term-follows-predecessor (REQ-RCL-12/13): three sites arrived with the typed relation labels and the derived sub-case. Two are degradations of OpenRegister answering badly rather than being absent, and each logs at warning naming what could not be read: the relation rows behind the Related cases tab, and the parentCase inheritance declaration. The third is a read miss on the parent of a sub-case. None is a refusal: every rule this change enforces is a guard in SubCaseService or CaseRelationService that answers a reason the controller translates, which is why the duplicate, the self-relation, the hierarchy overlap and the case-type refusal are nowhere on this list. Merging development took the ceiling to 222 first, so it went 222 to 225 for those three and nothing else.",
     "2026-09-15, openspec/changes/markers-and-assessments-on-the-case: ONE site arrived with CaseAttentionConditionService::contextFor, the read of the advice requests a marker condition asks about. It is a degradation of a read that may be unavailable, it logs at warning naming the case, and the empty value is load-bearing rather than tolerated: an empty CONTEXT means \"not asked\" and leaves every marker standing, where an empty ROW SET would mean \"asked, and there is nothing\" and would clear one. Collapsing the two would report a handler's work as done on no evidence, on every unrelated save. The ceiling went 225 to 226 for that one site and nothing else.",
     "2026-09-15, openspec/changes/starter-content-and-templates: four sites arrived with the starter-content services. Three are StarterStore, the one OpenRegister seam nine services in that change read and write through, and the fourth is the mail half of the template library. The null there is load-bearing rather than tolerated: every caller reads null as \"could not look\" and the empty value as \"looked, found none\", and collapsing the two is how an undo strips access nobody checked for and how the shipped-configuration screen reports \"nothing shipped\" on an instance that could not read. Nothing on this list is a refusal: the refusals in that change are named reasons on the result (`not_found`, `changed_locally`, `role_in_use`, `in_use`) that the controllers translate to 404 and 409. The ceiling went 226 to 230 for those four and nothing else.",
     "2026-09-15, openspec/changes/gemachtigde-role-on-every-case-type: two sites arrived with PartyIndicatorReader, the one place dossiq asks OpenRegister what a party's indicators refuse. Both are degradations of an OpenRegister that is absent or predates openregister#3761, and each logs at warning naming the read it could not make. The empty answer is deliberately fail-open: the same two refusals are enforced inside OpenRegister at the publication and at the send, so this reader is the sentence a handler sees rather than the only thing standing in the way, and refusing every publication on an instance with no party model would stop work that was never refused. The ceiling went 230 to 232 for those two and nothing else.",
@@ -493,32 +493,32 @@
       "reason": "`listInstances()` answers `return []` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Deelzaak/CaseObjectReader.php",
+      "file": "lib/Service/SubCase/CaseObjectReader.php",
       "method": "fetchCaseById",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`fetchCaseById()` answers `return null` when the read fails; the catch logs at debug (\"Case lookup failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Deelzaak/CaseObjectReader.php",
+      "file": "lib/Service/SubCase/CaseObjectReader.php",
       "method": "loadCaseType",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`loadCaseType()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Deelzaak/SubCaseDeriver.php",
+      "file": "lib/Service/SubCase/SubCaseDeriver.php",
       "method": "declaration",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`declaration()` answers `return []` when OpenRegister cannot read what `case.parentCase` declares a child inherits; the catch logs at warning (\"the parentCase relation declaration could not be read\"). The empty declaration is not silent: `derive()` carries it into the answer as `inheritanceApplied`, so the caller is told the sub-case inherited nothing rather than being handed a result that looks complete."
     },
     {
-      "file": "lib/Service/Deelzaak/SubCaseDeriver.php",
+      "file": "lib/Service/SubCase/SubCaseDeriver.php",
       "method": "findParent",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`findParent()` answers `return null` when the parent case cannot be read, which is how OpenRegister reports a miss; the catch logs at debug naming the uuid and `derive()` turns the null into the `parent_not_found` refusal the controller answers as 409. The rule that says which parents may take a sub-case lives in `DeelzaakService::validateCreate()` and refuses ahead of this."
+      "reason": "`findParent()` answers `return null` when the parent case cannot be read, which is how OpenRegister reports a miss; the catch logs at debug naming the uuid and `derive()` turns the null into the `parent_not_found` refusal the controller answers as 409. The rule that says which parents may take a sub-case lives in `SubCaseService::validateCreate()` and refuses ahead of this."
     },
     {
       "file": "lib/Service/Documents/ScanVerdictReader.php",
@@ -1361,14 +1361,14 @@
       "reason": "`read()` answers `return []` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Vth/LhsMatrixDecisionTableMigrator.php",
+      "file": "lib/Service/Enforcement/LhsMatrixDecisionTableMigrator.php",
       "method": "existingTable",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`existingTable()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"Dossiq: could not read existing decision tables\") and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Vth/LhsMatrixDecisionTableMigrator.php",
+      "file": "lib/Service/Enforcement/LhsMatrixDecisionTableMigrator.php",
       "method": "fetchMatrices",
       "occurrence": 1,
       "class": "read-miss",

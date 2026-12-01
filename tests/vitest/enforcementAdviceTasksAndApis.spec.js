@@ -26,7 +26,7 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name
 const { useEnforcementStore } = await import('../../src/store/modules/enforcement.js')
 const { useAdviceStore } = await import('../../src/store/modules/advice.js')
 const tasks = await import('../../src/utils/taskHelpers.js')
-const deelzaak = await import('../../src/services/deelzaakApi.js')
+const deelzaak = await import('../../src/services/subCaseApi.js')
 const routing = await import('../../src/services/notificationRoutingApi.js')
 const { noticeOfJob, raiseJobNotice } = await import('../../src/utils/caseBulkActions.js')
 

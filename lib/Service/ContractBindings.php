@@ -214,7 +214,7 @@ use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeclaredAccessExceptionsInterface;
-use OCA\Dossiq\Kernel\Contracts\DeelzaakServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadSeedDataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
@@ -552,7 +552,7 @@ use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
@@ -783,8 +783,8 @@ use OCA\Dossiq\Service\Transitions\SetStatusHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\SuspendTermHandler;
-use OCA\Dossiq\Service\Vth\LhsMatrixDecisionTableMigrator;
-use OCA\Dossiq\Service\Vth\LhsRecommendationService;
+use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
@@ -1036,7 +1036,7 @@ final class ContractBindings {
 		DecisionLetterInterface::class => DecisionLetter::class,
 		DecisionServiceInterface::class => DecisionService::class,
 		DeclaredAccessExceptionsInterface::class => DeclaredAccessExceptions::class,
-		DeelzaakServiceInterface::class => DeelzaakService::class,
+		SubCaseServiceInterface::class => SubCaseService::class,
 		DemoCaseloadReportInterface::class => DemoCaseloadReport::class,
 		DemoCaseloadSeedDataServiceInterface::class => DemoCaseloadSeedDataService::class,
 		DemoDataServiceInterface::class => DemoDataService::class,
