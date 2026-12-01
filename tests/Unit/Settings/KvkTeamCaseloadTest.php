@@ -87,4 +87,19 @@ class KvkTeamCaseloadTest extends TestCase {
 		$this->assertSame(expected: '{{cast:sanneverhoeven.uid}}', actual: $case['assignee']);
 		$this->assertSame(expected: '{{date:-11}}', actual: $case['startDate']);
 	}//end testTheChangeOfOfficersIsSannesAndDueThisWeek()
+
+	/**
+	 * Ruud's agenda holds the five meetings of board LpTeamLead, in order.
+	 *
+	 * @return void
+	 */
+	public function testRuudsDayHasTheFiveMeetingsOfTheBoard(): void {
+		$set  = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/kvk.json'), true);
+		$ruud = array_values(array_filter($set['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:ruud.uid}}'));
+
+		$this->assertSame(
+			expected: ['09:30', '10:30', '13:00', '15:30', '16:30'],
+			actual: array_map(static fn (array $row): string => substr($row['data']['start'], -7, 5), $ruud)
+		);
+	}//end testRuudsDayHasTheFiveMeetingsOfTheBoard()
 }//end class

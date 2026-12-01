@@ -5599,6 +5599,124 @@
 	],
 	"appointments": [
 		{
+			"key": "kvk-ubo-iris",
+			"data": {
+				"object": "{{object:kvk-groenwerk-ubo.id}}",
+				"owner": "{{cast:iris.uid}}",
+				"summary": "Werkinstructie UBO-opgave 2.3",
+				"start": "{{datetime:0 15:30}}",
+				"end": "{{datetime:0 16:00}}",
+				"location": "Online",
+				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
+				"attendees": [
+					{
+						"name": "{{cast:sanneverhoeven.displayName}}",
+						"email": "{{cast:sanneverhoeven.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-weekstart-ruud",
+			"data": {
+				"object": "{{object:kvk-groenwerk-vof-uitschrijving.id}}",
+				"owner": "{{cast:ruud.uid}}",
+				"summary": "Weekstart team registratie",
+				"start": "{{datetime:0 09:30}}",
+				"end": "{{datetime:0 10:00}}",
+				"location": "Kamer 3.08",
+				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
+				"attendees": [
+					{
+						"name": "{{cast:sanneverhoeven.displayName}}",
+						"email": "{{cast:sanneverhoeven.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:yusuf.displayName}}",
+						"email": "{{cast:yusuf.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-bila-lotte-ruud",
+			"data": {
+				"object": "{{object:kvk-kwakkel-jaarrekening.id}}",
+				"owner": "{{cast:ruud.uid}}",
+				"summary": "Bila Lotte de Graaf",
+				"start": "{{datetime:0 10:30}}",
+				"end": "{{datetime:0 11:00}}",
+				"location": "Kamer 3.08",
+				"description": "Deponeringen en de signalen aan het OM, zoals de jaarrekening van Kwakkel Advies B.V.",
+				"attendees": [
+					{
+						"name": "{{cast:lotte.displayName}}",
+						"email": "{{cast:lotte.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-overleg-kcc-ruud",
+			"data": {
+				"object": "{{object:kvk-sem-inschrijving.id}}",
+				"owner": "{{cast:ruud.uid}}",
+				"summary": "Overleg KCC",
+				"start": "{{datetime:0 13:00}}",
+				"end": "{{datetime:0 13:30}}",
+				"location": "Kamer 3.08",
+				"description": "Terugbelverzoeken met Esmée Vos en Bas Wolters.",
+				"attendees": [
+					{
+						"name": "{{cast:esmee.displayName}}",
+						"email": "{{cast:esmee.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:bas.displayName}}",
+						"email": "{{cast:bas.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-ubo-ruud",
+			"data": {
+				"object": "{{object:kvk-groenwerk-ubo.id}}",
+				"owner": "{{cast:ruud.uid}}",
+				"summary": "Werkinstructie UBO-opgave 2.3",
+				"start": "{{datetime:0 15:30}}",
+				"end": "{{datetime:0 16:00}}",
+				"location": "Online",
+				"description": "De nieuwe werkinstructie, met Iris Brouwer.",
+				"attendees": [
+					{
+						"name": "{{cast:iris.displayName}}",
+						"email": "{{cast:iris.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-rooster-balie-ruud",
+			"data": {
+				"object": "{{object:kvk-sem-inschrijving.id}}",
+				"owner": "{{cast:ruud.uid}}",
+				"summary": "Rooster balie zaterdag",
+				"start": "{{datetime:0 16:30}}",
+				"end": "{{datetime:0 17:00}}",
+				"location": "Kamer 3.08",
+				"description": "Extra baliedienst voor starters, met facilitair.",
+				"attendees": []
+			}
+		},
+		{
 			"key": "kvk-weekstart-sanne",
 			"data": {
 				"object": "{{object:kvk-groenwerk-vof-uitschrijving.id}}",
@@ -5606,7 +5724,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "Teamruimte 2.12",
+				"location": "Kamer 3.08",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -5623,38 +5741,14 @@
 			}
 		},
 		{
-			"key": "kvk-weekstart-ruud",
-			"data": {
-				"object": "{{object:kvk-groenwerk-vof-uitschrijving.id}}",
-				"owner": "{{cast:ruud.uid}}",
-				"summary": "Weekstart team registratie",
-				"start": "{{datetime:0 09:30}}",
-				"end": "{{datetime:0 10:00}}",
-				"location": "Teamruimte 2.12",
-				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
-				"attendees": [
-					{
-						"name": "{{cast:sanneverhoeven.displayName}}",
-						"email": "{{cast:sanneverhoeven.email}}",
-						"status": "accepted"
-					},
-					{
-						"name": "{{cast:yusuf.displayName}}",
-						"email": "{{cast:yusuf.email}}",
-						"status": "accepted"
-					}
-				]
-			}
-		},
-		{
 			"key": "kvk-afspraak-fenna",
 			"data": {
 				"object": "{{object:kvk-goudenkorst-inschrijving.id}}",
 				"owner": "{{cast:sanneverhoeven.uid}}",
-				"summary": "Afspraak Fenna Roelofs, inschrijving eenmanszaak",
+				"summary": "Afspraak Fenna Roelofs",
 				"start": "{{datetime:0 11:00}}",
 				"end": "{{datetime:0 11:30}}",
-				"location": "KVK-kantoor Utrecht, balie 3",
+				"location": "KVK-kantoor Utrecht, balie 2",
 				"description": "Fenna Roelofs komt met haar identiteitsbewijs. Daarna wordt Bakkerij De Gouden Korst ingeschreven.",
 				"attendees": [
 					{
@@ -5670,10 +5764,10 @@
 			"data": {
 				"object": "{{object:kvk-sem-inschrijving.id}}",
 				"owner": "{{cast:sanneverhoeven.uid}}",
-				"summary": "Afspraak Sem de Bruijn, starten als zzp'er",
+				"summary": "Terugbellen Sem de Bruijn",
 				"start": "{{datetime:0 14:00}}",
 				"end": "{{datetime:0 14:30}}",
-				"location": "KVK-kantoor Utrecht, balie 3",
+				"location": "Telefonisch",
 				"description": "Sem de Bruijn wil zich inschrijven als zzp'er. Vragen over rechtsvorm en handelsnaam.",
 				"attendees": [
 					{
@@ -5689,7 +5783,7 @@
 			"data": {
 				"object": "{{object:kvk-groenwerk-ubo.id}}",
 				"owner": "{{cast:sanneverhoeven.uid}}",
-				"summary": "Afstemming UBO-opgave Groenwerk Van Dijk B.V.",
+				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
 				"location": "Online",
@@ -5698,25 +5792,6 @@
 					{
 						"name": "{{cast:iris.displayName}}",
 						"email": "{{cast:iris.email}}",
-						"status": "accepted"
-					}
-				]
-			}
-		},
-		{
-			"key": "kvk-ubo-iris",
-			"data": {
-				"object": "{{object:kvk-groenwerk-ubo.id}}",
-				"owner": "{{cast:iris.uid}}",
-				"summary": "Afstemming UBO-opgave Groenwerk Van Dijk B.V.",
-				"start": "{{datetime:0 15:30}}",
-				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
-				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
-				"attendees": [
-					{
-						"name": "{{cast:sanneverhoeven.displayName}}",
-						"email": "{{cast:sanneverhoeven.email}}",
 						"status": "accepted"
 					}
 				]
