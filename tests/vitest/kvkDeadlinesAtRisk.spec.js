@@ -9,7 +9,7 @@
  * date plus the offset (CaseAnchoredDeadlineListener; eenmanszaak: datumIngang
  * plus seven days, Hrw 20).
  *
- * @spec openspec/changes/kvk-deadlines-at-risk-as-drawn/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-12-01-kvk-deadlines-at-risk-as-drawn/specs/example-sets/spec.md
  */
 
 import fs from 'fs'
@@ -34,8 +34,11 @@ for (const dir of fs.readdirSync(PACKAGES)) {
 	}
 }
 
-const offset = (value) => Number(/\{\{date:(-?\d+)\}\}/.exec(value)[1])
-const deadlineOf = (o) => {
+function offset(value) {
+	return Number(/\{\{date:(-?\d+)\}\}/.exec(value)[1])
+}
+
+function deadlineOf(o) {
 	const rule = rules[o.lookups.caseType.where.identifier]
 	const anchor = rule && (o.data.properties ?? []).find((p) => p.name === rule.anchor)
 	if (anchor) return offset(anchor.value) + rule.days
