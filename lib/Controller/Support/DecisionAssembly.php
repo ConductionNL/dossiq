@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -44,7 +44,7 @@ class DecisionAssembly {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODecisionServiceInterface  $decisionService Decision service.
+	 * @param DisclosureDecisionServiceInterface  $decisionService Decision service.
 	 * @param IL10N                        $l10n            Translations for the refusal.
 	 * @param LoggerInterface              $logger          Logger.
 	 * @param DecisionLetterInterface|null $letters         Checks a chosen letter is on the case and links the
@@ -53,7 +53,7 @@ class DecisionAssembly {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly WOODecisionServiceInterface $decisionService,
+		private readonly DisclosureDecisionServiceInterface $decisionService,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly ?DecisionLetterInterface $letters = null,

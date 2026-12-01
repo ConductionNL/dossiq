@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOODecisionService Unit Tests
+ * DisclosureDecisionService Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -26,8 +26,8 @@ use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Review\PagesSeen;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -75,16 +75,16 @@ interface WOODecisionObjectServiceStub {
 }//end interface
 
 /**
- * Unit tests for WOODecisionService.
+ * Unit tests for DisclosureDecisionService.
  *
- * @covers \OCA\Dossiq\Service\WOODecisionService
+ * @covers \OCA\Dossiq\Service\DisclosureDecisionService
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
  * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
  * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class WOODecisionServiceTest extends TestCase {
+class DisclosureDecisionServiceTest extends TestCase {
 
 	/**
 	 * @var SettingsService|\PHPUnit\Framework\MockObject\MockObject
@@ -92,9 +92,9 @@ class WOODecisionServiceTest extends TestCase {
 	private SettingsService $settingsService;
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODocumentAssessmentService $assessmentService;
+	private DisclosureDocumentAssessmentService $assessmentService;
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -112,9 +112,9 @@ class WOODecisionServiceTest extends TestCase {
 	private ContractDecisionDelegationService $delegation;
 
 	/**
-	 * @var WOODecisionService
+	 * @var DisclosureDecisionService
 	 */
-	private WOODecisionService $service;
+	private DisclosureDecisionService $service;
 
 	/**
 	 * Set up test fixtures.
@@ -123,17 +123,17 @@ class WOODecisionServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$this->delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
 
-		$this->service = new WOODecisionService(
-			$this->settingsService,
-			$this->assessmentService,
-			$this->userSession,
-			$this->logger,
+		$this->service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
 			decisionDelegation: $this->delegation,
 		);
 	}//end setUp()
@@ -172,7 +172,14 @@ class WOODecisionServiceTest extends TestCase {
 			new RefusedException(rule: 'review-pages-unseen', sentence: 'The decision waits until every required page has been seen.', status: 409)
 		);
 		$this->settingsService->expects($this->never())->method('getObjectService');
-		$service = new WOODecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, pagesSeen: $pagesSeen, decisionDelegation: $this->delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			pagesSeen: $pagesSeen,
+			decisionDelegation: $this->delegation
+		);
 
 		$this->assertSame(['doc-7' => [7]], $service->unseenPages(caseId: 'case-001'));
 		$this->assertSame([], $this->service->unseenPages(caseId: 'case-001'));
@@ -280,13 +287,20 @@ class WOODecisionServiceTest extends TestCase {
 		$drafts->expects($this->exactly(2))->method('draft')->willReturnCallback(
 			static fn (string $caseId, string $purpose): array => array_merge($drafted, ['reason' => $caseId . '/' . $purpose])
 		);
-		$service = new WOODecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, $drafts, decisionDelegation: $this->delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			drafts: $drafts,
+			decisionDelegation: $this->delegation
+		);
 
 		$result = $service->assembleDecision('case-uuid-002');
 
 		$this->assertSame('decision-uuid-002', $result['decisionId'], 'a draft that failed does not undo the decision');
-		$this->assertSame('case-uuid-002/' . WOODecisionService::DRAFT_PURPOSE, $result['draft']['reason']);
-		$this->assertSame('case-uuid-002/' . WOODecisionService::INVENTORY_PURPOSE, $result['inventoryDraft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::DRAFT_PURPOSE, actual: $result['draft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['reason']);
 		$this->assertSame('failed', $result['draft']['status']);
 	}//end testTheDecisionCarriesTheDraftStatus()
 
@@ -323,7 +337,7 @@ class WOODecisionServiceTest extends TestCase {
 	public function testTheDecisionSummaryNamesTheRequestByItsTitle(): void {
 		$this->assertSame(
 			expected: 'Besluit op het Woo-verzoek "Raadsstukken over de nieuwe brug"',
-			actual: WOODecisionService::publicationSummary(caseTitle: 'Raadsstukken over de nieuwe brug'),
+			actual: DisclosureDecisionService::publicationSummary(caseTitle: 'Raadsstukken over de nieuwe brug'),
 		);
 	}//end testTheDecisionSummaryNamesTheRequestByItsTitle()
 
@@ -335,8 +349,8 @@ class WOODecisionServiceTest extends TestCase {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testTheDecisionSummaryWithoutATitleStaysReadable(): void {
-		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: WOODecisionService::publicationSummary(caseTitle: ''));
-		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: WOODecisionService::publicationSummary(caseTitle: '   '));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: DisclosureDecisionService::publicationSummary(caseTitle: ''));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: DisclosureDecisionService::publicationSummary(caseTitle: '   '));
 	}//end testTheDecisionSummaryWithoutATitleStaysReadable()
 
 	/**
@@ -588,7 +602,13 @@ class WOODecisionServiceTest extends TestCase {
 			)
 			->willReturn('decidiq-decision-7');
 
-		$service = new WOODecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, decisionDelegation: $delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $delegation
+		);
 		$result = $service->assembleDecision('case-uuid-001');
 
 		$this->assertSame('decidiq-decision-7', $result['decisionRef']);
@@ -609,7 +629,13 @@ class WOODecisionServiceTest extends TestCase {
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willThrowException(new \RuntimeException('decidiq is not installed'));
 
-		$service = new WOODecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, decisionDelegation: $delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $delegation
+		);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Decision service unavailable: decidiq is not installed');
@@ -627,7 +653,12 @@ class WOODecisionServiceTest extends TestCase {
 		$objectServiceMock = $this->assessedCase();
 		$objectServiceMock->expects($this->never())->method('saveObject');
 
-		$service = new WOODecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger
+		);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Decision service unavailable: the decision seam is not wired');

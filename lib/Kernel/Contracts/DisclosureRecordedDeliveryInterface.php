@@ -36,7 +36,7 @@ use Throwable;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WooRecordedDeliveryInterface {
+interface DisclosureRecordedDeliveryInterface {
 
 	/**
 	 * The failure a delivery answers when its set cannot be written first.

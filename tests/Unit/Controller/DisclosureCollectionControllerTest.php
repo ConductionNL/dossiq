@@ -32,7 +32,7 @@ use OCA\Dossiq\Controller\WooCollectionController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
- * @uses   \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -74,7 +74,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\WooAssessmentLocation
+ * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
  */
 class DisclosureCollectionControllerTest extends TestCase {
 
@@ -192,7 +192,12 @@ class DisclosureCollectionControllerTest extends TestCase {
 				settingsService: $settings,
 				caseDocuments: $caseDocuments,
 				store: new DocumentRecordStore(settingsService: $settings),
-				assessments: new WOODocumentAssessmentService(settingsService: $settings, userSession: $session, logger: $logger, caseDocuments: $caseDocuments),
+				assessments: new DisclosureDocumentAssessmentService(
+					settingsService: $settings,
+					userSession: $session,
+					logger: $logger,
+					caseDocuments: $caseDocuments
+				),
 				plans: $plans,
 				provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),
 				access: $access,

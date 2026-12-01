@@ -43,7 +43,7 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
 - [x] 1.2 POST `/api/cases/{id}/review/documents/{documentRef}/relevance` with `{relevance}`, case
   mutation guard. `getOutstanding()` skips out-of-scope documents. The case summary reports the
   three counts (REQ-WRT-001).
-  - **fails today**: `tests/Unit/Service/WOODocumentAssessmentServiceTest.php`
+  - **fails today**: `tests/Unit/Service/DisclosureDocumentAssessmentServiceTest.php`
     `testAnOutOfScopeDocumentNeedsNoVerdict`, `testUnmarkedDocumentsAreOutstanding`.
   - Through the caller: `tests/Unit/Controller/DocumentReviewControllerTest.php`
     `testTheSummaryReportsRelevanceBesideVerdicts` (the ten-document fixture).
@@ -145,7 +145,7 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
     `testEachDisplayedPageIsReportedOnce` in `tests/vitest/documentReview.spec.js`.
     Open: dossiq has no paged document viewer to call it from (Nextcloud's Viewer exposes no page events, and no
     pdf.js is installed); Q-dossiq-L8-1.
-- [x] 5.2 Refuse a verdict while required pages are unseen: in `WOODocumentAssessmentService::validate()`
+- [x] 5.2 Refuse a verdict while required pages are unseen: in `DisclosureDocumentAssessmentService::validate()`
   for `bulkAssess`, and in a listener on OpenRegister's object updating and creating events for
   `wooDocumentAssessment` (direct API writes) (REQ-WRT-005).
   - **fails today**: `testAVerdictSetWithoutOpeningIsRefused` in
@@ -159,8 +159,8 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
     `pagesRequired` are held; a document never put in a batch has none, so existing Woo cases do not block.
 - [x] 5.3 `assembleDecision()` and `publish()` refuse with 409 naming documents and pages (REQ-WRT-005).
   - **fails today**: `WooPublicationServiceTest::testPublishWaitsForTheLastPage`,
-    `WOODecisionServiceTest::testTheDecisionWaitsForTheLastPage`.
-  - Built: `WOODecisionService::assembleDecision()` throws `woo-pages-unseen` (409) through
+    `DisclosureDecisionServiceTest::testTheDecisionWaitsForTheLastPage`.
+  - Built: `DisclosureDecisionService::assembleDecision()` throws `woo-pages-unseen` (409) through
     `PagesSeen::assertAllSeen()`; `OutcomePublisher::publish()` answers `pages_unseen` with `unseen` by
     document; `WOOAssessmentController` answers both with 409 and the unseen pages
     (`testDecisionAndPublishAnswer409NamingTheUnseenPages`).

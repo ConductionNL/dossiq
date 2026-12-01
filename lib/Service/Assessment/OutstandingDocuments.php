@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Assessment;
 use OCA\Dossiq\Kernel\Contracts\OutstandingDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 
 /**
@@ -46,12 +46,12 @@ class OutstandingDocuments implements OutstandingDocumentsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentService $assessments Knows which documents have no assessment yet.
+	 * @param DisclosureDocumentAssessmentService $assessments Knows which documents have no assessment yet.
 	 * @param DocumentRecordStore          $records     Reads a document record of the case file.
 	 * @param SettingsService              $settings    The register and the schema of documents filed before the case file.
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentService $assessments,
+		private readonly DisclosureDocumentAssessmentService $assessments,
 		private readonly DocumentRecordStore $records,
 		private readonly SettingsService $settings,
 	) {

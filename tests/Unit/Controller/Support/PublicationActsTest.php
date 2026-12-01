@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Kernel\Contracts\WooPublicationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
@@ -45,7 +45,7 @@ final class PublicationActsTest extends TestCase {
 		$handlerActs->expects($this->once())->method('run')
 			->with('c-1', $this->anything(), 'wooPublicationStatus', ['ready', 'published'], $this->anything())
 			->willReturnCallback(static fn (string $caseId, IUser $user, string $field, array $stepIn, callable $operation): mixed => $operation());
-		$publications = $this->createMock(originalClassName: WooPublicationServiceInterface::class);
+		$publications = $this->createMock(originalClassName: DisclosurePublicationServiceInterface::class);
 		$publications->method('publish')->with('c-1', 'd-1')->willReturn(['available' => false, 'reason' => 'no_woo_decision']);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class WOODecisionService implements WOODecisionServiceInterface {
+class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 
 	use NamesTheSessionUser {
 		sessionActor as private resolveDecidedBy;
@@ -94,7 +94,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service
-	 * @param WOODocumentAssessmentService $assessmentService Document assessment service
+	 * @param DisclosureDocumentAssessmentService $assessmentService Document assessment service
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
 	 * @param CaseDocumentDrafts|null $drafts Drafts the decision document from the case type's
@@ -107,7 +107,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	 */
 	public function __construct(
 		SettingsService $settingsService,
-		private readonly WOODocumentAssessmentService $assessmentService,
+		private readonly DisclosureDocumentAssessmentService $assessmentService,
 		private readonly IUserSession $userSession,
 		LoggerInterface $logger,
 		private readonly ?CaseDocumentDrafts $drafts = null,
@@ -150,7 +150,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 
 		// The case's title and its assessments, tallied by classification.
 		$composed = $this->localRecord->compose(caseId: $caseId);
-		$subject  = new WooDecisionSubject(
+		$subject  = new DisclosureDecisionSubject(
 			caseId: $caseId,
 			register: $composed['register'],
 			record: $composed['record'],
@@ -170,7 +170,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	/**
 	 * The assembled decision as answered to the caller, with the drafts it asked for.
 	 *
-	 * @param WooDecisionSubject $subject     The case and the composed decision record
+	 * @param DisclosureDecisionSubject $subject     The case and the composed decision record
 	 * @param string             $decisionRef The decidiq decision reference
 	 * @param string             $decisionId  The saved decision's uuid
 	 * @param string             $letter      The letter the caller chose; empty drafts one
@@ -181,7 +181,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function assembledResult(WooDecisionSubject $subject, string $decisionRef, string $decisionId, string $letter): array {
+	private function assembledResult(DisclosureDecisionSubject $subject, string $decisionRef, string $decisionId, string $letter): array {
 		$caseId = $subject->caseId;
 		$record = $subject->record;
 		$draft = null;

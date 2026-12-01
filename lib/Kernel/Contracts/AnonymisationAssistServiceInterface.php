@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WOOAnonymisationAssistService
+ * Contract of DisclosureAnonymisationAssistService
  *
- * The public surface of WOOAnonymisationAssistService that other components call, so they depend
+ * The public surface of DisclosureAnonymisationAssistService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Contract of WOOAnonymisationAssistService.
+ * Contract of DisclosureAnonymisationAssistService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -36,7 +36,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WOOAnonymisationAssistServiceInterface {
+interface AnonymisationAssistServiceInterface {
 
 	/**
 	 * Propose redaction spans for a document, merging the deterministic

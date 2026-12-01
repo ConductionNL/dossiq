@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit test for WooDecisionSubject.
+ * Unit test for DisclosureDecisionSubject.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,15 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\WooDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every property reads back what the constructor was given.
  *
- * @covers \OCA\Dossiq\Service\WooDecisionSubject
+ * @covers \OCA\Dossiq\Service\DisclosureDecisionSubject
  */
-class WooDecisionSubjectTest extends TestCase {
+class DisclosureDecisionSubjectTest extends TestCase {
 	/**
 	 * Each property reads back unchanged.
 	 *
@@ -39,7 +39,7 @@ class WooDecisionSubjectTest extends TestCase {
 		$register = 'register-value';
 		$record = ['record' => 2];
 
-		$value = new WooDecisionSubject(
+		$value = new DisclosureDecisionSubject(
 			caseId: $caseId,
 			register: $register,
 			record: $record,
@@ -50,6 +50,6 @@ class WooDecisionSubjectTest extends TestCase {
 		$this->assertSame(expected: $register, actual: $value->register);
 		$this->assertSame(expected: $record, actual: $value->record);
 		$this->assertSame(expected: 'label-value', actual: $value->label);
-		$this->assertSame(expected: '', actual: (new WooDecisionSubject(caseId: $caseId, register: $register, record: $record))->label);
+		$this->assertSame(expected: '', actual: (new DisclosureDecisionSubject(caseId: $caseId, register: $register, record: $record))->label);
 	}//end testEveryPropertyReadsBack()
 }//end class

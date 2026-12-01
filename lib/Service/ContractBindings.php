@@ -464,11 +464,11 @@ use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCA\Dossiq\Kernel\Contracts\WithheldListRecorderInterface;
-use OCA\Dossiq\Kernel\Contracts\WOOAnonymisationAssistServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODeadlineServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODecisionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooPublicationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowTemplateFlowMigratorInterface;
@@ -1283,13 +1283,13 @@ final class ContractBindings {
 		UnmatchedMailIntakeInterface::class => UnmatchedMailIntake::class,
 		UnpaidCaseGateInterface::class => UnpaidCaseGate::class,
 		VaststellingServiceInterface::class => VaststellingService::class,
-		WOOAnonymisationAssistServiceInterface::class => WOOAnonymisationAssistService::class,
-		WOODeadlineServiceInterface::class => WOODeadlineService::class,
-		WOODecisionServiceInterface::class => WOODecisionService::class,
-		WOODocumentAssessmentServiceInterface::class => WOODocumentAssessmentService::class,
+		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
+		DisclosureDeadlineServiceInterface::class => DisclosureDeadlineService::class,
+		DisclosureDecisionServiceInterface::class => DisclosureDecisionService::class,
+		DocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
 		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,
 		WithheldListRecorderInterface::class => WithheldListRecorder::class,
-		WooPublicationServiceInterface::class => OutcomePublisher::class,
+		DisclosurePublicationServiceInterface::class => OutcomePublisher::class,
 		WorkQueueServiceInterface::class => WorkQueueService::class,
 		WorkflowDefinitionServiceInterface::class => WorkflowDefinitionService::class,
 		WorkflowLifecycleGuardInterface::class => WorkflowLifecycleGuard::class,

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOODeadlineService Unit Tests
+ * DisclosureDeadlineService Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -27,7 +27,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
-use OCA\Dossiq\Service\WOODeadlineService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Typed stub for the OpenRegister ObjectService.
  *
- * WOODeadlineService resolves a single case via ObjectService::find(), which
+ * DisclosureDeadlineService resolves a single case via ObjectService::find(), which
  * is called with named arguments (id:/register:/schema:). A bare addMethods()
  * magic mock rejects named arguments with "Unknown named parameter"; this typed
  * interface lets PHPUnit generate a mock whose signature accepts them.
@@ -64,14 +64,14 @@ interface WOODeadlineObjectServiceStub {
 }//end interface
 
 /**
- * Unit tests for WOODeadlineService.
+ * Unit tests for DisclosureDeadlineService.
  *
- * @covers \OCA\Dossiq\Service\WOODeadlineService
+ * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  */
-class WOODeadlineServiceTest extends TestCase {
+class DisclosureDeadlineServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 
@@ -91,9 +91,9 @@ class WOODeadlineServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var WOODeadlineService
+	 * @var DisclosureDeadlineService
 	 */
-	private WOODeadlineService $service;
+	private DisclosureDeadlineService $service;
 
 	/**
 	 * @var TermDefinitions&\PHPUnit\Framework\MockObject\MockObject
@@ -129,7 +129,7 @@ class WOODeadlineServiceTest extends TestCase {
 		);
 		$this->extensions = $this->createMock(DeadlineExtensionService::class);
 
-		$this->service = new WOODeadlineService(
+		$this->service = new DisclosureDeadlineService(
 			settingsService: $this->settingsService,
 			notificationManager: $this->notificationManager,
 			logger: $this->logger,
@@ -187,7 +187,7 @@ class WOODeadlineServiceTest extends TestCase {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
 	public function testCalculateRefusesWithoutADefinition(): void {
-		$service = new WOODeadlineService(
+		$service = new DisclosureDeadlineService(
 			settingsService: $this->settingsService,
 			notificationManager: $this->notificationManager,
 			logger: $this->logger,
@@ -295,7 +295,7 @@ class WOODeadlineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtendDeadlineWithoutATermEngineIsUnavailable(): void {
-		$service = new WOODeadlineService(
+		$service = new DisclosureDeadlineService(
 			settingsService: $this->settingsService,
 			notificationManager: $this->notificationManager,
 			logger: $this->logger,

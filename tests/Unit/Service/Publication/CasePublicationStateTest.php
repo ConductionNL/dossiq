@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 
-use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Publication\WithheldListRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -254,7 +254,7 @@ class CasePublicationStateTest extends TestCase {
 	public function testDeliverWithAWriterGoesThroughTheWriter(): void {
 		$items = [['documentRef' => 'doc-1', 'position' => 1]];
 		$send = static fn (): string => 'pub-9';
-		$writer = $this->createMock(originalClassName: WooRecordedDeliveryInterface::class);
+		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
 		$writer->expects($this->once())->method('deliver')
 			->with(
 				$this->identicalTo(value: 'case-1'),
@@ -278,7 +278,7 @@ class CasePublicationStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkWithdrawnStampsTheSet(): void {
-		$writer = $this->createMock(originalClassName: WooRecordedDeliveryInterface::class);
+		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
 		$writer->expects($this->once())->method('markWithdrawn')
 			->with($this->identicalTo(value: 'case-1'), $this->identicalTo(value: 'pub-1'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -294,7 +294,7 @@ class CasePublicationStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWithdrawStampIsLoggedNotThrown(): void {
-		$writer = $this->createMock(originalClassName: WooRecordedDeliveryInterface::class);
+		$writer = $this->createMock(originalClassName: DisclosureRecordedDeliveryInterface::class);
 		$writer->method('markWithdrawn')->willThrowException(new RuntimeException('set is frozen'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')

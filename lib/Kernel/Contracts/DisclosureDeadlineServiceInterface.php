@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WOODeadlineService
+ * Contract of DisclosureDeadlineService
  *
- * The public surface of WOODeadlineService that other components call, so they depend
+ * The public surface of DisclosureDeadlineService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
- * Contract of WOODeadlineService.
+ * Contract of DisclosureDeadlineService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,7 +35,7 @@ use OCA\Dossiq\Exception\RefusedException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WOODeadlineServiceInterface {
+interface DisclosureDeadlineServiceInterface {
 
 	/**
 	 * Extend a Woo request's term once, by the case type's extension period.

@@ -31,7 +31,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCA\Dossiq\Review\OutstandingDocuments;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\Assessment\AssessmentBatchWriter;
@@ -49,7 +49,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class WOODocumentAssessmentService implements WOODocumentAssessmentServiceInterface {
+class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceInterface {
 
 	/**
 	 * The documents of a case that still need a verdict.
@@ -211,7 +211,7 @@ class WOODocumentAssessmentService implements WOODocumentAssessmentServiceInterf
 	 * Load the existing wooAssessment record for a (case, document) pair, or
 	 * null when the document has not been assessed yet — the SAME
 	 * search-then-update lookup `bulkUpsert()` already performs, extracted
-	 * so `WOOAnonymisationAssistService` can find the record it attaches a
+	 * so `DisclosureAnonymisationAssistService` can find the record it attaches a
 	 * `redactionProposal` to without duplicating the OpenRegister query
 	 * shape (woo-llm-anonymisation).
 	 *
@@ -272,7 +272,7 @@ class WOODocumentAssessmentService implements WOODocumentAssessmentServiceInterf
 	 * @param string $documentRef The document UUID.
 	 * @param array<string, mixed> $proposal `{spans, source, llmAvailable, proposedBy,
 	 *                                       proposedAt, status}` — see
-	 *                                       `WOOAnonymisationAssistService::proposeSpans()`.
+	 *                                       `DisclosureAnonymisationAssistService::proposeSpans()`.
 	 *
 	 * @return array<string, mixed> The updated assessment record.
 	 *

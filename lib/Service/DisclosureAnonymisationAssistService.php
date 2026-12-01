@@ -52,7 +52,7 @@ namespace OCA\Dossiq\Service;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\WOOAnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Redaction\RulesFloorProposal;
@@ -65,7 +65,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class WOOAnonymisationAssistService implements WOOAnonymisationAssistServiceInterface {
+class DisclosureAnonymisationAssistService implements AnonymisationAssistServiceInterface {
 	/**
 	 * Maximum accepted document text length (characters) — bounded to keep
 	 * latency/cost predictable and mirrors the cap Hermiq's endpoint itself
@@ -96,7 +96,7 @@ class WOOAnonymisationAssistService implements WOOAnonymisationAssistServiceInte
 	 * @param AiAuditService $auditService AI oversight audit sink.
 	 * @param HermiqAnonymisationClient $hermiqClient Thin HTTP client to Hermiq's
 	 *                                                detect-pii surface.
-	 * @param WOODocumentAssessmentService $assessmentService Reads/writes the wooAssessment
+	 * @param DisclosureDocumentAssessmentService $assessmentService Reads/writes the wooAssessment
 	 *                                                        record a proposal attaches to.
 	 * @param LoggerInterface $logger Structured logger.
 	 */
@@ -104,7 +104,7 @@ class WOOAnonymisationAssistService implements WOOAnonymisationAssistServiceInte
 		private readonly AiService $aiService,
 		private readonly AiAuditService $auditService,
 		private readonly HermiqAnonymisationClient $hermiqClient,
-		private readonly WOODocumentAssessmentService $assessmentService,
+		private readonly DisclosureDocumentAssessmentService $assessmentService,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->proposals = new RulesFloorProposal(hermiqClient: $hermiqClient, logger: $logger);

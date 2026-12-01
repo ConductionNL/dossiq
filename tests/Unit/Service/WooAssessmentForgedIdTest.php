@@ -15,7 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUser;
@@ -28,7 +28,7 @@ use Psr\Log\NullLogger;
  * created as a new one on the caller's case; the assessment those fields name
  * stays on its own case, as it was.
  *
- * @covers \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -79,12 +79,12 @@ class WooAssessmentForgedIdTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$logger  = new NullLogger();
-		$service = new WOODocumentAssessmentService(
-			$settings,
-			$session,
-			$logger,
-			null,
-			new DisclosureRefusalGrounds(settingsService: $settings, logger: $logger),
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $session,
+			logger: $logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $logger),
 			reviewerAccess: $this->createMock(CaseReviewerAccess::class),
 		);
 

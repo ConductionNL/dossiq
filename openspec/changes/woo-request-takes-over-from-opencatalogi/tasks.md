@@ -148,12 +148,12 @@ are where local stubs lie).
   `woo-request-workflow` (not on development).
 - [x] 5.2 Decision 182: generic, not `WooDecisionDrafts`. `lib/Service/Drafts/CaseDocumentDrafts.php`
   (`draft(caseId, purpose)`) over the case type's `documentDrafts` (`register.d/89-case-document-drafts.json`),
-  called from `WOODecisionService::assembleDecision()` for `decision` and `inventory` (answers under
+  called from `DisclosureDecisionService::assembleDecision()` for `decision` and `inventory` (answers under
   `draft` and `inventoryDraft`). REQ-CDD-001/003, REQ-WTO-005/006.
   - done: `tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php` (7: the Woo case type's real declaration
     drafted and filed, filinq's error is the reason, unhandled is filinq-missing, undeclared asks nothing,
     unbuildable data refused before filinq, data beside the case without a data key, inventory);
-    through the caller `WOODecisionServiceTest::testTheDecisionCarriesTheDraftStatus`.
+    through the caller `DisclosureDecisionServiceTest::testTheDecisionCarriesTheDraftStatus`.
 - [x] 5.3 The `wooDecision` shape is configuration on the Woo case type, built by the generic
   `lib/Service/Drafts/CaseDraftData.php` (REQ-CDD-002).
   - done: `tests/Unit/Service/Drafts/CaseDraftDataTest.php` (6); the shape over one assessment of each

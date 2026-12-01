@@ -4,7 +4,7 @@
  * Extending a Woo term tells the requester, with the reason and the new end date.
  *
  * Driven through WOOAssessmentController::extendDeadline(), which tells the
- * requester once the extension stands, over the real WOODeadlineService and term engine (DeadlineExtensionService over
+ * requester once the extension stands, over the real DisclosureDeadlineService and term engine (DeadlineExtensionService over
  * CaseDeadlineMirror and the seeded Woo definition), the real
  * ExtensionNotice, TermNotificationService and RequesterNoticeSender, and
  * the real e-mail transport. Only the register is a fake.
@@ -43,10 +43,10 @@ use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -65,7 +65,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
- * @covers \OCA\Dossiq\Service\WOODeadlineService
+ * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
  * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
@@ -200,7 +200,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 			$engineNotice = $notice;
 		}
 
-		$deadlines = new WOODeadlineService(
+		$deadlines = new DisclosureDeadlineService(
 			settingsService: $settings,
 			notificationManager: $this->createMock(INotificationManager::class),
 			logger: $logger,
@@ -222,11 +222,11 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: WOODocumentAssessmentService::class),
+				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: WOODecisionService::class),
+				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: WOOAnonymisationAssistService::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $session,
 				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
 				'logger' => $logger,

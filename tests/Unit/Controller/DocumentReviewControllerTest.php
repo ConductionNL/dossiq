@@ -25,7 +25,7 @@ use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
@@ -120,7 +120,14 @@ class DocumentReviewControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$assessments = new WOODocumentAssessmentService($settings, $this->createMock(IUserSession::class), $logger, null, null, reviews: $reviews);
+		$assessments = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $logger,
+			caseDocuments: null,
+			refusalGrounds: null,
+			reviews: $reviews
+		);
 		$guard = $this->createMock(CaseAccessGuard::class);
 		$guard->method('hasCaseReadAccess')->willReturn($read);
 		$guard->method('hasCaseMutationAccess')->willReturn($mutate);

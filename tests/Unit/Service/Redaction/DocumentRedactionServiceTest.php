@@ -38,8 +38,8 @@ use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Tests\Support\FakeFilinq;
@@ -64,9 +64,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\FilinqRedactionClient
  * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\WOOAnonymisationAssistService
+ * @uses \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -77,7 +77,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
  * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
  * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
- * @uses \OCA\Dossiq\Service\WooAssessmentLocation
+ * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
  */
 class DocumentRedactionServiceTest extends TestCase {
 
@@ -179,12 +179,12 @@ class DocumentRedactionServiceTest extends TestCase {
 		$ai->method('detectDeterministicPiiSpans')->willReturn([]);
 
 		$rootFolder = $this->rootFolder();
-		$assessments = new WOODocumentAssessmentService(settingsService: $settings, userSession: $session, logger: new NullLogger());
+		$assessments = new DisclosureDocumentAssessmentService(settingsService: $settings, userSession: $session, logger: new NullLogger());
 
 		return new DocumentRedactionService(
 			assessments: $assessments,
 			filinq: new FilinqRedactionClient(container: $this->filinq->container(), logger: new NullLogger()),
-			assist: new WOOAnonymisationAssistService(
+			assist: new DisclosureAnonymisationAssistService(
 				aiService: $ai,
 				auditService: $this->createMock(AiAuditService::class),
 				hermiqClient: $hermiq,

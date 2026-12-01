@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WooPublicationServiceInterface {
+interface DisclosurePublicationServiceInterface {
 
 	/**
 	 * Publish (or republish) a WOO decision to OpenCatalogi.

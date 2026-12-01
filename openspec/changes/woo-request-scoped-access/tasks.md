@@ -40,7 +40,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
     read bit only, owner skipped, former reader revoked, group/inherited grants kept, second run
     changes nothing, refusal counted, unavailable).
 - [x] 2.2 `bulkUpsert()` reconciles the case after a create (REQ-CRA-002): done,
-  `WOODocumentAssessmentServiceTest::testACreatedAssessmentReconcilesTheCase`. Open: the batch
+  `DisclosureDocumentAssessmentServiceTest::testACreatedAssessmentReconcilesTheCase`. Open: the batch
   creation of `woo-review-triage` (L8's `ReviewBatches`, not on development) calls
   `CaseReviewerAccess::reconcile()` when it lands.
   - done (12 Oct): `lib/Review/ReviewBatches.php` is on development and calls
@@ -73,15 +73,15 @@ red; put the failing line in the PR body. Double OpenRegister classes with
 - [x] 3.1 `bulkUpsert()` refuses per document a change to an assessment someone else made unless
   the caller supervises (`CaseReviewerAccess::mayChange`), error `owned-by-another-reviewer` without
   author or verdict; the existing-assessment lookup runs unscoped (REQ-CRA-003).
-  - done: `WOODocumentAssessmentServiceTest::testASecondReviewerCannotOverwrite`.
+  - done: `DisclosureDocumentAssessmentServiceTest::testASecondReviewerCannotOverwrite`.
 - [x] 3.2 Apply the same rule to `saveRedactionProposal()` and the redaction proposal review
   (REQ-WSA-003).
-  - **fails today**: `tests/Unit/Service/WOOAnonymisationAssistServiceTest.php`
+  - **fails today**: `tests/Unit/Service/DisclosureAnonymisationAssistServiceTest.php`
     `testAnotherReviewersProposalCannotBeChanged`; through the caller
     `WOOAssessmentControllerTest::testReviewRedactionProposalRefusesAnotherReviewersProposal`.
-  - done: the rule sits in `WOODocumentAssessmentService::saveRedactionProposal()`, which proposing
+  - done: the rule sits in `DisclosureDocumentAssessmentService::saveRedactionProposal()`, which proposing
     and reviewing both write through: 403 `owned-by-another-reviewer` via `CaseReviewerAccess::assertMayChange`,
-    no author named. Test `WOODocumentAssessmentServiceTest::testAnotherReviewersProposalCannotBeChanged`
+    no author named. Test `DisclosureDocumentAssessmentServiceTest::testAnotherReviewersProposalCannotBeChanged`
     (in the service that holds the rule, not the assist service, which is doubled there);
     `WOOAssessmentControllerTest::testReviewRedactionProposalRefusesAnotherReviewersProposal` and
     `testProposeRedactionRefusesAnotherReviewersAssessment` (403 with the rule, was a 400).
@@ -100,7 +100,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
   app setting; `reconcile()` honours it (`CaseReviewerAccessTest::testHidingLeavesOnlyTheAssigneeAsReader`).
   - done: `getOutstanding()` reads the assessments unscoped (document references only), so a
     document with an unreadable assessment counts as assessed:
-    `WOODocumentAssessmentServiceTest::testAnUnreadableAssessmentStillCountsAsAssessed`.
+    `DisclosureDocumentAssessmentServiceTest::testAnUnreadableAssessmentStillCountsAsAssessed`.
 - [x] 4.2 The case's Woo assessment section (added by `woo-case-screens-and-objections`) shows a
   document that is not outstanding and has no readable assessment as "Assessed by another
   reviewer", with no classification, grounds or author (REQ-WSA-004). If that section is not on

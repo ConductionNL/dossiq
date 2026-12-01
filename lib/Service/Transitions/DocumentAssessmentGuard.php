@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -74,13 +74,13 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentService $assessments The documents under review and the outstanding ones.
+	 * @param DisclosureDocumentAssessmentService $assessments The documents under review and the outstanding ones.
 	 * @param LoggerInterface              $logger      Where an unreadable register is reported.
 	 * @param IL10N                        $l10n        Translates the refusals.
 	 * @param DocumentSearchOutcome        $searchOutcome Whether the case records that its search found nothing.
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentService $assessments,
+		private readonly DisclosureDocumentAssessmentService $assessments,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 		private readonly DocumentSearchOutcome $searchOutcome = new DocumentSearchOutcome(),

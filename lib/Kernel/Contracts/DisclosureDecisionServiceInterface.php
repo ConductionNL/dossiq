@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WOODecisionService
+ * Contract of DisclosureDecisionService
  *
- * The public surface of WOODecisionService that other components call, so they depend
+ * The public surface of DisclosureDecisionService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Contract of WOODecisionService.
+ * Contract of DisclosureDecisionService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -36,7 +36,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WOODecisionServiceInterface {
+interface DisclosureDecisionServiceInterface {
 
 	/**
 	 * Assemble the formal WOO besluit for a case.

@@ -3,7 +3,7 @@
 /**
  * Dossiq WOO Publication Service
  *
- * Bridges an assembled WOO besluit ({@see WOODecisionService}) to
+ * Bridges an assembled WOO besluit ({@see DisclosureDecisionService}) to
  * OpenCatalogi's publication model. Builds a disclosure-safe publication
  * payload (redacted documents only, never unredacted originals or withheld
  * documents), creates/updates the publication via
@@ -36,8 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
-use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
-use OCA\Dossiq\Kernel\Contracts\WooPublicationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDossierReturnInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\CatalogTransport;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
@@ -54,7 +54,7 @@ use RuntimeException;
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
-class OutcomePublisher implements WooPublicationServiceInterface {
+class OutcomePublisher implements DisclosurePublicationServiceInterface {
 
 	/**
 	 * The OpenCatalogi app identifier.
@@ -124,7 +124,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 	 * @param PublicationCategory $publicationCategory The decision type's information category.
 	 * @param IAppManager $appManager Nextcloud app manager for feature detection.
 	 * @param LoggerInterface $logger Logger.
-	 * @param WooDossierReturnInterface|null $dossierReturn Brings the decision back to its source dossier (C6).
+	 * @param DisclosureDossierReturnInterface|null $dossierReturn Brings the decision back to its source dossier (C6).
 	 * @param CasePublicationState|null $caseLedger Finds the case's Woo decision and writes the case's publication state.
 	 * @param PublicationSources|null $sources Loads the case, the decision and the disclosable documents with their
 	 *        file content; without it the documents are loaded without a case-documents reader, as before.
@@ -140,7 +140,7 @@ class OutcomePublisher implements WooPublicationServiceInterface {
 		private readonly PublicationCategory $publicationCategory,
 		private readonly IAppManager $appManager,
 		LoggerInterface $logger,
-		private readonly ?WooDossierReturnInterface $dossierReturn = null,
+		private readonly ?DisclosureDossierReturnInterface $dossierReturn = null,
 		?CasePublicationState $caseLedger = null,
 		?PublicationSources $sources = null,
 		?PublishPreconditions $preconditions = null,
