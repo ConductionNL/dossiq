@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +30,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard
- * @covers \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
@@ -59,7 +59,7 @@ class DocumentAssessmentGuardRedactedTest extends TestCase {
 		);
 
 		return new DocumentAssessmentGuard(
-			assessments: new WOODocumentAssessmentService(
+			assessments: new DisclosureDocumentAssessmentService(
 				settingsService: $settings,
 				userSession: $this->createMock(IUserSession::class),
 				logger: new NullLogger()

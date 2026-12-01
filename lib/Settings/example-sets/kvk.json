@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set, installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in.",
+	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -78,6 +78,7 @@
 			"register": "dossiq",
 			"schema": "brpPerson",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000001",
 				"citizenServiceNumber": "{{cast:fenna.bsn}}",
 				"name": {
 					"givenNames": "{{cast:fenna.givenName}}",
@@ -285,6 +286,7 @@
 			"register": "dossiq",
 			"schema": "brpPerson",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000002",
 				"citizenServiceNumber": "{{cast:tim.bsn}}",
 				"name": {
 					"givenNames": "{{cast:tim.givenName}}",
@@ -308,6 +310,7 @@
 			"register": "dossiq",
 			"schema": "brpPerson",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000003",
 				"citizenServiceNumber": "{{cast:sem.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sem.givenName}}",
@@ -331,6 +334,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:goudenkorst.kvk}}",
 				"kvkNumber": "{{cast:goudenkorst.kvk}}",
 				"tradeName": "{{cast:goudenkorst.name}}",
 				"legalForm": "{{cast:goudenkorst.legalForm}}",
@@ -354,6 +358,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:groenwerkvof.kvk}}",
 				"kvkNumber": "{{cast:groenwerkvof.kvk}}",
 				"tradeName": "{{cast:groenwerkvof.name}}",
 				"legalForm": "{{cast:groenwerkvof.legalForm}}",
@@ -380,6 +385,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:groenwerkbv.kvk}}",
 				"kvkNumber": "{{cast:groenwerkbv.kvk}}",
 				"tradeName": "{{cast:groenwerkbv.name}}",
 				"legalForm": "{{cast:groenwerkbv.legalForm}}",
@@ -408,6 +414,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:notariskantoor.kvk}}",
 				"kvkNumber": "{{cast:notariskantoor.kvk}}",
 				"tradeName": "{{cast:notariskantoor.name}}",
 				"legalForm": "{{cast:notariskantoor.legalForm}}",
@@ -435,6 +442,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:buurtkracht.kvk}}",
 				"kvkNumber": "{{cast:buurtkracht.kvk}}",
 				"tradeName": "{{cast:buurtkracht.name}}",
 				"legalForm": "{{cast:buurtkracht.legalForm}}",
@@ -462,6 +470,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:kwakkel.kvk}}",
 				"kvkNumber": "{{cast:kwakkel.kvk}}",
 				"tradeName": "{{cast:kwakkel.name}}",
 				"legalForm": "{{cast:kwakkel.legalForm}}",
@@ -489,6 +498,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:nordlicht.kvk}}",
 				"kvkNumber": "{{cast:nordlicht.kvk}}",
 				"tradeName": "{{cast:nordlicht.name}}",
 				"legalForm": "{{cast:nordlicht.legalForm}}",
@@ -516,6 +526,7 @@
 			"register": "dossiq",
 			"schema": "kvkCompany",
 			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:klusbedrijf.kvk}}",
 				"kvkNumber": "{{cast:klusbedrijf.kvk}}",
 				"tradeName": "{{cast:klusbedrijf.name}}",
 				"legalForm": "{{cast:klusbedrijf.legalForm}}",
@@ -669,6 +680,13 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "inschrijfvergoeding"
 					}
+				},
+				"veld-datumInschrijving": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumInschrijving"
+					}
 				}
 			},
 			"jsonFields": [
@@ -748,6 +766,11 @@
 						"propertyDefinition": "{{lookup:veld-datumIngang}}",
 						"name": "datumIngang",
 						"value": "{{date:1}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",
+						"name": "datumInschrijving",
+						"value": "{{date:0}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-activiteiten}}",
@@ -2625,6 +2648,13 @@
 						"name": "Wacht op deponering"
 					}
 				},
+				"status-te-laat-gesignaleerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Te laat gesignaleerd"
+					}
+				},
 				"status-te-laat": {
 					"schema": "statusType",
 					"where": {
@@ -2701,16 +2731,20 @@
 				"assignedGroup": "{{cast:deponeringen.gid}}",
 				"startDate": "{{date:-333}}",
 				"receivedAt": "{{datetime:-333 00:05}}",
-				"currentStatusEnteredAt": "{{datetime:-21 00:10}}",
-				"lastActivityAt": "{{datetime:-21 00:10}}",
+				"currentStatusEnteredAt": "{{datetime:-20 09:30}}",
+				"lastActivityAt": "{{datetime:-20 09:30}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-wacht-op-deponering}}",
 						"enteredAt": "{{datetime:-333 00:05}}"
 					},
 					{
+						"status": "{{lookup:status-te-laat-gesignaleerd}}",
+						"enteredAt": "{{datetime:-22 00:10}}"
+					},
+					{
 						"status": "{{lookup:status-te-laat}}",
-						"enteredAt": "{{datetime:-21 00:10}}"
+						"enteredAt": "{{datetime:-20 09:30}}"
 					}
 				],
 				"tags": [

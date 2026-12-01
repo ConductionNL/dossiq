@@ -137,7 +137,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 `expectedResolution`, `deadlineVerlengd` or `verdagingReden` on the case.
 
 #### Scenario: Calculate initial response deadline
-@e2e exclude the bind runs in a create listener; covered by tests/Unit/Service/WOODeadlineServiceTest.php
+@e2e exclude the bind runs in a create listener; covered by tests/Unit/Service/DisclosureDeadlineServiceTest.php
 
 - **GIVEN** a WOO request received on "2026-03-16", a Monday and a working day
 - **WHEN** the case is created
@@ -160,7 +160,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
 
 #### Scenario: Request deadline extension (verdaging)
-@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/WOODeadlineServiceTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
+@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/DisclosureDeadlineServiceTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
 
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"
@@ -235,7 +235,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** unassessed documents MUST be visually distinct (grey/pending state)
 
 #### Scenario: Mandatory weigeringsgrond for withheld documents
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `WOODocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForNietOpenbaar`, `testAnOldCodeThatNoLongerExistsIsRefused` and `testAGroupNodeCannotBeCited`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForNietOpenbaar`, `testAnOldCodeThatNoLongerExistsIsRefused` and `testAGroupNodeCannotBeCited`.
 - **GIVEN** a document assessed as "Niet openbaar"
 - **WHEN** the case worker saves the assessment
 - **THEN** they MUST select one or more grounds from dossiq's list of Woo refusal grounds (`wooRefusalGround`, settled in woo-refusal-grounds-list design D-2)
@@ -243,7 +243,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the weigeringsgrond MUST be stored as metadata on the document assessment
 
 #### Scenario: Weigeringsgrond for partially disclosed documents
-@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified. Covered by `WOODocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForDeelsOpenbaar`.
+@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified. Covered by `DisclosureDocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForDeelsOpenbaar`.
 - **GIVEN** a document assessed as "Deels openbaar"
 - **THEN** the case worker MUST also select the applicable weigeringsgrond(en) for the redacted portions
 - **AND** these grounds MUST appear in the inventarislijst and decision document

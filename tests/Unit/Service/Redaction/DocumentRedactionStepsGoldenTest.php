@@ -27,8 +27,8 @@ use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
@@ -95,17 +95,17 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DocumentRedactionService(
-			$this->double(WOODocumentAssessmentService::class, ['findAssessment', 'saveRedaction']),
-			$this->double(FilinqRedactionClient::class, ['detect', 'markChecked', 'anonymize']),
-			$this->double(WOOAnonymisationAssistService::class, ['spansFor']),
-			$this->double(DocumentText::class, ['extracted']),
+			$this->double(class: DisclosureDocumentAssessmentService::class, methods: ['findAssessment', 'saveRedaction']),
+			$this->double(class: FilinqRedactionClient::class, methods: ['detect', 'markChecked', 'anonymize']),
+			$this->double(class: DisclosureAnonymisationAssistService::class, methods: ['spansFor']),
+			$this->double(class: DocumentText::class, methods: ['extracted']),
 			new RedactionOriginal(
 				documents: $this->double(class: DisclosureCaseDocuments::class, methods: ['meta']),
 				zgw: $this->double(class: ZgwDocumentService::class, methods: ['getFileId']),
 				l10n: $l10n
 			),
-			$this->double(RedactedCopyRecorder::class, ['recordFile', 'storeUpload']),
-			$this->double(RedactionEntities::class, ['fromFilinq', 'fromSpans', 'fromOfficer', 'merge']),
+			$this->double(class: RedactedCopyRecorder::class, methods: ['recordFile', 'storeUpload']),
+			$this->double(class: RedactionEntities::class, methods: ['fromFilinq', 'fromSpans', 'fromOfficer', 'merge']),
 			$l10n
 		);
 	}//end service()

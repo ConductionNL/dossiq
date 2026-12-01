@@ -192,7 +192,7 @@ sorted by `documentRef`, numbered into `inventoryNumber`, `classification` mappe
 `disclose`, `deels_openbaar` to `partially-disclose`, `niet_openbaar` to `withhold`, and
 `weigeringsgronden` as `groundCodes`) and `decisionKind` (the shared assessment, `not-held` without
 documents, `partially-disclose` when mixed). When the handler creates the Woo decision,
-`WOODecisionService::assembleDecision()` SHALL draft both and answer them under `draft` and
+`DisclosureDecisionService::assembleDecision()` SHALL draft both and answer them under `draft` and
 `inventoryDraft`; the decision record SHALL be written either way. The organisation's letterhead
 and name come from the filinq template, not from the data. The `woo-besluit` and
 `woo-inventarislijst` templates themselves are filinq content (filinq's `woo-request-workflow`).

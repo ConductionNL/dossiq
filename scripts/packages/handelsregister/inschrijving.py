@@ -58,8 +58,9 @@ EENMANSZAAK = {
     'statuses': registration_statuses(DONE, DONE_DESCRIPTION, counter=True),
     'steps': registration_steps(DONE, counter=True),
     **registration_buttons(DONE, 'Inschrijving bevestigen'),
-    'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving'),
-                                            done_documents=('Identiteitsbewijs',), counter=True,
+    # The counter checks the ID and keeps no copy (board DqCaseSoleProprietorship): the guard is the check's date.
+    'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumIdentiteitscontrole'),
+                                            counter=True,
                                             notify_message='Uw eenmanszaak is ingeschreven. U krijgt een bevestiging met uw KVK-nummer.'),
 }
 
@@ -109,8 +110,9 @@ SAMENWERKINGSVERBAND = {
                                                    'Uiteindelijk belanghebbenden vastleggen']),
     'steps': registration_steps(DONE, counter=True),
     **registration_buttons(DONE, 'Inschrijving bevestigen'),
-    'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumUboRegistratie'),
-                                            done_documents=('Identiteitsbewijs', 'UBO-gegevens'), counter=True,
+    'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumUboRegistratie',
+                                                               'datumIdentiteitscontrole'),
+                                            done_documents=('UBO-gegevens',), counter=True,
                                             notify_role='Vennoot',
                                             notify_message='Uw samenwerkingsverband is ingeschreven. U krijgt een bevestiging met het KVK-nummer.'),
 }

@@ -21,9 +21,9 @@ namespace OCA\Dossiq\AppInfo\Registrar;
 
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetVerifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDossierReturnInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
 use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
@@ -57,8 +57,8 @@ class DocumentDeliveryContractRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DisclosureDeliveredSetVerifierInterface::class, DisclosureDeliveredSetVerifier::class);
 		$context->registerServiceAlias(DisclosureDeliveredSetWriterInterface::class, DisclosureDeliveredSetWriter::class);
-		$context->registerServiceAlias(WooDossierReturnInterface::class, SourceCollectionReturn::class);
+		$context->registerServiceAlias(DisclosureDossierReturnInterface::class, SourceCollectionReturn::class);
 		$context->registerServiceAlias(DisclosureReceivedAnswersInterface::class, DisclosureReceivedAnswers::class);
-		$context->registerServiceAlias(WooRecordedDeliveryInterface::class, DisclosureDeliveredSetWriter::class);
+		$context->registerServiceAlias(DisclosureRecordedDeliveryInterface::class, DisclosureDeliveredSetWriter::class);
 	}//end register()
 }//end class

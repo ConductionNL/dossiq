@@ -42,8 +42,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DocumentRedactionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentTextInterface;
 use OCA\Dossiq\Service\FilinqRedactionClient;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -64,9 +64,9 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentService  $assessments The assessments the redaction is recorded on.
+	 * @param DisclosureDocumentAssessmentService  $assessments The assessments the redaction is recorded on.
 	 * @param FilinqRedactionClient         $filinq      Detection, the review mark and the redaction.
-	 * @param WOOAnonymisationAssistService $assist      The rules floor and Hermiq's spans.
+	 * @param DisclosureAnonymisationAssistService $assist      The rules floor and Hermiq's spans.
 	 * @param DocumentTextInterface                  $text        The text OpenRegister extracted from the file.
 	 * @param RedactionOriginal             $originals   The original's informatieobject and file.
 	 * @param RedactedCopyRecorder          $copies      Records the copy as a document of the case.
@@ -76,9 +76,9 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentService $assessments,
+		private readonly DisclosureDocumentAssessmentService $assessments,
 		private readonly FilinqRedactionClient $filinq,
-		private readonly WOOAnonymisationAssistService $assist,
+		private readonly DisclosureAnonymisationAssistService $assist,
 		private readonly DocumentTextInterface $text,
 		private readonly RedactionOriginal $originals,
 		private readonly RedactedCopyRecorder $copies,
