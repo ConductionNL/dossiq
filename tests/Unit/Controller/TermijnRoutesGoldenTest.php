@@ -187,7 +187,7 @@ class TermijnRoutesGoldenTest extends TestCase {
 			return ['id' => 'inst-1', 'answeredBy' => $method];
 		};
 
-		$term = $this->createMock(TermService::class);
+		$term = $this->createMock(originalClassName: TermService::class);
 		foreach (['createTermijnInstance', 'getTermijnInstance', 'markTermijnCompleted'] as $method) {
 			$term->method($method)->willReturnCallback(fn (...$args) => $answer('term', $method, $args));
 		}

@@ -66,7 +66,7 @@ class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 	 * @return DeadlineCaseCreatedListener The listener.
 	 */
 	private function listener(array $rows): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('definitionsFor')->willReturn($rows);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null, ?array $resolution = null): array {

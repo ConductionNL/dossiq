@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RearmDecisionTermTimers unit tests (REQ-OTE-05, REQ-OTE-08).
+ * RearmBeslistermijnTimers unit tests (REQ-OTE-05, REQ-OTE-08).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\RearmDecisionTermTimers;
+use OCA\Dossiq\Repair\RearmBeslistermijnTimers;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
@@ -25,12 +25,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Repair\RearmDecisionTermTimers
+ * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
-class RearmDecisionTermTimersTest extends TestCase {
+class RearmBeslistermijnTimersTest extends TestCase {
 
 	/**
 	 * Only a running statutory term with an old timer is re-armed, and marked.
@@ -57,14 +57,14 @@ class RearmDecisionTermTimersTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects(self::once())->method('cancelForInstance')->with('old', self::anything())->willReturn(1);
 		$timers->expects(self::once())->method('armBeslistermijn')->willReturn('timer-rearmed');
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->expects(self::once())->method('updateTermijnInstance')
 			->with('old', ['engineTimerId' => 'timer-rearmed', 'timerBreachesAfterLastDay' => true]);
 
-		$step = new RearmDecisionTermTimers(
+		$step = new RearmBeslistermijnTimers(
 			settingsService: $settings,
 			termService: $terms,
 			timerService: $timers,

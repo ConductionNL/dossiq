@@ -45,7 +45,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermBeingCreatedIsNotActedOn(): void {
-		$terms = $this->createMock(TermServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms)->handle(new ObjectCreatingEvent(self::term()));
@@ -57,7 +57,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutATermSchemaNothingIsWithdrawn(): void {
-		$terms = $this->createMock(TermServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms, schema: '')->handle(new ObjectCreatedEvent(self::term()));
@@ -69,7 +69,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermWithoutACaseWithdrawsNothing(): void {
-		$terms = $this->createMock(TermServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->expects(self::never())->method('instancesForCase');
 
 		$this->listener(terms: $terms)->handle(new ObjectCreatedEvent(self::term(case: '')));
@@ -81,7 +81,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedWithTheCase(): void {
-		$terms = $this->createMock(TermServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->method('instancesForCase')->willThrowException(new RuntimeException('register down'));
 		$terms->expects(self::never())->method('updateTermijnInstance');
 
@@ -100,7 +100,7 @@ class OneStatutoryTermPerCaseListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWithdrawalIsLogged(): void {
-		$terms = $this->createMock(TermServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'engine-term', 'case' => 'case-1', 'status' => 'lopend'],
 			['id' => 'set-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend'],

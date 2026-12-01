@@ -197,7 +197,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return DeadlinePauseService
 	 */
 	private function service(?TermTimerService $timers): DeadlinePauseService {
-		$store = $this->createMock(TermService::class);
+		$store = $this->createMock(originalClassName: TermService::class);
 		$store->method('getTermijnInstance')->willReturnCallback(fn (string $id): ?array => $this->instance);
 		$store->method('updateTermijnInstance')->willReturnCallback(
 			function (string $id, array $patch): array {
@@ -223,7 +223,7 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	 * @return TermTimerService
 	 */
 	private function timers(?string $timerId): TermTimerService {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			function (DateTimeImmutable $date): DateTimeImmutable {
 				$this->calls[] = ['roll'];

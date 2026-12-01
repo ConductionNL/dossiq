@@ -118,8 +118,8 @@ class PauseChaseServiceSweepTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermService::class);
-		$this->notifications = $this->createMock(TermNotificationService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
+		$this->notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekService::class);

@@ -81,9 +81,9 @@ class RequestInformationSuspendsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
-		$this->notifications = $this->createMock(TermNotificationService::class);
+		$this->notifications = $this->createMock(originalClassName: TermNotificationService::class);
 
 		$this->instances = [
 			array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1']),

@@ -85,7 +85,7 @@ class DeadlineNotificationDispatchJobGoldenTest extends TestCase {
 	 * @return DeadlineNotificationDispatchJob
 	 */
 	private function jobFor(bool $fails): DeadlineNotificationDispatchJob {
-		$service = $this->createMock(TermNotificationService::class);
+		$service = $this->createMock(originalClassName: TermNotificationService::class);
 		$service->method('sendTermijnNotification')->willReturnCallback(
 			function (...$args) use ($fails): array {
 				$this->events[] = 'send ' . json_encode($args);

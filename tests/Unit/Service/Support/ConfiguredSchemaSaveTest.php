@@ -103,7 +103,11 @@ final class ConfiguredSchemaSaveTest extends TestCase {
 		$service = new MandaatEscalatieService(settingsService: $settings, logger: $logger);
 		$method  = 'save';
 		if ($which === 'accrual') {
-			$service = new AccrualNoticeService(settingsService: $settings, termService: $this->createMock(TermService::class), logger: $logger);
+			$service = new AccrualNoticeService(
+				settingsService: $settings,
+				termService: $this->createMock(originalClassName: TermService::class),
+				logger: $logger
+			);
 			$method  = 'saveSchema';
 		}
 

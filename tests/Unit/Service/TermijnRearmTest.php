@@ -87,8 +87,8 @@ class TermijnRearmTest extends TestCase {
 		);
 
 		$terms = new TermService(
-			$settings,
-			new NullLogger()
+			settingsService: $settings,
+			logger: new NullLogger()
 		);
 
 		// THE ONE DATE PATH, injected rather than left to default. Without it

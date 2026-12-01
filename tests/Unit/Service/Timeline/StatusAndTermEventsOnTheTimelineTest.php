@@ -582,6 +582,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 			][$key] ?? '')
 		);
 
-		return new TermService($settings, new NullLogger(), null, new TermEventEntry($this->timeline));
+		return new TermService(
+			settingsService: $settings,
+			logger: new NullLogger(),
+			timerService: null,
+			termEntry: new TermEventEntry(timeline: $this->timeline)
+		);
 	}//end termService()
 }//end class

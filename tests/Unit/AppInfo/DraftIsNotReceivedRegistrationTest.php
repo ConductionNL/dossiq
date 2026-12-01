@@ -290,7 +290,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$count[DeadlineCaseCreatedListener::class] = 0;
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			static function () use (&$count): array {

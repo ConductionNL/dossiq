@@ -46,6 +46,11 @@ class TermServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $service;
 
 	protected function setUp(): void {
@@ -64,7 +69,7 @@ class TermServiceTest extends TestCase {
 			},
 		);
 
-		$this->service = new TermService($settings, $this->createMock(LoggerInterface::class));
+		$this->service = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		// Seed two definitions: omgevingsvergunning 56d (active) + Wmo 42d (active).
 		$this->objects->seed('deadlineDefinition',
@@ -192,7 +197,7 @@ class TermServiceTest extends TestCase {
 				};
 			},
 		);
-		$service = new TermService($settings, $this->createMock(LoggerInterface::class));
+		$service = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$resolved = $service->getTermijnDefinitie('omgevingsvergunning-regulier');
 		self::assertNotNull($resolved);
@@ -295,7 +300,7 @@ class TermServiceTest extends TestCase {
 				};
 			},
 		);
-		$freshService = new TermService($settings, $this->createMock(LoggerInterface::class));
+		$freshService = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$fresh = $freshService->createTermijnInstance(
 			'Z/2026/301',

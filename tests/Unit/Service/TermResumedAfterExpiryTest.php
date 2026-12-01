@@ -73,7 +73,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 				default => '',
 			}
 		);
-		$this->terms = new TermService($settings, new NullLogger());
+		$this->terms = new TermService(settingsService: $settings, logger: new NullLogger());
 	}//end setUp()
 
 	/**
@@ -85,7 +85,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 	public function testTheTermResumesOnTheEndThePauseSet(): void {
 		$id = $this->seed(['status' => 'paused', 'endDateCurrent' => '2026-07-29', 'pauseDeadline' => '2026-07-15', 'pauseTimerId' => 'helper-1', 'pauzeStartDatum' => '2026-07-01', 'pauzeDuurDagen' => 14, 'pauseWaitingOn' => 'applicant', 'lastChasedAt' => '2026-07-10']);
 		$resumed = [];
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 		$timers->expects(self::once())->method('resumeBeslistermijn')->willReturnCallback(
 			static function (array $instance, string $reason) use (&$resumed): bool {
@@ -128,7 +128,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 	 */
 	public function testTheResumedEndIsRolledByTheCalendar(): void {
 		$id = $this->seed(['status' => 'paused', 'endDateCurrent' => '2026-08-01']);
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date->modify('+2 days')
 		);
@@ -187,7 +187,7 @@ class TermResumedAfterExpiryTest extends TestCase {
 		self::assertArrayNotHasKey('endDate', $told);
 		self::assertSame('verleng', $told['type']);
 		self::assertSame('system', $told['actor']);
-		self::assertSame([], array_intersect(TermService::NOTICE_FIELDS, array_keys($plain)));
+		self::assertSame(expected: [], actual: array_intersect(TermService::NOTICE_FIELDS, array_keys($plain)));
 	}//end testAnEventKeepsOnlyTheDeclaredNoticeFields()
 
 	/**

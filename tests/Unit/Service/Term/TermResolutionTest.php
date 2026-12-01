@@ -326,7 +326,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePickIsReadOffTheCaseType(): void {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -348,7 +348,7 @@ class TermResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseTypeFallsBackToTheDefaultTerm(): void {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('definitionsFor')->willReturn([
 			$this->definition(overrides: ['id' => 'td-committee', 'standardDurationDays' => 70, 'pickedByCaseType' => true]),
 			$this->definition(overrides: ['id' => 'td-default', 'standardDurationDays' => 42]),
@@ -387,7 +387,7 @@ class TermResolutionTest extends TestCase {
 	 * @return TermResolution The service under test.
 	 */
 	private function resolution(array $definitions): TermResolution {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('definitionsFor')->willReturn($definitions);
 
 		return new TermResolution(terms: $terms);

@@ -177,7 +177,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		$logger = new NullLogger();
 		$timer = new TermTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates(), fallbackCalendar: new WorkingDayCalculator());
 		$mirror = new CaseDeadlineMirror(settingsService: $settings, store: new TermInstanceStore(settingsService: $settings, logger: $logger), logger: $logger);
-		$terms = new TermService($settings, $logger, timerService: $timer, mirror: $mirror);
+		$terms = new TermService(settingsService: $settings, logger: $logger, timerService: $timer, mirror: $mirror);
 
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'portaliq');

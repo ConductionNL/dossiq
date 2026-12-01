@@ -80,9 +80,9 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->reasons = $this->createMock(PauseReasonReader::class);
-		$this->timerService = $this->createMock(TermTimerService::class);
+		$this->timerService = $this->createMock(originalClassName: TermTimerService::class);
 		$this->patches = [];
 
 		$this->termService->method('getTermijnInstance')->willReturn(
@@ -211,7 +211,7 @@ class DeadlinePauseReasonTest extends TestCase {
 	 * @return void
 	 */
 	public function testResumingClearsTheReasonAndTheCounters(): void {
-		$termService = $this->createMock(TermService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$patches = [];
 		$termService->method('getTermijnInstance')->willReturn(
 			[

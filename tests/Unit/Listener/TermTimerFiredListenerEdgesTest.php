@@ -76,7 +76,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermServiceInterface::class);
+		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$this->escalation = $this->createMock(DeadlineEscalationServiceInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()

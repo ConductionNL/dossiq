@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RearmDecisionTermTimers unit tests: the paths that skip the re-arm or count a term as failed.
+ * RearmBeslistermijnTimers unit tests: the paths that skip the re-arm or count a term as failed.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\RearmDecisionTermTimers;
+use OCA\Dossiq\Repair\RearmBeslistermijnTimers;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
@@ -27,12 +27,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\RearmDecisionTermTimers
+ * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
-class RearmDecisionTermTimersFailuresTest extends TestCase {
+class RearmBeslistermijnTimersFailuresTest extends TestCase {
 
 	/**
 	 * The settings double.
@@ -76,8 +76,8 @@ class RearmDecisionTermTimersFailuresTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(TermTimerService::class);
-		$this->terms = $this->createMock(TermService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()
@@ -223,10 +223,10 @@ class RearmDecisionTermTimersFailuresTest extends TestCase {
 	/**
 	 * The step over the doubles.
 	 *
-	 * @return RearmDecisionTermTimers
+	 * @return RearmBeslistermijnTimers
 	 */
-	private function step(): RearmDecisionTermTimers {
-		return new RearmDecisionTermTimers(
+	private function step(): RearmBeslistermijnTimers {
+		return new RearmBeslistermijnTimers(
 			settingsService: $this->settings,
 			termService: $this->terms,
 			timerService: $this->timers,

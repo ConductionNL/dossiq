@@ -275,7 +275,7 @@ class CaseRecordImportTest extends TestCase {
 	 * @return TermService
 	 */
 	private function terms(InMemoryRegister $store): TermService {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('instancesForCase')->willReturnCallback(
 			function (string $caseId) use ($store): array {
 				$case = $store->row('case', $caseId);
@@ -326,7 +326,7 @@ class CaseRecordImportTest extends TestCase {
 	 * @return TermTimerService
 	 */
 	private function timers(): TermTimerService {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance): ?string {
 				if ($this->engine === false) {

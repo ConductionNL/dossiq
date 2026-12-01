@@ -78,7 +78,7 @@ class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->caseTerms = $this->createMock(CaseTermsService::class);
 	}//end setUp()
 

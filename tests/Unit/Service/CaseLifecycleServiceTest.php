@@ -130,7 +130,7 @@ class CaseLifecycleServiceTest extends TestCase {
 		);
 		$this->caseTypes->method('statusBelongsTo')->willReturn(true);
 
-		$this->termService = $this->createMock(TermService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->termService->method('getTermijnInstanceForZaak')->willReturn(null);
 		$this->pauseService = $this->createMock(DeadlinePauseService::class);
 		$this->extensionService = $this->createMock(DeadlineExtensionService::class);
@@ -238,7 +238,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendPausesTheStatutoryClockWhenThereIsOne(): void {
-		$termService = $this->createMock(TermService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);
@@ -493,7 +493,7 @@ class CaseLifecycleServiceTest extends TestCase {
 			return ['id' => 'ti-1', 'endDateCurrent' => $end];
 		};
 
-		$termService = $this->createMock(TermService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('getTermijnInstanceForZaak')->willReturn(['id' => 'ti-1']);
 
 		$pauseService = $this->createMock(DeadlinePauseService::class);

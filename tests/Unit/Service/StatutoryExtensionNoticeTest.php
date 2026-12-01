@@ -87,7 +87,7 @@ class StatutoryExtensionNoticeTest extends TestCase {
 			$term['kind'] = $kind;
 		}
 
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn($term);
 		$terms->method('instancesForCase')->willReturn([$term]);
 		$terms->method('updateTermijnInstance')->willReturnCallback(static fn (string $id, array $patch): array => array_merge($term, $patch));

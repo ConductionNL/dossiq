@@ -193,11 +193,11 @@ by the `notificatiesVerstuurd` dedup.
 - **GIVEN** an in-flight instance extended to a later `endDateCurrent`
 - **WHEN** the repair step runs
 - **THEN** the armed timer's SLA MUST span start to the CURRENT deadline
-- @e2e exclude covered by ArmTermEngineTimers unit tests
+- @e2e exclude covered by ArmTermijnEngineTimers unit tests
 
 #### Scenario: Running the step twice arms nothing new
 
 - **GIVEN** instances already carrying `engineTimerId`
 - **WHEN** the repair step runs again
 - **THEN** no timer MUST be armed
-- @e2e exclude covered by ArmTermEngineTimers unit tests
+- @e2e exclude covered by ArmTermijnEngineTimers unit tests

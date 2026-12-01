@@ -39,7 +39,7 @@ use SimpleXMLElement;
  * (`LoadDefaultZgwMappings::createDefaultKanalen()`, refused on every fresh
  * install with `User 'Anonymous' does not have permission to 'create' objects
  * in schema 'Notification Channel'`) and, behind it, `SeedDataService` and
- * `ArmTermEngineTimers`. Fixing one instance of that class is not fixing the
+ * `ArmTermijnEngineTimers`. Fixing one instance of that class is not fixing the
  * class, which is what this file is for.
  *
  * THE SWEEP IS OVER THE SHIPPED REGISTRATION, NOT A HAND-WRITTEN LIST. It reads
@@ -86,7 +86,7 @@ class SeedWriteIdentityTest extends TestCase {
 	 * READS ARE IN HERE TOO, AND DELIBERATELY. Anonymous is fail-closed for
 	 * create/update/delete on every schema and for READ on any schema without
 	 * an explicit `public` grant — and a refused read is the quieter half:
-	 * `ArmTermEngineTimers` reported "schemas unconfigured" and
+	 * `ArmTermijnEngineTimers` reported "schemas unconfigured" and
 	 * `MigrateAiOversightToHermiq` reported "no audit entries to consider",
 	 * both of which read as a healthy empty instance.
 	 *

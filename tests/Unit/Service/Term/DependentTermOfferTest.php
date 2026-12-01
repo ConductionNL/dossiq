@@ -82,7 +82,7 @@ class DependentTermOfferTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = $this->createMock(CaseRelationStore::class);
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->tasks = $this->createMock(EngineTaskGateway::class);
 		$this->written = [];
@@ -240,7 +240,7 @@ class DependentTermOfferTest extends TestCase {
 			->willReturn(['id' => 'term-case-b', 'endDateCurrent' => '2026-10-03']);
 
 		$rolled = [];
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static function (DateTimeImmutable $date) use (&$rolled): DateTimeImmutable {
 				$rolled[] = $date->format('Y-m-d');

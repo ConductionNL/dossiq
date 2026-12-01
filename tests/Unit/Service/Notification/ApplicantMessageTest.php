@@ -55,7 +55,7 @@ class ApplicantMessageTest extends TestCase {
 		return new ApplicantMessage(
 			moments: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
 			contacts: new CaseContactDirectory(),
-			terms: $this->createMock(TermService::class),
+			terms: $this->createMock(originalClassName: TermService::class),
 			notifications: $notifications,
 			timeline: $timeline,
 			logger: new NullLogger(),
@@ -68,7 +68,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -94,7 +94,7 @@ class ApplicantMessageTest extends TestCase {
 	 */
 	public function testAPortalOnlyResidentIsHandedToTheSenderWithTheCase(): void {
 		$case = ['id' => 'case-1', 'portalSubject' => 'ps-abc'];
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'ps-abc', self::anything(), $case)
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
@@ -112,7 +112,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOutcomeOfASend(): void {
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'aanvrager@example.nl', ['case' => 'Z-7', 'extra' => 'x'], self::anything())
 			->willReturn([]);

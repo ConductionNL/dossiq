@@ -161,7 +161,7 @@ class StatutoryTermParityTest extends TestCase {
 		];
 		$this->events = [];
 
-		$this->termService = $this->createMock(TermService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => array_values(
 				array_filter($this->terms, static fn (array $term): bool => $term['case'] === $caseId)
@@ -190,7 +190,7 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 
-		$this->timers = $this->createMock(TermTimerService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 		$this->timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date
 		);
@@ -433,7 +433,7 @@ class StatutoryTermParityTest extends TestCase {
 		return new InformationRequestService(
 			termService: $this->termService,
 			pause: new DeadlinePauseService(termService: $this->termService, timerService: $this->timers),
-			notifications: $this->createMock(TermNotificationService::class),
+			notifications: $this->createMock(originalClassName: TermNotificationService::class),
 			terms: $terms,
 			logger: new NullLogger(),
 		);

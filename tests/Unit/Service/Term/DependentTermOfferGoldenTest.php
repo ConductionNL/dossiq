@@ -82,7 +82,7 @@ class DependentTermOfferGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store     = $this->createMock(CaseRelationStore::class);
-		$this->terms     = $this->createMock(TermService::class);
+		$this->terms     = $this->createMock(originalClassName: TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->tasks     = $this->createMock(EngineTaskGateway::class);
 		$this->logged    = [];

@@ -253,7 +253,7 @@ class TermHandlerNoticeTest extends TestCase {
 		$raiser->method('raiseForThreshold')->willReturn('normal');
 
 		$escalation = new DeadlineEscalationService(
-			termService: $this->createMock(TermService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->createMock(LoggerInterface::class),
 			handlerNotice: $this->notice(),

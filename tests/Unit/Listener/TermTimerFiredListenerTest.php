@@ -68,7 +68,17 @@ class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $termService;
+	/**
+	 * The listener the test works with.
+	 *
+	 * @var TermTimerFiredListener
+	 */
 	private TermTimerFiredListener $listener;
 
 	/**
@@ -111,7 +121,7 @@ class TermTimerFiredListenerTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->termService = new TermService($settings, $logger);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger);
 		// These tests are about the term, not the writer: the account runs the
 		// fire as it comes. TermTimerFiredListenerServiceAccountTest covers who writes.
 		$account = $this->createMock(BackgroundServiceAccount::class);
@@ -119,16 +129,16 @@ class TermTimerFiredListenerTest extends TestCase {
 		$this->logger = $logger;
 		$this->account = $account;
 		$this->listener = new TermTimerFiredListener(
-			$this->termService,
-			new DeadlineEscalationService(
+			termService: $this->termService,
+			escalationService: new DeadlineEscalationService(
 				termService: $this->termService,
 				priorityRaiseService: $this->createMock(
 					originalClassName: CasePriorityRaiseService::class
 				),
 				logger: $logger
 			),
-			$logger,
-			$account
+			logger: $logger,
+			serviceAccount: $account
 		);
 	}
 
@@ -396,14 +406,14 @@ class TermTimerFiredListenerTest extends TestCase {
 			self::callback(static fn (array $context): bool => $context['error'] === 'store down')
 		);
 		$listener = new TermTimerFiredListener(
-			$this->termService,
-			$this->createMock(DeadlineEscalationService::class),
-			$logger,
-			$this->account,
-			null,
-			null,
-			$pauses,
-			null
+			termService: $this->termService,
+			escalationService: $this->createMock(originalClassName: DeadlineEscalationService::class),
+			logger: $logger,
+			serviceAccount: $this->account,
+			aanvullingen: null,
+			chases: null,
+			pauses: $pauses,
+			cases: null
 		);
 		$id = $this->seedInstance(['status' => 'paused']);
 
@@ -422,14 +432,14 @@ class TermTimerFiredListenerTest extends TestCase {
 	 */
 	private function resumingListener(CaseObjectReader $cases): TermTimerFiredListener {
 		return new TermTimerFiredListener(
-			$this->termService,
-			$this->createMock(DeadlineEscalationService::class),
-			$this->logger,
-			$this->account,
-			null,
-			null,
-			new DeadlinePauseService(termService: $this->termService),
-			$cases
+			termService: $this->termService,
+			escalationService: $this->createMock(originalClassName: DeadlineEscalationService::class),
+			logger: $this->logger,
+			serviceAccount: $this->account,
+			aanvullingen: null,
+			chases: null,
+			pauses: new DeadlinePauseService(termService: $this->termService),
+			cases: $cases
 		);
 	}//end resumingListener()
 

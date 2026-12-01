@@ -61,8 +61,8 @@ class TermStatusClockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermService::class);
-		$this->timers = $this->createMock(TermTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 		$this->patches = [];
 
 		$this->terms->method('updateTermijnInstance')->willReturnCallback(

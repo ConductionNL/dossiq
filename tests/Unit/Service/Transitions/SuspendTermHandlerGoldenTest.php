@@ -24,6 +24,11 @@ use RuntimeException;
 
 class SuspendTermHandlerGoldenTest extends TestCase {
 
+	/**
+	 * The terms the test works with.
+	 *
+	 * @var TermService&MockObject
+	 */
 	private TermService&MockObject $terms;
 
 	private DeadlinePauseService&MockObject $pauses;
@@ -33,7 +38,7 @@ class SuspendTermHandlerGoldenTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms  = $this->createMock(TermService::class);
+		$this->terms  = $this->createMock(originalClassName: TermService::class);
 		$this->pauses = $this->createMock(DeadlinePauseService::class);
 		$this->logged = [];
 	}//end setUp()

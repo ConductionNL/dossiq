@@ -72,7 +72,7 @@ class CasePhaseTermListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->phases = $this->createMock(PhaseTermService::class);
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 

@@ -141,7 +141,7 @@ class TermijnControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->term = $this->createMock(TermService::class);
+		$this->term = $this->createMock(originalClassName: TermService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->userSession = $this->createMock(IUserSession::class);

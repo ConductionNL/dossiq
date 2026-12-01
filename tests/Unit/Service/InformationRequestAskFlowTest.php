@@ -180,7 +180,7 @@ class InformationRequestAskFlowTest extends TestCase {
 	 * @return InformationRequestService
 	 */
 	private function service(): InformationRequestService {
-		$termService = $this->createMock(TermService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('instancesForCase')->willReturn(
 			[array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1'])]
 		);
@@ -211,7 +211,7 @@ class InformationRequestAskFlowTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (string $template, string $instanceId, string $recipient, array $variables, array $requester = []): array {
 				$this->calls[] = ['send', $template, $instanceId, $recipient, $variables];

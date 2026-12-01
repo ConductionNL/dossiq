@@ -92,7 +92,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 			->with('Dossiq: the case behind an extension notice could not be read', ['case' => 'case-9']);
 		$logger->expects(self::never())->method('error');
 
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with(
 				'extension',
@@ -119,7 +119,7 @@ class ExtensionNoticeCaseReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testASendWithoutAChannelHasNone(): void {
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturn([]);
 
 		$answer = $this->notice(notifications: $notifications, logger: $this->createMock(LoggerInterface::class))->tell('case-9', 'ti-9', 'Advies', '2026-12-01');

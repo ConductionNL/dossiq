@@ -28,6 +28,11 @@ use RuntimeException;
  */
 class ResumeTermHandlerTest extends TestCase {
 
+	/**
+	 * The terms the test works with.
+	 *
+	 * @var TermService&MockObject
+	 */
 	private TermService&MockObject $terms;
 
 	private DeadlinePauseService&MockObject $pauses;
@@ -38,7 +43,7 @@ class ResumeTermHandlerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->pauses = $this->createMock(DeadlinePauseService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new ResumeTermHandler($this->terms, $this->pauses, $this->logger);

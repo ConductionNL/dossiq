@@ -80,7 +80,7 @@ class AmountObjectionServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new AmountObjectionService(
 			$settings,
-			new TermService($settings, $logger),
+			new TermService(settingsService: $settings, logger: $logger),
 			$logger
 		);
 
@@ -184,7 +184,12 @@ class AmountObjectionServiceTest extends TestCase {
 			'status' => 'voorbereid',
 		]);
 
-		return new AmountObjectionService($this->settings, new TermService($this->settings, $logger), $logger, $payouts);
+		return new AmountObjectionService(
+			settingsService: $this->settings,
+			termService: new TermService(settingsService: $this->settings, logger: $logger),
+			logger: $logger,
+			payouts: $payouts
+		);
 	}//end withFinance()
 
 	/**
@@ -219,7 +224,7 @@ class AmountObjectionServiceTest extends TestCase {
 		$requester = new PayoutRequester(dispatcher: $dispatcher);
 		$service = new AmountObjectionService(
 			$this->settings,
-			new TermService($this->settings, $logger),
+			new TermService(settingsService: $this->settings, logger: $logger),
 			$logger,
 			new PayoutService(settingsService: $this->settings, dates: $this->caseDates(), payouts: $requester),
 			new PayoutReader(dispatcher: $dispatcher),
@@ -295,7 +300,11 @@ class AmountObjectionServiceTest extends TestCase {
 		$bare->method('getObjectService')->willReturn($this->objects);
 		$bare->method('getConfigValue')->willReturn('');
 		$logger  = $this->createMock(LoggerInterface::class);
-		$service = new AmountObjectionService($bare, new TermService($bare, $logger), $logger);
+		$service = new AmountObjectionService(
+			settingsService: $bare,
+			termService: new TermService(settingsService: $bare, logger: $logger),
+			logger: $logger
+		);
 		foreach ([fn () => $service->registerObjection('b-1', 'a', 'b'), fn () => $service->resolveObjection('b-1', 1, 'a')] as $call) {
 			try {
 				$call();

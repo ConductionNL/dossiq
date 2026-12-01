@@ -58,6 +58,11 @@ class OrContractRegressionTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $service;
 
 	protected function setUp(): void {
@@ -76,7 +81,7 @@ class OrContractRegressionTest extends TestCase {
 			},
 		);
 
-		$this->service = new TermService($settings, $this->createMock(LoggerInterface::class));
+		$this->service = new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->objects->seed('deadlineDefinition', [
 			'id' => 'td-omgevingsvergunning-regulier',

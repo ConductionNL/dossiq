@@ -197,12 +197,16 @@ class AmountObjectionServiceFailuresTest extends TestCase {
 	 */
 	private function service(LoggerInterface $logger, ?IEventDispatcher $dispatcher = null): AmountObjectionService {
 		if ($dispatcher === null) {
-			return new AmountObjectionService($this->settings, new TermService($this->settings, $logger), $logger);
+			return new AmountObjectionService(
+				settingsService: $this->settings,
+				termService: new TermService(settingsService: $this->settings, logger: $logger),
+				logger: $logger
+			);
 		}
 
 		return new AmountObjectionService(
 			$this->settings,
-			new TermService($this->settings, $logger),
+			new TermService(settingsService: $this->settings, logger: $logger),
 			$logger,
 			new PayoutService(settingsService: $this->settings, dates: $this->caseDates(), payouts: new PayoutRequester(dispatcher: $dispatcher)),
 			new PayoutReader(dispatcher: $dispatcher),

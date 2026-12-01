@@ -68,6 +68,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermNotificationService
+	 */
 	private TermNotificationService $service;
 
 	protected function setUp(): void {
@@ -329,8 +334,10 @@ class TermNotificationServiceTest extends TestCase {
 	 */
 	public function testQueueingANotification(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$notices = new TermNoticeSources(termService: $this->createMock(TermService::class), sender: $this->sender());
-		self::assertFalse((new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u'));
+		$notices = new TermNoticeSources(termService: $this->createMock(originalClassName: TermService::class), sender: $this->sender());
+		self::assertFalse(
+			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u')
+		);
 
 		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
 		$jobs->expects(self::once())->method('add')->with(

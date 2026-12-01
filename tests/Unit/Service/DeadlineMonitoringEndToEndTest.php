@@ -61,6 +61,11 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 	private SettingsService $settings;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $termService;
 	private DeadlinePauseService $pauseService;
 	private DeadlineExtensionService $extService;
@@ -68,7 +73,17 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 	private AccruingAmountSettler $settler;
 	private PayoutService $outService;
 	private AmountObjectionService $bezService;
+	/**
+	 * The notif service the test works with.
+	 *
+	 * @var TermNotificationService
+	 */
 	private TermNotificationService $notifService;
+	/**
+	 * The fired listener the test works with.
+	 *
+	 * @var TermTimerFiredListener
+	 */
 	private TermTimerFiredListener $firedListener;
 
 	protected function setUp(): void {
@@ -92,7 +107,7 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		$this->settings = $settings;
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->termService = new TermService($settings, $logger);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger);
 		$this->pauseService = new DeadlinePauseService($this->termService);
 		$this->extService = new DeadlineExtensionService(termService: $this->termService, dates: $this->caseDates());
 		$this->ingService = new AccrualNoticeService($settings, $this->termService, $logger);
@@ -113,16 +128,16 @@ class DeadlineMonitoringEndToEndTest extends TestCase {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->firedListener = new TermTimerFiredListener(
-			$this->termService,
-			new DeadlineEscalationService(
+			termService: $this->termService,
+			escalationService: new DeadlineEscalationService(
 				termService: $this->termService,
 				priorityRaiseService: $this->createMock(
 					originalClassName: CasePriorityRaiseService::class
 				),
 				logger: $logger
 			),
-			$logger,
-			$account
+			logger: $logger,
+			serviceAccount: $account
 		);
 
 		// Seed AWB-default Wmo definition.

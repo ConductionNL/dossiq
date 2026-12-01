@@ -47,6 +47,11 @@ class TermToolsTest extends TestCase {
 
 	private CaseAccessGuard&MockObject $guard;
 
+	/**
+	 * The terms the test works with.
+	 *
+	 * @var TermService&MockObject
+	 */
 	private TermService&MockObject $terms;
 
 	private DeadlineExtensionService&MockObject $extension;
@@ -58,7 +63,7 @@ class TermToolsTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessGuard::class);
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->tools = new TermTools(

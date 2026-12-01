@@ -208,7 +208,7 @@ class TermNoticeDeliveryTest extends TestCase {
 	 * @return array{0: TermNotificationService, 1: TermService} The service and its term store.
 	 */
 	private function notifications(array $instance, TermNoticeSender $sender): array {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn($instance);
 		$terms->method('updateTermijnInstance')->willReturnCallback(static fn (string $id, array $patch): array => array_merge(['id' => $id], $patch));
 		$terms->method('recordEvent')->willReturn([]);

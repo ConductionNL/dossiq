@@ -142,7 +142,7 @@ class DependentTermListenerTest extends TestCase {
 		);
 		$settings->method('getObjectService')->willReturn(null);
 
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'term-1', 'case' => 'case-a']);
 
 		$offers = $this->createMock(DependentTermOffer::class);

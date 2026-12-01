@@ -51,6 +51,11 @@ class TermTimerServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FlowTimerEngineFake $engine;
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermTimerService
+	 */
 	private TermTimerService $service;
 
 	protected function setUp(): void {

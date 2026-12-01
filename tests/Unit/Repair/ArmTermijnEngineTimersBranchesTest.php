@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ArmTermEngineTimers unit tests: the skipped runs, a failed arm, the stored
+ * ArmTermijnEngineTimers unit tests: the skipped runs, a failed arm, the stored
  * definition lookup and carrying a pause onto the new timer.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Repair\ArmTermEngineTimers;
+use OCA\Dossiq\Repair\ArmTermijnEngineTimers;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
@@ -28,9 +28,9 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Repair\ArmTermEngineTimers
+ * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
  */
-class ArmTermEngineTimersBranchesTest extends TestCase {
+class ArmTermijnEngineTimersBranchesTest extends TestCase {
 
 	/**
 	 * The settings double.
@@ -74,8 +74,8 @@ class ArmTermEngineTimersBranchesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(TermTimerService::class);
-		$this->terms = $this->createMock(TermService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()
@@ -262,10 +262,10 @@ class ArmTermEngineTimersBranchesTest extends TestCase {
 	/**
 	 * The step over the doubles.
 	 *
-	 * @return ArmTermEngineTimers
+	 * @return ArmTermijnEngineTimers
 	 */
-	private function step(): ArmTermEngineTimers {
-		return new ArmTermEngineTimers(
+	private function step(): ArmTermijnEngineTimers {
+		return new ArmTermijnEngineTimers(
 			settingsService: $this->settings,
 			termService: $this->terms,
 			timerService: $this->timers,

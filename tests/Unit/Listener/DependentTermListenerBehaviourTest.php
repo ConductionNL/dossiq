@@ -147,7 +147,7 @@ class DependentTermListenerBehaviourTest extends TestCase {
 		);
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?object => $this->objectService);
 
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturnCallback(fn (string $termInstanceId): ?array => $this->instance);
 
 		$offers = $this->createMock(DependentTermOffer::class);
@@ -259,7 +259,7 @@ class DependentTermListenerBehaviourTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => (string)($this->config[$key] ?? $default)
 		);
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'term-1', 'case' => 'case-a']);
 		$offers = $this->createMock(DependentTermOffer::class);
 		$offers->method('offer')->willThrowException(new RuntimeException('task schema missing'));

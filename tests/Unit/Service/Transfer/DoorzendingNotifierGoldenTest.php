@@ -28,7 +28,7 @@ class DoorzendingNotifierGoldenTest extends TestCase {
 	private int $lookups = 0;
 
 	private function notifier(array $addresses, bool $fail = false): DoorzendingNotifier {
-		$notifications = $this->createMock(TermNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$sent          = &$this->sent;
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			static function (...$args) use (&$sent, $fail): array {

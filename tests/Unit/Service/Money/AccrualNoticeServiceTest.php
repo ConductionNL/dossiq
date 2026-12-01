@@ -59,6 +59,11 @@ class AccrualNoticeServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $termService;
 	private AccrualNoticeService $service;
 	/**
@@ -96,7 +101,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->settings = $settings;
 		$this->logger = $logger;
-		$this->termService = new TermService($settings, $logger);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger);
 		$this->service = new AccrualNoticeService($settings, $this->termService, $logger);
 
 		// Seed an AWB-default definition.

@@ -57,7 +57,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return TermStatusClock
 	 */
 	private function clock(?array $instance, ?array $definition, ?TermTimerService $timers = null): TermStatusClock {
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturn($instance);
 		$terms->method('getTermijnDefinitie')->willReturnCallback(
 			static fn (string $caseType): ?array => ($caseType === 'ct-permit' ? $definition : null)
@@ -74,7 +74,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 			$this->warnings[] = $message;
 		});
 
-		return new TermStatusClock(terms: $terms, timers: ($timers ?? $this->createMock(TermTimerService::class)), logger: $logger);
+		return new TermStatusClock(terms: $terms, timers: ($timers ?? $this->createMock(originalClassName: TermTimerService::class)), logger: $logger);
 	}//end clock()
 
 	/**
@@ -83,7 +83,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedStopChangesNothing(): void {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('suspendBeslistermijn')->willThrowException(new RuntimeException('engine down'));
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'lopend'], ['runsInStatuses' => ['st-open']], $timers)
@@ -100,7 +100,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedStartChangesNothing(): void {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('resumeBeslistermijn')->willThrowException(new RuntimeException('engine down'));
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'opgeschort', 'clockStoppedByStatus' => true], ['runsInStatuses' => ['st-open']], $timers)
@@ -118,7 +118,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 */
 	public function testAStopPassesTheReasonAndFlagsTheInstance(): void {
 		$instance = ['id' => 'ti-1', 'status' => 'verlengd'];
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('suspendBeslistermijn')
 			->with($instance, 'Status buiten de lopende statussen van de termijn', null)
 			->willReturn(true);
@@ -135,7 +135,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclarationIsReadDefensively(): void {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->never())->method('suspendBeslistermijn');
 		$instance = ['id' => 'ti-1', 'status' => 'lopend'];
 
@@ -152,7 +152,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyATrueFlagCountsAsStopped(): void {
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->never())->method('resumeBeslistermijn');
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'opgeschort', 'clockStoppedByStatus' => 'true'], ['runsInStatuses' => ['st-open']], $timers)

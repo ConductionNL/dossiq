@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-class ArmTermEngineTimers implements IRepairStep {
+class ArmTermijnEngineTimers implements IRepairStep {
 	use RunsUnderSystemIdentity;
 	use SearchesObjects;
 

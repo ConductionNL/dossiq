@@ -64,6 +64,11 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 	private FlowTimerEngineFake $engine;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
 	private TermService $termService;
 	private DeadlinePauseService $pauseService;
 	private DeadlineExtensionService $extService;
@@ -117,7 +122,7 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
-		$this->termService = new TermService($settings, $logger, $timerService);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger, timerService: $timerService);
 		$this->pauseService = new DeadlinePauseService($this->termService, $timerService);
 		$this->extService = new DeadlineExtensionService(termService: $this->termService, dates: $this->caseDates(), timerService: $timerService);
 

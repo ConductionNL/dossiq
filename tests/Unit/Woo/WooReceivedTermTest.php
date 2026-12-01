@@ -47,9 +47,15 @@ class WooReceivedTermTest extends TestCase {
 	private function term(?array $instances, bool $engine = true, ?CaseTimeline $timeline = null): WooReceivedTerm {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
-			fn (string $class): ?object => ($class === TermTimerService::ENGINE_CLASS && $engine === true) ? new stdClass() : null
+			function (string $class) use ($engine): ?object {
+				if ($class === TermTimerService::ENGINE_CLASS && $engine === true) {
+					return new stdClass();
+				}
+
+				return null;
+			}
 		);
-		$terms = $this->createMock(TermService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		if ($instances === null) {
 			$terms->method('instancesForCase')->willThrowException(new RuntimeException('store down'));
 		} else {

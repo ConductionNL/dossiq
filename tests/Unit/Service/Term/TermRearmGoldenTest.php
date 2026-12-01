@@ -23,6 +23,11 @@ use RuntimeException;
 
 class TermRearmGoldenTest extends TestCase {
 
+	/**
+	 * The terms the test works with.
+	 *
+	 * @var TermService&MockObject
+	 */
 	private TermService&MockObject $terms;
 
 	private object $objects;
@@ -53,7 +58,7 @@ class TermRearmGoldenTest extends TestCase {
 			}
 		};
 
-		$this->terms = $this->createMock(TermService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$calls       = &$this->calls;
 		$runningFor  = &$this->runningFor;
 		$this->terms->method('instancesForCase')->willReturnCallback(
@@ -71,7 +76,7 @@ class TermRearmGoldenTest extends TestCase {
 			static function (string $caseId, string $caseType, $startDate = null) use (&$calls): array {
 				$calls[] = ['create', $caseId, $caseType, $startDate];
 				if ($caseId === 'case-fail') {
-					throw new NoTermDefinitionException('no definition');
+					throw new NoTermDefinitionException(message: 'no definition');
 				}
 
 				return ($caseId === 'case-noid') ? [] : ['id' => 'new-' . count($calls), 'endDateCalculated' => '2026-08-24'];

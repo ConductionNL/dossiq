@@ -196,7 +196,13 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			][$key] ?? $default
 		);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
-			fn (string $class): ?object => ($class === TermTimerService::ENGINE_CLASS && $this->engine === true) ? new stdClass() : null
+			function (string $class): ?object {
+				if ($class === TermTimerService::ENGINE_CLASS && $this->engine === true) {
+					return new stdClass();
+				}
+
+				return null;
+			}
 		);
 
 		/** @var IURLGenerator&MockObject $urls */
@@ -205,7 +211,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 
 		$terms = null;
 		if ($withTerms === true) {
-			$terms = $this->createMock(TermService::class);
+			$terms = $this->createMock(originalClassName: TermService::class);
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 

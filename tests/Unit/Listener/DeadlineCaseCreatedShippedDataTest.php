@@ -150,7 +150,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 			},
 		);
 
-		$timers = $this->createMock(TermTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance, array $definitie): string {
 				$timerId = 'timer-' . (string)($instance['id'] ?? '');
@@ -166,7 +166,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$listener = new DeadlineCaseCreatedListener(
-			new TermService($settings, $logger, $timers),
+			new TermService(settingsService: $settings, logger: $logger, timerService: $timers),
 			$schemaSlugs,
 			new CaseTypeSlugResolver($settings, $logger),
 			$logger,
@@ -273,7 +273,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 		$logger->expects(self::never())->method('debug');
 
 		$listener = new DeadlineCaseCreatedListener(
-			new TermService($settings, $this->createMock(LoggerInterface::class)),
+			new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			$schemaSlugs,
 			new CaseTypeSlugResolver($settings, $logger),
 			$logger,

@@ -148,7 +148,7 @@ class OneDateWritePathTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const PARSER_ALLOWLIST = [
-		'Repair/ArmTermEngineTimers.php::dateOrNull' => 'one-shot repair step arming engine timers; it reads stored values rather'
+		'Repair/ArmTermijnEngineTimers.php::dateOrNull' => 'one-shot repair step arming engine timers; it reads stored values rather'
 			. ' than writing a case date, and it retires with the repair step itself',
 		'Service/Beschikking/OpenRegisterArchivalAdapter.php::computeDestructionDate' => 'archival retention arithmetic, not a case'
 			. ' date write; belongs to the archival capability and its own change',
