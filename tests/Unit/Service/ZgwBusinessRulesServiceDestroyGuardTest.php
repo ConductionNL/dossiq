@@ -70,7 +70,13 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			}
 		);
 
-		return (new ZgwBusinessRulesService(ztcRules: $ztc, dispatcher: $dispatcher, results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))))->validate(write: ZgwWriteCheckArguments::check(
+		$rules = new ZgwBusinessRulesService(
+			ztcRules: $ztc,
+			dispatcher: $dispatcher,
+			results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+		);
+
+		return $rules->validate(write: ZgwWriteCheckArguments::check(
 			zgwApi: 'catalogi',
 			resource: 'zaaktypen',
 			action: 'destroy',
