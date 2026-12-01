@@ -29,7 +29,7 @@ use OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand;
 use OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand;
 use OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand;
 use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
-use OCA\Dossiq\Service\Vth\LhsMatrixDecisionTableMigrator;
+use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
 use OCP\IUser;
 use OCP\IUserManager;

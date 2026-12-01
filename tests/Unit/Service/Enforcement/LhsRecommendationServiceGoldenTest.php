@@ -13,11 +13,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
-use OCA\Dossiq\Service\Vth\LhsDecisionTableLookup;
-use OCA\Dossiq\Service\Vth\LhsRecommendationService;
-use OCA\Dossiq\Service\Vth\LhsRecommendationStore;
+use OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
