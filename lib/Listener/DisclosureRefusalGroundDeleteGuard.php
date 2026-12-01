@@ -44,7 +44,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-one-hierarchical-list-of-grounds-in-dossiqs-register-req-wrg-002
  */
-class WooRefusalGroundDeleteGuard implements IEventListener {
+class DisclosureRefusalGroundDeleteGuard implements IEventListener {
 
 	use SearchesObjects;
 

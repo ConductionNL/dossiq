@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar;
-use OCA\Dossiq\Listener\WooDeliveredSetGuard;
+use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\WooListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
  */
 class ImmutabilityListenerRegistrarTest extends TestCase {
 
@@ -62,9 +62,9 @@ class ImmutabilityListenerRegistrarTest extends TestCase {
 
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 
-		$this->assertContains(WooDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []));
-		$this->assertContains(WooDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectDeletingEvent'] ?? []));
-		$this->assertNotContains(WooDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatedEvent'] ?? []));
+		$this->assertContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []));
+		$this->assertContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectDeletingEvent'] ?? []));
+		$this->assertNotContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatedEvent'] ?? []));
 	}//end testTheDeliveredSetGuardIsRegistered()
 
 	/**

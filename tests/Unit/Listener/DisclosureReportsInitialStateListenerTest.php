@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\Registrar\WooListenerRegistrar;
-use OCA\Dossiq\Listener\WooReportsInitialStateListener;
+use OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar;
+use OCA\Dossiq\Listener\DisclosureReportsInitialStateListener;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -37,13 +37,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * Dossiq's page gets `woo_reports`, offering the throughput only to a reader while it is on.
  *
- * @covers \OCA\Dossiq\Listener\WooReportsInitialStateListener
- * @covers \OCA\Dossiq\Listener\Registrar\WooListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\DisclosureReportsInitialStateListener
+ * @covers \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
  * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
-class WooReportsInitialStateListenerTest extends TestCase {
+class DisclosureReportsInitialStateListenerTest extends TestCase {
 
 	/**
 	 * Handle a real event and answer the provided state.
@@ -78,7 +78,7 @@ class WooReportsInitialStateListenerTest extends TestCase {
 			}
 		);
 
-		$listener = new WooReportsInitialStateListener(
+		$listener = new DisclosureReportsInitialStateListener(
 			initialState: $initialState,
 			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $groups, userSession: $session),
 		);
@@ -138,8 +138,8 @@ class WooReportsInitialStateListenerTest extends TestCase {
 	public function testTheRegistrarBindsTheListener(): void {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerEventListener')
-			->with(BeforeTemplateRenderedEvent::class, WooReportsInitialStateListener::class);
+			->with(BeforeTemplateRenderedEvent::class, DisclosureReportsInitialStateListener::class);
 
-		(new WooListenerRegistrar())->register(context: $context);
+		(new DisclosureListenerRegistrar())->register(context: $context);
 	}//end testTheRegistrarBindsTheListener()
 }//end class

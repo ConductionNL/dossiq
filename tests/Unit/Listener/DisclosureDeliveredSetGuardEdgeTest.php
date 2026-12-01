@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
-use OCA\Dossiq\Listener\WooDeliveredSetGuard;
+use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -25,9 +25,9 @@ use RuntimeException;
  * The delivered-set guard on writes it does not guard, objects it cannot
  * read, and a withdraw stamp that hides another change.
  *
- * @covers \OCA\Dossiq\Listener\WooDeliveredSetGuard
+ * @covers \OCA\Dossiq\Listener\DisclosureDeliveredSetGuard
  */
-class WooDeliveredSetGuardEdgeTest extends TestCase {
+class DisclosureDeliveredSetGuardEdgeTest extends TestCase {
 
 	private const FROZEN = [
 		'case' => 'case-1',
@@ -123,9 +123,9 @@ class WooDeliveredSetGuardEdgeTest extends TestCase {
 	}//end entity()
 
 	/**
-	 * @return WooDeliveredSetGuard The guard over a set reader that counts its reads.
+	 * @return DisclosureDeliveredSetGuard The guard over a set reader that counts its reads.
 	 */
-	private function guard(): WooDeliveredSetGuard {
+	private function guard(): DisclosureDeliveredSetGuard {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['woo_assessment_schema' => 'wooDocumentAssessment', 'woo_delivered_set_schema' => 'wooDeliveredSet'][$key] ?? $default)
@@ -142,6 +142,6 @@ class WooDeliveredSetGuardEdgeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 
-		return new WooDeliveredSetGuard(settings: $settings, sets: $sets, l10n: $l10n, logger: new NullLogger());
+		return new DisclosureDeliveredSetGuard(settings: $settings, sets: $sets, l10n: $l10n, logger: new NullLogger());
 	}//end guard()
 }//end class

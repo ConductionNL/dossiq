@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\TakeBackTimerFiredListener;
@@ -43,7 +43,7 @@ use RuntimeException;
  * Each timer-fired listener matches its recording.
  *
  * @covers \OCA\Dossiq\Listener\AdviceTimerFiredListener
- * @covers \OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener
+ * @covers \OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener
  * @covers \OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener
  * @covers \OCA\Dossiq\Listener\MilestoneStallTimerFiredListener
  * @covers \OCA\Dossiq\Listener\TakeBackTimerFiredListener
@@ -72,7 +72,7 @@ class TimerFiredListenersGoldenTest extends TestCase {
 	public static function listeners(): array {
 		return [
 			'advice' => [AdviceTimerFiredListener::class, 'dossiq-advice', ['adviceId' => 'adv-1']],
-			'bezwaar archive' => [BezwaarArchiveTimerFiredListener::class, 'dossiq-bezwaartermijn', ['triggerId' => 'trg-1']],
+			'bezwaar archive' => [ObjectionPeriodArchiveTimerFiredListener::class, 'dossiq-bezwaartermijn', ['triggerId' => 'trg-1']],
 			'dso deadline' => [DsoDeadlineTimerFiredListener::class, 'dossiq-dso', ['caseId' => 'case-1']],
 			'milestone stall' => [MilestoneStallTimerFiredListener::class, 'dossiq-milestone', ['caseId' => 'case-1', 'milestoneIdentifier' => 'besluit']],
 			'take back' => [TakeBackTimerFiredListener::class, 'dossiq-take-back', ['caseId' => 'case-1', 'routedTo' => 'team-b', 'routedAt' => '2026-10-01']],

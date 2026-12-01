@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq BezwaarLifecycleListener test.
+ * Dossiq ObjectionLifecycleListener test.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarLifecycleListener;
+use OCA\Dossiq\Listener\ObjectionLifecycleListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -35,10 +35,10 @@ use Psr\Log\LoggerInterface;
  * The bezwaar lifecycle listener observes only the bezwaar schemas, and only
  * logs what it saw.
  *
- * @covers \OCA\Dossiq\Listener\BezwaarLifecycleListener
+ * @covers \OCA\Dossiq\Listener\ObjectionLifecycleListener
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  */
-class BezwaarLifecycleListenerTest extends TestCase {
+class ObjectionLifecycleListenerTest extends TestCase {
 
 	/**
 	 * The logger.
@@ -147,10 +147,10 @@ class BezwaarLifecycleListenerTest extends TestCase {
 	/**
 	 * The listener under test.
 	 *
-	 * @return BezwaarLifecycleListener
+	 * @return ObjectionLifecycleListener
 	 */
-	private function listener(): BezwaarLifecycleListener {
-		return new BezwaarLifecycleListener(
+	private function listener(): ObjectionLifecycleListener {
+		return new ObjectionLifecycleListener(
 			slugResolver: new ObjectSchemaSlugResolver(
 				container: $this->createMock(originalClassName: ContainerInterface::class),
 				logger: $this->createMock(originalClassName: LoggerInterface::class)
@@ -166,9 +166,9 @@ class BezwaarLifecycleListenerTest extends TestCase {
 	 * @param array<string, string>          $slugsById Schema id => slug.
 	 * @param LoggerInterface&MockObject     $logger    The listener's logger.
 	 *
-	 * @return BezwaarLifecycleListener The listener.
+	 * @return ObjectionLifecycleListener The listener.
 	 */
-	private function resolvingListener(array $slugsById, LoggerInterface&MockObject $logger): BezwaarLifecycleListener {
+	private function resolvingListener(array $slugsById, LoggerInterface&MockObject $logger): ObjectionLifecycleListener {
 		$schemaMapper = new class($slugsById) {
 			/**
 			 * Constructor.
@@ -221,7 +221,7 @@ class BezwaarLifecycleListenerTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
-		return new BezwaarLifecycleListener(slugResolver: $resolver, logger: $logger);
+		return new ObjectionLifecycleListener(slugResolver: $resolver, logger: $logger);
 	}//end resolvingListener()
 
 	/**

@@ -7,7 +7,7 @@
  * the bekendmaking (AWB 6:7: the objection term runs from the day after the
  * beschikking is announced) and breaching at the start of its `archiveDate`,
  * the day BezwaarTermijnJob would first have acted on it
- * (`archiveDate <= today`). {@see \OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener}
+ * (`archiveDate <= today`). {@see \OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener}
  * then hands the trigger to {@see ObjectionPeriodArchiveTrigger}.
  *
  * Arming SUPERSEDES: the trigger's open timers are cancelled first, so a

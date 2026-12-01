@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarAdviceRequestedListener;
+use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\BezwaarAdviceRequestedListener
+ * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
-class BezwaarAdviceRequestedListenerTest extends TestCase {
+class ObjectionAdviceRequestedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
 	protected function setUp(): void {
@@ -88,10 +88,10 @@ class BezwaarAdviceRequestedListenerTest extends TestCase {
 	/**
 	 * The real listener over the real service.
 	 *
-	 * @return BezwaarAdviceRequestedListener The listener.
+	 * @return ObjectionAdviceRequestedListener The listener.
 	 */
-	private function listener(): BezwaarAdviceRequestedListener {
-		return new BezwaarAdviceRequestedListener(
+	private function listener(): ObjectionAdviceRequestedListener {
+		return new ObjectionAdviceRequestedListener(
 			bacService: $this->realAdvisoryService(trail: $this->bezwaarAuditTrail(uid: 'handler-1')),
 			settingsService: $this->bezwaarSettings(),
 			logger: $this->createMock(LoggerInterface::class),

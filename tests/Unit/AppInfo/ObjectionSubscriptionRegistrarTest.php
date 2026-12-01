@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
-use OCA\Dossiq\Listener\BezwaarLifecycleListener;
-use OCA\Dossiq\Listener\Registrar\BezwaarSubscriptionRegistrar;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLifecycleListener;
+use OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -32,9 +32,9 @@ use Psr\Log\LoggerInterface;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\BezwaarSubscriptionRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar
  */
-class BezwaarSubscriptionRegistrarTest extends TestCase {
+class ObjectionSubscriptionRegistrarTest extends TestCase {
 
 	private const LIFECYCLE = ['objectionProceeding', 'objection', 'hearingSession', 'advisoryReport', 'decision'];
 	private const LEGAL_HOLD = ['objection', 'objectionProceeding', 'beroep', 'bezwaarDecision', 'appealDecision'];
@@ -54,14 +54,14 @@ class BezwaarSubscriptionRegistrarTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('addServiceListener');
 
-		(new BezwaarSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
 
 		self::assertSame(
 			[
-				[ObjectCreatedEvent::class, BezwaarLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
-				[ObjectUpdatedEvent::class, BezwaarLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
-				[ObjectCreatedEvent::class, BezwaarLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
-				[ObjectUpdatedEvent::class, BezwaarLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
+				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
+				[ObjectCreatedEvent::class, ObjectionLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectUpdatedEvent::class, ObjectionLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 			],
 			\OCA\OpenRegister\Event\ObjectEventSubscription::$calls
 		);
@@ -99,20 +99,20 @@ class BezwaarSubscriptionRegistrarTest extends TestCase {
 			}
 		);
 
-		(new BezwaarSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
 
 		self::assertSame(
 			[
-				[ObjectCreatedEvent::class, BezwaarLifecycleListener::class],
-				[ObjectUpdatedEvent::class, BezwaarLifecycleListener::class],
-				[ObjectCreatedEvent::class, BezwaarLegalHoldListener::class],
-				[ObjectUpdatedEvent::class, BezwaarLegalHoldListener::class],
+				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class],
+				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class],
+				[ObjectCreatedEvent::class, ObjectionLegalHoldListener::class],
+				[ObjectUpdatedEvent::class, ObjectionLegalHoldListener::class],
 			],
 			$added
 		);
 		self::assertCount(expectedCount: 4, haystack: $warnings);
 		self::assertSame(
-			'OpenRegister ObjectEventSubscription unavailable: ' . BezwaarLegalHoldListener::class
+			'OpenRegister ObjectEventSubscription unavailable: ' . ObjectionLegalHoldListener::class
 			. ' fell back to an UNFILTERED registration for ' . ObjectCreatedEvent::class
 			. ' and will be invoked on every object write instance-wide.',
 			$warnings[2][0]

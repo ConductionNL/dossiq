@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @uses \OCA\Dossiq\Service\Term\TermAsk
- * @uses   \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */

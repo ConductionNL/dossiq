@@ -67,7 +67,7 @@ final class SubsystemListenerRegistrars {
 		(new PersonListenerRegistrar())->register(context: $context);
 		(new CaseRequesterListenerRegistrar())->register(context: $context);
 		(new CaseAccessListenerRegistrar())->register(context: $context);
-		(new WooListenerRegistrar())->register(context: $context);
+		(new DisclosureListenerRegistrar())->register(context: $context);
 		(new CaseLinkListenerRegistrar())->register(context: $context);
 		(new ForfeitInvoiceListenerRegistrar())->register(context: $context);
 		(new OnboardingListenerRegistrar())->register(context: $context);

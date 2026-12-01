@@ -37,10 +37,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\BeschikkingImmutabilityListener;
+use OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener;
 use OCA\Dossiq\Listener\BewijsstukImmutabilityListener;
 use OCA\Dossiq\Listener\ChecklistRunImmutabilityListener;
-use OCA\Dossiq\Listener\WooDeliveredSetGuard;
+use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -165,15 +165,15 @@ class ImmutabilityListenerRegistrar {
 		// OpenRegister's generic object API (ADR-022) and never reached it.
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
-			listener: BeschikkingImmutabilityListener::class
+			listener: DecisionDocumentImmutabilityListener::class
 		);
 		$context->registerEventListener(
 			event: ObjectDeletingEvent::class,
-			listener: BeschikkingImmutabilityListener::class
+			listener: DecisionDocumentImmutabilityListener::class
 		);
 		$context->registerEventListener(
 			event: ObjectLeavingEvent::class,
-			listener: BeschikkingImmutabilityListener::class
+			listener: DecisionDocumentImmutabilityListener::class
 		);
 	}//end registerBeschikkingGuards()
 
@@ -191,15 +191,15 @@ class ImmutabilityListenerRegistrar {
 		// and the assessments it names refuse change, through every writer.
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
-			listener: WooDeliveredSetGuard::class
+			listener: DisclosureDeliveredSetGuard::class
 		);
 		$context->registerEventListener(
 			event: ObjectDeletingEvent::class,
-			listener: WooDeliveredSetGuard::class
+			listener: DisclosureDeliveredSetGuard::class
 		);
 		$context->registerEventListener(
 			event: ObjectLeavingEvent::class,
-			listener: WooDeliveredSetGuard::class
+			listener: DisclosureDeliveredSetGuard::class
 		);
 	}//end registerWooDeliveredSetGuards()
 }//end class

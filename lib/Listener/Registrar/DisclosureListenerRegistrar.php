@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\WooReportsInitialStateListener;
+use OCA\Dossiq\Listener\DisclosureReportsInitialStateListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
@@ -31,7 +31,7 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
-class WooListenerRegistrar {
+class DisclosureListenerRegistrar {
 
 	/**
 	 * Register the Woo review listeners.
@@ -45,7 +45,7 @@ class WooListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
-			listener: WooReportsInitialStateListener::class
+			listener: DisclosureReportsInitialStateListener::class
 		);
 	}//end register()
 }//end class

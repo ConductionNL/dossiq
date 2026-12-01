@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Pipelinq\PipelinqGateway
  * @uses   \OCA\Dossiq\Service\Pipelinq\ProgrammeConsumer
  * @uses   \OCA\Dossiq\Service\Transitions\CaseTypeReader
- * @uses \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */

@@ -1,18 +1,18 @@
 <?php
 
 /**
- * Dossiq Bezwaar Advice Requested Listener.
+ * Dossiq Bezwaar Hearing Scheduled Listener.
  *
  * Watches OpenRegister `bezwaar` (lifecycle) object updates for the
- * status transition to "Hearing planned" (the canonical state where
- * the bezwaar is formally referred to an advisory committee for the
- * hearing+advice track) and triggers the auto-assignment of the default
- * bezwaaradviescommissie via AdvisoryCommitteeService. The bezwaar
- * lifecycle states are owned by the sister bezwaar-lifecycle capability.
+ * status transition to "Hearing planned" and optionally seeds a
+ * default hearingSession via HearingService::seedDefaultHearing(). The
+ * canonical hearing lifecycle states are owned by the bezwaar-hearing
+ * capability; this listener does not own any transition logic.
  *
  * The listener intentionally swallows infrastructure errors: failure to
- * auto-assign SHALL NOT block the parent bezwaar transition; operators
- * fall back to manual assignment via the BAC index page.
+ * seed a default hearing SHALL NOT block the parent bezwaar transition.
+ * Operators fall back to manual scheduling via the BezwaarHearings index
+ * page.
  *
  * @category Listener
  * @package  OCA\Dossiq\Listener
@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\HearingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\ActsOnStatusEntry;
 use OCP\EventDispatcher\Event;
@@ -41,13 +41,14 @@ use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 
 /**
- * Auto-assigns the default BAC when bezwaar enters "Hearing planned".
+ * Seeds a default hearingSession when bezwaar status becomes
+ * "Hearing planned".
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-hearing/spec.md
  */
-class BezwaarAdviceRequestedListener implements IEventListener {
+class ObjectionHearingScheduledListener implements IEventListener {
 	use ActsOnStatusEntry;
 
 	private const TRIGGER_STATUS = 'Hearing planned';
@@ -60,29 +61,26 @@ class BezwaarAdviceRequestedListener implements IEventListener {
 	/**
 	 * What a swallowed failure is logged as.
 	 */
-	private const FAILURE_LOG = 'Dossiq BAC: advice-requested listener swallowed exception: ';
+	private const FAILURE_LOG = 'Dossiq hearing: scheduled listener swallowed exception: ';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param AdvisoryCommitteeServiceInterface $bacService The BAC service
+	 * @param HearingServiceInterface $hearingService Hearing domain service
 	 * @param SettingsServiceInterface $settingsService Schema slug bridge
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
-		private readonly AdvisoryCommitteeServiceInterface $bacService,
+		private readonly HearingServiceInterface $hearingService,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Handle a case update event.
+	 * Handle a bezwaar update event.
 	 *
-	 * Filters: must be a `case` schema object, must have transitioned to
-	 * the trigger status (`status` changed in the update payload).
-	 *
-	 * @param Event $event The dispatched event
+	 * @param Event $event Dispatched event
 	 *
 	 * @return void
 	 *
@@ -91,7 +89,7 @@ class BezwaarAdviceRequestedListener implements IEventListener {
 	public function handle(Event $event): void {
 		$this->actOnStatusEntry(
 			event: $event,
-			act: fn (string $objectionId): ?array => $this->bacService->autoAssignDefaultCommittee(objectionId: $objectionId)
+			act: fn (string $objectionId): ?array => $this->hearingService->seedDefaultHearing(objectionId: $objectionId)
 		);
 	}//end handle()
 }//end class

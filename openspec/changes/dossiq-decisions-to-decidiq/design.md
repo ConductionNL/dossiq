@@ -21,7 +21,7 @@ The audit below was measured on `development` @ 82d0ee6a (2026-09-02). Classific
 | `lib/Service/Parafeer/ParaferingDelegationService.php` | Sends the parafeerroute to decidiq's `ApprovalRoute` over the typed event seam | Owned by `parafering-to-decidiq` (8/10 done); runtime deliberately stays, see C-2 |
 | `lib/Listener/DecisionConcludedListener.php` + `lib/Service/BesluitMaterialisationService.php` | Consumes decidiq's terminal event; materialises the ZGW Besluit as a projection into the `decision` schema; never authors locally | The sanctioned write door for decision outcomes |
 | `lib/Controller/VoorstelBesluitController.php` | Registering a besluit on a voorstel raises a decidiq `report-adoption` decision; fails closed, no local fallback | |
-| `lib/Listener/BezwaarDecisionListener.php` | Pure guard: blocks the "Decision on objection" transition when no published decision exists; reverts, never authors | Fail-closed by design; mutation-relevant, covered by existing unit tests |
+| `lib/Listener/ObjectionDecisionListener.php` | Pure guard: blocks the "Decision on objection" transition when no published decision exists; reverts, never authors | Fail-closed by design; mutation-relevant, covered by existing unit tests |
 | `lib/Listener/ParaafResumeListener.php` + `lib/Service/Parafeer/ParaafFlowLinkage.php` | A given paraaf wakes the run that asked for it; stamps linkage, writes no verdict | |
 | `lib/Lifecycle/VoorstelSubmitGuard.php` | Read-only precondition on `startParafering` | |
 | `src/components/tabs/BesluitvormingLeafTab.vue`, `case-decidesk-decisions` widget, menu removals (`Voorstellen`, `Advice`, `BesluitvormingAgenda`, `BezwaarCommitteesMenu`, `ParafeerroutesMenu`) | `consume-decidesk-besluitvorming-leaf` (12/12) + menu-layout removals with recorded waivers | Pages stay routable per ADR-044 |
@@ -70,7 +70,7 @@ The audit below was measured on `development` @ 82d0ee6a (2026-09-02). Classific
 
 **What it cannot see** (stated in the test header, as the runAs test does): the check is per file and lexical. A file that hides the schema literal behind indirection passes; the per-surface unit tests carry the finer assertions. The test exists so a NEW local decision writer cannot ship quietly.
 
-**Fail-closed note.** The two retired components are UI; neither gates authorization, so no auth door opens by their removal. The guards that DO gate decisions (`BezwaarDecisionListener`, `VoorstelSubmitGuard`, the fail-closed delegation raises) are untouched, and their existing tests keep asserting the closed failure mode.
+**Fail-closed note.** The two retired components are UI; neither gates authorization, so no auth door opens by their removal. The guards that DO gate decisions (`ObjectionDecisionListener`, `VoorstelSubmitGuard`, the fail-closed delegation raises) are untouched, and their existing tests keep asserting the closed failure mode.
 
 ## 6. decidiq capability matrix (measured on decidiq-ro @ development, 2026-09-02)
 

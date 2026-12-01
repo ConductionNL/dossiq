@@ -354,7 +354,7 @@ The third of those is a product decision and blocks step 4 (Move). Step 3
       real class does. Found on the way and not fixed here: the same defect
       in `TenantOnboardingService` (`getProgress()`, `markStepComplete()`),
       `TenantConfigurationService::getConfig()`, `TenantBillingService`'s
-      monthly listing, `BezwaarDecisionListener::containsDecidedDecision()`
+      monthly listing, `ObjectionDecisionListener::containsDecidedDecision()`
       and `BerichtenboxReadStatusJob`.
 - [x] 2h Mutation survey of the scoping checks step 4 re-points, run
       2026-09-11 against the whole tenancy suite. Sixteen mutations, each

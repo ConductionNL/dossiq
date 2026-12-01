@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class BezwaarLifecycleListener implements IEventListener {
+class ObjectionLifecycleListener implements IEventListener {
 
 	/**
 	 * Schemas this listener cares about (slugs).

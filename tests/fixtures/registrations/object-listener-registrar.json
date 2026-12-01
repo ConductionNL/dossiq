@@ -56,13 +56,13 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
-        "OCA\\Dossiq\\Listener\\WooRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
         0
     ],
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
-        "OCA\\Dossiq\\Listener\\WooRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
         0
     ],
     [
@@ -116,7 +116,7 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
-        "OCA\\Dossiq\\Listener\\WooStartFromListener",
+        "OCA\\Dossiq\\Listener\\DisclosureStartFromListener",
         0
     ],
     [
@@ -512,7 +512,7 @@
     [
         "registerEventListener",
         "OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent",
-        "OCA\\Dossiq\\Listener\\WooReportsInitialStateListener",
+        "OCA\\Dossiq\\Listener\\DisclosureReportsInitialStateListener",
         0
     ],
     [

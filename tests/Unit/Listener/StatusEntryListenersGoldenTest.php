@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarAdviceRequestedListener;
-use OCA\Dossiq\Listener\BezwaarHearingScheduledListener;
+use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
+use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\SettingsService;
@@ -39,8 +39,8 @@ use RuntimeException;
 /**
  * What each listener does with each kind of update, per world.
  *
- * @covers \OCA\Dossiq\Listener\BezwaarAdviceRequestedListener
- * @covers \OCA\Dossiq\Listener\BezwaarHearingScheduledListener
+ * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
+ * @covers \OCA\Dossiq\Listener\ObjectionHearingScheduledListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
@@ -81,7 +81,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			'no new object' => [null, $was, 'objection', false],
 			'the service throws' => [$moved, $was, 'objection', true],
 		];
-		foreach (['advice' => BezwaarAdviceRequestedListener::class, 'hearing' => BezwaarHearingScheduledListener::class] as $key => $listener) {
+		foreach (['advice' => ObjectionAdviceRequestedListener::class, 'hearing' => ObjectionHearingScheduledListener::class] as $key => $listener) {
 			foreach ($worlds as $name => $world) {
 				$out[$key . ' ' . $name] = array_merge([$listener], $world);
 			}
@@ -184,7 +184,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			}
 		};
 
-		if ($class === BezwaarAdviceRequestedListener::class) {
+		if ($class === ObjectionAdviceRequestedListener::class) {
 			$service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
 			$service->method('autoAssignDefaultCommittee')->willReturnCallback(
 				function (string $objectionId) use ($record): array {
@@ -193,7 +193,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 				}
 			);
 
-			return new BezwaarAdviceRequestedListener(bacService: $service, settingsService: $settings, logger: $logger);
+			return new ObjectionAdviceRequestedListener(bacService: $service, settingsService: $settings, logger: $logger);
 		}
 
 		$service = $this->createMock(originalClassName: HearingService::class);
@@ -204,6 +204,6 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			}
 		);
 
-		return new BezwaarHearingScheduledListener(hearingService: $service, settingsService: $settings, logger: $logger);
+		return new ObjectionHearingScheduledListener(hearingService: $service, settingsService: $settings, logger: $logger);
 	}//end listener()
 }//end class

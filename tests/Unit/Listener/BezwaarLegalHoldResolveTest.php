@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -22,7 +22,7 @@ use RuntimeException;
  * A legal hold that cannot be applied, because the case or an OpenRegister
  * collaborator cannot be resolved, is never silent and places nothing.
  *
- * @covers \OCA\Dossiq\Listener\BezwaarLegalHoldListener
+ * @covers \OCA\Dossiq\Listener\ObjectionLegalHoldListener
  * @uses   \OCA\Dossiq\Listener\Support\EventObjectPayload
  */
 class BezwaarLegalHoldResolveTest extends TestCase {
@@ -130,7 +130,7 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 		$decision = new ObjectEntity();
 		$decision->setObject(object: ['bezwaar' => 'proceeding-1', 'dispositionType' => 'dismissed']);
 
-		$listener = new BezwaarLegalHoldListener(
+		$listener = new ObjectionLegalHoldListener(
 			container: $container,
 			slugResolver: $resolver,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
@@ -211,6 +211,6 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 
 		$entity = new ObjectEntity();
 		$entity->setObject(['case' => 'case-1']);
-		(new BezwaarLegalHoldListener($container, $resolver, $logger))->handle(new ObjectCreatedEvent($entity));
+		(new ObjectionLegalHoldListener($container, $resolver, $logger))->handle(new ObjectCreatedEvent($entity));
 	}//end created()
 }//end class

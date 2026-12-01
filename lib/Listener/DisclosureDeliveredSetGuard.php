@@ -47,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-frozen-set-and-its-assessments-refuse-change-req-wds-002
  */
-class WooDeliveredSetGuard implements IEventListener {
+class DisclosureDeliveredSetGuard implements IEventListener {
 
 	/**
 	 * The assessment schema's slug, used when the config key is not set yet.

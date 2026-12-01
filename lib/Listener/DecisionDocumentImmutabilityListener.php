@@ -62,7 +62,7 @@ use Throwable;
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
  */
-class BeschikkingImmutabilityListener implements IEventListener {
+class DecisionDocumentImmutabilityListener implements IEventListener {
 	/**
 	 * The error code a refused write carries back to the client.
 	 *

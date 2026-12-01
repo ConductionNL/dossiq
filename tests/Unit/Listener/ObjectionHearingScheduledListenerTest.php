@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarHearingScheduledListener;
+use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\BezwaarHearingScheduledListener
+ * @covers \OCA\Dossiq\Listener\ObjectionHearingScheduledListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Hearing\SessionWrites
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
-class BezwaarHearingScheduledListenerTest extends TestCase {
+class ObjectionHearingScheduledListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
 	/**
@@ -62,7 +62,7 @@ class BezwaarHearingScheduledListenerTest extends TestCase {
 		$this->startBezwaarStore();
 		$this->store->seed('objectionProceeding', 'bezwaar-1', ['case' => 'case-1']);
 
-		$listener = new BezwaarHearingScheduledListener(
+		$listener = new ObjectionHearingScheduledListener(
 			hearingService: $this->realHearingService(trail: $this->bezwaarAuditTrail(uid: 'handler-1')),
 			settingsService: $this->bezwaarSettings(),
 			logger: $this->createMock(LoggerInterface::class),

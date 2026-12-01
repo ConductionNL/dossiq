@@ -548,7 +548,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 			'caseType' => (string)($caseType['id'] ?? self::CASE_TYPE_ID),
 		] + $request['intake'] + ['wooRequest' => $wooRequest];
 
-		// A request that starts from an earlier one names it; WooStartFromListener
+		// A request that starts from an earlier one names it; DisclosureStartFromListener
 		// copies that request's configuration once the case exists (REQ-WRC-005).
 		$startFrom = (string)($request['startFrom'] ?? '');
 		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $startFrom) === 1) {

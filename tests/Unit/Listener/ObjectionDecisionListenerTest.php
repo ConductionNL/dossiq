@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BezwaarDecisionListener Unit Tests.
+ * ObjectionDecisionListener Unit Tests.
  *
  * These tests exist because the guard was dead and nothing said so. The
  * listener called OpenRegister's `ObjectService::findAll()` with three
@@ -42,7 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarDecisionListener;
+use OCA\Dossiq\Listener\ObjectionDecisionListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -52,16 +52,16 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
- * Unit tests for BezwaarDecisionListener.
+ * Unit tests for ObjectionDecisionListener.
  *
- * @covers \OCA\Dossiq\Listener\BezwaarDecisionListener
+ * @covers \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @covers \OCA\Dossiq\Listener\ObjectionObject
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
-class BezwaarDecisionListenerTest extends TestCase {
+class ObjectionDecisionListenerTest extends TestCase {
 
 	/**
 	 * The protected status the guard defends.
@@ -138,11 +138,11 @@ class BezwaarDecisionListenerTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param BezwaarDecisionListenerTest $test The owning test case.
+			 * @param ObjectionDecisionListenerTest $test The owning test case.
 			 * @param array<int, mixed> $decisions Rows to return.
 			 */
 			public function __construct(
-				private BezwaarDecisionListenerTest $test,
+				private ObjectionDecisionListenerTest $test,
 				private array $decisions,
 			) {
 			}//end __construct()
@@ -266,11 +266,11 @@ class BezwaarDecisionListenerTest extends TestCase {
 	 *
 	 * @param object $objectService The doubled OpenRegister service.
 	 *
-	 * @return BezwaarDecisionListener
+	 * @return ObjectionDecisionListener
 	 */
-	private function listener(object $objectService): BezwaarDecisionListener {
+	private function listener(object $objectService): ObjectionDecisionListener {
 		$this->settings->method('getObjectService')->willReturn($objectService);
-		return new BezwaarDecisionListener($this->settings, $this->logger);
+		return new ObjectionDecisionListener($this->settings, $this->logger);
 	}//end listener()
 
 	/**
@@ -477,7 +477,7 @@ class BezwaarDecisionListenerTest extends TestCase {
 	 */
 	public function testFailsOpenWithoutAnObjectService(): void {
 		$this->settings->method('getObjectService')->willReturn(null);
-		$listener = new BezwaarDecisionListener($this->settings, $this->logger);
+		$listener = new ObjectionDecisionListener($this->settings, $this->logger);
 
 		$listener->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
 

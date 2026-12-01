@@ -53,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/specs/bezwaar-decision/spec.md
  */
-class BezwaarDecisionListener implements IEventListener {
+class ObjectionDecisionListener implements IEventListener {
 
 	use ObjectUpdatePayload;
 	use SearchesObjects;

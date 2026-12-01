@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\WooStartFromListener;
+use OCA\Dossiq\Listener\DisclosureStartFromListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -41,14 +41,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\WooStartFromListener
+ * @covers \OCA\Dossiq\Listener\DisclosureStartFromListener
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  */
-class WooStartFromListenerTest extends TestCase {
+class DisclosureStartFromListenerTest extends TestCase {
 
 	use MakesCaseReviewerAccess;
 
@@ -62,9 +62,9 @@ class WooStartFromListenerTest extends TestCase {
 	/**
 	 * The listener over the real plan service.
 	 *
-	 * @return WooStartFromListener The listener.
+	 * @return DisclosureStartFromListener The listener.
 	 */
-	private function listener(): WooStartFromListener {
+	private function listener(): DisclosureStartFromListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -77,7 +77,7 @@ class WooStartFromListenerTest extends TestCase {
 		$slugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$slugs->method('resolveFromPayload')->willReturnCallback(fn (): string => $this->slug);
 
-		return new WooStartFromListener(
+		return new DisclosureStartFromListener(
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),

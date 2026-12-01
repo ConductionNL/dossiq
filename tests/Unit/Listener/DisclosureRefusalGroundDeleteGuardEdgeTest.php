@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\WooRefusalGroundDeleteGuard;
+use OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -24,11 +24,11 @@ use RuntimeException;
  * The Woo refusal-ground delete guard on objects it cannot read or place, and
  * with a citing schema left unconfigured.
  *
- * @covers \OCA\Dossiq\Listener\WooRefusalGroundDeleteGuard
+ * @covers \OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard
  * @uses   \OCA\Dossiq\Listener\CitationCount
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  */
-class WooRefusalGroundDeleteGuardEdgeTest extends TestCase {
+class DisclosureRefusalGroundDeleteGuardEdgeTest extends TestCase {
 
 	/**
 	 * @var InMemoryRegister The register the guard reads.
@@ -126,9 +126,9 @@ class WooRefusalGroundDeleteGuardEdgeTest extends TestCase {
 	/**
 	 * @param bool $withDecisions Whether the decision schema is configured.
 	 *
-	 * @return WooRefusalGroundDeleteGuard The guard over the store.
+	 * @return DisclosureRefusalGroundDeleteGuard The guard over the store.
 	 */
-	private function guard(bool $withDecisions = true): WooRefusalGroundDeleteGuard {
+	private function guard(bool $withDecisions = true): DisclosureRefusalGroundDeleteGuard {
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment', 'woo_refusal_ground_schema' => 'wooRefusalGround'];
 		if ($withDecisions === true) {
 			$config['decision_schema'] = 'decision';
@@ -143,6 +143,6 @@ class WooRefusalGroundDeleteGuardEdgeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 
-		return new WooRefusalGroundDeleteGuard(settingsService: $settings, l10n: $l10n, logger: new NullLogger());
+		return new DisclosureRefusalGroundDeleteGuard(settingsService: $settings, l10n: $l10n, logger: new NullLogger());
 	}//end guard()
 }//end class

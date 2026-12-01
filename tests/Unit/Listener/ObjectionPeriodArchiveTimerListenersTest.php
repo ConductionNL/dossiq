@@ -30,8 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The fire acts on the fresh trigger; a save syncs only when it moved the timer.
  */
-class BezwaarArchiveTimerListenersTest extends TestCase {
+class ObjectionPeriodArchiveTimerListenersTest extends TestCase {
 
 	/**
 	 * The trigger service.
@@ -78,13 +78,13 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	/**
 	 * The fired listener.
 	 *
-	 * @return BezwaarArchiveTimerFiredListener
+	 * @return ObjectionPeriodArchiveTimerFiredListener
 	 */
-	private function fired(): BezwaarArchiveTimerFiredListener {
+	private function fired(): ObjectionPeriodArchiveTimerFiredListener {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('runAsWhenNobodyIsSignedIn')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
-		return new BezwaarArchiveTimerFiredListener(
+		return new ObjectionPeriodArchiveTimerFiredListener(
 			trigger: $this->trigger,
 			serviceAccount: $account,
 			logger: $this->createMock(LoggerInterface::class),
@@ -94,13 +94,13 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	/**
 	 * The object listener, with the bezwaarTrigger schema configured as id 9.
 	 *
-	 * @return BezwaarArchiveTimerListener
+	 * @return ObjectionPeriodArchiveTimerListener
 	 */
-	private function saved(): BezwaarArchiveTimerListener {
+	private function saved(): ObjectionPeriodArchiveTimerListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => $key === 'bezwaar_trigger_schema' ? '9' : '');
 
-		return new BezwaarArchiveTimerListener(
+		return new ObjectionPeriodArchiveTimerListener(
 			settingsService: $settings,
 			timer: $this->timer,
 			trigger: $this->trigger,

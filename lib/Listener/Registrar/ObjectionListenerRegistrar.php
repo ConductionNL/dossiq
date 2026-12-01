@@ -5,7 +5,7 @@
  *
  * The bezwaar and parafering listeners that are deliberately NOT narrowed to a
  * register/schema interest. The narrowed ones are subscribed from boot() by
- * {@see BezwaarSubscriptionRegistrar} — see that class for why the split exists.
+ * {@see ObjectionSubscriptionRegistrar} — see that class for why the split exists.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\Listener\Registrar
@@ -28,9 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\BezwaarAdviceRequestedListener;
-use OCA\Dossiq\Listener\BezwaarDecisionListener;
-use OCA\Dossiq\Listener\BezwaarHearingScheduledListener;
+use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
+use OCA\Dossiq\Listener\ObjectionDecisionListener;
+use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -45,7 +45,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class BezwaarListenerRegistrar {
+class ObjectionListenerRegistrar {
 	/**
 	 * Register the bezwaar listeners.
 	 *
@@ -88,7 +88,7 @@ class BezwaarListenerRegistrar {
 		// AdvisoryCommitteeService::autoAssignDefaultCommittee.
 		$context->registerEventListener(
 			event: ObjectUpdatedEvent::class,
-			listener: BezwaarAdviceRequestedListener::class
+			listener: ObjectionAdviceRequestedListener::class
 		);
 
 		// Bezwaar-hearing default-session seeding when a bezwaar enters
@@ -96,7 +96,7 @@ class BezwaarListenerRegistrar {
 		// HearingService::seedDefaultHearing.
 		$context->registerEventListener(
 			event: ObjectUpdatedEvent::class,
-			listener: BezwaarHearingScheduledListener::class
+			listener: ObjectionHearingScheduledListener::class
 		);
 
 		// Bezwaar-decision guard: a bezwaar may only enter status
@@ -105,7 +105,7 @@ class BezwaarListenerRegistrar {
 		// without bypassing the status-transition-engine.
 		$context->registerEventListener(
 			event: ObjectUpdatedEvent::class,
-			listener: BezwaarDecisionListener::class
+			listener: ObjectionDecisionListener::class
 		);
 	}//end registerBezwaarStatusListeners()
 }//end class

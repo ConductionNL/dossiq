@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\WooListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar

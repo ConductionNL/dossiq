@@ -48,7 +48,7 @@ use Throwable;
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
  */
-class BezwaarArchiveTimerListener implements IEventListener {
+class ObjectionPeriodArchiveTimerListener implements IEventListener {
 	use SavedObjectPayload;
 	use ReadsTimedChange;
 
