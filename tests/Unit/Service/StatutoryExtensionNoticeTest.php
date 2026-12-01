@@ -31,9 +31,9 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\ExtensionNotice;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\ExtensionNotice;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;

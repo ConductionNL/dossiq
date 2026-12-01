@@ -27,8 +27,8 @@ use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\ApplicantTermNote;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -46,8 +46,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses   \OCA\Dossiq\Service\Term\ApplicantTermNote
  * @uses   \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
- * @uses   \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Service\Transitions\CaseTypeReader
  * @uses   \OCA\Dossiq\Service\Archival\ReadsConfiguredRows

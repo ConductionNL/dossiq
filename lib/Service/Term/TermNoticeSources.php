@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermLetters;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermLetters;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 
 /**
  * What a term notice is made from: the term instances, the notice sender and the letters.

@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Notification\RequesterNoticeSender
  * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
- * @uses \OCA\Dossiq\Service\Termijn\TermNoticeSender
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
  * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
  * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
  * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
@@ -51,8 +51,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Service\Termijn\TermNotice
- * @uses \OCA\Dossiq\Service\Termijn\TermNoticeRun
+ * @uses \OCA\Dossiq\Service\Term\TermNotice
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
  */
 class RequesterNoticeSenderTest extends TestCase {
 	use MakesRealTermNoticeSender;

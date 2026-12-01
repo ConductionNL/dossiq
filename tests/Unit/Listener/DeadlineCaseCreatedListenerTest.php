@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\TermijnService;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;

@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
-use OCA\Dossiq\Service\Termijn\TermRearm;
+use OCA\Dossiq\Service\Term\TermRearm;
 
 /**
  * The re-arm of a rebound case's terms, keyed by its new case type's slug.

@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\ExtensionNotice;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\ExtensionNotice;
 use RuntimeException;
 
 /**

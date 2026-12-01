@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\TranslatedText;
-use OCA\Dossiq\Service\Termijn\TermRearm;
+use OCA\Dossiq\Service\Term\TermRearm;
 use OCA\Dossiq\Tests\Unit\Service\Cases\BuildsRebindConverter;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseTypeSlugResolver
  * @uses \OCA\Dossiq\Service\CaseType\EngineRunMigration
  * @uses \OCA\Dossiq\Service\SettingsService
- * @uses \OCA\Dossiq\Service\Termijn\TermRearm
+ * @uses \OCA\Dossiq\Service\Term\TermRearm
  * @uses \OCA\Dossiq\Service\Cases\CaseRebindTerms
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
