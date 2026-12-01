@@ -782,7 +782,7 @@
 			"data": {
 				"identifier": "HR-2026-0412",
 				"title": "{{cast:goudenkorst.name}}",
-				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, zes dagen voor haar startdatum, en kwam vandaag op afspraak naar het KVK-kantoor. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
+				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, twee dagen na haar startdatum, en kwam vandaag op afspraak naar het KVK-kantoor. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
 				"requester": "{{object:persoon-fenna.id}}",
@@ -793,7 +793,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-56}}",
+				"startDate": "{{date:-5}}",
 				"receivedAt": "{{datetime:-5 09:41}}",
 				"currentStatusEnteredAt": "{{datetime:0 11:20}}",
 				"lastActivityAt": "{{datetime:0 11:20}}",
@@ -852,7 +852,7 @@
 					{
 						"propertyDefinition": "{{lookup:veld-datumIngang}}",
 						"name": "datumIngang",
-						"value": "{{date:1}}"
+						"value": "{{date:-7}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",

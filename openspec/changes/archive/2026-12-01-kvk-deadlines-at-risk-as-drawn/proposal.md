@@ -15,7 +15,7 @@ Configuration only, in Dossiq's part of the `kvk` example set: five start dates 
 | --- | --- | --- | --- |
 | HR-2026-0349 | deponering jaarrekening (P12M) | -333 -> -387 | 22 days late |
 | HR-2026-0409 | afscherming adres (P1D) | 0 -> -1 | today |
-| HR-2026-0412 | inschrijving eenmanszaak (P8W) | -5 -> -56 | today (the 11:00 counter appointment) |
+| HR-2026-0412 | inschrijving eenmanszaak (datumIngang + 7 days, Hrw 20) | datumIngang +1 -> -7 | today (the 11:00 counter appointment) |
 | HR-2026-0410 | UBO-opgave (P2W) | -6 -> -8 | in 6 days |
 | HR-2026-0393 | wijziging gegevens (P2W) | -8 -> -6 | in 8 days, out of the list |
 
