@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
-use OCA\Dossiq\Service\Termijn\TermHandlerNotice;
+use OCA\Dossiq\Service\Term\TermHandlerNotice;
 use Psr\Log\LoggerInterface;
 
 /**

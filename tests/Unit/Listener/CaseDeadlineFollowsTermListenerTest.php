@@ -21,8 +21,8 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -34,8 +34,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
- * @uses   \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */

@@ -28,9 +28,9 @@ namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\PanelIndependenceChecker;
-use OCA\Dossiq\Service\Bezwaar\ReadsPanelMembers;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
+use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -69,13 +69,13 @@ class AdviceTransitionGuards {
 	 *
 	 * @param LoggerInterface         $logger           Logger
 	 * @param AdviceDelegationService $adviceDelegation Advice delegation to decidesk (ADR-019)
-	 * @param BezwaarAuditTrail       $auditTrail       Writes a refusal onto OpenRegister's audit trail
+	 * @param ObjectionAuditTrail       $auditTrail       Writes a refusal onto OpenRegister's audit trail
 	 * @param PanelIndependenceChecker $independence    Awb Art. 7:13 lid 3 panel check
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly AdviceDelegationService $adviceDelegation,
-		private readonly BezwaarAuditTrail $auditTrail,
+		private readonly ObjectionAuditTrail $auditTrail,
 		private readonly PanelIndependenceChecker $independence,
 	) {
 	}//end __construct()

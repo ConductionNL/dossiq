@@ -19,5 +19,5 @@ Ruben posts the nextcloud/mail issue asking for a headers option on the send pat
 
 ## Impact
 
-- `lib/Service/Email/NextcloudMailGateway.php` (`sendMessage()` passes headers), `lib/Service/Termijn/TermNoticeSender.php`, `lib/Service/Email/CaseMailOptOut.php`, `lib/Service/Email/OutboundCaseMail.php`.
+- `lib/Service/Email/NextcloudMailGateway.php` (`sendMessage()` passes headers), `lib/Service/Term/TermNoticeSender.php`, `lib/Service/Email/CaseMailOptOut.php`, `lib/Service/Email/OutboundCaseMail.php`.
 - Depends on: nextcloud/mail issue TODO and the Mail release that ships it.

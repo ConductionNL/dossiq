@@ -31,8 +31,8 @@ namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\NoTermijnDefinitieException;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\TermStart;
 use RuntimeException;

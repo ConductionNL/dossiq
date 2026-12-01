@@ -18,7 +18,7 @@ The procedure classes do not move in this change. They move when the bezwaar pac
 
 ## Not in this change
 
-- The Awb-tagged audit entries the bezwaar classes write (`BezwaarAuditTrail`). OpenRegister's trail records every save of a session; whether the bezwaar package needs the tagged entries on top is decided with C14 (bezwaar audit onto the OpenRegister trail).
+- The Awb-tagged audit entries the bezwaar classes write (`ObjectionAuditTrail`). OpenRegister's trail records every save of a session; whether the bezwaar package needs the tagged entries on top is decided with C14 (bezwaar audit onto the OpenRegister trail).
 - A default session planned when a case opens (`seedDefaultHearing`). That becomes a flow event with C24.
 - An HTTP surface. The moves reuse the existing controllers' routes and guards.
 
