@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service;
  *
  * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
  */
-final class WooAssessmentLocation {
+final class DisclosureAssessmentLocation {
 
 	/**
 	 * Constructor.

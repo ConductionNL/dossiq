@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service;
  *
  * @spec exclude Parameter object, no functional requirement.
  */
-final class WooDecisionSubject {
+final class DisclosureDecisionSubject {
 	/**
 	 * Constructor.
 	 *

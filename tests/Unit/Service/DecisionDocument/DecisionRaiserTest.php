@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WooDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,10 +43,10 @@ class DecisionRaiserTest extends TestCase {
 	/**
 	 * The subject every test raises a decision on.
 	 *
-	 * @return WooDecisionSubject The subject.
+	 * @return DisclosureDecisionSubject The subject.
 	 */
-	private function subject(): WooDecisionSubject {
-		return new WooDecisionSubject(
+	private function subject(): DisclosureDecisionSubject {
+		return new DisclosureDecisionSubject(
 			caseId: 'case-1',
 			register: 'dossiq',
 			record: ['caseTitle' => 'Brug', 'summary' => ['openbaar' => 2], 'weigeringsgronden' => ['5.1.5'], 'assessmentCount' => 2],

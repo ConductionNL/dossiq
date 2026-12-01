@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\WOODeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
 use OCA\Dossiq\Service\Notification\DeadlineWarningNotice;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\TermDefinitions;
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
  */
-class WOODeadlineService implements WOODeadlineServiceInterface {
+class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 
 	use SearchesObjects;
 

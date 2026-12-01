@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
  * @covers \OCA\Dossiq\Disclosure\DisclosurePickRefused
- * @uses   \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
@@ -325,7 +325,7 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
+			assessments: new DisclosureDocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
@@ -550,7 +550,7 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
+			assessments: new DisclosureDocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
@@ -568,7 +568,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 */
 	private function outstanding(): array {
 		$session = $this->createMock(IUserSession::class);
-		$assessment = new WOODocumentAssessmentService(
+		$assessment = new DisclosureDocumentAssessmentService(
 			settingsService: $this->settings,
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),

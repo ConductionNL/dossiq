@@ -49,10 +49,10 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -119,17 +119,17 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $objectService;
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $assessmentService;
 
 	/**
-	 * @var WOODeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $deadlineService;
 
 	/**
-	 * @var WOODecisionService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $decisionService;
 
@@ -139,7 +139,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $publicationService;
 
 	/**
-	 * @var WOOAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $anonymisationAssist;
 
@@ -153,11 +153,11 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(WOODeadlineService::class);
-		$this->decisionService = $this->createMock(WOODecisionService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(WOOAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(DisclosureAnonymisationAssistService::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(

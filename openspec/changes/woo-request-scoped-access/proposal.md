@@ -40,10 +40,10 @@ What dossiq does today, read on `development` at 2026-10-06:
 - `wooDocumentAssessment` is shipped by `lib/Settings/register.d/83-woo-document-assessment.json`
   with no `authorization` block at all. Any user who may reach dossiq's register reads and writes
   every assessment of every Woo case through the OpenRegister API.
-- `WOODocumentAssessmentService::bulkUpsert()` finds the existing assessment for a document and
+- `DisclosureDocumentAssessmentService::bulkUpsert()` finds the existing assessment for a document and
   overwrites it with the caller as `assessedBy`, whoever made it before. So a second reviewer
   silently replaces the first reviewer's verdict.
-- `WOODocumentAssessmentService::saveRedactionProposal()` writes the redaction proposal and its
+- `DisclosureDocumentAssessmentService::saveRedactionProposal()` writes the redaction proposal and its
   review onto the same assessment, with the same lack of ownership.
 
 What OpenRegister ships on `development` that this change builds on (read 2026-10-06 at 7fa4babdd):
@@ -101,7 +101,7 @@ What OpenRegister ships on `development` that this change builds on (read 2026-1
 
 - `CaseAccessGuard` and the case's own authorization. This change scopes the assessment record.
 - The decision and publication flow. The handler and the coordinators read every assessment, so
-  `WOODecisionService::assembleDecision()` sees what it sees today.
+  `DisclosureDecisionService::assembleDecision()` sees what it sees today.
 - OpenRegister. Nothing here is built in OpenRegister.
 
 ## Consistency with `woo-review-triage`

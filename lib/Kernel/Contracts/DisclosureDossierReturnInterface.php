@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WooDossierReturnInterface {
+interface DisclosureDossierReturnInterface {
 
 	/**
 	 * Append the publication to the case's source dossier.

@@ -94,13 +94,13 @@ class LocalDecisionAuthoringTest extends TestCase {
 		'lib/Service/Zgw/BrcCrossRegisterSync.php' => 'ZGW Besluiten API (BRC): writes the zaakbesluit link the API mandates beside a besluit RECORD an external registry stored (brc-006); record store compliance, not deliberation. Moved here from BrcController with the code (method-decomposition 8f).',
 		'lib/Repair/LinkInFlightRemainingDecisionsRepair.php' => 'One-time idempotent migration linking in-flight records to their decidiq decisions.',
 		'lib/Repair/RewriteDisclosurePublicationSummaries.php' => 'Idempotent upgrade step that rewrites only the old "WOO besluit voor zaak <uuid>"'
-			.' description on existing Woo besluit records to the wording WOODecisionService already writes; changes words, decides nothing.',
+			.' description on existing Woo besluit records to the wording DisclosureDecisionService already writes; changes words, decides nothing.',
 		'lib/Repair/MapDisclosureRefusalGroundCodes.php' => 'Idempotent upgrade step that rewrites only the refusal ground codes stored on existing'
 			.' Woo assessments and decision records onto the settled list; maps codes, decides nothing.',
 		'lib/Service/BesluitMigrationService.php' => 'Operator-invoked, idempotent MOVE of besluit records this app already holds onto decidiq\'s Decision (dossiq#1837): it names the decision slug to read the source rows and writes each one back through decidiq, deliberating nothing.',
 		'lib/Service/Mandaat/MandaatRepository.php' => 'Mandateringsbesluit rows are mandate CONFIGURATION (who may sign), imported and maintained, not deliberated.',
 		'lib/Service/MandaatImportService.php' => 'Imports the mandateringsbesluit; same configuration reasoning as MandaatRepository.',
-		'lib/Service/DecisionDocument/LocalDecisionRecord.php' => 'Called only by WOODecisionService::assembleDecision(), after DecisionRaiser has raised the woo-decision in decidiq through ContractDecisionDelegationService and failed closed otherwise; it keeps the assembled record (the per-document assessment tally and the Art. 5.1/5.2 grounds) on the case, which is case data the publication reads.',
+		'lib/Service/DecisionDocument/LocalDecisionRecord.php' => 'Called only by DisclosureDecisionService::assembleDecision(), after DecisionRaiser has raised the woo-decision in decidiq through ContractDecisionDelegationService and failed closed otherwise; it keeps the assembled record (the per-document assessment tally and the Art. 5.1/5.2 grounds) on the case, which is case data the publication reads.',
 		'lib/Service/Publication/DecisionPublicationRecord.php' =>
 			'Publication stamping of the Woo besluit record; grey area C-3 (publication mechanics), pending the ruling recorded in the change.',
 		'lib/Repair/BackfillDisclosurePublicationState.php' => 'Idempotent upgrade step that reads which decision on a case carries a wooSummary and'

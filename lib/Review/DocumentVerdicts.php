@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Review;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentVerdictsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments as DocumentTitles;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
@@ -55,7 +55,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface              $settingsService The settings and OpenRegister access.
-	 * @param WOODocumentAssessmentServiceInterface $assessments     The documents of a case under review.
+	 * @param DisclosureDocumentAssessmentServiceInterface $assessments     The documents of a case under review.
 	 * @param DocumentTitles               $titles          The title of a document.
 	 * @param DisclosureRefusalGrounds            $grounds         The label of a cited ground.
 	 * @param IL10N                        $l10n            The translations.
@@ -64,7 +64,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly WOODocumentAssessmentServiceInterface $assessments,
+		private readonly DisclosureDocumentAssessmentServiceInterface $assessments,
 		private readonly DocumentTitles $titles,
 		private readonly DisclosureRefusalGrounds $grounds,
 		private readonly IL10N $l10n,

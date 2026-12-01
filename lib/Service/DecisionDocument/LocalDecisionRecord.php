@@ -30,7 +30,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AssembledDecision;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
-use OCA\Dossiq\Service\WooDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -112,7 +112,7 @@ final class LocalDecisionRecord {
 	/**
 	 * Save the besluit on the case, mark the case ready to publish and log it.
 	 *
-	 * @param WooDecisionSubject   $subject      The case, its register, the composed record and its label.
+	 * @param DisclosureDecisionSubject   $subject      The case, its register, the composed record and its label.
 	 * @param string               $userId       The deciding user.
 	 * @param array<string, mixed> $decisionData Optional override data (besluitdatum, samenvatting).
 	 * @param string               $decisionRef  The decidiq decision reference.
@@ -124,7 +124,7 @@ final class LocalDecisionRecord {
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function record(WooDecisionSubject $subject, string $userId, array $decisionData, string $decisionRef): string {
+	public function record(DisclosureDecisionSubject $subject, string $userId, array $decisionData, string $decisionRef): string {
 		$objectService = $this->requireObjectService();
 		[$register, $decisionSchema] = $this->requireDecisionSchema();
 		$caseId = $subject->caseId;
@@ -180,7 +180,7 @@ final class LocalDecisionRecord {
 	/**
 	 * The besluit object to save, with the caller's override data merged over it.
 	 *
-	 * @param WooDecisionSubject   $subject      The case, the composed record and its label.
+	 * @param DisclosureDecisionSubject   $subject      The case, the composed record and its label.
 	 * @param string               $userId       The deciding user
 	 * @param array<string, mixed> $decisionData Optional override data
 	 *
@@ -189,7 +189,7 @@ final class LocalDecisionRecord {
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function besluitData(WooDecisionSubject $subject, string $userId, array $decisionData): array {
+	private function besluitData(DisclosureDecisionSubject $subject, string $userId, array $decisionData): array {
 		$record = $subject->record;
 
 		return array_merge(

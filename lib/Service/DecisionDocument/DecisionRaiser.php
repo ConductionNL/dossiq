@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WooDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -64,7 +64,7 @@ final class DecisionRaiser {
 	 * Fails closed: without the delegation seam, or when decidiq refuses or is
 	 * unavailable, no decision is assembled and nothing is written locally.
 	 *
-	 * @param WooDecisionSubject $subject The case UUID, its register, the composed record and its label.
+	 * @param DisclosureDecisionSubject $subject The case UUID, its register, the composed record and its label.
 	 * @param string             $actorId The user the decision is raised for.
 	 *
 	 * @return string The decidiq decision reference.
@@ -74,7 +74,7 @@ final class DecisionRaiser {
 	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function raise(WooDecisionSubject $subject, string $actorId): string {
+	public function raise(DisclosureDecisionSubject $subject, string $actorId): string {
 		$caseId = $subject->caseId;
 		if ($this->decisionDelegation === null) {
 			throw new RuntimeException('Decision service unavailable: the decision seam is not wired');
@@ -95,14 +95,14 @@ final class DecisionRaiser {
 	/**
 	 * The subject a decision is raised on: the case.
 	 *
-	 * @param WooDecisionSubject $subject The case UUID, its register, the composed record and its label.
+	 * @param DisclosureDecisionSubject $subject The case UUID, its register, the composed record and its label.
 	 *
 	 * @return array<string, mixed> The subject.
 	 *
 	 * @spec openspec/changes/dossiq-decisions-to-decidiq/specs/dossiq-decisions-to-decidiq/spec.md#requirement-req-ddtd-001-no-local-decision-authoring
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function decisionSubject(WooDecisionSubject $subject): array {
+	private function decisionSubject(DisclosureDecisionSubject $subject): array {
 		return [
 			'subjectRegister' => $subject->register,
 			'subjectSchema' => (string)$this->settingsService->getConfigValue('case_schema'),

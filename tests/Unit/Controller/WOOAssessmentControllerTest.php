@@ -35,10 +35,10 @@ use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
@@ -66,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @uses \OCA\Dossiq\Service\CaseAccessGuard
  * @uses \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -80,19 +80,19 @@ use Psr\Log\LoggerInterface;
 class WOOAssessmentControllerTest extends TestCase {
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODocumentAssessmentService $assessmentService;
+	private DisclosureDocumentAssessmentService $assessmentService;
 
 	/**
-	 * @var WOODeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODeadlineService $deadlineService;
+	private DisclosureDeadlineService $deadlineService;
 
 	/**
-	 * @var WOODecisionService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODecisionService $decisionService;
+	private DisclosureDecisionService $decisionService;
 
 	/**
 	 * @var OutcomePublisher|\PHPUnit\Framework\MockObject\MockObject
@@ -100,9 +100,9 @@ class WOOAssessmentControllerTest extends TestCase {
 	private OutcomePublisher $publicationService;
 
 	/**
-	 * @var WOOAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOOAnonymisationAssistService $anonymisationAssist;
+	private DisclosureAnonymisationAssistService $anonymisationAssist;
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -140,11 +140,11 @@ class WOOAssessmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(WOODeadlineService::class);
-		$this->decisionService = $this->createMock(WOODecisionService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(WOOAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(DisclosureAnonymisationAssistService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);
@@ -272,7 +272,7 @@ class WOOAssessmentControllerTest extends TestCase {
 			static fn (string $key): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'][$key] ?? '')
 		);
 
-		$service = new WOODocumentAssessmentService(
+		$service = new DisclosureDocumentAssessmentService(
 			$settings,
 			$this->userSession,
 			$this->logger,
@@ -342,7 +342,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $this->logger);
-		$service = new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: $reviews);
+		$service = new DisclosureDocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: $reviews);
 		$controller = $this->wire(
 			c: [
 				'appName' => 'dossiq',

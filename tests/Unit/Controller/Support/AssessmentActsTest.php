@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AssessmentActs;
-use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +38,7 @@ final class AssessmentActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnstoredAssessmentIs422(): void {
-		$service = $this->createMock(originalClassName: WOODocumentAssessmentServiceInterface::class);
+		$service = $this->createMock(originalClassName: DisclosureDocumentAssessmentServiceInterface::class);
 		$service->method('bulkUpsert')->willReturn(['stored' => 0, 'errors' => ['ground not on the list']]);
 
 		$response = (new AssessmentActs(assessmentService: $service))->bulkUpsert(caseId: 'c-1', assessments: [['documentRef' => 'd-1']]);

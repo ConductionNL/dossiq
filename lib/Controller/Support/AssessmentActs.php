@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -41,12 +41,12 @@ class AssessmentActs {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentServiceInterface $assessmentService Document assessment service.
+	 * @param DisclosureDocumentAssessmentServiceInterface $assessmentService Document assessment service.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentServiceInterface $assessmentService,
+		private readonly DisclosureDocumentAssessmentServiceInterface $assessmentService,
 	) {
 	}//end __construct()
 

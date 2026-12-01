@@ -812,7 +812,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `PortalContributionManifestGoldenTest` over the whole declared contribution), green before and
         unchanged after. Own test: `tests/Unit/Portal/CollectionPagesTest` (2); listing a collection
         marked `listable: false` turns it red (checked).
-  - [x] 8ae `WOOAnonymisationAssistService` (1: ExcessiveClassComplexity 52 against 50). Building a
+  - [x] 8ae `DisclosureAnonymisationAssistService` (1: ExcessiveClassComplexity 52 against 50). Building a
         redaction-span proposal moved to the new `Redaction/RulesFloorProposal` (`build()`): the rule
         spans tagged as rules, the proposal without the assistant, the logged fall back when it
         fails, and the UNION merge with the rules as a floor (the dedup keys, the well-formed check
@@ -823,7 +823,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         proposal over its own assistant client and logger in its constructor, so its constructor,
         interface and container binding are unchanged. phpmd: zero findings on both files under both
         rulesets.
-        Characterisation: the existing `WOOAnonymisationAssistServiceTest` (the rules floor against
+        Characterisation: the existing `DisclosureAnonymisationAssistServiceTest` (the rules floor against
         adversarial assistant spans, malformed spans dropped, an exact duplicate counted once, the
         rules-only answers with and without a failure), green before and unchanged after but for one
         `@uses` line, as is `DocumentRedactionServiceTest`. Own test:
@@ -874,7 +874,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         case type), green before and unchanged after but for one `@uses` line. Own test:
         `tests/Unit/Repair/Support/PropertyDefinitionRecordTest` (2); giving the enum values to every
         type but the enum turns 3 tests red (checked).
-  - [x] 8ai `WOODocumentAssessmentService` (1: ExcessiveClassComplexity 52 against 50). Which assessment
+  - [x] 8ai `DisclosureDocumentAssessmentService` (1: ExcessiveClassComplexity 52 against 50). Which assessment
         rows judged a case's document partly public moved to the new `Assessment/PartlyPublicRows`: the
         case's own partly public rows as a list (`rowsOf()`, the filter `partlyPublicAssessments()`
         applied inline) and the count with the documents still waiting for a redacted copy (`tally()`,
@@ -887,7 +887,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         constructor, interface and container binding are unchanged. phpmd: no finding on the three files
         except that inherited coupling.
         Characterisation, green on the single class first (own commit): 1 test added to
-        `WOODocumentAssessmentServiceTest` for `partlyPublicAssessments()` (only the case's own rows, as a
+        `DisclosureDocumentAssessmentServiceTest` for `partlyPublicAssessments()` (only the case's own rows, as a
         list, none without a schema or a store), beside the existing `testPartlyPublicDocumentsWithoutACopyAreNamed`.
         Unchanged and green after but for two `@uses` lines in each of the 15 files that cover or use the
         service. Own tests: `tests/Unit/Service/Assessment/PartlyPublicRowsTest` (2) and one added to
@@ -1955,13 +1955,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `PortalWooAnswerControllerTest` (the single and multiple uploads, the
         six files, the 10 MB edge) and `PortalWooAnswerTest`. Own test: `tests/Unit/Controller/Support/PortalAnswerReadTest`
         (4).
-  - [x] 8dg `WOODeadlineService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The handler's notice when a
+  - [x] 8dg `DisclosureDeadlineService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). The handler's notice when a
         deadline is seven days out or has passed (the warning or overdue subject, the case, the days; a notice that
         cannot be sent logged) moved to `Service/Notification/DeadlineWarningNotice` (`send()`, with `deadlineSubject()`
         and `deadlineNotification()`; bodies and the log line moved unchanged). The service keeps reading the case,
         counting the days and deciding when to warn, and builds the notice in its constructor, so its constructor is
         unchanged. Coupling 14 to 12; phpmd: zero findings on both files under both rulesets.
-        Characterisation, written first and green on the old class: two tests added to `WOODeadlineServiceTest` (the
+        Characterisation, written first and green on the old class: two tests added to `DisclosureDeadlineServiceTest` (the
         overdue notice's app, user, object, subject and parameters; a notice that cannot be sent is logged and the
         warning stands), beside `OneDateWritePathTest`, `StatutoryTermParityTest` and the `WOOAssessmentController`
         suites. Own test: `tests/Unit/Service/Notification/DeadlineWarningNoticeTest` (3).
@@ -2349,7 +2349,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ObjectArrayCopiesTest` and `RowListCopiesTest`. Own test:
         `tests/Unit/Controller/Support/CaseStepRerouteTest` (2); resolving a step without a rule turns both suites red
         (checked).
-  - [x] 8es `Service/WOODocumentAssessmentService` (1, unsuppressed: CouplingBetweenObjects 16 against 13). Storing a
+  - [x] 8es `Service/DisclosureDocumentAssessmentService` (1, unsuppressed: CouplingBetweenObjects 16 against 13). Storing a
         batch of assessments on one case (validating, stamping, update-or-create and marking the judged documents in
         scope) moved to `Service/Assessment/AssessmentBatchWriter::write()`, which also holds the validator (`validate()`).
         Where the assessments are stored and who may change them moved to `Service/Assessment/AssessmentRecords`: the
@@ -2361,28 +2361,28 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         log line and the redaction-proposal log line, and builds both helpers in its constructor, so its constructor,
         interface and container are unchanged. Coupling 16 to 13 (writer 10, records 8); phpmd: zero findings on the
         three files under both rulesets.
-        Characterisation, green before and after: `WOODocumentAssessmentServiceTest` (35), `WooAssessmentForgedIdTest`,
+        Characterisation, green before and after: `DisclosureDocumentAssessmentServiceTest` (35), `WooAssessmentForgedIdTest`,
         `DocumentAssessmentGuardRedactedTest`, `DocumentRedactionServiceTest` and the assessment controller suites.
         Own tests: `tests/Unit/Service/Assessment/AssessmentBatchWriterTest` (6) and `AssessmentRecordsTest` (6); keeping
         the caller's identity keys turns `AssessmentBatchWriterTest` and `WooAssessmentForgedIdTest` red (checked).
-  - [x] 8et `Service/WOODecisionService` (1, unsuppressed: CouplingBetweenObjects 18 against 13). Raising the decision
+  - [x] 8et `Service/DisclosureDecisionService` (1, unsuppressed: CouplingBetweenObjects 18 against 13). Raising the decision
         in decidiq and failing closed (the subject, the context, the logged refusal) moved to
         `Service/DecisionDocument/DecisionRaiser::raise()`. The decision as recorded on the case moved to
         `Service/DecisionDocument/LocalDecisionRecord`: `compose()` (OpenRegister and the decision schema required, then the
         case title and the assessment tally) and `record()` (the besluit saved under the decision schema with the override
         data merged and no identity kept, the case marked ready to publish, the assembled line logged; it answers the saved
         uuid). The line a resident reads under the decision's title is worked out once by the service and travels on
-        `WooDecisionSubject::$label` (new, optional), so neither new class makes a static call. `DECISION_TYPE_ID` now lives
+        `DisclosureDecisionSubject::$label` (new, optional), so neither new class makes a static call. `DECISION_TYPE_ID` now lives
         on the record and the service's constant points at it. Bodies otherwise moved unchanged. The service keeps both
         guards, the subject, the actor and the answer with its drafts, and builds both helpers in its constructor, so its
         constructor, interface and container are unchanged. Coupling 18 to 13 (raiser 7, record 11); phpmd: zero findings on
         the four files under both rulesets.
-        Characterisation, green before and after: `WOODecisionServiceTest` (all of it, including the raise, the refused
+        Characterisation, green before and after: `DisclosureDecisionServiceTest` (all of it, including the raise, the refused
         raise, the missing seam, the forged id and the readable summary), `WooWritesMatchTheRealSchemasTest`,
         `DisclosurePublicationSummaryTest` and the assessment controller suites. Own tests:
         `tests/Unit/Service/DecisionDocument/DecisionRaiserTest` (3) and `LocalDecisionRecordTest` (3), and the label in
-        `WooDecisionSubjectTest`; saving the besluit without its label turns `LocalDecisionRecordTest` and
-        `WOODecisionServiceTest` red (checked). The besluit write moved, so its `ALLOWED_DECISION_WRITERS` entry in
+        `DisclosureDecisionSubjectTest`; saving the besluit without its label turns `LocalDecisionRecordTest` and
+        `DisclosureDecisionServiceTest` red (checked). The besluit write moved, so its `ALLOWED_DECISION_WRITERS` entry in
         `LocalDecisionAuthoringTest` moved with it, from the service to `LocalDecisionRecord`, with the same reason.
   - [x] 8eu `Service/ZaakdossierService` (1, unsuppressed: CouplingBetweenObjects 19 against 13). Every read and write
         of the register moved out, so the service no longer uses `SearchesObjects`. `Service/Zaakdossier/DossierRecords`
@@ -3480,7 +3480,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         its four callers write `new RefusedException(..., status: RefusedException::STATUS_INDETERMINATE)`, as
         `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
         `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
-        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
+        `Routing/RefusalOutcome`, and the method-level ones on `DisclosureDecisionService::publicationSummary()` and
         `RewriteDisclosurePublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
         `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
         the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister

@@ -24,8 +24,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WooDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
@@ -160,7 +160,7 @@ class LocalDecisionRecordTest extends TestCase {
 			$this->stringContains(string: 'decision decision-1'),
 			$this->callback(callback: static fn (array $context): bool => $context['decisionRef'] === 'decidiq-7')
 		);
-		$subject = new WooDecisionSubject(
+		$subject = new DisclosureDecisionSubject(
 			caseId: 'case-1',
 			register: 'dossiq',
 			record: ['caseTitle' => 'Brug', 'summary' => ['openbaar' => 1], 'weigeringsgronden' => [], 'assessmentCount' => 1],
@@ -177,7 +177,7 @@ class LocalDecisionRecordTest extends TestCase {
 		$this->assertSame(expected: 'decision-1', actual: $decisionId);
 		[$saved, $options] = $objectService->saves[0];
 		$this->assertSame(expected: 'case-1', actual: $saved['case']);
-		$this->assertSame(expected: WOODecisionService::DECISION_TYPE_ID, actual: $saved['decisionType']);
+		$this->assertSame(expected: DisclosureDecisionService::DECISION_TYPE_ID, actual: $saved['decisionType']);
 		$this->assertSame(expected: 'Besluit op het Woo-verzoek "Brug"', actual: $saved['description']);
 		$this->assertSame(expected: '2026-11-01', actual: $saved['decisionDate']);
 		$this->assertSame(expected: 'j.dejong', actual: $saved['decidedBy']);

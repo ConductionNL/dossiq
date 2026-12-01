@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Service\WOODecisionService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use PHPUnit\Framework\TestCase;
 
@@ -63,7 +63,7 @@ class DisclosurePublicationSummaryTest extends TestCase {
 	public function testTheDecisionServiceAnswersTheSameLine(): void {
 		$this->assertSame(
 			expected: (new DisclosurePublicationSummary())->forTitle(caseTitle: 'Brug'),
-			actual: WOODecisionService::publicationSummary(caseTitle: 'Brug')
+			actual: DisclosureDecisionService::publicationSummary(caseTitle: 'Brug')
 		);
 	}//end testTheDecisionServiceAnswersTheSameLine()
 }//end class

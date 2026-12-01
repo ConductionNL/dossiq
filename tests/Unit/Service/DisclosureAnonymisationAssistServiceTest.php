@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOOAnonymisationAssistService Unit Tests.
+ * DisclosureAnonymisationAssistService Unit Tests.
  *
  * Covers the properties the woo-llm-anonymisation feature is built around:
  * the rules-floor merge invariant (an LLM proposal can only ADD spans, never
@@ -32,19 +32,19 @@ use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\WOOAnonymisationAssistService
+ * @covers \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
  *
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\OversightDecision
  */
-class WOOAnonymisationAssistServiceTest extends TestCase {
+class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
 	 */
@@ -61,9 +61,9 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	private HermiqAnonymisationClient $hermiqClient;
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODocumentAssessmentService $assessmentService;
+	private DisclosureDocumentAssessmentService $assessmentService;
 
 	/**
 	 * @var LoggerInterface|\PHPUnit\Framework\MockObject\MockObject
@@ -79,7 +79,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 		$this->aiService = $this->createMock(AiService::class);
 		$this->auditService = $this->createMock(AiAuditService::class);
 		$this->hermiqClient = $this->createMock(HermiqAnonymisationClient::class);
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// findAssessment()/saveRedactionProposal() must see an existing,
@@ -104,10 +104,10 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	/**
 	 * Build the service wired to the current mocks.
 	 *
-	 * @return WOOAnonymisationAssistService
+	 * @return DisclosureAnonymisationAssistService
 	 */
-	private function service(): WOOAnonymisationAssistService {
-		return new WOOAnonymisationAssistService(
+	private function service(): DisclosureAnonymisationAssistService {
+		return new DisclosureAnonymisationAssistService(
 			$this->aiService,
 			$this->auditService,
 			$this->hermiqClient,
@@ -152,12 +152,12 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnassessedDocumentIsRejected(): void {
-		// WOODocumentAssessmentService::saveRedactionProposal() is the
+		// DisclosureDocumentAssessmentService::saveRedactionProposal() is the
 		// canonical place the assess-first business rule is enforced
-		// (WOODocumentAssessmentServiceTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
+		// (DisclosureDocumentAssessmentServiceTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
 		// covers its real logic); here we assert the orchestrating service
 		// propagates that failure rather than swallowing it.
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn(null);
 		$this->assessmentService->method('saveRedactionProposal')->willThrowException(
 			new \RuntimeException('Document doc-1 must be assessed before requesting redaction assistance')
@@ -390,7 +390,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReviewProposalThrowsWhenNoPendingProposal(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 		]);
@@ -411,7 +411,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReviewedProposalIsNotReviewedAgain(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'redactionProposal' => ['status' => 'approved', 'spans' => []],
@@ -431,7 +431,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApproveRecordsTheReviewedSpans(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -465,7 +465,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectRecordsNoApprovedSpans(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -497,7 +497,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function withPendingProposal(array $spans): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -625,7 +625,7 @@ class WOOAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASupersededProposalWithoutAProposerIsReportedForTheAsker(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
