@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Flow;
 
 use OCA\Dossiq\Flow\DossiqEnsureCommitteeNode;
-use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
+use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;

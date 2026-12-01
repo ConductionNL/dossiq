@@ -89,6 +89,38 @@ trait SavedObjectPayload {
 	}//end unchanged()
 
 	/**
+	 * Whether the saved object is outside the configured schema, read without serialising it.
+	 *
+	 * Every object save in any schema reaches the timer listeners, and serialising the
+	 * object costs milliseconds; the entity's own schema answers most of them. False when
+	 * the entity cannot tell, so the caller then checks the serialised payload as before.
+	 *
+	 * @param Event  $event      An ObjectCreatedEvent or ObjectUpdatedEvent.
+	 * @param string $configured The configured schema id or slug.
+	 *
+	 * @return bool True only when the saved object certainly is not in that schema.
+	 *
+	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
+	 */
+	private function savedOutsideSchema(Event $event, string $configured): bool {
+		if ($configured === '') {
+			return true;
+		}
+
+		$entity = $this->eventValue(event: $event, method: 'getObject') ?? $this->eventValue(event: $event, method: 'getNewObject');
+		if (is_object($entity) === false || method_exists($entity, 'getSchema') === false) {
+			return false;
+		}
+
+		$schema = $entity->getSchema();
+		if ($schema !== null && is_string($schema) === false) {
+			return false;
+		}
+
+		return $this->inSchema(object: ['schema' => (string) $schema], configured: $configured) === false;
+	}//end savedOutsideSchema()
+
+	/**
 	 * Whether the object belongs to the schema a config key names.
 	 *
 	 * @param array<string, mixed> $object    The object payload.

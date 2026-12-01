@@ -10,11 +10,12 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const nl = read('l10n/nl.json').translations
-const full = read('src/manifest.json')
+const full = expandedManifest()
 
 describe('the history side card names who changed the record last', () => {
 	it.each(['ContactDetail', 'OrganisationDetail'])('%s', (id) => {

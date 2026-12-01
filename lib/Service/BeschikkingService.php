@@ -12,9 +12,9 @@
  * All state changes go through StateMachineService, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see BeschikkingRepository}, the authority rules in {@see MandaatVerifier},
- * the export in {@see \OCA\Dossiq\Service\Beschikking\AuditPacketBuilder}, and the Awb 6:7 objection period in
- * {@see BezwaarTermijnScheduler}.
+ * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
+ * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
+ * {@see ObjectionTermScheduler}.
  *
  * Special-category identifiers (BSN) are never logged raw; only masked.
  *
@@ -43,13 +43,13 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
-use OCA\Dossiq\Service\Beschikking\SuccessorRequest;
-use OCA\Dossiq\Service\Beschikking\TemplateEngineAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
+use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use RuntimeException;
 
@@ -109,7 +109,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @param DecisionSignatureRequest $signatureRequest Asks filinq for the signature.
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
-	 * @param BeschikkingRepository $repository Beschikking persistence.
+	 * @param DecisionDocumentRepository $repository Beschikking persistence.
 	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
 	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
 	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
@@ -124,7 +124,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		private readonly DecisionSignatureRequest $signatureRequest,
 		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 		private readonly MandaatVerifier $mandateVerifier,
 		private readonly CaseRemedy $remedy,
 		private readonly DocumentSeriesNumberer $numberer,
@@ -252,7 +252,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	/**
 	 * Load a single beschikking by id. [T06]
 	 *
-	 * Delegates to {@see BeschikkingRepository::find()}.
+	 * Delegates to {@see DecisionDocumentRepository::find()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *

@@ -239,7 +239,7 @@ class CaseRecycleControllerTest extends TestCase {
 		$seen = [];
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->recycle->method('deletedCases')->willReturnCallback(
-			function (int $limit, int $offset, string $forUser, bool $isAdmin) use (&$seen): array {
+			function (string $forUser, bool $isAdmin) use (&$seen): array {
 				$seen = [$forUser, $isAdmin];
 				return ['results' => [], 'total' => 0];
 			}
