@@ -177,7 +177,7 @@ class AdviceTimerListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIsNotSerialised(): void {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
 		$entity->method('getSchema')->willReturn('7');
 		$entity->expects($this->never())->method('jsonSerialize');
 		$this->timer->expects($this->never())->method('sync');

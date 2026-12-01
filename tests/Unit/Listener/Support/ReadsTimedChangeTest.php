@@ -118,8 +118,8 @@ final class ReadsTimedChangeTest extends TestCase {
 	public function testEntityOutsideTheSchemaIsNotSerialised(): void {
 		$entity = $this->entity(schema: 'other', data: ['id' => 'a', 'deadline' => '2026-12-01']);
 
-		self::assertNull($this->changeOf($entity, null));
-		self::assertSame(0, $entity->serialised);
+		self::assertNull(actual: $this->changeOf(saved: $entity, previous: null));
+		self::assertSame(expected: 0, actual: $entity->serialised);
 	}//end testEntityOutsideTheSchemaIsNotSerialised()
 
 	/**
@@ -130,8 +130,8 @@ final class ReadsTimedChangeTest extends TestCase {
 	public function testUnconfiguredSchemaIsNotSerialised(): void {
 		$entity = $this->entity(schema: 'timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
 
-		self::assertNull($this->changeOf($entity, null, 'unset_schema'));
-		self::assertSame(0, $entity->serialised);
+		self::assertNull(actual: $this->changeOf(saved: $entity, previous: null, schemaKey: 'unset_schema'));
+		self::assertSame(expected: 0, actual: $entity->serialised);
 	}//end testUnconfiguredSchemaIsNotSerialised()
 
 	/**
@@ -142,10 +142,10 @@ final class ReadsTimedChangeTest extends TestCase {
 	public function testEntityInTheSchemaIsStillAnswered(): void {
 		$entity = $this->entity(schema: 'timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
 
-		$saved = $this->changeOf($entity, ['id' => 'a', '@self' => ['schema' => 'timed'], 'deadline' => '2026-11-01']);
+		$saved = $this->changeOf(saved: $entity, previous: ['id' => 'a', '@self' => ['schema' => 'timed'], 'deadline' => '2026-11-01']);
 
-		self::assertSame('2026-12-01', $saved['deadline'] ?? null);
-		self::assertSame(1, $entity->serialised);
+		self::assertSame(expected: '2026-12-01', actual: $saved['deadline'] ?? null);
+		self::assertSame(expected: 1, actual: $entity->serialised);
 	}//end testEntityInTheSchemaIsStillAnswered()
 
 	/**
@@ -156,7 +156,7 @@ final class ReadsTimedChangeTest extends TestCase {
 	public function testEntityWithASchemaUrlIsStillAnswered(): void {
 		$entity = $this->entity(schema: 'https://example.org/schemas/timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
 
-		self::assertNotNull($this->changeOf($entity, null));
+		self::assertNotNull(actual: $this->changeOf(saved: $entity, previous: null));
 	}//end testEntityWithASchemaUrlIsStillAnswered()
 
 	/**
