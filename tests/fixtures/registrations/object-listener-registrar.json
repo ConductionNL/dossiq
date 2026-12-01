@@ -559,6 +559,12 @@
     ],
     [
         "registerEventListener",
+        "OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent",
+        "OCA\\Dossiq\\Listener\\SetupStatusInitialStateListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CaseLastActivityListener",
         0

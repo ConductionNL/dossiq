@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\DisplaySettingsInitialStateListener;
 use OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar;
 use OCA\Dossiq\Listener\RolePermissionsInitialStateListener;
+use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
 use OCA\Dossiq\Listener\SupportNoteInitialStateListener;
 use OCA\Dossiq\Listener\WalkthroughSeenInitialStateListener;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -38,6 +39,7 @@ class OnboardingListenerRegistrarTest extends TestCase {
 				[BeforeTemplateRenderedEvent::class, SupportNoteInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, RolePermissionsInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, DisplaySettingsInitialStateListener::class, 0],
+				[BeforeTemplateRenderedEvent::class, SetupStatusInitialStateListener::class, 0],
 			],
 			$this->listeners
 		);
