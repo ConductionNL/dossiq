@@ -30,10 +30,12 @@ const fragments = fs
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 
 const build = (file) => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, file)
-const main = (menu) => menu
+function main (menu) {
+  return menu
 	.filter((entry) => (entry.section || 'main') === 'main')
 	.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 	.map((entry) => entry.id)
+}
 const byId = (menu, id) => menu.find((entry) => entry.id === id)
 
 /** A register-office story: one caption renamed, definitions in the main list. */

@@ -58,9 +58,9 @@ import {
 	buildProfiledManifest,
 	OVERLAY_SETTING,
 	resolveStructureProfile,
-	withProfileOverlay,
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
+	withProfileOverlay,
 } from './utils/structureProfile.js'
 import {
 	translateBannerCopy,
