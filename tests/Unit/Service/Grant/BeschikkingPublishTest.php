@@ -136,7 +136,12 @@ class BeschikkingPublishTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new GrantDecisionService($settings, new GrantService($settings, $logger), $this->createMock(IUserSession::class), $logger);
+		return new GrantDecisionService(
+			settingsService: $settings,
+			subsidyService: new GrantService(settingsService: $settings, logger: $logger),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $logger
+		);
 	}//end service()
 
 	/**

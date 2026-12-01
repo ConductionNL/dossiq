@@ -87,8 +87,8 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 
 		$this->controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(GrantService::class),
-			decisionService: $this->createMock(GrantDecisionService::class),
+			subsidyService: $this->createMock(originalClassName: GrantService::class),
+			decisionService: $this->createMock(originalClassName: GrantDecisionService::class),
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->createMock(VaststellingService::class),
 			userSession: $this->userSession,

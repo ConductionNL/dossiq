@@ -157,7 +157,10 @@ class SubsidieServicePersistenceTest extends TestCase {
 			$this->assertSame('OpenRegister is niet beschikbaar', $e->getMessage());
 		}
 
-		$service = new GrantService(settingsService: $this->settings(objectService: $this->store, config: ['subsidie_aanvraag_schema' => '']), logger: new NullLogger());
+		$service = new GrantService(
+			settingsService: $this->settings(objectService: $this->store, config: ['subsidie_aanvraag_schema' => '']),
+			logger: new NullLogger()
+		);
 		$this->expectException(OCSBadRequestException::class);
 		$this->expectExceptionMessage('Subsidie-schema is niet geconfigureerd');
 		$service->createAanvraag(payload: ['subsidyScheme' => 'r']);
@@ -244,7 +247,10 @@ class SubsidieServicePersistenceTest extends TestCase {
 				return [['id' => 'a-1']];
 			}
 		};
-		$service = new GrantService(settingsService: $this->settings(objectService: $register, config: ['register' => '7', 'subsidie_aanvraag_schema' => '9']), logger: new NullLogger());
+		$service = new GrantService(
+			settingsService: $this->settings(objectService: $register, config: ['register' => '7', 'subsidie_aanvraag_schema' => '9']),
+			logger: new NullLogger()
+		);
 
 		$result = $service->listAanvragen(filters: ['status' => 'granted', 'subsidyScheme' => '', 'handler' => 'bob', 'evil' => 'x']);
 

@@ -61,7 +61,9 @@ class GrantSchemaLookupTest extends TestCase {
 	 */
 	public function testResolvesTheConfiguredRegisterAndSchema(): void {
 		$objectService = new stdClass();
-		$lookup = new GrantSchemaLookup($this->settings($objectService, ['register' => 'r-1', 'bewijsstuk_schema' => 's-1']));
+		$lookup = new GrantSchemaLookup(
+			settingsService: $this->settings(objectService: $objectService, config: ['register' => 'r-1', 'bewijsstuk_schema' => 's-1'])
+		);
 
 		self::assertSame([$objectService, 'r-1', 's-1'], $lookup->resolve('bewijsstuk_schema', 'Bewijsstuk-schema is niet geconfigureerd'));
 	}//end testResolvesTheConfiguredRegisterAndSchema()
@@ -72,7 +74,9 @@ class GrantSchemaLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesWithoutOpenRegister(): void {
-		$lookup = new GrantSchemaLookup($this->settings(null, ['register' => 'r-1', 'bewijsstuk_schema' => 's-1']));
+		$lookup = new GrantSchemaLookup(
+			settingsService: $this->settings(objectService: null, config: ['register' => 'r-1', 'bewijsstuk_schema' => 's-1'])
+		);
 
 		$this->expectException(OCSBadRequestException::class);
 		$this->expectExceptionMessage('OpenRegister is niet beschikbaar');
@@ -86,7 +90,7 @@ class GrantSchemaLookupTest extends TestCase {
 	 */
 	public function testRefusesAnUnconfiguredSchemaWithTheCallersMessage(): void {
 		foreach ([['register' => 'r-1'], ['bewijsstuk_schema' => 's-1']] as $config) {
-			$lookup = new GrantSchemaLookup($this->settings(new stdClass(), $config));
+			$lookup = new GrantSchemaLookup(settingsService: $this->settings(objectService: new stdClass(), config: $config));
 			try {
 				$lookup->resolve('bewijsstuk_schema', 'Bewijsstuk-schema is niet geconfigureerd');
 				self::fail('An unconfigured schema must be refused.');

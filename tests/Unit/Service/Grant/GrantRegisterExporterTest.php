@@ -35,6 +35,11 @@ use PHPUnit\Framework\TestCase;
  */
 class GrantRegisterExporterTest extends TestCase {
 
+	/**
+	 * The service under test.
+	 *
+	 * @var GrantRegisterExporter
+	 */
 	private GrantRegisterExporter $exporter;
 
 	/**
@@ -105,7 +110,7 @@ class GrantRegisterExporterTest extends TestCase {
 		}
 
 		$feed = $this->exporter->buildFeed($entries, 2, 2);
-		$this->assertSame(GrantRegisterExporter::JSON_LD_CONTEXT, $feed['@context']);
+		$this->assertSame(expected: GrantRegisterExporter::JSON_LD_CONTEXT, actual: $feed['@context']);
 		$this->assertSame('Subsidieregister', $feed['@type']);
 		$this->assertSame(5, $feed['total']);
 		$this->assertCount(2, $feed['results']);

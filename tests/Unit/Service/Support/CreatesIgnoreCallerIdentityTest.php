@@ -271,8 +271,13 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 			'disposition' => (new DispositionService($this->settings, $logger))->submitDisposition('complaint-1', self::FORGED + ['opinion' => 'dismissed', 'reasoning' => 'R']),
 			'decision' => (new DecisionService($this->settings, $users, $this->createMock(StatusTransitionService::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
-			'beschikking' => (new GrantDecisionService($this->settings, new GrantService($this->settings, $logger), $users, $logger))->createDraft('request-1', self::FORGED + ['grantedAmount' => 1000], 1),
-			'aanvraag' => (new GrantService($this->settings, $logger))->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
+			'beschikking' => (new GrantDecisionService(
+				settingsService: $this->settings,
+				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
+				userSession: $users,
+				logger: $logger
+			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
+			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
 			'tussenrapportage' => (new TussenrapportageService($this->settings, $users, $logger))->createExpected('uitvoering-1', self::FORGED),
 			'bewijsstuk' => (new BewijsstukService($this->settings, $logger))->create(payload: self::FORGED + ['linkedIn' => 'request', 'evidenceType' => 'budget']),
 			'subCase' => (new SubCaseDeriver($this->settings, $logger))->derive(parentCaseUuid: 'parent-1', childData: self::FORGED + ['title' => 'Deelzaak']),

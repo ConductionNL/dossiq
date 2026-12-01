@@ -55,7 +55,7 @@ class SubsidieRegisterControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->exporter = $this->createMock(GrantRegisterExporter::class);
+		$this->exporter = $this->createMock(originalClassName: GrantRegisterExporter::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ['limit' => '25', 'offset' => '50'][$key] ?? $default

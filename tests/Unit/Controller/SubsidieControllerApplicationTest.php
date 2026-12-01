@@ -72,7 +72,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->subsidies = $this->createMock(GrantServiceInterface::class);
+		$this->subsidies = $this->createMock(originalClassName: GrantServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
@@ -85,7 +85,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 		return new SubsidieController(
 			request: $this->request,
 			subsidyService: $this->subsidies,
-			decisionService: $this->createMock(GrantDecisionService::class),
+			decisionService: $this->createMock(originalClassName: GrantDecisionService::class),
 			tussenrapportage: $this->createMock(TussenrapportageServiceInterface::class),
 			determinationService: $this->createMock(VaststellingServiceInterface::class),
 			userSession: $this->session,

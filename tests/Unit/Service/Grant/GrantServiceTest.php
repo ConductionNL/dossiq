@@ -40,6 +40,11 @@ use Psr\Log\LoggerInterface;
  */
 class GrantServiceTest extends TestCase {
 
+	/**
+	 * The service under test.
+	 *
+	 * @var GrantService
+	 */
 	private GrantService $service;
 
 	/**
@@ -48,7 +53,7 @@ class GrantServiceTest extends TestCase {
 	protected function setUp(): void {
 		$settings = $this->createMock(SettingsService::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->service = new GrantService($settings, $logger);
+		$this->service = new GrantService(settingsService: $settings, logger: $logger);
 	}//end setUp()
 
 	/**

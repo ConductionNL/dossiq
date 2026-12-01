@@ -44,6 +44,11 @@ use Psr\Log\LoggerInterface;
  */
 class GrantDecisionServiceTest extends TestCase {
 
+	/**
+	 * The service under test.
+	 *
+	 * @var GrantDecisionService
+	 */
 	private GrantDecisionService $service;
 
 	/**
@@ -53,8 +58,8 @@ class GrantDecisionServiceTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$session = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$core = new GrantService($settings, $logger);
-		$this->service = new GrantDecisionService($settings, $core, $session, $logger);
+		$core = new GrantService(settingsService: $settings, logger: $logger);
+		$this->service = new GrantDecisionService(settingsService: $settings, subsidyService: $core, userSession: $session, logger: $logger);
 	}//end setUp()
 
 	/**

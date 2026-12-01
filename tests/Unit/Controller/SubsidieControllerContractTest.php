@@ -114,14 +114,14 @@ class SubsidieControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->decisionService = $this->createMock(GrantDecisionService::class);
+		$this->decisionService = $this->createMock(originalClassName: GrantDecisionService::class);
 		$this->tussenrapportage = $this->createMock(TussenrapportageService::class);
 		$this->determinationService = $this->createMock(VaststellingService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new SubsidieController(
 			request: $this->request,
-			subsidyService: $this->createMock(GrantService::class),
+			subsidyService: $this->createMock(originalClassName: GrantService::class),
 			decisionService: $this->decisionService,
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->determinationService,
