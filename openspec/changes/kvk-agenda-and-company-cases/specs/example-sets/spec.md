@@ -13,8 +13,8 @@ Dossiq's part of the `kvk` example set MUST declare Sanne Verhoeven's appointmen
 
 ### Requirement: The cases about a company have that company as requester
 
-A case in the `kvk` set about Groenwerk Van Dijk B.V. MUST have the bv as `requester`, and MAY name the filer in
-`initiatorDisplayName`.
+A case in the `kvk` set about Groenwerk Van Dijk B.V. MUST have the bv as `requester`, and its `initiatorDisplayName`
+MUST be the bv's name, as Dossiq's requester projection writes it.
 
 #### Scenario: the bv's company page
 
