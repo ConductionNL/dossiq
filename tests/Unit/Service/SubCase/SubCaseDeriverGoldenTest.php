@@ -12,7 +12,7 @@
  * object, as OpenRegister does.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Deelzaak
+ * @package  OCA\Dossiq\Tests\Unit\Service\SubCase
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -28,9 +28,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Deelzaak;
+namespace OCA\Dossiq\Tests\Unit\Service\SubCase;
 
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Service\Relation\ParentInheritance;
@@ -44,9 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Golden test for SubCaseDeriver::derive().
  *
- * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
- * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseStore
- * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseLink
+ * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
+ * @covers \OCA\Dossiq\Service\SubCase\SubCaseStore
+ * @covers \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */

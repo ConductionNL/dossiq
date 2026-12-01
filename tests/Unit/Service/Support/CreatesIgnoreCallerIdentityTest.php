@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\Conversation\TalkConversationBroker;
 use OCA\Dossiq\Service\ConsultationService;
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\DispositionService;
 use OCA\Dossiq\Service\HearingCalendarService;
@@ -141,10 +141,10 @@ class ObjectNamingStore {
  * @covers \OCA\Dossiq\Service\Subsidie\SubsidieService
  * @covers \OCA\Dossiq\Service\Subsidie\TussenrapportageService
  * @covers \OCA\Dossiq\Service\Subsidie\BewijsstukService
- * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
+ * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @uses \OCA\Dossiq\Service\Support\CallerIdentity
- * @uses \OCA\Dossiq\Service\Deelzaak\SubCaseLink
- * @uses \OCA\Dossiq\Service\Deelzaak\SubCaseStore
+ * @uses \OCA\Dossiq\Service\SubCase\SubCaseLink
+ * @uses \OCA\Dossiq\Service\SubCase\SubCaseStore
  * @uses \OCA\Dossiq\Service\AppointmentBackend\JccBackend
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationRecords
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms

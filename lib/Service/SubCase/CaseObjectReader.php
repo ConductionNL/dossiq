@@ -7,13 +7,13 @@
  * fetching a case or a caseType by id, normalising whatever ObjectService
  * returns into a plain array, and reading the `parentCase` reference out of a
  * case whichever shape OpenRegister rendered it in. Split out of
- * DeelzaakService so that service keeps only the relation logic — listing,
+ * SubCaseService so that service keeps only the relation logic — listing,
  * batch counting, constraint validation and unlinking — while the knowledge of
  * which register/schema a case lives in, and how tolerant a read has to be,
  * lives here and nowhere else.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Deelzaak
+ * @package  OCA\Dossiq\Service\SubCase
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Deelzaak;
+namespace OCA\Dossiq\Service\SubCase;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Service\SettingsService;

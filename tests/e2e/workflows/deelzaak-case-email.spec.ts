@@ -182,7 +182,7 @@ test.describe('Dossiq — deelzaak (sub-case) + case-email', () => {
 		// The parent-of endpoint dereferences the child's `parentCase` field and
 		// returns the PARENT (previously it did a plain find() on the child id and
 		// echoed the child back as its own parent — fixed in
-		// DeelzaakService::getParentCase). Assert it returns the parent, not the
+		// SubCaseService::getParentCase). Assert it returns the parent, not the
 		// child.
 		const parentLookup = await deelzaken(
 			`/${encodeURIComponent(childId)}/parent`,
