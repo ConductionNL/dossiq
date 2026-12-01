@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -92,14 +93,14 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'besluit', 'propertyMapping' => [], 'reverseMapping' => []]
 		);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
 				'valid' => true,
 				'status' => 200,
 				'detail' => '',
 				'enrichedBody' => $body,
 			]
-		);
+		));
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
 			static fn (array $mappedObjects, int $totalCount): array => ['count' => $totalCount, 'results' => $mappedObjects]

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -97,9 +98,9 @@ final class ZrcWritePathTest extends TestCase {
 
 	private function controller(): ZrcController {
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			fn (...$args): array => $this->rule + ['enrichedBody' => $args['body'] ?? $args[3], 'status' => 400]
-		);
+		));
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('validateJwtAuth')->willReturn(null);

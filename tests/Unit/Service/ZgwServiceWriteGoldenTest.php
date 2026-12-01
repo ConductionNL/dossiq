@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -203,9 +204,9 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		);
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (mixed ...$values) use ($world, $trace): array {
-				$names = array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod(ZgwBusinessRulesService::class, 'validate'))->getParameters());
+				$names = ZgwWriteCheckArguments::NAMES;
 				$args = array_combine(array_slice($names, 0, count($values)), $values);
 				$args['objectService'] = (is_object($args['objectService'] ?? null) === true ? 'store' : null);
 				$trace->append(['validate', $args]);
@@ -215,7 +216,7 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 
 				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => array_merge($args['body'], ($world['enrich'] ?? []))];
 			}
-		);
+		));
 
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(

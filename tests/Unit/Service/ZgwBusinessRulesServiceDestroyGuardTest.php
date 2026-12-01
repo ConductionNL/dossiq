@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -69,7 +70,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			}
 		);
 
-		return (new ZgwBusinessRulesService(ztcRules: $ztc, dispatcher: $dispatcher, results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))))->validate(
+		return (new ZgwBusinessRulesService(ztcRules: $ztc, dispatcher: $dispatcher, results: new ZgwRuleResults(logger: $this->createMock(LoggerInterface::class))))->validate(write: ZgwWriteCheckArguments::check(
 			zgwApi: 'catalogi',
 			resource: 'zaaktypen',
 			action: 'destroy',
@@ -77,7 +78,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			existingObject: ['id' => 'ct-1'],
 			objectService: new \stdClass(),
 			mappingConfig: ['sourceRegister' => 'reg']
-		);
+		));
 	}//end destroy()
 
 	/**

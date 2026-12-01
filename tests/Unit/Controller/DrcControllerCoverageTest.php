@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -816,7 +817,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw->method('getRequestBody')->willReturn(['titel' => '']);
 		$ruleResult = ['valid' => false, 'status' => Http::STATUS_BAD_REQUEST, 'detail' => 'titel'];
 		$this->rules->expects($this->once())->method('validate')
-			->with('documenten', 'enkelvoudiginformatieobjecten', 'create', ['titel' => ''], null, $objects, self::MAPPING)
+			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'create', ['titel' => ''], null, $objects, self::MAPPING))
 			->willReturn($ruleResult);
 		$zgw->expects($this->once())->method('buildValidationError')->with($ruleResult)
 			->willReturn(['invalidParams' => [['name' => 'titel']]]);

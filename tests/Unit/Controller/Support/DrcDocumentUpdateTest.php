@@ -23,6 +23,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -157,7 +158,7 @@ class DrcDocumentUpdateTest extends TestCase {
 		$body = ['titel' => 'new', 'lock' => 'abc'];
 		$this->zgwService->method('getRequestBody')->willReturn(value: $body);
 		$this->rules->expects($this->once())->method('validate')
-			->with('documenten', 'enkelvoudiginformatieobjecten', 'partial_update', $body)
+			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'partial_update', $body))
 			->willReturn(value: ['valid' => true, 'enrichedBody' => $body]);
 		$this->zgwService->expects($this->once())->method('publishNotification')
 			->with('documenten', 'enkelvoudiginformatieobjecten', 'https://x/documenten/api/v1/enkelvoudiginformatieobjecten/doc-1', 'update');
