@@ -216,7 +216,8 @@ class DeletionWindowReader {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function marker(object $entity): array {
-		if (method_exists($entity, 'getDeleted') === false) {
+		// ObjectEntity serves getDeleted() through Entity::__call: method_exists() is false for it.
+		if (is_callable([$entity, 'getDeleted']) === false) {
 			return [];
 		}
 

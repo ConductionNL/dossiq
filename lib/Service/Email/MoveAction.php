@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use Psr\Log\LoggerInterface;
 
@@ -44,11 +45,6 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class MoveAction implements MoveActionInterface {
 
@@ -140,16 +136,13 @@ class MoveAction implements MoveActionInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function recordMove(InboundMessage $message, array $entry): string {
+		// No results are recorded as `unavailable` by the log itself, never as a pass.
 		['note' => $note, 'reason' => $reason] = $entry;
-		$recorded = $entry['results'];
-		if ($recorded === []) {
-			$recorded = AuthenticationVerdict::unknown();
-		}
 
 		return $this->log->record(
 			message: $message,
-			verdict: FilterVerdict::accept(filterName: self::NAME, reason: $note),
-			results: $recorded,
+			verdict: new FilterVerdict(outcome: FilterOutcome::ACCEPT, filterName: self::NAME, reason: $note),
+			results: $entry['results'],
 			outcome: IntakeLog::OUTCOME_MOVED,
 			reason: $reason
 		);

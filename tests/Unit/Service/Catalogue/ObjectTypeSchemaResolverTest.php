@@ -181,10 +181,20 @@ class ObjectTypeSchemaResolverTest extends TestCase {
 					}
 
 					/**
-					 * @return int The schema id.
+					 * The schema id through `__call`, as OpenRegister's Schema
+					 * (Nextcloud's Entity) serves it: method_exists() cannot see it.
+					 *
+					 * @param string       $name      The method called.
+					 * @param array<mixed> $arguments Its arguments.
+					 *
+					 * @return int|null The schema id.
 					 */
-					public function getId(): int {
-						return 17;
+					public function __call(string $name, array $arguments): ?int {
+						if ($name === 'getId') {
+							return 17;
+						}
+
+						return null;
 					}
 
 					/**

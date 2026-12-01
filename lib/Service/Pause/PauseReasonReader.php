@@ -48,11 +48,6 @@ use OCA\Dossiq\Service\TermDeclarationReader;
  * The reasons a case type allows a term to be suspended for (REQ-TERM-011).
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see PauseReason} is a vocabulary:
- * constants and pure functions over an array, with no state and nothing to
- * inject. Making it an instance would add a constructor dependency to every
- * class that names a category, to hide a `::` behind a `->`.
  */
 class PauseReasonReader implements PauseReasonReaderInterface {
 	use SearchesObjects;
@@ -103,7 +98,7 @@ class PauseReasonReader implements PauseReasonReaderInterface {
 				continue;
 			}
 
-			$reason = PauseReason::normalise(row: $declared);
+			$reason = (new PauseReason())->normalise(row: $declared);
 			if ($reason['key'] === '') {
 				// A reason with no key cannot be stored on a pause, so it can
 				// never be the reason in force. Offering it in a picker would

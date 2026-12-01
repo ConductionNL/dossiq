@@ -39,8 +39,8 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReasonKeepsAPositiveWholeNumberOfDefaultDays(): void {
-		$this->assertSame(expected: 28, actual: PauseReason::normalise(row: ['key' => 'k', 'name' => 'N', 'defaultDays' => 28])['defaultDays']);
-		$this->assertSame(expected: 14, actual: PauseReason::normalise(row: ['key' => 'k', 'name' => 'N', 'defaultDays' => '14'])['defaultDays']);
+		$this->assertSame(expected: 28, actual: (new PauseReason())->normalise(row: ['key' => 'k', 'name' => 'N', 'defaultDays' => 28])['defaultDays']);
+		$this->assertSame(expected: 14, actual: (new PauseReason())->normalise(row: ['key' => 'k', 'name' => 'N', 'defaultDays' => '14'])['defaultDays']);
 	}
 
 	/**
@@ -50,7 +50,7 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	 */
 	public function testNoDefaultReadsAsNull(): void {
 		foreach ([[], ['defaultDays' => 0], ['defaultDays' => -3], ['defaultDays' => 'soon']] as $extra) {
-			$this->assertNull(actual: PauseReason::normalise(row: ['key' => 'k', 'name' => 'N'] + $extra)['defaultDays']);
+			$this->assertNull(actual: (new PauseReason())->normalise(row: ['key' => 'k', 'name' => 'N'] + $extra)['defaultDays']);
 		}
 	}
 
@@ -62,8 +62,8 @@ class PauseReasonDefaultDaysTest extends TestCase {
 	public function testThePickerIsOfferedTheDefault(): void {
 		$reader = $this->createMock(originalClassName: PauseReasonReader::class);
 		$reader->method('forCase')->willReturn([
-			PauseReason::normalise(row: ['key' => 'machtiging', 'name' => 'Machtiging', 'legalBasis' => 'Awb 4:5', 'defaultDays' => 28]),
-			PauseReason::normalise(row: ['key' => 'advies', 'name' => 'Advies', 'legalBasis' => 'Awb 4:15']),
+			(new PauseReason())->normalise(row: ['key' => 'machtiging', 'name' => 'Machtiging', 'legalBasis' => 'Awb 4:5', 'defaultDays' => 28]),
+			(new PauseReason())->normalise(row: ['key' => 'advies', 'name' => 'Advies', 'legalBasis' => 'Awb 4:15']),
 		]);
 		$service = new DeadlinePauseService(termService: $this->createMock(originalClassName: TermijnService::class), reasons: $reader);
 

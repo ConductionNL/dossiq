@@ -54,23 +54,23 @@ class AuthenticationResultTest extends TestCase {
 	 */
 	#[DataProvider('tokens')]
 	public function testFromToken(string $raw, string $expected): void {
-		self::assertSame($expected, AuthenticationResult::fromToken(raw: $raw));
+		self::assertSame(expected: $expected, actual: (new AuthenticationResult())->fromToken(raw: $raw));
 	}//end testFromToken()
 
 	public function testIsKnownAcceptsOnlyTheFourResultsExactly(): void {
 		foreach (AuthenticationResult::ALL as $value) {
-			self::assertTrue(AuthenticationResult::isKnown(value: $value), $value);
+			self::assertTrue(condition: (new AuthenticationResult())->isKnown(value: $value), message: $value);
 		}
 
-		self::assertFalse(AuthenticationResult::isKnown(value: 'softfail'));
-		self::assertFalse(AuthenticationResult::isKnown(value: 'PASS'));
+		self::assertFalse(condition: (new AuthenticationResult())->isKnown(value: 'softfail'));
+		self::assertFalse(condition: (new AuthenticationResult())->isKnown(value: 'PASS'));
 		self::assertSame(['pass', 'fail', 'none', 'unavailable'], AuthenticationResult::ALL);
 	}//end testIsKnownAcceptsOnlyTheFourResultsExactly()
 
 	public function testOnlyFailIsAFailure(): void {
-		self::assertTrue(AuthenticationResult::isFailure(value: AuthenticationResult::FAIL));
-		self::assertFalse(AuthenticationResult::isFailure(value: AuthenticationResult::UNAVAILABLE));
-		self::assertFalse(AuthenticationResult::isFailure(value: AuthenticationResult::NONE));
-		self::assertFalse(AuthenticationResult::isFailure(value: 'softfail'));
+		self::assertTrue(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::FAIL));
+		self::assertFalse(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::UNAVAILABLE));
+		self::assertFalse(condition: (new AuthenticationResult())->isFailure(value: AuthenticationResult::NONE));
+		self::assertFalse(condition: (new AuthenticationResult())->isFailure(value: 'softfail'));
 	}//end testOnlyFailIsAFailure()
 }//end class

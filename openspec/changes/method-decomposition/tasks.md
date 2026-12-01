@@ -3324,6 +3324,41 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zc1 `ZrcController` CouplingBetweenObjects (its last class-level suppression; coupling 21 against phpmd's 13).
+        The controller built ten collaborators itself (body checks, related cases, case read access, document links,
+        zaak delete, update path, destroy path, create checks, create path, create effects). They are now built in two
+        bundles the controller builds on first use: `Controller/Support/ZrcCaseParts` (the parts that read or check
+        one zaak, and the 403 permission_denied answer they share, written once in `ZrcPermissionDenied`) and
+        `Controller/Support/ZrcWriteParts` (the create, update/patch and delete paths, built on the same case parts,
+        and the ZRC scope check the create checks and the delete route share). Every collaborator is still built once per controller with the same arguments, the
+        related cases and document links stay one instance per controller, and the constructor is unchanged.
+        ZrcController's coupling drops under 13, so its CouplingBetweenObjects suppression is gone; phpmd (both
+        rulesets) reports nothing on the controller or the three new classes; gate-122 (units) adds nothing.
+        `.debt-baseline.json` phpmd.suppressWarnings 140 to 139. The suites that reached a part through the
+        controller now reach it through its bundle (`ZrcControllerPartsTest`, `ZrcControllerCoverageTest`,
+        `ZrcCaseListsTest`, `ZrcCreateGuardsTest`, `ZrcRelatedCasesTest`); `tests/Unit/Controller` (2,860+) green.
+        Own tests: `ZrcControllerPartsTest` (+2: each bundle built once, the write paths stand on the controller's case
+        parts, the destroy path shares the document links) and `ZrcWritePartsTest` (scope held passes, missing scope
+        answers 403 permission_denied).
+  - [x] 8zu1 Four findings development reported without a suppression (TASK-VERIFY-006), outside the contract
+        interfaces' LongClassName (4, left: renaming a kernel contract is a rename across the app, not a cleanup).
+        StaticAccess (1): `Settings/SchemaAnnotationReconciler::writeElevated()` called OpenRegister's
+        `SystemOperationContext::run()` with no suppression, and `Gdpr/DataSubjectRequestCase::savePlatformFields()` held a
+        second copy of the same class_exists-then-run under one. Both now run their write through the new
+        `Support/SystemOperation::run()`, the one place dossiq calls the static entry point (its suppression moved there
+        from DataSubjectRequestCase). The reconciler still catches and logs a failed write and answers 0; the helper
+        catches nothing. BooleanArgumentFlag (3): the `= false` default on `$wooCase`
+        (`FilinqRedactionClient::anonymize()`) is gone, so a caller says which it is; `Redaction/FilinqRedaction` already
+        did, the tests now pass `false` where they relied on the default. The two `$isPrivileged` flags on
+        `CallbackServiceInterface`/`Kcc/CallbackService` `cancel()`/`list()` left development meanwhile through the
+        `KccCaller` value (taken as development has it when this slice merged). Suppressions: 2 to 1. phpmd: zero
+        findings on the four touched lib files under both rulesets.
+        Characterisation, green on the old code first and unchanged after but for the named flag:
+        `DataSubjectRequestPlatformFieldsTest` (inside and outside the context), `SchemaAnnotationReconcilerTest` and
+        `...ShapesTest`, `FilinqRedactionClientTest`, `tests/Unit/Service/Redaction` (65), `tests/Unit/Service/Kcc`
+        (147), `KccContactControllerContractTest`, `KccContactMomentCrudTest`; `tests/Unit/Architecture` (116) green.
+        Own test: `tests/Unit/Service/Support/SystemOperationTest` (3: inside the context once, plainly without it, a
+        failure reaches the caller either way).
   - [x] 8zv1 `AanvullingsverzoekService` (1, unsuppressed: ExcessiveClassComplexity 54 against 50; it was 50 after 8cl and
         grew back with `caseRowOf()`). The task a request raises in the resident's portal (decision 169) is its own
         concern: raising it with the question (what is missing, on which case, by when), remembering it on the request,
@@ -3392,3 +3427,72 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `FilledValueTest`, `JsonPreferenceTest`, `CanonicalValueTest`, `StatusPublicLabelsTest` (now through an
         instance) and the suites of the callers (48 files, 317 tests). `StatelessReadersTest` now also holds these four
         to no static method.
+  - [x] 8bf1 Two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8zu1 does for
+        `$isPrivileged` and `$wooCase`): `loadConfiguration(bool $force)` on `SettingsServiceInterface`,
+        `SettingsService` and `Settings/ConfigurationImport`, and `Subsidie/StaatssteunClassifier::classify()`, whose
+        `$isDaeb` (and the `$agvvArtikel` before it, which may not stay optional ahead of a required parameter) every
+        caller now passes. The production callers already named both forced reloads (`SettingsController`,
+        `Support/RegisterInstall`) and the state-aid call (`BeschikkingService::stateAidCategoryFor()`); the two repair
+        steps (`InitializeSettings`, `InstallShippedPackages`) now say `force: false`, so a plain call can no longer hide
+        a forced import. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 140 (development measured
+        144 against a baseline of 143), `.debt-baseline.json` `phpmd.suppressWarnings` to 140; its other metrics are
+        left as they stand. phpmd: no finding on the six files under both rulesets. Characterisation, green on the old
+        code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
+        settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
+        to `force: false`; `InstallShippedPackagesTest` already did.
+  - [x] 8ml1 The inbound-mail value objects are built and read without static calls (11 class-level StaticAccess
+        suppressions). `Email/Filters/FilterVerdict` loses its five named constructors (`pass()`, `reject()`,
+        `quarantine()`, `forward()`, `accept()`): every caller writes `new FilterVerdict(outcome: FilterOutcome::...)`
+        with named arguments, which the constructor already guarded, so a verdict is no more half-buildable than
+        before. `FilterOutcome::isDecisive()` and `AuthenticationResult::fromToken()`/`isKnown()`/`isFailure()` are
+        instance methods called as `(new X())->...`, as in 8gv; their constants stay. The suppressions of the six
+        filters (AutoReply, BlockedSender, BounceNotification, Junk, OutOfOffice, OwnNotificationLoop), `FilterVerdict`,
+        `AuthenticationVerdict`, `IntakePolicy`, `ThreadingCheck` and `Controller/Support/IntakeFilingActs` are gone;
+        the five left in `Email/` cover `InboundMessage::fromRow()`/`addressIn()` and `AuthenticationVerdict::unknown()`
+        only, and their text no longer names `FilterVerdict`. No behaviour change. StaticAccess findings under the
+        suppressions 140 to 113; `@SuppressWarnings(PHPMD.*)` in `lib/` 139 to 128, `.debt-baseline.json` with it.
+        Characterisation, green on the old code and unchanged after but for how a verdict is built: the email, controller
+        and support suites (4057 tests: `FilterPipelineOrderTest`, `FilterVerdictTest`, `FilterOutcomeTest`,
+        `AuthenticationResultTest`, `AuthenticationVerdictTest`, `InboundMailIntake*Test`, `ScreenedMessageTest`, ...).
+        `StatelessReadersTest` now also holds `AuthenticationResult`, `FilterOutcome` and `FilterVerdict` to no static
+        method.
+  - [x] 8ml2 The last static calls on the inbound-mail values (8 class-level StaticAccess suppressions, after 8ml1).
+        `InboundMessage::fromRow()` becomes the stateless reader `Email/InboundMessageRow::message()` (with the row's
+        header lower-casing), `InboundMessage::addressIn()` becomes `Email/MailAddress::bare()`, which
+        `InboundMessage::senderAddress()` now calls, and `AuthenticationVerdict::unknown()` becomes the constant
+        `AuthenticationVerdict::UNKNOWN`. `BounceAction` and `MoveAction` no longer turn empty results into the
+        unknown set before logging: `IntakeLog` already writes every missing result as `unavailable`
+        (`IntakeLogGoldenTest::testMissingResultsAreWrittenAsUnavailable` pins it for `[]`), so the stored entry is
+        the same and neither class couples to `AuthenticationVerdict` (BounceAction stays at 13 with `MailAddress`).
+        `InboundMailIntake` reads the unknown threading result as `AuthenticationVerdict::UNKNOWN['threading']`, so it
+        stays at 13 with `InboundMessageRow`. Gone: the suppressions of `BounceAction`, `MoveAction`, `IntakeLog`,
+        `InboundMailIntake`, `SenderBlocklist` and `Controller/Support/ForwardActs`, `IntakeEntries`, `IntakeLogView`;
+        `lib/Service/Email` and `lib/Controller/Support` have no StaticAccess suppression on the mail path left.
+        No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 128 to 120, `.debt-baseline.json` with it. phpmd:
+        no finding on `lib/Service/Email` and `lib/Controller/Support`. Characterisation, green before and after: the
+        email, controller and support suites (4057 tests). Own tests: `MailAddressTest` (2), `InboundMessageRowTest`
+        (2); `StatelessReadersTest` holds both to no static method.
+  - [x] 8sr1 Three more stateless readers are instances and the indeterminate refusal is built with `new` (9 StaticAccess
+        suppressions: 7 class-level, 2 method-level). `Pause/PauseReason` (`normalise()`, `chases()`),
+        `Woo/WooPublicationSummary::forTitle()` and `CaseType/ApprovalGateDeclaration` (`declaredOn()`, `gateFor()`,
+        `referenceFor()`, `withReference()`) lose their static methods and their private constructors; every caller
+        writes `(new X())->...`, as in 8gv, so no class gains a dependency. `RefusedException::indeterminate()` is gone:
+        its four callers write `new RefusedException(..., status: RefusedException::STATUS_INDETERMINATE)`, as
+        `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
+        `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
+        `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
+        `RewriteWooPublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
+        `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
+        the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
+        main). `StatelessReadersTest` now also holds the three readers to no static method.
+  - [x] 8sr2 Two more stateless readers are instances (3 method-level StaticAccess suppressions).
+        `Middleware/Support/ApiPathAliases` (`isDeprecated()`, `successorOf()`, `withVersionedAliases()`,
+        `isApiFallback()` and its private helpers) and `Registrar/ConfiguredAdapter::resolve()` (and its helpers) have no
+        static method left; `ApiContractMiddleware`, `SubstitutableAdapterRegistrar` (twice) and `appinfo/routes.php`
+        call them as `(new X())->...`, as in 8gv. Their constants stay (`DEPRECATED_SINCE`, `WITHOUT_SUCCESSOR`).
+        `StepConfigValidator` is left static on purpose: `process-step-configuration` REQ-001 names a static
+        `validate()` as its contract, so its suppression on `StepConfigCheck::errorsFor()` stays until that spec is
+        amended. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 111 to 108, `.debt-baseline.json` with it.
+        phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
+        `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
+        `StatelessReadersTest` now also holds both to no static method.

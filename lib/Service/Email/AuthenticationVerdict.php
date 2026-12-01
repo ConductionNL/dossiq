@@ -52,11 +52,6 @@ namespace OCA\Dossiq\Service\Email;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class AuthenticationVerdict {
 
@@ -64,6 +59,21 @@ class AuthenticationVerdict {
 	 * The header the receiving server writes its verdicts into.
 	 */
 	public const HEADER = 'authentication-results';
+
+	/**
+	 * The results with nothing known about them, for a message we cannot read.
+	 *
+	 * Published rather than assembled at each call site, because the one thing
+	 * every caller must not do is invent a `pass`.
+	 *
+	 * @var array{spf: string, dkim: string, dmarc: string, threading: string}
+	 */
+	public const UNKNOWN = [
+		'spf' => AuthenticationResult::UNAVAILABLE,
+		'dkim' => AuthenticationResult::UNAVAILABLE,
+		'dmarc' => AuthenticationResult::UNAVAILABLE,
+		'threading' => AuthenticationResult::UNAVAILABLE,
+	];
 
 	/**
 	 * Constructor.
@@ -110,32 +120,13 @@ class AuthenticationVerdict {
 	 */
 	public function hasFailure(array $results): bool {
 		foreach ($results as $result) {
-			if (AuthenticationResult::isFailure(value: $result) === true) {
+			if ((new AuthenticationResult())->isFailure(value: $result) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasFailure()
-
-	/**
-	 * The results with nothing known about them, for a message we cannot read.
-	 *
-	 * Published rather than assembled at each call site, because the one thing
-	 * every caller must not do is invent a `pass`.
-	 *
-	 * @return array{spf: string, dkim: string, dmarc: string, threading: string} The results.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	public static function unknown(): array {
-		return [
-			'spf' => AuthenticationResult::UNAVAILABLE,
-			'dkim' => AuthenticationResult::UNAVAILABLE,
-			'dmarc' => AuthenticationResult::UNAVAILABLE,
-			'threading' => AuthenticationResult::UNAVAILABLE,
-		];
-	}//end unknown()
 
 	/**
 	 * The topmost `Authentication-Results` value, which is the receiving one.
@@ -181,6 +172,6 @@ class AuthenticationVerdict {
 			return AuthenticationResult::UNAVAILABLE;
 		}
 
-		return AuthenticationResult::fromToken(raw: $matches[1]);
+		return (new AuthenticationResult())->fromToken(raw: $matches[1]);
 	}//end methodResult()
 }//end class

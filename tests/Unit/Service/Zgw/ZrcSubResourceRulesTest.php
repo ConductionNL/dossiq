@@ -90,6 +90,28 @@ class ZrcSubResourceRulesTest extends TestCase {
 	}//end testTheTypeIsReadFromItsOwnSchema()
 
 	/**
+	 * A ZGW request names its zaak `zaak` (zrc-016..020): the check runs for that body, as for one in the stored names.
+	 *
+	 * @param string $rule      The rule method.
+	 * @param string $field     The body field naming the type.
+	 * @param string $schemaKey The config key of the type's schema.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('rules')]
+	public function testAZgwBodyNamesItsZaakZaak(string $rule, string $field, string $schemaKey): void {
+		$body  = ['zaak' => 'http://example.com/zaken/' . self::ZAAK, $field => 'http://example.com/types/' . self::TYPE];
+		$zaak  = [self::ZAAK . '@schema:case_schema' => ['caseType' => 'http://example.com/zaaktypen/' . self::ZAAKTYPE]];
+		$types = [self::TYPE . '@schema:' . $schemaKey => ['caseType' => self::OTHER]];
+		$rules = $this->ruleGroup(class: ZrcSubResourceRules::class, objects: $zaak + $types);
+
+		$refused = $rules->{$rule}($body);
+
+		$this->assertFalse(condition: $refused['valid']);
+		$this->assertSame(expected: "Het {$field} hoort niet bij het zaaktype van de zaak.", actual: $refused['detail']);
+	}//end testAZgwBodyNamesItsZaakZaak()
+
+	/**
 	 * Without both a zaak and a type there is nothing to compare, and nothing is looked up.
 	 *
 	 * @param string $rule The rule method.

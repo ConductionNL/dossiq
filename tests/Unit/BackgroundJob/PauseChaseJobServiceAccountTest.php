@@ -600,7 +600,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reason(): array {
-		return PauseReason::normalise(
+		return (new PauseReason())->normalise(
 			row: [
 				'key' => 'aanvulling-aanvrager',
 				'name' => 'Aanvulling gevraagd',

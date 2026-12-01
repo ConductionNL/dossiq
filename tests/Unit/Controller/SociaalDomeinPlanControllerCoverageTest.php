@@ -239,7 +239,7 @@ final class SociaalDomeinPlanControllerCoverageTest extends TestCase {
 	 */
 	public function testPlanTranslatesARefusal(): void {
 		$this->planAccess->method('planRead')->willThrowException(
-			RefusedException::indeterminate(rule: 'register-unreadable', sentence: 'The register could not be read.')
+			new RefusedException(rule: 'register-unreadable', sentence: 'The register could not be read.', status: RefusedException::STATUS_INDETERMINATE)
 		);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'SociaalDomeinPlanController: case-plan could not be answered',

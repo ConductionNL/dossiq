@@ -40,11 +40,6 @@ use OCA\Dossiq\Service\Email\InboundMessage;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
  */
 class AutoReplyFilter implements InboundMailFilter {
 
@@ -95,7 +90,7 @@ class AutoReplyFilter implements InboundMailFilter {
 		return $this->autoSubmittedVerdict(message: $message)
 			?? $this->precedenceVerdict(message: $message)
 			?? $this->autoHeaderVerdict(message: $message)
-			?? FilterVerdict::pass(filterName: self::NAME);
+			?? new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 	}//end decide()
 
 	/**
@@ -108,7 +103,8 @@ class AutoReplyFilter implements InboundMailFilter {
 	private function autoSubmittedVerdict(InboundMessage $message): FilterVerdict|null {
 		$autoSubmitted = strtolower(trim($message->header(name: 'auto-submitted')));
 		if ($autoSubmitted !== '' && str_starts_with($autoSubmitted, 'no') === false) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message declares Auto-Submitted: ' . $autoSubmitted . ', so a machine sent it.'
 			);
@@ -127,7 +123,8 @@ class AutoReplyFilter implements InboundMailFilter {
 	private function precedenceVerdict(InboundMessage $message): FilterVerdict|null {
 		$precedence = strtolower(trim($message->header(name: 'precedence')));
 		if (in_array($precedence, self::BULK_PRECEDENCE, true) === true) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message declares Precedence: ' . $precedence . ', so it is bulk rather than addressed to us.'
 			);
@@ -146,7 +143,8 @@ class AutoReplyFilter implements InboundMailFilter {
 	private function autoHeaderVerdict(InboundMessage $message): FilterVerdict|null {
 		foreach (['x-autoreply', 'x-autorespond', 'x-auto-response-suppress'] as $header) {
 			if ($message->hasHeader(name: $header) === true) {
-				return FilterVerdict::reject(
+				return new FilterVerdict(
+					outcome: FilterOutcome::REJECT,
 					filterName: self::NAME,
 					reason: 'The message carries ' . $header . ', which only automatic mail sets.'
 				);

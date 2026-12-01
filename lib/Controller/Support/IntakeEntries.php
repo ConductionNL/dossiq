@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
+use OCA\Dossiq\Service\Email\InboundMessageRow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
@@ -36,11 +37,6 @@ use Throwable;
 /**
  * Reads and amends intake log entries for the caller the intake role admits, and
  * refuses a case that caller may not read.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`), which hold no state and exist so a caller cannot
- *  build a half-built value.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
@@ -164,7 +160,7 @@ class IntakeEntries {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function messageOf(array $entry): InboundMessage {
-		$message = InboundMessage::fromRow(
+		$message = (new InboundMessageRow())->message(
 			row: [
 				'accountId' => (int)($entry['accountId'] ?? 0),
 				'mailbox' => (string)($entry['mailbox'] ?? ''),

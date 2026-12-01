@@ -130,8 +130,6 @@ class SubstitutableAdapterRegistrar {
 	 *
 	 * @return BerichtenboxAdapterInterface The adapter.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConfiguredAdapter is a stateless resolver, used at the composition root.
-	 *
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
 	 */
 	private static function berichtenboxAdapter(ContainerInterface $container): BerichtenboxAdapterInterface {
@@ -150,7 +148,7 @@ class SubstitutableAdapterRegistrar {
 		// forgetting.
 		self::resolveBerichtenboxAlias(container: $container);
 
-		return ConfiguredAdapter::resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $container,
 			configKey: self::BERICHTENBOX_CONFIG_KEY,
 			interface: BerichtenboxAdapterInterface::class,
@@ -171,14 +169,12 @@ class SubstitutableAdapterRegistrar {
 	 *
 	 * @return TemplateEngineAdapterInterface The adapter.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConfiguredAdapter is a stateless resolver, used at the composition root.
-	 *
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
 	 */
 	private static function templateAdapter(ContainerInterface $container): TemplateEngineAdapterInterface {
 		$l10n = $container->get(IL10N::class);
 
-		return ConfiguredAdapter::resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $container,
 			configKey: self::TEMPLATE_CONFIG_KEY,
 			interface: TemplateEngineAdapterInterface::class,

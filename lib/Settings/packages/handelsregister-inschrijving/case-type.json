@@ -40,6 +40,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "deadlineRule": {
         "opensAt": {
           "anchor": "datumIngang",
@@ -132,6 +133,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "deadlineRule": {
         "opensAt": {
           "anchor": "datumIngang",
@@ -224,6 +226,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "transitionActions": [
         {
           "id": "ask-supplement",
@@ -302,6 +305,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "transitionActions": [
         {
           "id": "ask-supplement",
@@ -380,6 +384,7 @@
         "label": "Bezwaar registreren",
         "description": "Pas na een bekendgemaakt besluit. Maakt een bezwaarzaak die aan deze zaak hangt."
       },
+      "stepProgress": true,
       "transitionActions": [
         {
           "id": "ask-supplement",
