@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BeschikkingTools
+ * Contract of DecisionDocumentTools
  *
- * The public surface of BeschikkingTools that other components call, so they depend
+ * The public surface of DecisionDocumentTools that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of BeschikkingTools.
+ * Contract of DecisionDocumentTools.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BeschikkingToolsInterface {
+interface DecisionDocumentToolsInterface {
 
 
 }//end interface

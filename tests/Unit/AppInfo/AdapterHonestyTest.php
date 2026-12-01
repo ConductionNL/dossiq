@@ -6,7 +6,7 @@
  * WHAT THIS SPEC IS GUARDING, because none of it fails loudly on its own.
  * Two seams in dossiq ship a mock, and both used to say nothing about it.
  * `BerichtenboxService::getAdapter()` built `MockAdapter` inline behind the
- * comment "For MVP, always use mock adapter", and `BeschikkingAdapterRegistrar`
+ * comment "For MVP, always use mock adapter", and `DecisionDocumentAdapterRegistrar`
  * aliased the template engine onto its mock unconditionally. Neither failed.
  * Both SUCCEEDED: a send returned a message id, a render returned a document,
  * and nothing left the instance. A working-looking channel that delivers

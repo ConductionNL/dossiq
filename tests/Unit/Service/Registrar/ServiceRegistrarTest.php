@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Repair\RepairPortRegistrar
  * @uses \OCA\Dossiq\Service\ContractBindings
  * @uses \OCA\Dossiq\Service\Registrar\AppHostRegistrar
- * @uses \OCA\Dossiq\Service\Registrar\BeschikkingAdapterRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\BrkRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar

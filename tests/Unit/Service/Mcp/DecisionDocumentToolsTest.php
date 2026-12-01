@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\Mcp\BeschikkingTools;
+use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The agent drafts; it never approves, signs or sends (design D3).
  */
-class BeschikkingToolsTest extends TestCase {
+class DecisionDocumentToolsTest extends TestCase {
 
 	private IUserSession&MockObject $session;
 
@@ -43,13 +43,13 @@ class BeschikkingToolsTest extends TestCase {
 
 	private BeschikkingService&MockObject $decisions;
 
-	private BeschikkingTools $tools;
+	private DecisionDocumentTools $tools;
 
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->guard = $this->createMock(CaseAccessGuard::class);
 		$this->decisions = $this->createMock(BeschikkingService::class);
-		$this->tools = new BeschikkingTools(
+		$this->tools = new DecisionDocumentTools(
 			userSession: $this->session,
 			caseAccess: $this->guard,
 			decisions: $this->decisions,
@@ -106,7 +106,7 @@ class BeschikkingToolsTest extends TestCase {
 	}//end testAComposeRefusalIsAnEnvelope()
 
 	public function testTheToolClassOffersNoApproveSignOrSend(): void {
-		$methods = array_map(static fn ($m) => strtolower($m->getName()), (new ReflectionClass(BeschikkingTools::class))->getMethods());
+		$methods = array_map(static fn ($m) => strtolower($m->getName()), (new ReflectionClass(DecisionDocumentTools::class))->getMethods());
 
 		foreach (['akkoord', 'onderteken', 'verzend', 'approve', 'sign', 'send'] as $forbidden) {
 			foreach ($methods as $method) {

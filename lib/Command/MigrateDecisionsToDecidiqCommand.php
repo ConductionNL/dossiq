@@ -38,7 +38,7 @@ use Throwable;
  *
  * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
  */
-class MigrateBesluitenToDecidiqCommand extends Command {
+class MigrateDecisionsToDecidiqCommand extends Command {
 
 	/**
 	 * Wire the command against the migration service.

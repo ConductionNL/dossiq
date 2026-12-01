@@ -1231,7 +1231,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
     <commands>
         <command>OCA\Dossiq\Command\AdoptShippedFlowsCommand</command>
-        <command>OCA\Dossiq\Command\VerifyWooDeliveredSetCommand</command>
+        <command>OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand</command>
         <command>OCA\Dossiq\Command\BackfillLegalHoldsCommand</command>
         <command>OCA\Dossiq\Command\InstallPackageCommand</command>
         <command>OCA\Dossiq\Command\MigrateCaseTeamsCommand</command>
@@ -1241,7 +1241,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Dossiq\Command\MigrateTenantsCommand</command>
         <command>OCA\Dossiq\Command\ImportCaseRecordsCommand</command>
         <command>OCA\Dossiq\Command\MigratePartnersCommand</command>
-        <command>OCA\Dossiq\Command\MigrateBesluitenToDecidiqCommand</command>
+        <command>OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand</command>
         <command>OCA\Dossiq\Command\MigrateCasePlansCommand</command>
         <command>OCA\Dossiq\Command\SeedDemoCaseloadCommand</command>
         <command>OCA\Dossiq\Command\DrainIntakeObjectsCommand</command>

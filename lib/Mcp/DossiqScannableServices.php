@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Mcp;
 
 use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\Mcp\AppointmentTools;
-use OCA\Dossiq\Service\Mcp\BeschikkingTools;
+use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCA\Dossiq\Service\Mcp\CaseTools;
 use OCA\Dossiq\Service\Mcp\IntakeTools;
 use OCA\Dossiq\Service\Mcp\ReportingTools;
@@ -67,7 +67,7 @@ class DossiqScannableServices implements IMcpScannableServices {
 		ComplaintService::class,
 		TermTools::class,
 		AppointmentTools::class,
-		BeschikkingTools::class,
+		DecisionDocumentTools::class,
 		IntakeTools::class,
 		TaskTools::class,
 	];

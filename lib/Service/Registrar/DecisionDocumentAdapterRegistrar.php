@@ -44,7 +44,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
  */
-class BeschikkingAdapterRegistrar {
+class DecisionDocumentAdapterRegistrar {
 
 	/**
 	 * Register the beschikking cross-app integration adapters.
