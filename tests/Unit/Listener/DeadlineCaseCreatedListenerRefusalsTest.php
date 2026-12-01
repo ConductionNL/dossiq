@@ -26,7 +26,7 @@ use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,9 +42,9 @@ class DeadlineCaseCreatedListenerRefusalsTest extends TestCase {
 	/**
 	 * Mock term service.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService&MockObject $terms;
+	private TermService&MockObject $terms;
 
 	/**
 	 * Mock case terms service.
@@ -68,7 +68,7 @@ class DeadlineCaseCreatedListenerRefusalsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->caseTerms = $this->createMock(CaseTermsService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 

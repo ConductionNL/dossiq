@@ -6,9 +6,9 @@
  * The transport behind every term notice: the ontvangstbevestiging, the
  * request for more information, the reminder while a term waits on the
  * applicant, the extension, the doorzending and the rest of
- * {@see \OCA\Dossiq\Service\TermijnNotificationService::TEMPLATES}.
+ * {@see \OCA\Dossiq\Service\TermNotificationService::TEMPLATES}.
  *
- * 🔴 WHAT WAS HERE BEFORE SENT NOTHING. TermijnNotificationService handed each
+ * 🔴 WHAT WAS HERE BEFORE SENT NOTHING. TermNotificationService handed each
  * notice to BerichtenboxRoutingService::routeToBerichtenbox(), which resolved a
  * channel, logged "beschikking gerouteerd" and returned a message id derived
  * from a hash (dossiq opt-out-before-send design, section 7). Every caller

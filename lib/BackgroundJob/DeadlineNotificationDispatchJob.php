@@ -7,7 +7,7 @@
  * notification (ontvangstbevestiging / extension / ingebrekestelling-
  * receipt / dwangsom-payment) outside the request thread, so SMTP /
  * berichtenbox-router failures never block burger-facing flows. The
- * synchronous {@see TermijnNotificationService::sendTermijnNotification}
+ * synchronous {@see TermNotificationService::sendTermijnNotification}
  * remains the canonical render path; this job re-enters it from the
  * NC background-job runner.
  *
@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
-use OCA\Dossiq\Kernel\Contracts\TermijnNotificationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -49,12 +49,12 @@ class DeadlineNotificationDispatchJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time Time factory.
-	 * @param TermijnNotificationServiceInterface $notificationService Notification service.
+	 * @param TermNotificationServiceInterface $notificationService Notification service.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly TermijnNotificationServiceInterface $notificationService,
+		private readonly TermNotificationServiceInterface $notificationService,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);

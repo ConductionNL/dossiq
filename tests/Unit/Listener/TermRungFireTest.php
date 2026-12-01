@@ -1,7 +1,7 @@
 <?php
 
 /**
- * TermijnRungFire unit tests.
+ * TermRungFire unit tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Listener
@@ -20,15 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\TermijnRungFire;
+use OCA\Dossiq\Listener\TermRungFire;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for TermijnRungFire.
+ * Tests for TermRungFire.
  *
- * @covers \OCA\Dossiq\Listener\TermijnRungFire
+ * @covers \OCA\Dossiq\Listener\TermRungFire
  */
-class TermijnRungFireTest extends TestCase {
+class TermRungFireTest extends TestCase {
 
 	/**
 	 * Every property reads back what the constructor was given.
@@ -36,7 +36,7 @@ class TermijnRungFireTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertiesReadBack(): void {
-		$value = new TermijnRungFire(
+		$value = new TermRungFire(
 			rungKey: 'preBreach:5:businessDays',
 			instance: ['status' => 'running'],
 			instanceId: 'instance-1'

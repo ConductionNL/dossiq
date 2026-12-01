@@ -30,8 +30,8 @@ namespace OCA\Dossiq\Woo;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Service\TermKind;
 use Throwable;
@@ -47,12 +47,12 @@ class WooReceivedTerm {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface     $settingsService Resolves OpenRegister's term engine.
-	 * @param TermijnServiceInterface|null $terms           The term instances of a case.
+	 * @param TermServiceInterface|null $terms           The term instances of a case.
 	 * @param CaseTimelineInterface|null   $timeline        Where a term that did not start is noted.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly ?TermijnServiceInterface $terms = null,
+		private readonly ?TermServiceInterface $terms = null,
 		private readonly ?CaseTimelineInterface $timeline = null,
 	) {
 	}//end __construct()
@@ -69,7 +69,7 @@ class WooReceivedTerm {
 			return false;
 		}
 
-		return $this->settingsService->getOpenRegisterClass(TermijnTimerServiceInterface::ENGINE_CLASS) !== null;
+		return $this->settingsService->getOpenRegisterClass(TermTimerServiceInterface::ENGINE_CLASS) !== null;
 	}//end isAvailable()
 
 	/**

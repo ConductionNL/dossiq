@@ -5,7 +5,7 @@
  *
  * One clock (termijnbewaking-op-engine-timers): the OpenRegister
  * FlowTimerWorker sweep fires the armed termijn timers, and
- * {@see \OCA\Dossiq\Listener\TermijnTimerFiredListener} does the domain
+ * {@see \OCA\Dossiq\Listener\TermTimerFiredListener} does the domain
  * side — threshold bookkeeping, the breach flip, dwangsom accrual sync
  * and pause expiry. Subsystem-scoped per the registrar convention.
  *
@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
@@ -43,7 +43,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
-class TermijnTimerRegistrar {
+class TermTimerRegistrar {
 	/**
 	 * Register the timer fired-listener.
 	 *
@@ -59,7 +59,7 @@ class TermijnTimerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(
 			event: FlowTimerFiredEvent::class,
-			listener: TermijnTimerFiredListener::class
+			listener: TermTimerFiredListener::class
 		);
 
 		// The advice, bezwaar, DSO and milestone clocks, off their daily jobs.

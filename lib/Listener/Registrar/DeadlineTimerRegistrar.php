@@ -11,7 +11,7 @@
  * deadline. It also attaches the routing take-back window: its fired-listener,
  * and the listener that cancels it when the assignee accepts the case
  * (routing-by-weight-position-and-area 3.1). Split from
- * {@see TermijnTimerRegistrar}, which calls this, to
+ * {@see TermTimerRegistrar}, which calls this, to
  * keep each registrar's coupling under the phpmd threshold.
  *
  * The ::class references do not autoload, so registration is safe when

@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Pause;
 
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 
 /**
  * What a pause chase reads and sends through: the pause reasons, the chase schedule and the notifications.
@@ -37,12 +37,12 @@ final class PauseChaseSources {
 	 *
 	 * @param PauseReasonReader          $reasons       What the case type declared.
 	 * @param ChaseSchedule              $schedule      When the next reminder is due.
-	 * @param TermijnNotificationService $notifications The one route a citizen letter leaves by.
+	 * @param TermNotificationService $notifications The one route a citizen letter leaves by.
 	 */
 	public function __construct(
 		public readonly PauseReasonReader $reasons,
 		public readonly ChaseSchedule $schedule,
-		public readonly TermijnNotificationService $notifications,
+		public readonly TermNotificationService $notifications,
 	) {
 	}//end __construct()
 }//end class

@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 
 use DateInterval;
 use DateTimeImmutable;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use RuntimeException;
 
 /**
@@ -43,10 +43,10 @@ final class ExtensionEndDate {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnTimerService|null $timer The engine calendar bridge; without it the end is not rolled.
+	 * @param TermTimerService|null $timer The engine calendar bridge; without it the end is not rolled.
 	 */
 	public function __construct(
-		private readonly ?TermijnTimerService $timer = null,
+		private readonly ?TermTimerService $timer = null,
 	) {
 	}//end __construct()
 

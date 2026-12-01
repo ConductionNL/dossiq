@@ -5,7 +5,7 @@
  *
  * The template, the term instance it is about with its stored row, the
  * recipient, the caller's context and the case it goes out on: the state
- * TermijnNotificationService::sendTermijnNotification() builds and its
+ * TermNotificationService::sendTermijnNotification() builds and its
  * steps read.
  *
  * @category Service

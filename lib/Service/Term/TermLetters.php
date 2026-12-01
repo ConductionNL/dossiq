@@ -13,7 +13,7 @@
  * signed-in reader, and the reader here is a citizen with no Nextcloud
  * session. The declared language on the context is the one that decides.
  *
- * Split out of {@see \OCA\Dossiq\Service\TermijnNotificationService}, which
+ * Split out of {@see \OCA\Dossiq\Service\TermNotificationService}, which
  * was over its complexity ceiling. Writing the letter and dispatching it are
  * two jobs, and this class does the first. It has no collaborators, which is
  * what lets a test assert on the wording without wiring a job list and a

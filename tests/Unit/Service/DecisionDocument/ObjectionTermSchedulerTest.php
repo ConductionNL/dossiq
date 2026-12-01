@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\SlaCalculatorFake;
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler
  *
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
@@ -67,15 +67,15 @@ class ObjectionTermSchedulerTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($calendars, $calculator): ?object {
 				return match ($class) {
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $calculator,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $calculator,
 					default => null,
 				};
 			}
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$timers = new TermijnTimerService(
+		$timers = new TermTimerService(
 			settingsService: $settings,
 			logger: $logger,
 			dates: $this->caseDates(),

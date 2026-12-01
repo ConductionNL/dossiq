@@ -3,16 +3,16 @@
 /**
  * The timeline entry a term event writes.
  *
- * SPLIT OUT OF `TermijnService` RATHER THAN WRITTEN INSIDE IT. That class owns
+ * SPLIT OUT OF `TermService` RATHER THAN WRITTEN INSIDE IT. That class owns
  * the TermijnInstance lifecycle and the TermijnGebeurtenis register, and
  * building a Dutch sentence for a handler is neither. Folding it in took its
  * complexity from 47 to 61, which is what phpmd was pointing at.
- * `TermijnService` still decides WHEN an entry is written and resolves the
+ * `TermService` still decides WHEN an entry is written and resolves the
  * instance, because it is the only class that knows how to read one.
  *
  * WHY THE INSTANCE IS PASSED IN. A TermijnGebeurtenis names its instance, and
  * the instance names the case, so the case is one read away. That read belongs
- * to `TermijnService`, and asking for it here would make this class depend on
+ * to `TermService`, and asking for it here would make this class depend on
  * the class that depends on it.
  *
  * IT NEVER THROWS AT ITS CALLER. The TermijnGebeurtenis is the legal record

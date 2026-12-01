@@ -29,10 +29,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Support;
 
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\CreatedCase;
 use OCA\Dossiq\Listener\NewCaseIdentity;
 use Psr\Log\LoggerInterface;
@@ -48,7 +48,7 @@ final class NewCaseTermBinding {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnServiceInterface        $termService Creates the statutory term instance.
+	 * @param TermServiceInterface        $termService Creates the statutory term instance.
 	 * @param LoggerInterface                $logger      Says when a case runs without a term or a binding failed.
 	 * @param CaseTermsServiceInterface|null $caseTerms   Binds the planned end and the internal target.
 	 * @param IntakeTermStartInterface|null  $intake      When the term starts: at receipt.
@@ -56,7 +56,7 @@ final class NewCaseTermBinding {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly TermijnServiceInterface $termService,
+		private readonly TermServiceInterface $termService,
 		private readonly LoggerInterface $logger,
 		private readonly ?CaseTermsServiceInterface $caseTerms = null,
 		private readonly ?IntakeTermStartInterface $intake = null,
@@ -89,7 +89,7 @@ final class NewCaseTermBinding {
 			// which is the old behaviour: the term starts now.
 			$this->createTerm(created: $created, resolution: $resolution);
 			$this->bindTheOtherClocks(created: $created, plannedDefinition: $plannedDefinition);
-		} catch (NoTermijnDefinitieException $e) {
+		} catch (NoTermDefinitionException $e) {
 			// NOT debug. A case that matched no definition at all has no
 			// statutory clock running, which is exactly the state that hid a
 			// fleet-wide key mismatch behind a quiet log line. It is a valid
@@ -115,7 +115,7 @@ final class NewCaseTermBinding {
 	 *
 	 * @return void
 	 *
-	 * @throws NoTermijnDefinitieException When no definition matches the case.
+	 * @throws NoTermDefinitionException When no definition matches the case.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */

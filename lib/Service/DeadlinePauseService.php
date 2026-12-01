@@ -74,8 +74,8 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService $termService TermijnService.
-	 * @param TermijnTimerService|null $timerService Engine timer mapping and the
+	 * @param TermService $termService TermService.
+	 * @param TermTimerService|null $timerService Engine timer mapping and the
 	 *        working-calendar bridge (optional while the engine rolls out).
 	 * @param TermDeclarationReader|null $declarations What the case type declares about
 	 *        suspending. Awb 4:5 bounds the pause as well as the extension, and
@@ -91,8 +91,8 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly TermService $termService,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly ?TermDeclarationReader $declarations = null,
 		private readonly ?PauseReasonReader $reasons = null,
 		private readonly ?ChaseSchedule $schedule = null,

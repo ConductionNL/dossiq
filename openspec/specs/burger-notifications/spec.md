@@ -330,7 +330,7 @@ Every letter to a requester rendered from a term template (the receipt, the info
 - **WHEN** a letter is rendered
 - **THEN** the letter SHALL name the reference it was given rather than fail
 
-@e2e exclude Rendering is covered by unit tests through TermijnNotificationService::sendTermijnNotification(); the portal inbox only displays the stored subject.
+@e2e exclude Rendering is covered by unit tests through TermNotificationService::sendTermijnNotification(); the portal inbox only displays the stored subject.
 
 ### Requirement: A case type may send its acknowledgement by e-mail as well (REQ-ACK-COPY-001)
 
@@ -431,7 +431,7 @@ return a delivery result with `status` either `sent` or `not-sent`. A `sent` res
 transport's own message id: the `portaalBericht` uuid, the mail's message id, or integriq's tracked
 message id. A `not-sent` result SHALL carry a reason code and a sentence. No code path SHALL
 derive, hash or invent a message id for a notice no transport accepted. A caller of
-`TermijnNotificationService::sendTermijnNotification()` receives a `not-sent` result on the
+`TermNotificationService::sendTermijnNotification()` receives a `not-sent` result on the
 `NoticeNotSentException` it throws (`getDelivery()`), so a caller that does not read a status
 cannot record the notice as sent. The beschikking's e-mail SHALL travel under integriq's
 `statutory` purpose, like the acknowledgement of receipt: announcing a besluit is a legal duty

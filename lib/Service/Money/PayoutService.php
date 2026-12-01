@@ -40,7 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\PayoutServiceInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCP\IURLGenerator;
 use RuntimeException;
 
@@ -93,7 +93,7 @@ class PayoutService implements PayoutServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Settings service.
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 * @param PayoutRequester|null $payouts Hands the payout to the finance app.
 	 * @param IURLGenerator|null $urls Builds the callback address the finance app posts to.
@@ -103,7 +103,7 @@ class PayoutService implements PayoutServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly ?PayoutRequester $payouts = null,
 		private readonly ?IURLGenerator $urls = null,
 		private readonly ?OwningCaseResolver $owningCase = null,

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq TermijnNotificationService.
+ * Dossiq TermNotificationService.
  *
  * Renders the AWB notification templates (ontvangstbevestiging, extension,
  * ingebrekestelling-receipt, dwangsom-payment and the rest of TEMPLATES) in
@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Service;
 use InvalidArgumentException;
 use OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob;
 use OCA\Dossiq\Exception\NoticeNotSentException;
-use OCA\Dossiq\Kernel\Contracts\TermijnNotificationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\Term\TermNoticeSources;
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-08-burger-notifications/tasks.md
  */
-class TermijnNotificationService implements TermijnNotificationServiceInterface {
+class TermNotificationService implements TermNotificationServiceInterface {
 	public const TEMPLATES = [
 		'ontvangstbevestiging',
 		'extension',

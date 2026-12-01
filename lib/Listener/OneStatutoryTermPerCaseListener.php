@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -62,14 +62,14 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Names the term instance schema.
-	 * @param TermijnServiceInterface  $terms           Reads the case's terms and writes the withdrawal.
+	 * @param TermServiceInterface  $terms           Reads the case's terms and writes the withdrawal.
 	 * @param LoggerInterface $logger          Logs a withdrawal that could not be written.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly TermijnServiceInterface $terms,
+		private readonly TermServiceInterface $terms,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
