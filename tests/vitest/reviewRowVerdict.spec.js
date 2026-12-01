@@ -16,7 +16,7 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ collections: {} }) }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({ subCaseCounts: {} }) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({ subCaseCounts: {} }) }))
 
 const panels = require('./helpers/casePanels.js')
 const { default: formatters } = await import('../../src/services/formatters.js')

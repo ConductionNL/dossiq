@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq Deelzaak (sub-case) Service
+ * Dossiq sub-case Service
  *
  * Backend support for parent-child case relations: efficient sub-case
  * lookup, batch counts (used by the case list to avoid N+1 queries), parent
@@ -29,9 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\DeelzaakServiceInterface;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
+use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T01
  */
-class DeelzaakService implements DeelzaakServiceInterface {
+class SubCaseService implements SubCaseServiceInterface {
 
 	use SearchesObjects;
 

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DeelzaakCreateModal, mounted: it reads the parent and the case types on
+ * SubCaseCreateModal, mounted: it reads the parent and the case types on
  * mount, shows the parent's own refusal or the empty state instead of the
  * form, offers only the allowed sub-case types, and wires the form's inputs,
  * close paths and create button.
@@ -64,14 +64,14 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' 
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('../../src/logger.js', () => ({ default: { error: vi.fn() } }))
 const createSubCase = vi.fn()
-vi.mock('../../src/services/deelzaakApi.js', () => ({ createSubCase: (args) => createSubCase(args) }))
+vi.mock('../../src/services/subCaseApi.js', () => ({ createSubCase: (args) => createSubCase(args) }))
 
 const objectStore = { fetchObject: vi.fn(), fetchCollection: vi.fn() }
-const deelzaakStore = { validateSubCase: vi.fn() }
+const subCaseStore = { validateSubCase: vi.fn() }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => deelzaakStore }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
 
-const { default: DeelzaakCreateModal } = await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
 const PARENT_TYPE = { id: 'ct-parent', title: 'Omgevingsvergunning', subCaseTypes: ['ct-advies', 'slug-zienswijze'] }
 const TYPES = [
@@ -99,7 +99,7 @@ function stores(parent, parentType = PARENT_TYPE) {
  * @return {Promise<object>} The wrapper.
  */
 async function mounted(props = {}) {
-	const wrapper = mount(DeelzaakCreateModal, { props: { parentCase: 'parent-1', ...props } })
+	const wrapper = mount(SubCaseCreateModal, { props: { parentCase: 'parent-1', ...props } })
 	await flushPromises()
 	return wrapper
 }
@@ -108,11 +108,11 @@ beforeEach(() => {
 	vi.clearAllMocks()
 	vi.spyOn(console, 'error').mockImplementation(() => {})
 	stores({ id: 'parent-1', caseType: 'ct-parent' })
-	deelzaakStore.validateSubCase.mockResolvedValue({ ok: true })
+	subCaseStore.validateSubCase.mockResolvedValue({ ok: true })
 	createSubCase.mockResolvedValue({ ok: true, object: { id: 'sub-1' } })
 })
 
-describe('DeelzaakCreateModal mounted', () => {
+describe('SubCaseCreateModal mounted', () => {
 	it('reads the parent, its type and the case types, and offers only the allowed ones', async () => {
 		const wrapper = await mounted()
 
@@ -126,7 +126,7 @@ describe('DeelzaakCreateModal mounted', () => {
 	})
 
 	it('reads the case on screen when the parent arrives as an unresolved @objectId token', async () => {
-		const wrapper = mount(DeelzaakCreateModal, {
+		const wrapper = mount(SubCaseCreateModal, {
 			props: { parentCase: '@objectId' },
 			global: { mocks: { $route: { params: { id: 'parent-1' } } } },
 		})
@@ -211,7 +211,7 @@ describe('DeelzaakCreateModal mounted', () => {
 	})
 
 	it('shows the server refusal under the form', async () => {
-		deelzaakStore.validateSubCase.mockResolvedValue({ ok: false, reason: 'Maximum reached' })
+		subCaseStore.validateSubCase.mockResolvedValue({ ok: false, reason: 'Maximum reached' })
 		const wrapper = await mounted()
 		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', TYPES[0])
 		wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'X')

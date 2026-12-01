@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Unit tests for the pure deelzaak (sub-case) presentation helpers in
- * src/utils/deelzaakHelpers.js: the case-list sub-case count badge (T10) and
+ * src/utils/subCaseHelpers.js: the case-list sub-case count badge (T10) and
  * what a refused delete says (REQ-CM-35). These pin the exact user-facing
  * copy and the no-badge threshold that the formatter relies on.
  *
@@ -29,7 +29,7 @@ import {
 	hasSubCaseBadge,
 	refusalMessage,
 	subCaseCountBadge,
-} from '../../src/utils/deelzaakHelpers.js'
+} from '../../src/utils/subCaseHelpers.js'
 
 describe('subCaseCountBadge', () => {
 	it('renders "N sub-cases" for a positive count', () => {

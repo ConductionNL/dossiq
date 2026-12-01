@@ -17,7 +17,7 @@ import { describe, expect, it, vi } from 'vitest'
 let pageConfig = {}
 vi.mock('@nextcloud/initial-state', () => ({ loadState: (app, key, fallback) => (key === 'config' ? pageConfig : fallback) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ collections: {} }) }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({ subCaseCounts: {} }) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({ subCaseCounts: {} }) }))
 
 const { default: formatters } = await import('../../src/services/formatters.js')
 

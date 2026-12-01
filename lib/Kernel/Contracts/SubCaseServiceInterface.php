@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DeelzaakService
+ * Contract of SubCaseService
  *
- * The public surface of DeelzaakService that other components call, so they depend
+ * The public surface of SubCaseService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 /**
- * Contract of DeelzaakService.
+ * Contract of SubCaseService.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DeelzaakServiceInterface {
+interface SubCaseServiceInterface {
 
 	/**
 	 * Create a sub-case as a derivation of its parent.

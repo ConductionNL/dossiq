@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { subCaseInitialStatus } from '../../src/utils/deelzaakHelpers.js'
+import { subCaseInitialStatus } from '../../src/utils/subCaseHelpers.js'
 
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
 vi.mock('@nextcloud/vue', () => ({
@@ -25,18 +25,18 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: () => {} }))
 const sent = []
-vi.mock('../../src/services/deelzaakApi.js', () => ({
+vi.mock('../../src/services/subCaseApi.js', () => ({
 	createSubCase: async (request) => {
 		sent.push(request.object)
 		return { ok: true, object: { id: 'sub-1' } }
 	},
 }))
 
-const { default: DeelzaakCreateModal } = await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
 /**
  * Submit the modal for one selected sub-case type and return the case it sent.
@@ -54,10 +54,10 @@ async function submitFor(caseType) {
 		statusTypes: [{ id: 'st-lowest-order', order: 0 }],
 		form: { title: 'Advies brandweer', description: '', caseType: caseType.id },
 		validate: () => true,
-		deelzaakStore: { validateSubCase: async () => ({ ok: true }) },
+		subCaseStore: { validateSubCase: async () => ({ ok: true }) },
 		$emit: () => {},
 	}
-	await DeelzaakCreateModal.methods.submit.call(context)
+	await SubCaseCreateModal.methods.submit.call(context)
 	return sent[0]
 }
 

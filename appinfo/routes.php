@@ -376,13 +376,13 @@ $extra = [
         // throughput, records at risk and the per-type breakdown.
     ['name' => 'processingTimeReport#show', 'url' => '/api/reports/processing-time', 'verb' => 'GET'],
 
-        // Deelzaak (sub-case) parent-child relations.
-    ['name' => 'deelzaak#counts',   'url' => '/api/deelzaken/counts',                'verb' => 'GET'],
-    ['name' => 'deelzaak#validate', 'url' => '/api/deelzaken/validate',              'verb' => 'POST'],
-    ['name' => 'deelzaak#create',   'url' => '/api/deelzaken',                       'verb' => 'POST'],
-    ['name' => 'deelzaak#list',     'url' => '/api/deelzaken/{caseId}/children',     'verb' => 'GET'],
-    ['name' => 'deelzaak#parent',   'url' => '/api/deelzaken/{caseId}/parent',       'verb' => 'GET'],
-    ['name' => 'deelzaak#unlink',   'url' => '/api/deelzaken/{caseId}/unlink',       'verb' => 'POST'],
+        // Sub-case parent-child relations (the Dutch /deelzaken paths are the published API).
+    ['name' => 'sub_case#counts',   'url' => '/api/deelzaken/counts',                'verb' => 'GET'],
+    ['name' => 'sub_case#validate', 'url' => '/api/deelzaken/validate',              'verb' => 'POST'],
+    ['name' => 'sub_case#create',   'url' => '/api/deelzaken',                       'verb' => 'POST'],
+    ['name' => 'sub_case#list',     'url' => '/api/deelzaken/{caseId}/children',     'verb' => 'GET'],
+    ['name' => 'sub_case#parent',   'url' => '/api/deelzaken/{caseId}/parent',       'verb' => 'GET'],
+    ['name' => 'sub_case#unlink',   'url' => '/api/deelzaken/{caseId}/unlink',       'verb' => 'POST'],
 
         // Related-case linking — typed peer relations (relevanteAndereZaken).
     ['name' => 'caseRelation#list',    'url' => '/api/cases/{caseId}/relations',                          'verb' => 'GET'],

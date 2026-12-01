@@ -34,7 +34,7 @@ use JsonSerializable;
 use OCA\Dossiq\Controller\PublicCaseSurvivorController;
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\DossierCompiler;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
@@ -54,7 +54,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\Starter\StarterStore
  * @covers \OCA\Dossiq\Listener\LinkMarkerListener
  * @covers \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @covers \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
+ * @covers \OCA\Dossiq\Service\SubCase\CaseObjectReader
  * @covers \OCA\Dossiq\Service\Intake\ReceiptMoment
  * @covers \OCA\Dossiq\Service\Relation\CaseRelationStore
  * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
