@@ -57,7 +57,7 @@ describe('the frankendesk example set\'s overlay', () => {
 
 	it('draws the columns and tabs of board DqCases', () => {
 		const myCases = view()
-		expect(myCases.filters).toEqual({ assignee: '@me' })
+		expect(myCases.filters).toEqual({})
 		expect(myCases.overrides.title).toBe('My cases')
 		expect(myCases.overrides.columns.map((col) => col.label)).toEqual([
 			'Case', 'Organisation', 'Step', 'Status', 'Deadline', 'Case handler',
@@ -68,6 +68,15 @@ describe('the frankendesk example set\'s overlay', () => {
 			'Open (state)', 'Waiting on the organisation', 'Completed', 'All',
 		])
 		expect(myCases.overrides.quickFilters.every((tab) => tab.showCount === true)).toBe(true)
+	})
+
+	it('switches between the reader\'s, the team\'s and all cases beside the tabs', () => {
+		const { segmentFilters, segmentFiltersLabel } = view().overrides
+		expect(segmentFilters.map((entry) => entry.label)).toEqual(['My cases', 'Team workplaces', 'All'])
+		expect(segmentFilters[0]).toEqual({ label: 'My cases', filter: { assignee: '@me' }, default: true })
+		expect(segmentFilters[1].filter).toEqual({ assignedGroup: '@myTeam' })
+		expect(segmentFilters[2].filter).toEqual({})
+		expect(segmentFiltersLabel).toBe('Whose cases')
 	})
 
 	it('counts in the line under the title only the tokens it fills', () => {
@@ -82,7 +91,8 @@ describe('the frankendesk example set\'s overlay', () => {
 	it('writes only English source strings Dossiq translates into Dutch', () => {
 		const myCases = view()
 		const strings = [
-			myCases.name, myCases.overrides.title, myCases.overrides.headerMeta,
+			myCases.name, myCases.description, myCases.overrides.title, myCases.overrides.headerMeta,
+			myCases.overrides.segmentFiltersLabel, ...myCases.overrides.segmentFilters.map((entry) => entry.label),
 			myCases.overrides.countText, myCases.overrides.searchPlaceholder,
 			...myCases.overrides.columns.map((col) => col.label),
 			...myCases.overrides.quickFilters.map((tab) => tab.label),
