@@ -8,12 +8,10 @@
  * @spec openspec/changes/archive/2026-11-28-party-overview-card-order/specs/party-pages/spec.md#requirement-the-party-overview-shows-tickets-before-the-contact-moments
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages
+const pages = expandedManifest().pages
 
 describe('OrganisationDetail contact persons', () => {
 	it('sits between the tickets and the latest contact moments, as DqOrganisation draws', () => {
