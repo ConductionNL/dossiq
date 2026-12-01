@@ -110,3 +110,20 @@ agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:0
 - WHEN Ruud Hofstede opens his start page on any day
 - THEN the agenda lists the weekstart, the bila with Lotte de Graaf, the KCC meeting, the UBO work instruction and the
   Saturday counter rota
+
+### Requirement: The KvK set gives Sanne her saved views in the menu
+
+Dossiq's part of the `kvk` example set MUST declare two private saved views owned by Sanne Verhoeven, named
+Inschrijvingen vandaag and Termijn deze week, and MUST put both, in that order, in her menu under My views.
+
+#### Scenario: Sanne opens Dossiq
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne Verhoeven opens Dossiq
+- THEN the navigation lists Inschrijvingen vandaag and Termijn deze week under her own views
+
+#### Scenario: Termijn deze week lists her own cases due within a week
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne Verhoeven opens Termijn deze week
+- THEN the list holds her open cases whose deadline falls from today up to seven days ahead
