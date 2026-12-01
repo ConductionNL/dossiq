@@ -8,7 +8,7 @@
  * typed peer relation would express the same link twice, so CaseRelationService
  * refuses to create it.
  *
- * The hierarchy itself (the `parentCase` field) is DeelzaakService's concern.
+ * The hierarchy itself (the `parentCase` field) is SubCaseService's concern.
  * This class only *reads* it, and only to decide overlap — it never writes a
  * parent link. It is split out of CaseRelationService precisely so that
  * read-only borrowing of another aggregate's field is visible in one place.

@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternFigures;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
+use OCA\Dossiq\Service\Complaint\QuarterParam;
 use OCA\Dossiq\Service\Complaint\QuarterPeriod;
 use OCA\Dossiq\Service\Export\PlainTextPdf;
 use OCA\Dossiq\Service\SettingsService;
@@ -41,15 +42,15 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return void
 	 */
 	public function testQuarterFromParam(): void {
-		$last = QuarterPeriod::fromParam(param: '', now: new DateTimeImmutable('2026-01-15'));
+		$last = (new QuarterParam())->period(param: '', now: new DateTimeImmutable('2026-01-15'));
 		$this->assertSame(expected: [2025, 4], actual: [$last->year, $last->quarter]);
 		$this->assertSame(expected: ['2025-10-01', '2025-12-31'], actual: [$last->firstDay(), $last->lastDay()]);
 
-		$named = QuarterPeriod::fromParam(param: '2026-Q3', now: new DateTimeImmutable());
+		$named = (new QuarterParam())->period(param: '2026-Q3', now: new DateTimeImmutable());
 		$this->assertSame(expected: '2026-04-01', actual: $named->previous()->firstDay());
 		$this->assertSame(expected: ['2025-10', '2026-09'], actual: [$named->trailingMonths()[0], $named->trailingMonths()[11]]);
 
-		$this->assertNull(actual: QuarterPeriod::fromParam(param: '2026-Q5'));
+		$this->assertNull(actual: (new QuarterParam())->period(param: '2026-Q5'));
 	}//end testQuarterFromParam()
 
 	/**

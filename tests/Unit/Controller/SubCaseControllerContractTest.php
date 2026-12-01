@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DeelzaakController Wire-Contract Tests
+ * SubCaseController Wire-Contract Tests
  *
  * Contract coverage (gate-25) for `parent()` and `counts()` — the two sub-case
  * endpoints with no executed proof of their wire behaviour. Both are
@@ -37,9 +37,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\DeelzaakController;
+use OCA\Dossiq\Controller\SubCaseController;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCaseService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -48,11 +48,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Wire-contract tests for DeelzaakController::parent() and ::counts().
+ * Wire-contract tests for SubCaseController::parent() and ::counts().
  *
- * @covers \OCA\Dossiq\Controller\DeelzaakController
+ * @covers \OCA\Dossiq\Controller\SubCaseController
  */
-class DeelzaakControllerContractTest extends TestCase {
+class SubCaseControllerContractTest extends TestCase {
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -64,9 +64,9 @@ class DeelzaakControllerContractTest extends TestCase {
 	/**
 	 * The sub-case service mock.
 	 *
-	 * @var DeelzaakService|MockObject
+	 * @var SubCaseService|MockObject
 	 */
-	private DeelzaakService $deelzaakService;
+	private SubCaseService $subCaseService;
 
 	/**
 	 * The user session mock.
@@ -85,9 +85,9 @@ class DeelzaakControllerContractTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
-	 * @var DeelzaakController
+	 * @var SubCaseController
 	 */
-	private DeelzaakController $controller;
+	private SubCaseController $controller;
 
 	/**
 	 * Build the controller with all collaborators mocked.
@@ -98,13 +98,13 @@ class DeelzaakControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->deelzaakService = $this->createMock(DeelzaakService::class);
+		$this->subCaseService = $this->createMock(SubCaseService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
 
-		$this->controller = new DeelzaakController(
+		$this->controller = new SubCaseController(
 			request: $this->request,
-			deelzaakService: $this->deelzaakService,
+			subCaseService: $this->subCaseService,
 			userSession: $this->userSession,
 			caseAccessGuard: $this->caseAccessGuard,
 		);
@@ -161,7 +161,7 @@ class DeelzaakControllerContractTest extends TestCase {
 			'object' => ['title' => 'Deelzaak'],
 		]);
 		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
-		$this->deelzaakService->expects($this->never())->method('createSubCase');
+		$this->subCaseService->expects($this->never())->method('createSubCase');
 
 		$response = $this->controller->create();
 
@@ -183,7 +183,7 @@ class DeelzaakControllerContractTest extends TestCase {
 			'object' => ['title' => 'Deelzaak'],
 		]);
 		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
-		$this->deelzaakService->method('createSubCase')->willReturn(
+		$this->subCaseService->method('createSubCase')->willReturn(
 			[
 				'ok' => true,
 				'object' => ['id' => 'child-1', 'confidentiality' => 'zaakvertrouwelijk'],
@@ -211,7 +211,7 @@ class DeelzaakControllerContractTest extends TestCase {
 	public function testCreateRefusesAnIncompleteBodyWith400(): void {
 		$this->signIn();
 		$this->withRequestParams(['parentCaseUuid' => 'parent-1']);
-		$this->deelzaakService->expects($this->never())->method('createSubCase');
+		$this->subCaseService->expects($this->never())->method('createSubCase');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->create()->getStatus());
 	}//end testCreateRefusesAnIncompleteBodyWith400()
@@ -223,8 +223,8 @@ class DeelzaakControllerContractTest extends TestCase {
 	 */
 	public function testBothEndpointsRefuseAnAnonymousCallerWith401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->deelzaakService->expects($this->never())->method('getParentCase');
-		$this->deelzaakService->expects($this->never())->method('getSubCaseCounts');
+		$this->subCaseService->expects($this->never())->method('getParentCase');
+		$this->subCaseService->expects($this->never())->method('getSubCaseCounts');
 
 		$parent = $this->controller->parent(caseId: 'case-1');
 		$counts = $this->controller->counts();
@@ -244,7 +244,7 @@ class DeelzaakControllerContractTest extends TestCase {
 	 */
 	public function testParentRefusesACallerWithoutReadAccessToTheNamedChildCase(): void {
 		$this->signIn(uid: 'handler-1');
-		$this->deelzaakService->expects($this->never())->method('getParentCase');
+		$this->subCaseService->expects($this->never())->method('getParentCase');
 
 		$seen = [];
 		$this->caseAccessGuard->expects($this->once())
@@ -279,7 +279,7 @@ class DeelzaakControllerContractTest extends TestCase {
 		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
 
 		$asked = [];
-		$this->deelzaakService->expects($this->exactly(2))
+		$this->subCaseService->expects($this->exactly(2))
 			->method('getParentCase')
 			->willReturnCallback(
 				static function (string $childCaseUuid) use (&$asked): ?array {
@@ -312,7 +312,7 @@ class DeelzaakControllerContractTest extends TestCase {
 	public function testCountsRefusesAnIdsParameterThatReducesToNothing(): void {
 		$this->signIn();
 		$this->withRequestParams(['ids' => ' , , ']);
-		$this->deelzaakService->expects($this->never())->method('getSubCaseCounts');
+		$this->subCaseService->expects($this->never())->method('getSubCaseCounts');
 
 		$response = $this->controller->counts();
 
@@ -331,7 +331,7 @@ class DeelzaakControllerContractTest extends TestCase {
 		$this->withRequestParams(['ids' => ' case-1 , case-2 ,, case-3,']);
 
 		$seen = [];
-		$this->deelzaakService->expects($this->once())
+		$this->subCaseService->expects($this->once())
 			->method('getSubCaseCounts')
 			->willReturnCallback(
 				static function (array $parentUuids) use (&$seen): array {
@@ -374,7 +374,7 @@ class DeelzaakControllerContractTest extends TestCase {
 
 		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
 		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->deelzaakService->method('getSubCaseCounts')->willReturn(
+		$this->subCaseService->method('getSubCaseCounts')->willReturn(
 			['someone-elses-case' => 4, 'another-tenants-case' => 0]
 		);
 

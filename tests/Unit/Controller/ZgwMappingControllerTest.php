@@ -25,6 +25,7 @@ use OCA\Dossiq\Repair\LoadDefaultZgwMappings;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ZgwMappingController::class)]
 #[UsesClass(ZgwSearchScope::class)]
+#[UsesClass(ZgwSearchScopes::class)]
 #[UsesClass(LoadDefaultZgwMappings::class)]
 final class ZgwMappingControllerTest extends TestCase {
 

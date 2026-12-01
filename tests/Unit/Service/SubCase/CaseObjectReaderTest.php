@@ -4,7 +4,7 @@
  * Tests for the deelzaak case object reader.
  *
  * @category Test
- * @package  OCA\Dossiq\Tests\Unit\Service\Deelzaak
+ * @package  OCA\Dossiq\Tests\Unit\Service\SubCase
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,10 +22,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Deelzaak;
+namespace OCA\Dossiq\Tests\Unit\Service\SubCase;
 
 use JsonSerializable;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +58,7 @@ class CaseObjectReaderObjectService {
 /**
  * Cases and case types are read from the configured schemas, normalised to arrays.
  *
- * @covers \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
+ * @covers \OCA\Dossiq\Service\SubCase\CaseObjectReader
  *
  * @spec openspec/specs/deelzaak-support/spec.md
  * @uses \OCA\Dossiq\Service\Cases\CaseMergeStore

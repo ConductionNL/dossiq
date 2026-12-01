@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DeelzaakService::unlinkSubCases Unit Tests
+ * SubCaseService::unlinkSubCases Unit Tests
  *
  * Covers procest#793: the unlink used to report a bare count, silently
  * truncating at the 200-record page and swallowing per-record failures, while
@@ -28,9 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
+use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +38,10 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * Unit tests for DeelzaakService::unlinkSubCases().
+ * Unit tests for SubCaseService::unlinkSubCases().
  *
  * The paging loop calls listSubCases(), and the service is constructed with a
- * REAL CaseObjectReader (as DeelzaakServiceTest does, for the same reason), so
+ * REAL CaseObjectReader (as SubCaseServiceTest does, for the same reason), so
  * both are executed here without being the subject, and are therefore declared
  * below so PHPUnit's strict coverage metadata does not report every case as
  * risky.
@@ -52,21 +52,21 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * coverage target literally named `so`, failing the cell with an "is invalid"
  * warning while every test still passed.
  *
- * ⚠️ Declared at CLASS scope, matching DeelzaakServiceTest. A method-scoped
+ * ⚠️ Declared at CLASS scope, matching SubCaseServiceTest. A method-scoped
  * declaration is not enough: constructing the service runs `__construct` and
  * the SearchesObjects trait, neither of which is the named method, so strict
  * coverage metadata reports every case as risky even with the collaborators
  * declared.
  *
- * @covers \OCA\Dossiq\Service\DeelzaakService
+ * @covers \OCA\Dossiq\Service\SubCaseService
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
- * @uses   \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
- * @uses   \OCA\Dossiq\Service\Deelzaak\SubCaseStore
- * @uses   \OCA\Dossiq\Service\Deelzaak\SubCaseLink
+ * @uses   \OCA\Dossiq\Service\SubCase\CaseObjectReader
+ * @uses   \OCA\Dossiq\Service\SubCase\SubCaseDeriver
+ * @uses   \OCA\Dossiq\Service\SubCase\SubCaseStore
+ * @uses   \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
-class DeelzaakUnlinkSubCasesTest extends TestCase {
+class SubCaseUnlinkSubCasesTest extends TestCase {
 
 	/**
 	 * Settings service, mocked.
@@ -200,12 +200,12 @@ class DeelzaakUnlinkSubCasesTest extends TestCase {
 	 *
 	 * @param object $objectService The stub.
 	 *
-	 * @return DeelzaakService The service.
+	 * @return SubCaseService The service.
 	 */
-	private function makeService(object $objectService): DeelzaakService {
+	private function makeService(object $objectService): SubCaseService {
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
 
-		return new DeelzaakService(
+		return new SubCaseService(
 			settingsService: $this->settingsService,
 			logger: $this->logger,
 			caseReader: new CaseObjectReader(
@@ -316,7 +316,7 @@ class DeelzaakUnlinkSubCasesTest extends TestCase {
 	 */
 	public function testAbsentObjectServiceReportsZero(): void {
 		$this->settingsService->method('getObjectService')->willReturn(null);
-		$service = new DeelzaakService(
+		$service = new SubCaseService(
 			settingsService: $this->settingsService,
 			logger: $this->logger,
 			caseReader: new CaseObjectReader(

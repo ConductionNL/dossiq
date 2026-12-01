@@ -23890,7 +23890,7 @@
 			"status": "pending",
 			"source": "dossiq#2314, published as 2.29",
 			"dossiq": "partial",
-			"dossiqNote": "CaseCopyService opens a second, separately numbered case and writes a typed vervolg relation back to the source, and DeelzaakService splits off a sub-case. Documents are linked whole rather than apportioned, and parties are not divided at all.",
+			"dossiqNote": "CaseCopyService opens a second, separately numbered case and writes a typed vervolg relation back to the source, and SubCaseService splits off a sub-case. Documents are linked whole rather than apportioned, and parties are not divided at all.",
 			"name_nl": "Een zaak splitsen in twee, met documenten en partijen verdeeld",
 			"opencase": "partial",
 			"gzac": "no",

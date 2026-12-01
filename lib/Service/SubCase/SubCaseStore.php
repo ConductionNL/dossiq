@@ -8,7 +8,7 @@
  * child is derived from.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Deelzaak
+ * @package  OCA\Dossiq\Service\SubCase
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Deelzaak;
+namespace OCA\Dossiq\Service\SubCase;
 
 /**
  * The object service, register, schema and parent case of one derive.

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DeelzaakService Unit Tests
+ * SubCaseService Unit Tests
  *
  * Covers the parent-dereference contract of getParentCase(): given a CHILD
  * sub-case UUID it must return the case referenced by the child's
@@ -26,25 +26,25 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
+use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * Unit tests for DeelzaakService::getParentCase().
+ * Unit tests for SubCaseService::getParentCase().
  *
- * @covers \OCA\Dossiq\Service\DeelzaakService
+ * @covers \OCA\Dossiq\Service\SubCaseService
  *
- * @uses \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
- * @uses \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
+ * @uses \OCA\Dossiq\Service\SubCase\CaseObjectReader
+ * @uses \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
-class DeelzaakServiceTest extends TestCase {
+class SubCaseServiceTest extends TestCase {
 
 	/**
 	 * The mocked settings service.
@@ -63,9 +63,9 @@ class DeelzaakServiceTest extends TestCase {
 	/**
 	 * Service under test.
 	 *
-	 * @var DeelzaakService
+	 * @var SubCaseService
 	 */
-	private DeelzaakService $service;
+	private SubCaseService $service;
 
 	/**
 	 * Set up fixtures: settings service returns a fixed register/schema and a
@@ -90,7 +90,7 @@ class DeelzaakServiceTest extends TestCase {
 		// A real CaseObjectReader over the same mocked SettingsService: the
 		// parent-dereference tests assert what an actual lookup returns, so a
 		// mocked reader would make them assert nothing.
-		$this->service = new DeelzaakService(
+		$this->service = new SubCaseService(
 			settingsService: $this->settingsService,
 			logger: $this->logger,
 			caseReader: new CaseObjectReader(

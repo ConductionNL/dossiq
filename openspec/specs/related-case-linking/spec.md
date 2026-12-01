@@ -229,21 +229,21 @@ than report a sub-case that inherited nothing.
 - **GIVEN** a confidential case with a handler
 - **WHEN** a sub-case is created under it
 - **THEN** the sub-case SHALL carry both values and the relation SHALL record that it inherited them
-- @e2e exclude {the inheritance is applied inside OpenRegister's derive and is asserted in tests/Unit/Service/Deelzaak/SubCaseDeriverTest.php::testTheChildTakesTheParentsAccessValuesAndItIsRecorded}
+- @e2e exclude {the inheritance is applied inside OpenRegister's derive and is asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testTheChildTakesTheParentsAccessValuesAndItIsRecorded}
 
 #### Scenario: a value the sub-case already carries is its own
 
 - **GIVEN** that parent
 - **WHEN** a sub-case is created with a confidentiality of its own
 - **THEN** the sub-case SHALL keep its own value and SHALL record no inheritance of it
-- @e2e exclude {the sub-case form does not offer confidentiality, so a child value cannot be typed in a browser; asserted in tests/Unit/Service/Deelzaak/SubCaseDeriverTest.php::testAValueTheChildAlreadyCarriesIsNotOverwritten}
+- @e2e exclude {the sub-case form does not offer confidentiality, so a child value cannot be typed in a browser; asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAValueTheChildAlreadyCarriesIsNotOverwritten}
 
 #### Scenario: an inheritance that could not be applied is reported
 
 - **GIVEN** an instance where OpenRegister's relation service cannot be reached
 - **WHEN** a sub-case is created
 - **THEN** the sub-case SHALL be created carrying its parent, and the answer SHALL report that no inheritance was applied
-- @e2e exclude {a degraded OpenRegister cannot be staged from a browser; asserted in tests/Unit/Service/Deelzaak/SubCaseDeriverTest.php::testAnUnreachableRelationServiceIsReported}
+- @e2e exclude {a degraded OpenRegister cannot be staged from a browser; asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAnUnreachableRelationServiceIsReported}
 
 ### Requirement: The Related cases card lists only cases a handler can name
 
