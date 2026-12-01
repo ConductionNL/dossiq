@@ -7,7 +7,7 @@
 - [x] 4 Widget, page and menu ids renamed; `RewriteRenamedLayoutIds` rewrites stored arrangements
       (`RenamedLayoutIdsTest`, `RewriteRenamedLayoutIdsTest`).
 - [x] 5 Report settings on generic keys with a fallback read and `CarryRenamedSettingKeys`
-      (`WooReportSwitchesTest`, `CarryRenamedSettingKeysTest`, `SettingsServiceTest`).
+      (`DisclosureReportSwitchesTest`, `CarryRenamedSettingKeysTest`, `SettingsServiceTest`).
 - [x] 6 Frontend callers, manifest URLs and the settings components renamed; `/woo-reports` redirects.
 - [ ] 7 One release later: drop the old report keys, the `procest-sla-*` series and the deprecated alias routes (not the
       payment callback's).

@@ -454,7 +454,7 @@ dossier page by `attachTo: {app: "opencatalogi", schema: "collection"}` and
 `rowField: "collectionId"`. The receiving
 route MUST verify portaliq's `X-Portal-Subject` assertion before anything else,
 take the resident from its `sub` claim and never from the body, and call
-`WooRequestIntake::start()` with `origin: portal`. It MUST answer 201 with
+`DisclosureRequestIntake::start()` with `origin: portal`. It MUST answer 201 with
 `{caseId, caseUrl}`, 401 for a missing or invalid assertion, 403 for an
 audience other than `citizen` or `client`, 400 for an
 unusable request and 404 for a dossier that is not the resident's. Implements

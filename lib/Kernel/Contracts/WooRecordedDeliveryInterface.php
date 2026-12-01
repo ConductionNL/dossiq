@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WooDeliveredSetWriter
+ * Contract of DisclosureDeliveredSetWriter
  *
- * The public surface of WooDeliveredSetWriter that other components call, so they depend
+ * The public surface of DisclosureDeliveredSetWriter that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Contract of WooDeliveredSetWriter.
+ * Contract of DisclosureDeliveredSetWriter.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts

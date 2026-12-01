@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Command;
 
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetVerifierInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetVerifierInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -42,10 +42,10 @@ class VerifyWooDeliveredSetCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooDeliveredSetVerifierInterface $verifier Recomputes the hashes.
+	 * @param DisclosureDeliveredSetVerifierInterface $verifier Recomputes the hashes.
 	 */
 	public function __construct(
-		private readonly WooDeliveredSetVerifierInterface $verifier,
+		private readonly DisclosureDeliveredSetVerifierInterface $verifier,
 	) {
 		parent::__construct();
 	}//end __construct()

@@ -37,7 +37,7 @@ use OCA\Dossiq\Notification\NotificationContractRegistrar;
 use OCA\Dossiq\Portal\PortalContractRegistrar;
 use OCA\Dossiq\Review\ReviewContractRegistrar;
 use OCA\Dossiq\Service\Registrar\ServiceRegistrar;
-use OCA\Dossiq\Woo\WooContractRegistrar;
+use OCA\Dossiq\Disclosure\DisclosureContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -59,7 +59,7 @@ final class WiringRegistrarTest extends TestCase {
 			$registrar->register(context: $direct['context']);
 		}
 
-		foreach ([new PortalContractRegistrar(), new ReviewContractRegistrar(), new WooContractRegistrar()] as $registrar) {
+		foreach ([new PortalContractRegistrar(), new ReviewContractRegistrar(), new DisclosureContractRegistrar()] as $registrar) {
 			$registrar->register(context: $direct['context']);
 		}
 

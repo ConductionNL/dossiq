@@ -17,22 +17,22 @@ are where local stubs lie).
 
 ## 1. Receive opencatalogi's shape
 
-- [x] 1.1 Add `WooRequestIntake::receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`
+- [x] 1.1 Add `DisclosureRequestIntake::receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`
   with the mapping of REQ-WTO-001. Add `portal-form` and `opencatalogi` to `ORIGINS`, to
   `INTAKE_CHANNEL` and to the `wooRequest.origin` enum in `register.d/81-woo-verzoek.json`. Make
-  `subjectRef` optional in `WooRequestForm::normalise()` for those two origins only. Keep `start()`
+  `subjectRef` optional in `DisclosureRequestForm::normalise()` for those two origins only. Keep `start()`
   unchanged for `portal` and `pipelinq` (REQ-WTO-001).
-  - **fails today**: `tests/Unit/Woo/WooRequestIntakeReceiveTest.php`
+  - **fails today**: `tests/Unit/Disclosure/DisclosureRequestIntakeReceiveTest.php`
     `testOpencatalogisAnswerKeysBecomeAWooCase`, `testARequestForNothingIsRefusedAndWritesNothing`,
     `testEveryOutcomeCarriesAllSixKeysAsStrings`, `testThePortalDossierOriginStillNeedsASubject`.
   - Validate the written case against the real schema with `tests/Support/RealSchemaValidator`:
     `testTheReceivedCaseValidatesAgainstTheCaseSchema`.
-  - Built (10 Oct): `lib/Woo/WooRequestIntake.php` `receive()`, the answer mapping in
-    `lib/Woo/WooReceivedAnswers.php` (test `tests/Unit/Woo/WooReceivedAnswersTest.php`). Decision 179:
+  - Built (10 Oct): `lib/Disclosure/DisclosureRequestIntake.php` `receive()`, the answer mapping in
+    `lib/Disclosure/DisclosureReceivedAnswers.php` (test `tests/Unit/Disclosure/DisclosureReceivedAnswersTest.php`). Decision 179:
     the submit creates the case directly, no intake object in between. Phone and address go on
     `wooRequest.verzoekerTelefoon` / `verzoekerAdres` (spec amended: no requester role type is seeded).
 - [x] 1.2 Add `PortalContributionProvider::receiveWooRequest(array $answers, string $receivedAt = ''): array`
-  calling `receive()` with origin `portal-form`. Its constructor takes `WooRequestIntake` as an
+  calling `receive()` with origin `portal-form`. Its constructor takes `DisclosureRequestIntake` as an
   optional dependency, as opencatalogi's does, and answers `unavailable` with every key when it is
   null (REQ-WTO-001).
   - **fails today**: `tests/Unit/Portal/PortalContributionProviderTest.php`
@@ -54,10 +54,10 @@ are where local stubs lie).
   instance and answers `armed` only per REQ-WTO-002. On a written case without a running term it
   answers `not-armed` and writes an internal timeline entry. Without OpenRegister, the register,
   the case type or the term engine it answers `unavailable` and writes nothing (REQ-WTO-002).
-  - **fails today**: `tests/Unit/Woo/WooRequestIntakeReceiveTest.php`
+  - **fails today**: `tests/Unit/Disclosure/DisclosureRequestIntakeReceiveTest.php`
     `testTheTermCountsFromWhenTheRequesterSentIt` (sent 2026-11-27, delivered 2026-11-30, expects
     `dueAt` 2026-12-28), `testARefusedTimerIsNotArmed`, `testNoTermEngineWritesNoCase`.
-  - Built (10 Oct): `lib/Woo/WooReceivedTerm.php` (test `tests/Unit/Woo/WooReceivedTermTest.php`) and the
+  - Built (10 Oct): `lib/Disclosure/DisclosureReceivedTerm.php` (test `tests/Unit/Disclosure/DisclosureReceivedTermTest.php`) and the
     three tests above. The P28D count and Awt roll themselves are the term engine's, bound by
     `DeadlineCaseCreatedListener` from the case's `receivedAt`; the intake test plays that part.
     Row 10.8 done (10 Oct, below).
@@ -77,7 +77,7 @@ are where local stubs lie).
 ## 3. Parity on opencatalogi's fixtures
 
 - [x] 3.1 Add `tests/Unit/Service/Term/StatutoryTermParityTest.php` (named generically, decision 182; it was
-  `tests/Unit/Woo/WooTermParityTest.php`). One test per scenario of REQ-WTO-003, each with
+  `tests/Unit/Disclosure/WooTermParityTest.php`). One test per scenario of REQ-WTO-003, each with
   a docblock line `Mirrors opencatalogi tests/Unit/Service/Woo/<File>::<test>`. Mirror at least
   `StatutoryTermTest::testTheFirstExtensionIsGrantedForTwoWeeks`, `testTheSecondExtensionIsRefused`,
   `testARefusedSecondExtensionChangesNothing`, `testAPauseSuspendsTheTermAndLeavesNoDueMoment`,
@@ -123,7 +123,7 @@ are where local stubs lie).
     `testARefusedStampIsAFailureNotAMigration`, `testOpencatalogisTimerIsNeverTouched`,
     `testWithoutOpencatalogiNothingIsImported`, `testEveryWrittenCaseFitsTheCaseSchema` (real schema). Plus
     `RecordCaseMappingTest`, `RecordImportStoreTest`, `tests/Unit/Service/Term/TermCarryOverTest.php`.
-  - `lib/Woo/OpenCatalogiWooCase.php` (#3608) was unused by the import and is removed, with its test (refactor lane R8).
+  - `lib/Disclosure/OpenCatalogiWooCase.php` (#3608) was unused by the import and is removed, with its test (refactor lane R8).
 - [x] 4.3 The command, generic: `lib/Command/ImportCaseRecordsCommand.php`
   (`dossiq:case:import-records <caseType> [--import=<key>] [--dry-run]`), registered in `appinfo/info.xml`.
   - Through the caller: `tests/Unit/Command/ImportCaseRecordsCommandTest.php`
@@ -168,7 +168,7 @@ are where local stubs lie).
     opencatalogi (`APP = 'opencatalogi'`), so no portal form reaches dossiq's `receiveWooRequest()`
     yet, and dossiq ships no test route by design. Switching the delivery target is the decision-179
     form-to-destination change the architect owns. Until then the provider method is covered by
-    `tests/Unit/Portal/PortalContributionProviderTest.php` and `tests/Unit/Woo/WooRequestIntakeReceiveTest.php`.
+    `tests/Unit/Portal/PortalContributionProviderTest.php` and `tests/Unit/Disclosure/DisclosureRequestIntakeReceiveTest.php`.
   - re-checked live 28 Nov 2026 (own NC 34.0.6 + MariaDB, OpenRegister main, dossiq, portaliq and
     buildiq development): the blocker above is gone, but another one holds. `PortalWooRequestDelivery`
     no longer exists; since decision 179 a portaliq form writes the case itself into the destination its

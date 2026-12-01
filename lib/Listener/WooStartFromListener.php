@@ -7,7 +7,7 @@
  * request's configuration: its custodians, systems and terms land in a draft
  * search plan the handler completes and records (woo-request-corpus-collection,
  * REQ-WRC-005). It listens on OpenRegister's case creation, which is the one
- * path every case takes, whether the case page made it or WooRequestIntake
+ * path every case takes, whether the case page made it or DisclosureRequestIntake
  * did, so there is no second create path.
  *
  * @category Listener
@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSearchPlansInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
@@ -50,12 +50,12 @@ class WooStartFromListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooSearchPlansInterface           $plans        Copies the configuration and writes the draft plan.
+	 * @param DisclosureSearchPlansInterface           $plans        Copies the configuration and writes the draft plan.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Tells a case from any other object.
 	 * @param LoggerInterface          $logger       Logs a copy that could not be made.
 	 */
 	public function __construct(
-		private readonly WooSearchPlansInterface $plans,
+		private readonly DisclosureSearchPlansInterface $plans,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly LoggerInterface $logger,
 	) {

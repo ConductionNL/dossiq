@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
 use OCA\Dossiq\Listener\WooDeliveredSetGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -131,7 +131,7 @@ class WooDeliveredSetGuardEdgeTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['woo_assessment_schema' => 'wooDocumentAssessment', 'woo_delivered_set_schema' => 'wooDeliveredSet'][$key] ?? $default)
 		);
 
-		$sets = $this->createMock(WooDeliveredSetWriterInterface::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriterInterface::class);
 		$sets->method('frozenSets')->willReturnCallback(
 			function (): array {
 				$this->setReads++;

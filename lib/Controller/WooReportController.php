@@ -24,8 +24,8 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\RecordedReportRead;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\WooThroughputReportInterface;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,8 +54,8 @@ class WooReportController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param WooReportSwitches $switches The organisation switches.
-	 * @param WooThroughputReportInterface $throughputReport The throughput report.
+	 * @param DisclosureReportSwitches $switches The organisation switches.
+	 * @param DisclosureThroughputReportInterface $throughputReport The throughput report.
 	 * @param RecordedReportRead $reads Reads the report and records the read.
 	 * @param IUserSession $userSession The user session.
 	 * @param IL10N $l10n The translations.
@@ -66,8 +66,8 @@ class WooReportController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WooReportSwitches $switches,
-		private readonly WooThroughputReportInterface $throughputReport,
+		private readonly DisclosureReportSwitches $switches,
+		private readonly DisclosureThroughputReportInterface $throughputReport,
 		private readonly RecordedReportRead $reads,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
@@ -134,7 +134,7 @@ class WooReportController extends Controller {
 	 * @spec openspec/specs/woo-review-reports/spec.md
 	 */
 	private function throughputRefusal(IUser $user): ?JSONResponse {
-		if ($this->switches->isOn(switch: WooReportSwitches::THROUGHPUT) === false) {
+		if ($this->switches->isOn(switch: DisclosureReportSwitches::THROUGHPUT) === false) {
 			return $this->notSwitchedOn();
 		}
 

@@ -387,7 +387,7 @@
 			"id": "WooRefusalGroundsMenu",
 			"label": "Woo refusal grounds",
 			"icon": "ScaleBalance",
-			"route": "WooRefusalGrounds",
+			"route": "DisclosureRefusalGrounds",
 			"section": "settings",
 			"order": 92,
 			"permission": "admin"
@@ -11406,7 +11406,7 @@
 			}
 		},
 		{
-			"id": "WooRefusalGrounds",
+			"id": "DisclosureRefusalGrounds",
 			"route": "/settings/woo-refusal-grounds",
 			"type": "index",
 			"title": "Woo refusal grounds",

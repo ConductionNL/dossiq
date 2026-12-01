@@ -29,7 +29,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WooDecisionSubject;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -126,7 +126,7 @@ final class DecisionRaiser {
 			'actorId' => $actorId,
 			'summary' => $record['summary'],
 			'weigeringsgronden' => $record['weigeringsgronden'],
-			'groundsListVersion' => WooRefusalGrounds::LIST_VERSION,
+			'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
 			'assessmentCount' => $record['assessmentCount'],
 		];
 	}//end decisionContext()

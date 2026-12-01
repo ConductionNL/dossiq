@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
@@ -50,7 +50,7 @@ final class RedactionOriginalTest extends TestCase {
 	 * @return RedactionOriginal
 	 */
 	private function original(?array $meta, ?ZgwDocumentService $zgw=null): RedactionOriginal {
-		$documents = $this->createMock(originalClassName: WooCaseDocumentsInterface::class);
+		$documents = $this->createMock(originalClassName: DisclosureCaseDocumentsInterface::class);
 		$documents->method('meta')->willReturn($meta);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);

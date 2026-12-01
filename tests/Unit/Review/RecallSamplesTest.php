@@ -30,7 +30,7 @@ use OCA\Dossiq\Review\StoppingRules;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -108,7 +108,7 @@ class RecallSamplesTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$caseDocuments = $this->createMock(WooCaseDocuments::class);
+		$caseDocuments = $this->createMock(DisclosureCaseDocuments::class);
 		$caseDocuments->method('idsFor')->willReturn($this->documents);
 		$this->batches = $this->createMock(ReviewBatches::class);
 		$this->batches->method('createSampleBatch')->willReturn(['id' => 'batch-s']);

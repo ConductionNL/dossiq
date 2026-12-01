@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\PortalSubmissionLedgerInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -54,13 +54,13 @@ class SubmissionMadeOnce {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooRequestIntakeInterface            $intake The one creation path.
+	 * @param DisclosureRequestIntakeInterface            $intake The one creation path.
 	 * @param PortalSubmissionLedgerInterface|null $ledger Makes a submission once; none when null.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly WooRequestIntakeInterface $intake,
+		private readonly DisclosureRequestIntakeInterface $intake,
 		private readonly ?PortalSubmissionLedgerInterface $ledger = null,
 	) {
 	}//end __construct()

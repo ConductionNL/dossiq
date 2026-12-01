@@ -2,7 +2,7 @@
 
 ### Requirement: dossiq receives a Woo request in opencatalogi's shape (REQ-WTO-001)
 
-`OCA\Dossiq\Woo\WooRequestIntake` SHALL offer
+`OCA\Dossiq\Disclosure\DisclosureRequestIntake` SHALL offer
 `receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`.
 
 It SHALL read the answer keys opencatalogi's intake reads: `requestedInformation` (required),
@@ -16,7 +16,7 @@ boundary, to `wooRequest.onderwerp`; `requesterName` to `wooRequest.verzoekerNaa
 `wooRequest.verzoekerTelefoon` and `wooRequest.verzoekerAdres` (amended 10 Oct: the Woo case type
 seeds no requester role type, and a role requires a participant reference an anonymous requester
 does not have). `origin` SHALL be one of
-`portal-form` or `opencatalogi`, and both SHALL be added to `WooRequestIntake::ORIGINS` and to the
+`portal-form` or `opencatalogi`, and both SHALL be added to `DisclosureRequestIntake::ORIGINS` and to the
 `wooRequest.origin` enum. For these two origins `subjectRef` SHALL be optional.
 
 It SHALL answer exactly these keys:

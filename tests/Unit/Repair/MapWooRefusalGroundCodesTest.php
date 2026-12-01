@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Repair\MapWooRefusalGroundCodes
  *
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
@@ -94,7 +94,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 
 		(new MapWooRefusalGroundCodes(
 			settingsService: $settings,
-			grounds: new WooRefusalGrounds(settingsService: $groundSettings, logger: new NullLogger()),
+			grounds: new DisclosureRefusalGrounds(settingsService: $groundSettings, logger: new NullLogger()),
 			logger: new NullLogger(),
 		))->run($output);
 	}//end runStep()
@@ -112,7 +112,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 
 		$assessment = $this->store->row(schema: 'wooDocumentAssessment', uuid: 'a-1');
 		$this->assertSame(['5.1.2.e', '5.1.2.b', '5.2.1'], $assessment['weigeringsgronden']);
-		$this->assertSame(WooRefusalGrounds::LIST_VERSION, $assessment['groundsListVersion']);
+		$this->assertSame(DisclosureRefusalGrounds::LIST_VERSION, $assessment['groundsListVersion']);
 		$this->assertSame(['5.2.1'], $this->store->row(schema: 'decision', uuid: 'd-1')['weigeringsgronden']);
 
 		$register = new RealSchemaValidator();
@@ -175,7 +175,7 @@ class MapWooRefusalGroundCodesTest extends TestCase {
 
 		(new MapWooRefusalGroundCodes(
 			settingsService: $settings,
-			grounds: new WooRefusalGrounds(settingsService: $settings, logger: new NullLogger()),
+			grounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: new NullLogger()),
 			logger: new NullLogger(),
 		))->run($output);
 	}//end testWithoutOpenRegisterTheStepSaysSo()

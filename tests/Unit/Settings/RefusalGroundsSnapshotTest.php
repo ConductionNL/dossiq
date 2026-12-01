@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,7 +54,7 @@ class RefusalGroundsSnapshotTest extends TestCase {
 
 		$byCode = [];
 		foreach ($snapshot['grounds'] as $ground) {
-			$this->assertSame(WooRefusalGrounds::KEYS, array_keys($ground));
+			$this->assertSame(DisclosureRefusalGrounds::KEYS, array_keys($ground));
 			$byCode[$ground['code']] = $ground;
 		}
 

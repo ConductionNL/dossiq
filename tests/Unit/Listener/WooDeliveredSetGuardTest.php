@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\WooDeliveredSetGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooDeliveredSetWriter;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Listener\WooDeliveredSetGuard
  *
- * @uses \OCA\Dossiq\Woo\WooDeliveredSetWriter
+ * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
 class WooDeliveredSetGuardTest extends TestCase {
@@ -110,7 +110,7 @@ class WooDeliveredSetGuardTest extends TestCase {
 
 		return new WooDeliveredSetGuard(
 			settings: $settings,
-			sets: new WooDeliveredSetWriter(settings: $settings),
+			sets: new DisclosureDeliveredSetWriter(settings: $settings),
 			l10n: $l10n,
 			logger: new NullLogger(),
 		);
@@ -227,7 +227,7 @@ class WooDeliveredSetGuardTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment', 'woo_delivered_set_schema' => 'wooDeliveredSet'][$key] ?? $default)
 		);
-		$sets = $this->createMock(WooDeliveredSetWriter::class);
+		$sets = $this->createMock(DisclosureDeliveredSetWriter::class);
 		$sets->method('frozenSets')->willThrowException(new \RuntimeException('register offline'));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));

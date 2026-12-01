@@ -29,8 +29,8 @@ use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCA\Dossiq\Tests\Unit\Portal\InMemoryMemcache;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Woo\WooRequestIntake;
-use OCA\Dossiq\Woo\WooRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\PortalWooRequestController
  * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Dossiq\Woo\WooRequestRefused
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 class PortalWooRequestSubmissionKeyTest extends TestCase {
 
@@ -60,13 +60,13 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	/**
 	 * The intake, shared by every send of one test.
 	 *
-	 * @var WooRequestIntake&MockObject
+	 * @var DisclosureRequestIntake&MockObject
 	 */
-	private WooRequestIntake&MockObject $intake;
+	private DisclosureRequestIntake&MockObject $intake;
 
 	protected function setUp(): void {
 		$this->cache  = new InMemoryMemcache();
-		$this->intake = $this->createMock(WooRequestIntake::class);
+		$this->intake = $this->createMock(DisclosureRequestIntake::class);
 	}//end setUp()
 
 	/**
@@ -150,7 +150,7 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	 */
 	public function testARefusedSendLetsTheKeyGo(): void {
 		$this->intake->expects(self::exactly(2))->method('start')->willReturnOnConsecutiveCalls(
-			self::throwException(new WooRequestRefused(WooRequestRefused::INVALID, 'Fill in the subject.', 'onderwerp')),
+			self::throwException(new DisclosureRequestRefused(DisclosureRequestRefused::INVALID, 'Fill in the subject.', 'onderwerp')),
 			['caseId' => 'case-1', 'caseUrl' => 'https://x/case-1']
 		);
 

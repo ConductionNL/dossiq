@@ -5,7 +5,7 @@
  *
  * Collected bytes become a document on the case with their provenance; a
  * collected mail also gets its header fields. The end-to-end path over the
- * real store and projection is in WooGatherAddTest; this test covers the
+ * real store and projection is in DisclosureGatherAddTest; this test covers the
  * collector's own branches.
  *
  * @category Tests

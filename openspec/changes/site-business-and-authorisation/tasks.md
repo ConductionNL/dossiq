@@ -27,7 +27,7 @@ switcher and the acting-for bar already exist in portaliq.
 
 ## 2. Party and branch
 
-- [ ] 2.1 (half: `case.portalParty` in `register.d/75-portal-case-declarations.json`; `WooRequestIntake` writes `subject:<subjectRef>`, `IntakeFanOut` carries a submission's party; `WooRequestIntakeTest` asserts it, `BackfillPortalPartyTest` that a BSN-shaped value is refused. The `kvk:` and mandate rows wait on portaliq signing the company or mandate into the assertion: Q-dossiq-L2-5) `case.portalParty` in a register fragment; `WooRequestIntake` and `IntakeFanOut`
+- [ ] 2.1 (half: `case.portalParty` in `register.d/75-portal-case-declarations.json`; `DisclosureRequestIntake` writes `subject:<subjectRef>`, `IntakeFanOut` carries a submission's party; `DisclosureRequestIntakeTest` asserts it, `BackfillPortalPartyTest` that a BSN-shaped value is refused. The `kvk:` and mandate rows wait on portaliq signing the company or mandate into the assertion: Q-dossiq-L2-5) `case.portalParty` in a register fragment; `DisclosureRequestIntake` and `IntakeFanOut`
       write it from the session (design D2).
   - unit: one test per row of the D2 table, and that no BSN is ever written
 - [x] 2.2 (`CitizenManifest::PARTY_FIELD`; `PortalCaseDeclarationsTest::testTheCaseListNamesThePartyAMandateReaches`) `mandateField: 'portalParty'` and `portalParty` in the projection on `mijnZaken`.

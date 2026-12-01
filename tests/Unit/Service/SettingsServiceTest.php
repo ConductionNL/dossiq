@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport
  * @uses \OCA\Dossiq\Service\Settings\OpenRegisterBridge
  * @uses \OCA\Dossiq\Service\Settings\RegisterStorageDeclaration
- * @uses \OCA\Dossiq\Woo\WooReportSwitches
+ * @uses \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  * @uses \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  */
 class SettingsServiceTest extends TestCase {
@@ -546,12 +546,12 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame('', $settings['reviewerThroughputReport']);
 		$this->assertSame('', $settings['collectionPartiesReport']);
 
-		$switches = new \OCA\Dossiq\Woo\WooReportSwitches(
+		$switches = new \OCA\Dossiq\Disclosure\DisclosureReportSwitches(
 			$this->appConfig,
 			$this->createMock(\OCP\IGroupManager::class)
 		);
-		$this->assertFalse($switches->isOn(\OCA\Dossiq\Woo\WooReportSwitches::THROUGHPUT));
-		$this->assertFalse($switches->isOn(\OCA\Dossiq\Woo\WooReportSwitches::PARTIES));
+		$this->assertFalse($switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::THROUGHPUT));
+		$this->assertFalse($switches->isOn(\OCA\Dossiq\Disclosure\DisclosureReportSwitches::PARTIES));
 	}//end testBothWooReportsAreOffOnAFreshInstall()
 
 	/**

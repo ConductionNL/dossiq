@@ -54,7 +54,7 @@ Two intakes take Woo requests today, and they do not know about each other.
 opencatalogi, read on `development` at 35999c29:
 
 - `OCA\OpenCatalogi\Portal\PortalContributionProvider::receiveWooRequest(array $answers, string $receivedAt = ''): array`
-  delegates to `OCA\OpenCatalogi\Service\Woo\WooRequestIntake::receive()`. It reads the answer keys
+  delegates to `OCA\OpenCatalogi\Service\Woo\DisclosureRequestIntake::receive()`. It reads the answer keys
   `requestedInformation`, `requesterName`, `requesterEmail`, `requesterPhone` and
   `requesterAddress`, and answers `{outcome, requestId, reference, dueAt, message}`, where `outcome`
   is `armed`, `not-armed`, `refused` or `unavailable`.
@@ -67,7 +67,7 @@ opencatalogi, read on `development` at 35999c29:
 
 dossiq, read on `development` at 55bbc761:
 
-- `OCA\Dossiq\Woo\WooRequestIntake::start(array $request): array` is the one path a Woo case is
+- `OCA\Dossiq\Disclosure\DisclosureRequestIntake::start(array $request): array` is the one path a Woo case is
   opened by (portal dossier and pipelinq). It requires `subjectRef`, accepts only the origins
   `portal` and `pipelinq`, and answers `{caseId, caseUrl, identifier?, deadline?}`.
 - `OCA\Dossiq\Portal\PortalContributionProvider` exists and portaliq's `PortalProviderLocator`
@@ -81,7 +81,7 @@ dossiq, read on `development` at 55bbc761:
 ## What changes
 
 1. **dossiq receives opencatalogi's request shape.** A new
-   `WooRequestIntake::receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`
+   `DisclosureRequestIntake::receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`
    takes opencatalogi's answer keys and answers opencatalogi's keys, plus `caseUrl`. dossiq's
    `PortalContributionProvider` gains `receiveWooRequest(array $answers, string $receivedAt = ''): array`
    with the exact signature and return keys opencatalogi's has, so portaliq swaps one app id. A
@@ -107,10 +107,10 @@ dossiq, read on `development` at 55bbc761:
 
 - opencatalogi's own code. Its forward, its repair step, the read-only schema and the removal are
   `opencatalogi/woo-request-intake-hands-over-to-dossiq` (wave 3). That change calls
-  `WooRequestIntake::receive()` and `CaseRecordImport::run()` and tests its side of each call.
+  `DisclosureRequestIntake::receive()` and `CaseRecordImport::run()` and tests its side of each call.
 - portaliq's code. Repointing `PortalWooRequestDelivery` is `portaliq/woo-intake-delivers-to-dossiq`
   (wave 3).
-- `WooRequestIntake::start()` and its two origins, `portal` and `pipelinq`. The dossier rules
+- `DisclosureRequestIntake::start()` and its two origins, `portal` and `pipelinq`. The dossier rules
   (REQ-WRI-003) stay exactly as they are.
 - The Woo case type's eight stages and its four results.
 

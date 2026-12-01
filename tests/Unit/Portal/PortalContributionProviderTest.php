@@ -32,7 +32,7 @@ use OCA\Dossiq\Portal\PortalConversation;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Disclosure\DisclosureRequestIntake;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -41,8 +41,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Woo\WooRequestForm
- * @uses   \OCA\Dossiq\Woo\WooRequestRefused
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 class PortalContributionProviderTest extends TestCase {
 	/**
@@ -364,14 +364,14 @@ class PortalContributionProviderTest extends TestCase {
 
 			$this->assertSame('choices', ($action['fieldConfigs']['documentSoorten']['widget'] ?? null), $id);
 			$this->assertSame(
-				\OCA\Dossiq\Woo\WooRequestForm::DOCUMENT_KINDS,
+				\OCA\Dossiq\Disclosure\DisclosureRequestForm::DOCUMENT_KINDS,
 				array_column($action['optionsProviders']['documentSoorten']['options'], 'value'),
 				$id . ': every choice is a kind the route keeps'
 			);
 			$this->assertSame('large', ($action['fieldConfigs']['toelichting']['size'] ?? null), $id);
 		}
 
-		$form = new \OCA\Dossiq\Woo\WooRequestForm();
+		$form = new \OCA\Dossiq\Disclosure\DisclosureRequestForm();
 		$base = ['subjectRef' => 'bsn-1', 'origin' => 'portal', 'onderwerp' => 'Fietspad'];
 		$kept = $form->normalise(
 			request: $base + [
@@ -395,7 +395,7 @@ class PortalContributionProviderTest extends TestCase {
 			try {
 				$form->normalise(request: $base + $answers);
 				$this->fail($field . ': an invalid answer must be refused');
-			} catch (\OCA\Dossiq\Woo\WooRequestRefused $refused) {
+			} catch (\OCA\Dossiq\Disclosure\DisclosureRequestRefused $refused) {
 				$this->assertSame($field, $refused->getField(), 'the refusal names the field');
 			}
 		}
@@ -447,7 +447,7 @@ class PortalContributionProviderTest extends TestCase {
 				$id . ': Dutch words over the stored values'
 			);
 			$this->assertSame(
-				\OCA\Dossiq\Woo\WooRequestForm::REQUESTER_KINDS,
+				\OCA\Dossiq\Disclosure\DisclosureRequestForm::REQUESTER_KINDS,
 				array_column($options, 'value'),
 				$id . ': every choice is a value the route keeps'
 			);
@@ -488,7 +488,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('create', $open['type']);
 		$this->assertSame('case', $open['schema']);
 		$this->assertSame('portalSubject', $open['scopeField']);
-		$this->assertSame(WooRequestIntake::CASE_TYPE_ID, $open['defaults']['caseType']);
+		$this->assertSame(DisclosureRequestIntake::CASE_TYPE_ID, $open['defaults']['caseType']);
 		$this->assertSame('title', $open['fieldMap']['onderwerp']);
 		$this->assertSame('wooRequest.verzoekerNaam', $open['fieldMap']['verzoekerNaam']);
 		$this->assertSame(['retentionDays' => 30], $open['draft']);
@@ -781,7 +781,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * A change rule on `wooPublicationUrl` made portaliq write its generic
 	 * "<case> is bijgewerkt" for the publish. dossiq now writes the message
-	 * (WooDecisionNotice) and only declares the key, so portaliq sends the
+	 * (DisclosureDecisionNotice) and only declares the key, so portaliq sends the
 	 * e-mail for it and writes nothing of its own.
 	 *
 	 * @dataProvider residentAudienceProvider
@@ -1553,7 +1553,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProviderHandsTheRequestToTheIntakeAsAPortalForm(): void {
-		$intake = $this->createMock(\OCA\Dossiq\Woo\WooRequestIntake::class);
+		$intake = $this->createMock(\OCA\Dossiq\Disclosure\DisclosureRequestIntake::class);
 		$intake->expects(self::once())->method('receive')
 			->with(['requestedInformation' => 'Adviezen'], '2026-11-27T10:15:00+01:00', 'portal-form')
 			->willReturn(['outcome' => 'armed', 'requestId' => 'c1', 'reference' => 'ZAAK-1', 'dueAt' => '2026-12-28', 'message' => '', 'caseUrl' => '']);

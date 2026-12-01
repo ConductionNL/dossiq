@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\Assessment\AssessmentRecords;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -106,7 +106,7 @@ class AssessmentBatchWriterTest extends TestCase {
 		return new AssessmentBatchWriter(
 			records: $records,
 			logger: $logger,
-			refusalGrounds: new WooRefusalGrounds(settingsService: $groundSettings, logger: $logger),
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $groundSettings, logger: $logger),
 			reviews: $reviews
 		);
 	}//end writer()
@@ -130,7 +130,7 @@ class AssessmentBatchWriterTest extends TestCase {
 		$this->assertNotSame(expected: 'forged', actual: $rows[0]['id']);
 		$this->assertSame(expected: 'case-1', actual: $rows[0]['caseRef']);
 		$this->assertSame(expected: 'reviewer-1', actual: $rows[0]['assessedBy']);
-		$this->assertSame(expected: WooRefusalGrounds::LIST_VERSION, actual: $rows[0]['groundsListVersion']);
+		$this->assertSame(expected: DisclosureRefusalGrounds::LIST_VERSION, actual: $rows[0]['groundsListVersion']);
 		$this->assertArrayHasKey(key: 'assessedAt', array: $rows[0]);
 	}//end testANewAssessmentIsStampedAndStored()
 

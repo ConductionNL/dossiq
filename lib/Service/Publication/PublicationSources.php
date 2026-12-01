@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
@@ -47,11 +47,11 @@ class PublicationSources {
 	 * Constructor.
 	 *
 	 * @param SettingsService       $settingsService The case, decision, assessment and document schemas.
-	 * @param WooCaseDocumentsInterface|null $caseDocuments   Loads a case document with its file content.
+	 * @param DisclosureCaseDocumentsInterface|null $caseDocuments   Loads a case document with its file content.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly ?WooCaseDocumentsInterface $caseDocuments = null,
+		private readonly ?DisclosureCaseDocumentsInterface $caseDocuments = null,
 	) {
 	}//end __construct()
 

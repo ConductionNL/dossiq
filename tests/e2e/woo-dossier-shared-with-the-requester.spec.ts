@@ -49,7 +49,7 @@ import { occRun } from './helpers/occ.ts'
 /** The dossiq API base. */
 const API = `/index.php/apps/${REGISTER}/api`
 
-/** The Woo case type's shared identifier (WooRequestIntakeInterface). */
+/** The Woo case type's shared identifier (DisclosureRequestIntakeInterface). */
 const WOO_CASE_TYPE_IDENTIFIER = 'woo-verzoek'
 
 /** The resident's pseudonymous portal reference on the seeded cases. */

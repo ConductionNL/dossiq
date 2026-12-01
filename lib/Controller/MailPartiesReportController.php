@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\MailPartiesReportInterface;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -52,7 +52,7 @@ class MailPartiesReportController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest          $request       The request.
-	 * @param WooReportSwitches $switches      The organisation's report switches.
+	 * @param DisclosureReportSwitches $switches      The organisation's report switches.
 	 * @param CaseAccessGuardInterface   $accessGuard   Whether the caller may read the case.
 	 * @param MailPartiesReportInterface $partiesReport The parties of a case's collected mail.
 	 * @param IUserSession      $userSession   The user session.
@@ -62,7 +62,7 @@ class MailPartiesReportController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WooReportSwitches $switches,
+		private readonly DisclosureReportSwitches $switches,
 		private readonly CaseAccessGuardInterface $accessGuard,
 		private readonly MailPartiesReportInterface $partiesReport,
 		private readonly IUserSession $userSession,
@@ -91,7 +91,7 @@ class MailPartiesReportController extends Controller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->switches->isOn(switch: WooReportSwitches::PARTIES) === false) {
+		if ($this->switches->isOn(switch: DisclosureReportSwitches::PARTIES) === false) {
 			return new JSONResponse(
 				['error' => 'woo-report-off', 'message' => $this->l10n->t('Your organisation has not switched this report on.')],
 				Http::STATUS_FORBIDDEN

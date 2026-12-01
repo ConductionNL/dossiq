@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewConfiguration;
@@ -61,8 +61,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Review\BatchSelection
  * @uses \OCA\Dossiq\Review\ReviewWrites
  * @uses \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
@@ -132,7 +132,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$caseDocuments = new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
 		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('mirrorImport')->willReturn('engine-task-1');
 		$access = $this->createConfiguredMock(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class, ['isAdmittedReader' => true]);

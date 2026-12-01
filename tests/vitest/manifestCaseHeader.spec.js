@@ -86,7 +86,7 @@ describe('CaseDetail — the case number under the title (task 1.1)', () => {
 		// adds Indicatiestellingen, MdoOverleggen and ReIntegratieTrajecten.
 		// Each is a page and not a lens for the same reason the four above
 		// are: there is no existing index any of them could be a filter over.
-		// 62 -> 64: `woo-refusal-grounds-list` adds WooRefusalGrounds and
+		// 62 -> 64: `woo-refusal-grounds-list` adds DisclosureRefusalGrounds and
 		// WooRefusalGroundDetail, the settings list of the grounds a refusal
 		// cites. A settings register, so a page and not a lens on a case list.
 		// 64 -> 62: `tenancy-onto-openregister-organisation` step 5 retires

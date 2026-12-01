@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\FileSet;
 
 use OCA\Dossiq\Kernel\Contracts\FileSetItemFilesInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 
 /**
  * Reads the original and the delivered file of one item of a frozen file set.
@@ -63,10 +63,10 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooCaseDocumentsInterface $documents Reads a case document with its file bytes (Woo-named, generic in behaviour; refactor programme).
+	 * @param DisclosureCaseDocumentsInterface $documents Reads a case document with its file bytes (Woo-named, generic in behaviour; refactor programme).
 	 */
 	public function __construct(
-		private readonly WooCaseDocumentsInterface $documents,
+		private readonly DisclosureCaseDocumentsInterface $documents,
 	) {
 	}//end __construct()
 

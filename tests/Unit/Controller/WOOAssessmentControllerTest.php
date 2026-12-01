@@ -43,7 +43,7 @@ use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Review\DocumentRelevance;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -69,7 +69,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -277,7 +277,7 @@ class WOOAssessmentControllerTest extends TestCase {
 			$this->userSession,
 			$this->logger,
 			null,
-			new WooRefusalGrounds(settingsService: $settings, logger: $this->logger),
+			new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
 		);
 
 		return $this->wire(

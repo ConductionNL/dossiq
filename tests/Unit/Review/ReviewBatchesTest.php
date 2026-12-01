@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewConfiguration;
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\ReviewBatches
  * @covers \OCA\Dossiq\Review\ReviewDepth
  * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @covers \OCA\Dossiq\Woo\WooCaseDocuments
+ * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @covers \OCA\Dossiq\Review\BatchSelection
  * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
@@ -149,7 +149,7 @@ class ReviewBatchesTest extends TestCase {
 		return new ReviewBatches(
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
-			caseDocuments: new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
+			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
 			configuration: new ReviewConfiguration(settingsService: $settings),
 			tasks: $this->tasks,
 			userManager: $userManager,
@@ -171,7 +171,7 @@ class ReviewBatchesTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $this->settings, logger: $logger),
 			provenance: new CaseDocumentProvenance(
 				store: new DocumentRecordStore(settingsService: $this->settings),
-				caseDocuments: new WooCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
+				caseDocuments: new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
 			),
 		);
 	}//end selection()

@@ -147,6 +147,6 @@ Ruben decided on 3 October 2026, recorded there as D7 and REQ-SMR-001 to 006:
 ## Impact
 
 `lib/Portal/PortalContributionProvider.php` (audience, collection keys, pages), the case schema
-(`portalParty`), the two paths that open a case from a portal write (`WooRequestIntake` and
+(`portalParty`), the two paths that open a case from a portal write (`DisclosureRequestIntake` and
 `lib/Service/Intake/IntakeFanOut.php`), `lib/Controller/PortalWooRequestController.php` (`AUDIENCES`),
 `lib/Portal/PortalAssertionVerifier.php` callers, the timeline reader, `l10n/`.

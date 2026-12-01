@@ -6,7 +6,7 @@
  * What the caller may read, asked as the caller: a Nextcloud file by its id,
  * through their own user folder, so a file they cannot read is never handed
  * over; and whether they may read a given case. Split out of
- * {@see \OCA\Dossiq\Woo\WooGatherAdd}, which keeps what a pick becomes on the
+ * {@see \OCA\Dossiq\Disclosure\DisclosureGatherAdd}, which keeps what a pick becomes on the
  * case and the answer per pick.
  *
  * @category Service
