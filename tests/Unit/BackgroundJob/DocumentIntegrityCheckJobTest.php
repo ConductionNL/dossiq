@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\DocumentIntegrityCheckJob;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
-use OCA\Dossiq\Service\Zaakdossier\DocumentIntegrityVerifier;
+use OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;

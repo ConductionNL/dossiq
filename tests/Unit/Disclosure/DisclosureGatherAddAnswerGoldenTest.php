@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Disclosure\DisclosureCollection;
 use OCA\Dossiq\Service\Documents\CallerReadable;
 use OCA\Dossiq\Disclosure\DisclosureGatherAdd;
@@ -101,10 +101,10 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->store = $this->createMock(DocumentRecordStore::class);
 		$this->collector = $this->createMock(CaseFileCollector::class);
-		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$this->sources = $this->createMock(DisclosureSources::class);
 		$this->accessGuard = $this->createMock(CaseAccessGuard::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->collection = $this->createMock(originalClassName: DisclosureCollection::class);
+		$this->collection = $this->createMock(DisclosureCollection::class);
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('anna');
 	}//end setUp()
@@ -119,13 +119,13 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '['.$text.']');
 
 		return new DisclosureGatherAdd(
-			readable: new CallerReadable(rootFolder: $this->rootFolder, accessGuard: $this->accessGuard),
-			store: $this->store,
-			collector: $this->collector,
-			sources: $this->sources,
-			l10n: $l10n,
-			logger: $this->logger,
-			collection: $this->collection
+			new CallerReadable(rootFolder: $this->rootFolder, accessGuard: $this->accessGuard),
+			$this->store,
+			$this->collector,
+			$this->sources,
+			$l10n,
+			$this->logger,
+			$this->collection
 		);
 	}//end service()
 
@@ -211,7 +211,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->rootFolder->expects($this->never())->method('getUserFolder');
 		$this->collection->expects($this->never())->method('record');
 
-		$results = $this->add(picks: [['source' => 'files', 'key' => '7', 'custodian' => 'kees']]);
+		$results = $this->add([['source' => 'files', 'key' => '7', 'custodian' => 'kees']]);
 
 		$this->assertSame(
 			[[
@@ -335,7 +335,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 			->with('case-1', 'mail.eml', 'eml', $this->anything(), 'message/rfc822')
 			->willReturn('doc-2');
 
-		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_MICROSOFT365, 'key' => 'h-1', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => DisclosureSources::SOURCE_MICROSOFT365, 'key' => 'h-1', 'custodian' => 'piet']]);
 
 		$this->assertSame('added', $results[0]['status']);
 		$this->assertSame('doc-2', $results[0]['documentId']);
@@ -351,7 +351,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->collection->expects($this->once())->method('record')
 			->with('case-1', $this->callback(static fn (array $fields): bool => $fields['reason'] === 'unreadable' && $fields['location'] === ''));
 
-		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_MICROSOFT365, 'key' => 'h-1', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => DisclosureSources::SOURCE_MICROSOFT365, 'key' => 'h-1', 'custodian' => 'piet']]);
 
 		$this->assertSame('not-fetched', $results[0]['reason']);
 		$this->assertSame('[The source did not hand over this document. Try again later.]', $results[0]['message']);
@@ -365,7 +365,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	public function testAnUnknownSourceIsRefused(): void {
 		$this->collection->expects($this->never())->method('record');
 
-		$results = $this->add(picks: [['source' => 'fax', 'key' => '1', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => 'fax', 'key' => '1', 'custodian' => 'piet']]);
 
 		$this->assertSame(['key' => '1', 'source' => 'fax', 'status' => 'refused', 'documentId' => '', 'reason' => 'unknown-source', 'message' => '[This source is not known.]'], $results[0]);
 	}//end testAnUnknownSourceIsRefused()
@@ -389,7 +389,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 			}
 		);
 
-		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
 
 		$this->assertSame('added', $results[0]['status']);
 		$this->assertSame('doc-9', $results[0]['documentId']);
@@ -409,7 +409,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->collection->expects($this->once())->method('record')
 			->with('case-1', $this->callback(static fn (array $fields): bool => $fields['reason'] === 'unreadable'));
 
-		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
 
 		$this->assertSame('not-readable', $results[0]['reason']);
 	}//end testALinkWithoutAReadableCaseIsRefused()
@@ -426,7 +426,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->store->expects($this->never())->method('ensureJoin');
 		$this->collection->expects($this->never())->method('record');
 
-		$results = $this->add(picks: [['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
+		$results = $this->add([['source' => DisclosureSources::SOURCE_CASES, 'key' => 'doc-9', 'custodian' => 'piet']]);
 
 		$this->assertSame('already-on-case', $results[0]['reason']);
 		$this->assertSame('[This document is already on the case.]', $results[0]['message']);

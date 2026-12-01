@@ -17,7 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\DeclaredAccessExceptionListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\Zaakdossier\DeclaredAccessExceptions;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;

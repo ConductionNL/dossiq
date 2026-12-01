@@ -121,40 +121,6 @@ class CaseHeldException extends RuntimeException {
 	}//end __construct()
 
 	/**
-	 * Rebuild the refusal from the body a stopped delete event carried.
-	 *
-	 * The guard runs inside OpenRegister's event dispatcher, which wraps a
-	 * stopped event in its own `HookStoppedException` and carries this body
-	 * through as that exception's errors. A controller that wants to answer
-	 * {@see self::STATUS} rather than the dispatcher's generic status asks
-	 * here whether the refusal was this one.
-	 *
-	 * @param array<string, mixed> $errors The stopped event's error body.
-	 *
-	 * @return self|null The refusal, or null when the stop was something else.
-	 *
-	 * @spec openspec/specs/case-management/spec.md
-	 */
-	public static function fromHookErrors(array $errors): ?self {
-		if (($errors['error'] ?? '') !== self::ERROR_CODE) {
-			return null;
-		}
-
-		$rules = [];
-		foreach ((array)($errors['blockedBy'] ?? []) as $rule) {
-			if (in_array($rule, self::RULES, true) === true) {
-				$rules[] = $rule;
-			}
-		}
-
-		if ($rules === []) {
-			return null;
-		}
-
-		return new self(rules: $rules, message: (string)($errors['message'] ?? ''));
-	}//end fromHookErrors()
-
-	/**
 	 * The rule slugs that hold this case.
 	 *
 	 * @return array<int, string> One or more of {@see self::RULES}.

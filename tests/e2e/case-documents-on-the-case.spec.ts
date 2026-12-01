@@ -13,7 +13,7 @@
  *
  * WHAT IT DOES NOT COVER, AND WHY. The API-first move (REQ-DPR-003) needs
  * the ZGW APIs, which take a JWT this suite has no helper for; it is pinned
- * in tests/Unit/Service/Zaakdossier/DocumentJoinHomingTest.php and
+ * in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and
  * DocumentProjectionServiceTest.php, and the spec says so.
  *
  * @spec openspec/specs/document-projection/spec.md

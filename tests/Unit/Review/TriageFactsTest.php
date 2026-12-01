@@ -24,8 +24,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\DocumentText;
 use OCA\Dossiq\Review\TriageFacts;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
@@ -35,8 +35,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Review\TriageFacts
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  *
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
@@ -71,11 +71,7 @@ class TriageFactsTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
-		$caseDocuments = new DisclosureCaseDocuments(
-			settingsService: $settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $logger
-		);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
 
 		return new TriageFacts(
 			caseDocuments: $caseDocuments,
@@ -150,7 +146,7 @@ class TriageFactsTest extends TestCase {
 	public function testAnUnreadableProvenanceRefuses(): void {
 		$provenance = $this->createMock(CaseDocumentProvenance::class);
 		$provenance->method('forDocument')->willThrowException(new RuntimeException('schema not configured'));
-		$caseDocuments = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
+		$caseDocuments = $this->createMock(DisclosureCaseDocuments::class);
 		$facts = new TriageFacts(caseDocuments: $caseDocuments, provenance: $provenance, text: $this->createMock(DocumentText::class), logger: $this->createMock(LoggerInterface::class));
 
 		$this->expectException(RefusedException::class);

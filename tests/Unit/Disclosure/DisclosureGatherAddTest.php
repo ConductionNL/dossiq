@@ -35,15 +35,15 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentDefaults;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\Email\CompoundFileStreams;
 use OCA\Dossiq\Service\Email\MessageThreadReader;
-use OCA\Dossiq\Service\Zaakdossier\CaseMailThreads;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\MailHeaderReader;
+use OCA\Dossiq\Service\CaseDocuments\CaseMailThreads;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\MailHeaderReader;
 use OCA\Dossiq\Tests\Support\CompoundFileBuilder;
 use OCA\Dossiq\Tests\Support\HeaderParsingTextExtraction;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -76,10 +76,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentDefaults
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
@@ -88,15 +88,15 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
- * @uses   \OCA\Dossiq\Service\Zaakdossier\MailHeaderReader
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseFileCollector
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\MailHeaderReader
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseFileCollector
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
- * @uses \OCA\Dossiq\Service\Zaakdossier\CaseMailThreads
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CaseMailThreads
  * @uses \OCA\Dossiq\Service\Email\MessageThreadHeaders
  * @uses \OCA\Dossiq\Service\Email\MessageThreadReader
  * @uses \OCA\Dossiq\Service\Email\CompoundFileStreams
@@ -204,11 +204,7 @@ class DisclosureGatherAddTest extends TestCase {
 
 			public function addFile(mixed $objectEntity, string $fileName, string $content, bool $share = false, array $tags = [], mixed $registerId = null): object {
 				$fileId = 900 + count($this->caseFiles);
-				$this->caseFiles[$fileId] = $this->test->fileDouble(
-					path: DisclosureGatherAddTest::CASE_DIR . '/' . $fileName,
-					fileId: $fileId,
-					content: $content
-				);
+				$this->caseFiles[$fileId] = $this->test->fileDouble(path: DisclosureGatherAddTest::CASE_DIR . '/' . $fileName, fileId: $fileId, content: $content);
 				return $this->caseFiles[$fileId];
 			}
 
@@ -302,7 +298,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->with('pjansen')->willReturn($userFolder);
 
-		$sources = $this->createMock(originalClassName: DisclosureSources::class);
+		$sources = $this->createMock(DisclosureSources::class);
 		$sources->method('fetchMicrosoft365')->willReturnCallback(
 			fn (string $handle, string $userId): ?array => ($this->fetchable[$handle] ?? null)
 		);
@@ -315,22 +311,14 @@ class DisclosureGatherAddTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
-		$caseDocuments = new DisclosureCaseDocuments(
-			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
 		$access = $this->caseReviewerAccessOver($this->settings);
 		$collection = new DisclosureCollection(
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(
-				settingsService: $this->settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
-				access: $access
-			),
+			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(RecordTemplateReader::class), access: $access),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);
@@ -355,11 +343,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 * @return CaseMailThreads The placement.
 	 */
 	private function mailThreads(DocumentRecordStore $store): CaseMailThreads {
-		$caseDocuments = new DisclosureCaseDocuments(
-			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
 
 		return new CaseMailThreads(
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
@@ -413,11 +397,7 @@ class DisclosureGatherAddTest extends TestCase {
 		self::assertSame(['planning-stationsweg.eml'], $this->extraction->parsed);
 
 		// The reader reads it back the way a report does.
-		$caseDocuments = new DisclosureCaseDocuments(
-			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
 		$mail = (new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $this->settings), caseDocuments: $caseDocuments))
 			->mailOf(caseId: self::CASE_ID, documentId: $results[0]['documentId'], record: $record);
 		self::assertTrue($mail['known']);
@@ -539,11 +519,7 @@ class DisclosureGatherAddTest extends TestCase {
 	private function collection(): DisclosureCollection {
 		$session = $this->createMock(IUserSession::class);
 		$store = new DocumentRecordStore(settingsService: $this->settings);
-		$caseDocuments = new DisclosureCaseDocuments(
-			settingsService: $this->settings,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
 		$access = $this->caseReviewerAccessOver($this->settings);
 
 		return new DisclosureCollection(
@@ -551,11 +527,7 @@ class DisclosureGatherAddTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(
-				settingsService: $this->settings,
-				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
-				access: $access
-			),
+			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(RecordTemplateReader::class), access: $access),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);
