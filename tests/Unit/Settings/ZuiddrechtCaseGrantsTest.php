@@ -153,7 +153,7 @@ class ZuiddrechtCaseGrantsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zuiddrecht-example-set/tasks.md
+	 * @spec openspec/specs/example-set/spec.md
 	 */
 	public function testEveryGrantedObjectIsOwnedByItsSharer(): void {
 		$owners = [];
