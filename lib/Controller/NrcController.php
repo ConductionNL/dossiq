@@ -104,7 +104,13 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(string $resource): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
+		return $this->requireWriteScope() ?? $this->zgwService->handleCreate(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			caseClosed: null,
+			hasForceer: true
+		);
 	}//end create()
 
 	/**
@@ -143,11 +149,14 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->handleUpdate(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			false
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			partial: false,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 	}//end update()
 
@@ -168,11 +177,14 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->handleUpdate(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
-			true
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			partial: true,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 	}//end patch()
 
@@ -193,10 +205,13 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->handleDestroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 	}//end destroy()
 

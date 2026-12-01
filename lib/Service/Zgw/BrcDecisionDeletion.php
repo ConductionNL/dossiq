@@ -137,7 +137,12 @@ final class BrcDecisionDeletion {
 			resource: self::DECISION_RESOURCE,
 			action: 'destroy',
 			body: [],
-			existingObject: $existingData
+			existingObject: $existingData,
+			objectService: null,
+			mappingConfig: null,
+			parentCaseTypeDraft: null,
+			caseClosed: null,
+			hasGeforceerd: true
 		);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(

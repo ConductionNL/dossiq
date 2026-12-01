@@ -199,8 +199,12 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 			resource: $resource,
 			action: 'create',
 			body: $body,
+			existingObject: null,
 			objectService: $bio->objectService,
-			mappingConfig: $bio->mappingConfig
+			mappingConfig: $bio->mappingConfig,
+			parentCaseTypeDraft: null,
+			caseClosed: null,
+			hasGeforceerd: true
 		);
 	}//end validateCreate()
 

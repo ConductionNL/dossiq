@@ -92,8 +92,10 @@ class ZrcCreateChecks {
 			resource: $resource,
 			action: 'create',
 			body: $body,
+			existingObject: null,
 			objectService: $this->zgwService->getObjectService(),
 			mappingConfig: $mappingConfig,
+			parentCaseTypeDraft: null,
 			caseClosed: $caseClosed,
 			hasGeforceerd: $hasGeforceerd
 		);

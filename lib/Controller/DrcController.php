@@ -197,7 +197,7 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten create — set indicatieGebruiksrecht to true on EIO.
 		if ($resource === 'gebruiksrechten') {
-			$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
+			$response = $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, caseClosed: null, hasForceer: true);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
 				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
@@ -207,7 +207,7 @@ class DrcController extends ZgwController {
 
 		// For non-EIO resources, use generic create.
 		if ($resource !== self::EIO_RESOURCE) {
-			return $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource);
+			return $this->zgwService->handleCreate(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, caseClosed: null, hasForceer: true);
 		}
 
 		return $this->createEio(resource: $resource);
@@ -308,7 +308,16 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false);
+		return $this->zgwService->handleUpdate(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			partial: false,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
+		);
 	}//end update()
 
 	/**
@@ -339,7 +348,16 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true);
+		return $this->zgwService->handleUpdate(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			partial: true,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
+		);
 	}//end patch()
 
 	/**
@@ -375,7 +393,15 @@ class DrcController extends ZgwController {
 			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
-		return $this->zgwService->handleDestroy($this->request, self::ZGW_API, $resource, $uuid);
+		return $this->zgwService->handleDestroy(
+			request: $this->request,
+			zgwApi: self::ZGW_API,
+			resource: $resource,
+			uuid: $uuid,
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
+		);
 	}//end destroy()
 
 	/**
