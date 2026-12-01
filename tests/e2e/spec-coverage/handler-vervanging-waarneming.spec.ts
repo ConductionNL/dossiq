@@ -779,6 +779,21 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 				+ 'parties named on the row',
 		).toBe(ADMIN_USER)
 		expect(String(stored?.status ?? '')).toBe('active')
+
+		// AND the absentee is told who covers their work (the scenario's "both
+		// Jan and Marieke notified"; the waarnemer's half is the rule the
+		// handler test above proves). OpenRegister's
+		// `substitutionRegisteredForAbsentee` rule reaches the absentee through
+		// RegisteredOnBehalfRecipients only when someone else registered the
+		// cover, and its subject names the waarnemer. The queued dispatch job
+		// for this row is run now rather than waiting on the instance's cron.
+		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await expect
+			.poll(async () => (await notificationSubjectsAbout(plainApi, id)).join(' | '), {
+				message: `the absentee (${PLAIN_USER}) must be notified of a registration a coordinator made for them`,
+				timeout: 60_000,
+			})
+			.toMatch(new RegExp(`${deputy} (neemt je werk waar|stands in for you)`))
 	})
 
 	/**
