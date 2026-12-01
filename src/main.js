@@ -56,7 +56,9 @@ import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
 import {
 	buildProfiledManifest,
+	OVERLAY_SETTING,
 	resolveStructureProfile,
+	withProfileOverlay,
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
@@ -203,8 +205,13 @@ const fragments = fragmentCtx
 const structureProfile = resolveStructureProfile(
 	loadState('dossiq', STRUCTURE_SETTING, ''),
 )
-const menuLayout =
-	structureProfile === STRUCTURE_FULL ? menuLayoutFull : menuLayoutSimple
+// The instance's overlay (app config `menu_overlay`, often written by an
+// example set) applies over the profile it picked: its own captions, entries
+// and page narrowing, without a code change.
+const menuLayout = withProfileOverlay(
+	structureProfile === STRUCTURE_FULL ? menuLayoutFull : menuLayoutSimple,
+	loadState('dossiq', OVERLAY_SETTING, null),
+)
 // The simple profile's brand block names the instance through its theming
 // capabilities (`@theming.name`, `@theming.emblem|@theming.logo`), so the
 // navigation shows the municipality the instance belongs to without the app
