@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use OCA\Dossiq\Tests\Unit\Support\DeclaredManifestPages;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -134,7 +135,9 @@ class ManifestColumnBindingTest extends TestCase {
 		$this->assertIsArray($manifest, 'src/manifest.json did not parse');
 
 		$bindings = [];
-		foreach ((array)($manifest['pages'] ?? []) as $index => $page) {
+		// Page instances count as the pages dossiq declares (their parameters
+		// and override); the template's own cards are the library's.
+		foreach (DeclaredManifestPages::of(manifest: $manifest) as $index => $page) {
 			$config = (array)(((array)$page)['config'] ?? []);
 			$pageSchema = (string)($config['schema'] ?? '');
 			$label = 'pages[' . $index . '] ' . (string)(((array)$page)['id'] ?? '?');

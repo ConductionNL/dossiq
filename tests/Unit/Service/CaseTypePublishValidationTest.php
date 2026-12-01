@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks;
 use DateTime;
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
-use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
+use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseType\CaseTypeReachability;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
@@ -68,7 +68,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
- * @uses   \OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration
+ * @uses   \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeReachability
  * @uses   \OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText

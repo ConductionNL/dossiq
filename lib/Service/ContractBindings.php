@@ -59,9 +59,9 @@ use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
@@ -426,8 +426,8 @@ use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieRegisterExporterInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantRegisterExporterInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\RaiseDecisionHandlerInterface;
@@ -506,13 +506,13 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\Assistant\CaseAssistantService;
 use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTimer;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTrigger;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
-use OCA\Dossiq\Service\Bezwaar\HearingService;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
+use OCA\Dossiq\Service\Objection\DecisionService;
+use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
@@ -737,11 +737,11 @@ use OCA\Dossiq\Service\Status\StatusDeclarations;
 use OCA\Dossiq\Service\Stuf\NeedsInputDispatcher;
 use OCA\Dossiq\Service\Stuf\StufIntegriqBridge;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
-use OCA\Dossiq\Service\Subsidie\BewijsstukService;
-use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\InterimReportSteps;
-use OCA\Dossiq\Service\Subsidie\VaststellingService;
+use OCA\Dossiq\Service\Grant\BewijsstukService;
+use OCA\Dossiq\Service\Grant\GrantRegisterExporter;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\InterimReportSteps;
+use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
@@ -880,9 +880,9 @@ final class ContractBindings {
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
 		BewijsstukServiceInterface::class => BewijsstukService::class,
-		BezwaarArchiveTimerInterface::class => BezwaarArchiveTimer::class,
-		BezwaarArchiveTriggerInterface::class => BezwaarArchiveTrigger::class,
-		BezwaarAuditTrailInterface::class => BezwaarAuditTrail::class,
+		ObjectionPeriodArchiveTimerInterface::class => ObjectionPeriodArchiveTimer::class,
+		ObjectionPeriodArchiveTriggerInterface::class => ObjectionPeriodArchiveTrigger::class,
+		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
 		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,
@@ -1247,8 +1247,8 @@ final class ContractBindings {
 		StoredDecisionTablesInterface::class => StoredDecisionTables::class,
 		StufIntegriqBridgeInterface::class => StufIntegriqBridge::class,
 		StufRegisterAccessInterface::class => StufRegisterAccess::class,
-		SubsidieRegisterExporterInterface::class => SubsidieRegisterExporter::class,
-		SubsidieServiceInterface::class => SubsidieService::class,
+		GrantRegisterExporterInterface::class => GrantRegisterExporter::class,
+		GrantServiceInterface::class => GrantService::class,
 		SubstitutionAuditServiceInterface::class => SubstitutionAuditService::class,
 		SubstitutionServiceInterface::class => SubstitutionService::class,
 		RaiseDecisionHandlerInterface::class => RaiseDecisionHandler::class,

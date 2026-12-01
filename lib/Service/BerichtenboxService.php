@@ -277,26 +277,20 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @param string $externalMessageId The id integriq tracks the message by.
 	 * @param string $status            The status it moved to.
-	 * @param string $lastError         The provider's reason, when it failed.
+	 * @param string $lastError         The provider's reason, when it failed; empty otherwise.
 	 * @param bool   $simulated         Whether the binding that handled it sends nothing.
 	 *
 	 * @return bool True when a stored message was updated.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$simulated` decides nothing.
-	 *  It is written straight onto the stored message as `simulated` and is never
-	 *  read in a condition anywhere in this method, so there is no second
-	 *  responsibility to split out: a `recordSimulatedDeliveryStatus()` twin
-	 *  would be this method again with one literal changed. The value is data
-	 *  about which binding handled the letter, which is exactly what a handler
-	 *  reading the message needs to see.
-	 *
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function recordDeliveryStatus(
 		string $externalMessageId,
 		string $status,
-		string $lastError = '',
-		bool $simulated = false,
+		string $lastError,
+		bool $simulated,
 	): bool {
 		// Integriq raises the status event from its own background work, with
 		// nobody signed in, so the update writes as the background service

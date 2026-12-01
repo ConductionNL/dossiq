@@ -93,7 +93,7 @@ class BerichtenboxServiceAccountTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStatusWithNobodySignedInWritesAsTheServiceAccount(): void {
-		$recorded = $this->service()->recordDeliveryStatus(externalMessageId: 'dp-4711', status: 'delivered');
+		$recorded = $this->service()->recordDeliveryStatus(externalMessageId: 'dp-4711', status: 'delivered', lastError: '', simulated: false);
 
 		$this->assertTrue($recorded);
 		$this->assertWroteAsTheServiceAccount(register: $this->register, schemas: [self::SCHEMA]);
@@ -157,7 +157,7 @@ class BerichtenboxServiceAccountTest extends TestCase {
 			body: 'Wij hebben uw aanvraag ontvangen.',
 			typeCode: 'besluit'
 		);
-		$recorded = $this->service()->recordDeliveryStatus(externalMessageId: 'dp-4711', status: 'read');
+		$recorded = $this->service()->recordDeliveryStatus(externalMessageId: 'dp-4711', status: 'read', lastError: '', simulated: false);
 
 		$this->assertSame(0, $this->sends);
 		$this->assertArrayHasKey('error', $sent);

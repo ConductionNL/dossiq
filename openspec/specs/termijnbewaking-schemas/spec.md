@@ -198,10 +198,10 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
-@e2e exclude unit fixture pair on the seeded calendar; BezwaarTermijnSchedulerTest
+@e2e exclude unit fixture pair on the seeded calendar; ObjectionTermSchedulerTest
 
 - **GIVEN** a bekendmaking six weeks before 27 April
-- **WHEN** `BezwaarTermijnScheduler::computeTermijn()` runs with the roll on
+- **WHEN** `ObjectionTermScheduler::computeTermijn()` runs with the roll on
 - **THEN** the bezwaar term SHALL end on the next ordinary day
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
@@ -220,7 +220,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
-@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and BezwaarTermijnSchedulerTest
+@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and ObjectionTermSchedulerTest
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date

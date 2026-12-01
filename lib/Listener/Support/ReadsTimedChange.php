@@ -42,10 +42,16 @@ trait ReadsTimedChange {
 	 * @param string $schemaKey The configuration key of the schema the object must be in.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
 	 */
 	private function timedChange(Event $event, string $schemaKey): ?array {
-		$saved  = $this->savedObject(event: $event);
 		$schema = (string) $this->settingsService->getConfigValue($schemaKey);
+		if ($this->savedOutsideSchema(event: $event, configured: $schema) === true) {
+			return null;
+		}
+
+		$saved = $this->savedObject(event: $event);
 		if ($saved === null
 			|| $this->inSchema(object: $saved, configured: $schema) === false
 			|| $this->unchanged(before: $this->previousObject(event: $event), after: $saved, fields: self::TIMED_FIELDS) === true

@@ -17,10 +17,11 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
-const manifest = JSON.parse(read('src', 'manifest.json'))
+const manifest = expandedManifest()
 const iconsSource = read('src', 'icons.js')
 const caseSchema = JSON.parse(read('lib', 'Settings', 'dossiq_register.json'))
 	.components.schemas.case
@@ -52,7 +53,7 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 		it('counts open cases on a field the case carries', () => {
 			// The contact page draws the count as a pill; the organisation page
 			// names it in the header line (DqOrganisation "· 1 lopende zaak").
-			const filter = p.config.statusPill
+			const filter = p.config.statusPill?.countFrom
 				? p.config.statusPill.countFrom.filter
 				: p.config.headerMetaCounts.open.filter
 			expect(filter).toEqual({
@@ -60,7 +61,7 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 				isFinalStatus: false,
 			})
 			expect(caseSchema.properties.isFinalStatus.type).toBe('boolean')
-			const one = p.config.statusPill ? p.config.statusPill.countLabel.one : p.config.headerMeta.one
+			const one = p.config.statusPill?.countFrom ? p.config.statusPill.countLabel.one : p.config.headerMeta.one
 			expect(one).toMatch(/\{count(:open)?\}/)
 		})
 

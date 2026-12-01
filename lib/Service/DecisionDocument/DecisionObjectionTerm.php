@@ -29,9 +29,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 
 /**
  * Reads, computes and starts the objection term of a sent beschikking.
@@ -46,13 +46,13 @@ class DecisionObjectionTerm {
 	/**
 	 * Constructor.
 	 *
-	 * @param BezwaarTermijnScheduler $bezwaarScheduler Awb 6:7 bezwaartermijn scheduling.
+	 * @param ObjectionTermScheduler $bezwaarScheduler Awb 6:7 bezwaartermijn scheduling.
 	 * @param CaseRemedy              $remedy           The remedy this case's decisions carry, and the clock they start.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly BezwaarTermijnScheduler $bezwaarScheduler,
+		private readonly ObjectionTermScheduler $bezwaarScheduler,
 		private readonly CaseRemedy $remedy,
 	) {
 	}//end __construct()
@@ -66,26 +66,26 @@ class DecisionObjectionTerm {
 	 * the scheduler's six weeks keeps every case type that declares nothing
 	 * behaving exactly as it did.
 	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking read.
+	 * @param DecisionDocumentSendRun $run The send, its beschikking read.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function readDeclaredDays(BeschikkingSendRun $run): void {
+	public function readDeclaredDays(DecisionDocumentSendRun $run): void {
 		$run->declaredDays = $this->remedy->termDaysFor(caseId: (string)($run->decision['caseId'] ?? ''));
 	}//end readDeclaredDays()
 
 	/**
 	 * Set today as the day it was sent, and compute the term that day starts.
 	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking dispatched.
+	 * @param DecisionDocumentSendRun $run The send, its beschikking dispatched.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function compute(BeschikkingSendRun $run): void {
+	public function compute(DecisionDocumentSendRun $run): void {
 		$run->announcedOn = (new DateTimeImmutable())->format('Y-m-d');
 		$run->term = $this->bezwaarScheduler->computeTermijn(
 			bekendmaking: $run->announcedOn,
@@ -101,13 +101,13 @@ class DecisionObjectionTerm {
 	 * bezwaar" from, without anybody doing arithmetic against a date on a
 	 * document (REQ-DEC-04).
 	 *
-	 * @param BeschikkingSendRun $run The send, its beschikking saved.
+	 * @param DecisionDocumentSendRun $run The send, its beschikking saved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function start(BeschikkingSendRun $run): void {
+	public function start(DecisionDocumentSendRun $run): void {
 		$this->bezwaarScheduler->createBezwaarTrigger(
 			decisionId: $run->decisionId,
 			bekendmaking: $run->announcedOn,
