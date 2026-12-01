@@ -7,7 +7,7 @@
  * configuration becomes executable. It is a command rather than a repair step
  * because `FlowService` refuses to create a flow without a signed-in owner and
  * an active organisation, and an upgrade runs as nobody — see
- * {@see \OCA\Dossiq\Service\Vth\LhsMatrixDecisionTableMigrator}.
+ * {@see \OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator}.
  *
  * @category Command
  * @package  OCA\Dossiq\Command

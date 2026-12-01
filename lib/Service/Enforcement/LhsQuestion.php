@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 /**
  * One LHS question: severity, behaviour and actor type, on a case.

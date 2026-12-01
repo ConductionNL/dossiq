@@ -33,11 +33,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Vth\LhsDecisionTableLookup;
+use OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup;
 use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Vth\LhsDecisionTableLookup
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup
  * @covers \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  */
 class LhsDecisionTableLookupTest extends TestCase {

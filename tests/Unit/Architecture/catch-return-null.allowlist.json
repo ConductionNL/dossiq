@@ -1361,14 +1361,14 @@
       "reason": "`read()` answers `return []` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Vth/LhsMatrixDecisionTableMigrator.php",
+      "file": "lib/Service/Enforcement/LhsMatrixDecisionTableMigrator.php",
       "method": "existingTable",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`existingTable()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"Dossiq: could not read existing decision tables\") and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Vth/LhsMatrixDecisionTableMigrator.php",
+      "file": "lib/Service/Enforcement/LhsMatrixDecisionTableMigrator.php",
       "method": "fetchMatrices",
       "occurrence": 1,
       "class": "read-miss",

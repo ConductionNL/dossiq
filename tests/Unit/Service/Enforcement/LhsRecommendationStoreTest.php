@@ -22,11 +22,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Vth\LhsRecommendationStore;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -85,7 +85,7 @@ class LhsStoreObjectService {
 /**
  * The store reads and writes recommendations and reads the matrix, refusing loudly.
  *
- * @covers \OCA\Dossiq\Service\Vth\LhsRecommendationStore
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsRecommendationStore
  * @uses   \OCA\Dossiq\Service\Support\ObjectArray
  *
  * @spec openspec/specs/enforcement-lhs/spec.md

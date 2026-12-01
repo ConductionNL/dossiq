@@ -22,18 +22,18 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 
-use OCA\Dossiq\Service\Vth\LhsOverride;
-use OCA\Dossiq\Service\Vth\LhsQuestion;
+use OCA\Dossiq\Service\Enforcement\LhsOverride;
+use OCA\Dossiq\Service\Enforcement\LhsQuestion;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A question names its matrix cell, and an override names its authority.
  *
- * @covers \OCA\Dossiq\Service\Vth\LhsQuestion
- * @covers \OCA\Dossiq\Service\Vth\LhsOverride
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsQuestion
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsOverride
  *
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
