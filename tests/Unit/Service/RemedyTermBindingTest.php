@@ -34,8 +34,8 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
@@ -342,8 +342,8 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface(): void {
-		self::assertTrue(condition: TermKind::isKnown(kind: TermKind::REMEDY));
-		self::assertSame(expected: TermKind::REMEDY, actual: TermKind::ofInstance(instance: ['kind' => 'remedy']));
-		self::assertFalse(condition: TermKind::isCitizenVisible(kind: TermKind::REMEDY));
+		self::assertTrue(condition: (new TermKind())->isKnown(kind: TermKind::REMEDY));
+		self::assertSame(expected: TermKind::REMEDY, actual: (new TermKind())->ofInstance(instance: ['kind' => 'remedy']));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(kind: TermKind::REMEDY));
 	}//end testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface()
 }//end class

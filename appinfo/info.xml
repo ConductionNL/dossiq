@@ -180,8 +180,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!--
             BezwaarTermijnJob is RETIRED: an active bezwaarTrigger now carries
             an armed OpenRegister FlowTimer anchored on the bekendmaking
-            (Service/Beschikking/BezwaarArchiveTimer.php); its breach archives
-            the beschikking through BezwaarArchiveTrigger
+            (Service/DecisionDocument/ObjectionPeriodArchiveTimer.php); its breach archives
+            the beschikking through ObjectionPeriodArchiveTrigger
             (termijnbewaking-op-engine-timers 2.2).
         -->
         <!--

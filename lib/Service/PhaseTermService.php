@@ -55,11 +55,6 @@ use Psr\Log\LoggerInterface;
  * Starting, stopping and splitting phase terms (REQ-TERM-061, REQ-TERM-065).
  *
  * @spec openspec/specs/termijn-binding/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: four
- * constants and four pure predicates over an array, with no state, no I/O and
- * nothing to inject. Making it an instance would add a constructor dependency
- * to every class that names a kind, to hide a `::` behind a `->`.
  */
 class PhaseTermService implements PhaseTermServiceInterface {
 	/**
@@ -208,9 +203,11 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @param string               $except A phase to leave running.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isRunningPhase(array $row, string $except): bool {
-		if (TermKind::ofInstance($row) !== TermKind::PHASE) {
+		if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
 			return false;
 		}
 
@@ -366,11 +363,13 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 * @param array<int, array<string, mixed>> $finished The phases behind the case, in order.
 	 *
 	 * @return array<int, int> Days spent, one per finished phase.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function spentPerPhase(string $caseId, array $finished): array {
 		$byPhase = [];
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if (TermKind::ofInstance($row) !== TermKind::PHASE) {
+			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
 				continue;
 			}
 

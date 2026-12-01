@@ -109,8 +109,8 @@ consults for the day a date lands on, after this change.
 | `lib/Listener/Support/InheritedCaseDeadline.php` | 118 | statutory | engine calendar | a deelzaak inherits the parent case type's term, so it inherits the term's end date |
 | `lib/Service/Actions/ScheduleReminderHandler.php` | 162, 167 | neither | | when a reminder background job runs |
 | `lib/Service/Archival/ArchivalNominationDeriver.php` | 259 | neither | | a retention period counted in years, where a weekend cannot move the answer |
-| `lib/Service/Beschikking/BezwaarTermijnScheduler.php` | 76, 77, 114 | statutory | engine calendar | Awb 6:7, the six week bezwaartermijn and its reminder; line 114 is the archive trigger the day after and follows the rolled end |
-| `lib/Service/Beschikking/OpenRegisterArchivalAdapter.php` | 121, 153 | neither | | a retention period from the selectielijst, in years |
+| `lib/Service/DecisionDocument/ObjectionTermScheduler.php` | 76, 77, 114 | statutory | engine calendar | Awb 6:7, the six week bezwaartermijn and its reminder; line 114 is the archive trigger the day after and follows the rolled end |
+| `lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php` | 121, 153 | neither | | a retention period from the selectielijst, in years |
 | `lib/Service/Objection/AdvisoryCommitteeService.php` | 178 | business | | the committee's own advice deadline, a house norm the Awb does not name |
 | `lib/Service/Objection/HearingSchedulePlanner.php` | 106, 153 | neither | | the Awb 7:4 lid 2 inzage floor is a minimum notice counted backwards from the hearing; rolling an end date forward would shorten it |
 | `lib/Service/Objection/HearingService.php` | 570 | neither | | a proposed hearing date two weeks out, which the planner then reschedules |
@@ -145,11 +145,11 @@ consults for the day a date lands on, after this change.
 | `lib/Service/Status/StatusDwellService.php` | 135 | business | `WorkingDayCalculator` | how long a case has sat in one status, a service level and never a term. The BREACH is the engine's: `StatusDwellTimer` arms it in the engine's own `businessDays` unit over the calendar the organisation administers. The count held on the case is the local calculator's, because the engine exposes projection and no count between two dates, so the two can differ by a day on a custom calendar. Closing that needs a count operation in openregister `working-calendar-admin` |
 | `lib/Service/Remedy/RemedyLodging.php` | 195 | statutory | engine calendar | Awb 6:7 and 6:8, the term a remedy is lodged within, counted from the day the decision was made known; the end rolls to the next working day (Algemene termijnenwet art. 1) before a lodging is judged timely |
 | `lib/Service/Stuf/StufOutboundTransport.php` | 298 | neither | | not date arithmetic: `IJobList::add()` matched the `->add(` pattern |
-| `lib/Service/Subsidie/BeschikkingService.php` | 82 | statutory | engine calendar | the bezwaartermijn of a subsidy beschikking |
-| `lib/Service/Subsidie/BewijsstukService.php` | 136 | neither | | a record retention period in years |
-| `lib/Service/Subsidie/SubsidieService.php` | 151 | statutory | engine calendar | the Awb decision term of a subsidy application |
-| `lib/Service/Subsidie/TerugvorderingService.php` | 88, 101 | statutory | engine calendar | the bezwaartermijn and the payment term of a clawback decision |
-| `lib/Service/Subsidie/TussenrapportageService.php` | 99 | statutory | engine calendar | the assessment term of an interim report, the date the applicant is answered by |
+| `lib/Service/Grant/GrantDecisionService.php` | 82 | statutory | engine calendar | the bezwaartermijn of a subsidy beschikking |
+| `lib/Service/Grant/BewijsstukService.php` | 136 | neither | | a record retention period in years |
+| `lib/Service/Grant/GrantService.php` | 151 | statutory | engine calendar | the Awb decision term of a subsidy application |
+| `lib/Service/Grant/TerugvorderingService.php` | 88, 101 | statutory | engine calendar | the bezwaartermijn and the payment term of a clawback decision |
+| `lib/Service/Grant/TussenrapportageService.php` | 99 | statutory | engine calendar | the assessment term of an interim report, the date the applicant is answered by |
 | `lib/Service/TermNotificationService.php` | 97 | neither | | not date arithmetic: `IJobList::add()` matched the `->add(` pattern |
 | `lib/Service/Term/FirstResponseOutcome.php` | 243 | business | `WorkingDayCalculator` | the overrun on a first-response term (`term-configuration-beyond-the-case-type`). The `+1 day` is not a term end: it is where the count of days we were late STARTS, because the day we promised by is not a day we were late. The counting itself is the calculator's, so this file keeps no holiday list of its own. It moves to the engine calendar when one answers "how many working days between these two dates"; `WorkingDayRoll` rolls a single date and cannot answer that yet |
 | `lib/Service/Term/FirstResponseOnSend.php` | 183 | business | `WorkingDayCalculator` | the day a first response is promised by, counted from the case's start date (REQ-TCF-01, decision of 30 Nov 2026). A first-response term is a service norm, not an Awb term: nobody's legal position moves with it, so it is not rolled off a weekend. Working days are the calculator's; a calendar-day term adds days. Same verdict as `FirstResponseOutcome`, which counts the overrun against this date |

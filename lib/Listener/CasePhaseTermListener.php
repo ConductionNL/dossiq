@@ -55,11 +55,6 @@ use Throwable;
  *
  * @spec openspec/specs/termijn-binding/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: four
- * constants and four pure predicates over an array, with no state, no I/O and
- * nothing to inject. Making it an instance would add a constructor dependency
- * to every class that names a kind, to hide a `::` behind a `->`.
- *
  * @template-implements IEventListener<Event>
  */
 class CasePhaseTermListener implements IEventListener {
@@ -154,10 +149,12 @@ class CasePhaseTermListener implements IEventListener {
 	 * @param string $statusTypeId The phase the case is in.
 	 *
 	 * @return bool True when a clock for this phase is already running.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function alreadyClocked(string $caseId, string $statusTypeId): bool {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if (TermKind::ofInstance($row) !== TermKind::PHASE) {
+			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
 				continue;
 			}
 

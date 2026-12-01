@@ -27,31 +27,32 @@ final class ReadsTimedChangeTest extends TestCase {
 	/**
 	 * The trait's answer for an event carrying the given objects.
 	 *
-	 * @param array<string, mixed>|null $saved    The saved object.
-	 * @param array<string, mixed>|null $previous The previous object.
+	 * @param mixed                     $saved     The saved object: an array or an entity.
+	 * @param array<string, mixed>|null $previous  The previous object.
+	 * @param string                    $schemaKey The configuration key naming the schema.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function changeOf(?array $saved, ?array $previous): ?array {
+	private function changeOf(mixed $saved, ?array $previous, string $schemaKey = 'timed_schema'): ?array {
 		$settings = $this->createMock(SettingsServiceInterface::class);
-		$settings->method('getConfigValue')->willReturnMap([['timed_schema', '', 'timed']]);
+		$settings->method('getConfigValue')->willReturnMap([['timed_schema', '', 'timed'], ['unset_schema', '', '']]);
 		$event = new class($saved, $previous) extends Event {
 			/**
 			 * Constructor.
 			 *
-			 * @param array<string, mixed>|null $saved    The saved object.
+			 * @param mixed                     $saved    The saved object.
 			 * @param array<string, mixed>|null $previous The previous object.
 			 */
-			public function __construct(private readonly ?array $saved, private readonly ?array $previous) {
+			public function __construct(private readonly mixed $saved, private readonly ?array $previous) {
 				parent::__construct();
 			}
 
 			/**
 			 * The saved object.
 			 *
-			 * @return array<string, mixed>|null
+			 * @return mixed
 			 */
-			public function getObject(): ?array {
+			public function getObject(): mixed {
 				return $this->saved;
 			}
 
@@ -81,7 +82,7 @@ final class ReadsTimedChangeTest extends TestCase {
 			}
 		};
 
-		return $subject->timedChange($event, 'timed_schema');
+		return $subject->timedChange($event, $schemaKey);
 	}//end changeOf()
 
 	/**
@@ -108,4 +109,100 @@ final class ReadsTimedChangeTest extends TestCase {
 		self::assertNull($this->changeOf(['id' => 'a', 'schema' => 'other', 'deadline' => 'x'], null));
 		self::assertNull($this->changeOf($saved, $saved + ['note' => 'only this moved']));
 	}//end testAnswersNullOtherwise()
+
+	/**
+	 * A saved entity of another schema is turned away without serialising it.
+	 *
+	 * @return void
+	 */
+	public function testEntityOutsideTheSchemaIsNotSerialised(): void {
+		$entity = $this->entity(schema: 'other', data: ['id' => 'a', 'deadline' => '2026-12-01']);
+
+		self::assertNull(actual: $this->changeOf(saved: $entity, previous: null));
+		self::assertSame(expected: 0, actual: $entity->serialised);
+	}//end testEntityOutsideTheSchemaIsNotSerialised()
+
+	/**
+	 * An unconfigured schema answers null without serialising the entity.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredSchemaIsNotSerialised(): void {
+		$entity = $this->entity(schema: 'timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
+
+		self::assertNull(actual: $this->changeOf(saved: $entity, previous: null, schemaKey: 'unset_schema'));
+		self::assertSame(expected: 0, actual: $entity->serialised);
+	}//end testUnconfiguredSchemaIsNotSerialised()
+
+	/**
+	 * A saved entity of the schema is still read and answered as before.
+	 *
+	 * @return void
+	 */
+	public function testEntityInTheSchemaIsStillAnswered(): void {
+		$entity = $this->entity(schema: 'timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
+
+		$saved = $this->changeOf(saved: $entity, previous: ['id' => 'a', '@self' => ['schema' => 'timed'], 'deadline' => '2026-11-01']);
+
+		self::assertSame(expected: '2026-12-01', actual: $saved['deadline'] ?? null);
+		self::assertSame(expected: 1, actual: $entity->serialised);
+	}//end testEntityInTheSchemaIsStillAnswered()
+
+	/**
+	 * An entity whose schema is a URL ending in the configured one passes the early check.
+	 *
+	 * @return void
+	 */
+	public function testEntityWithASchemaUrlIsStillAnswered(): void {
+		$entity = $this->entity(schema: 'https://example.org/schemas/timed', data: ['id' => 'a', 'deadline' => '2026-12-01']);
+
+		self::assertNotNull(actual: $this->changeOf(saved: $entity, previous: null));
+	}//end testEntityWithASchemaUrlIsStillAnswered()
+
+	/**
+	 * A serialisable entity that counts how often it is serialised.
+	 *
+	 * @param string               $schema The entity's schema.
+	 * @param array<string, mixed> $data   Its object data.
+	 *
+	 * @return object
+	 */
+	private function entity(string $schema, array $data): object {
+		return new class($schema, $data) implements \JsonSerializable {
+			/**
+			 * How often jsonSerialize ran.
+			 *
+			 * @var integer
+			 */
+			public int $serialised = 0;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param string               $schema The schema.
+			 * @param array<string, mixed> $data   The data.
+			 */
+			public function __construct(private readonly string $schema, private readonly array $data) {
+			}
+
+			/**
+			 * The schema.
+			 *
+			 * @return string|null
+			 */
+			public function getSchema(): ?string {
+				return $this->schema;
+			}
+
+			/**
+			 * The object with its @self.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				$this->serialised++;
+				return $this->data + ['@self' => ['schema' => $this->schema]];
+			}
+		};
+	}//end entity()
 }//end class
