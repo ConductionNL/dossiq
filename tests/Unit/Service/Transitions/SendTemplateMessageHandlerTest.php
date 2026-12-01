@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\CaseEmailService;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\RoleResolverService;
-use OCA\Dossiq\Service\Termijn\TermNoticeLedger;
+use OCA\Dossiq\Service\Term\TermNoticeLedger;
 use OCA\Dossiq\Service\Transitions\SendTemplateMessageHandler;
 use OCP\IUser;
 use OCP\IUserManager;

@@ -122,7 +122,7 @@ class MandateRegistryControllersTest extends TestCase {
 			$this->generic,
 			$this->logger,
 			$this->createMock(\OCA\Dossiq\Service\CaseDateNormaliser::class),
-			$this->createMock(\OCA\Dossiq\Service\Termijn\TermEndRoll::class)
+			$this->createMock(originalClassName: \OCA\Dossiq\Service\Term\TermEndRoll::class)
 		);
 	}//end termijnController()
 

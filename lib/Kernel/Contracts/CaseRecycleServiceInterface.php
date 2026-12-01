@@ -54,26 +54,23 @@ interface CaseRecycleServiceInterface {
 	 * deleted it. That mirrors `CaseAccessGuard::hasCaseMutationAccess()`,
 	 * read off the stored payload because the live case is gone.
 	 *
+	 * @param string $forUser The caller's user id; an empty id sees nothing.
+	 * @param bool $isAdmin Whether the caller is an administrator: the caller's
+	 *                      authority, resolved once by the controller and always
+	 *                      passed, so a plain call cannot widen the scope.
 	 * @param int $limit How many rows to return.
 	 * @param int $offset How many rows to skip.
-	 * @param string $forUser The caller's user id; an empty id sees nothing.
-	 * @param bool $isAdmin Whether the caller is an administrator.
 	 * @param string $search A term the number, title or deleter must hold; empty for all.
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int}
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the caller's
-	 * authority, resolved once by the controller and handed down. Reading it
-	 * here instead would put an IGroupManager in a class whose whole job is to
-	 * read OpenRegister, and would make the scoping untestable without one.
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function deletedCases(
+		string $forUser,
+		bool $isAdmin,
 		int $limit = self::PAGE_SIZE,
 		int $offset = 0,
-		string $forUser = '',
-		bool $isAdmin = false,
 		string $search = '',
 	): array;
 

@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\NoticeOfDefaultRows;
+use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use PHPUnit\Framework\TestCase;
 
 /**

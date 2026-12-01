@@ -44,7 +44,7 @@ namespace OCA\Dossiq\Service\Intake;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

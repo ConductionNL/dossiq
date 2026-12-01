@@ -184,7 +184,7 @@ class OneDateWritePathTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ZONE_RESOLUTION_ALLOWLIST = [
-		'Service/Termijn/CalendarDay.php' => 'reads the zone the engine calendar itself reports (getTimezone() on the'
+		'Service/Term/CalendarDay.php' => 'reads the zone the engine calendar itself reports (getTimezone() on the'
 			. ' calendar a term was asked on, which an administrator set), to name the day the engine meant (#7276);'
 			. ' it names no zone and falls back to the asker\'s. Moves into CaseDateNormaliser once WorkingDayRoll'
 			. ' and TermEndRoll take the normaliser by injection',

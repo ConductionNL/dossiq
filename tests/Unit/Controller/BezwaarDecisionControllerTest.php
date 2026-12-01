@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BezwaarDecisionController;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
+use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
