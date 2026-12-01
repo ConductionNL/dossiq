@@ -14,31 +14,33 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Complaint\QuarterParam;
 use OCA\Dossiq\Service\Complaint\QuarterPeriod;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Complaint\QuarterPeriod
+ * @covers \OCA\Dossiq\Service\Complaint\QuarterParam
  */
 class QuarterPeriodTest extends TestCase {
 
 	public function testAQuarterIsReadFromItsParameter(): void {
-		$period = QuarterPeriod::fromParam(' 2026-Q3 ');
+		$period = (new QuarterParam())->period(' 2026-Q3 ');
 
 		$this->assertSame([2026, 3], [$period->year, $period->quarter]);
-		$this->assertNull(QuarterPeriod::fromParam('2026-Q5'));
-		$this->assertNull(QuarterPeriod::fromParam('2026Q1'));
-		$this->assertNull(QuarterPeriod::fromParam('Q1-2026'));
-		$this->assertNull(QuarterPeriod::fromParam('2026-q1'));
+		$this->assertNull((new QuarterParam())->period('2026-Q5'));
+		$this->assertNull((new QuarterParam())->period('2026Q1'));
+		$this->assertNull((new QuarterParam())->period('Q1-2026'));
+		$this->assertNull((new QuarterParam())->period('2026-q1'));
 	}//end testAQuarterIsReadFromItsParameter()
 
 	public function testWithoutAParameterTheLastFullQuarterIsUsed(): void {
-		$autumn = QuarterPeriod::fromParam('', new DateTimeImmutable('2026-11-12'));
-		$winter = QuarterPeriod::fromParam('', new DateTimeImmutable('2026-02-01'));
+		$autumn = (new QuarterParam())->period('', new DateTimeImmutable('2026-11-12'));
+		$winter = (new QuarterParam())->period('', new DateTimeImmutable('2026-02-01'));
 
 		$this->assertSame([2026, 3], [$autumn->year, $autumn->quarter]);
 		$this->assertSame([2025, 4], [$winter->year, $winter->quarter]);
-		$this->assertInstanceOf(QuarterPeriod::class, QuarterPeriod::fromParam(''));
+		$this->assertInstanceOf(QuarterPeriod::class, (new QuarterParam())->period(''));
 	}//end testWithoutAParameterTheLastFullQuarterIsUsed()
 
 	public function testTheFirstAndLastDayOfEachQuarter(): void {
@@ -66,4 +68,19 @@ class QuarterPeriodTest extends TestCase {
 		$this->assertFalse($period->holds('2026-10-01'));
 		$this->assertFalse($period->holds(''));
 	}//end testAQuarterHoldsTheDatesInsideItByDay()
+
+	/**
+	 * Neither the quarter nor its reader has a static method, so no caller reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testNoMethodIsStatic(): void {
+		foreach ([QuarterPeriod::class, QuarterParam::class] as $class) {
+			foreach ((new \ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
+				$this->assertFalse(condition: $method->isStatic(), message: $class.'::'.$method->getName().' is static');
+			}
+		}
+	}//end testNoMethodIsStatic()
 }//end class
