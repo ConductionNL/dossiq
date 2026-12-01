@@ -31,7 +31,7 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function substitution(array $data): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = $this->createMock(originalClassName: ObjectEntity::class);
 		$object->method('getObject')->willReturn($data);
 
 		return $object;
@@ -45,10 +45,11 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	public function testACoordinatorsRegistrationReachesTheAbsentee(): void {
 		$resolver = new RegisteredOnBehalfRecipients();
 
-		$this->assertInstanceOf(RecipientResolverInterface::class, $resolver);
+		$this->assertInstanceOf(expected: RecipientResolverInterface::class, actual: $resolver);
+		$registration = $this->substitution(data: ['absentee' => ' jan ', 'substitute' => 'marieke', 'createdBy' => 'coordinator']);
 		$this->assertSame(
-			['jan'],
-			$resolver->resolve(object: $this->substitution(data: ['absentee' => ' jan ', 'substitute' => 'marieke', 'createdBy' => 'coordinator']), context: [])
+			expected: ['jan'],
+			actual: $resolver->resolve(object: $registration, context: [])
 		);
 	}//end testACoordinatorsRegistrationReachesTheAbsentee()
 
@@ -60,9 +61,13 @@ final class RegisteredOnBehalfRecipientsTest extends TestCase {
 	public function testOwnRegistrationAndAnUnknownRegistrarReachNobody(): void {
 		$resolver = new RegisteredOnBehalfRecipients();
 
-		$this->assertSame([], $resolver->resolve(object: $this->substitution(data: ['absentee' => 'jan', 'createdBy' => 'jan']), context: []));
-		$this->assertSame([], $resolver->resolve(object: $this->substitution(data: ['absentee' => 'jan', 'createdBy' => ' ']), context: []));
-		$this->assertSame([], $resolver->resolve(object: $this->substitution(data: ['absentee' => 'jan']), context: []));
-		$this->assertSame([], $resolver->resolve(object: $this->substitution(data: ['absentee' => '', 'createdBy' => 'coordinator']), context: []));
+		foreach ([
+			['absentee' => 'jan', 'createdBy' => 'jan'],
+			['absentee' => 'jan', 'createdBy' => ' '],
+			['absentee' => 'jan'],
+			['absentee' => '', 'createdBy' => 'coordinator'],
+		] as $data) {
+			$this->assertSame(expected: [], actual: $resolver->resolve(object: $this->substitution(data: $data), context: []));
+		}
 	}//end testOwnRegistrationAndAnUnknownRegistrarReachNobody()
 }//end class
