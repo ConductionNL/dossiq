@@ -14,12 +14,12 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const REGISTER_PATH = path.resolve(
 	__dirname,
 	'../../lib/Settings/dossiq_register.json',
 )
-const MANIFEST_PATH = path.resolve(__dirname, '../../src/manifest.json')
 
 // 🔴 `caseTask` IS NOT HERE ANY MORE, AND THAT IS A LOSS, NOT A TIDY-UP.
 // remove-casetask deleted the schema, so there is nothing left for unified
@@ -101,7 +101,7 @@ function unlinkedSchemas(schemas, deepLinks, pending) {
 
 describe('every hit opens a dossiq page or is not a hit (design D5)', () => {
 	const schemas = mergedSchemas()
-	const manifest = loadJson(MANIFEST_PATH)
+	const manifest = expandedManifest()
 
 	it('links or opts out every schema', () => {
 		const unlinked = unlinkedSchemas(

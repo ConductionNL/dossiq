@@ -7,7 +7,7 @@
  * save of the case. OpenRegister recomputes the declared `deadline`
  * calculation on every save, and any listener that writes a case back from
  * the payload it was handed writes the date that payload carried. Either
- * would undo the write-back {@see \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror}
+ * would undo the write-back {@see \OCA\Dossiq\Service\Term\CaseDeadlineMirror}
  * made when the term moved; this listener runs inside the save, after both,
  * and puts the term's date back.
  *

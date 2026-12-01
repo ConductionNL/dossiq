@@ -73,7 +73,7 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	public function testADeliveredLetterIsRecorded(): void {
 		$service = $this->service(stored: [['caseId' => 'case-1', 'subject' => 'Uw aanvraag', 'externalMessageId' => 'm-1']]);
 
-		$this->assertTrue(condition: $service->recordDeliveryStatus(externalMessageId: 'm-1', status: 'delivered'));
+		$this->assertTrue(condition: $service->recordDeliveryStatus(externalMessageId: 'm-1', status: 'delivered', lastError: '', simulated: false));
 		$this->assertSame(expected: 'delivered', actual: $this->saved[0]['status']);
 		$this->assertSame(expected: '', actual: $this->saved[0]['lastError']);
 		$this->assertFalse(condition: $this->saved[0]['simulated']);
@@ -108,7 +108,7 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 		},
 		]);
 
-		$this->assertTrue(condition: $service->recordDeliveryStatus(externalMessageId: 'm-2', status: 'read', simulated: true));
+		$this->assertTrue(condition: $service->recordDeliveryStatus(externalMessageId: 'm-2', status: 'read', lastError: '', simulated: true));
 		$this->assertArrayHasKey(key: 'readAt', array: $this->saved[0]);
 		$this->assertTrue(condition: $this->saved[0]['simulated']);
 	}//end testAReadLetterGetsAReadTime()
@@ -120,11 +120,11 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	 */
 	public function testAFailedLetterNamesItsReason(): void {
 		$this->service(stored: [['caseId' => 'case-3', 'subject' => 'Brief']])
-			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed', lastError: 'mailbox closed');
+			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed', lastError: 'mailbox closed', simulated: false);
 		$this->service(stored: [['caseId' => 'case-3', 'subject' => 'Brief']])
-			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed');
+			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed', lastError: '', simulated: false);
 		$this->service(stored: [['subject' => 'Brief']])
-			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed');
+			->recordDeliveryStatus(externalMessageId: 'm-3', status: 'failed', lastError: '', simulated: false);
 
 		$this->assertSame(
 			expected: ['Brief -- not delivered: mailbox closed', 'Brief -- not delivered: the provider gave no reason'],
@@ -139,12 +139,32 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWithoutALetter(): void {
-		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(externalMessageId: ' ', status: 'read'));
-		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(externalMessageId: 'm', status: ''));
+		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(
+			externalMessageId: ' ',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
+		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: '',
+			lastError: '',
+			simulated: false
+		));
 		$withoutStore = $this->service(stored: [['caseId' => 'c']], installed: false);
-		$this->assertFalse(condition: $withoutStore->recordDeliveryStatus(externalMessageId: 'm', status: 'read'));
-		$this->assertFalse(condition: $this->service(stored: [])->recordDeliveryStatus(externalMessageId: 'm', status: 'read'));
-		$this->assertFalse(condition: $this->service(stored: ['not a letter'])->recordDeliveryStatus(externalMessageId: 'm', status: 'read'));
+		$this->assertFalse(condition: $withoutStore->recordDeliveryStatus(externalMessageId: 'm', status: 'read', lastError: '', simulated: false));
+		$this->assertFalse(condition: $this->service(stored: [])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
+		$this->assertFalse(condition: $this->service(stored: ['not a letter'])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
 
 		$this->assertSame(expected: [], actual: $this->saved);
 		$this->assertSame(expected: [], actual: $this->entries);

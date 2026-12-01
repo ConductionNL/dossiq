@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermEndRoll;
+use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\TermijnTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -41,12 +41,12 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\TermijnTimerService
- * @covers \OCA\Dossiq\Service\Termijn\TermEndRoll
+ * @covers \OCA\Dossiq\Service\Term\TermEndRoll
  *
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  */
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\MigrateCommitteesToDecidiq;
-use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
+use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;

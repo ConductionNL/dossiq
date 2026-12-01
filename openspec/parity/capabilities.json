@@ -15343,7 +15343,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Beschikking/LibresignSigningAdapter.php; /api/beschikkingen/{id}/onderteken",
+				"evidence": "lib/Service/DecisionDocument/LibresignSigningAdapter.php; /api/beschikkingen/{id}/onderteken",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/libresign-besluit-signing",
@@ -17440,7 +17440,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "src/manifest.json#BezwaarDetail; lib/Service/Bezwaar/*",
+				"evidence": "src/manifest.json#BezwaarDetail; lib/Service/Objection/*",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -18010,7 +18010,7 @@
 						"mergedAt": "2026-09-18T12:15:00Z"
 					}
 				],
-				"evidence": "lib/Service/Termijn/TermEndRoll.php; lib/Service/Termijn/WorkingDayRoll.php; lib/Settings/register.d/60-termijnbewaking.json:89 rollToWorkingDay; src/views/settings/tabs/DeadlineDefinitionsTab.vue; dossiq#2941 b72f2f3f",
+				"evidence": "lib/Service/Term/TermEndRoll.php; lib/Service/Term/WorkingDayRoll.php; lib/Settings/register.d/60-termijnbewaking.json:89 rollToWorkingDay; src/views/settings/tabs/DeadlineDefinitionsTab.vue; dossiq#2941 b72f2f3f",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"board": null,
@@ -18176,7 +18176,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/TermijnService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Termijn/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
+				"evidence": "lib/Service/TermijnService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Term/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
 				"reachedOn": "#CaseDetail sidebar tab \"Terms\" (src/manifest.json:3136, CaseTermsTab) and the Deadline tile (src/manifest.json:2097)",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-binding",
@@ -21023,7 +21023,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Beschikking/LibresignSigningAdapter.php",
+				"evidence": "lib/Service/DecisionDocument/LibresignSigningAdapter.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/libresign-besluit-signing",
@@ -21070,7 +21070,7 @@
 						"mergedAt": "2026-09-19T06:45:00Z"
 					}
 				],
-				"evidence": "lib/Service/Beschikking/FilinqTemplateEngineAdapter.php renders through filinq when beschikking_template_adapter names it (lib/Settings/connections.json:98-102), otherwise MockTemplateEngineAdapter answers; integriq document-generation-vendor-adapter (archived 2026-09-28, integriq#2080) ships the SmartDocuments and Xential bindings",
+				"evidence": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php renders through filinq when beschikking_template_adapter names it (lib/Settings/connections.json:98-102), otherwise MockTemplateEngineAdapter answers; integriq document-generation-vendor-adapter (archived 2026-09-28, integriq#2080) ships the SmartDocuments and Xential bindings",
 				"owner": "ConductionNL/integriq",
 				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands.",
 				"screen": {
@@ -22448,7 +22448,7 @@
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
 				"state": "specified",
-				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Subsidie with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
+				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Grant with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/subsidieverlening-keten",
@@ -23777,7 +23777,7 @@
 			"status": "pending",
 			"source": "round 4 batch 12",
 			"dossiq": "partial",
-			"dossiqNote": "Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/Beschikking/BezwaarTermijnScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
+			"dossiqNote": "Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -26400,7 +26400,7 @@
 			"status": "pending",
 			"source": "wave-5 demand reading 2026-09-26, tender: 7 of 10 tenders (Coevorden, Zuidplas, Beverwijk, SSC Ons, Druten Wijchen, Molenlanden, Leusden); also in ZAC v5.7.0 (e-mail PDF as PDF/A-2b) and Valtimo 13.26.0 (PDF archive methods) release notes",
 			"dossiq": "no",
-			"dossiqNote": "dossiq@48c4b5b2 lib/Service/EmailArchivalService.php:6-9,118 only records pdfStatus pending and delegates any conversion to docudesk; lib/Service/Beschikking/OpenRegisterArchivalAdapter.php:79-100 records an archive id for an already signed PDF/A-3 decision without converting; grep pdfa or pdf/a over lib finds no conversion of case documents at archiving",
+			"dossiqNote": "dossiq@48c4b5b2 lib/Service/EmailArchivalService.php:6-9,118 only records pdfStatus pending and delegates any conversion to docudesk; lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php:79-100 records an archive id for an already signed PDF/A-3 decision without converting; grep pdfa or pdf/a over lib finds no conversion of case documents at archiving",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "partial",

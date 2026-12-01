@@ -117,7 +117,7 @@ interface AdvisoryCommitteeServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException A BezwaarEntryNotWrittenException when the entry could not be written; the caller logs it with the entry.
+	 * @throws RuntimeException A ObjectionEntryNotWrittenException when the entry could not be written; the caller logs it with the entry.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md

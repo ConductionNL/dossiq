@@ -215,6 +215,7 @@ class SubstitutionController extends Controller {
 				justification: (string)$this->request->getParam('justification', ''),
 				filter: $this->caseTypeFilter(),
 				actorId: $actorId,
+				commit: false,
 			);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

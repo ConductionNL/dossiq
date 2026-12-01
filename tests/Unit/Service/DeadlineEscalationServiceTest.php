@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
 use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermHandlerNotice;
+use OCA\Dossiq\Service\Term\TermHandlerNotice;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;

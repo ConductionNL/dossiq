@@ -39,7 +39,7 @@
     "2026-09-17, openspec/changes/duplicate-warning-at-intake: ONE site arrived with DuplicatePolicy::askDetection, the one place dossiq asks OpenRegister's duplicate scorer anything. It is a degradation of an OpenRegister that is absent or answers badly, and it logs at warning naming the question it could not ask. The first draft had three sites for this one degradation, a container resolver and one catch per question; they were collapsed into one before landing rather than listed. Nothing on this list is a refusal: a case type that blocks a duplicate throws RefusedException, which IntakeRequirementsListener turns into the refused save. The ceiling went 235 to 236 for that one site and nothing else.",
     "2026-09-18, openspec/changes/decision-outcomes-on-the-case: two sites arrived with the approval gate and the admissibility verdict. Both turn an unreadable case type into a REFUSAL rather than a write, and each logs at warning naming the case type. Neither is a fail-open: the gate answers 503 and the verdict is refused as undeclared. A third candidate was converted rather than listed, CaseRemedy::caseTypeOf, which throws, because a besluit printed with no bezwaarclausule on the strength of a failed read is a decision somebody cannot object to in time.",
     "2026-09-18, the parity/round2 quality sweep: eighteen sites arrived with the case merge, the split and its incidents, the custody chain and its takeover, the consent gate, pipelinq's party-kind acceptance and the working-day roll. Eleven are degradations of OpenRegister, pipelinq or the organisation calendar being absent or answering badly, and each logs at warning naming what it could not read; seven are read misses on a stored value, five of them a date the reader reports as undated rather than inventing a moment. None is a refusal: every rule these changes enforce throws RefusedException and is translated by its controller, which is why the merge's, the split's and the hand-off's own refusals are nowhere on this list. The ceiling went 238 to 269, and only eighteen of those thirty-one are this entry's: the file already held 251 entries against a ceiling of 238, because thirteen earlier changes on this branch added their sites and left the number alone. That is why the ceiling assertion was red before any of the eighteen were written, and it is the reason the number is restated here rather than incremented.",
-    "2026-09-19: the ceiling moved UP, 269 -> 271, for the first time, and that is a deliberate exception to \"only goes down\" rather than an oversight. lib/Service/Termijn/WorkingDayRoll.php arrived with terms-on-the-engine-calendar (#3009) carrying two catches whose null IS the method's declared return contract, not a swallowed failure. The alternative was to make a calendar outage fatal to every deadline in the app. Both are classed degradation and both log at warning. Nothing else was added, and the rule stands for everything that is not a documented nullable contract.",
+    "2026-09-19: the ceiling moved UP, 269 -> 271, for the first time, and that is a deliberate exception to \"only goes down\" rather than an oversight. lib/Service/Term/WorkingDayRoll.php arrived with terms-on-the-engine-calendar (#3009) carrying two catches whose null IS the method's declared return contract, not a swallowed failure. The alternative was to make a calendar outage fatal to every deadline in the app. Both are classed degradation and both log at warning. Nothing else was added, and the rule stands for everything that is not a documented nullable contract.",
     "2026-09-19: the ceiling went 271 -> 270. `Email/NextcloudMailGateway::unpackSynchronisation` no longer has a catch of its own: its three reads of the Mail event go through the class's existing `call()` helper, which already carries the `method_exists` guard and the throw handling, and the method now logs at warning when the event cannot be read at all rather than only when a getter threw.",
     "2026-09-21, merging feature/bug-fixes: the ceiling went 270 -> 269. `Besluitvorming/TemplateBundleSeeder::findByIdentifier` throws instead of answering null, so a failed lookup is no longer read as an absent case type (fix(seed): a seed step sees the case types it created).",
     "2026-09-28, refactor/flow-drop-schedule-reminder-and-set-status: the ceiling went 269 -> 268. `Actions/ScheduleReminderHandler::computeFireTime` left with its class: the reminder action queued a job class that never existed, so it was removed rather than fixed.",
@@ -150,42 +150,42 @@
       "reason": "`loadBelplannen()` answers `return []` when the read fails; the catch logs at error (\"Dossiq: failed to load belplannen\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/AuditPacketBuilder.php",
+      "file": "lib/Service/DecisionDocument/AuditPacketBuilder.php",
       "method": "findStateMachineLogs",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`findStateMachineLogs()` answers `return []` when the read fails; the catch logs at error (\"BeschikkingService: findStateMachineLogs failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/BeschikkingRepository.php",
+      "file": "lib/Service/DecisionDocument/DecisionDocumentRepository.php",
       "method": "find",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`find()` answers `return null` when the read fails; the catch logs at error (\"BeschikkingService: find failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Beschikking/FilinqTemplateEngineAdapter.php",
+      "file": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php",
       "method": "versionInForce",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`versionInForce()` answers `return null` when its collaborator is absent or unresolvable; the catch logs at warning (\"Filinq could not say which version of a beschikking template was in force\") and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Beschikking/OpenRegisterArchivalAdapter.php",
+      "file": "lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php",
       "method": "resolveTmloService",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`resolveTmloService()` answers `return null` when its collaborator is absent or unresolvable; the catch logs nothing and the caller carries on without it."
     },
     {
-      "file": "lib/Service/Bezwaar/AdvisoryCommitteeService.php",
+      "file": "lib/Service/Objection/AdvisoryCommitteeService.php",
       "method": "autoAssignDefaultCommittee",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`autoAssignDefaultCommittee()` answers `return null` when the read fails; the catch logs at error (\"Dossiq BAC: auto-assignment failed for bezwaar\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Bezwaar/HearingService.php",
+      "file": "lib/Service/Objection/HearingService.php",
       "method": "seedDefaultHearing",
       "occurrence": 1,
       "class": "read-miss",
@@ -1200,84 +1200,84 @@
       "reason": "`casesWithAnOutcome()` answers `return []` when the read fails; the catch logs at warning (\"Dossiq: the first-response report could not be read\"), so a failed read and a quarter in which nothing was recorded are the same answer. The report is a count over what IS stored, and a report that threw would take the deadline dashboard down with it for a number nobody is owed instantly."
     },
     {
-      "file": "lib/Service/Termijn/TermMoveHistory.php",
+      "file": "lib/Service/Term/TermMoveHistory.php",
       "method": "movesFor",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`movesFor()` reads the engine's timer history. An engine that is absent, or a timer whose history cannot be read, leaves the Moved dates section empty; the catch logs at warning naming the timer precisely because an empty section and an unreadable one look the same on the page. Throwing would cost the whole terms panel for a section that is context."
     },
     {
-      "file": "lib/Service/Termijn/WorkingDayRoll.php",
+      "file": "lib/Service/Term/WorkingDayRoll.php",
       "method": "firstWorkingMomentAtOrAfter",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`firstWorkingMomentAtOrAfter()` asks the engine calendar for the first working moment at or after an instant. Null means the calendar did not answer, and the caller then starts the term on the moment it already had rather than guessing a working day; a silent fallback to 'today is a working day' would start a citizen's clock on a Sunday on any instance without OpenRegister. Logged at warning naming the moment."
     },
     {
-      "file": "lib/Service/Termijn/WorkingDayRoll.php",
+      "file": "lib/Service/Term/WorkingDayRoll.php",
       "method": "workingDayEnd",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`workingDayEnd()`, the working-day branch of `endAfter()`, answers `return null` when the organisation calendar refuses a working-day end date; the catch logs at warning. Null is deliberately NOT a date: `TermijnService::endDateFor()` reads it as \"the calendar did not answer\", logs that the term is SHORTER than it is owed, and counts calendar days, which is the documented D-2 degradation."
     },
     {
-      "file": "lib/Service/Termijn/WorkingDayRoll.php",
+      "file": "lib/Service/Term/WorkingDayRoll.php",
       "method": "workingDaysBetween",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`workingDaysBetween()`, the working-day branch of `daysBetween()`, answers `return null` when the organisation calendar refuses a working-day span; the catch logs at warning. Null means \"the calendar did not answer\", and the caller falls back to calendar days rather than reporting a span computed on a calendar nobody administered."
     },
     {
-      "file": "lib/Service/Termijn/WorkingDayRoll.php",
+      "file": "lib/Service/Term/WorkingDayRoll.php",
       "method": "workingWeekdays",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`workingWeekdays()` has the same contract as `worksOn()` one method above: it is declared `?array`, and null means no calendar answered so the built-in weekdays decide. `workingWeekdays()` already returns null for the absent-method and empty-array cases before the try, so the catch answers that same documented empty value for a calendar that throws rather than inventing a second failure mode. It logs at warning naming the refused question."
     },
     {
-      "file": "lib/Service/Termijn/WorkingDayRoll.php",
+      "file": "lib/Service/Term/WorkingDayRoll.php",
       "method": "worksOn",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`worksOn()` is declared `?bool` and its null IS the documented answer: \"no calendar is answering and the caller must degrade\". When OpenRegister's working-calendar throws, the catch logs at warning naming the refused question and returns that null, and WorkingDayCalculator then decides from dossiq's built-in holiday list. Converting this to a throw would make one calendar outage fatal to every deadline the thirteen callers compute, which is strictly worse than a term resolved from the built-in list. Asserted by WorkingDaysAreAdministeredTest::testASilentCalendarFallsBackRatherThanAnsweringNull."
     },
     {
-      "file": "lib/Service/Termijn/TermRearm.php",
+      "file": "lib/Service/Term/TermRearm.php",
       "method": "carriedEvents",
       "occurrence": 1,
       "class": "degradation",
       "reason": "`carriedEvents()` reads the events carried on a term instance through OpenRegister. Without it the term still has its dates and its status; only its history is silent, and the panel says nothing rather than refusing to draw."
     },
     {
-      "file": "lib/Service/Termijn/TermDefinitions.php",
+      "file": "lib/Service/Term/TermDefinitions.php",
       "method": "allActiveFor",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`allActiveFor()` answers `return []` when the read fails; the catch logs at warning (\"TermDefinitions.allActiveFor lookup failed\"), so a failed read and a case type with no definition are the same answer. It was `TermijnService::definitionsFor()` until the definitions got their own class, and `getTermijnDefinitie#1` before that. The entry moved with the catch each time rather than being added, so the ceiling does not rise for a catch that already existed."
     },
     {
-      "file": "lib/Service/Termijn/TermInstanceStore.php",
+      "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "read",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`read()` answers `return null` when the lookup fails; the catch logs at warning (\"TermInstanceStore.read failed\"), so a failed lookup and an absent record are the same answer. It was `TermijnService::getTermijnInstance()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
-      "file": "lib/Service/Termijn/TermInstanceStore.php",
+      "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "latestForCase",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`latestForCase()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer. It was `TermijnService::getTermijnInstanceForZaak()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
-      "file": "lib/Service/Termijn/TermInstanceStore.php",
+      "file": "lib/Service/Term/TermInstanceStore.php",
       "method": "save",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`save()` answers `return null` when the write fails; the catch logs at error (\"TermInstanceStore persist failed\"), so a refused write and an absent record are the same answer. It was `TermijnService::save()` until the term instance store was split out; the entry moved with the catch rather than being added."
     },
     {
-      "file": "lib/Service/Termijn/EngineTimerCalls.php",
+      "file": "lib/Service/Term/EngineTimerCalls.php",
       "method": "arm",
       "occurrence": 1,
       "class": "read-miss",

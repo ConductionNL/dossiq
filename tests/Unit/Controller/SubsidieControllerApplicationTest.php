@@ -25,10 +25,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
-use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
-use OCA\Dossiq\Service\Subsidie\BeschikkingService;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
@@ -54,9 +54,9 @@ class SubsidieControllerApplicationTest extends TestCase {
 	/**
 	 * The subsidy service double.
 	 *
-	 * @var SubsidieServiceInterface&MockObject
+	 * @var GrantServiceInterface&MockObject
 	 */
-	private SubsidieServiceInterface $subsidies;
+	private GrantServiceInterface $subsidies;
 
 	/**
 	 * The session double.
@@ -72,7 +72,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->subsidies = $this->createMock(SubsidieServiceInterface::class);
+		$this->subsidies = $this->createMock(originalClassName: GrantServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
 
@@ -85,7 +85,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 		return new SubsidieController(
 			request: $this->request,
 			subsidyService: $this->subsidies,
-			decisionService: $this->createMock(BeschikkingService::class),
+			decisionService: $this->createMock(originalClassName: GrantDecisionService::class),
 			tussenrapportage: $this->createMock(TussenrapportageServiceInterface::class),
 			determinationService: $this->createMock(VaststellingServiceInterface::class),
 			userSession: $this->session,
@@ -167,7 +167,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn(['title' => 'Buurtfeest', 'id' => 'x', '_route' => 'r']);
 		$this->subsidies->expects($this->once())->method('createAanvraag')
-			->with(['title' => 'Buurtfeest', 'handler' => 'sofie'], SubsidieServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN)
+			->with(['title' => 'Buurtfeest', 'handler' => 'sofie'], GrantServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN)
 			->willReturn(['id' => 'a-1']);
 
 		$response = $this->controller()->create();
