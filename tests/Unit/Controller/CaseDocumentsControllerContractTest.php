@@ -485,7 +485,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 	/**
 	 * A document the caller may not read is left out of the markers.
 	 *
-	 * Contract coverage for `zaakdossier#approvalMarkers` (gate-25). The
+	 * Contract coverage for `case_documents#approvalMarkers` (gate-25). The
 	 * endpoint takes a COMMA-SEPARATED `ids` parameter and answers a map keyed
 	 * by id, and the two ways a document can be absent from that map are
 	 * different facts: the caller may not read it, or it is not routed for
