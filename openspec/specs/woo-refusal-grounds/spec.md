@@ -35,7 +35,7 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
-@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `WooRefusalGroundDeleteGuardTest::testACitedGroundCannotBeDeleted`.
+@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `DisclosureRefusalGroundDeleteGuardTest::testACitedGroundCannotBeDeleted`.
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired
@@ -106,14 +106,14 @@ SHALL be left as it is, flagged, and listed in the repair output and on the admi
 SHALL be idempotent.
 
 #### Scenario: An old dossiq code is mapped once
-@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapWooRefusalGroundCodesTest::testASecondRunChangesNothing`.
+@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapDisclosureRefusalGroundCodesTest::testASecondRunChangesNothing`.
 - **GIVEN** an assessment that stores the old dossiq code 5.2.1 and no `groundsListVersion`
 - **WHEN** the repair step runs twice
 - **THEN** the assessment SHALL carry 5.1.2.b and the marker after the first run
 - **AND** the second run SHALL change nothing, although 5.2.1 is also a settled code
 
 #### Scenario: An ambiguous code is reported
-@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapWooRefusalGroundCodesTest::testAnAmbiguousCodeIsFlaggedAndKept`.
+@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapDisclosureRefusalGroundCodesTest::testAnAmbiguousCodeIsFlaggedAndKept`.
 - **GIVEN** an assessment that stores the code 10.2.g, which is neither an old dossiq code nor a settled one
 - **WHEN** the repair step runs
 - **THEN** the assessment SHALL keep 10.2.g, flagged as unmapped

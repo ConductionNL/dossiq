@@ -861,7 +861,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `@uses` lines in each file that covers or uses the ledger. Own tests:
         `tests/Unit/Service/Flow/OccurrenceRowsTest` (2) and `SeriesFiringCountTest` (2); counting a
         stamp already seen turns 6 tests red (checked).
-  - [x] 8ah `Repair/MigrateSubsidieRegelingToCaseType` (1: ExcessiveClassComplexity 51 against 50).
+  - [x] 8ah `Repair/MigrateGrantSchemeToCaseType` (1: ExcessiveClassComplexity 51 against 50).
         Building one propertyDefinition record (its name, case type, type and default as text, and the
         allowed values of an enum) moved to the new `Repair/Support/PropertyDefinitionRecord`
         (`record()`; body moved unchanged). The allowed values are a constructor argument instead of
@@ -869,7 +869,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `INTERIM_FREQUENCIES`. The step builds the record in its constructor, so its constructor and
         its registration in `appinfo/info.xml` are unchanged. phpmd: zero findings on both files under
         both rulesets.
-        Characterisation: the existing `MigrateSubsidieRegelingToCaseTypeTest` (14 tests: the enum keeps
+        Characterisation: the existing `MigrateGrantSchemeToCaseTypeTest` (14 tests: the enum keeps
         its allowed values, numeric properties keep a numeric type, every property is attached to its
         case type), green before and unchanged after but for one `@uses` line. Own test:
         `tests/Unit/Repair/Support/PropertyDefinitionRecordTest` (2); giving the enum values to every
@@ -2646,7 +2646,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         call sites lose their StaticAccess finding. No behaviour changes. Characterisation, green before and after:
         `TimerFireTest` (plus one test that none of the three is static) and the six timer listener suites.
   - [x] 8fi Three stale StaticAccess suppressions left by 8dt3, when `EventObjectPayload` became a stateless
-        instance: `WooStartFromListener::payload()`, `BezwaarLifecycleListener::extractObject()` and
+        instance: `DisclosureStartFromListener::payload()`, `ObjectionLifecycleListener::extractObject()` and
         `DocumentJoinHomingListener::payload()` call `(new EventObjectPayload())->...`, so PHPMD reports nothing for
         the rule without them. Found by lifting every `@SuppressWarnings(PHPMD.*)` in `lib/` one at a time against
         both rulesets the `phpmd` script runs; these three were the only ones that report nothing. Docblocks only; no
@@ -3481,7 +3481,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ProcessOwnedStatusRule` already did. Gone: the suppressions of `Cases/ApprovalGate`, `Cases/ApprovalRequest`,
         `Pause/PauseReasonReader`, `Pause/ChaseSchedule`, `Intake/IntakeFanOut`, `Intake/TriageSleep`,
         `Routing/RefusalOutcome`, and the method-level ones on `WOODecisionService::publicationSummary()` and
-        `RewriteWooPublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
+        `RewriteDisclosurePublicationSummaries`. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 120 to 111,
         `.debt-baseline.json` with it. phpmd: no finding on the touched files. Characterisation, green before and after:
         the full unit suite (20346 tests; the 17 failures are development's own, identical set against OpenRegister
         main). `StatelessReadersTest` now also holds the three readers to no static method.

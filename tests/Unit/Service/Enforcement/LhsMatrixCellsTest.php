@@ -6,7 +6,7 @@
  * The decision rules the cells of an LHS matrix become.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Vth
+ * @package  OCA\Dossiq\Tests\Unit\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

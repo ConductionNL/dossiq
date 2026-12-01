@@ -3,7 +3,7 @@
 /**
  * One propertyDefinition record, as a repair step writes it.
  *
- * Split out of {@see \OCA\Dossiq\Repair\MigrateSubsidieRegelingToCaseType},
+ * Split out of {@see \OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType},
  * which keeps the reads and the saves. This class reads and writes nothing: it
  * names the property, the case type it belongs to, its type and its default,
  * and an enum property carries the values it allows. An enum stored without

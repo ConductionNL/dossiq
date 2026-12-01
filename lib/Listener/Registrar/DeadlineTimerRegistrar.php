@@ -40,8 +40,8 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
-use OCA\Dossiq\Listener\BezwaarArchiveTimerListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
+use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
@@ -71,7 +71,7 @@ class DeadlineTimerRegistrar {
 	 */
 	private const FIRED = [
 		AdviceTimerFiredListener::class,
-		BezwaarArchiveTimerFiredListener::class,
+		ObjectionPeriodArchiveTimerFiredListener::class,
 		DsoDeadlineTimerFiredListener::class,
 		MilestoneStallTimerFiredListener::class,
 		TakeBackTimerFiredListener::class,
@@ -84,7 +84,7 @@ class DeadlineTimerRegistrar {
 	 */
 	private const SAVED = [
 		AdviceTimerListener::class,
-		BezwaarArchiveTimerListener::class,
+		ObjectionPeriodArchiveTimerListener::class,
 		DsoDeadlineTimerListener::class,
 		MilestoneStallTimerListener::class,
 		// A statutory term saved outside the term engine (an example set, an import) moves its case's deadline too.

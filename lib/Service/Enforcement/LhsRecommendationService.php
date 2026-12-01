@@ -26,7 +26,7 @@
  * OpenRegister manifest renderer; this service owns the engine actions.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.

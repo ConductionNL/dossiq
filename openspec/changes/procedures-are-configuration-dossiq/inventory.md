@@ -95,12 +95,12 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/TermijnDefinitieController.php` | 214 | Admin CRUD for TermijnDefinities. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Exception/NoTermDefinitionException.php` | 45 | No active TermijnDefinitie matches a case type (REQ-TERM-001-A). | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Lifecycle/BezwaarDeadlineGuard.php` | 99 | Allows the bezwaar `beslissen` transition only while the statutory decision deadline (AWB art. 7:10) has not been exceeded. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Listener/BezwaarArchiveTimerFiredListener.php` | 112 | Turns a bezwaartermijn breach into the archive or the switch-off. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Listener/BezwaarArchiveTimerListener.php` | 103 | Syncs the bezwaartermijn timer on every save that moved its dates or switch. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Listener/ObjectionPeriodArchiveTimerFiredListener.php` | 112 | Turns a bezwaartermijn breach into the archive or the switch-off. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Listener/ObjectionPeriodArchiveTimerListener.php` | 103 | Syncs the bezwaartermijn timer on every save that moved its dates or switch. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/DsoDeadlineTimerFiredListener.php` | 143 | Turns a DSO term rung into the notification or the overdue marker. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/DsoDeadlineTimerListener.php` | 109 | Syncs the DSO timer on every case save that moved its status or deadline. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/TermTimerFiredListener.php` | 383 | Maps engine rung fires onto the AWB termijn domain actions. service account's refusal: a fire from cron writes as that account or not at... | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Repair/ArmBezwaarArchiveTimers.php` | 158 | Syncs the timer of every active bezwaar trigger once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Repair/ArmObjectionPeriodArchiveTimers.php` | 158 | Syncs the timer of every active bezwaar trigger once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmDsoDeadlineTimers.php` | 150 | Syncs the timer of every open DSO case once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmTermijnEngineTimers.php` | 270 | Arms engine timers for existing in-flight TermijnInstances. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/RearmBeslistermijnTimers.php` | 233 | Re-arms every running beslistermijn timer once, so it breaches the day after the last day. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
@@ -134,9 +134,9 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/SubCaseController.php` | 298 | REST controller for sub-case operations. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Flow/DossiqEnsureCommitteeNode.php` | 392 | Make sure the objection's advisory committee exists as a governance body. COMMITTEES ARE THE DECISION APP'S. A bezwaaradviescommissie is... | procedure logic | C13 advisory body and advice request | decidiq governance body |
 | `Listener/BeroepEscalationListener.php` | 345 | Derives the dwingendStatus marker on the source bezwaar when a non-terminal beroep exists within the 6-week filing window. | procedure logic | C11 linked case with a role | dossiq Relation core |
-| `Listener/BezwaarAdviceRequestedListener.php` | 222 | Auto-assigns the default BAC when bezwaar enters "Hearing planned". | procedure logic | C13 advisory body and advice request | decidiq governance body |
-| `Listener/BezwaarHearingScheduledListener.php` | 217 | Seeds a default hearingSession when bezwaar status becomes "Hearing planned". | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
-| `Listener/BezwaarLegalHoldListener.php` | 389 | Translates Awb bezwaar/beroep lifecycle events into OpenRegister legal holds. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
+| `Listener/ObjectionAdviceRequestedListener.php` | 222 | Auto-assigns the default BAC when bezwaar enters "Hearing planned". | procedure logic | C13 advisory body and advice request | decidiq governance body |
+| `Listener/ObjectionHearingScheduledListener.php` | 217 | Seeds a default hearingSession when bezwaar status becomes "Hearing planned". | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
+| `Listener/ObjectionLegalHoldListener.php` | 389 | Translates Awb bezwaar/beroep lifecycle events into OpenRegister legal holds. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
 | `Service/BeroepDossierExport.php` | 172 | Builds the ordered, numbered export plan for a beroep dossier. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/DecisionDocument/ObjectionPeriodArchiveTrigger.php` | 180 | Archives a beschikking whose objection term ran out, and switches the trigger off. | procedure logic | C14 legal hold and archival trigger | OpenRegister LegalHold + lifecycle annotation |
 | `Service/Objection/AdvisoryCommitteeService.php` | 705 | BAC service: committee assignment + advice request lifecycle. | procedure logic | C13 advisory body and advice request | decidiq governance body |
@@ -162,7 +162,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/BesluitvormingController.php` | 125 | Controller exposing besluitvorming template-activation endpoints. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Controller/VTHTemplateController.php` | 113 | Controller for VTH zaaktype template management. Admin-only; activating a template creates case type configuration in OpenRegister.... | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/DefaultDsoIntakeSchema.php` | 182 | Fills the DSO intake schema key once, when it was never set. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
-| `Repair/MigrateSubsidieRegelingToCaseType.php` | 463 | Migrates subsidieRegeling objects onto caseType + propertyDefinition. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
+| `Repair/MigrateGrantSchemeToCaseType.php` | 463 | Migrates subsidieRegeling objects onto caseType + propertyDefinition. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/RealignLhsActorTypeVocabulary.php` | 203 | Repair step restoring the LHS actorType axis vocabulary. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/SeedBesluitvormingTemplates.php` | 111 | Repair step that seeds besluitvorming zaaktype templates into OpenRegister. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/SeedBezwaarBeroepData.php` | 115 | Repair step that seeds bezwaar and beroep case types into OpenRegister. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
@@ -190,8 +190,8 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `AppInfo/Registrar/BeschikkingAdapterRegistrar.php` | 118 | Registers the beschikking signing and archival adapters. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BeschikkingController.php` | 428 | Controller for beschikking lifecycle endpoints. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BezwaarDecisionController.php` | 167 | Draft a decision on an objection, and send it to be decided. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Listener/BeschikkingImmutabilityListener.php` | 315 | Reject a content edit or a delete on a signed beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
-| `Listener/BezwaarDecisionListener.php` | 414 | Guards bezwaar transitions into "Decision on objection" by requiring a published bezwaarDecision to exist for the bezwaar. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Listener/DecisionDocumentImmutabilityListener.php` | 315 | Reject a content edit or a delete on a signed beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
+| `Listener/ObjectionDecisionListener.php` | 414 | Guards bezwaar transitions into "Decision on objection" by requiring a published bezwaarDecision to exist for the bezwaar. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/DecisionDocument/ArchivalAdapterInterface.php` | 51 | Ingests a beschikking into durable archival storage (OpenRegister). | generic, procedure name | C14 legal hold and archival trigger | OpenRegister Archival |
 | `Service/DecisionDocument/AuditPacketBuilder.php` | 249 | Builds the verifiable audit-pakket ZIP for a beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
 | `Service/DecisionDocument/DecisionDocumentRepository.php` | 180 | Reads and writes beschikking objects via OpenRegister. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
@@ -252,7 +252,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 |---|---:|---|---|---|---|
 | `Controller/WOOAssessmentController.php` | 451 | Controller for WOO document assessment, deadline extension, besluit, and publication. sub-capability... | procedure logic | C06 review set and triage | dossiq review core |
 | `Flow/DossiqTxBesluitvormingPublishNode.php` | 114 | Flow node for the live `besluitvormingPublish` transition action. A thin wrapper: BesluitvormingPublishHandler keeps the logic. This is... | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
-| `Listener/WooRefusalGroundDeleteGuard.php` | 215 | Refuses the delete of a cited Woo refusal ground. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
+| `Listener/DisclosureRefusalGroundDeleteGuard.php` | 215 | Refuses the delete of a cited Woo refusal ground. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
 | `Service/Transitions/BesluitvormingPublishHandler.php` | 97 | Auto-action handler that dispatches a besluit to DROP/LVBB. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/WOOAnonymisationAssistService.php` | 442 | Service orchestrating LLM-assisted, human-reviewed redaction proposals. | procedure logic | C06 review set and triage | dossiq review core |
 | `Service/WOODocumentAssessmentService.php` | 518 | Service for WOO per-document disclosure assessments. | procedure logic | C06 review set and triage | dossiq review core |
@@ -351,10 +351,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Command/Backfill/AwbProceedingScanner.php` | 288 | Finds the cases that still carry an open Awb proceeding. | one-off migration | - | retire after it has run on every instance |
 | `Command/MigrateBesluitenToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
 | `Repair/BackfillAdviceRequestObjection.php` | 202 | Copy the legacy objection key onto the schema-declared one. | one-off migration | - | retire after it has run on every instance |
-| `Repair/CopyEmbeddedBezwaarAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
-| `Repair/MapWooRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
+| `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
+| `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MigrateCommitteesToDecidiq.php` | 266 | Raises a GovernanceBody per local committee and records the mapping. | one-off migration | - | retire after it has run on every instance |
-| `Repair/RewriteWooPublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |
+| `Repair/RewriteDisclosurePublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |
 | `Service/BesluitMigrationService.php` | 569 | Migrates besluiten from this app's `decision` schema onto decidiq's. | one-off migration | - | retire after it has run on every instance |
 
 ## subsidie
@@ -385,10 +385,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
-| `AppInfo/Registrar/BezwaarListenerRegistrar.php` | 93 | Registers the unnarrowed bezwaar event listeners. | procedure logic | C24 case event from a flow | OpenRegister flow events |
-| `AppInfo/Registrar/BezwaarSubscriptionRegistrar.php` | 193 | Subscribes the narrowed bezwaar listeners once every app has registered. | procedure logic | C24 case event from a flow | OpenRegister flow events |
+| `AppInfo/Registrar/ObjectionListenerRegistrar.php` | 93 | Registers the unnarrowed bezwaar event listeners. | procedure logic | C24 case event from a flow | OpenRegister flow events |
+| `AppInfo/Registrar/ObjectionSubscriptionRegistrar.php` | 193 | Subscribes the narrowed bezwaar listeners once every app has registered. | procedure logic | C24 case event from a flow | OpenRegister flow events |
 | `Event/VergunningStatusChangedEvent.php` | 122 | Event raised after each vergunningaanvraag status transition. | procedure logic | C24 case event from a flow | OpenRegister flow events |
-| `Listener/BezwaarLifecycleListener.php` | 175 | Routes bezwaar/objection/hearing/advisory/decision events onto the status-transition-engine without owning any transition logic itself. | procedure logic | C24 case event from a flow | OpenRegister flow events |
+| `Listener/ObjectionLifecycleListener.php` | 175 | Routes bezwaar/objection/hearing/advisory/decision events onto the status-transition-engine without owning any transition logic itself. | procedure logic | C24 case event from a flow | OpenRegister flow events |
 | `Service/Dso/DsoDoorsturenNotifier.php` | 96 | Emits the VergunningDoorgestuurd event for downstream listeners. | procedure logic | C24 case event from a flow | OpenRegister flow events |
 | `Service/Dso/DsoStatusChangeNotifier.php` | 88 | Emits the VergunningStatusChanged event for downstream listeners. | procedure logic | C24 case event from a flow | OpenRegister flow events |
 

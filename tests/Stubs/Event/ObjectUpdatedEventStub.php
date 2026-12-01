@@ -9,7 +9,7 @@
  * openregister always wins.
  *
  * Mirrors the real class's public surface exactly — `getNewObject()` and
- * `getOldObject()` — so BezwaarDecisionListenerTest can exercise the real
+ * `getOldObject()` — so ObjectionDecisionListenerTest can exercise the real
  * guard decision through `handle()` rather than around it. The post-persist
  * counterpart of ObjectUpdatingEventStub.
  *

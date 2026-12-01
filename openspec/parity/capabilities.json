@@ -697,7 +697,7 @@
 			"from": "partial",
 			"to": "yes",
 			"cause": "corrected",
-			"reason": "`lib/Listener/CaseDeleteGuardListener.php` listens on OpenRegister's `ObjectDeletingEvent`, registered in `ObjectListenerRegistrar.php:102-106`, and refuses the delete of a case with an open term, sub-cases, a legal hold or a running retention. One refusal names every rule that holds. `BezwaarLegalHoldListener` and `DeelzaakDeleteWarningModal.vue` still sit beside it. Shipped by dossiq#2729 (022f821b7)."
+			"reason": "`lib/Listener/CaseDeleteGuardListener.php` listens on OpenRegister's `ObjectDeletingEvent`, registered in `ObjectListenerRegistrar.php:102-106`, and refuses the delete of a case with an open term, sub-cases, a legal hold or a running retention. One refusal names every rule that holds. `ObjectionLegalHoldListener` and `DeelzaakDeleteWarningModal.vue` still sit beside it. Shipped by dossiq#2729 (022f821b7)."
 		},
 		{
 			"id": "2.22",
@@ -13304,7 +13304,7 @@
 						"mergedAt": "2026-09-14T11:50:06Z"
 					}
 				],
-				"evidence": "lib/Listener/CaseDeleteGuardListener.php (refuses a held case and names every rule; registered in lib/AppInfo/Registrar/ObjectListenerRegistrar.php); lib/Listener/BezwaarLegalHoldListener.php; dossiq#2729 022f821b7",
+				"evidence": "lib/Listener/CaseDeleteGuardListener.php (refuses a held case and names every rule; registered in lib/AppInfo/Registrar/ObjectListenerRegistrar.php); lib/Listener/ObjectionLegalHoldListener.php; dossiq#2729 022f821b7",
 				"note": "OpenSpec pass 2026-09-27: the missing half the corpus note names shipped with case-delete-guard (dossiq#2729). The partial rating predates it and is due a re-rate in the corpus.",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
@@ -22020,10 +22020,10 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Archival/ArchivalNominationDeriver.php:145 derive(); lib/Service/Transitions/CaseResultWriter.php; openregister lib/Service/Archival/DestructionApproval.php and lib/BackgroundJob/DestructionExecutionJob.php; lib/Listener/BezwaarLegalHoldListener.php",
+				"evidence": "lib/Service/Archival/ArchivalNominationDeriver.php:145 derive(); lib/Service/Transitions/CaseResultWriter.php; openregister lib/Service/Archival/DestructionApproval.php and lib/BackgroundJob/DestructionExecutionJob.php; lib/Listener/ObjectionLegalHoldListener.php",
 				"owner": "ConductionNL/openregister",
 				"change": "openregister/2026-06-14-retention-management",
-				"note": "OpenSpec pass 2026-09-27: Open Register's half shipped in openregister openspec/changes/archive/2026-06-14-retention-management: an approved destruction list destroys its cases (openregister lib/Service/Archival/DestructionApproval.php, lib/BackgroundJob/DestructionExecutionJob.php). dossiq's half, writing the retention onto the case at close, is lib/Service/Archival/ArchivalNominationDeriver.php derive(), called from lib/Service/Transitions/CaseResultWriter.php and lib/Service/Zgw/ZrcStatusEffects.php (row 7.7); lib/Listener/BezwaarLegalHoldListener.php places holds.",
+				"note": "OpenSpec pass 2026-09-27: Open Register's half shipped in openregister openspec/changes/archive/2026-06-14-retention-management: an approved destruction list destroys its cases (openregister lib/Service/Archival/DestructionApproval.php, lib/BackgroundJob/DestructionExecutionJob.php). dossiq's half, writing the retention onto the case at close, is lib/Service/Archival/ArchivalNominationDeriver.php derive(), called from lib/Service/Transitions/CaseResultWriter.php and lib/Service/Zgw/ZrcStatusEffects.php (row 7.7); lib/Listener/ObjectionLegalHoldListener.php places holds.",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
 					"board": "DqCaseArchiving"
@@ -26236,7 +26236,7 @@
 			"status": "pending",
 			"source": "dossiq#2314, published as 13.36",
 			"dossiq": "yes",
-			"dossiqNote": "LegalHoldApplier, BezwaarLegalHoldListener and AwbProceedingScanner place and lift the hold as a bezwaar or beroep opens and closes. Added so the instrument can record a strength.",
+			"dossiqNote": "LegalHoldApplier, ObjectionLegalHoldListener and AwbProceedingScanner place and lift the hold as a bezwaar or beroep opens and closes. Added so the instrument can record a strength.",
 			"name_nl": "Bewaarplicht die vernietiging opschort zolang een procedure loopt",
 			"opencase": "no",
 			"gzac": "no",

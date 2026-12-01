@@ -46,7 +46,7 @@ class ListenerRegistrar {
 	 *
 	 * The bezwaar listeners that declare a register/schema interest are NOT
 	 * registered here — they are subscribed from boot() by
-	 * {@see BezwaarSubscriptionRegistrar}, because the OpenRegister
+	 * {@see ObjectionSubscriptionRegistrar}, because the OpenRegister
 	 * `ObjectEventSubscription` guard only resolves once every app's register()
 	 * has run.
 	 *
@@ -62,7 +62,7 @@ class ListenerRegistrar {
 		(new CaseTypeListenerRegistrar())->register(context: $context);
 		(new CasePriorityListenerRegistrar())->register(context: $context);
 		(new DerivedStatusListenerRegistrar())->register(context: $context);
-		(new BezwaarListenerRegistrar())->register(context: $context);
+		(new ObjectionListenerRegistrar())->register(context: $context);
 		(new WorkflowListenerRegistrar())->register(context: $context);
 		(new IntakeObligationListenerRegistrar())->register(context: $context);
 		(new TermTimerRegistrar())->register(context: $context);

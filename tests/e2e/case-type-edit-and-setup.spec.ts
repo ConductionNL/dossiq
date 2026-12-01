@@ -65,7 +65,9 @@ async function gotoCaseTypes(page: Page): Promise<void> {
  * @return The opened menu locator.
  */
 async function openFirstRowMenu(page: Page) {
-	const row = page.locator('tbody tr').first()
+	// The list opens with a section row ("Own case types") that carries no
+	// button, so take the first row that has one: a case type's own row.
+	const row = page.locator('tbody tr').filter({ has: page.locator('button') }).first()
 	await expect(row).toBeVisible({ timeout: 30000 })
 	// The overflow trigger is the only button in the row-actions cell.
 	await row.locator('button').last().click()

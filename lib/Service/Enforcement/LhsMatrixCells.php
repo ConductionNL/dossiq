@@ -8,7 +8,7 @@
  * sits off its axes.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

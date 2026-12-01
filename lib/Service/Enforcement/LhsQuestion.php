@@ -4,7 +4,7 @@
  * What an inspector asks the LHS for: the case, the three axes and the inspection.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

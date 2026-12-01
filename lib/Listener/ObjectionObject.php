@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Listener;
 /**
  * One objection, and the schema the guard reads or writes for it.
  *
- * Built by {@see BezwaarDecisionListener} only; it never leaves it.
+ * Built by {@see ObjectionDecisionListener} only; it never leaves it.
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */

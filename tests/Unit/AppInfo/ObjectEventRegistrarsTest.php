@@ -19,9 +19,9 @@ use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar;
-use OCA\Dossiq\Listener\Registrar\WooListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar;
 use OCA\Dossiq\Listener\StoppingRuleGuard;
-use OCA\Dossiq\Listener\WooReportsInitialStateListener;
+use OCA\Dossiq\Listener\DisclosureReportsInitialStateListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
- * @covers \OCA\Dossiq\Listener\Registrar\WooListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
  */
 class ObjectEventRegistrarsTest extends TestCase {
 	use RecordsRegistrations;
@@ -143,10 +143,10 @@ class ObjectEventRegistrarsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWooReportsStateIsProvidedOnTemplateRender(): void {
-		(new WooListenerRegistrar())->register(context: $this->recordingContext());
+		(new DisclosureListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(
-			expected: [[BeforeTemplateRenderedEvent::class, WooReportsInitialStateListener::class, 0]],
+			expected: [[BeforeTemplateRenderedEvent::class, DisclosureReportsInitialStateListener::class, 0]],
 			actual: $this->listeners
 		);
 		self::assertSame(expected: [], actual: $this->services);

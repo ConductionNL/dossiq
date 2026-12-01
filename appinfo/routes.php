@@ -1090,7 +1090,7 @@ $extra = [
         // ADR-022): retention, transfer, proof and destruction run through OR's
         // /api/archival, /api/transfers, /api/settings/edepot surfaces. Dossiq
         // contributes retention config declaratively (x-openregister-archival on the
-        // case schema) and places legal holds via BezwaarLegalHoldListener; it exposes
+        // case schema) and places legal holds via ObjectionLegalHoldListener; it exposes
         // no archief endpoints of its own.
         // ── Mandaat-matrix authorization engine ────────────────────────────
     ['name' => 'mandaatMatrix#probe',           'url' => '/api/mandate/authorize',                    'verb' => 'POST'],

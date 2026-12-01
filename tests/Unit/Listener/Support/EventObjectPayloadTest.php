@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use JsonSerializable;
-use OCA\Dossiq\Listener\BezwaarLegalHoldListener;
+use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
 use OCA\Dossiq\Listener\CasePhaseTermListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\PortalMessageTimelineListener;
@@ -38,7 +38,7 @@ use ReflectionMethod;
  * serialisable entity as its array, anything else as nothing.
  *
  * @covers \OCA\Dossiq\Listener\Support\EventObjectPayload
- * @uses \OCA\Dossiq\Listener\BezwaarLegalHoldListener
+ * @uses \OCA\Dossiq\Listener\ObjectionLegalHoldListener
  * @uses \OCA\Dossiq\Listener\CustodyCaseCreatedListener
  * @uses \OCA\Dossiq\Listener\CasePhaseTermListener
  * @uses \OCA\Dossiq\Listener\PortalMessageTimelineListener
@@ -56,7 +56,7 @@ class EventObjectPayloadTest extends TestCase {
 	 */
 	public static function listeners(): array {
 		return [
-			'legal hold' => [BezwaarLegalHoldListener::class, 'extractObject'],
+			'legal hold' => [ObjectionLegalHoldListener::class, 'extractObject'],
 			'phase term' => [CasePhaseTermListener::class, 'extractObject'],
 			'custody' => [CustodyCaseCreatedListener::class, 'extractObject'],
 			'portal message timeline' => [PortalMessageTimelineListener::class, 'payload'],
