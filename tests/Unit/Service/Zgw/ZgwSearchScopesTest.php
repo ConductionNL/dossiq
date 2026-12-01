@@ -46,9 +46,9 @@ final class ZgwSearchScopesTest extends TestCase {
 			mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => 34]
 		);
 
-		$this->assertNotNull($scope);
-		$this->assertSame(12, $scope->register);
-		$this->assertSame(34, $scope->schema);
+		$this->assertNotNull(actual: $scope);
+		$this->assertSame(expected: 12, actual: $scope->register);
+		$this->assertSame(expected: 34, actual: $scope->schema);
 	}//end testNumericIdsAreSearchable()
 
 	/**
@@ -83,7 +83,7 @@ final class ZgwSearchScopesTest extends TestCase {
 	 */
 	public function testUnsearchableReferencesYieldNoScope(mixed $register, mixed $schema): void {
 		$this->assertNull(
-			(new ZgwSearchScopes())->ofMapping(
+			actual: (new ZgwSearchScopes())->ofMapping(
 				mappingConfig: ['sourceRegister' => $register, 'sourceSchema' => $schema]
 			)
 		);
@@ -95,8 +95,8 @@ final class ZgwSearchScopesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullMappingIsNotSearchable(): void {
-		$this->assertFalse((new ZgwSearchScopes())->isSearchable(mappingConfig: null));
-		$this->assertFalse((new ZgwSearchScopes())->isSearchable(mappingConfig: []));
+		$this->assertFalse(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: null));
+		$this->assertFalse(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: []));
 	}//end testNullMappingIsNotSearchable()
 
 	/**
@@ -109,9 +109,9 @@ final class ZgwSearchScopesTest extends TestCase {
 
 		$scope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $mapping);
 
-		$this->assertNotNull($scope);
-		$this->assertSame([7, 8], [$scope->register, $scope->schema]);
-		$this->assertTrue((new ZgwSearchScopes())->isSearchable(mappingConfig: $mapping));
+		$this->assertNotNull(actual: $scope);
+		$this->assertSame(expected: [7, 8], actual: [$scope->register, $scope->schema]);
+		$this->assertTrue(condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: $mapping));
 	}//end testAPaddedNumericStringIsTrimmedAndSearchable()
 
 	/**
@@ -121,8 +121,15 @@ final class ZgwSearchScopesTest extends TestCase {
 	 */
 	public function testZeroAndOtherTypesAreNotIds(): void {
 		foreach ([0, '00', 12.0, true, ['12']] as $reference) {
-			$this->assertNull((new ZgwSearchScopes())->ofMapping(mappingConfig: ['sourceRegister' => $reference, 'sourceSchema' => '34']), var_export($reference, true));
-			$this->assertFalse((new ZgwSearchScopes())->isSearchable(mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => $reference]), var_export($reference, true));
+			$label = var_export(value: $reference, return: true);
+			$this->assertNull(
+				actual: (new ZgwSearchScopes())->ofMapping(mappingConfig: ['sourceRegister' => $reference, 'sourceSchema' => '34']),
+				message: $label
+			);
+			$this->assertFalse(
+				condition: (new ZgwSearchScopes())->isSearchable(mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => $reference]),
+				message: $label
+			);
 		}
 	}//end testZeroAndOtherTypesAreNotIds()
 
@@ -135,14 +142,14 @@ final class ZgwSearchScopesTest extends TestCase {
 	 */
 	public function testAScopeBuiltDirectlyNeedsPositiveIds(): void {
 		$scope = new ZgwSearchScope(register: 3, schema: 9);
-		$this->assertSame([3, 9], [$scope->register, $scope->schema]);
+		$this->assertSame(expected: [3, 9], actual: [$scope->register, $scope->schema]);
 
 		foreach ([[0, 9], [3, 0], [-1, 9]] as [$register, $schema]) {
 			try {
 				new ZgwSearchScope(register: $register, schema: $schema);
-				$this->fail('A scope with register ' . $register . ' and schema ' . $schema . ' was built.');
+				$this->fail(message: 'A scope with register ' . $register . ' and schema ' . $schema . ' was built.');
 			} catch (\InvalidArgumentException $e) {
-				$this->assertStringContainsString('positive register and schema id', $e->getMessage());
+				$this->assertStringContainsString(needle: 'positive register and schema id', haystack: $e->getMessage());
 			}
 		}
 	}//end testAScopeBuiltDirectlyNeedsPositiveIds()
