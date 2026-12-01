@@ -2396,15 +2396,16 @@
 				"intakeChannel": "post",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-1}}",
-				"receivedAt": "{{datetime:-1 11:05}}",
-				"currentStatusEnteredAt": "{{datetime:-1 11:05}}",
-				"lastActivityAt": "{{datetime:-1 11:05}}",
+				"startDate": "{{date:-11}}",
+				"receivedAt": "{{datetime:-11 11:05}}",
+				"currentStatusEnteredAt": "{{datetime:-11 11:05}}",
+				"lastActivityAt": "{{datetime:-11 11:05}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-1 11:05}}"
+						"enteredAt": "{{datetime:-11 11:05}}"
 					}
 				],
 				"tags": [
@@ -4042,6 +4043,1506 @@
 						"name": "nieuweWaarde",
 						"value": "Tim Bos Klus & Onderhoud"
 					}
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0383",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0383",
+				"title": "Inschrijving Tegelhuis Meerzicht B.V.",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Tegelhuis Meerzicht B.V.",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-6}}",
+				"receivedAt": "{{datetime:-6 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-6 09:10}}",
+				"lastActivityAt": "{{datetime:-6 09:10}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-6 09:10}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0386",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0386",
+				"title": "Wijziging adres Fietsmakerij Het Spaakwiel",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Fietsmakerij Het Spaakwiel",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-5}}",
+				"receivedAt": "{{datetime:-5 09:11}}",
+				"currentStatusEnteredAt": "{{datetime:-5 09:11}}",
+				"lastActivityAt": "{{datetime:-5 09:11}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-5 09:11}}"
+					}
+				],
+				"tags": [
+					"wijziging"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0389",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-nevenvestiging"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0389",
+				"title": "Nevenvestiging Koffiebranderij Bonenberg B.V. in Amersfoort",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Koffiebranderij Bonenberg B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-5}}",
+				"receivedAt": "{{datetime:-5 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-5 09:12}}",
+				"lastActivityAt": "{{datetime:-5 09:12}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-5 09:12}}"
+					}
+				],
+				"tags": [
+					"nevenvestiging"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0392",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-voortzetting"
+					}
+				},
+				"status-wacht-op-aanvulling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op aanvulling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0392",
+				"title": "Voortzetting Schildersbedrijf Kleurrijk VOF als B.V.",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-aanvulling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Schildersbedrijf Kleurrijk VOF",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-4}}",
+				"receivedAt": "{{datetime:-4 09:13}}",
+				"currentStatusEnteredAt": "{{datetime:-4 09:13}}",
+				"lastActivityAt": "{{datetime:-4 09:13}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-wacht-op-aanvulling}}",
+						"enteredAt": "{{datetime:-4 09:13}}"
+					}
+				],
+				"tags": [
+					"voortzetting"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0395",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ontbinding-rechtspersoon"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0395",
+				"title": "Ontbinding Stichting Vrienden van de Weerdsluis",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Vrienden van de Weerdsluis",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-8}}",
+				"receivedAt": "{{datetime:-8 09:14}}",
+				"currentStatusEnteredAt": "{{datetime:-8 09:14}}",
+				"lastActivityAt": "{{datetime:-8 09:14}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-8 09:14}}"
+					}
+				],
+				"tags": [
+					"ontbinding"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0398",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-stichting-vereniging"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0398",
+				"title": "Inschrijving Vereniging Moestuin Lunetten",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Vereniging Moestuin Lunetten",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-3}}",
+				"receivedAt": "{{datetime:-3 09:15}}",
+				"currentStatusEnteredAt": "{{datetime:-3 09:15}}",
+				"lastActivityAt": "{{datetime:-3 09:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-3 09:15}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0402",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0402",
+				"title": "Nieuwe bestuurder Drukkerij Letterzetter B.V.",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Drukkerij Letterzetter B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-4}}",
+				"receivedAt": "{{datetime:-4 09:16}}",
+				"currentStatusEnteredAt": "{{datetime:-4 09:16}}",
+				"lastActivityAt": "{{datetime:-4 09:16}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-4 09:16}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0406",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0406",
+				"title": "Uitschrijving Hoveniersbedrijf De Groene Duim",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Hoveniersbedrijf De Groene Duim",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-3}}",
+				"receivedAt": "{{datetime:-3 09:17}}",
+				"currentStatusEnteredAt": "{{datetime:-3 09:17}}",
+				"lastActivityAt": "{{datetime:-3 09:17}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-3 09:17}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0396",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0396",
+				"title": "Wijziging activiteiten Atelier Zilverdraad",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Atelier Zilverdraad",
+				"intakeChannel": "balie",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-4}}",
+				"receivedAt": "{{datetime:-4 09:18}}",
+				"currentStatusEnteredAt": "{{datetime:-4 09:18}}",
+				"lastActivityAt": "{{datetime:-4 09:18}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-4 09:18}}"
+					}
+				],
+				"tags": [
+					"wijziging"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0400",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0400",
+				"title": "Uitschrijving Bloemenkiosk Neude",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Bloemenkiosk Neude",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-2}}",
+				"receivedAt": "{{datetime:-2 09:19}}",
+				"currentStatusEnteredAt": "{{datetime:-2 09:19}}",
+				"lastActivityAt": "{{datetime:-2 09:19}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-2 09:19}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0403",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-nevenvestiging"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0403",
+				"title": "Nevenvestiging Lunchroom De Zoete Inval in Zeist",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Lunchroom De Zoete Inval",
+				"intakeChannel": "balie",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-4}}",
+				"receivedAt": "{{datetime:-4 09:20}}",
+				"currentStatusEnteredAt": "{{datetime:-4 09:20}}",
+				"lastActivityAt": "{{datetime:-4 09:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-4 09:20}}"
+					}
+				],
+				"tags": [
+					"nevenvestiging"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0407",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0407",
+				"title": "Wijziging handelsnaam Studio Vlakglas",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Studio Vlakglas",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 09:21}}",
+				"currentStatusEnteredAt": "{{datetime:-1 09:21}}",
+				"lastActivityAt": "{{datetime:-1 09:21}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-1 09:21}}"
+					}
+				],
+				"tags": [
+					"wijziging"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0384",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0384",
+				"title": "UBO-opgave Tegelhuis Meerzicht B.V.",
+				"description": "Werkvoorraad, Tegelhuis Meerzicht B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Tegelhuis Meerzicht B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-5}}",
+				"receivedAt": "{{datetime:-5 09:22}}",
+				"currentStatusEnteredAt": "{{datetime:-5 09:22}}",
+				"lastActivityAt": "{{datetime:-5 09:22}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-5 09:22}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0390",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-beoordeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beoordeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0390",
+				"title": "UBO-opgave Stichting Vrienden van de Weerdsluis",
+				"description": "Werkvoorraad, Stichting Vrienden van de Weerdsluis.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beoordeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Vrienden van de Weerdsluis",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-6}}",
+				"receivedAt": "{{datetime:-6 09:23}}",
+				"currentStatusEnteredAt": "{{datetime:-6 09:23}}",
+				"lastActivityAt": "{{datetime:-6 09:23}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-beoordeling}}",
+						"enteredAt": "{{datetime:-6 09:23}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0397",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0397",
+				"title": "UBO-opgave Koffiebranderij Bonenberg B.V.",
+				"description": "Werkvoorraad, Koffiebranderij Bonenberg B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Koffiebranderij Bonenberg B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-2}}",
+				"receivedAt": "{{datetime:-2 09:24}}",
+				"currentStatusEnteredAt": "{{datetime:-2 09:24}}",
+				"lastActivityAt": "{{datetime:-2 09:24}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-2 09:24}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0404",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0404",
+				"title": "UBO-opgave Drukkerij Letterzetter B.V.",
+				"description": "Werkvoorraad, Drukkerij Letterzetter B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Drukkerij Letterzetter B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:ubo.gid}}",
+				"startDate": "{{date:-3}}",
+				"receivedAt": "{{datetime:-3 09:25}}",
+				"currentStatusEnteredAt": "{{datetime:-3 09:25}}",
+				"lastActivityAt": "{{datetime:-3 09:25}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-3 09:25}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0361",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deregistratie"
+					}
+				},
+				"status-voornemen-verzonden": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Voornemen verzonden"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0361",
+				"title": "Deregistratie Webwinkel Vonkenregen",
+				"description": "Werkvoorraad, Webwinkel Vonkenregen.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-voornemen-verzonden}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Webwinkel Vonkenregen",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:handhaving.gid}}",
+				"startDate": "{{date:-40}}",
+				"receivedAt": "{{datetime:-40 09:26}}",
+				"currentStatusEnteredAt": "{{datetime:-40 09:26}}",
+				"lastActivityAt": "{{datetime:-40 09:26}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-voornemen-verzonden}}",
+						"enteredAt": "{{datetime:-40 09:26}}"
+					}
+				],
+				"tags": [
+					"deregistratie"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0374",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deregistratie"
+					}
+				},
+				"status-geselecteerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geselecteerd"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0374",
+				"title": "Deregistratie Klussenservice Oudwijk",
+				"description": "Werkvoorraad, Klussenservice Oudwijk.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-geselecteerd}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Klussenservice Oudwijk",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:handhaving.gid}}",
+				"startDate": "{{date:-12}}",
+				"receivedAt": "{{datetime:-12 09:27}}",
+				"currentStatusEnteredAt": "{{datetime:-12 09:27}}",
+				"lastActivityAt": "{{datetime:-12 09:27}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-geselecteerd}}",
+						"enteredAt": "{{datetime:-12 09:27}}"
+					}
+				],
+				"tags": [
+					"deregistratie"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0376",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ambtshalve-ontbinding"
+					}
+				},
+				"status-geselecteerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geselecteerd"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0376",
+				"title": "Ambtshalve ontbinding Beheer Maliebaan B.V.",
+				"description": "Werkvoorraad, Beheer Maliebaan B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-geselecteerd}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Beheer Maliebaan B.V.",
+				"intakeChannel": "manual",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:handhaving.gid}}",
+				"startDate": "{{date:-15}}",
+				"receivedAt": "{{datetime:-15 09:28}}",
+				"currentStatusEnteredAt": "{{datetime:-15 09:28}}",
+				"lastActivityAt": "{{datetime:-15 09:28}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-geselecteerd}}",
+						"enteredAt": "{{datetime:-15 09:28}}"
+					}
+				],
+				"tags": [
+					"ontbinding"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0366",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-terugmelding"
+					}
+				},
+				"status-in-onderzoek": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In onderzoek"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0366",
+				"title": "Terugmelding adres Kapsalon Knipkunst",
+				"description": "Werkvoorraad, Kapsalon Knipkunst.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-onderzoek}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Kapsalon Knipkunst",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:kwaliteit.gid}}",
+				"startDate": "{{date:-20}}",
+				"receivedAt": "{{datetime:-20 09:29}}",
+				"currentStatusEnteredAt": "{{datetime:-20 09:29}}",
+				"lastActivityAt": "{{datetime:-20 09:29}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-onderzoek}}",
+						"enteredAt": "{{datetime:-20 09:29}}"
+					}
+				],
+				"tags": [
+					"terugmelding"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0381",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-terugmelding"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0381",
+				"title": "Terugmelding bestuurder Stichting Muziekschool Oost",
+				"description": "Werkvoorraad, Stichting Muziekschool Oost.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Muziekschool Oost",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:kwaliteit.gid}}",
+				"startDate": "{{date:-6}}",
+				"receivedAt": "{{datetime:-6 09:30}}",
+				"currentStatusEnteredAt": "{{datetime:-6 09:30}}",
+				"lastActivityAt": "{{datetime:-6 09:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-6 09:30}}"
+					}
+				],
+				"tags": [
+					"terugmelding"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0391",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-terugmelding"
+					}
+				},
+				"status-wacht-op-aanvulling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op aanvulling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0391",
+				"title": "Terugmelding activiteit Autobedrijf Vechtzicht",
+				"description": "Werkvoorraad, Autobedrijf Vechtzicht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-aanvulling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Autobedrijf Vechtzicht",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:kwaliteit.gid}}",
+				"startDate": "{{date:-9}}",
+				"receivedAt": "{{datetime:-9 09:31}}",
+				"currentStatusEnteredAt": "{{datetime:-9 09:31}}",
+				"lastActivityAt": "{{datetime:-9 09:31}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-wacht-op-aanvulling}}",
+						"enteredAt": "{{datetime:-9 09:31}}"
+					}
+				],
+				"tags": [
+					"terugmelding"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0372",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"status-wacht-op-deponering": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Wacht op deponering"
+					}
+				},
+				"veld-einddatumBoekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "einddatumBoekjaar"
+					}
+				},
+				"veld-boekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "boekjaar"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0372",
+				"title": "Beheer Maliebaan B.V., boekjaar 2025",
+				"description": "Werkvoorraad, Beheer Maliebaan B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-wacht-op-deponering}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Beheer Maliebaan B.V.",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:deponeringen.gid}}",
+				"startDate": "{{date:-300}}",
+				"receivedAt": "{{datetime:-300 09:32}}",
+				"currentStatusEnteredAt": "{{datetime:-300 09:32}}",
+				"lastActivityAt": "{{datetime:-300 09:32}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-wacht-op-deponering}}",
+						"enteredAt": "{{datetime:-300 09:32}}"
+					}
+				],
+				"tags": [
+					"jaarrekening"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-boekjaar}}",
+						"name": "boekjaar",
+						"value": "2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-einddatumBoekjaar}}",
+						"name": "einddatumBoekjaar",
+						"value": "{{date:-334}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0385",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-deponering-jaarrekening"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"veld-einddatumBoekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "einddatumBoekjaar"
+					}
+				},
+				"veld-boekjaar": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "boekjaar"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0385",
+				"title": "Drukkerij Letterzetter B.V., boekjaar 2025",
+				"description": "Werkvoorraad, Drukkerij Letterzetter B.V..",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Drukkerij Letterzetter B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:deponeringen.gid}}",
+				"startDate": "{{date:-3}}",
+				"receivedAt": "{{datetime:-3 09:33}}",
+				"currentStatusEnteredAt": "{{datetime:-3 09:33}}",
+				"lastActivityAt": "{{datetime:-3 09:33}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-3 09:33}}"
+					}
+				],
+				"tags": [
+					"jaarrekening"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-boekjaar}}",
+						"name": "boekjaar",
+						"value": "2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-einddatumBoekjaar}}",
+						"name": "einddatumBoekjaar",
+						"value": "{{date:-334}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0394",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0394",
+				"title": "Afscherming woonadres eigenaar Atelier Zilverdraad",
+				"description": "Werkvoorraad, Atelier Zilverdraad.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Atelier Zilverdraad",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:noor.uid}}",
+				"assignedGroup": "{{cast:afscherming.gid}}",
+				"startDate": "{{date:-4}}",
+				"receivedAt": "{{datetime:-4 09:34}}",
+				"currentStatusEnteredAt": "{{datetime:-4 09:34}}",
+				"lastActivityAt": "{{datetime:-4 09:34}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-4 09:34}}"
+					}
+				],
+				"tags": [
+					"afscherming"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-b-2026-0031",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "bezwaar"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "B-2026-0031",
+				"title": "Bezwaar weigering inschrijving Handelsonderneming Oostpoort",
+				"description": "Werkvoorraad, Handelsonderneming Oostpoort.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Handelsonderneming Oostpoort",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:thomas.uid}}",
+				"assignedGroup": "{{cast:juridisch.gid}}",
+				"startDate": "{{date:-18}}",
+				"receivedAt": "{{datetime:-18 09:35}}",
+				"currentStatusEnteredAt": "{{datetime:-18 09:35}}",
+				"lastActivityAt": "{{datetime:-18 09:35}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-18 09:35}}"
+					}
+				],
+				"tags": [
+					"bezwaar"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-b-2026-0034",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "bezwaar"
+					}
+				},
+				"status-ontvankelijkheidstoets": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvankelijkheidstoets"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "B-2026-0034",
+				"title": "Bezwaar ambtshalve uitschrijving Webwinkel Lichtstraal",
+				"description": "Werkvoorraad, Webwinkel Lichtstraal.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvankelijkheidstoets}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Webwinkel Lichtstraal",
+				"intakeChannel": "post",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:thomas.uid}}",
+				"assignedGroup": "{{cast:juridisch.gid}}",
+				"startDate": "{{date:-9}}",
+				"receivedAt": "{{datetime:-9 09:36}}",
+				"currentStatusEnteredAt": "{{datetime:-9 09:36}}",
+				"lastActivityAt": "{{datetime:-9 09:36}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvankelijkheidstoets}}",
+						"enteredAt": "{{datetime:-9 09:36}}"
+					}
+				],
+				"tags": [
+					"bezwaar"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0411",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0411",
+				"title": "Inschrijving Zonnepark Rijnvelden B.V.",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Zonnepark Rijnvelden B.V.",
+				"intakeChannel": "zgw-api",
+				"communicationChannel": "post",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:0}}",
+				"receivedAt": "{{datetime:0 09:37}}",
+				"currentStatusEnteredAt": "{{datetime:0 09:37}}",
+				"lastActivityAt": "{{datetime:0 09:37}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:0 09:37}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				]
+			}
+		},
+		{
+			"key": "kvk-werkvoorraad-hr-2026-0413",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0413",
+				"title": "Nieuwe gevolmachtigde Bouwbedrijf Domstad B.V.",
+				"description": "Werkvoorraad van team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Bouwbedrijf Domstad B.V.",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 09:38}}",
+				"currentStatusEnteredAt": "{{datetime:-1 09:38}}",
+				"lastActivityAt": "{{datetime:-1 09:38}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-1 09:38}}"
+					}
+				],
+				"tags": [
+					"functionaris"
 				]
 			}
 		}
