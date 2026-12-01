@@ -37,6 +37,10 @@ export function notificationLabels() {
 			'dossiq',
 			'I am registered as a substitute',
 		),
+		'substitution.substitutionRegisteredForAbsentee': t(
+			'dossiq',
+			'Someone else registers a substitute for me',
+		),
 		'workDigest.workDigestReady': t('dossiq', 'My work digest is ready'),
 		'supplierMessage.newSupplierMessage': t(
 			'dossiq',
