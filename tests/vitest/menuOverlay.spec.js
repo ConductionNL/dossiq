@@ -159,6 +159,33 @@ describe('the kvk example set\'s overlay', () => {
 		expect(views.some((item) => item.slug === 'team-queue')).toBe(true)
 	})
 
+	it('names the companies Ondernemingen and draws the company header of board DqCompany', () => {
+		const pages = build(withProfileOverlay(simpleFile, JSON.parse(entry.value))).pages
+		const list = pages.find((page) => page.id === 'Organisations')
+		expect(list.title).toBe('Ondernemingen')
+		// The register is national: no municipality place filter.
+		expect(list.config.defaultFilters).toBeUndefined()
+		const detail = pages.find((page) => page.id === 'OrganisationDetail')
+		expect(detail.config.breadcrumb).toEqual({ label: 'Ondernemingen', route: 'Organisations' })
+		expect(detail.config.statusPill).toEqual({ field: 'legalStatus', variant: 'success' })
+		expect(detail.config.headerFields).toEqual([{ key: 'kvkNumber', format: 'mono' }])
+		expect(detail.config.headerMeta).toBe('ingeschreven {registeredOn|longdate:year}')
+		expect(detail.config.headerMetaCounts).toBeUndefined()
+		// The register cards of the template stay.
+		expect(detail.config.widgets.length).toBe(build(simpleFile).pages.find((page) => page.id === 'OrganisationDetail').config.widgets.length)
+	})
+
+	it('reads header fields the kvk companies carry', () => {
+		const companies = set.objects.filter((object) => object.schema === 'kvkCompany')
+		expect(companies.length).toBeGreaterThan(0)
+		for (const company of companies) {
+			expect(company.data.kvkNumber).toBeTruthy()
+			expect(company.data.legalStatus).toBeTruthy()
+		}
+		// The board's company has its registration date for the meta line.
+		expect(companies.find((object) => object.key === 'bedrijf-groenwerkbv').data.registeredOn).toBeTruthy()
+	})
+
 	it('names only answers the kvk cases carry', () => {
 		const cases = set.objects.filter((object) => object.schema === 'case')
 		const open = cases.filter((object) => Array.isArray(object.data?.properties))
