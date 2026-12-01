@@ -73,6 +73,10 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 			$this->assertSame('{{object:bedrijf-groenwerkbv.id}}', $cases[$key]['requester'], $key);
 		}
 
-		$this->assertSame('{{cast:notariskantoor.name}}', $cases['kvk-groenwerk-bv']['initiatorDisplayName']);
+		// Dossiq's requester projection rewrites the initiator from the requester on save,
+		// so the fragment names the bv there too, or the set's proof reports the field as not kept.
+		foreach (['kvk-groenwerk-bv', 'kvk-groenwerk-voortzetting'] as $key) {
+			$this->assertSame('{{cast:groenwerkbv.name}}', $cases[$key]['initiatorDisplayName'], $key);
+		}
 	}//end testTheBvIsTheRequesterOfItsThreeCases()
 }//end class
