@@ -669,6 +669,13 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "inschrijfvergoeding"
 					}
+				},
+				"veld-datumInschrijving": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "datumInschrijving"
+					}
 				}
 			},
 			"jsonFields": [
@@ -748,6 +755,11 @@
 						"propertyDefinition": "{{lookup:veld-datumIngang}}",
 						"name": "datumIngang",
 						"value": "{{date:1}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-datumInschrijving}}",
+						"name": "datumInschrijving",
+						"value": "{{date:0}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-activiteiten}}",
@@ -2625,6 +2637,13 @@
 						"name": "Wacht op deponering"
 					}
 				},
+				"status-te-laat-gesignaleerd": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Te laat gesignaleerd"
+					}
+				},
 				"status-te-laat": {
 					"schema": "statusType",
 					"where": {
@@ -2701,16 +2720,20 @@
 				"assignedGroup": "{{cast:deponeringen.gid}}",
 				"startDate": "{{date:-333}}",
 				"receivedAt": "{{datetime:-333 00:05}}",
-				"currentStatusEnteredAt": "{{datetime:-21 00:10}}",
-				"lastActivityAt": "{{datetime:-21 00:10}}",
+				"currentStatusEnteredAt": "{{datetime:-20 09:30}}",
+				"lastActivityAt": "{{datetime:-20 09:30}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-wacht-op-deponering}}",
 						"enteredAt": "{{datetime:-333 00:05}}"
 					},
 					{
+						"status": "{{lookup:status-te-laat-gesignaleerd}}",
+						"enteredAt": "{{datetime:-22 00:10}}"
+					},
+					{
 						"status": "{{lookup:status-te-laat}}",
-						"enteredAt": "{{datetime:-21 00:10}}"
+						"enteredAt": "{{datetime:-20 09:30}}"
 					}
 				],
 				"tags": [
