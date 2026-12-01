@@ -6,3 +6,5 @@
 - [x] 1.4 Regenerate the three Handelsregister packages
 - [x] 1.5 Example set: HR-2026-0412 `datumInschrijving`, HR-2026-0349 history (lib/Settings/example-sets/kvk.json)
   - Test: tests/vitest/handelsregisterCaseContent.spec.js
+- [x] 1.6 Example set: HR-2026-0412 and HR-2026-0349 titled as their boards' headers (lib/Settings/example-sets/kvk.json); the header card itself is the kvk set's (thematiq #2417)
+  - Test: tests/vitest/handelsregisterCaseContent.spec.js

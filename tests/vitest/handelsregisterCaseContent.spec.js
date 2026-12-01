@@ -78,3 +78,10 @@ describe('annual accounts', () => {
 		])
 	})
 })
+
+describe('demo case titles', () => {
+	it('names the board cases as their headers do, without the case type', () => {
+		expect(seeded('kvk-goudenkorst-inschrijving').data.title).toBe('{{cast:goudenkorst.name}}')
+		expect(seeded('kvk-kwakkel-jaarrekening').data.title).toBe('{{cast:kwakkel.name}}, boekjaar 2025')
+	})
+})
