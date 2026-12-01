@@ -17,9 +17,9 @@
  * @spec openspec/changes/organisation-register-profile-adoption/tasks.md
  */
 
+import { expandPageTemplates } from '@conduction/nextcloud-vue/src/utils/expandPageTemplates.js'
 import fs from 'fs'
 import path from 'path'
-import { expandPageTemplates } from '@conduction/nextcloud-vue/src/utils/expandPageTemplates.js'
 
 const ROOT = path.resolve(__dirname, '../../..')
 
