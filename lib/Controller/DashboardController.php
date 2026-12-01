@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\PublicAssetDownloads;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Settings\MenuOverlay;
 use OCA\Dossiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -185,6 +186,7 @@ class DashboardController extends Controller {
 		$this->surfaces->forPage();
 		$this->initialState->provideInitialState('features_roadmap_features', $this->roadmapFeatures());
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
+		$this->initialState->provideInitialState(MenuOverlay::KEY, $this->menuOverlay());
 		$this->initialState->provideInitialState('version', $this->installedVersion());
 		$this->initialState->provideInitialState('features_roadmap_app_version', $this->installedVersion());
 		$this->initialState->provideInitialState(
@@ -280,6 +282,23 @@ class DashboardController extends Controller {
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructure::KEY, '')
 		);
 	}//end menuStructure()
+
+	/**
+	 * This instance's overlay on the structure profile, or an empty list.
+	 *
+	 * Initial state for the same reason as the structure itself: the layout
+	 * has to be final before the first route is built. Decided in one place,
+	 * {@see MenuOverlay::decode()}.
+	 *
+	 * @return array<string, mixed> The overlay; empty without one.
+	 *
+	 * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+	 */
+	protected function menuOverlay(): array {
+		return (new MenuOverlay())->decode(
+			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuOverlay::KEY, '')
+		);
+	}//end menuOverlay()
 
 	/**
 	 * The committed feature list, or an empty list when it cannot be read.

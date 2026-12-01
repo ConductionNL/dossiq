@@ -72,6 +72,13 @@
 			"value": "1.2.0"
 		}
 	],
+	"appConfig": [
+		{
+			"key": "menu_overlay",
+			"$comment": "The navigation of the KvK boards (Sidebar, app dossiq): the cases caption reads Handelsregister and holds the case types, the relations are Ondernemingen and Personen, and Objecten is not part of the story. Applied over the simple structure profile (MenuOverlay).",
+			"value": "{\"menu\":[{\"id\":\"CasesCaption\",\"label\":\"Handelsregister\"},{\"id\":\"CaseTypesMenu\",\"section\":\"main\",\"order\":29},{\"id\":\"OrganisationsMenu\",\"label\":\"Ondernemingen\",\"order\":81},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":83}],\"removals\":[\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"CaseTypes\",\"title\":\"Zaaktypen Handelsregister\"}]}"
+		}
+	],
 	"objects": [
 		{
 			"key": "persoon-fenna",
