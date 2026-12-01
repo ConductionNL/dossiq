@@ -92,7 +92,11 @@ class WooDeliveredSetControllerTest extends TestCase {
 		$this->setId = $writer->idOf(row: $writer->open(caseId: 'case-1', decisionId: 'dec-1', delivered: [
 			['assessment' => 'as-1', 'classification' => 'openbaar', 'deliveredRef' => 'doc-1', 'originalRef' => 'doc-1', 'content' => base64_encode('brief')],
 		]));
-		$documents = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: new NullLogger());
+		$documents = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: new NullLogger()
+		);
 		$this->verifier = new DisclosureDeliveredSetVerifier(
 			settings: $settings,
 			sets: $writer,
@@ -172,7 +176,11 @@ class WooDeliveredSetControllerTest extends TestCase {
 		$this->verifier = new DisclosureDeliveredSetVerifier(
 			settings: $settings,
 			sets: new DisclosureDeliveredSetWriter(settings: $settings),
-			documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: new NullLogger()),
+			documents: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: new NullLogger()
+			),
 		);
 
 		$this->assertSame(503, $this->controller(mayRead: true)->verify(id: 'case-1', setId: 'set-1')->getStatus());

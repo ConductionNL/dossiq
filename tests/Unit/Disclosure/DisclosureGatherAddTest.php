@@ -318,7 +318,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 		$collection = new DisclosureCollection(
@@ -326,7 +326,11 @@ class DisclosureGatherAddTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(originalClassName: RecordTemplateReader::class), access: $access),
+			plans: new DisclosureSearchPlans(
+				settingsService: $this->settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $access
+			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);
@@ -354,7 +358,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		return new CaseMailThreads(
@@ -412,7 +416,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$mail = (new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $this->settings), caseDocuments: $caseDocuments))
 			->mailOf(caseId: self::CASE_ID, documentId: $results[0]['documentId'], record: $record);
@@ -538,7 +542,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $this->settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 
@@ -547,7 +551,11 @@ class DisclosureGatherAddTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(originalClassName: RecordTemplateReader::class), access: $access),
+			plans: new DisclosureSearchPlans(
+				settingsService: $this->settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $access
+			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);

@@ -69,7 +69,11 @@ class FileSetItemFilesTest extends TestCase {
 		);
 
 		return new FileSetItemFiles(
-			documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: new NullLogger()),
+			documents: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: new NullLogger()
+			),
 		);
 	}//end files()
 

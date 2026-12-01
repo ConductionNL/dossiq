@@ -69,7 +69,7 @@ class CaseDocumentProvenanceTest extends TestCase {
 			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
 			),
 		);
 	}//end setUp()

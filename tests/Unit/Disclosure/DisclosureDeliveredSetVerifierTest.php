@@ -89,7 +89,11 @@ class DisclosureDeliveredSetVerifierTest extends TestCase {
 		$this->verifier = new DisclosureDeliveredSetVerifier(
 			settings: $settings,
 			sets: $writer,
-			documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: new NullLogger()),
+			documents: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: new NullLogger()
+			),
 		);
 		$this->set = (array)$this->verifier->find(setId: $writer->idOf(row: $written));
 	}//end setUp()

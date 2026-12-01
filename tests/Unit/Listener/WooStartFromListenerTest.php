@@ -84,7 +84,7 @@ class WooStartFromListenerTest extends TestCase {
 				access: $this->caseReviewerAccessOver(settings: $settings)
 			),
 			slugResolver: $slugs,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end listener()
 

@@ -149,7 +149,11 @@ class ReviewBatchesTest extends TestCase {
 		return new ReviewBatches(
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
-			caseDocuments: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger),
+			caseDocuments: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: $logger
+			),
 			configuration: new ReviewConfiguration(settingsService: $settings),
 			tasks: $this->tasks,
 			userManager: $userManager,
@@ -171,7 +175,11 @@ class ReviewBatchesTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $this->settings, logger: $logger),
 			provenance: new CaseDocumentProvenance(
 				store: new DocumentRecordStore(settingsService: $this->settings),
-				caseDocuments: new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger),
+				caseDocuments: new DisclosureCaseDocuments(
+					settingsService: $this->settings,
+					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					logger: $logger
+				),
 			),
 		);
 	}//end selection()

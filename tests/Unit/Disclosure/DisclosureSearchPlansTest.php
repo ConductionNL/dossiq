@@ -376,7 +376,11 @@ class DisclosureSearchPlansTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ['register' => 'dossiq'][$key] ?? $default
 		);
-		$plans = new DisclosureSearchPlans(settingsService: $settings, templates: $this->templates(), access: $this->caseReviewerAccessOver(settings: $settings));
+		$plans = new DisclosureSearchPlans(
+			settingsService: $settings,
+			templates: $this->templates(),
+			access: $this->caseReviewerAccessOver(settings: $settings)
+		);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The Woo corpus schemas are not configured');

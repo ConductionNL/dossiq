@@ -74,7 +74,9 @@ class DisclosureReportSwitchesTest extends TestCase {
 			$this->assertFalse(condition: $switches->isOn(switch: DisclosureReportSwitches::PARTIES), message: 'value '.$value);
 		}
 
-		$this->assertTrue(condition: $this->switches(stored: [DisclosureReportSwitches::PARTIES => 'true'])->isOn(switch: DisclosureReportSwitches::PARTIES));
+		$this->assertTrue(
+			condition: $this->switches(stored: [DisclosureReportSwitches::PARTIES => 'true'])->isOn(switch: DisclosureReportSwitches::PARTIES)
+		);
 		$this->assertTrue(condition: $this->switches(stored: [DisclosureReportSwitches::PARTIES => '1'])->isOn(switch: DisclosureReportSwitches::PARTIES));
 		$this->assertFalse($this->switches(stored: ['other' => 'true'])->isOn(switch: 'other'));
 	}//end testAnythingButAYesIsOff()

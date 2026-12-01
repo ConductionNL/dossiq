@@ -126,7 +126,11 @@ class RecallControllerTest extends TestCase {
 		$userManager->method('userExists')->willReturn(true);
 
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(originalClassName: IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $logger
+		);
 		$rules = new StoppingRules(
 			settingsService: $settings,
 			reviews: $reviews,

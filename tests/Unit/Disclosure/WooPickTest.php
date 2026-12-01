@@ -32,7 +32,13 @@ class WooPickTest extends TestCase {
 	 * @return DisclosurePickRun The run.
 	 */
 	private function pickRun(array $pick): DisclosurePickRun {
-		return new DisclosurePickRun(caseId: 'case-1', terms: 'subsidie', user: $this->createMock(originalClassName: IUser::class), custodians: ['team-a'], pick: $pick);
+		return new DisclosurePickRun(
+			caseId: 'case-1',
+			terms: 'subsidie',
+			user: $this->createMock(originalClassName: IUser::class),
+			custodians: ['team-a'],
+			pick: $pick
+		);
 	}//end run()
 
 	public function testThePickedEntryIsReadWithKeyAndCustodianTrimmed(): void {

@@ -111,7 +111,12 @@ class DisclosureRequesterPropertiesTest extends TestCase {
 
 		$this->assertSame(
 			[],
-			(new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType($service, 'dossiq', 'ct-1', ['verzoekerNaam' => 'J. Jansen'])
+			(new DisclosureRequesterProperties(settingsService: $this->settings, logger: $this->logger))->forCaseType(
+				$service,
+				'dossiq',
+				'ct-1',
+				['verzoekerNaam' => 'J. Jansen']
+			)
 		);
 		$this->assertSame([], $service->searches);
 	}//end testWithoutADefinitionSchemaNothingIsStored()

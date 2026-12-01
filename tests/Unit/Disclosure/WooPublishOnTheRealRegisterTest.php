@@ -159,7 +159,11 @@ class WooPublishOnTheRealRegisterTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getById')->willReturnCallback(fn (int $id): array => ($id === self::FILE_ID) ? [$file] : []);
 
-		$this->documents = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $root, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->documents = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $root,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end setUp()
 
 	/**
