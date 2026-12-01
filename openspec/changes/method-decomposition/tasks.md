@@ -3560,3 +3560,13 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `ZrcUsageRightsTest`, `DocumentReferencesTest` and the usage-rights rules), 161 tests. Own test: one more
         in `ZgwSearchScopesTest` for a scope built directly and the three ids it refuses; `StatelessReadersTest`
         holds both classes to no static method.
+  - [x] 8qp1 The quarter a complaint-patterns request names is read by an instance (1 class-level StaticAccess
+        suppression on `ComplaintPatternsController`). Reading a `YYYY-Qn` parameter, or the last full quarter when
+        it is empty, moved off the value object `Complaint/QuarterPeriod` (`fromParam()`) to the new stateless reader
+        `Complaint/QuarterParam` (`period()`); body moved unchanged. `QuarterPeriod` has no static method left; the
+        controller calls `(new QuarterParam())->period()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `QuarterPeriodTest`
+        (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
+        `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
+        to no static method.
