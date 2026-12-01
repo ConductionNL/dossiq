@@ -86,7 +86,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 	 * @param EngineTaskGateway        $tasks     The engine task the offer is.
 	 * @param LoggerInterface          $logger    Logger.
 	 * @param TermTimerService|null $timerService The working calendar the
-	 *                                               proposed end date is rolled on.
+	 *                                            proposed end date is rolled on.
 	 * @param IUserSession|null        $userSession  Who moved the term, when a person did.
 	 * @param BackgroundServiceAccount|null $serviceAccount The account a move
 	 *                                               without a session is offered as.
