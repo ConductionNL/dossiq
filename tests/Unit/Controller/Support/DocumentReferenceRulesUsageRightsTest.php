@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses   \OCA\Dossiq\Controller\EioDocument
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 class DocumentReferenceRulesUsageRightsTest extends TestCase {
 

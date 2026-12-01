@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DeelzaakController::unlink Unit Tests
+ * SubCaseController::unlink Unit Tests
  *
  * Covers procest#793: a partial unlink must be distinguishable from a clean
  * one by status code alone, so the caller can refuse to delete the parent.
@@ -27,9 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\DeelzaakController;
+use OCA\Dossiq\Controller\SubCaseController;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\DeelzaakService;
+use OCA\Dossiq\Service\SubCaseService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -44,9 +44,9 @@ use PHPUnit\Framework\TestCase;
  * `__construct`, which is not the named method, so strict coverage metadata
  * reports every case as risky.
  *
- * @covers \OCA\Dossiq\Controller\DeelzaakController
+ * @covers \OCA\Dossiq\Controller\SubCaseController
  */
-class DeelzaakUnlinkControllerTest extends TestCase {
+class SubCaseUnlinkControllerTest extends TestCase {
 
 	/**
 	 * Request, mocked.
@@ -58,9 +58,9 @@ class DeelzaakUnlinkControllerTest extends TestCase {
 	/**
 	 * Deelzaak service, mocked.
 	 *
-	 * @var DeelzaakService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var SubCaseService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DeelzaakService $service;
+	private SubCaseService $service;
 
 	/**
 	 * User session, mocked.
@@ -87,7 +87,7 @@ class DeelzaakUnlinkControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->service = $this->createMock(DeelzaakService::class);
+		$this->service = $this->createMock(SubCaseService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
 		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
@@ -99,9 +99,9 @@ class DeelzaakUnlinkControllerTest extends TestCase {
 	 *
 	 * @param bool $signedIn Whether a user is present.
 	 *
-	 * @return DeelzaakController The controller.
+	 * @return SubCaseController The controller.
 	 */
-	private function controller(bool $signedIn = true): DeelzaakController {
+	private function controller(bool $signedIn = true): SubCaseController {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(IUser::class);
@@ -109,7 +109,7 @@ class DeelzaakUnlinkControllerTest extends TestCase {
 
 		$this->userSession->method('getUser')->willReturn($user);
 
-		return new DeelzaakController(
+		return new SubCaseController(
 			$this->request,
 			$this->service,
 			$this->userSession,

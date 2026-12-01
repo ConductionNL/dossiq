@@ -2,7 +2,7 @@
  * Deelzaak (sub-case) API service for Dossiq.
  *
  * Wraps the parent-child case relation endpoints exposed by
- * `lib/Controller/DeelzaakController.php`:
+ * `lib/Controller/SubCaseController.php`:
  *   GET    /apps/dossiq/api/deelzaken/{caseId}/children
  *   GET    /apps/dossiq/api/deelzaken/{caseId}/parent
  *   GET    /apps/dossiq/api/deelzaken/counts?ids=uuid1,uuid2,...

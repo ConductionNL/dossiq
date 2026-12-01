@@ -26,7 +26,7 @@
  * promotes direct field writes (e.g. the ZGW inbound path) into typed links.
  *
  * Hierarchy (hoofdzaak/deelzaak, the `parentCase` field) stays the concern of
- * {@see DeelzaakService}; this service refuses to mirror it as a peer relation.
+ * {@see SubCaseService}; this service refuses to mirror it as a peer relation.
  *
  * @category Service
  * @package  OCA\Dossiq\Service

@@ -131,7 +131,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/BezwaarHearingController.php` | 143 | Controller for bezwaar hearing (hoorzitting) attendance capture. The endpoint carries the NoAdminRequired annotation and requires an... | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Controller/BezwaarObjectionController.php` | 135 | Say which besluit a bezwaar case is against, and open the objection. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Controller/ComplaintHearingController.php` | 163 | Controller for complaint hearings (hoorgesprekken). | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
-| `Controller/DeelzaakController.php` | 298 | REST controller for sub-case operations. | procedure logic | C11 linked case with a role | dossiq Relation core |
+| `Controller/SubCaseController.php` | 298 | REST controller for sub-case operations. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Flow/DossiqEnsureCommitteeNode.php` | 392 | Make sure the objection's advisory committee exists as a governance body. COMMITTEES ARE THE DECISION APP'S. A bezwaaradviescommissie is... | procedure logic | C13 advisory body and advice request | decidiq governance body |
 | `Listener/BeroepEscalationListener.php` | 345 | Derives the dwingendStatus marker on the source bezwaar when a non-terminal beroep exists within the 6-week filing window. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Listener/BezwaarAdviceRequestedListener.php` | 222 | Auto-assigns the default BAC when bezwaar enters "Hearing planned". | procedure logic | C13 advisory body and advice request | decidiq governance body |
@@ -149,7 +149,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Objection/HearingSchedulePlanner.php` | 191 | Computes hearing dates, the inspection-of-file floor, and invitee stamps. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/Objection/HearingService.php` | 718 | Hearing service: scheduling, waiver, attendance and minutes capture. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/Objection/PanelIndependenceChecker.php` | 249 | Verifies that no BAC panel member authored the contested primair besluit. | procedure logic | C13 advisory body and advice request | decidiq governance body |
-| `Service/DeelzaakService.php` | 460 | Service for parent-child (deelzaak) case relations. | procedure logic | C11 linked case with a role | dossiq Relation core |
+| `Service/SubCaseService.php` | 460 | Service for parent-child (deelzaak) case relations. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/DwangsomBezwaarService.php` | 292 | Bezwaar lifecycle for a DwangsomBerekening. | procedure logic | C11 linked case with a role | dossiq Relation core |
 | `Service/HearingCalendarService.php` | 407 | Writes the calendar event for a hearing. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
 | `Service/HearingService.php` | 256 | Service for hearing (hoorgesprek) management within the complaint workflow. | procedure logic | C12 session with parties and minutes | decidiq meeting + OpenRegister calendar |
