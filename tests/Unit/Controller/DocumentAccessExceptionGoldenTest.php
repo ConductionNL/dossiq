@@ -28,9 +28,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\DocumentAccessExceptionController;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCaseWriteGuard;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;

@@ -6,7 +6,7 @@
  * Works out how a statutory term starts (the definition it starts under,
  * its start date and duration) and stores the new instance with its end
  * counted and rolled. Split out of
- * {@see \OCA\Dossiq\Service\TermijnService}, which keeps the start event,
+ * {@see \OCA\Dossiq\Service\TermService}, which keeps the start event,
  * the engine timer, the case mirror and every later write of the term.
  *
  * @category Service
@@ -30,9 +30,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\TermStart;
 use RuntimeException;
@@ -72,7 +72,7 @@ final class TermStarts {
 	 *
 	 * @return TermStart
 	 *
-	 * @throws NoTermijnDefinitieException When no TermijnDefinitie matches the zaaktype.
+	 * @throws NoTermDefinitionException When no TermijnDefinitie matches the zaaktype.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/method-decomposition/tasks.md
@@ -97,7 +97,7 @@ final class TermStarts {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws NoTermijnDefinitieException When the case type has no active definition.
+	 * @throws NoTermDefinitionException When the case type has no active definition.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -107,7 +107,7 @@ final class TermStarts {
 			// A DISTINCT type, because this is the one refusal a caller can
 			// act on and the one that must not be swallowed at debug level:
 			// it means no statutory clock started for this case at all.
-			throw new NoTermijnDefinitieException(
+			throw new NoTermDefinitionException(
 				message: 'No active TermijnDefinitie configured for zaaktype "' . $start->caseType . '" (REQ-TERM-001-A)'
 			);
 		}

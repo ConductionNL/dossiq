@@ -26,7 +26,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\WOODeadlineService;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;

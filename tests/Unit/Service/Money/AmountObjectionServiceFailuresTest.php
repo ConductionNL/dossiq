@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\Money\PayoutReader;
 use OCA\Dossiq\Service\Money\PayoutRequester;
 use OCA\Dossiq\Service\Money\PayoutService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FakeStoredObject;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
@@ -54,9 +54,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Money\PayoutStore
  * @uses \OCA\Dossiq\Service\Money\MoneyStore
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
 class AmountObjectionServiceFailuresTest extends TestCase {
@@ -197,12 +197,16 @@ class AmountObjectionServiceFailuresTest extends TestCase {
 	 */
 	private function service(LoggerInterface $logger, ?IEventDispatcher $dispatcher = null): AmountObjectionService {
 		if ($dispatcher === null) {
-			return new AmountObjectionService($this->settings, new TermijnService($this->settings, $logger), $logger);
+			return new AmountObjectionService(
+				settingsService: $this->settings,
+				termService: new TermService(settingsService: $this->settings, logger: $logger),
+				logger: $logger
+			);
 		}
 
 		return new AmountObjectionService(
 			$this->settings,
-			new TermijnService($this->settings, $logger),
+			new TermService(settingsService: $this->settings, logger: $logger),
 			$logger,
 			new PayoutService(settingsService: $this->settings, dates: $this->caseDates(), payouts: new PayoutRequester(dispatcher: $dispatcher)),
 			new PayoutReader(dispatcher: $dispatcher),

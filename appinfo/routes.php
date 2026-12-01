@@ -376,13 +376,13 @@ $extra = [
         // throughput, records at risk and the per-type breakdown.
     ['name' => 'processingTimeReport#show', 'url' => '/api/reports/processing-time', 'verb' => 'GET'],
 
-        // Deelzaak (sub-case) parent-child relations.
-    ['name' => 'deelzaak#counts',   'url' => '/api/deelzaken/counts',                'verb' => 'GET'],
-    ['name' => 'deelzaak#validate', 'url' => '/api/deelzaken/validate',              'verb' => 'POST'],
-    ['name' => 'deelzaak#create',   'url' => '/api/deelzaken',                       'verb' => 'POST'],
-    ['name' => 'deelzaak#list',     'url' => '/api/deelzaken/{caseId}/children',     'verb' => 'GET'],
-    ['name' => 'deelzaak#parent',   'url' => '/api/deelzaken/{caseId}/parent',       'verb' => 'GET'],
-    ['name' => 'deelzaak#unlink',   'url' => '/api/deelzaken/{caseId}/unlink',       'verb' => 'POST'],
+        // Sub-case parent-child relations (the Dutch /deelzaken paths are the published API).
+    ['name' => 'sub_case#counts',   'url' => '/api/deelzaken/counts',                'verb' => 'GET'],
+    ['name' => 'sub_case#validate', 'url' => '/api/deelzaken/validate',              'verb' => 'POST'],
+    ['name' => 'sub_case#create',   'url' => '/api/deelzaken',                       'verb' => 'POST'],
+    ['name' => 'sub_case#list',     'url' => '/api/deelzaken/{caseId}/children',     'verb' => 'GET'],
+    ['name' => 'sub_case#parent',   'url' => '/api/deelzaken/{caseId}/parent',       'verb' => 'GET'],
+    ['name' => 'sub_case#unlink',   'url' => '/api/deelzaken/{caseId}/unlink',       'verb' => 'POST'],
 
         // Related-case linking — typed peer relations (relevanteAndereZaken).
     ['name' => 'caseRelation#list',    'url' => '/api/cases/{caseId}/relations',                          'verb' => 'GET'],
@@ -1276,8 +1276,8 @@ $extra = [
 
         // ── ZGW DRC Case Dossier (document-zaakdossier spec) ────────────
         // Specific endpoints precede the {infoObjectId} wildcards so bulk/status routes resolve first.
-    ['name' => 'zaakdossier#listDossier',          'url' => '/api/cases/{caseId}/dossier',                     'verb' => 'GET'],
-    ['name' => 'zaakdossier#uploadDocument',       'url' => '/api/cases/{caseId}/dossier',                     'verb' => 'POST'],
+    ['name' => 'case_documents#listDossier',          'url' => '/api/cases/{caseId}/dossier',                     'verb' => 'GET'],
+    ['name' => 'case_documents#uploadDocument',       'url' => '/api/cases/{caseId}/dossier',                     'verb' => 'POST'],
         // documents-live-on-the-case: the documents joined to this case whose file
         // lives in another case's folder, as the Files tab's linked rows.
     ['name' => 'linkedDocuments#index',            'url' => '/api/cases/{caseId}/dossier/linked',              'verb' => 'GET'],
@@ -1298,7 +1298,7 @@ $extra = [
     // people-on-the-case: who can be asked for a file, and the asking.
     ['name' => 'fileRequest#parties',              'url' => '/api/cases/{caseId}/file-requests/parties',       'verb' => 'GET'],
     ['name' => 'fileRequest#create',               'url' => '/api/cases/{caseId}/file-requests',               'verb' => 'POST'],
-    ['name' => 'zaakdossierDownload#downloadZip',  'url' => '/api/cases/{caseId}/dossier/zip',                 'verb' => 'POST'],
+    ['name' => 'case_documents_download#downloadZip',  'url' => '/api/cases/{caseId}/dossier/zip',                 'verb' => 'POST'],
     // The ticked documents merged into one PDF in the case folder, by filinq (DqManageDocuments "Samenvoegen tot pdf").
     ['name' => 'caseDocumentMerge#merge',          'url' => '/api/cases/{caseId}/dossier/merge',               'verb' => 'POST'],
         // Generate document: asks Filinq to render a library template over
@@ -1306,24 +1306,24 @@ $extra = [
         // as an informatieobject + join, the same filing a flow's
         // filinq.generate-document step gets.
     ['name' => 'caseDocumentGeneration#generateDocument', 'url' => '/api/cases/{caseId}/dossier/generate',        'verb' => 'POST'],
-    ['name' => 'zaakdossier#linkExisting',         'url' => '/api/cases/{caseId}/dossier/{infoObjectId}/link', 'verb' => 'POST'],
-    ['name' => 'zaakdossier#unlinkDocument',       'url' => '/api/cases/{caseId}/dossier/{infoObjectId}/link', 'verb' => 'DELETE'],
+    ['name' => 'case_documents#linkExisting',         'url' => '/api/cases/{caseId}/dossier/{infoObjectId}/link', 'verb' => 'POST'],
+    ['name' => 'case_documents#unlinkDocument',       'url' => '/api/cases/{caseId}/dossier/{infoObjectId}/link', 'verb' => 'DELETE'],
     // approval-chain-on-the-document REQ-BVL-005. Which documents are in a
     // route and at which step, asked for the whole Files tab in one call. It
     // is a READ of decidiq's route state and never a stored copy on the
     // document: a copy is written once and disagrees with the route the first
     // time somebody approves from decidiq's own page.
-    ['name' => 'zaakdossier#approvalMarkers',      'url' => '/api/informatieobjecten/approval-markers',       'verb' => 'GET'],
-    ['name' => 'zaakdossier#bulkTransitionStatus', 'url' => '/api/informatieobjecten/bulk/status',            'verb' => 'POST'],
-    ['name' => 'zaakdossier#bulkUpdateMetadata',   'url' => '/api/informatieobjecten/bulk/metadata',          'verb' => 'POST'],
+    ['name' => 'case_documents#approvalMarkers',      'url' => '/api/informatieobjecten/approval-markers',       'verb' => 'GET'],
+    ['name' => 'case_documents#bulkTransitionStatus', 'url' => '/api/informatieobjecten/bulk/status',            'verb' => 'POST'],
+    ['name' => 'case_documents#bulkUpdateMetadata',   'url' => '/api/informatieobjecten/bulk/metadata',          'verb' => 'POST'],
     ['name' => 'documentCopy#bulkCopy',           'url' => '/api/informatieobjecten/bulk/copy',              'verb' => 'POST'],
-    ['name' => 'zaakdossier#transitionStatus',     'url' => '/api/informatieobjecten/{infoObjectId}/status',   'verb' => 'PATCH'],
+    ['name' => 'case_documents#transitionStatus',     'url' => '/api/informatieobjecten/{infoObjectId}/status',   'verb' => 'PATCH'],
     // Change document-access-exception: only named people and groups see this document (DqManageDocuments, Who can see this).
     ['name' => 'documentAccessException#update',  'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'PUT'],
     ['name' => 'documentAccessException#destroy', 'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'DELETE'],
-    ['name' => 'zaakdossier#updateMetadata',       'url' => '/api/informatieobjecten/{infoObjectId}',          'verb' => 'PATCH'],
-    ['name' => 'zaakdossierDownload#downloadFile',         'url' => '/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download', 'verb' => 'GET'],
-    ['name' => 'zaakdossierDownload#downloadZgwDocumenten','url' => '/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download', 'verb' => 'GET'],
+    ['name' => 'case_documents#updateMetadata',       'url' => '/api/informatieobjecten/{infoObjectId}',          'verb' => 'PATCH'],
+    ['name' => 'case_documents_download#downloadFile',         'url' => '/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download', 'verb' => 'GET'],
+    ['name' => 'case_documents_download#downloadZgwDocumenten','url' => '/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download', 'verb' => 'GET'],
 
         // ORI Atom feeds REMOVED (ori-removal). Raadsinformatie is decidiq's
         // domain; these three routes moved to /apps/decidiq/feed/ori/*.

@@ -18,16 +18,16 @@ const objectStore = {
 	fetchCollectionForOptions: vi.fn(() => Promise.resolve([])),
 }
 
-let deelzaakStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
+let subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
 let deelzaakThrows = false
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({
-	useDeelzaakStore: () => {
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => {
 		if (deelzaakThrows) {
 			throw new Error('no pinia')
 		}
-		return deelzaakStore
+		return subCaseStore
 	},
 }))
 
@@ -115,7 +115,7 @@ describe('outboundMessages', () => {
 describe('subCaseCount', () => {
 	beforeEach(() => {
 		deelzaakThrows = false
-		deelzaakStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
+		subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
 	})
 
 	it('draws nothing without an id, without a store, or for a sub-case', () => {
@@ -127,14 +127,14 @@ describe('subCaseCount', () => {
 	})
 
 	it('reads the count by the row id, its @self id or the value, and queues the uncounted', async () => {
-		deelzaakStore.subCaseCounts = { 'c-1': 2, 'c-2': 3, 'c-3': 4 }
+		subCaseStore.subCaseCounts = { 'c-1': 2, 'c-2': 3, 'c-3': 4 }
 		const two = formatters.subCaseCount(undefined, { id: 'c-1' })
 		expect(two).not.toBe('')
 		expect(formatters.subCaseCount(undefined, { '@self': { id: 'c-2' } })).not.toBe(two)
 		expect(formatters.subCaseCount('c-3', {})).not.toBe(two)
 		expect(formatters.subCaseCount('c-4', null)).toBe('')
 		await flush()
-		expect(deelzaakStore.fetchSubCaseCounts).toHaveBeenCalledWith(['c-4'])
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledWith(['c-4'])
 	})
 })
 

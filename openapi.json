@@ -16983,7 +16983,7 @@
             "get": {
                 "operationId": "termijn-definitie-index",
                 "summary": "List every TermijnDefinitie, all versions",
-                "description": "List every TermijnDefinitie, all versions. The admin tab shows the full version history and decides for itself which rows are currently in force, so this deliberately does not filter by validity — unlike `TermijnService::getTermijnDefinitie()`, which resolves the one version active on a given day. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "description": "List every TermijnDefinitie, all versions. The admin tab shows the full version history and decides for itself which rows are currently in force, so this deliberately does not filter by validity — unlike `TermService::getTermijnDefinitie()`, which resolves the one version active on a given day. Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
                     "termijn-definitie"
                 ],

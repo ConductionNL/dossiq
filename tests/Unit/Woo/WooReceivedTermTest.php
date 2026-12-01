@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Woo;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Woo\WooReceivedTerm;
 use PHPUnit\Framework\TestCase;
@@ -47,9 +47,15 @@ class WooReceivedTermTest extends TestCase {
 	private function term(?array $instances, bool $engine = true, ?CaseTimeline $timeline = null): WooReceivedTerm {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
-			fn (string $class): ?object => ($class === TermijnTimerService::ENGINE_CLASS && $engine === true) ? new stdClass() : null
+			function (string $class) use ($engine): ?object {
+				if ($class === TermTimerService::ENGINE_CLASS && $engine === true) {
+					return new stdClass();
+				}
+
+				return null;
+			}
 		);
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		if ($instances === null) {
 			$terms->method('instancesForCase')->willThrowException(new RuntimeException('store down'));
 		} else {

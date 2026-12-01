@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Complaint;
 use DateTimeImmutable;
 
 /**
- * A calendar quarter.
+ * A calendar quarter. Read one from a request parameter with {@see QuarterParam::period()}.
  *
  * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
  */
@@ -46,33 +46,6 @@ final class QuarterPeriod {
 		public readonly int $quarter,
 	) {
 	}//end __construct()
-
-	/**
-	 * The quarter a `YYYY-Qn` parameter names, or the last full quarter before
-	 * `$now` when the parameter is empty.
-	 *
-	 * @param string                 $param The parameter, e.g. `2026-Q3`, or ''.
-	 * @param DateTimeImmutable|null $now   The moment the last full quarter is counted from; now when null.
-	 *
-	 * @return self|null Null when the parameter is not `YYYY-Qn`.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
-	 */
-	public static function fromParam(string $param, ?DateTimeImmutable $now = null): ?self {
-		$param = trim($param);
-		$now = ($now ?? new DateTimeImmutable());
-		if ($param === '') {
-			$current = new self(year: (int)$now->format('Y'), quarter: intdiv(((int)$now->format('n') - 1), 3) + 1);
-
-			return $current->previous();
-		}
-
-		if (preg_match('/^(\d{4})-Q([1-4])$/', $param, $match) !== 1) {
-			return null;
-		}
-
-		return new self(year: (int)$match[1], quarter: (int)$match[2]);
-	}//end fromParam()
 
 	/**
 	 * The quarter before this one.

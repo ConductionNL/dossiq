@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
-use OCA\Dossiq\Service\Termijn\TermHandlerNotice;
+use OCA\Dossiq\Service\Term\TermHandlerNotice;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -67,7 +67,7 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService $termService TermijnService for instance lookup/update.
+	 * @param TermService $termService TermService for instance lookup/update.
 	 * @param CasePriorityRaiseService $priorityRaiseService Applies the declared
 	 *                                                      term rule and reads
 	 *                                                      the case's priority.
@@ -80,7 +80,7 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly CasePriorityRaiseService $priorityRaiseService,
 		private readonly LoggerInterface $logger,
 		private readonly ?TermHandlerNotice $handlerNotice = null,

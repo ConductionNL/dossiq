@@ -6,7 +6,7 @@
  * Observes OpenRegister ObjectCreatedEvent on the dossiq case schema and
  * binds an AWB termijn (TermijnInstance) to the case using the active
  * TermijnDefinitie for the case zaaktype. Defers all work to
- * {@see TermijnService} (ADR-022). A missing definition is logged at debug
+ * {@see TermService} (ADR-022). A missing definition is logged at debug
  * level but never blocks case creation.
  *
  * @category Listener
@@ -34,7 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
@@ -61,7 +61,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnServiceInterface $termService TermijnService.
+	 * @param TermServiceInterface $termService TermService.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver.
 	 * @param CaseTypeSlugResolverInterface $caseTypeSlugs Case-type uuid-to-slug resolver.
 	 * @param LoggerInterface $logger Logger.
@@ -83,7 +83,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		TermijnServiceInterface $termService,
+		TermServiceInterface $termService,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly CaseTypeSlugResolverInterface $caseTypeSlugs,
 		private readonly LoggerInterface $logger,
@@ -207,7 +207,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		}
 
 		// 🔴 A `case` carries its case type as a UUID; a deadlineDefinition
-		// binds by SLUG. Handing the uuid straight to TermijnService matched
+		// binds by SLUG. Handing the uuid straight to TermService matched
 		// no shipped case type, so no term was ever bound and no FlowTimer
 		// ever armed — and the refusal was invisible at the default loglevel.
 		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);

@@ -354,7 +354,7 @@ describes, and no automatic resume SHALL follow.
 Rows: `8.10` (dossiq matrix).
 
 #### Scenario: The pause runs out
-@e2e exclude The resume runs on an engine timer fire from cron, which a browser run cannot bring forward; tests/Unit/Listener/TermijnTimerFiredListenerTest.php and tests/Unit/Service/TermResumedAfterExpiryTest.php drive the fire and assert the status, the hervat event and its notice.
+@e2e exclude The resume runs on an engine timer fire from cron, which a browser run cannot bring forward; tests/Unit/Listener/TermTimerFiredListenerTest.php and tests/Unit/Service/TermResumedAfterExpiryTest.php drive the fire and assert the status, the hervat event and its notice.
 
 - **GIVEN** a term paused for 14 days on 1 July with no answer from the applicant
 - **WHEN** 15 July passes
@@ -362,7 +362,7 @@ Rows: `8.10` (dossiq matrix).
 - **AND** the handler gets a notification naming the case and its new end date
 
 #### Scenario: A handler resumed earlier
-@e2e exclude The late helper fire comes from cron; tests/Unit/Listener/TermijnTimerFiredListenerTest.php fires it on a resumed term and asserts no second hervat event and no notice.
+@e2e exclude The late helper fire comes from cron; tests/Unit/Listener/TermTimerFiredListenerTest.php fires it on a resumed term and asserts no second hervat event and no notice.
 
 - **GIVEN** a 14-day pause that the handler resumed after 8 days
 - **WHEN** the original pause end passes

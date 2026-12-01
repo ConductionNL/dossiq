@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\GrantRecoveryController;
-use OCA\Dossiq\Service\Subsidie\TerugvorderingService;
+use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;

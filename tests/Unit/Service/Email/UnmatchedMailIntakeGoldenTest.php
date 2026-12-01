@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\AssigneeResolver
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
 class UnmatchedMailIntakeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

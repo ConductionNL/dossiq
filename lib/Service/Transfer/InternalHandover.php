@@ -148,17 +148,14 @@ class InternalHandover {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `doorzending` is a
-	 * DECLARATION the handler makes, not a mode switch: it is the fact Awb 2:3
-	 * hangs on, it is stored on the record, and splitting it into two methods
-	 * would duplicate the whole act for one boolean nobody reads twice.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function initiate(
 		string $caseId,
 		string $targetTeam,
 		string $reason,
 		string $initiatedBy,
-		bool $doorzending = false,
+		bool $doorzending,
 	): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$team = $this->teams->require(team: $targetTeam);

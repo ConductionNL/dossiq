@@ -574,7 +574,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `StatutoryTermParityTest`, `DeadlineReportingControllerContractTest` and
         `ReportingToolsTest` (61 in all), unchanged and green after.
         Own tests: `tests/Unit/Service/Reporting/AnnualPayoutStatementTest` (2) and
-        `tests/Unit/Service/Termijn/TermDashboardFiguresTallyTest` (2); breaking the year filter
+        `tests/Unit/Service/Term/TermDashboardFiguresTallyTest` (2); breaking the year filter
         or the overrun count turns them red (checked).
   - [x] 8k `EngineTaskGateway` (1: ExcessiveClassComplexity). The gateway keeps every call to the
         engine (mirror, reassign, find, claim, complete, cancel, the key lookup and the lazy
@@ -697,7 +697,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation: the existing `LhsMatrixDecisionTableMigratorTest` (each cell a rule, the
         cell off its axis, the whole projected table) and `...FailuresTest`, green before and
         unchanged after but for one `@uses` line each. Own test:
-        `tests/Unit/Service/Vth/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
+        `tests/Unit/Service/Enforcement/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
         (checked).
   - [x] 8v `Scoring/FormulaScorer` (1: ExcessiveClassComplexity 51 against 50). Splitting an
         expression into its tokens moved to the new `Scoring/FormulaTokens` (`split()`; was the
@@ -842,7 +842,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green on the single class first (own commit): 1 test added to
         `BeschikkingServiceTest` (28 in all) for the original's template, the one the handler names
         and the default when the original names none. Own test:
-        `tests/Unit/Service/Beschikking/SuccessorRequestTest` (3); preferring the original's template
+        `tests/Unit/Service/DecisionDocument/SuccessorRequestTest` (3); preferring the original's template
         over the named one turns 2 tests red (checked).
   - [x] 8ag `Flow/PlannedSeriesLedger` (1: ExcessiveClassComplexity 53 against 50). Two parts that
         need no case lookup moved out. Reading a `findAll()` answer as the `{id, title}` of every
@@ -1442,23 +1442,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         green before and unchanged after but for two `@uses` lines.
         Own tests: `tests/Unit/Repair/Support/DefaultTestConsumersTest` (2: the frozen defaults, create and update) and
         `DefaultNotificationChannelsTest` (3: the five channels, readiness with its two skip lines, the report).
-  - [x] 8bu `Listener/TermijnTimerFiredListener` (1: CouplingBetweenObjects 14 against 13). What a rung of a known term
+  - [x] 8bu `Listener/TermTimerFiredListener` (1: CouplingBetweenObjects 14 against 13). What a rung of a known term
         does is its own concern, so it moved to the new `Listener/Support/TermRungActions`: whether a fire is a dossiq
         term timer's (`termMetadata()`, was `termijnMetadata()`), the rung routed by the kind of term its timer carries
-        (`route()`, was `routeRung()`, now building the `TermijnRungFire` itself), the beslistermijn breach flip and
+        (`route()`, was `routeRung()`, now building the `TermRungFire` itself), the beslistermijn breach flip and
         threshold bookkeeping (`handleBeslistermijnRung()` with `bucketFromRungKey()`), and the hersteltermijn reminder
         or expired pause (`handleHersteltermijnRung()`, `isChaseRung()`, `handleChase()`, `handlePauseExpiry()`,
         `expireRequest()`, `resumeExpired()`, `noticeFor()`). Bodies moved unchanged. The four optional collaborators of
         a suspended term travel as one value, `Listener/Support/TermPauseFollowUp`, so the new constructor takes four
         parameters (gate-122). The listener keeps the instance lookup and the run under the background service
-        account; it no longer names `TermijnRungFire`, `TermijnTimerServiceInterface` or `\Throwable`, so its coupling
+        account; it no longer names `TermRungFire`, `TermTimerServiceInterface` or `\Throwable`, so its coupling
         goes from 14 to 13 (moving only the pause expiry left it at 14). The listener builds the actions in its
         constructor, so its constructor signature and the container are unchanged. Coupling 13, 8 and 4, complexity
         11, 34 and 1 (pdepend); phpmd: no CouplingBetweenObjects finding with the suppression gone, and no new finding
         on the three files under both rulesets (the StaticAccess on `TimerFire` in `handle()` was there before).
         `@SuppressWarnings(PHPMD.*)` lines in `lib/` 192 to 191.
-        Characterisation: the existing `TermijnTimerFiredListenerTest`, `TermijnTimerFiredListenerEdgesTest`,
-        `TermijnTimerFiredListenerServiceAccountTest`, `TimerFiredListenersGoldenTest` and
+        Characterisation: the existing `TermTimerFiredListenerTest`, `TermTimerFiredListenerEdgesTest`,
+        `TermTimerFiredListenerServiceAccountTest`, `TimerFiredListenersGoldenTest` and
         `DeadlineMonitoringEndToEndTest` (62: the breach flip, the thresholds, the reminder, the expired pause with its
         failing request, the unknown instance, the unreadable key), green before and unchanged after but for two
         `@uses` lines in three.
@@ -2008,15 +2008,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green before and after: `BrcControllerTest` (the deleted besluit with its mirrors, the refused
         delete, the missing resource), `BrcNrcWriteGateGoldenTest`, `ZgwRateLimitTest` and `ZgwAuthMiddlewareTest`.
         Own test: `tests/Unit/Service/Zgw/BrcDecisionDeletionTest` (3).
-  - [x] 8dm `Bezwaar/BezwaarAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `BezwaarEntryCommand`,
+  - [x] 8dm `Bezwaar/ObjectionAuditTrail` (1, unsuppressed: CouplingBetweenObjects 15 against 13). `ObjectionEntryCommand`,
         which holds the record's register, schema and uuid, now names the deletion of that record (`recordDeletion()`)
         for the write-or-undo path; and an entry is stamped with `date(DATE_ATOM)` instead of a `DateTimeImmutable`
         formatted as ATOM: the same string in the same time zone. Coupling 15 to 12; phpmd: no new findings (the
         StaticAccess on `ObjectAuditEvents` in `writeEvent()` was there on development).
-        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `BezwaarAuditTrailTest` and run green on
+        Characterisation: `testAnEntryIsStampedWithAnAtomTimestamp` added to `ObjectionAuditTrailTest` and run green on
         the old code first (in a development worktree), beside `BezwaarAuditWriteOrUndoTest`,
         `BezwaarRecordThenApplyGoldenTest` and the other Bezwaar suites. Own test:
-        `tests/Unit/Service/Bezwaar/BezwaarEntryCommandTest` (1).
+        `tests/Unit/Service/Objection/ObjectionEntryCommandTest` (1).
   - [x] 8dn `Recycle/CaseDestructionService` (1, unsuppressed: CouplingBetweenObjects 15 against 13). The permanent
         delete of a destroyed case from its register and case schema moved to `Service/Recycle/CasePurge::delete()`
         (body unchanged), and the record's `destroyedAt` is `date(DATE_ATOM)`, the same stamp as before. The audit
@@ -2113,8 +2113,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Coupling 14 to 13 (saver 3); phpmd: zero findings on both files under both rulesets.
         Characterisation, green before and after: `SamenwerkverzoekServiceTest`, `DsoCaseMutationsGoldenTest`,
         `DsoControllerTest` and `DsoControllerContractTest`. Own test: `tests/Unit/Service/Support/SavedObjectArrayTest` (1).
-  - [x] 8dx `TermijnService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). How a statutory term starts (the
-        resolution's definition, else the case type's active one, refused with `NoTermijnDefinitieException` without
+  - [x] 8dx `TermService` (1, unsuppressed: CouplingBetweenObjects 14 against 13). How a statutory term starts (the
+        resolution's definition, else the case type's active one, refused with `NoTermDefinitionException` without
         either; the start date and duration) and storing its first instance (a running `statutory` term, its end counted
         and rolled by the definition, the rule that produced it; refused when the store answers nothing) moved to
         `Service/Term/TermStarts` (in the generic `Term` folder, so the procedure-named file count does not grow) (`begin()`, `store()`; bodies moved unchanged, the definition read straight from
@@ -2403,23 +2403,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         controller suites. `ZaakdossierRegisterContextTest` now reads the register through `DossierRecords::context()`,
         where the reading moved. Own tests: `DossierRecordsTest` (7) and `UploadedDocumentWriterTest` (3); saving the
         upload without the record the file already has turns `UploadedDocumentWriterTest` red (checked).
-  - [x] 8ev `Service/TermijnTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
-        engine's FlowTimerService moved to `Service/Termijn/EngineTimerCalls`: `arm()` (with its log line), `suspend()`,
+  - [x] 8ev `Service/TermTimerService` (1, unsuppressed: CouplingBetweenObjects 20 against 13). Every call on the
+        engine's FlowTimerService moved to `Service/Term/EngineTimerCalls`: `arm()` (with its log line), `suspend()`,
         `resume()`, `extendBy()` (no days, no call; the supervisor path through `extendWithOverride()`) and `cancel()`, an
         absent or refusing engine logged and answered as nothing done. The four `FlowTimerAct::of()` calls (four inherited
         StaticAccess findings on development) are one private `act()` with the reason on its one suppression: the named
         constructor takes the instant from the engine's own `FlowTimerValues`, which a plain `new` would bypass. The arm
-        configurations moved to `Service/Termijn/TermTimerConfigs`: `beslistermijn()` (the SLA in the mode the
+        configurations moved to `Service/Term/TermTimerConfigs`: `beslistermijn()` (the SLA in the mode the
         definition declares, the declared or default ladder, the anchor on the day after the start day, the metadata)
         and `hersteltermijn()`; `LADDER_DEFAULT` and `KIND_BESLISTERMIJN` now live there and the service's constants
         point at them. Bodies otherwise moved unchanged. The service keeps the public surface, the end-date rolls, the
         guards on an instance without an id or a start, and reading the engine timer id off the instance; it builds both
         helpers in its constructor, so its constructor, interface and container are unchanged. Coupling 20 to 11 (calls
         12, configs 8); phpmd: zero findings on the three files under both rulesets, four StaticAccess findings fewer.
-        Characterisation, green before and after: `TermijnTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
+        Characterisation, green before and after: `TermTimerServiceTest` (all of it, over `FlowTimerEngineFake`),
         `AccrualNoticeServiceTest` and the `Termijn`, `Pause` and `Deadline` suites. Own tests:
-        `tests/Unit/Service/Termijn/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
-        itself turns `TermTimerConfigsTest` and `TermijnTimerServiceTest` red (checked). The swallowing catch of `arm()`
+        `tests/Unit/Service/Term/EngineTimerCallsTest` (4) and `TermTimerConfigsTest` (2); anchoring on the start day
+        itself turns `TermTimerConfigsTest` and `TermTimerServiceTest` red (checked). The swallowing catch of `arm()`
         moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
         ceiling is unchanged.
   - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
@@ -2715,8 +2715,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         constructor arguments against 10; the reason said fourteen and was stale). Three acts leave as classes of their own
         in the generic `Service/DecisionDocument/`, named by what they do, so no procedure-named file is added (gate-119);
         bodies moved unchanged. `DecisionDocumentSending` (`send()`: the status check, the declared term read before
-        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `BeschikkingSendRun` and
-        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `BeschikkingSendRecorder`) and
+        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `DecisionDocumentSendRun` and
+        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `DecisionDocumentSendRecorder`) and
         `DecisionObjectionTerm` (the declared days, the term and the clock), so that no constructor takes five arguments.
         `DecisionSignatureRequest` (`request()`: the status check, the open-request refusal, the coordinator's seat before
         filinq is asked, the `signing` record) owns the `REQUESTED` constant, which the service keeps as the alias
@@ -3437,7 +3437,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a forced import. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 140 (development measured
         144 against a baseline of 143), `.debt-baseline.json` `phpmd.suppressWarnings` to 140; its other metrics are
         left as they stand. phpmd: no finding on the six files under both rulesets. Characterisation, green on the old
-        code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
+        code first and unchanged after but for passing the flag: `tests/Unit/Service/Grant` (111 tests) and the
         settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
         to `force: false`; `InstallShippedPackagesTest` already did.
   - [x] 8ml1 The inbound-mail value objects are built and read without static calls (11 class-level StaticAccess
@@ -3496,3 +3496,103 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
         `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
         `StatelessReadersTest` now also holds both to no static method.
+  - [x] 8ch1 A held-case refusal is read back by an instance (1 method-level StaticAccess suppression on
+        `ZrcCaseRemoval::deleteCaseObject()`). Recognising the held-case body in a stopped delete event's errors moved off
+        `CaseHeldException::fromHookErrors()` to the new stateless reader `Exception/HeldCaseErrors::heldCase()`; body
+        moved unchanged, reading the exception's public `ERROR_CODE` and `RULES`. `CaseHeldException` has no static
+        method left; `ZrcCaseRemoval` calls `(new HeldCaseErrors())->heldCase()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `CaseHeldExceptionTest`,
+        `CaseDeleteGuardListenerTest` (the guard's body read back, a foreign refusal not rebuilt), `ZrcCaseRemovalTest`
+        and `ZrcDestroyTest`. Own test: `CaseHeldExceptionTest::testNoMethodIsStatic` holds both classes to no static
+        method.
+  - [x] 8bf2 The recycle bin's two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8bf1).
+        `CaseDestructionService::destroy(string $caseId, bool $waiveWindow)` and
+        `CaseRecycleService::deletedCases(string $forUser, bool $isAdmin, int $limit, int $offset, string $search)`,
+        each with its contract in `lib/Kernel/Contracts/`. `deletedCases()` takes the caller and its authority first,
+        because a required argument may not follow optional ones; every caller already passed both by name
+        (`CaseRecycleController::deletedPage()`), so the order changes no call. `destroy()` was already called with the
+        waiver by its one production caller (`CaseRecycleController::destroy()`); the unit tests now say
+        `waiveWindow: false` where they meant it. A plain call can no longer waive the recovery window or widen the
+        deleted-case lens without saying so. No behaviour change. A fresh measurement of every remaining
+        `@SuppressWarnings(PHPMD.*)` in `lib/` (each lifted alone, both rulesets) found none stale: all 108 still report.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 108 to 104, `.debt-baseline.json` with it. phpmd: no finding on the five
+        touched files under both rulesets. Characterisation, green on the old code first and unchanged after but for
+        passing the flag and one mock callback taking the new order: `CaseDestructionTest` (11), `CaseRecycleServiceTest`
+        (12), `CaseRecycleControllerTest` (11), `CaseRecycleLiveCaseTest` and `LiveCaseRetentionClocksTest`. New:
+        `tests/Unit/Service/Recycle/RecycleFlagsArePassedTest` (6) holds both flags and the caller to no default on the
+        contract and the service; it does not load on the old code (the defaults are back).
+  - [x] 8bf3 Three declared flags lose their default (7 BooleanArgumentFlag suppressions, as 8bf1 and 8bf2), each on
+        the service and its contract in `lib/Kernel/Contracts/`:
+        `CaseTransferService::handToTeam()` and `Transfer/InternalHandover::initiate()` take `$doorzending` (the Awb
+        2:3 declaration) from every caller; `CaseHandoverController` already passed it. `CaseReassignmentService::
+        releaseCaseload()` takes `$filter`, `$actorId` and `$commit` from every caller (a required argument may not
+        follow optional ones); `LeaverHandoverService` already passed all three, and `SubstitutionController` now says
+        `commit: false`, the rehearsal it always meant. `BerichtenboxService::recordDeliveryStatus()` takes
+        `$lastError` and `$simulated`; `DigitalPostDeliveredListener` already passed both. Argument order unchanged, so
+        the positional mock expectations hold. A plain call can no longer commit a release, drop the doorzending
+        declaration or record a simulated letter as real without saying so. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 104 to 97 (stacked on 8bf2), `.debt-baseline.json` with it. phpmd: no
+        finding on the eight touched files under both rulesets. Characterisation: the 93 test files that name the
+        transfer, handover, reassignment, substitution, leaver or berichtenbox classes, green on the old code and
+        unchanged after but for passing the argument (`InternalCaseHandoverTest`, `CaseTransferServiceGoldenTest`,
+        `CaseReassignmentServiceTest`, `CaseReassignmentReleaseGoldenTest`, `BerichtenboxDeliveryStatusTest`,
+        `BerichtenboxServiceAccountTest`). New: `tests/Unit/Service/DeclaredFlagsArePassedTest` (10) holds each argument
+        to no default on the contract and the class.
+  - [x] 8gw `TermKind`'s readings are instances, as in 8fg and 8gv: `isKnown()`, `ofInstance()`, `isCitizenVisible()`
+        and `citizenVisible()` are instance methods on the stateless vocabulary (its constants stay, and its private
+        constructor went). Their callers (`TermsEndingFirst::isRunningStatutory()`, `PhaseTermService::isRunningPhase()`
+        and `spentPerPhase()`, `InformationRequestService::runningTermFor()` and `suspendedTermFor()`,
+        `CaseTermsService::bindStatutory()`, `bindLeadTime()`, `termsForCase()` and `citizenTermsFor()`,
+        `OneStatutoryTermPerCaseListener::handle()` and `takenOver()`, `CasePhaseTermListener::alreadyClocked()`) call
+        them as `(new TermKind())->...`, so the six class-level StaticAccess suppressions that named TermKind are
+        removed. `CaseTermsService` also reached `TermDefinitions::plannedClock()` statically under that class-level
+        suppression; `TermDefinitions` has collaborators, so that one suppression moved onto `bindPlanned()`, the one
+        method that calls it (`@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 139 when built; merged after 8sr2 and 8bf3, 97 to 92, `.debt-baseline.json` with it).
+        No behaviour changes. phpmd: no finding on the seven files under `phpmd.xml` (with `--strict`, only the
+        narrowed `bindPlanned()` one). Characterisation, green before and after: the 55 suites that name TermKind or
+        one of the six callers (369 tests, among them `TermijnKindTest`, `RemedyTermBindingTest`, `PhaseTermTest`,
+        `TermsEndingFirstTest`, `OneStatutoryTermPerCaseListenerTest`, `CasePhaseTermListenerTest`).
+        `StatelessReadersTest` now also holds TermKind to no static method, and `TermijnKindTest` pins the citizen read
+        through an instance (an unknown kind shows as statutory, a phase and an internal target do not).
+  - [x] 8ss1 The ZGW search scope is read by an instance (6 method-level StaticAccess suppressions). Reading a
+        searchable scope off a stored ZGW mapping (`ofMapping()`, `isSearchable()` and the int-cast rule of
+        `toObjectStoreId()`) moved off the value object to the new stateless reader `Zgw/ZgwSearchScopes`; bodies
+        moved unchanged. `ZgwSearchScope` keeps its two ids and has no static method left; its constructor is
+        public and refuses an id that is not positive, so a scope built directly still names a register and a
+        schema a search can use. `ZrcUsageRights`, `DocumentReferences`, `BrcCrossRegisterSync`,
+        `BrcDecisionDeletion`, `ZrcDocumentLinkSync` and `ZgwMappingController` call `(new ZgwSearchScopes())->...`,
+        as in 8gv. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 92 to 86, `.debt-baseline.json`
+        with it. phpmd (both rulesets) and phpcs: no finding on the eight touched files.
+        Characterisation, green on development first and after: `ZgwSearchScopeTest` (now `ZgwSearchScopesTest`,
+        14 tests over every unsearchable spelling) and the 13 suites over the six callers (`ZgwMappingControllerTest`,
+        `ZrcControllerCoverageTest`, `ZrcDocumentLinkSyncTest`, the BRC sync, deletion and link suites,
+        `ZrcUsageRightsTest`, `DocumentReferencesTest` and the usage-rights rules), 161 tests. Own test: one more
+        in `ZgwSearchScopesTest` for a scope built directly and the three ids it refuses; `StatelessReadersTest`
+        holds both classes to no static method.
+  - [x] 8qp1 The quarter a complaint-patterns request names is read by an instance (1 class-level StaticAccess
+        suppression on `ComplaintPatternsController`). Reading a `YYYY-Qn` parameter, or the last full quarter when
+        it is empty, moved off the value object `Complaint/QuarterPeriod` (`fromParam()`) to the new stateless reader
+        `Complaint/QuarterParam` (`period()`); body moved unchanged. `QuarterPeriod` has no static method left; the
+        controller calls `(new QuarterParam())->period()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `QuarterPeriodTest`
+        (every parameter spelling, the last full quarter over a year boundary), `ComplaintPatternsTest` and
+        `DashboardEndpointsControllerTest`. Own test: `QuarterPeriodTest::testNoMethodIsStatic` holds both classes
+        to no static method.
+  - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
+        `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
+        `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
+        default, and neither do the `$caseClosed` and `$parentZtDraft` before them (a required argument may not follow
+        optional ones). `ZrcUpdate` and `ZrcDestroy` already passed all of them; `NrcController`, `BrcController`,
+        `DrcController`, `Support/DrcDocumentRemoval` and `ZtcController` now say what the default said: case not
+        closed (`null`) and the forced scope granted (`true`), which is what their writes always meant. Argument order
+        unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
+        keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
+        it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 85 to 79 (after 8ss1 and 8qp1), `.debt-baseline.json` with it. phpmd:
+        no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
+        three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
+        old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and
+        after. New: `tests/Unit/Service/ZgwScopeFlagsArePassedTest` (18) holds each argument to no default on the
+        contract and the class.

@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
 
@@ -263,7 +264,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		// One queue for every search: the first ZIO page, the link search of zio-1 (no link), the second ZIO page.
 		$this->pages = [$fullPage, [], [['@self' => ['id' => 'zio-2']]]];
 
-		$zioScope = ZgwSearchScope::fromMapping(mappingConfig: ['sourceRegister' => '12', 'sourceSchema' => '34']);
+		$zioScope = new ZgwSearchScope(register: 12, schema: 34);
 		$sync->syncDeleteOiosOfCase(uuid: 'case-1', zioScope: $zioScope);
 
 		$searches = array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'search'));

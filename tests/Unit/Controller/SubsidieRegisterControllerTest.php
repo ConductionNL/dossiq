@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieRegisterController;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
+use OCA\Dossiq\Service\Grant\GrantRegisterExporter;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,15 +47,15 @@ class SubsidieRegisterControllerTest extends TestCase {
 	/** @var SettingsService&MockObject */
 	private SettingsService $settings;
 
-	/** @var SubsidieRegisterExporter&MockObject */
-	private SubsidieRegisterExporter $exporter;
+	/** @var GrantRegisterExporter&MockObject */
+	private GrantRegisterExporter $exporter;
 
 	/** @var IRequest&MockObject */
 	private IRequest $request;
 
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->exporter = $this->createMock(SubsidieRegisterExporter::class);
+		$this->exporter = $this->createMock(originalClassName: GrantRegisterExporter::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ['limit' => '25', 'offset' => '50'][$key] ?? $default

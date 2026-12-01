@@ -16,21 +16,21 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\EmailArchivalService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\DocumentListingLabels;
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\EmailArchivalService
- * @uses \OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentListingLabels
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\Zaakdossier\CasePartyIndex
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class InboundSenderIsAPartyTest extends TestCase {

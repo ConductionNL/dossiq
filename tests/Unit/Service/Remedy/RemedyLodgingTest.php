@@ -16,7 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Remedy;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -201,14 +201,14 @@ class RemedyLodgingTest extends TestCase {
 	 */
 	public function testATermEndingInAWeekendRunsToTheNextWorkingDay(): void {
 		// 2026-11-07 plus 42 days is Saturday 2026-12-19.
-		$timer = $this->createMock(\OCA\Dossiq\Service\TermijnTimerService::class);
+		$timer = $this->createMock(originalClassName: \OCA\Dossiq\Service\TermTimerService::class);
 		$timer->expects($this->atLeastOnce())
 			->method('rollTermEndFor')
 			->with($this->callback(static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-19'))
 			->willReturn(new DateTimeImmutable('2026-12-21'));
 		$lodging = new RemedyLodging(
 			settingsService: $this->createMock(\OCA\Dossiq\Service\SettingsService::class),
-			caseRemedy: $this->createMock(\OCA\Dossiq\Service\Beschikking\CaseRemedy::class),
+			caseRemedy: $this->createMock(originalClassName: \OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class),
 			links: $this->createMock(originalClassName: RoleLinkServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),

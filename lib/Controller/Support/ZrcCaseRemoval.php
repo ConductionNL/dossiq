@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\CaseHeldException;
+use OCA\Dossiq\Exception\HeldCaseErrors;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
@@ -184,16 +185,13 @@ class ZrcCaseRemoval {
 	 * @return JSONResponse|null The error, or null when deleted.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CaseHeldException::fromHookErrors() is that exception's named
-	 *  constructor: recognising the refusal body IS deciding whether there is an exception to build.
 	 */
 	public function deleteCaseObject(object $objectService, string $uuid): ?JSONResponse {
 		try {
 			$this->objects->delete(objectService: $objectService, uuid: $uuid);
 			return null;
 		} catch (HookStoppedException $stopped) {
-			$held = CaseHeldException::fromHookErrors(errors: $stopped->getErrors());
+			$held = (new HeldCaseErrors())->heldCase(errors: $stopped->getErrors());
 			if ($held !== null) {
 				return new JSONResponse(
 					data: ($held->toResponseBody() + ['detail' => $held->getMessage()]),

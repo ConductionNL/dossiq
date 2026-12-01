@@ -6,7 +6,7 @@
  * A sub-case is created from the parent's Sub-cases section.
  *
  * The section is a library object list. Its `createAction` opens
- * DeelzaakCreateModal instead of the list's own create form, because the
+ * SubCaseCreateModal instead of the list's own create form, because the
  * modal creates through /api/deelzaken and the sub-case then inherits what
  * case.parentCase declares; a direct save inherits nothing. The action shows
  * only on an open case that is not itself a sub-case; elsewhere its
@@ -32,15 +32,15 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 const refreshes = []
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name) => refreshes.push(name) }))
-vi.mock('../../src/services/deelzaakApi.js', () => ({
+vi.mock('../../src/services/subCaseApi.js', () => ({
 	createSubCase: async () => ({ ok: true, object: { id: 'sub-1' } }),
 }))
 
-const { default: DeelzaakCreateModal } = await import('../../src/modals/DeelzaakCreateModal.vue')
+const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
 
 const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
@@ -82,10 +82,10 @@ const PROFILES = [
 ]
 
 describe.each(PROFILES)('the Sub-cases section on %s', (_, widget) => {
-	it('opens DeelzaakCreateModal for the parent on screen', () => {
+	it('opens SubCaseCreateModal for the parent on screen', () => {
 		const action = widget.content.createAction
 		expect(action.type).toBe('open-modal')
-		expect(action.target).toBe('DeelzaakCreateModal')
+		expect(action.target).toBe('SubCaseCreateModal')
 		expect(action.label).toBe('Create sub-case')
 		expect(action.props).toEqual({ parentCase: '@objectId' })
 	})
@@ -114,10 +114,10 @@ describe.each(PROFILES)('the Sub-cases section on %s', (_, widget) => {
 	})
 })
 
-describe('DeelzaakCreateModal opened from the section', () => {
+describe('SubCaseCreateModal opened from the section', () => {
 	it('is a registered modal', () => {
 		const source = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
-		expect(source).toMatch(/DeelzaakCreateModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: DeelzaakCreateModal,/)
+		expect(source).toMatch(/SubCaseCreateModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: SubCaseCreateModal,/)
 	})
 
 	it('reads the parent and its case type when none is passed', async () => {
@@ -135,21 +135,21 @@ describe('DeelzaakCreateModal opened from the section', () => {
 				},
 			},
 		}
-		await DeelzaakCreateModal.methods.loadParent.call(context)
+		await SubCaseCreateModal.methods.loadParent.call(context)
 		expect(fetched).toEqual([['case', 'parent-1'], ['caseType', 'ct-parent']])
 		expect(context.loadedParentCaseType.subCaseTypes).toEqual(['ct-child'])
 		expect(context.loadingParent).toBe(false)
 	})
 
 	it('says why a sub-case or a closed case cannot take one', () => {
-		const refusal = DeelzaakCreateModal.computed.parentRefusal
+		const refusal = SubCaseCreateModal.computed.parentRefusal
 		expect(refusal.call({ parent: { parentCase: 'p' } })).toBe('Sub-cases cannot themselves have sub-cases.')
 		expect(refusal.call({ parent: { endDate: '2026-10-01' } })).toBe('This case is closed; sub-cases can no longer be added.')
 		expect(refusal.call({ parent: { id: 'open' } })).toBe('')
 	})
 
 	it('filters the sub-case types by the loaded parent type', () => {
-		const types = DeelzaakCreateModal.computed.availableCaseTypes.call({
+		const types = SubCaseCreateModal.computed.availableCaseTypes.call({
 			effectiveParentCaseType: { subCaseTypes: ['ct-child'] },
 			caseTypes: [{ id: 'ct-child' }, { id: 'ct-other' }],
 		})
@@ -167,10 +167,10 @@ describe('DeelzaakCreateModal opened from the section', () => {
 			statusTypes: [],
 			form: { title: 'Advies brandweer', description: '', caseType: 'ct-child' },
 			validate: () => true,
-			deelzaakStore: { validateSubCase: async () => ({ ok: true }) },
+			subCaseStore: { validateSubCase: async () => ({ ok: true }) },
 			$emit: (name, value) => emitted.push([name, value]),
 		}
-		await DeelzaakCreateModal.methods.submit.call(context)
+		await SubCaseCreateModal.methods.submit.call(context)
 		expect(context.serverError).toBe('')
 		expect(emitted).toEqual([['created', 'sub-1'], ['close', undefined]])
 		expect(refreshes).toEqual(['cn:page:refresh'])

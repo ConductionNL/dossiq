@@ -15,7 +15,7 @@
  * A rule that sets `rollToWorkingDay: true` moves each term's end date off a
  * Saturday, a Sunday or a recognised holiday (Algemene termijnenwet art. 1)
  * through the one roll every term site makes,
- * {@see TermijnTimerServiceInterface::rollTermEndFor()}. Without the flag the
+ * {@see TermTimerServiceInterface::rollTermEndFor()}. Without the flag the
  * dates stay in calendar days, as the Hrw 20 registration window is read. The
  * window start is an opening edge, not a term end, and never rolls.
  *
@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Service\Term;
 
 use DateInterval;
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use Throwable;
 
 /**
@@ -56,13 +56,13 @@ class AnchoredDeadline {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll; without it a
+	 * @param TermTimerServiceInterface|null $calendar The term-end roll; without it a
 	 *        rule that asks for the roll keeps its calendar-day dates.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function __construct(
-		private readonly ?TermijnTimerServiceInterface $calendar = null,
+		private readonly ?TermTimerServiceInterface $calendar = null,
 	) {
 	}//end __construct()
 

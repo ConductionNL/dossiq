@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Service\DecisionAdvice;
 
 use DateTimeInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;

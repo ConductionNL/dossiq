@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\DependentTermOfferInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -65,13 +65,13 @@ class DependentTermListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface    $settingsService Schema ids and the object service.
-	 * @param TermijnServiceInterface     $terms           Reads the instance the event names.
+	 * @param TermServiceInterface     $terms           Reads the instance the event names.
 	 * @param DependentTermOfferInterface $offers          Writes the offer.
 	 * @param LoggerInterface    $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly TermijnServiceInterface $terms,
+		private readonly TermServiceInterface $terms,
 		private readonly DependentTermOfferInterface $offers,
 		private readonly LoggerInterface $logger,
 	) {

@@ -27,8 +27,8 @@ use OCA\Dossiq\Service\Import\RecordCaseMapping;
 use OCA\Dossiq\Service\Import\RecordImportStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermCarryOver;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\App\IAppManager;
@@ -102,9 +102,9 @@ class ImportCaseRecordsCommandTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturn($installed);
 		$dates = $this->caseDates();
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('instancesForCase')->willReturn(value: $instances);
-		$timers = $this->createMock(originalClassName: TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturn(value: 'timer-1');
 
 		$import = new CaseRecordImport(

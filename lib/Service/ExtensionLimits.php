@@ -6,7 +6,7 @@
  * The new end has to lie after the current one, the term's ceiling of
  * extensions holds unless a supervisor overrides it (Awb 4:14 lid 3), and the
  * move may not be longer than the case type declares. The ceiling comes from
- * the term's definition in the TermijnService cache, else the Awb default of
+ * the term's definition in the TermService cache, else the Awb default of
  * one. {@see DeadlineExtensionService} carries the extension through the
  * store, the engine timer, the event and the notice.
  *
@@ -43,12 +43,12 @@ final class ExtensionLimits {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService             $termService  Holds the cached term definitions.
+	 * @param TermService             $termService  Holds the cached term definitions.
 	 * @param CaseDateNormaliser         $dates        Parses and measures the dates.
 	 * @param TermDeclarationReader|null $declarations The case type's declared extension period; null skips that check.
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ?TermDeclarationReader $declarations = null,
 	) {
@@ -201,7 +201,7 @@ final class ExtensionLimits {
 	}//end resolveMaxExtensions()
 
 	/**
-	 * The TermijnDefinitie with this id from the TermijnService cache, or null.
+	 * The TermijnDefinitie with this id from the TermService cache, or null.
 	 *
 	 * @param string $defId The definition id.
 	 *
@@ -209,10 +209,10 @@ final class ExtensionLimits {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function cachedDefinition(string $defId): ?array {
-		// Walk the TermijnService cache by zaaktype if available. As a
+		// Walk the TermService cache by zaaktype if available. As a
 		// safe fallback, return the default 1 — a real lookup would
 		// call SettingsService->getObjectService()->find($defId) here,
-		// but TermijnService already caches lookups by zaaktype which
+		// but TermService already caches lookups by zaaktype which
 		// is the data we actually need.
 		$svcDef = null;
 		try {
@@ -225,7 +225,7 @@ final class ExtensionLimits {
 	}//end cachedDefinition()
 
 	/**
-	 * The TermijnService's definition cache, or null when it has none.
+	 * The TermService's definition cache, or null when it has none.
 	 *
 	 * @return mixed The cache.
 	 *
@@ -246,7 +246,7 @@ final class ExtensionLimits {
 	/**
 	 * The definition with this id in the cache, or null.
 	 *
-	 * @param mixed $cache The TermijnService's definition cache.
+	 * @param mixed $cache The TermService's definition cache.
 	 * @param string $defId The definition id.
 	 *
 	 * @return array<string, mixed>|null The definition, or null.

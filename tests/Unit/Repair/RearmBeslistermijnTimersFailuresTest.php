@@ -15,10 +15,10 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RearmBeslistermijnTimers;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,8 +28,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Repair\RearmBeslistermijnTimers
- * @uses   \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
 class RearmBeslistermijnTimersFailuresTest extends TestCase {
@@ -44,16 +44,16 @@ class RearmBeslistermijnTimersFailuresTest extends TestCase {
 	/**
 	 * The timer service double.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * The term service double.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The logger double.
@@ -76,8 +76,8 @@ class RearmBeslistermijnTimersFailuresTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()

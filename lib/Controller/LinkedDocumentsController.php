@@ -28,7 +28,7 @@ use RuntimeException;
  * The Files tab shows the case folder itself; these are the rows it adds
  * after the folder's own files, read-only, naming the case that holds the
  * file (REQ-DPR-004). Filtered by the reader's clearance rule like the
- * dossier list. Its own controller so ZaakdossierController stays under its
+ * dossier list. Its own controller so CaseDocumentsController stays under its
  * coupling ceiling.
  *
  * @spec openspec/specs/document-projection/spec.md

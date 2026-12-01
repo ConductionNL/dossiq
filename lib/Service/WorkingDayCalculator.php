@@ -32,7 +32,7 @@
  *
  * The Algemene termijnenwet art. 1 end-date roll lives here as
  * nextWorkingDay(), and a statutory term reaches the engine's own businessDays
- * walk through {@see TermijnTimerService::rollTermEnd()} instead. See
+ * walk through {@see TermTimerService::rollTermEnd()} instead. See
  * docs/research/date-arithmetic-audit-2026-09-14.md for which files compute a
  * statutory term and which do not.
  *
@@ -59,7 +59,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -297,7 +297,7 @@ class WorkingDayCalculator {
 	 *
 	 * This is the Algemene termijnenwet art. 1 roll computed on dossiq's own
 	 * holiday list, and it is a FALLBACK. The engine calendar is the authority
-	 * whenever OpenRegister is installed; {@see TermijnTimerService::rollTermEnd()}
+	 * whenever OpenRegister is installed; {@see TermTimerService::rollTermEnd()}
 	 * reaches this method only when the engine cannot answer, and logs that it
 	 * did. A date that already falls on a working day is returned unchanged, so
 	 * the roll never lengthens a term that does not need it.

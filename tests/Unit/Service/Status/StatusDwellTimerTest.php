@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Status\StatusDeclaration;
 use OCA\Dossiq\Service\Status\StatusDeclarations;
 use OCA\Dossiq\Service\Status\StatusDwellService;
 use OCA\Dossiq\Service\Status\StatusDwellTimer;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -86,7 +86,7 @@ class StatusDwellTimerTest extends TestCase {
 	private function timer(): StatusDwellTimer {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getOpenRegisterClass')
-			->with(TermijnTimerService::ENGINE_CLASS)
+			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn($this->engine);
 
 		return new StatusDwellTimer(
@@ -253,7 +253,7 @@ class StatusDwellTimerTest extends TestCase {
 	private function timerWithoutEngine(): StatusDwellTimer {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getOpenRegisterClass')
-			->with(TermijnTimerService::ENGINE_CLASS)
+			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn(null);
 
 		return new StatusDwellTimer(

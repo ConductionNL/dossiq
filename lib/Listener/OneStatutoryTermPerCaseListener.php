@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -44,9 +44,6 @@ use Throwable;
 
 /**
  * Withdraws the statutory term a newly written one takes over from.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: the four
- *                                       kinds and the reading of an absent one.
  *
  * @spec openspec/specs/termijn-binding/spec.md
  *
@@ -65,14 +62,14 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Names the term instance schema.
-	 * @param TermijnServiceInterface  $terms           Reads the case's terms and writes the withdrawal.
+	 * @param TermServiceInterface  $terms           Reads the case's terms and writes the withdrawal.
 	 * @param LoggerInterface $logger          Logs a withdrawal that could not be written.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly TermijnServiceInterface $terms,
+		private readonly TermServiceInterface $terms,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -87,6 +84,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$entity = $this->createdTermInstance(event: $event);
@@ -96,7 +94,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 
 		$written = (array)$entity->getObject();
 		$caseId  = $this->referenced(value: ($written['case'] ?? ''));
-		if ($caseId === '' || TermKind::ofInstance(instance: $written) !== TermKind::STATUTORY) {
+		if ($caseId === '' || (new TermKind())->ofInstance(instance: $written) !== TermKind::STATUTORY) {
 			return;
 		}
 
@@ -160,11 +158,13 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @param string               $writtenId The new term's id.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function takenOver(array $other, string $id, string $writtenId): bool {
 		return $id !== ''
 			&& $id !== $writtenId
-			&& TermKind::ofInstance(instance: $other) === TermKind::STATUTORY
+			&& (new TermKind())->ofInstance(instance: $other) === TermKind::STATUTORY
 			&& in_array((string)($other['status'] ?? ''), self::RUNNING, true) === true;
 	}//end takenOver()
 

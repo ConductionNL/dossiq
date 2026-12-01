@@ -26,8 +26,8 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\TermPauseFollowUp;
 use OCA\Dossiq\Listener\Support\TermRungActions;
 use OCA\OpenRegister\Db\FlowTimer;
@@ -43,7 +43,7 @@ use RuntimeException;
  * TermRungActions: the breach, the threshold, the reminder and the expired pause.
  *
  * @covers \OCA\Dossiq\Listener\Support\TermRungActions
- * @uses   \OCA\Dossiq\Listener\TermijnRungFire
+ * @uses   \OCA\Dossiq\Listener\TermRungFire
  * @uses   \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  */
 class TermRungActionsTest extends TestCase {
@@ -51,9 +51,9 @@ class TermRungActionsTest extends TestCase {
 	/**
 	 * The term service.
 	 *
-	 * @var TermijnServiceInterface&MockObject
+	 * @var TermServiceInterface&MockObject
 	 */
-	private TermijnServiceInterface&MockObject $terms;
+	private TermServiceInterface&MockObject $terms;
 
 	/**
 	 * The escalation service.
@@ -76,7 +76,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(originalClassName: TermijnServiceInterface::class);
+		$this->terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$this->escalation = $this->createMock(originalClassName: DeadlineEscalationServiceInterface::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
@@ -139,7 +139,7 @@ class TermRungActionsTest extends TestCase {
 		$this->escalation->expects(self::never())->method('notifyThreshold');
 
 		$actions = $this->actions(chases: $chases, pauses: $pauses);
-		$metadata = ['kind' => TermijnTimerServiceInterface::KIND_HERSTELTERMIJN];
+		$metadata = ['kind' => TermTimerServiceInterface::KIND_HERSTELTERMIJN];
 		$actions->route(rungKey: 'preBreach:3', instance: $paused, instanceId: 'ti-1', metadata: $metadata);
 		$actions->route(
 			rungKey: 'slaBreached:0',
@@ -173,7 +173,7 @@ class TermRungActionsTest extends TestCase {
 
 		$actions = $this->actions(pauses: $pauses, cases: $cases);
 		$paused = ['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused'];
-		$metadata = ['kind' => TermijnTimerServiceInterface::KIND_HERSTELTERMIJN];
+		$metadata = ['kind' => TermTimerServiceInterface::KIND_HERSTELTERMIJN];
 		$actions->route(rungKey: 'slaBreached:0', instance: $paused, instanceId: 'ti-1', metadata: $metadata);
 		$actions->route(rungKey: 'slaBreached:0', instance: $paused, instanceId: 'ti-1', metadata: $metadata);
 	}//end testAnExpiredPauseIsRecordedAndResumedAndAFailingResumeIsLogged()
@@ -185,7 +185,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testOnlyADossiqTermTimerCarriesTermMetadata(): void {
 		$actions = $this->actions();
-		$source = TermijnTimerServiceInterface::METADATA_SOURCE;
+		$source = TermTimerServiceInterface::METADATA_SOURCE;
 
 		self::assertSame(
 			expected: ['source' => $source, 'termijnInstanceId' => 'ti-1'],

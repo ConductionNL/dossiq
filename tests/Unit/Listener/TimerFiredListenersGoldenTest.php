@@ -25,7 +25,7 @@ use OCA\Dossiq\Listener\BezwaarArchiveTimerFiredListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\TakeBackTimerFiredListener;
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
@@ -47,7 +47,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener
  * @covers \OCA\Dossiq\Listener\MilestoneStallTimerFiredListener
  * @covers \OCA\Dossiq\Listener\TakeBackTimerFiredListener
- * @covers \OCA\Dossiq\Listener\TermijnTimerFiredListener
+ * @covers \OCA\Dossiq\Listener\TermTimerFiredListener
  * @uses \OCA\Dossiq\Listener\Support\TimerFire
  * @uses \OCA\Dossiq\Listener\Support\TermRungActions
  * @uses \OCA\Dossiq\Listener\Support\TermPauseFollowUp
@@ -76,7 +76,7 @@ class TimerFiredListenersGoldenTest extends TestCase {
 			'dso deadline' => [DsoDeadlineTimerFiredListener::class, 'dossiq-dso', ['caseId' => 'case-1']],
 			'milestone stall' => [MilestoneStallTimerFiredListener::class, 'dossiq-milestone', ['caseId' => 'case-1', 'milestoneIdentifier' => 'besluit']],
 			'take back' => [TakeBackTimerFiredListener::class, 'dossiq-take-back', ['caseId' => 'case-1', 'routedTo' => 'team-b', 'routedAt' => '2026-10-01']],
-			'termijn' => [TermijnTimerFiredListener::class, 'dossiq-termijn', ['caseId' => 'case-1']],
+			'termijn' => [TermTimerFiredListener::class, 'dossiq-termijn', ['caseId' => 'case-1']],
 		];
 	}//end listeners()
 

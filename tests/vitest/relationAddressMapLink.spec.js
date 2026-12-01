@@ -10,12 +10,10 @@
  * @spec openspec/specs/initiator-display/spec.md
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = expandedManifest()
 
 describe('the address card on a relation page', () => {
 	it.each([['ContactDetail', 'side-address'], ['OrganisationDetail', 'side-kvk']])('%s links to its own cases on the map', (id, cardId) => {

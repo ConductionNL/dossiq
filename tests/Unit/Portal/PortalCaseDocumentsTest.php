@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  * @uses \OCA\Dossiq\Portal\PortalCaseReads
  */
 class PortalCaseDocumentsTest extends TestCase {

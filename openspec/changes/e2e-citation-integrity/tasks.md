@@ -55,7 +55,7 @@ These say a refusal, a permission or a guard is proven. None of them prove one.
       **Proven live 2026-11-25.** The three refusals each have their own fixture and test (#2489 and later): an
       empty `subCaseTypes` allow-list, a closed parent and a parent that is itself a sub-case are refused by
       `POST /api/deelzaken/validate` and show no Create control. All three green; all three red with
-      `DeelzaakService::parentRefusal()` answering no reason ("must be refused by the server"). Before they could run,
+      `SubCaseService::parentRefusal()` answering no reason ("must be refused by the server"). Before they could run,
       every leg of the file was red on two suite defects, fixed here: (1) sub-cases were seeded with a non-initial
       status, which OpenRegister main refuses at create (422 "A new object starts in ..."), so the child is now
       created in its initial state and then moved to the run's status; (2) the sub-cases section is on the Related

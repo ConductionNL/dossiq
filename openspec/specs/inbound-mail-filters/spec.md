@@ -355,7 +355,7 @@ Mail account (decision 147, change
 - **AND** the message SHALL stay queued and visible on the case
 
 #### Scenario: a term notice keeps its unsubscribe headers
-@e2e exclude Mail headers are not visible to a browser; covered by tests/Unit/Service/Termijn/TermNoticeDeliveryTest.php.
+@e2e exclude Mail headers are not visible to a browser; covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php.
 
 - **GIVEN** a term notice or other service mail
 - **WHEN** dossiq sends it

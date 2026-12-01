@@ -36,7 +36,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -52,14 +52,14 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings.
-	 * @param TermijnService $termService Termijn service for events.
+	 * @param TermService $termService Termijn service for events.
 	 * @param LoggerInterface $logger Logger.
 	 * @param PayoutService|null $payouts Withdraws a payout from finance while the objection runs, and raises it again after.
 	 * @param PayoutReader|null $reader Reads the payouts only finance holds, so an objection reaches them too.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly LoggerInterface $logger,
 		private readonly ?PayoutService $payouts = null,
 		private readonly ?PayoutReader $reader = null,

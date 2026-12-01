@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Notification;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 
 /**
  * Delivers one notice by e-mail, or says why it could not.

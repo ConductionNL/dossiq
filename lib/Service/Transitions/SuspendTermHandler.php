@@ -19,7 +19,7 @@ namespace OCA\Dossiq\Service\Transitions;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\SuspendTermHandlerInterface;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -42,12 +42,12 @@ class SuspendTermHandler implements ActionHandlerInterface, SuspendTermHandlerIn
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService       $terms  Reads the case's term.
+	 * @param TermService       $terms  Reads the case's term.
 	 * @param DeadlinePauseService $pauses Registers the suspension.
 	 * @param LoggerInterface      $logger The logger.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly DeadlinePauseService $pauses,
 		private readonly LoggerInterface $logger,
 	) {

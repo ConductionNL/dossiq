@@ -29,8 +29,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BeschikkingSendRun;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
 use OCA\Dossiq\Service\StateMachineService;
 use RuntimeException;
 
@@ -49,7 +49,7 @@ class DecisionDocumentSending {
 	 * Constructor.
 	 *
 	 * @param StateMachineService      $stateMachine  The state-machine guard.
-	 * @param BeschikkingRepository    $repository    Beschikking persistence.
+	 * @param DecisionDocumentRepository    $repository    Beschikking persistence.
 	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
 	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
 	 *
@@ -57,7 +57,7 @@ class DecisionDocumentSending {
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 		private readonly DecisionDocumentDispatch $dispatch,
 		private readonly DecisionObjectionTerm $objectionTerm,
 	) {
@@ -85,7 +85,7 @@ class DecisionDocumentSending {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function send(string $decisionId, string $actor): array {
-		$run = new BeschikkingSendRun(decisionId: $decisionId, actor: $actor);
+		$run = new DecisionDocumentSendRun(decisionId: $decisionId, actor: $actor);
 		$this->prepareSending(run: $run);
 		$this->dispatch->dispatch(run: $run);
 
@@ -108,7 +108,7 @@ class DecisionDocumentSending {
 	/**
 	 * Read the beschikking, refuse a send its status does not allow, and read the declared term.
 	 *
-	 * @param BeschikkingSendRun $run The send.
+	 * @param DecisionDocumentSendRun $run The send.
 	 *
 	 * @return void
 	 *
@@ -116,7 +116,7 @@ class DecisionDocumentSending {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function prepareSending(BeschikkingSendRun $run): void {
+	private function prepareSending(DecisionDocumentSendRun $run): void {
 		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
@@ -130,13 +130,13 @@ class DecisionDocumentSending {
 	/**
 	 * The beschikking as sent: what the transport answered, the day and the term.
 	 *
-	 * @param BeschikkingSendRun $run The send, its term computed.
+	 * @param DecisionDocumentSendRun $run The send, its term computed.
 	 *
 	 * @return array<string, mixed> The beschikking to save.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function sentDecision(BeschikkingSendRun $run): array {
+	private function sentDecision(DecisionDocumentSendRun $run): array {
 		$decision = $run->decision;
 
 		// What the transport answered, not a channel we picked: the channel

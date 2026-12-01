@@ -33,8 +33,8 @@ use OCA\Dossiq\Tests\Unit\Service\SlaCalculatorFake;
 use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarFake;
 use OCA\Dossiq\Tests\Unit\Service\WorkingCalendarServiceFake;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -43,23 +43,28 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Money\AccrualNoticeService
  *
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  */
 class AccrualNoticeServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
-	private TermijnService $termService;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
+	private TermService $termService;
 	private AccrualNoticeService $service;
 	/**
 	 * The settings mock, reused when a second service is built on a calendar.
@@ -96,7 +101,7 @@ class AccrualNoticeServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->settings = $settings;
 		$this->logger = $logger;
-		$this->termService = new TermijnService($settings, $logger);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger);
 		$this->service = new AccrualNoticeService($settings, $this->termService, $logger);
 
 		// Seed an AWB-default definition.
@@ -247,13 +252,13 @@ class AccrualNoticeServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($calendars, $calculator): ?object {
 				return match ($class) {
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $calculator,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $calculator,
 					default => null,
 				};
 			}
 		);
-		$timers = new TermijnTimerService(
+		$timers = new TermTimerService(
 			settingsService: $settings,
 			logger: $this->logger,
 			dates: $this->caseDates(),

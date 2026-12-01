@@ -8,7 +8,7 @@
  * property is `format: uuid`, `$ref: caseType`), while a `deadlineDefinition`
  * carries it as a SLUG — its own description says "Zaaktype slug this
  * definition binds to (e.g. omgevingsvergunning-regulier)", the shipped seed
- * writes slugs, and `TermijnService::getTermijnDefinitie()` filters on
+ * writes slugs, and `TermService::getTermijnDefinitie()` filters on
  * equality.
  *
  * So `DeadlineCaseCreatedListener` handed a uuid to a filter that only ever
