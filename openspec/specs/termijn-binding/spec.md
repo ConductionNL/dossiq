@@ -16,7 +16,7 @@ rolled in one call (`lib/Service/TermijnService.php`, `endDateFor()` and the
 `format('Y-m-d')` that follows it). When the end falls on a Saturday, a Sunday
 or a public holiday it SHALL move to the first ordinary day after it, on the
 working calendar the organisation administers in OpenRegister
-(`lib/Service/Termijn/TermEndRoll.php`, Algemene termijnenwet art. 1), unless
+(`lib/Service/Term/TermEndRoll.php`, Algemene termijnenwet art. 1), unless
 the definition switches the roll off. The terms on a case SHALL be judged in
 whole days from midnight today (`lib/Service/CaseTermsService.php`,
 `daysLeft()`), so a term SHALL count as overdue only from the day after its end
@@ -41,7 +41,7 @@ day, and only while its clock still runs (`lopend`, `verlengd`, `paused`,
 - **AND** it SHALL be overdue
 
 #### Scenario: A term ending on a Saturday ends on Monday
-@e2e exclude a calendar roll over the working calendar; covered by tests/Unit/Service/Termijn/WorkingDayRollTest.php
+@e2e exclude a calendar roll over the working calendar; covered by tests/Unit/Service/Term/WorkingDayRollTest.php
 
 - **GIVEN** a term definition that leaves the Awt roll on, and a count that lands on a Saturday
 - **WHEN** the term is created
@@ -74,7 +74,7 @@ refuse to bind and SHALL NOT fall back to calendar days.
 - **AND** each SHALL name its kind
 
 #### Scenario: a missing calendar refuses rather than guesses
-@e2e exclude a refusal inside the bind with no screen; covered by tests/Unit/Service/Termijn/WorkingDayRollTest.php
+@e2e exclude a refusal inside the bind with no screen; covered by tests/Unit/Service/Term/WorkingDayRollTest.php
 
 - **GIVEN** a case type naming a calendar that does not resolve
 - **WHEN** a term is bound
@@ -218,7 +218,7 @@ absent kind reads as statutory). A case type whose only definitions are of anoth
 SHALL start no statutory term.
 
 #### Scenario: A case type with only a planned definition gets no statutory term
-@e2e exclude engine-internal selection; proven by tests/Unit/Service/Termijn/TermDefinitionsKindTest.php
+@e2e exclude engine-internal selection; proven by tests/Unit/Service/Term/TermDefinitionsKindTest.php
 
 - **GIVEN** a case type whose only active definition has `kind: planned`
 - **WHEN** the statutory definition for it is asked for
@@ -250,7 +250,7 @@ declares its own `plannedLeadTime` SHALL keep it.
 A term instance written while nobody is signed in (an install, an example set, a cron job) MUST be written as the system, so the case gets its term. A term written by a signed-in user MUST be written with that user's rights and never elevated.
 
 #### Scenario: The example set's cases get their terms
-@e2e exclude {asserted in tests/Unit/Service/Termijn/TermInstanceStoreSystemWriteTest.php with an object service that refuses an anonymous create}
+@e2e exclude {asserted in tests/Unit/Service/Term/TermInstanceStoreSystemWriteTest.php with an object service that refuses an anonymous create}
 
 - **GIVEN** the example set install creating cases from occ, with no user
 - **WHEN** a case binds its statutory term
@@ -316,7 +316,7 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
-@e2e exclude the write happens in TermijnService behind the pause route; covered by tests/Unit/Service/Termijn/CaseDeadlineMirrorTest.php and tests/Unit/Service/TermijnServiceTest.php
+@e2e exclude the write happens in TermijnService behind the pause route; covered by tests/Unit/Service/Term/CaseDeadlineMirrorTest.php and tests/Unit/Service/TermijnServiceTest.php
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days

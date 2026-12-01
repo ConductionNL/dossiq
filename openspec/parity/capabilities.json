@@ -18010,7 +18010,7 @@
 						"mergedAt": "2026-09-18T12:15:00Z"
 					}
 				],
-				"evidence": "lib/Service/Termijn/TermEndRoll.php; lib/Service/Termijn/WorkingDayRoll.php; lib/Settings/register.d/60-termijnbewaking.json:89 rollToWorkingDay; src/views/settings/tabs/DeadlineDefinitionsTab.vue; dossiq#2941 b72f2f3f",
+				"evidence": "lib/Service/Term/TermEndRoll.php; lib/Service/Term/WorkingDayRoll.php; lib/Settings/register.d/60-termijnbewaking.json:89 rollToWorkingDay; src/views/settings/tabs/DeadlineDefinitionsTab.vue; dossiq#2941 b72f2f3f",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"board": null,
@@ -18176,7 +18176,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/TermijnService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Termijn/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
+				"evidence": "lib/Service/TermijnService.php:156 stores the term end as a Y-m-d date (counted and rolled by the Awt roll in lib/Service/Term/TermEndRoll.php:102); lib/Service/CaseTermsService.php:525 daysLeft() compares whole days, so a term is overdue only after its end day",
 				"reachedOn": "#CaseDetail sidebar tab \"Terms\" (src/manifest.json:3136, CaseTermsTab) and the Deadline tile (src/manifest.json:2097)",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/termijn-binding",

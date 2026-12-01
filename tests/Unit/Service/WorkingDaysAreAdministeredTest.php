@@ -44,7 +44,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +54,7 @@ use RuntimeException;
  * The calculator answers from the administered calendar when one answers.
  *
  * @covers \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\WorkingDayRoll
+ * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
 class WorkingDaysAreAdministeredTest extends TestCase {
 	/**

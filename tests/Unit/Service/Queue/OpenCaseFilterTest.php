@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Queue\Source\AssignedCasesSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
- * @uses \OCA\Dossiq\Service\Termijn\TermRearm
+ * @uses \OCA\Dossiq\Service\Term\TermRearm
  */
 final class OpenCaseFilterTest extends TestCase {
 

@@ -21,7 +21,7 @@ use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

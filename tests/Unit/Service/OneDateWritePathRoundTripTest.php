@@ -48,7 +48,7 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\WOODeadlineService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;

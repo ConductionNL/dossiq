@@ -41,9 +41,9 @@ use OCA\Dossiq\Service\Reporting\AnnualPayoutStatement;
 use OCA\Dossiq\Service\Reporting\PerTypeRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\DayCount;
-use OCA\Dossiq\Service\Termijn\TermCaseTypeResolver;
-use OCA\Dossiq\Service\Termijn\TermDashboardFigures;
-use OCA\Dossiq\Service\Termijn\TermOutcome;
+use OCA\Dossiq\Service\Term\TermCaseTypeResolver;
+use OCA\Dossiq\Service\Term\TermDashboardFigures;
+use OCA\Dossiq\Service\Term\TermOutcome;
 use OCP\IL10N;
 use RuntimeException;
 

@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * docblock is the one reference no compiler, IDE or static analyser follows.
  *
  * Measured on 2026-10-15: three renames in one day each left a dangling
- * annotation behind (`Service\Termijn\CaseNumberReader`, `Woo\WooWrittenCase`,
+ * annotation behind (`Service\Term\CaseNumberReader`, `Woo\WooWrittenCase`,
  * `Service\IntakeConfirmation`), and each was found by a CI run that had
  * already cost half an hour. The check below costs milliseconds and names the
  * file and the target.

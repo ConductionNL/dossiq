@@ -94,7 +94,7 @@ are where local stubs lie).
   - Done: the six term scenarios were green on arrival; `testTermsReportCountsEveryOutcome` and
     `testAShareOfNothingIsNotFullCompliance` were red (no `met`/`missed`/`running`/`suspended`, and
     the share counted running terms in its denominator and answered 0.0 for nothing decided). Fixed
-    generically: `lib/Service/Termijn/TermOutcome.php` (own test `tests/Unit/Service/Termijn/TermOutcomeTest.php`)
+    generically: `lib/Service/Term/TermOutcome.php` (own test `tests/Unit/Service/Term/TermOutcomeTest.php`)
     classifies every term and computes `metShare` = met / (met + missed), null when nothing is
     decided; `DeadlineReportingService` reports it per case type and on the dashboard snapshot, and
     `src/views/termijn/tdWidgetMixin.js` shows a dash for null.

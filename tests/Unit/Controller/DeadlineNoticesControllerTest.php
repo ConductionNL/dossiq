@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DeadlineNoticesController;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
-use OCA\Dossiq\Service\Termijn\NoticeOfDefaultRows;
+use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;

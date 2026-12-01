@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\TestCase;
 
 /**
