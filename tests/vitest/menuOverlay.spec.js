@@ -125,6 +125,7 @@ describe('the kvk example set\'s overlay', () => {
 			'RelationsCaption', 'OrganisationsMenu', 'Contacts',
 		])
 		expect(byId(menu, 'CasesCaption').label).toBe('Handelsregister')
+		expect(byId(menu, 'CasesCaption').type).toBe('caption')
 		expect(byId(menu, 'OrganisationsMenu').label).toBe('Ondernemingen')
 		expect(byId(menu, 'Contacts').label).toBe('Personen')
 	})
