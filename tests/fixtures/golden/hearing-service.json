@@ -60,7 +60,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -141,7 +141,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -314,7 +314,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "",
@@ -368,7 +368,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -428,7 +428,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -494,7 +494,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -554,7 +554,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -691,7 +691,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -743,7 +743,7 @@
                     }
                 }
             },
-            "log error Dossiq hearing: failed to record waiver: The record could not be moved into \"afgezien\": patch failed The created record saved-1 could not be deleted again: Call to undefined method OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService::deleteObject()"
+            "log error Dossiq hearing: failed to record waiver: The record could not be moved into \"afgezien\": patch failed The created record saved-1 could not be deleted again: Call to undefined method OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService::deleteObject()"
         ]
     },
     "waive / move answers nothing": {
@@ -800,7 +800,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -1704,7 +1704,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -1810,7 +1810,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -1916,7 +1916,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -2023,7 +2023,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",
@@ -2120,7 +2120,7 @@
             {
                 "trail": {
                     "recordForNewRecord": {
-                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Bezwaar\\GoldenHearingObjectService",
+                        "objectService": "OCA\\Dossiq\\Tests\\Unit\\Service\\Objection\\GoldenHearingObjectService",
                         "register": "dossiq",
                         "schema": "hearingSession",
                         "objectUuid": "saved-1",

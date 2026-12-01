@@ -3,7 +3,7 @@
 /**
  * The embedded bezwaar audit entries arrive once, in order, and the arrays stay as written.
  *
- * Built on the real repair step and BezwaarAuditTrail, over one in-memory
+ * Built on the real repair step and ObjectionAuditTrail, over one in-memory
  * store and a recording audit mapper whose findAll() filters the way
  * OpenRegister's does.
  *
@@ -37,8 +37,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Repair\CopyEmbeddedBezwaarAuditTrail
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
 class CopyEmbeddedBezwaarAuditTrailTest extends TestCase {
