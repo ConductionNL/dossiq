@@ -60,7 +60,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
 const { default: Dialog } = await import('../../src/dialogs/DocumentAccessExceptionDialog.vue')

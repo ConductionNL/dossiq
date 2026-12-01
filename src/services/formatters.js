@@ -15,12 +15,12 @@
 
 import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { reactive } from 'vue'
-import { useDeelzaakStore } from '../store/modules/deelzaak.js'
 import { useObjectStore } from '../store/modules/object.js'
-import { subCaseCountBadge } from '../utils/deelzaakHelpers.js'
+import { useSubCaseStore } from '../store/modules/subCase.js'
 import { formatDuration, parseDuration } from '../utils/durationHelpers.js'
 import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldTitle } from '../utils/fieldDescription.js'
 import { portalName } from '../utils/portalName.js'
+import { subCaseCountBadge } from '../utils/subCaseHelpers.js'
 import { approvalMarkerLabel } from './approvalMarker.js'
 import { caseAddress } from './caseAddress.js'
 import { caseAnswerText } from './caseAnswer.js'
@@ -145,9 +145,9 @@ function toIsoDuration(parts) {
  *
  * @return {object|null} The store.
  */
-function deelzaakStoreOrNull() {
+function subCaseStoreOrNull() {
 	try {
-		return useDeelzaakStore()
+		return useSubCaseStore()
 	} catch {
 		return null
 	}
@@ -1043,7 +1043,7 @@ export default {
 		if (!uuid) {
 			return ''
 		}
-		const store = deelzaakStoreOrNull()
+		const store = subCaseStoreOrNull()
 		if (store === null) {
 			return ''
 		}

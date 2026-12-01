@@ -26,8 +26,8 @@ const mockPost = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 
-const deelzaakStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn() }
-vi.mock('../../src/store/modules/deelzaak.js', () => ({ useDeelzaakStore: () => deelzaakStore }))
+const subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn() }
+vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
 
 const {
 	CASE_REGISTER,
@@ -51,8 +51,8 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 beforeEach(() => {
 	mockGet.mockReset()
 	mockPost.mockReset()
-	deelzaakStore.subCaseCounts = {}
-	deelzaakStore.fetchSubCaseCounts.mockReset()
+	subCaseStore.subCaseCounts = {}
+	subCaseStore.fetchSubCaseCounts.mockReset()
 })
 
 describe('caseAccessApi reads', () => {
@@ -228,13 +228,13 @@ describe('formatters', () => {
 	})
 
 	it('counts the sub-cases of rows rendered in one tick in a single batch', async () => {
-		deelzaakStore.fetchSubCaseCounts.mockResolvedValue(undefined)
+		subCaseStore.fetchSubCaseCounts.mockResolvedValue(undefined)
 
 		expect(formatters.subCaseCount(undefined, { id: 'p-1' })).toBe('')
 		expect(formatters.subCaseCount(undefined, { id: 'p-2' })).toBe('')
 		await flush()
 
-		expect(deelzaakStore.fetchSubCaseCounts).toHaveBeenCalledTimes(1)
-		expect(deelzaakStore.fetchSubCaseCounts).toHaveBeenCalledWith(['p-1', 'p-2'])
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(1)
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledWith(['p-1', 'p-2'])
 	})
 })
