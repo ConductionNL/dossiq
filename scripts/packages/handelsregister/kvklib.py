@@ -26,6 +26,23 @@ PALETTE_FILE = os.path.join(REPO, 'lib', 'Service', 'StatusTypePalette.php')
 ICONS_FILE = os.path.join(REPO, 'src', 'icons.js')
 
 
+# The registration team keeps the Handelsregister work queue: it reads and
+# updates every Handelsregister case type, beside the specialist team that
+# handles it (board DqWorkQueue, "Werkvoorraad Handelsregister"). Generic
+# mechanism: `handling.teams`, published onto the case schema by dossiq's
+# CaseTeamAccessProjector.
+QUEUE_TEAM = 'kvk-registratie'
+
+
+def handling(spec):
+    """The handling block: the case type's own team, plus the queue team when that is another one."""
+    block = {'defaultGroup': spec['group']}
+    teams = [t for t in spec.get('teams', [QUEUE_TEAM]) if t != spec['group']]
+    if teams:
+        block['teams'] = teams
+    return block
+
+
 def palette():
     """The board colour of every status name, read from StatusTypePalette::COLOURS."""
     with open(PALETTE_FILE, encoding='utf-8') as fh:
@@ -99,7 +116,7 @@ def build_case_type(spec, colours):
         'isDraft': False,
         'confidentiality': spec.get('confidentiality', 'zaakvertrouwelijk'),
         'initialStatus': status_ids[spec['statuses'][0]['name']],
-        'handling': {'defaultGroup': spec['group']},
+        'handling': handling(spec),
         'workflowDefinition': flow_id,
         'legalBasis': 'public_task',
         'processesPersonalData': True,
@@ -331,15 +348,17 @@ def registration_statuses(done='Afgehandeld', done_description='De opgave is ver
     """The generic opgave lifecycle: received, checked, assessed, then registered or refused."""
     rows = [status('Ontvangen', 'De opgave is binnengekomen.', 'Ontvangst', 'intake')]
     if counter:
+        # A wait on the applicant is a side status: off the main path, so the
+        # step count follows the board's steps (stap 4 van 5).
         rows += [status('Afspraak gepland', 'De indiener heeft een afspraak op een KVK-kantoor.', 'Ontvangst', 'in-progress',
-                        waiting='applicant'),
+                        waiting='applicant', off=True),
                  status('Identiteit vastgesteld', 'De medewerker heeft aan de balie de identiteit van de indieners gecontroleerd.',
                         'Controle', 'in-progress')]
     rows += [status('In behandeling', 'We controleren of de indiener bevoegd is en of de opgave juist is.', 'Controle',
                     'in-progress', checklist=check_items or ['Bevoegdheid van de indiener controleren',
                                                               'Gegevens vergelijken met BRP en BAG']),
              status('Wacht op aanvulling', 'We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.',
-                    'Controle', 'pending-info', term=14, waiting='applicant'),
+                    'Controle', 'pending-info', term=14, waiting='applicant', off=True),
              status('Beoordeling', 'De opgave is gecontroleerd. De medewerker schrijft in of bereidt een weigering voor.',
                     'Beoordeling', 'review'),
              status(done, done_description, None, 'closed', final=True),

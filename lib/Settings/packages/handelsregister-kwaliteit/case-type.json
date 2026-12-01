@@ -21,7 +21,10 @@
       "confidentiality": "zeer_geheim",
       "initialStatus": "8621d0b1-e5a8-58eb-8fc1-abbc2369e1d9",
       "handling": {
-        "defaultGroup": "kvk-afscherming"
+        "defaultGroup": "kvk-afscherming",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "5168b200-d3f2-542a-899f-149d72435755",
       "legalBasis": "public_task",
@@ -66,7 +69,10 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "636b707b-6621-5884-b36d-0c82db6705eb",
       "handling": {
-        "defaultGroup": "kvk-kwaliteit"
+        "defaultGroup": "kvk-kwaliteit",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "ab8ec286-ae2d-5aa3-8c65-3684c0c8c4ed",
       "legalBasis": "public_task",
@@ -107,7 +113,10 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "3161d833-d932-59e8-a7ef-48934996f39c",
       "handling": {
-        "defaultGroup": "kvk-handhaving"
+        "defaultGroup": "kvk-handhaving",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "65c4b479-af5e-583f-9228-9efebb1b5aed",
       "legalBasis": "public_task",
@@ -148,7 +157,10 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "575dca48-4ca1-5ab8-91e1-449e150305ea",
       "handling": {
-        "defaultGroup": "kvk-handhaving"
+        "defaultGroup": "kvk-handhaving",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "96086c64-021b-52fd-8e38-ed64e31bcca6",
       "legalBasis": "public_task",
@@ -189,7 +201,10 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "4cdc0df4-3f87-597d-a150-a12c120c4333",
       "handling": {
-        "defaultGroup": "kvk-juridische-zaken"
+        "defaultGroup": "kvk-juridische-zaken",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "fdfabb1f-a25b-5b4d-820d-1455dc3d8654",
       "legalBasis": "public_task",
@@ -939,9 +954,10 @@
     {
       "id": "ce7c6a25-4326-5826-979b-54630aef8d24",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
       "role": "pending-info",

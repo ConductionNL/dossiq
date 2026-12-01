@@ -54,7 +54,7 @@ use OCA\Dossiq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BeschikkingToolsInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
@@ -626,7 +626,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
 use OCA\Dossiq\Service\Lifecycle\SilenceCloseService;
 use OCA\Dossiq\Service\Mandaat\MandaatRegistryService;
 use OCA\Dossiq\Service\Mcp\AppointmentTools;
-use OCA\Dossiq\Service\Mcp\BeschikkingTools;
+use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCA\Dossiq\Service\Mcp\CaseTools;
 use OCA\Dossiq\Service\Mcp\IntakeTools;
 use OCA\Dossiq\Service\Mcp\ReportingTools;
@@ -875,7 +875,7 @@ final class ContractBindings {
 		BeroepDossierExportInterface::class => BeroepDossierExport::class,
 		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
 		BeschikkingServiceInterface::class => BeschikkingService::class,
-		BeschikkingToolsInterface::class => BeschikkingTools::class,
+		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
 		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,

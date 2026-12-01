@@ -148,6 +148,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Invordering' => 'red',
 		'Niet-ontvankelijk' => 'red',
 		'Te laat' => 'red',
+		'Te laat gesignaleerd' => 'red',
 		'Verbeuring' => 'red',
 		'Beëindigd' => 'grey',
 		'Gearchiveerd' => 'grey',

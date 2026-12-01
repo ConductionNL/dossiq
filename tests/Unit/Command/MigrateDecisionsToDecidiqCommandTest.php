@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Command;
 
-use OCA\Dossiq\Command\MigrateBesluitenToDecidiqCommand;
+use OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand;
 use OCA\Dossiq\Service\BesluitMigrationService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -28,9 +28,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * @covers \OCA\Dossiq\Command\MigrateBesluitenToDecidiqCommand
+ * @covers \OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand
  */
-class MigrateBesluitenToDecidiqCommandTest extends TestCase {
+class MigrateDecisionsToDecidiqCommandTest extends TestCase {
 
 	/**
 	 * A summary the migration answers with.
@@ -60,7 +60,7 @@ class MigrateBesluitenToDecidiqCommandTest extends TestCase {
 			$call->willReturn($summary);
 		}
 
-		$tester = new CommandTester(new MigrateBesluitenToDecidiqCommand(migrationService: $service));
+		$tester = new CommandTester(new MigrateDecisionsToDecidiqCommand(migrationService: $service));
 		$input  = [];
 		if ($commit === true) {
 			$input['--commit'] = true;

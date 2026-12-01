@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit test for BeschikkingAdapterRegistrar.
+ * Unit test for DecisionDocumentAdapterRegistrar.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Registrar
@@ -22,16 +22,16 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
-use OCA\Dossiq\Service\Registrar\BeschikkingAdapterRegistrar;
+use OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The beschikking registrar aliases archival and binds no signing adapter.
  *
- * @covers \OCA\Dossiq\Service\Registrar\BeschikkingAdapterRegistrar
+ * @covers \OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar
  */
-class BeschikkingAdapterRegistrarTest extends TestCase {
+class DecisionDocumentAdapterRegistrarTest extends TestCase {
 
 	/**
 	 * Archival is aliased onto the OpenRegister archival adapter, and signing is
@@ -49,7 +49,7 @@ class BeschikkingAdapterRegistrarTest extends TestCase {
 			}
 		);
 
-		(new BeschikkingAdapterRegistrar())->register(context: $context);
+		(new DecisionDocumentAdapterRegistrar())->register(context: $context);
 
 		$this->assertSame([ArchivalAdapterInterface::class => OpenRegisterArchivalAdapter::class], $aliases);
 	}//end testOnlyArchivalIsBound()
