@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -307,12 +308,12 @@ final class BrcControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParams')->willReturn(['besluit' => 'x', '_route' => 'r']);
 		$this->rules = $this->createMock(ZgwBusinessRulesService::class);
-		$this->rules->method('validate')->willReturnCallback(
+		$this->rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (...$arguments): array {
 				$this->validated[] = array_slice($arguments, 0, 7);
 				return ($this->ruleResult ?? ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $arguments[3]]);
 			}
-		);
+		));
 
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {

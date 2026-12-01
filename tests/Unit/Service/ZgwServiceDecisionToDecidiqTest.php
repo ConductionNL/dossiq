@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -98,14 +99,14 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'besluit', 'propertyMapping' => [], 'reverseMapping' => []]
 		);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
 				'valid' => true,
 				'status' => 200,
 				'detail' => '',
 				'enrichedBody' => $body,
 			]
-		);
+		));
 
 		$service = (new \ReflectionClass(objectOrClass: ZgwServiceWithBareMappings::class))->newInstanceWithoutConstructor();
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
