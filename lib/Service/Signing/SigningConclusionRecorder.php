@@ -34,7 +34,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\StateMachineService;
-use OCA\Dossiq\Service\Zaakdossier\RestrictedDocumentReaders;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 
 /**
  * Records filinq's signing conclusion on the decision that asked for it.

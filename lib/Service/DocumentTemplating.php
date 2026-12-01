@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Service\Flow\RetiredTemplateSyntax;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 
 /**
  * What a generated document is made with: the template library, the filer and the retired template syntax.

@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\FormsIntakeService
  * @uses \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
 class FormsIntakeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

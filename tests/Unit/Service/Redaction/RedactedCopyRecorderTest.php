@@ -31,8 +31,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\RestrictedDocumentReaders;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\MockObject\MockObject;

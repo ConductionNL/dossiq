@@ -4,7 +4,7 @@
  * Dossiq Case Document Generation Controller
  *
  * One endpoint: render a library template over a case and file the result in
- * its dossier. It sits beside {@see ZaakdossierController} rather than on it
+ * its dossier. It sits beside {@see CaseDocumentsController} rather than on it
  * because that controller already couples to thirteen collaborators, and one
  * more crosses the phpmd threshold — a controller that keeps growing is the
  * thing the threshold is there to notice.

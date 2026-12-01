@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseDocumentGenerationController;
 use OCA\Dossiq\Service\Actions\ActionResult;
 use OCA\Dossiq\Service\CaseDocumentGenerationService;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;

@@ -26,8 +26,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\FileRestrictionAdmitListener;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionRule;
-use OCA\Dossiq\Service\Zaakdossier\FileDocumentLookup;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
+use OCA\Dossiq\Service\CaseDocuments\FileDocumentLookup;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\CaseRoleVocabulary;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCaseIds;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -41,7 +41,7 @@ use stdClass;
  * Every one of these services reads the register and its schemas the same way.
  *
  * @covers \OCA\Dossiq\Service\People\CaseRoleVocabulary
- * @covers \OCA\Dossiq\Service\Zaakdossier\DocumentCaseIds
+ * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/specs/case-management/spec.md

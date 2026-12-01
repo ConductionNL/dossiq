@@ -8,7 +8,7 @@
  * page, driven through the UI. The confidentiality guard matrix, ZIP
  * manifest/clearance exclusion, Range streaming and the back-fill repair step
  * are backend-enforced and are asserted directly in PHPUnit
- * (tests/Unit/Service/{ZaakdossierServiceTest,InformatieobjectAccessGuardTest,
+ * (tests/Unit/Service/{CaseDocumentsServiceTest,InformatieobjectAccessGuardTest,
  * ZipManifestBuilderTest} + tests/Unit/Http/RangeStreamResponseTest) and at the
  * API level in Newman (tests/newman/document-zaakdossier.postman_collection.json).
  * Each scenario below maps to those asserting layers; the @e2e tags give

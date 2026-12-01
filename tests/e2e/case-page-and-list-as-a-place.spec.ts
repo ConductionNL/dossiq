@@ -379,7 +379,15 @@ test.describe('A case opens beside the list it came from', () => {
 		await dismissSupportDialog(page)
 		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
 
+		// The list pages at 20 rows, so on an instance that already holds
+		// cases this run's rows need not be on page 1; the search narrows the
+		// list to them without touching the order being held.
+		const search = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
+		await search.fill(`${RUN_PREFIX} plaats`)
+		await search.press('Enter')
+
 		const rows = page.getByRole('row', { name: new RegExp(RUN_PREFIX) })
+		await expect(rows.nth(1)).toBeVisible(PAGE_LOAD)
 		const firstBefore = await rows.first().innerText()
 		await rows.nth(1).dragTo(rows.first())
 		await expect(rows.first()).not.toHaveText(firstBefore)
