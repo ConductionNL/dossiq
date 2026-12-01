@@ -52,7 +52,7 @@ interface DossierUploadHandlerInterface {
 	 * Whether the given user may add documents to the given case.
 	 *
 	 * The case-side authorization for uploads lives here rather than in
-	 * `ZaakdossierController` because this class is the collaborator that
+	 * `CaseDocumentsController` because this class is the collaborator that
 	 * performs the write, and because the controller's document-side guard
 	 * (`InformatieobjectReader::guardReadable()`) has no document to check on
 	 * an upload — the missing half was always the CASE.

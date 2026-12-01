@@ -65,8 +65,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
  * @uses \OCA\Dossiq\Review\BatchSelection
  * @uses \OCA\Dossiq\Review\ReviewWrites
- * @uses \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Review\CaseAssessmentRows
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
@@ -168,8 +168,8 @@ class DocumentReviewControllerTest extends TestCase {
 			),
 			selection: new \OCA\Dossiq\Review\BatchSelection(
 				reviews: $reviews,
-				provenance: new \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance(
-					store: new \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore(settingsService: $settings),
+				provenance: new \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance(
+					store: new \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore(settingsService: $settings),
 					caseDocuments: $caseDocuments,
 				),
 			),

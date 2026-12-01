@@ -345,7 +345,7 @@
 			"from": "partial",
 			"to": "yes",
 			"cause": "corrected",
-			"reason": "The same files browser binds dragover and drop on its root and PUTs the dropped files over DAV, beside the New menu's upload entry. `lib/Service/Zaakdossier/DossierUploadHandler.php` still serves the ZGW upload path."
+			"reason": "The same files browser binds dragover and drop on its root and PUTs the dropped files over DAV, beside the New menu's upload entry. `lib/Service/CaseDocuments/DossierUploadHandler.php` still serves the ZGW upload path."
 		},
 		{
 			"id": "5.1",
@@ -14911,7 +14911,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/ZaakdossierService.php",
+				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -15194,7 +15194,7 @@
 				"state": "built",
 				"owner": "ConductionNL/dossiq",
 				"change": "case-files-list-columns",
-				"evidence": "src/manifest.json CaseDetail case-files props.columns (documentType, direction, partyName in the Columns chooser, reviewVerdict when the case type reviews its documents) over rowDataUrl /api/cases/{objectId}/dossier; lib/Service/Zaakdossier/DocumentListingLabels.php (documentType, partyName on the dossier listing); provider nextcloud-vue files-browser-columns (CnFilesBrowser columns, CnFilesTab rowDataUrl)",
+				"evidence": "src/manifest.json CaseDetail case-files props.columns (documentType, direction, partyName in the Columns chooser, reviewVerdict when the case type reviews its documents) over rowDataUrl /api/cases/{objectId}/dossier; lib/Service/CaseDocuments/DocumentListingLabels.php (documentType, partyName on the dossier listing); provider nextcloud-vue files-browser-columns (CnFilesBrowser columns, CnFilesTab rowDataUrl)",
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/nextcloud-vue openspec/changes/files-browser-columns (nextcloud-vue lane). Built in dossiq by case-files-list-columns (30 Oct, lane dq-build-4).",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",
@@ -15228,7 +15228,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/ZaakdossierController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
+				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
 				"readOn": "2026-10-07",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/document-zaakdossier",
@@ -15427,7 +15427,7 @@
 						"mergedAt": "2026-09-18T12:00:00Z"
 					}
 				],
-				"evidence": "lib/Service/Zaakdossier/DossierZipExporter.php; lib/Service/EmailArchivalService.php",
+				"evidence": "lib/Service/CaseDocuments/DossierZipExporter.php; lib/Service/EmailArchivalService.php",
 				"owner": "ConductionNL/filinq",
 				"screen": {
 					"canvas": "design-system",
@@ -15747,7 +15747,7 @@
 						"mergedAt": "2026-09-13T17:16:30Z"
 					}
 				],
-				"evidence": "lib/Service/Zaakdossier/DossierUploadHandler.php; dossiq#2642 a4685e7a6",
+				"evidence": "lib/Service/CaseDocuments/DossierUploadHandler.php; dossiq#2642 a4685e7a6",
 				"owner": "ConductionNL/dossiq",
 				"screen": {
 					"canvas": "5NkFW28vZUUij43xzxHg5a",

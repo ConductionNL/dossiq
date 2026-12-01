@@ -24,8 +24,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\BatchSelection;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Woo\WooCaseDocuments;
 use OCP\Files\IRootFolder;
@@ -35,8 +35,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Review\BatchSelection
  * @uses   \OCA\Dossiq\Review\DocumentRelevance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Woo\WooCaseDocuments
  *
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003

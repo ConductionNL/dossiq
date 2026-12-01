@@ -43,7 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Portal\PortalCaseRead
  * @covers \OCA\Dossiq\Portal\PortalDocumentsRun
  * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
- * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class PortalCaseDocumentsGoldenTest extends TestCase {
 	private const CASE_ID = 'case-1';

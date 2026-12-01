@@ -27,14 +27,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Actions;
 
 use OCA\Dossiq\Service\People\CaseRoleProjection;
-use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents;
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
 
 /**
  * The addressed parties of a case, for a class that files a letter.
  *
  * Requires the using class to hold a `$container`, which
- * {@see \OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler} does. Through
+ * {@see \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler} does. Through
  * the container rather than the constructor, so an instance without the
  * party writer still files the letter, with no addressee.
  *

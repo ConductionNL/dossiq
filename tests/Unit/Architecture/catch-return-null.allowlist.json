@@ -43,7 +43,7 @@
     "2026-09-19: the ceiling went 271 -> 270. `Email/NextcloudMailGateway::unpackSynchronisation` no longer has a catch of its own: its three reads of the Mail event go through the class's existing `call()` helper, which already carries the `method_exists` guard and the throw handling, and the method now logs at warning when the event cannot be read at all rather than only when a getter threw.",
     "2026-09-21, merging feature/bug-fixes: the ceiling went 270 -> 269. `Besluitvorming/TemplateBundleSeeder::findByIdentifier` throws instead of answering null, so a failed lookup is no longer read as an absent case type (fix(seed): a seed step sees the case types it created).",
     "2026-09-28, refactor/flow-drop-schedule-reminder-and-set-status: the ceiling went 269 -> 268. `Actions/ScheduleReminderHandler::computeFireTime` left with its class: the reminder action queued a job class that never existed, so it was removed rather than fixed.",
-    "2026-09-28, openspec/changes/flow-nodes-to-their-owners: the ceiling went 268 -> 265. Four sites left with the handlers whose work moved to the app that owns it (`Actions/CreateDocumentHandler::resolveDossierService`, `Actions/MergeTemplateHandler::resolveObjectService` and `::resolveZaakdossierService`, `Actions/SendEmailHandler::resolveEmailService`), and one arrived: `Flow/RetiredActionRunner::registry`, a degradation of OpenRegister being absent that logs at warning and records the action as failed.",
+    "2026-09-28, openspec/changes/flow-nodes-to-their-owners: the ceiling went 268 -> 265. Four sites left with the handlers whose work moved to the app that owns it (`Actions/CreateDocumentHandler::resolveDossierService`, `Actions/MergeTemplateHandler::resolveObjectService` and `::resolveCaseDocumentsService`, `Actions/SendEmailHandler::resolveEmailService`), and one arrived: `Flow/RetiredActionRunner::registry`, a degradation of OpenRegister being absent that logs at warning and records the action as failed.",
     "2026-10-08, openspec/changes/tenant-isolation-names-the-control-that-runs: TenantSchemaProvisioner was deleted with the schema-per-tenant pipeline (dossiq#2470), and its two sites (listApplicationTables, shardTableMarkers) left with it. The ceiling went 265 to 263.",
     "2026-10-08, openspec/changes/tenancy-onto-openregister-organisation-active-organisation: the active tenant became OpenRegister's active organisation. TenantSessionService::activeTenantId became activeTenant (same site, same answer), and TenantOrganisationResolver::readActiveOrganisation arrived. The ceiling went 263 to 264 here; the TenantService sites that leave later in the same change bring it down.",
     "2026-10-08, openspec/changes/tenancy-onto-openregister-organisation-active-organisation task 3.2: TenantService keeps only isPlatformAdmin(). Its five sites (findOrganisationsByUserId, getOrganisationMapper, getTenantByGroupId, getTenantLifecycleService, getTenantStatus) left with the methods TenantController and TenantMiddleware called. The ceiling went 264 to 259.",
@@ -1466,21 +1466,21 @@
       "reason": "`searchTemplate()` answers `return null` when the read fails; the catch logs at error (\"WorkflowTemplateLoader: searchObjects failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Zaakdossier/DocumentDefaults.php",
+      "file": "lib/Service/CaseDocuments/DocumentDefaults.php",
       "method": "integrityOf",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`integrityOf()` answers `return []` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Zaakdossier/DocumentRecordStore.php",
+      "file": "lib/Service/CaseDocuments/DocumentRecordStore.php",
       "method": "findRow",
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`findRow()` answers `return null` when the read fails; the catch logs nothing, so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/Zaakdossier/InformatieobjectReader.php",
+      "file": "lib/Service/CaseDocuments/InformatieobjectReader.php",
       "method": "contentFor",
       "occurrence": 1,
       "class": "read-miss",

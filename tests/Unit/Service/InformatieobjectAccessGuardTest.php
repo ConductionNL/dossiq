@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\InformatieobjectAccessGuard;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionRule;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;

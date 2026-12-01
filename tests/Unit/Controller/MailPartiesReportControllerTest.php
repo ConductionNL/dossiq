@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MailPartiesReportController;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\Zaakdossier\MailPartiesReport;
+use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
 use OCA\Dossiq\Woo\WooReportSwitches;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
