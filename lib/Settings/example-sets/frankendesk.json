@@ -1,0 +1,162 @@
+{
+	"set": "frankendesk",
+	"$comment": "Dossiq's part of the La Frankendesk example set: the onboarding case of Stadt Freiburg (2026-0412) as board DqCase draws it, handled by Inês Carvalho, in its intake step (step 2 of 5) on day 4 of the ten-working-day norm. Install the case type package first: `occ dossiq:package:install organisatie-onboarding`; the case type, its statuses and fields are found by lookups on what that package ships. People and the organisation come from the cast in openregister/lib/Settings/example-sets/frankendesk.json. Dates are offsets from the install day; startDate is chosen so the computed deadline falls on the board's date.",
+	"objects": [
+		{
+			"key": "fd-onboarding-freiburg",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "organisatie-onboarding"
+					}
+				},
+				"status-aanvraag": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Aanvraag ontvangen"
+					}
+				},
+				"status-intake": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"veld-organisatie": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "organisatie"
+					}
+				},
+				"veld-land": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "land"
+					}
+				},
+				"veld-werkplekken": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "werkplekken"
+					}
+				},
+				"veld-kantoorLicenties": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kantoorLicenties"
+					}
+				},
+				"veld-gewensteStart": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "gewensteStart"
+					}
+				},
+				"veld-identiteit": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "identiteit"
+					}
+				},
+				"veld-taal": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "taal"
+					}
+				},
+				"veld-chatruimte": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "chatruimte"
+					}
+				}
+			},
+			"data": {
+				"identifier": "2026-0412",
+				"title": "Onboarding {{cast:stadtfreiburg.name}}",
+				"description": "Aanvraag van Mathilde Lefèvre, projectleider digitale werkplek. Intake vandaag om 11:00 via Element.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-intake}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:stadtfreiburg.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:ines.uid}}",
+				"assignedGroup": "{{cast:digitalpolicy.gid}}",
+				"startDate": "{{date:-6}}",
+				"receivedAt": "{{datetime:-6 15:22}}",
+				"currentStatusEnteredAt": "{{datetime:-5 09:30}}",
+				"lastActivityAt": "{{datetime:0 08:50}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-aanvraag}}",
+						"enteredAt": "{{datetime:-6 15:22}}"
+					},
+					{
+						"status": "{{lookup:status-intake}}",
+						"enteredAt": "{{datetime:-5 09:30}}"
+					}
+				],
+				"tags": [
+					"onboarding"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-organisatie}}",
+						"name": "organisatie",
+						"value": "{{cast:stadtfreiburg.name}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-land}}",
+						"name": "land",
+						"value": "{{cast:stadtfreiburg.country}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-werkplekken}}",
+						"name": "werkplekken",
+						"value": "{{cast:stadtfreiburg.workplaces}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-kantoorLicenties}}",
+						"name": "kantoorLicenties",
+						"value": "{{cast:stadtfreiburg.euroOfficeSeats}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-gewensteStart}}",
+						"name": "gewensteStart",
+						"value": "2027-01-01"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-identiteit}}",
+						"name": "identiteit",
+						"value": "Keycloak, koppeling AD"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-taal}}",
+						"name": "taal",
+						"value": "{{cast:stadtfreiburg.languages}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-chatruimte}}",
+						"name": "chatruimte",
+						"value": "#tenant-freiburg"
+					}
+				]
+			}
+		}
+	]
+}
