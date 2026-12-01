@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Publication;
 
-use OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue;
+use OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue;
 
 /**
  * The refusal a set of disclosable documents earns before it is published.

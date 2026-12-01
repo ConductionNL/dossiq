@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\Pipelinq\PartyRefusalReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\IUserSession;

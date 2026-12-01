@@ -35,8 +35,8 @@ use OCA\Dossiq\Kernel\Contracts\CaseCompletenessInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\ZaakdossierService;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IUser;
 
 /**
@@ -51,7 +51,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @param CaseStatusStore        $cases     Reads the case.
 	 * @param CaseTypeResolver       $caseTypes Reads the effective case type.
-	 * @param ZaakdossierService     $dossier   Reads the case's documents.
+	 * @param CaseDocumentsService     $dossier   Reads the case's documents.
 	 * @param InformatieobjectReader $reader    Which documents the reader may read.
 	 *
 	 * @return void
@@ -59,7 +59,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	public function __construct(
 		private readonly CaseStatusStore $cases,
 		private readonly CaseTypeResolver $caseTypes,
-		private readonly ZaakdossierService $dossier,
+		private readonly CaseDocumentsService $dossier,
 		private readonly InformatieobjectReader $reader,
 	) {
 	}//end __construct()

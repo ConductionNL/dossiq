@@ -26,14 +26,14 @@ A file that lands in a case's folder, by any route (the Files tab, the Files app
 - **AND** the count of `informatieobject` records with that `fileId` SHALL still be one
 
 #### Scenario: A folder is not a document
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **WHEN** a handler creates a sub-folder in the case folder
 - **THEN** no `informatieobject` SHALL be created for it
 - **AND** a file dropped into that sub-folder SHALL be a document of the case all the same
 
 #### Scenario: A file outside any case folder is left alone
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **WHEN** a file is written under a register folder that is not a case's folder
 - **THEN** no record SHALL be created and nothing SHALL be logged above debug level
@@ -43,28 +43,28 @@ A file that lands in a case's folder, by any route (the Files tab, the Files app
 A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals the previous name without extension, `titel`. A delete of the file SHALL retire the record and every join to it: the record's `status` becomes gearchiveerd when it was definitief, and the record is deleted when it was concept. A move of the file out of the case folder SHALL be treated as a delete on that case and, when the destination is another case's folder, as a drop on the destination case for the same record.
 
 #### Scenario: Rename follows
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **GIVEN** a document with `titel` scan and `bestandsnaam` scan.pdf
 - **WHEN** the handler renames the file to bouwtekening.pdf
 - **THEN** `bestandsnaam` SHALL read bouwtekening.pdf and `titel` SHALL read bouwtekening
 
 #### Scenario: A hand-set title survives a rename
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **GIVEN** a document whose `titel` was edited to Bouwtekening begane grond
 - **WHEN** the file is renamed
 - **THEN** `titel` SHALL be unchanged
 
 #### Scenario: Deleting a concept document deletes the record
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **GIVEN** a concept document joined to one case
 - **WHEN** the file is deleted
 - **THEN** the `informatieobject` and its `zaakinformatieobject` SHALL be gone
 
 #### Scenario: Deleting a definitief document archives the record
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **GIVEN** a definitief document
 - **WHEN** the file is deleted
@@ -72,7 +72,7 @@ A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals 
 - **AND** the DRC API SHALL still list the record
 
 #### Scenario: A move between cases re-homes the document
-@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/Zaakdossier/DocumentProjectionServiceTest.php.
+@e2e exclude A projection rule with no page of its own; pinned in tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php.
 
 - **GIVEN** a document in case A's folder
 - **WHEN** the handler moves the file into case B's folder
@@ -83,7 +83,7 @@ A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals 
 An `informatieobject` created through the DRC API with `inhoud` before any `zaakinformatieobject` names a case SHALL keep its file in the record's own folder. When the first `zaakinformatieobject` for it is created, the file SHALL move into that case's folder and the record SHALL keep its `fileId`. A later join to another case SHALL not move the file.
 
 #### Scenario: The first join moves the file
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/Zaakdossier/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
+@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** an `informatieobject` created through the DRC API with `inhoud`, its file in the record's own folder
 - **WHEN** a `zaakinformatieobject` joins it to case A
@@ -91,14 +91,14 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **AND** the record's own folder SHALL no longer hold it
 
 #### Scenario: A second join leaves the file where it is
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/Zaakdossier/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
+@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** that document joined to case A
 - **WHEN** a `zaakinformatieobject` joins it to case B
 - **THEN** the file SHALL still be in case A's folder
 
 #### Scenario: A join to a case without a folder is refused
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/Zaakdossier/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
+@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** a case object whose folder cannot be resolved
 - **WHEN** a `zaakinformatieobject` joins a document to it
