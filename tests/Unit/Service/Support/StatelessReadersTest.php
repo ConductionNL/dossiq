@@ -45,6 +45,8 @@ use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Woo\WooPublicationSummary;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -133,6 +135,8 @@ final class StatelessReadersTest extends TestCase {
 			ApprovalGateDeclaration::class,
 			ApiPathAliases::class,
 			ConfiguredAdapter::class,
+			ZgwSearchScope::class,
+			ZgwSearchScopes::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
