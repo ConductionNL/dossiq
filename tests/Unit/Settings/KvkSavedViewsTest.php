@@ -79,4 +79,15 @@ class KvkSavedViewsTest extends TestCase {
 			actual: $menu
 		);
 	}//end testHerMenuListsBothViews()
+
+	/**
+	 * Neither view counts its cases in the menu: board kvk/Sidebar draws them without a badge.
+	 *
+	 * @return void
+	 */
+	public function testNeitherViewShowsAMenuBadge(): void {
+		foreach ($this->set()['views'] as $view) {
+			$this->assertFalse(condition: $view['data']['query']['overrides']['badge']);
+		}
+	}//end testNeitherViewShowsAMenuBadge()
 }//end class
