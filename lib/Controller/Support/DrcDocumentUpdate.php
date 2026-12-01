@@ -192,12 +192,8 @@ final class DrcDocumentUpdate {
 			resource: $run->resource,
 			action: $action,
 			body: $run->body,
-			existingObject: null,
 			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $run->mappingConfig,
-			parentCaseTypeDraft: null,
-			caseClosed: null,
-			hasGeforceerd: true
+			mappingConfig: $run->mappingConfig
 		);
 	}//end validateUpdate()
 

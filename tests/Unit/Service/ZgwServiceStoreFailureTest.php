@@ -280,7 +280,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(404, $absent->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', partial: false, parentZtDraft: null, caseClosed: null, hasForceer: true)->getStatus());
-		$this->assertSame(503, $down->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', partial: false, parentZtDraft: null, caseClosed: null, hasForceer: true)->getStatus());
+		$absentAnswer = $absent->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
+		$downAnswer = $down->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The ZGW scope flags of a write and of its business rules have no default.
+ * The ZGW scope flags of a write have no default.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
@@ -55,12 +53,6 @@ class ZgwScopeFlagsArePassedTest extends TestCase {
 				$rows["$method $name, contract"] = [ZgwServiceInterface::class, $method, $name];
 				$rows["$method $name, service"] = [ZgwService::class, $method, $name];
 			}
-		}
-
-		$validate = ['existingObject', 'objectService', 'mappingConfig', 'parentCaseTypeDraft', 'caseClosed', 'hasGeforceerd'];
-		foreach ($validate as $name) {
-			$rows["validate $name, contract"] = [ZgwBusinessRulesServiceInterface::class, 'validate', $name];
-			$rows["validate $name, service"] = [ZgwBusinessRulesService::class, 'validate', $name];
 		}
 
 		return $rows;

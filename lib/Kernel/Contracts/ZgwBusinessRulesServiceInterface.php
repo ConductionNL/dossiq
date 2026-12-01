@@ -51,6 +51,8 @@ interface ZgwBusinessRulesServiceInterface {
 	 *
 	 * @return array{valid: bool, status: int, detail: string, enrichedBody: array}
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    — ZGW scope flag from middleware
+	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -59,12 +61,12 @@ interface ZgwBusinessRulesServiceInterface {
 		string $resource,
 		string $action,
 		array $body,
-		?array $existingObject,
-		?object $objectService,
-		?array $mappingConfig,
-		?bool $parentCaseTypeDraft,
-		?bool $caseClosed,
-		bool $hasGeforceerd,
+		?array $existingObject = null,
+		?object $objectService = null,
+		?array $mappingConfig = null,
+		?bool $parentCaseTypeDraft = null,
+		?bool $caseClosed = null,
+		bool $hasGeforceerd = true,
 	): array;
 
 	/**

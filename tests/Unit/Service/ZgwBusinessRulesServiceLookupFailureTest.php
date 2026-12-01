@@ -96,13 +96,7 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 			zgwApi: 'catalogi',
 			resource: 'zaaktype-informatieobjecttypen',
 			action: 'create',
-			body: ['informatieobjecttype' => 'Brief'],
-			existingObject: null,
-			objectService: null,
-			mappingConfig: null,
-			parentCaseTypeDraft: null,
-			caseClosed: null,
-			hasGeforceerd: true
+			body: ['informatieobjecttype' => 'Brief']
 		);
 
 		$this->assertFalse($result['valid']);
@@ -130,7 +124,7 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => []];
 			},
 			conceptGuard: static fn (): ?array => self::down()
-		)->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'create', body: [], existingObject: null, objectService: null, mappingConfig: null, parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true);
+		)->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'create', body: []);
 
 		$this->assertSame(503, $result['status']);
 		$this->assertFalse($dispatched, 'no rule runs after a refusal');
@@ -143,9 +137,9 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	 */
 	public function testRulesThatCouldReadDecideAsBefore(): void {
 		$passed  = $this->rules(dispatch: static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body])
-			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1'], existingObject: null, objectService: null, mappingConfig: null, parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true);
+			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']);
 		$refused = $this->rules(dispatch: static fn (): array => ['valid' => false, 'status' => 400, 'detail' => 'De combinatie is niet uniek.', 'invalidParams' => [], 'enrichedBody' => []])
-			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1'], existingObject: null, objectService: null, mappingConfig: null, parentCaseTypeDraft: null, caseClosed: null, hasGeforceerd: true);
+			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']);
 
 		$this->assertTrue($passed['valid']);
 		$this->assertSame(['identificatie' => 'Z-1'], $passed['enrichedBody']);

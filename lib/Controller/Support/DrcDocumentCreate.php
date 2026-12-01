@@ -118,12 +118,8 @@ final class DrcDocumentCreate {
 			resource: $resource,
 			action: 'create',
 			body: $body,
-			existingObject: null,
 			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $mappingConfig,
-			parentCaseTypeDraft: null,
-			caseClosed: null,
-			hasGeforceerd: true
+			mappingConfig: $mappingConfig
 		);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(

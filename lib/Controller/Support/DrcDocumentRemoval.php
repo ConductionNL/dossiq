@@ -85,15 +85,7 @@ final class DrcDocumentRemoval {
 	 */
 	public function destroyGebruiksrecht(string $uuid): JSONResponse {
 		$grData = $this->referenceRules->documentOf(uuid: $uuid);
-		$response = $this->zgwService->handleDestroy(
-			request: $this->request,
-			zgwApi: self::ZGW_API,
-			resource: 'gebruiksrechten',
-			uuid: $uuid,
-			parentZtDraft: null,
-			caseClosed: null,
-			hasForceer: true
-		);
+		$response = $this->zgwService->handleDestroy($this->request, self::ZGW_API, 'gebruiksrechten', $uuid, null, null, true);
 		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $grData !== null) {
 			$this->referenceRules->clearWhenNoneRemain(eioUuid: $grData['informatieobjectUuid']);
 		}
@@ -124,15 +116,7 @@ final class DrcDocumentRemoval {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->handleDestroy(
-			request: $this->request,
-			zgwApi: self::ZGW_API,
-			resource: self::EIO_RESOURCE,
-			uuid: $uuid,
-			parentZtDraft: null,
-			caseClosed: null,
-			hasForceer: true
-		);
+		$response = $this->zgwService->handleDestroy($this->request, self::ZGW_API, self::EIO_RESOURCE, $uuid, null, null, true);
 		if ($response->getStatus() !== Http::STATUS_NO_CONTENT) {
 			return $response;
 		}

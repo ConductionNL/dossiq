@@ -76,10 +76,7 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 			body: $body,
 			existingObject: ['id' => 'ct-1'],
 			objectService: new \stdClass(),
-			mappingConfig: ['sourceRegister' => 'reg'],
-			parentCaseTypeDraft: null,
-			caseClosed: null,
-			hasGeforceerd: true
+			mappingConfig: ['sourceRegister' => 'reg']
 		);
 	}//end destroy()
 
