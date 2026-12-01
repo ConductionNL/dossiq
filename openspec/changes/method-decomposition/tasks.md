@@ -3512,3 +3512,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (12), `CaseRecycleControllerTest` (11), `CaseRecycleLiveCaseTest` and `LiveCaseRetentionClocksTest`. New:
         `tests/Unit/Service/Recycle/RecycleFlagsArePassedTest` (6) holds both flags and the caller to no default on the
         contract and the service; it does not load on the old code (the defaults are back).
+  - [x] 8bf3 Three declared flags lose their default (7 BooleanArgumentFlag suppressions, as 8bf1 and 8bf2), each on
+        the service and its contract in `lib/Kernel/Contracts/`:
+        `CaseTransferService::handToTeam()` and `Transfer/InternalHandover::initiate()` take `$doorzending` (the Awb
+        2:3 declaration) from every caller; `CaseHandoverController` already passed it. `CaseReassignmentService::
+        releaseCaseload()` takes `$filter`, `$actorId` and `$commit` from every caller (a required argument may not
+        follow optional ones); `LeaverHandoverService` already passed all three, and `SubstitutionController` now says
+        `commit: false`, the rehearsal it always meant. `BerichtenboxService::recordDeliveryStatus()` takes
+        `$lastError` and `$simulated`; `DigitalPostDeliveredListener` already passed both. Argument order unchanged, so
+        the positional mock expectations hold. A plain call can no longer commit a release, drop the doorzending
+        declaration or record a simulated letter as real without saying so. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 104 to 97 (stacked on 8bf2), `.debt-baseline.json` with it. phpmd: no
+        finding on the eight touched files under both rulesets. Characterisation: the 93 test files that name the
+        transfer, handover, reassignment, substitution, leaver or berichtenbox classes, green on the old code and
+        unchanged after but for passing the argument (`InternalCaseHandoverTest`, `CaseTransferServiceGoldenTest`,
+        `CaseReassignmentServiceTest`, `CaseReassignmentReleaseGoldenTest`, `BerichtenboxDeliveryStatusTest`,
+        `BerichtenboxServiceAccountTest`). New: `tests/Unit/Service/DeclaredFlagsArePassedTest` (10) holds each argument
+        to no default on the contract and the class.
