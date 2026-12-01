@@ -188,7 +188,10 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			zgwApi: 'zaken',
 			resource: 'zaken',
-			uuid: 'z-1'
+			uuid: 'z-1',
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 
 		return [$response->getStatus(), $response->getData()];
@@ -277,7 +280,7 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(404, $absent->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(503, $down->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
+		$this->assertSame(404, $absent->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', partial: false, parentZtDraft: null, caseClosed: null, hasForceer: true)->getStatus());
+		$this->assertSame(503, $down->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1', partial: false, parentZtDraft: null, caseClosed: null, hasForceer: true)->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

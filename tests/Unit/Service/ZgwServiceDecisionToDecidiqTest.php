@@ -124,7 +124,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 			ZgwService::class
 		)();
 
-		$response = $service->handleCreate($request, 'besluiten', $resource);
+		$response = $service->handleCreate($request, 'besluiten', $resource, caseClosed: null, hasForceer: true);
 
 		return [$response->getStatus(), $response->getData()];
 	}//end create()
