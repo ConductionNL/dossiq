@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCA\Dossiq\Woo\WooPublicationSummary;
 use PHPUnit\Framework\TestCase;
@@ -133,6 +134,7 @@ final class StatelessReadersTest extends TestCase {
 			ApprovalGateDeclaration::class,
 			ApiPathAliases::class,
 			ConfiguredAdapter::class,
+			TermKind::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
