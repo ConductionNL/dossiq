@@ -312,20 +312,44 @@ export function uploadFieldsOf(layout) {
 	const declared = Array.isArray(layout?.uploadFields) ? layout.uploadFields : []
 	const fields = {}
 	declared.forEach((entry) => {
-		const name = entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
-		if (typeof name !== 'string' || name === '' || Object.hasOwn(fields, name)) {
-			return
-		}
-		const hasDefault = entry.default !== undefined && entry.default !== null && entry.default !== ''
-		const visibility = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility) ? entry.visibility : 'editable'
-		fields[name] = {
-			label: typeof entry.label === 'string' ? entry.label.trim() : '',
-			order: Number.isFinite(entry.order) ? entry.order : null,
-			visibility: hasDefault || visibility === 'editable' ? visibility : 'editable',
-			default: hasDefault ? entry.default : null,
+		const name = uploadFieldName(entry)
+		if (name !== null && !Object.hasOwn(fields, name)) {
+			fields[name] = uploadFieldOf(entry)
 		}
 	})
 	return fields
+}
+
+/**
+ * The name an upload field entry declares: `field`, or the hand-over's `key`.
+ *
+ * @param {object|null} entry One entry of `uploadFields[]`.
+ * @return {string|null} The name, null when the entry names none.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+function uploadFieldName(entry) {
+	const name = entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
+	return typeof name === 'string' && name !== '' ? name : null
+}
+
+/**
+ * One upload field as the dialog reads it; a locked field without a default is editable.
+ *
+ * @param {object} entry One entry of `uploadFields[]` that names a field.
+ * @return {{label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}} The field.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+function uploadFieldOf(entry) {
+	const hasDefault = entry.default !== undefined && entry.default !== null && entry.default !== ''
+	const declared = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility) ? entry.visibility : 'editable'
+	return {
+		label: typeof entry.label === 'string' ? entry.label.trim() : '',
+		order: Number.isFinite(entry.order) ? entry.order : null,
+		visibility: hasDefault ? declared : 'editable',
+		default: hasDefault ? entry.default : null,
+	}
 }
 
 /**
