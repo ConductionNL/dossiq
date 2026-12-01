@@ -14,16 +14,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Exception;
 
 use OCA\Dossiq\Exception\CaseHeldException;
+use OCA\Dossiq\Exception\HeldCaseErrors;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Exception\CaseHeldException
+ * @covers \OCA\Dossiq\Exception\HeldCaseErrors
  */
 class CaseHeldExceptionTest extends TestCase {
 
 	public function testHookErrorsNamingKnownRulesBecomeAHeldCase(): void {
-		$held = CaseHeldException::fromHookErrors(
-			['error' => 'case.held', 'blockedBy' => ['open-term', 'made-up', 'legal-hold'], 'message' => 'This case is held.']
+		$held = (new HeldCaseErrors())->heldCase(
+			errors: ['error' => 'case.held', 'blockedBy' => ['open-term', 'made-up', 'legal-hold'], 'message' => 'This case is held.']
 		);
 
 		$this->assertInstanceOf(CaseHeldException::class, $held);
@@ -37,16 +39,35 @@ class CaseHeldExceptionTest extends TestCase {
 	}//end testHookErrorsNamingKnownRulesBecomeAHeldCase()
 
 	public function testOtherErrorsOrNoKnownRuleAreNotAHeldCase(): void {
-		$this->assertNull(CaseHeldException::fromHookErrors(['error' => 'case.locked', 'blockedBy' => ['open-term']]));
-		$this->assertNull(CaseHeldException::fromHookErrors(['error' => 'case.held', 'blockedBy' => ['made-up']]));
-		$this->assertNull(CaseHeldException::fromHookErrors(['error' => 'case.held']));
-		$this->assertNull(CaseHeldException::fromHookErrors([]));
+		$this->assertNull((new HeldCaseErrors())->heldCase(errors: ['error' => 'case.locked', 'blockedBy' => ['open-term']]));
+		$this->assertNull((new HeldCaseErrors())->heldCase(errors: ['error' => 'case.held', 'blockedBy' => ['made-up']]));
+		$this->assertNull((new HeldCaseErrors())->heldCase(errors: ['error' => 'case.held']));
+		$this->assertNull((new HeldCaseErrors())->heldCase(errors: []));
 	}//end testOtherErrorsOrNoKnownRuleAreNotAHeldCase()
 
 	public function testASingleRuleStringAndAMissingMessageAreRead(): void {
-		$held = CaseHeldException::fromHookErrors(['error' => 'case.held', 'blockedBy' => 'in-retention']);
+		$held = (new HeldCaseErrors())->heldCase(errors: ['error' => 'case.held', 'blockedBy' => 'in-retention']);
 
 		$this->assertSame(['in-retention'], $held->getRules());
 		$this->assertSame('', $held->getMessage());
 	}//end testASingleRuleStringAndAMissingMessageAreRead()
+
+	/**
+	 * Neither the refusal nor its reader has a static method, so no caller reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testNoMethodIsStatic(): void {
+		foreach ([CaseHeldException::class, HeldCaseErrors::class] as $class) {
+			foreach ((new \ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
+				if ($method->getDeclaringClass()->getName() !== $class) {
+					continue;
+				}
+
+				$this->assertFalse(condition: $method->isStatic(), message: $class.'::'.$method->getName().' is static');
+			}
+		}
+	}//end testNoMethodIsStatic()
 }//end class
