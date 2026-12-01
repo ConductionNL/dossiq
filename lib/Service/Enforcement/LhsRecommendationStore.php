@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category  Service
- * @package   OCA\Dossiq\Service\Vth
+ * @package   OCA\Dossiq\Service\Enforcement
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2
@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ObjectArray;

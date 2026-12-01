@@ -16,7 +16,7 @@
  * send it, which is the shape of a fake that cannot fail.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Vth
+ * @package  OCA\Dossiq\Tests\Unit\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -33,11 +33,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Vth\LhsDecisionTableLookup;
+use OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup;
 use OCA\Dossiq\Tests\Support\InMemoryDecisionTableStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Vth\LhsDecisionTableLookup
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsDecisionTableLookup
  * @covers \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  */
 class LhsDecisionTableLookupTest extends TestCase {

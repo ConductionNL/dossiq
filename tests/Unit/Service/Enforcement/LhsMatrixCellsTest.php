@@ -6,7 +6,7 @@
  * The decision rules the cells of an LHS matrix become.
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Vth
+ * @package  OCA\Dossiq\Tests\Unit\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,15 +22,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Vth;
+namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 
-use OCA\Dossiq\Service\Vth\LhsMatrixCells;
+use OCA\Dossiq\Service\Enforcement\LhsMatrixCells;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One rule per cell, none when a cell is off its axes.
  *
- * @covers \OCA\Dossiq\Service\Vth\LhsMatrixCells
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsMatrixCells
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */

@@ -30,7 +30,7 @@
  * enforcement recommendations down with it.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -49,7 +49,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use Psr\Log\LoggerInterface;

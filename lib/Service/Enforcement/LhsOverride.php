@@ -4,7 +4,7 @@
  * An override an inspector or manager asks for on a stored LHS recommendation.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 /**
  * The chosen intervention, its justification and the role the caller claims.

@@ -26,7 +26,7 @@
  * OpenRegister manifest renderer; this service owns the engine actions.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Vth
+ * @package  OCA\Dossiq\Service\Enforcement
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
@@ -42,7 +42,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Vth;
+namespace OCA\Dossiq\Service\Enforcement;
 
 use OCA\Dossiq\Kernel\Contracts\LhsRecommendationServiceInterface;
 use OCA\Dossiq\Service\Support\StoredArray;
