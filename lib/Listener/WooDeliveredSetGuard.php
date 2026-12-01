@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
@@ -57,7 +57,7 @@ class WooDeliveredSetGuard implements IEventListener {
 	/**
 	 * The delivered set schema: its config key and its slug.
 	 */
-	private const SET_SCHEMA = [WooDeliveredSetWriterInterface::CONFIG_KEY, WooDeliveredSetWriterInterface::SCHEMA_SLUG];
+	private const SET_SCHEMA = [DisclosureDeliveredSetWriterInterface::CONFIG_KEY, DisclosureDeliveredSetWriterInterface::SCHEMA_SLUG];
 
 	/**
 	 * The assessment schema: its config key and its slug.
@@ -73,13 +73,13 @@ class WooDeliveredSetGuard implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface       $settings The configured schemas.
-	 * @param WooDeliveredSetWriterInterface $sets     Reads the frozen sets of a case.
+	 * @param DisclosureDeliveredSetWriterInterface $sets     Reads the frozen sets of a case.
 	 * @param IL10N                 $l10n     The refusal sentence.
 	 * @param LoggerInterface       $logger   Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settings,
-		private readonly WooDeliveredSetWriterInterface $sets,
+		private readonly DisclosureDeliveredSetWriterInterface $sets,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
@@ -200,7 +200,7 @@ class WooDeliveredSetGuard implements IEventListener {
 	 * @return string|null
 	 */
 	private function frozenSetRefusal(array $old, ?array $new): ?string {
-		if ((string)($old['status'] ?? '') !== WooDeliveredSetWriterInterface::STATUS_FROZEN) {
+		if ((string)($old['status'] ?? '') !== DisclosureDeliveredSetWriterInterface::STATUS_FROZEN) {
 			return null;
 		}
 

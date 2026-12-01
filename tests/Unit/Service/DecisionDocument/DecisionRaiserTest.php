@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WooDecisionSubject;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -91,7 +91,7 @@ class DecisionRaiserTest extends TestCase {
 				'actorId' => 'j.dejong',
 				'summary' => ['openbaar' => 2],
 				'weigeringsgronden' => ['5.1.5'],
-				'groundsListVersion' => WooRefusalGrounds::LIST_VERSION,
+				'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
 				'assessmentCount' => 2,
 			]
 		)->willReturn('decidiq-decision-1');

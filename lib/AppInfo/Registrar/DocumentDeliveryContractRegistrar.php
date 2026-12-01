@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\AppInfo\Registrar;
 
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetVerifierInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDeliveredSetWriterInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetVerifierInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
-use OCA\Dossiq\Kernel\Contracts\WooReceivedAnswersInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
-use OCA\Dossiq\Woo\WooDeliveredSetVerifier;
-use OCA\Dossiq\Woo\WooDeliveredSetWriter;
-use OCA\Dossiq\Woo\WooReceivedAnswers;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
+use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -55,10 +55,10 @@ class DocumentDeliveryContractRegistrar {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(WooDeliveredSetVerifierInterface::class, WooDeliveredSetVerifier::class);
-		$context->registerServiceAlias(WooDeliveredSetWriterInterface::class, WooDeliveredSetWriter::class);
+		$context->registerServiceAlias(DisclosureDeliveredSetVerifierInterface::class, DisclosureDeliveredSetVerifier::class);
+		$context->registerServiceAlias(DisclosureDeliveredSetWriterInterface::class, DisclosureDeliveredSetWriter::class);
 		$context->registerServiceAlias(WooDossierReturnInterface::class, SourceCollectionReturn::class);
-		$context->registerServiceAlias(WooReceivedAnswersInterface::class, WooReceivedAnswers::class);
-		$context->registerServiceAlias(WooRecordedDeliveryInterface::class, WooDeliveredSetWriter::class);
+		$context->registerServiceAlias(DisclosureReceivedAnswersInterface::class, DisclosureReceivedAnswers::class);
+		$context->registerServiceAlias(WooRecordedDeliveryInterface::class, DisclosureDeliveredSetWriter::class);
 	}//end register()
 }//end class

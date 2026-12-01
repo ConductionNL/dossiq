@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
-use OCA\Dossiq\Woo\WooPublicationSummary;
+use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -217,7 +217,7 @@ class WOODecisionService implements WOODecisionServiceInterface {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public static function publicationSummary(string $caseTitle): string {
-		return (new WooPublicationSummary())->forTitle(caseTitle: $caseTitle);
+		return (new DisclosurePublicationSummary())->forTitle(caseTitle: $caseTitle);
 	}//end publicationSummary()
 
 	/**

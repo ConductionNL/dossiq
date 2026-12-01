@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\CarryRenamedSettingKeys;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ final class CarryRenamedSettingKeysEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCopyIsLoggedAndTheOtherKeysAreStillCarried(): void {
-		$pairs = array_merge(WooReportSwitches::LEGACY_KEYS, MoneyConfigKeys::LEGACY_KEYS);
+		$pairs = array_merge(DisclosureReportSwitches::LEGACY_KEYS, MoneyConfigKeys::LEGACY_KEYS);
 		$failing = array_key_first($pairs);
 		$written = [];
 

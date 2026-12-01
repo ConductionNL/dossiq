@@ -74,7 +74,7 @@ What OpenRegister ships on `development` that this change builds on (read 2026-1
    ["authenticated"], "delete": ["dossiq-coordinators"]}`. The private scope narrows the
    `authenticated` rules to the owner, administrators, the owning group and the grantees.
 2. **The people assigned to the request get a grant.** One service,
-   `OCA\Dossiq\Woo\WooAssessmentAccess::reconcile(string $caseId): array`, makes the grants of every
+   `OCA\Dossiq\Disclosure\WooAssessmentAccess::reconcile(string $caseId): array`, makes the grants of every
    assessment of the case match the assignment: owning group `dossiq-coordinators` (the existing
    `CaseRebindGate::COORDINATOR_GROUP`), a read grant for the case `assignee`, and a read grant for
    every reviewer a `wooReviewBatch` of the case names (once `woo-review-triage` has shipped

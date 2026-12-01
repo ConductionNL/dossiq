@@ -17,7 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -43,14 +43,14 @@ class PublicationSourcesLoadingTest extends TestCase {
 	 *
 	 * @param array<string, string> $config Config values by key.
 	 */
-	private function sources(array $config, ?WooCaseDocuments $documents = null): PublicationSources {
+	private function sources(array $config, ?DisclosureCaseDocuments $documents = null): PublicationSources {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => $config[$key] ?? $default);
 		return new PublicationSources($settings, $documents);
 	}//end sources()
 
 	public function testTheCasesOwnUploadIsReadWhenWired(): void {
-		$documents = $this->createMock(WooCaseDocuments::class);
+		$documents = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
 		$documents->expects($this->once())->method('load')->with('doc-1')->willReturn(['fileName' => 'upload.pdf', 'content' => 'eQ==']);
 
 		$delivery = $this->sources(['woo_assessment_schema' => 'assessment'], $documents)->delivery($this->store, 'dossiq', 'case-1');

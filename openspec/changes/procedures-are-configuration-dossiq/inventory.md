@@ -122,7 +122,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/TermijnService.php` | 534 | Server-authoritative TermijnInstance lifecycle. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/TermijnTimerService.php` | 698 | Arms, suspends, resumes, extends and cancels engine timers for AWB terms. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/WOODeadlineService.php` | 370 | Service for WOO-mandated deadline calculation and tracking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Woo/WooDecisionNotice.php` | 160 | Tells the resident that the decision on their Woo request is published. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
+| `Woo/DisclosureDecisionNotice.php` | 160 | Tells the resident that the decision on their Woo request is published. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
 
 ## bezwaar
 
@@ -260,11 +260,11 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Publication/OpenCatalogiApiClient.php` | 538 | Writes OpenCatalogi's publication model through OpenRegister in process. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/WooPublication/WooCategoryMapper.php` (removed: the category is `publicationCategory` on the decision type row, read by `Service/Publication/PublicationCategory.php`) | 82 | Maps dossiq WOO decisions to a DIWOO informatiecategorie. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/Publication/OutcomePublisher.php` (was `Service/WooPublicationService.php`) | 582 | Service for publishing WOO decisions through OpenCatalogi. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
-| `Woo/WooCaseDocuments.php` | 202 | Lists a case's documents and loads one with its file content. | procedure logic | C08 document collection | dossiq collection core |
+| `Woo/DisclosureCaseDocuments.php` | 202 | Lists a case's documents and loads one with its file content. | procedure logic | C08 document collection | dossiq collection core |
 | `Service/Publication/CasePublicationState.php` (was `Woo/CasePublicationState.php`) | 150 | Reads the case's Woo decision and writes the case's publication state. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/Publication/SourceCollectionReturn.php` (was `Woo/SourceCollectionReturn.php`) | 187 | Appends a published Woo decision to its source dossier, once. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
-| `Woo/WooRefusalGrounds.php` | 242 | Reads the refusal grounds as the system, and never answers an empty list. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
-| `Woo/WooRefusalGroundsUnavailable.php` | 33 | Thrown instead of answering an empty list, which would read as "no grounds exist". | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
+| `Woo/DisclosureRefusalGrounds.php` | 242 | Reads the refusal grounds as the system, and never answers an empty list. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
+| `Woo/DisclosureRefusalGroundsUnavailable.php` | 33 | Thrown instead of answering an empty list, which would read as "no grounds exist". | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
 
 ## vth
 
@@ -338,10 +338,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Dso/DsoObjectRepository.php` | 225 | Loads DSO zaken and samenwerkverzoeken from OpenRegister. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Service/DsoCaseService.php` | 476 | Service for DSO Omgevingsloket case management. Creates Dossiq zaken from DSO vergunningaanvragen, transitions statuses, and computes... | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `SetupCheck/DsoIntakeCheck.php` | 115 | Warns while DSO intake is off. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
-| `Woo/WooRequestForm.php` | 283 | Validates a Woo request and reduces it to what the case keeps. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
+| `Woo/DisclosureRequestForm.php` | 283 | Validates a Woo request and reduces it to what the case keeps. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Woo/WooRequestIntake.php` | 493 | Opens a Woo request case for a resident, optionally from their dossier. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
-| `Woo/WooRequestRefused.php` | 89 | A Woo request that was refused, with the reason as a code. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
-| `Woo/WooRequesterProperties.php` | 174 | The requester details as entries of a case's `properties` bag. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
+| `Woo/DisclosureRequestRefused.php` | 89 | A Woo request that was refused, with the reason as a code. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
+| `Woo/DisclosureRequesterProperties.php` | 174 | The requester details as entries of a case's `properties` bag. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 | `Service/Intake/WrittenCase.php` (was `Woo/WooWrittenCase.php`) | 128 | The id, number and deadline of a case that was just written. | procedure logic | C10 request intake from a form | OpenRegister forms + dossiq Intake core |
 
 ## migration

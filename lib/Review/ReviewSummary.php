@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Review;
 
 use OCA\Dossiq\Kernel\Contracts\ReviewSummaryInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
 
 /**
@@ -40,7 +40,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param DocumentRelevance $reviews The relevance store.
 	 * @param WOODocumentAssessmentServiceInterface $assessments The verdicts and the outstanding list.
-	 * @param WooCaseDocumentsInterface $caseDocuments Where a case's documents are.
+	 * @param DisclosureCaseDocumentsInterface $caseDocuments Where a case's documents are.
 	 * @param ReviewConfiguration $configuration Whether the case type switches document review on.
 	 *
 	 * @return void
@@ -49,7 +49,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly DocumentRelevance $reviews,
 		private readonly WOODocumentAssessmentServiceInterface $assessments,
-		private readonly WooCaseDocumentsInterface $caseDocuments,
+		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 		private readonly ReviewConfiguration $configuration,
 	) {
 	}//end __construct()

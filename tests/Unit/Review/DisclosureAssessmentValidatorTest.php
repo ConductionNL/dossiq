@@ -24,13 +24,13 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\DisclosureAssessmentValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Review\DisclosureAssessmentValidator
- * @uses   \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses   \OCA\Dossiq\Exception\RefusedException
  */
 class DisclosureAssessmentValidatorTest extends TestCase {
@@ -60,7 +60,7 @@ class DisclosureAssessmentValidatorTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->grounds);
 		$this->validator = new DisclosureAssessmentValidator(
-			refusalGrounds: new WooRefusalGrounds(settingsService: $settings, logger: $this->createMock(LoggerInterface::class))
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end setUp()
 

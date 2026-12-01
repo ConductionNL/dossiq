@@ -34,7 +34,7 @@ use OCA\Dossiq\Integration\IntegrationContractRegistrar;
 use OCA\Dossiq\Notification\NotificationContractRegistrar;
 use OCA\Dossiq\Portal\PortalContractRegistrar;
 use OCA\Dossiq\Review\ReviewContractRegistrar;
-use OCA\Dossiq\Woo\WooContractRegistrar;
+use OCA\Dossiq\Disclosure\DisclosureContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -59,7 +59,7 @@ class ComponentContractRegistrar {
 		(new NotificationContractRegistrar())->register(context: $context);
 		(new PortalContractRegistrar())->register(context: $context);
 		(new ReviewContractRegistrar())->register(context: $context);
-		(new WooContractRegistrar())->register(context: $context);
+		(new DisclosureContractRegistrar())->register(context: $context);
 		(new DocumentCollectionContractRegistrar())->register(context: $context);
 		(new DocumentDeliveryContractRegistrar())->register(context: $context);
 	}//end register()

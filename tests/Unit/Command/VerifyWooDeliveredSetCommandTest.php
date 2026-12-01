@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Command;
 
 use OCA\Dossiq\Command\VerifyWooDeliveredSetCommand;
-use OCA\Dossiq\Woo\WooDeliveredSetVerifier;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -40,7 +40,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 	 */
 	private function runVerify(array $result): array {
 		$set      = ['id' => 'set-1'];
-		$verifier = $this->createMock(WooDeliveredSetVerifier::class);
+		$verifier = $this->createMock(originalClassName: DisclosureDeliveredSetVerifier::class);
 		$verifier->expects($this->once())->method('find')->with('set-1')->willReturn($set);
 		$verifier->expects($this->once())->method('verify')->with($set)->willReturn($result);
 
@@ -56,7 +56,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testItIsNamedWithARequiredArgument(): void {
-		$command = new VerifyWooDeliveredSetCommand(verifier: $this->createMock(WooDeliveredSetVerifier::class));
+		$command = new VerifyWooDeliveredSetCommand(verifier: $this->createMock(originalClassName: DisclosureDeliveredSetVerifier::class));
 
 		self::assertSame('dossiq:woo:verify-delivered-set', $command->getName());
 		self::assertTrue($command->getDefinition()->getArgument('setId')->isRequired());
@@ -68,7 +68,7 @@ class VerifyWooDeliveredSetCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSetFails(): void {
-		$verifier = $this->createMock(WooDeliveredSetVerifier::class);
+		$verifier = $this->createMock(originalClassName: DisclosureDeliveredSetVerifier::class);
 		$verifier->expects($this->once())->method('find')->with('nope')->willReturn(null);
 		$verifier->expects($this->never())->method('verify');
 

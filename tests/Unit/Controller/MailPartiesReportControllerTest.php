@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\MailPartiesReportController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Zaakdossier\MailPartiesReport;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\MailPartiesReportController
- * @uses   \OCA\Dossiq\Woo\WooReportSwitches
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  */
 class MailPartiesReportControllerTest extends TestCase {
 
@@ -102,7 +102,7 @@ class MailPartiesReportControllerTest extends TestCase {
 
 		return new MailPartiesReportController(
 			request: $request,
-			switches: new WooReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
+			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
 			accessGuard: $guard,
 			partiesReport: $this->report,
 			userSession: $session,
@@ -130,7 +130,7 @@ class MailPartiesReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPartiesRefusesWithoutCaseAccess(): void {
-		$this->stored[WooReportSwitches::PARTIES] = 'true';
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
 		$this->readableCases = [];
 		$this->report->expects(self::never())->method('forCase');
 
@@ -147,7 +147,7 @@ class MailPartiesReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPartiesAnswersTheReportAndItsCsv(): void {
-		$this->stored[WooReportSwitches::PARTIES] = 'true';
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
 		$report = ['mails' => 1, 'unreadable' => 0, 'senders' => [['address' => 'a@b.nl', 'count' => 1]], 'recipients' => [], 'domains' => []];
 		$this->report->method('forCase')->with('case-x')->willReturn($report);
 		$this->report->method('toCsv')->with($report)->willReturn("kind,party,count\n");

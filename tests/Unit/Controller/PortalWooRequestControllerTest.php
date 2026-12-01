@@ -25,7 +25,7 @@ use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
 use OCA\Dossiq\Woo\WooRequestIntake;
-use OCA\Dossiq\Woo\WooRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\PortalWooRequestController
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Dossiq\Woo\WooRequestRefused
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 class PortalWooRequestControllerTest extends TestCase {
 
@@ -277,9 +277,9 @@ class PortalWooRequestControllerTest extends TestCase {
 	 */
 	public static function refusals(): array {
 		return [
-			'unusable' => [WooRequestRefused::INVALID, 400],
-			'not the resident\'s dossier' => [WooRequestRefused::NOT_FOUND, 404],
-			'no register or type' => [WooRequestRefused::UNAVAILABLE, 503],
+			'unusable' => [DisclosureRequestRefused::INVALID, 400],
+			'not the resident\'s dossier' => [DisclosureRequestRefused::NOT_FOUND, 404],
+			'no register or type' => [DisclosureRequestRefused::UNAVAILABLE, 503],
 		];
 	}//end refusals()
 
@@ -295,7 +295,7 @@ class PortalWooRequestControllerTest extends TestCase {
 	 */
 	public function testARefusalAnswersItsStatus(string $reason, int $status): void {
 		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['onderwerp' => 'x']);
-		$this->intake->method('start')->willThrowException(new WooRequestRefused($reason, 'detail'));
+		$this->intake->method('start')->willThrowException(new DisclosureRequestRefused(reason: $reason, detail: 'detail'));
 
 		$response = $controller->start();
 

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -51,13 +51,13 @@ class WooReportsInitialStateListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param IInitialState $initialState The initial state of the page.
-	 * @param WooReportSwitches $switches The report switches.
+	 * @param DisclosureReportSwitches $switches The report switches.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
-		private readonly WooReportSwitches $switches,
+		private readonly DisclosureReportSwitches $switches,
 	) {
 	}//end __construct()
 

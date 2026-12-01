@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -66,7 +66,7 @@ class DocumentVerdictsTest extends TestCase {
 			][$documentId] ?? $documentId
 		);
 
-		$grounds = $this->createMock(originalClassName: WooRefusalGrounds::class);
+		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
 		if ($groundsReadable === true) {
 			$grounds->method('byCode')->willReturnCallback(
 				static fn (string $code): ?array => [

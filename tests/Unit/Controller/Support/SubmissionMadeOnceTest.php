@@ -27,10 +27,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
-use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCA\Dossiq\Tests\Unit\Portal\InMemoryMemcache;
-use OCA\Dossiq\Woo\WooRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\AppFramework\Http;
 use OCP\ICacheFactory;
 use OCP\IRequest;
@@ -54,7 +54,7 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutALedgerEverySendOpensACase(): void {
-		$intake = $this->createMock(originalClassName: WooRequestIntakeInterface::class);
+		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
 		$intake->expects($this->exactly(count: 2))->method('start')->willReturn(['caseId' => 'case-1']);
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn(self::KEY);
@@ -72,7 +72,7 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAResendGetsTheFirstAnswerBack(): void {
-		$intake = $this->createMock(originalClassName: WooRequestIntakeInterface::class);
+		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
 		$intake->expects($this->once())->method('start')->willReturn(['caseId' => 'case-1']);
 		$once = $this->overALedger(intake: $intake);
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -94,9 +94,9 @@ final class SubmissionMadeOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSendLetsItsKeyGo(): void {
-		$intake = $this->createMock(originalClassName: WooRequestIntakeInterface::class);
+		$intake = $this->createMock(originalClassName: DisclosureRequestIntakeInterface::class);
 		$intake->method('start')->willThrowException(
-			new WooRequestRefused(reason: WooRequestRefused::INVALID, detail: 'Fill in the subject.', field: 'onderwerp')
+			new DisclosureRequestRefused(reason: DisclosureRequestRefused::INVALID, detail: 'Fill in the subject.', field: 'onderwerp')
 		);
 		$once = $this->overALedger(intake: $intake);
 
@@ -106,8 +106,8 @@ final class SubmissionMadeOnceTest extends TestCase {
 		try {
 			$once->open(request: ['subjectRef' => 'anna'], key: self::KEY);
 			$this->fail(message: 'The refusal was not thrown on.');
-		} catch (WooRequestRefused $refused) {
-			$this->assertSame(expected: WooRequestRefused::INVALID, actual: $refused->getReason());
+		} catch (DisclosureRequestRefused $refused) {
+			$this->assertSame(expected: DisclosureRequestRefused::INVALID, actual: $refused->getReason());
 		}
 
 		$this->assertNull(actual: $once->replay(subjectRef: 'anna', key: self::KEY));
@@ -116,11 +116,11 @@ final class SubmissionMadeOnceTest extends TestCase {
 	/**
 	 * The submissions over an in-memory ledger.
 	 *
-	 * @param WooRequestIntakeInterface $intake The intake.
+	 * @param DisclosureRequestIntakeInterface $intake The intake.
 	 *
 	 * @return SubmissionMadeOnce
 	 */
-	private function overALedger(WooRequestIntakeInterface $intake): SubmissionMadeOnce {
+	private function overALedger(DisclosureRequestIntakeInterface $intake): SubmissionMadeOnce {
 		$factory = $this->createMock(originalClassName: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn(new InMemoryMemcache());
 

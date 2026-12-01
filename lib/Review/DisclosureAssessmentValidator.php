@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Review;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
-use OCA\Dossiq\Woo\WooRefusalGroundsUnavailable;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGroundsUnavailable;
 
 /**
  * Validates a disclosure assessment against its classifications and the refusal-ground list.
@@ -60,10 +60,10 @@ class DisclosureAssessmentValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooRefusalGrounds $refusalGrounds The settled list a cited ground is checked against.
+	 * @param DisclosureRefusalGrounds $refusalGrounds The settled list a cited ground is checked against.
 	 */
 	public function __construct(
-		private readonly WooRefusalGrounds $refusalGrounds,
+		private readonly DisclosureRefusalGrounds $refusalGrounds,
 	) {
 	}//end __construct()
 
@@ -185,7 +185,7 @@ class DisclosureAssessmentValidator {
 	private function groundOf(string $code): ?array {
 		try {
 			$ground = $this->refusalGrounds->byCode(code: $code);
-		} catch (WooRefusalGroundsUnavailable $e) {
+		} catch (DisclosureRefusalGroundsUnavailable $e) {
 			throw new RefusedException(
 				rule: 'woo-refusal-grounds-unavailable',
 				sentence: 'The list of Woo refusal grounds cannot be read, so the assessment is not stored. Try again later.',
