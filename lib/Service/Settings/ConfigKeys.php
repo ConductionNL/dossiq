@@ -398,6 +398,9 @@ class ConfigKeys {
 		// Which structure the app shows: `simple` (the default) or `full`
 		// (simple-structure-profile). Read through MenuStructure::normalise().
 		'menu_structure',
+		// The instance's overlay on that structure, a JSON object shaped like a
+		// profile file (menu-overlay-app-config). Read through MenuOverlay::decode().
+		'menu_overlay',
 		// The name staff know the app by (board DqSettingsGeneral, Huisstijl).
 		'staff_app_name',
 		// The city of the municipality, the default lens of the contacts and

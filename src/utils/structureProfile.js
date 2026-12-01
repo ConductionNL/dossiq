@@ -58,6 +58,12 @@ export const STRUCTURE_FULL = 'full'
 /** The app setting, and the initial-state key the page controller provides. */
 export const STRUCTURE_SETTING = 'menu_structure'
 
+/**
+ * The appconfig key, and initial-state key, of the instance's overlay on the
+ * profile (`MenuOverlay::KEY` in PHP).
+ */
+export const OVERLAY_SETTING = 'menu_overlay'
+
 /** The layout keys `buildManifest` reads. Everything else stays out of its way. */
 const LAYOUT_KEYS = [
 	'relocations',
@@ -472,4 +478,57 @@ function overlayPage(pages, overlay) {
 		return
 	}
 	pages[at] = applyPageOverlay(pages[at], overlay)
+}
+
+/** Overlay keys that hold lists of ids, unioned with the profile's. */
+const OVERLAY_ID_LISTS = ['removals', 'settingsSection', 'integrationsSection']
+
+/**
+ * The profile file with the instance's overlay applied over it.
+ *
+ * The overlay is shaped like a profile file and wins where the two disagree:
+ * its `menu` entries go in front (the first definition of a key wins, so an
+ * entry carrying only `id` and `label` renames that entry and keeps the rest),
+ * its `removals`, `settingsSection` and `integrationsSection` ids join the
+ * profile's, its `relocations` and `nav` keys replace the profile's per key,
+ * and its `pages` overlays apply after the profile's, so a page the profile
+ * already narrowed can be narrowed further. An id the overlay lists in its
+ * `menu` comes off the profile's `removals` and `settingsSection`, so an
+ * overlay can bring back an entry the profile tucked away.
+ *
+ * Anything that is not an object reads as no overlay.
+ *
+ * @param {object} profileFile The profile's layout file.
+ * @param {unknown} overlay The instance's overlay (initial state `menu_overlay`).
+ * @return {object} The profile file to build from.
+ *
+ * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+ */
+export function withProfileOverlay(profileFile, overlay) {
+	const file = profileFile || {}
+	if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
+		return file
+	}
+	const overlayMenu = listOf(overlay.menu).filter((entry) => entry && typeof entry.id === 'string')
+	const broughtBack = new Set(overlayMenu.map((entry) => entry.id))
+	const out = { ...file }
+	if (overlayMenu.length > 0) {
+		out.menu = [...overlayMenu, ...listOf(file.menu)]
+	}
+	for (const key of OVERLAY_ID_LISTS) {
+		const own = listOf(file[key]).filter((id) => key === 'integrationsSection' || !broughtBack.has(id))
+		const added = listOf(overlay[key]).filter((id) => !own.includes(id))
+		if (file[key] !== undefined || added.length > 0) {
+			out[key] = [...own, ...added]
+		}
+	}
+	for (const key of ['relocations', 'nav']) {
+		if (overlay[key] && typeof overlay[key] === 'object' && !Array.isArray(overlay[key])) {
+			out[key] = { ...(file[key] || {}), ...overlay[key] }
+		}
+	}
+	if (listOf(overlay.pages).length > 0) {
+		out.pages = [...listOf(file.pages), ...listOf(overlay.pages)]
+	}
+	return out
 }
