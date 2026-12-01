@@ -3496,6 +3496,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         phpmd: no finding on the touched files. Characterisation, green before and after: `ApiPathAliasesTest`,
         `ConfiguredAdapterTest`, `AdapterHonestyTest` and the middleware, registrar and app-info suites (1202 tests).
         `StatelessReadersTest` now also holds both to no static method.
+  - [x] 8ch1 A held-case refusal is read back by an instance (1 method-level StaticAccess suppression on
+        `ZrcCaseRemoval::deleteCaseObject()`). Recognising the held-case body in a stopped delete event's errors moved off
+        `CaseHeldException::fromHookErrors()` to the new stateless reader `Exception/HeldCaseErrors::heldCase()`; body
+        moved unchanged, reading the exception's public `ERROR_CODE` and `RULES`. `CaseHeldException` has no static
+        method left; `ZrcCaseRemoval` calls `(new HeldCaseErrors())->heldCase()`, as in 8gv. No behaviour change.
+        `@SuppressWarnings(PHPMD.*)` in `lib/` down by one, `.debt-baseline.json` with it. phpmd (both rulesets) and
+        phpcs: no finding on the three touched files. Characterisation, green before and after: `CaseHeldExceptionTest`,
+        `CaseDeleteGuardListenerTest` (the guard's body read back, a foreign refusal not rebuilt), `ZrcCaseRemovalTest`
+        and `ZrcDestroyTest`. Own test: `CaseHeldExceptionTest::testNoMethodIsStatic` holds both classes to no static
+        method.
   - [x] 8bf2 The recycle bin's two boolean flags lose their default (4 BooleanArgumentFlag suppressions, as 8bf1).
         `CaseDestructionService::destroy(string $caseId, bool $waiveWindow)` and
         `CaseRecycleService::deletedCases(string $forUser, bool $isAdmin, int $limit, int $offset, string $search)`,
