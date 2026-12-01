@@ -1,8 +1,8 @@
 /**
- * Pinia store module for parent-child case (deelzaak) state.
+ * Pinia store module for parent-child case (sub-case) state.
  *
  * Exposes the spec-named actions (`fetchSubCases`, `fetchParentCase`,
- * `fetchSubCaseCounts`) backed by `services/deelzaakApi.js`. Components
+ * `fetchSubCaseCounts`) backed by `services/subCaseApi.js`. Components
  * that need sub-case data should use this store rather than poking the
  * generic object store directly.
  *
@@ -18,9 +18,9 @@ import {
 	fetchSubCases as apiFetchSubCases,
 	unlinkSubCases as apiUnlinkSubCases,
 	validateSubCase as apiValidateSubCase,
-} from '../../services/deelzaakApi.js'
+} from '../../services/subCaseApi.js'
 
-export const useDeelzaakStore = defineStore('deelzaak', {
+export const useSubCaseStore = defineStore('subCase', {
 	state: () => ({
 		subCases: [],
 		parentCase: null,

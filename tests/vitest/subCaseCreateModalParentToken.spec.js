@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DeelzaakCreateModal opened with an unresolved `@objectId` token: the case
+ * SubCaseCreateModal opened with an unresolved `@objectId` token: the case
  * page's `case-sub-cases` createAction declares `parentCase: "@objectId"` and
  * the list widget forwards it as the literal string, so the modal must take
  * the case on screen as the parent instead of reading a case called
@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { resolvedParentCase } from '../../src/modals/DeelzaakCreateModal.vue'
+import { resolvedParentCase } from '../../src/modals/SubCaseCreateModal.vue'
 
 describe('resolvedParentCase', () => {
 	it('keeps a real parent id', () => {

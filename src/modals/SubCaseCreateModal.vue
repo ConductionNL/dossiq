@@ -2,8 +2,8 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  Deelzaak (sub-case) create modal — isolated NcDialog-wrapped form per
-  ADR-004 (modal isolation). Consumes the deelzaak store for parent-case
+  Sub-case create modal — isolated NcDialog-wrapped form per
+  ADR-004 (modal isolation). Consumes the sub-case store for parent-case
   validation and the OpenRegister object store to persist the new case
   with parentCase set.
 
@@ -23,11 +23,11 @@
 		size="normal"
 		@update:open="onDialogClose"
 		@closing="$emit('close')">
-		<div class="deelzaak-create">
+		<div class="sub-case-create">
 			<!-- Parent case context -->
 			<div
 				v-if="effectiveParentCaseType"
-				class="deelzaak-create__parent-context"
+				class="sub-case-create__parent-context"
 				role="status">
 				<span class="parent-context-label">{{
 					t('dossiq', 'Parent case type')
@@ -45,7 +45,7 @@
 					v-if="parentRefusal"
 					:name="t('dossiq', 'No sub-case can be added here')"
 					:description="parentRefusal"
-					data-testid="deelzaak-create-refusal">
+					data-testid="sub-case-create-refusal">
 					<template #icon>
 						<AlertCircleOutline :size="48" />
 					</template>
@@ -114,7 +114,7 @@
 						<textarea
 							id="dc-description"
 							v-model="form.description"
-							class="deelzaak-create__textarea"
+							class="sub-case-create__textarea"
 							:placeholder="t('dossiq', 'Optional description…')"
 							rows="3" />
 					</div>
@@ -162,14 +162,14 @@ import {
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import logger from '../logger.js'
 import { modalForm } from '../mixins/modalForm.js'
-import { createSubCase } from '../services/deelzaakApi.js'
-import { useDeelzaakStore } from '../store/modules/deelzaak.js'
+import { createSubCase } from '../services/subCaseApi.js'
+import { useSubCaseStore } from '../store/modules/subCase.js'
 import {
 	calculateDeadline,
 	DEFAULT_CASE_CONFIDENTIALITY,
 	generateIdentifier,
 } from '../utils/caseHelpers.js'
-import { subCaseInitialStatus } from '../utils/deelzaakHelpers.js'
+import { subCaseInitialStatus } from '../utils/subCaseHelpers.js'
 
 /**
  * The parent case id a create works under.
@@ -349,7 +349,7 @@ const PAGE_REFRESH = 'cn:page:refresh'
  * @return {Promise<boolean>} True when the server refused it.
  */
 async function refusedByServerCheck(modal) {
-	const v = await modal.deelzaakStore.validateSubCase({
+	const v = await modal.subCaseStore.validateSubCase({
 		parentCaseUuid: resolvedParentCase(modal.parentCase, modal.$route),
 		childCaseTypeId: modal.selectedCaseType.id,
 	})
@@ -430,7 +430,7 @@ function createdId(result) {
  * @param {object} err What the create threw.
  */
 function showCreateFailure(modal, err) {
-	console.error('[DeelzaakCreateModal] Failed to create sub-case', err)
+	console.error('[SubCaseCreateModal] Failed to create sub-case', err)
 	modal.serverError =
 		err?.response?.data?.message
 		|| err?.message
@@ -439,7 +439,7 @@ function showCreateFailure(modal, err) {
 
 
 export default {
-	name: 'DeelzaakCreateModal',
+	name: 'SubCaseCreateModal',
 	components: {
 		NcButton,
 		NcDialog,
@@ -488,8 +488,8 @@ export default {
 	},
 
 	computed: {
-		deelzaakStore() {
-			return useDeelzaakStore()
+		subCaseStore() {
+			return useSubCaseStore()
 		},
 
 		/**
@@ -570,7 +570,7 @@ export default {
 					this.loadedParentCaseType = await this.objectStore.fetchObject('caseType', typeId)
 				}
 			} catch (err) {
-				logger.error('DeelzaakCreateModal: failed to load the parent case', { error: err })
+				logger.error('SubCaseCreateModal: failed to load the parent case', { error: err })
 			} finally {
 				this.loadingParent = false
 			}
@@ -584,7 +584,7 @@ export default {
 				})
 				this.caseTypes = Array.isArray(results) ? results : []
 			} catch (err) {
-				console.error('[DeelzaakCreateModal] Failed to load caseTypes', err)
+				console.error('[SubCaseCreateModal] Failed to load caseTypes', err)
 				this.caseTypes = []
 			} finally {
 				this.loadingTypes = false
@@ -650,11 +650,11 @@ export default {
 <style scoped lang="scss">
 @use './_modalForm.scss' as form;
 
-.deelzaak-create {
+.sub-case-create {
 	@include form.form-stack;
 }
 
-.deelzaak-create__parent-context {
+.sub-case-create__parent-context {
 	display: flex;
 	gap: 8px;
 	align-items: center;
@@ -680,11 +680,11 @@ export default {
 
 @include form.form-errors;
 
-.deelzaak-create__textarea {
+.sub-case-create__textarea {
 	@include form.form-textarea;
 }
 
-.deelzaak-create__textarea:focus {
+.sub-case-create__textarea:focus {
 	border-color: var(--color-primary-element);
 	outline: none;
 }
