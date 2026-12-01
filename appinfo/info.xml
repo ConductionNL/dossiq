@@ -204,7 +204,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!--
             The daily termijn scan (DailyDeadlineScanJob) is RETIRED: the
             OpenRegister FlowTimerWorker sweep fires the armed termijn
-            timers, and TermijnTimerFiredListener does the domain side.
+            timers, and TermTimerFiredListener does the domain side.
             See openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers.
         -->
         <job>OCA\Dossiq\BackgroundJob\InboundEmailJob</job>
@@ -680,7 +680,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 terminal rows, and never throws: an unreachable engine is a
                 warning plus a failed count, not a broken upgrade. Catch-up
                 rung fires after migration are absorbed by the
-                notificatiesVerstuurd dedup in TermijnTimerFiredListener.
+                notificatiesVerstuurd dedup in TermTimerFiredListener.
                 POST-MIGRATION only: a fresh install has no instances to arm.
             -->
             <step>OCA\Dossiq\Repair\ArmTermijnEngineTimers</step>

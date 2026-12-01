@@ -463,7 +463,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -483,7 +483,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -1076,7 +1076,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -1096,7 +1096,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -1390,7 +1390,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -1410,7 +1410,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -1703,7 +1703,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -1723,7 +1723,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -2020,7 +2020,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -2040,7 +2040,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -2342,7 +2342,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -2362,7 +2362,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -2657,7 +2657,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -2677,7 +2677,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -2970,7 +2970,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -2990,7 +2990,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "t-1",
@@ -3283,7 +3283,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -3303,7 +3303,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "t-u",
@@ -3524,7 +3524,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -3540,7 +3540,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -3802,7 +3802,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -3818,7 +3818,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -4109,7 +4109,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -4129,7 +4129,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -4422,7 +4422,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -4442,7 +4442,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -4735,7 +4735,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -4755,7 +4755,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -4845,7 +4845,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -5088,7 +5088,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -5108,7 +5108,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -5386,7 +5386,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -5406,7 +5406,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -5496,7 +5496,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -5744,7 +5744,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -5764,7 +5764,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -5854,7 +5854,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -6094,7 +6094,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -6114,7 +6114,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -6407,7 +6407,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -6427,7 +6427,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -6728,7 +6728,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -6748,7 +6748,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -7011,7 +7011,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -7031,7 +7031,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -7250,7 +7250,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -7270,7 +7270,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",
@@ -7489,7 +7489,7 @@
                 }
             ],
             [
-                "TermijnService::getTermijnInstanceForZaak",
+                "TermService::getTermijnInstanceForZaak",
                 {
                     "caseId": "case-1"
                 }
@@ -7509,7 +7509,7 @@
                 }
             ],
             [
-                "TermijnNotificationService::sendTermijnNotification",
+                "TermNotificationService::sendTermijnNotification",
                 {
                     "type": "ontvangstbevestiging",
                     "termInstanceId": "",

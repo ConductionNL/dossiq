@@ -22,9 +22,9 @@ use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,9 +48,9 @@ class InternalTargetTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The declarations.
@@ -72,9 +72,9 @@ class InternalTargetTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];
@@ -116,7 +116,11 @@ class InternalTargetTest extends TestCase {
 			start: new DateTimeImmutable('2026-09-01'),
 		);
 
-		self::assertCount(1, $this->written, 'The statutory term is bound by TermijnService; this call adds the internal one.');
+		self::assertCount(
+			expectedCount: 1,
+			haystack: $this->written,
+			message: 'The statutory term is bound by TermService; this call adds the internal one.'
+		);
 		self::assertSame(TermKind::INTERNAL, $this->written[0]['kind']);
 		self::assertSame('2026-10-01', $this->written[0]['endDateCurrent']);
 	}//end testBothTermsRun()
@@ -136,7 +140,7 @@ class InternalTargetTest extends TestCase {
 		$calendar->expects(self::once())->method('endAfterOrCalendarDays')
 			->with(self::anything(), 30, WorkingDayRoll::MODE_WORKING_DAYS)
 			->willReturn(new DateTimeImmutable('2026-10-13'));
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 		$service = new CaseTermsService(
 			sources: new CaseTermSources(
@@ -195,14 +199,14 @@ class InternalTargetTest extends TestCase {
 	 * No template the citizen receives quotes an internal target.
 	 *
 	 * The templates that reach an applicant are the four
-	 * {@see TermijnNotificationService::TEMPLATES} names plus the request for
+	 * {@see TermNotificationService::TEMPLATES} names plus the request for
 	 * information. None of them renders a term other than the statutory one,
 	 * and this case is what notices when a new one does.
 	 *
 	 * @return void
 	 */
 	public function testNoCitizenTemplateQuotesTheInternalTarget(): void {
-		$source = file_get_contents(__DIR__ . '/../../../lib/Service/TermijnNotificationService.php');
+		$source = file_get_contents(__DIR__ . '/../../../lib/Service/TermNotificationService.php');
 
 		self::assertIsString($source);
 		self::assertStringNotContainsString(

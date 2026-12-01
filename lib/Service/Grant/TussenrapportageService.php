@@ -36,7 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -88,14 +88,14 @@ class TussenrapportageService implements TussenrapportageServiceInterface {
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param IUserSession $userSession Acting identity source.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; a
+	 * @param TermTimerService|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 

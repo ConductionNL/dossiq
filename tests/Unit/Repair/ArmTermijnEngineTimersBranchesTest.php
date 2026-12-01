@@ -17,8 +17,8 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use DateTimeImmutable;
 use OCA\Dossiq\Repair\ArmTermijnEngineTimers;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,16 +42,16 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	/**
 	 * The timer service double.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * The term service double.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The logger double.
@@ -74,8 +74,8 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->messages = [];
 	}//end setUp()

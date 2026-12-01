@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermEndRoll;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +50,7 @@ class TermEndRollForTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			static function (string $class) use ($calendars, $calculator): ?object {
-				if ($class === TermijnTimerService::CALENDAR_SERVICE_CLASS) {
+				if ($class === TermTimerService::CALENDAR_SERVICE_CLASS) {
 					return $calendars;
 				}
 
@@ -81,7 +81,7 @@ class TermEndRollForTest extends TestCase {
 		$this->assertSame(expected: '2026-09-14', actual: $end->format('Y-m-d'));
 		$this->assertSame(expected: [['nl-national', 'gemeente-a']], actual: $calendars->asked);
 		$this->assertSame(
-			expected: [['2026-09-12', 0.0, TermijnTimerService::UNIT_BUSINESS_DAYS, $calendars->calendar]],
+			expected: [['2026-09-12', 0.0, TermTimerService::UNIT_BUSINESS_DAYS, $calendars->calendar]],
 			actual: $calculator->asked
 		);
 	}//end testADefinitionWithoutTheFlagRollsOnTheEngine()

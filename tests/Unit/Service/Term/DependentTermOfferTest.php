@@ -24,12 +24,12 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Relation\CaseRelationStore;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use DateTimeImmutable;
 
 /**
@@ -49,9 +49,9 @@ class DependentTermOfferTest extends TestCase {
 	/**
 	 * Term instances.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The one way a term moves.
@@ -82,7 +82,7 @@ class DependentTermOfferTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = $this->createMock(CaseRelationStore::class);
-		$this->terms = $this->createMock(TermijnService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->tasks = $this->createMock(EngineTaskGateway::class);
 		$this->written = [];
@@ -240,7 +240,7 @@ class DependentTermOfferTest extends TestCase {
 			->willReturn(['id' => 'term-case-b', 'endDateCurrent' => '2026-10-03']);
 
 		$rolled = [];
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnCallback(
 			static function (DateTimeImmutable $date) use (&$rolled): DateTimeImmutable {
 				$rolled[] = $date->format('Y-m-d');

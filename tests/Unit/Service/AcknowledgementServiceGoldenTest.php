@@ -41,8 +41,8 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -250,8 +250,8 @@ class AcknowledgementServiceGoldenTest extends TestCase {
 				),
 			),
 			terms: new AcknowledgementTerms(
-				termService: $this->double(class: TermijnService::class, behaviour: ['getTermijnInstanceForZaak' => ($world['term'] ?? null)]),
-				notifications: $this->double(class: TermijnNotificationService::class, behaviour: ['sendTermijnNotification' => $send]),
+				termService: $this->double(class: TermService::class, behaviour: ['getTermijnInstanceForZaak' => ($world['term'] ?? null)]),
+				notifications: $this->double(class: TermNotificationService::class, behaviour: ['sendTermijnNotification' => $send]),
 			),
 			delivery: new AcknowledgementDelivery(
 				contacts: $this->double(class: CaseContactDirectory::class, behaviour: ['collectAddresses' => ($world['contacts'] ?? [])]),

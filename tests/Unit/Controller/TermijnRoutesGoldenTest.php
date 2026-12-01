@@ -27,7 +27,7 @@ use OCA\Dossiq\Controller\TermijnController;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
@@ -187,7 +187,7 @@ class TermijnRoutesGoldenTest extends TestCase {
 			return ['id' => 'inst-1', 'answeredBy' => $method];
 		};
 
-		$term = $this->createMock(TermijnService::class);
+		$term = $this->createMock(originalClassName: TermService::class);
 		foreach (['createTermijnInstance', 'getTermijnInstance', 'markTermijnCompleted'] as $method) {
 			$term->method($method)->willReturnCallback(fn (...$args) => $answer('term', $method, $args));
 		}

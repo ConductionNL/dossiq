@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\Listener\Registrar\TermijnTimerRegistrar;
+use OCA\Dossiq\Listener\Registrar\TermTimerRegistrar;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
 use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
@@ -37,7 +37,7 @@ use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
 use OCA\Dossiq\Listener\DsoDeadlineTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
-use OCA\Dossiq\Listener\TermijnTimerFiredListener;
+use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What the timer registrar attaches.
  */
-class TermijnTimerRegistrarTest extends TestCase {
+class TermTimerRegistrarTest extends TestCase {
 
 	/**
 	 * The term, advice and bezwaartermijn timer listeners attach to their events.
@@ -61,10 +61,10 @@ class TermijnTimerRegistrarTest extends TestCase {
 			}
 		);
 
-		(new TermijnTimerRegistrar())->register(context: $context);
+		(new TermTimerRegistrar())->register(context: $context);
 
 		foreach ([
-			['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermijnTimerFiredListener::class],
+			['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermTimerFiredListener::class],
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', AdviceTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', AdviceTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', AdviceTimerListener::class],
@@ -99,9 +99,9 @@ class TermijnTimerRegistrarTest extends TestCase {
 			}
 		);
 
-		(new TermijnTimerRegistrar())->register(context: $context);
+		(new TermTimerRegistrar())->register(context: $context);
 
-		self::assertSame(expected: ['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermijnTimerFiredListener::class], actual: $registered[0]);
+		self::assertSame(expected: ['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermTimerFiredListener::class], actual: $registered[0]);
 		$last = $registered[(count($registered) - 1)];
 		self::assertSame(expected: ['OCA\OpenRegister\Event\ObjectUpdatedEvent', TermStatusClockListener::class], actual: $last);
 		self::assertNotContains(needle: ['OCA\OpenRegister\Event\ObjectCreatedEvent', TermStatusClockListener::class], haystack: $registered);

@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -196,7 +196,13 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			][$key] ?? $default
 		);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
-			fn (string $class): ?object => ($class === TermijnTimerService::ENGINE_CLASS && $this->engine === true) ? new stdClass() : null
+			function (string $class): ?object {
+				if ($class === TermTimerService::ENGINE_CLASS && $this->engine === true) {
+					return new stdClass();
+				}
+
+				return null;
+			}
 		);
 
 		/** @var IURLGenerator&MockObject $urls */
@@ -205,7 +211,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 
 		$terms = null;
 		if ($withTerms === true) {
-			$terms = $this->createMock(TermijnService::class);
+			$terms = $this->createMock(originalClassName: TermService::class);
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 

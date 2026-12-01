@@ -19,14 +19,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
@@ -72,12 +72,12 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 		bool $definition = true,
 		?LoggerInterface $logger = null,
 	): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null) use ($definition): array {
 				$this->starts[] = $start;
 				if ($definition === false) {
-					throw new NoTermijnDefinitieException(message: 'none');
+					throw new NoTermDefinitionException(message: 'none');
 				}
 
 				return ['id' => 't1'];
@@ -164,7 +164,7 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 				return null;
 			}
 		);
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('createTermijnInstance')->willReturn(['id' => 't1']);
 		$schemaSlugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$schemaSlugs->method('resolveFromPayload')->willReturn('case');

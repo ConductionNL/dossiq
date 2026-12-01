@@ -23,14 +23,14 @@ case.
 - **WHEN** a TermijnInstance is created for a case
 - **THEN** a FlowTimer MUST be armed with a 56 `calendarDays` SLA anchored at the start date
 - **AND** the instance MUST carry the timer uuid as `engineTimerId`
-- @e2e exclude covered by TermijnTimerService unit tests over the engine stub
+- @e2e exclude covered by TermTimerService unit tests over the engine stub
 
 #### Scenario: Completing the term cancels its timers
 
 - **GIVEN** an instance with an armed beslistermijn timer
 - **WHEN** the term is marked completed
 - **THEN** every open timer of the instance MUST be cancelled with a recorded reason
-- @e2e exclude covered by TermijnService unit tests over the engine stub
+- @e2e exclude covered by TermService unit tests over the engine stub
 
 ### Requirement: REQ-TOT-002 — Opschorting maps onto engine suspend and resume
 
@@ -55,7 +55,7 @@ deadline plus C days.
 - **WHEN** the helper timer's rung fires
 - **THEN** a `pause-expired` TermijnGebeurtenis (basis `AWB 4:5`) MUST be recorded
 - **AND** a fire arriving after the instance already resumed MUST be ignored
-- @e2e exclude covered by TermijnTimerFiredListener unit tests
+- @e2e exclude covered by TermTimerFiredListener unit tests
 
 ### Requirement: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data
 
@@ -74,7 +74,7 @@ ignored.
 - **WHEN** the listener handles the event
 - **THEN** threshold 7 MUST be dispatched once and recorded in `notificatiesVerstuurd`
 - **AND** a second fire of the same rung MUST dispatch nothing
-- @e2e exclude covered by TermijnTimerFiredListener unit tests
+- @e2e exclude covered by TermTimerFiredListener unit tests
 
 #### Scenario: The breach rung flips the instance
 
@@ -82,7 +82,7 @@ ignored.
 - **WHEN** the listener handles the event
 - **THEN** the instance status MUST become `exceeded`
 - **AND** an `exceeded` TermijnGebeurtenis MUST be recorded with basis `AWB 4:13`
-- @e2e exclude covered by TermijnTimerFiredListener unit tests
+- @e2e exclude covered by TermTimerFiredListener unit tests
 
 #### Scenario: The handler is told on the rungs the term definition names
 

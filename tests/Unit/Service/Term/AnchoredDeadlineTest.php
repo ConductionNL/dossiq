@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\Term\AnchoredDeadline;
 use PHPUnit\Framework\TestCase;
 
@@ -157,10 +157,10 @@ class AnchoredDeadlineTest extends TestCase {
 	/**
 	 * A term-end roll that moves a Saturday or a Sunday to the Monday after.
 	 *
-	 * @return TermijnTimerServiceInterface The stub.
+	 * @return TermTimerServiceInterface The stub.
 	 */
-	private function weekendRoll(): TermijnTimerServiceInterface {
-		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+	private function weekendRoll(): TermTimerServiceInterface {
+		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
 		$calendar->method('rollTermEndFor')->willReturnCallback(
 			static function (DateTimeImmutable $date, array $definitie = []): DateTimeImmutable {
 				while ((int)$date->format('N') >= 6) {
@@ -225,7 +225,7 @@ class AnchoredDeadlineTest extends TestCase {
 	public function testTheRollIsOptInAndNeedsACalendar(): void {
 		$case = ['properties' => [['name' => 'startdatumOnderneming', 'value' => '2026-12-05']]];
 
-		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
 		$calendar->expects($this->never())->method('rollTermEndFor');
 		$unrolled = (new AnchoredDeadline(calendar: $calendar))->compute(rule: self::WINDOW, case: $case);
 		$this->assertSame(expected: '2026-12-12', actual: $unrolled['deadline']);

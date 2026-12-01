@@ -42,7 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\TermPauseFollowUp;
 use OCA\Dossiq\Listener\Support\TermRungActions;
 use OCA\Dossiq\Listener\Support\TimerFire;
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
-class TermijnTimerFiredListener implements IEventListener {
+class TermTimerFiredListener implements IEventListener {
 	use SearchesObjects;
 
 	/**
@@ -73,7 +73,7 @@ class TermijnTimerFiredListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnServiceInterface $termService Instance lookup, updates and events.
+	 * @param TermServiceInterface $termService Instance lookup, updates and events.
 	 * @param DeadlineEscalationServiceInterface $escalationService Threshold bookkeeping and dispatch.
 	 * @param LoggerInterface $logger Logger.
 	 * @param BackgroundServiceAccount $serviceAccount Who writes when the fire comes
@@ -97,7 +97,7 @@ class TermijnTimerFiredListener implements IEventListener {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly TermijnServiceInterface $termService,
+		private readonly TermServiceInterface $termService,
 		DeadlineEscalationServiceInterface $escalationService,
 		private readonly LoggerInterface $logger,
 		private readonly BackgroundServiceAccount $serviceAccount,

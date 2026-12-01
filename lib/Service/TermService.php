@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq TermijnService.
+ * Dossiq TermService.
  *
  * Server-authoritative service for the AWB termijnbewaking engine. Owns
  * the TermijnInstance lifecycle: create, get, update, complete. Resolves
@@ -35,9 +35,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\Term\TermStarts;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
 use OCA\Dossiq\Service\Term\TermDefinitions;
@@ -52,7 +52,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
-class TermijnService implements TermijnServiceInterface {
+class TermService implements TermServiceInterface {
 
 	/**
 	 * The fields of an event that say who it is told to, and what it tells them.
@@ -87,7 +87,7 @@ class TermijnService implements TermijnServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Settings + ObjectService access.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TermijnTimerService|null $timerService Engine timer mapping (optional while the engine rolls out).
+	 * @param TermTimerService|null $timerService Engine timer mapping (optional while the engine rolls out).
 	 * @param TermEventEntry|null $termEntry The timeline entry a term event writes.
 	 * @param TermDefinitions|null $definitions What a case type's term definitions say, and the end
 	 *        date their duration implies. It took the `roll` parameter's place: counting a term in
@@ -111,7 +111,7 @@ class TermijnService implements TermijnServiceInterface {
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 		private readonly ?TermEventEntry $termEntry = null,
 		?TermDefinitions $definitions = null,
 		?TermInstanceStore $store = null,
@@ -151,7 +151,7 @@ class TermijnService implements TermijnServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws NoTermijnDefinitieException When no TermijnDefinitie matches the zaaktype.
+	 * @throws NoTermDefinitionException When no TermijnDefinitie matches the zaaktype.
 	 * @throws RuntimeException When the instance cannot be persisted.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
@@ -247,7 +247,7 @@ class TermijnService implements TermijnServiceInterface {
 	/**
 	 * Arm the engine timer for a freshly created instance and store its
 	 * uuid as `engineTimerId` (REQ-TOT-001). A missing engine degrades to
-	 * a logged no-op inside {@see TermijnTimerService}; the instance then
+	 * a logged no-op inside {@see TermTimerService}; the instance then
 	 * simply carries no timer until the repair step re-arms it.
 	 *
 	 * @param array<string, mixed> $instance The saved TermijnInstance.

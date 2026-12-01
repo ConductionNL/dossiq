@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
@@ -267,7 +267,7 @@ final class EngineTimerCalls {
 	 * @return object|null The FlowTimerService.
 	 */
 	private function engine(): ?object {
-		return $this->settingsService->getOpenRegisterClass(TermijnTimerServiceInterface::ENGINE_CLASS);
+		return $this->settingsService->getOpenRegisterClass(TermTimerServiceInterface::ENGINE_CLASS);
 	}//end engine()
 
 	/**

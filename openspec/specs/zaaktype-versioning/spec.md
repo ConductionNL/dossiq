@@ -192,7 +192,7 @@ entry for the rebind.
 - **AND** the History tab SHALL show the rebind with the reason and the old type
 
 #### Scenario: The term keeps its start
-@e2e exclude covered by the TermijnService fixture pair in D-2
+@e2e exclude covered by the TermService fixture pair in D-2
 
 - **GIVEN** a 56-day term started 1 June, extended once by 14 days, rebound on 20 June to an 84-day definition
 - **WHEN** the terms are re-armed

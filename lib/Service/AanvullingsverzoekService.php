@@ -103,7 +103,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * There is deliberately NO TermijnService here. Everything this class needs
+	 * There is deliberately NO TermService here. Everything this class needs
 	 * to know about the clock comes back on the instance the act already
 	 * returned, so reaching for the term service again would be a second read
 	 * of a fact it was just handed — and a second chance to disagree with it.
