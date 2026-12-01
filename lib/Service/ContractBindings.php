@@ -464,10 +464,10 @@ use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCA\Dossiq\Kernel\Contracts\WithheldListRecorderInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureAnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
@@ -1283,10 +1283,10 @@ final class ContractBindings {
 		UnmatchedMailIntakeInterface::class => UnmatchedMailIntake::class,
 		UnpaidCaseGateInterface::class => UnpaidCaseGate::class,
 		VaststellingServiceInterface::class => VaststellingService::class,
-		DisclosureAnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
+		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
 		DisclosureDeadlineServiceInterface::class => DisclosureDeadlineService::class,
 		DisclosureDecisionServiceInterface::class => DisclosureDecisionService::class,
-		DisclosureDocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
+		DocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
 		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,
 		WithheldListRecorderInterface::class => WithheldListRecorder::class,
 		DisclosurePublicationServiceInterface::class => OutcomePublisher::class,

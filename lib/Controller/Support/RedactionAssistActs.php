@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\DisclosureAnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -43,13 +43,13 @@ class RedactionAssistActs {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureAnonymisationAssistServiceInterface $anonymisationAssist Assisted redaction-span proposal service.
+	 * @param AnonymisationAssistServiceInterface $anonymisationAssist Assisted redaction-span proposal service.
 	 * @param LoggerInterface                        $logger              Logger.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly DisclosureAnonymisationAssistServiceInterface $anonymisationAssist,
+		private readonly AnonymisationAssistServiceInterface $anonymisationAssist,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

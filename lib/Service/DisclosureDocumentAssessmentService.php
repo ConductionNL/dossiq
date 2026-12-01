@@ -31,7 +31,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCA\Dossiq\Review\OutstandingDocuments;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\Assessment\AssessmentBatchWriter;
@@ -49,7 +49,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
  * @spec openspec/changes/method-decomposition/tasks.md
  */
-class DisclosureDocumentAssessmentService implements DisclosureDocumentAssessmentServiceInterface {
+class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceInterface {
 
 	/**
 	 * The documents of a case that still need a verdict.

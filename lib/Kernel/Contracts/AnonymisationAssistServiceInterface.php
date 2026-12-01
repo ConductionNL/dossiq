@@ -36,7 +36,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DisclosureAnonymisationAssistServiceInterface {
+interface AnonymisationAssistServiceInterface {
 
 	/**
 	 * Propose redaction spans for a document, merging the deterministic

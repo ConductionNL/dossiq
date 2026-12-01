@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Review;
 use OCA\Dossiq\Kernel\Contracts\ReviewSummaryInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDocumentAssessmentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 
 /**
  * Reports a case's documents by relevance and by verdict, and what is still outstanding.
@@ -39,7 +39,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 	 *
 	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param DocumentRelevance $reviews The relevance store.
-	 * @param DisclosureDocumentAssessmentServiceInterface $assessments The verdicts and the outstanding list.
+	 * @param DocumentAssessmentServiceInterface $assessments The verdicts and the outstanding list.
 	 * @param DisclosureCaseDocumentsInterface $caseDocuments Where a case's documents are.
 	 * @param ReviewConfiguration $configuration Whether the case type switches document review on.
 	 *
@@ -48,7 +48,7 @@ class ReviewSummary implements ReviewSummaryInterface {
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly DocumentRelevance $reviews,
-		private readonly DisclosureDocumentAssessmentServiceInterface $assessments,
+		private readonly DocumentAssessmentServiceInterface $assessments,
 		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 		private readonly ReviewConfiguration $configuration,
 	) {

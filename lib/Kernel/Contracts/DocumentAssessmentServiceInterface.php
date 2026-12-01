@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DisclosureDocumentAssessmentServiceInterface {
+interface DocumentAssessmentServiceInterface {
 
 	/**
 	 * Bulk-upsert assessments for a case's documents.
