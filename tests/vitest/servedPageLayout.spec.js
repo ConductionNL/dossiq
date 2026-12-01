@@ -26,7 +26,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	useAppStatus: (app) => ({ enabled: { value: enabledApps.has(app) } }),
 }))
 
-const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchServedPageLayout, isPageLayoutServed, taskPanelOf } = await import('../../src/services/servedPageLayout.js')
+const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchCaseUploadFields, fetchServedPageLayout, isPageLayoutServed, taskPanelOf, uploadFieldsOf } = await import('../../src/services/servedPageLayout.js')
 const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 const TARGET = Object.freeze({ tabsWidget: 'case-panels', host: 'case-work-panel', widget: 'case-tasks' })
@@ -273,5 +273,51 @@ describe('the case page declares the served layout', () => {
 		for (const placement of ['side', 'tab', 'none']) {
 			expect(applyTaskPanel(config, { placement, tabs: [], collapsed: false }, config.servedLayout.taskList)).not.toBe(config)
 		}
+	})
+})
+
+describe('the upload fields buildiq serves (REQ-OBPL-009)', () => {
+	it('reads each field once, by name, with its label, visibility and default', () => {
+		expect(uploadFieldsOf({ uploadFields: [
+			{ field: 'documentType', label: ' Soort ', order: 1, visibility: 'editable' },
+			{ field: 'confidentiality', order: 2, visibility: 'readOnly', default: 'intern' },
+			{ field: 'confidentiality', visibility: 'editable' },
+			{ key: 'title', visibility: 'hidden', default: 'Aanvraag' },
+		] })).toEqual({
+			documentType: { label: 'Soort', visibility: 'editable', default: null },
+			confidentiality: { label: '', visibility: 'readOnly', default: 'intern' },
+			title: { label: '', visibility: 'hidden', default: 'Aanvraag' },
+		})
+	})
+
+	it('keeps a locked or hidden field without a default editable, and reads an unknown visibility as editable', () => {
+		expect(uploadFieldsOf({ uploadFields: [
+			{ field: 'documentType', visibility: 'hidden' },
+			{ field: 'direction', visibility: 'readOnly', default: '' },
+			{ field: 'title', visibility: 'sideways', default: 'X' },
+		] })).toEqual({
+			documentType: { label: '', visibility: 'editable', default: null },
+			direction: { label: '', visibility: 'editable', default: null },
+			title: { label: '', visibility: 'editable', default: 'X' },
+		})
+	})
+
+	it('answers no fields for no layout, no list, or entries without a name', () => {
+		expect(uploadFieldsOf(null)).toEqual({})
+		expect(uploadFieldsOf({ uploadFields: 'documentType' })).toEqual({})
+		expect(uploadFieldsOf({ uploadFields: [null, 'title', { field: '' }, { visibility: 'hidden' }] })).toEqual({})
+	})
+
+	it('asks the leaf on the case for its upload fields', async () => {
+		get.mockReset()
+		get.mockResolvedValue({ data: { items: [{ uploadFields: [{ field: 'confidentiality', visibility: 'readOnly', default: 'intern' }] }] } })
+		await expect(fetchCaseUploadFields('case-1')).resolves.toEqual({ confidentiality: { label: '', visibility: 'readOnly', default: 'intern' } })
+		expect(get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/case-1/integrations/buildiq-page-layout')
+	})
+
+	it('answers no fields when the read fails', async () => {
+		get.mockReset()
+		get.mockRejectedValue(new Error('404'))
+		await expect(fetchCaseUploadFields('case-1')).resolves.toEqual({})
 	})
 })

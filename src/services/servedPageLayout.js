@@ -39,6 +39,7 @@
 import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
@@ -287,4 +288,55 @@ function dossiqTabId(tabs, id) {
 	const tab = tabs.find((entry) => entry && [entry.id, entry.widgetId, entry.label]
 		.some((value) => typeof value === 'string' && value.toLowerCase() === wanted))
 	return tab ? tabIdOf(tab) : null
+}
+
+/** How an upload field is drawn (buildiq REQ-OBPL-009). */
+export const UPLOAD_FIELD_VISIBILITIES = Object.freeze(['editable', 'readOnly', 'hidden'])
+
+/**
+ * The upload fields of a served layout, by field name.
+ *
+ * buildiq serves `uploadFields[]` as `{field, label, order, visibility,
+ * default}` (REQ-OBPL-009; the hand-over note spelled the name `key`, which
+ * is read too). The first entry of a name wins. A `readOnly` or `hidden`
+ * field without a default could never be filled, so it is read as
+ * `editable`: buildiq refuses one on save, and a dialog that kept it locked
+ * could never be submitted.
+ *
+ * @param {object|null} layout The served layout.
+ * @return {Object<string, {label: string, visibility: string, default: (string|Array<string>|null)}>} The fields, empty when the layout declares none.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function uploadFieldsOf(layout) {
+	const declared = Array.isArray(layout?.uploadFields) ? layout.uploadFields : []
+	const fields = {}
+	declared.forEach((entry) => {
+		const name = entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
+		if (typeof name !== 'string' || name === '' || Object.hasOwn(fields, name)) {
+			return
+		}
+		const hasDefault = entry.default !== undefined && entry.default !== null && entry.default !== ''
+		const visibility = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility) ? entry.visibility : 'editable'
+		fields[name] = {
+			label: typeof entry.label === 'string' ? entry.label.trim() : '',
+			visibility: hasDefault || visibility === 'editable' ? visibility : 'editable',
+			default: hasDefault ? entry.default : null,
+		}
+	})
+	return fields
+}
+
+/**
+ * The upload fields buildiq serves for a case, for its document upload dialog.
+ *
+ * @param {string} caseId The case the documents are uploaded to.
+ * @param {string} [leaf] The leaf to ask.
+ * @return {Promise<Object<string, {label: string, visibility: string, default: (string|Array<string>|null)}>>} The fields, empty without buildiq or an answer.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export async function fetchCaseUploadFields(caseId, leaf = PAGE_LAYOUT_LEAF) {
+	const layout = await fetchServedPageLayout({ register: CASE_REGISTER, schema: CASE_SCHEMA, objectId: caseId }, leaf)
+	return uploadFieldsOf(layout)
 }
