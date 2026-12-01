@@ -6623,6 +6623,7 @@ OC.L10N.register(
         "Opdrachtwaarde": "Opdrachtwaarde",
         "Open": "Openen",
         "open": "open",
+        "Open (state)": "Open",
         "Open > 90 dagen": "Open > 90 dagen",
         "Open a case first.": "Open eerst een zaak.",
         "Open a sub-case when the parent changes status.": "Open een deelzaak als de hoofdzaak van status verandert.",
