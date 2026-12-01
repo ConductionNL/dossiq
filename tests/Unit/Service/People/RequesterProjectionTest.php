@@ -199,15 +199,15 @@ class RequesterProjectionTest extends TestCase {
 	}//end testAnUnreadableSetIsSkipped()
 
 	/**
-	 * A requester in neither set projects nothing.
+	 * A requester in none of the sets projects nothing.
 	 *
 	 * @return void
 	 */
 	public function testARequesterInNeitherSetProjectsNothing(): void {
-		$projection = $this->projection(rows: ['brpPerson' => new RuntimeException('down'), 'kvkCompany' => []]);
+		$projection = $this->projection(rows: ['brpPerson' => new RuntimeException('down'), 'kvkCompany' => [], 'unregisteredOrganisation' => []]);
 
 		self::assertSame([], $projection->forRequester(uuid: 'x-1'));
-		self::assertCount(2, $this->objects->calls);
+		self::assertCount(3, $this->objects->calls);
 	}//end testARequesterInNeitherSetProjectsNothing()
 
 	/**
