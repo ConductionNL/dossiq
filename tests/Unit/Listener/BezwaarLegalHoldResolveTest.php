@@ -211,6 +211,6 @@ class BezwaarLegalHoldResolveTest extends TestCase {
 
 		$entity = new ObjectEntity();
 		$entity->setObject(['case' => 'case-1']);
-		(new ObjectionLegalHoldListener($container, $resolver, $logger))->handle(new ObjectCreatedEvent($entity));
+		(new ObjectionLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger))->handle(new ObjectCreatedEvent($entity));
 	}//end created()
 }//end class

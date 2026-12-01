@@ -92,7 +92,11 @@ class ObjectionLegalHoldListenerTest extends TestCase {
 			}
 		);
 
-		return new ObjectionLegalHoldListener($this->createMock(ContainerInterface::class), $resolver, $logger);
+		return new ObjectionLegalHoldListener(
+			container: $this->createMock(originalClassName: ContainerInterface::class),
+			slugResolver: $resolver,
+			logger: $logger
+		);
 	}//end listener()
 
 	/**

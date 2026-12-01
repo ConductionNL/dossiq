@@ -62,9 +62,9 @@ class ImmutabilityListenerRegistrarTest extends TestCase {
 
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 
-		$this->assertContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []));
-		$this->assertContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectDeletingEvent'] ?? []));
-		$this->assertNotContains(DisclosureDeliveredSetGuard::class, ($registered['OCA\OpenRegister\Event\ObjectUpdatedEvent'] ?? []));
+		$this->assertContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []));
+		$this->assertContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectDeletingEvent'] ?? []));
+		$this->assertNotContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatedEvent'] ?? []));
 	}//end testTheDeliveredSetGuardIsRegistered()
 
 	/**

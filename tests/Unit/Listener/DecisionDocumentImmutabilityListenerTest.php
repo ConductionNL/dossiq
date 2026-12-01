@@ -75,9 +75,9 @@ class DecisionDocumentImmutabilityListenerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->listener = new DecisionDocumentImmutabilityListener(
-			$settingsService,
-			new StateMachineService($this->createMock(SettingsService::class), $logger),
-			$logger,
+			settingsService: $settingsService,
+			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger),
+			logger: $logger,
 		);
 	}//end setUp()
 

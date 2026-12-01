@@ -270,7 +270,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 	 */
 	private function listener(object $objectService): ObjectionDecisionListener {
 		$this->settings->method('getObjectService')->willReturn($objectService);
-		return new ObjectionDecisionListener($this->settings, $this->logger);
+		return new ObjectionDecisionListener(settingsService: $this->settings, logger: $this->logger);
 	}//end listener()
 
 	/**
@@ -477,7 +477,7 @@ class ObjectionDecisionListenerTest extends TestCase {
 	 */
 	public function testFailsOpenWithoutAnObjectService(): void {
 		$this->settings->method('getObjectService')->willReturn(null);
-		$listener = new ObjectionDecisionListener($this->settings, $this->logger);
+		$listener = new ObjectionDecisionListener(settingsService: $this->settings, logger: $this->logger);
 
 		$listener->handle($this->event($this->objectionOnProtectedStatus(), ['status' => 'In handling']));
 
