@@ -174,7 +174,7 @@ class BackfillDisclosurePublicationStateTest extends TestCase {
 
 		$this->assertSame(1, $writes);
 		$this->assertSame($writes, $this->store->writes);
-		$this->assertSame(BackfillDisclosurePublicationState::VERSION, $this->config[BackfillDisclosurePublicationState::CONFIG_KEY]);
+		$this->assertSame(expected: BackfillDisclosurePublicationState::VERSION, actual: $this->config[BackfillDisclosurePublicationState::CONFIG_KEY]);
 	}//end testASecondRunChangesNothing()
 
 	/**
@@ -199,7 +199,7 @@ class BackfillDisclosurePublicationStateTest extends TestCase {
 	public function testWithoutOpenRegisterItSkipsAndStaysUnmarked(): void {
 		$this->runStep(withOpenRegister: false);
 
-		$this->assertArrayNotHasKey(BackfillDisclosurePublicationState::CONFIG_KEY, $this->config);
+		$this->assertArrayNotHasKey(key: BackfillDisclosurePublicationState::CONFIG_KEY, array: $this->config);
 		$this->assertNotEmpty(array_filter($this->said, static fn (string $line): bool => str_contains($line, 'skipping')));
 	}//end testWithoutOpenRegisterItSkipsAndStaysUnmarked()
 }//end class

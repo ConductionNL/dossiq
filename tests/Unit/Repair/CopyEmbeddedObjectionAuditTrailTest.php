@@ -178,6 +178,6 @@ class CopyEmbeddedObjectionAuditTrailTest extends TestCase {
 		$this->assertNotFalse($info);
 		$steps = array_map('strval', iterator_to_array($info->{'repair-steps'}->{'post-migration'}->step, false));
 
-		$this->assertContains(CopyEmbeddedObjectionAuditTrail::class, $steps);
+		$this->assertContains(needle: CopyEmbeddedObjectionAuditTrail::class, haystack: $steps);
 	}
 }
