@@ -31,6 +31,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
@@ -118,12 +119,12 @@ final class BrcDecisionDeletionTest extends TestCase {
 	 */
 	private function zgw(array $ruleResult, array &$validated): ZgwServiceInterface {
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static function (mixed ...$args) use ($ruleResult, &$validated): array {
 				$validated[] = $args;
 				return $ruleResult;
 			}
-		);
+		));
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);

@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -194,14 +195,11 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	private function validateCreate(array $body, BioRequest $bio): array {
 		$resource = 'besluitinformatieobjecten';
 
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $resource,
-			action: 'create',
-			body: $body,
-			objectService: $bio->objectService,
-			mappingConfig: $bio->mappingConfig
-		);
+		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
+		$check->objectService = $bio->objectService;
+		$check->mappingConfig = $bio->mappingConfig;
+
+		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
 	}//end validateCreate()
 
 	/**
