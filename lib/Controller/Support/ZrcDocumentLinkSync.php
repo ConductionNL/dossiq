@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -319,13 +320,9 @@ class ZrcDocumentLinkSync {
 	 * @return ZgwSearchScope|null
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
 	 */
 	public function searchScopeOf(?array $mappingConfig): ?ZgwSearchScope {
-		return ZgwSearchScope::fromMapping(mappingConfig: $mappingConfig);
+		return (new ZgwSearchScopes())->ofMapping(mappingConfig: $mappingConfig);
 	}//end searchScopeOf()
 
 	/**

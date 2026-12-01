@@ -31,7 +31,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Repair\RepairHelperFactory;
-use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -123,9 +123,7 @@ class ZgwMappingController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::isSearchable() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function update(string $resourceKey): JSONResponse {
@@ -140,13 +138,13 @@ class ZgwMappingController extends Controller {
 		// own `find()` and `saveObject()` take one. The search path does not.
 		// `buildSearchQuery()` casts the reference to int, so a slug becomes 0
 		// and OpenRegister returns an empty page with no error
-		// ({@see ZgwSearchScope}). Refuse the mapping here rather than let the
+		// ({@see \OCA\Dossiq\Service\Zgw\ZgwSearchScope}). Refuse the mapping here rather than let the
 		// ZGW surface report that the register is empty.
 		// A mapping that names NEITHER field does not read OpenRegister at all
 		// (`applicatie` maps consumers, not objects), so it is left alone.
 		$namesASource = (array_key_exists('sourceRegister', $params) === true
 			|| array_key_exists('sourceSchema', $params) === true);
-		if ($namesASource === true && ZgwSearchScope::isSearchable(mappingConfig: $params) === false) {
+		if ($namesASource === true && (new ZgwSearchScopes())->isSearchable(mappingConfig: $params) === false) {
 			return new JSONResponse(
 				data: [
 					'success' => false,
