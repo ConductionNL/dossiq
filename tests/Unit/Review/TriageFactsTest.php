@@ -24,8 +24,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\DocumentText;
 use OCA\Dossiq\Review\TriageFacts;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Woo\WooCaseDocuments;
 use OCP\Files\IRootFolder;
@@ -35,8 +35,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Review\TriageFacts
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Woo\WooCaseDocuments
  *
  * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002

@@ -46,7 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseDocumentGenerationServiceInterface;
 use OCA\Dossiq\Service\Actions\ActionResult;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;

@@ -26,7 +26,7 @@ use DateTime;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceStore;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;

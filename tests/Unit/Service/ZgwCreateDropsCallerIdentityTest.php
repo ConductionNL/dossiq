@@ -107,7 +107,7 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen');
+		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
 
 		$this->assertCount(expectedCount: 1, haystack: $objects->saved);
 		$this->assertSame(expected: ['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], actual: $objects->saved[0]['object']);

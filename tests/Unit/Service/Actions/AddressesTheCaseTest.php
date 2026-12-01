@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Actions;
 
 use OCA\Dossiq\Service\Actions\AddressesTheCase;
-use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 

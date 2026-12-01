@@ -214,7 +214,7 @@ use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeclaredAccessExceptionsInterface;
-use OCA\Dossiq\Kernel\Contracts\DeelzaakServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadSeedDataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
@@ -473,7 +473,7 @@ use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowTemplateFlowMigratorInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkQueueServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZaakdossierServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwJwtValidatorInterface;
@@ -552,7 +552,7 @@ use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
@@ -783,31 +783,31 @@ use OCA\Dossiq\Service\Transitions\SetStatusHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\SuspendTermHandler;
-use OCA\Dossiq\Service\Vth\LhsMatrixDecisionTableMigrator;
-use OCA\Dossiq\Service\Vth\LhsRecommendationService;
+use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
-use OCA\Dossiq\Service\Zaakdossier\DeclaredAccessExceptions;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionRule;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentApprovalClearance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCaseWriteGuard;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCopier;
-use OCA\Dossiq\Service\Zaakdossier\DocumentIntegrityVerifier;
-use OCA\Dossiq\Service\Zaakdossier\DocumentJoinHoming;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\DocumentWriteGate;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
-use OCA\Dossiq\Service\Zaakdossier\DossierZipExporter;
-use OCA\Dossiq\Service\Zaakdossier\FileDocumentLookup;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\Zaakdossier\LinkedDocumentsReader;
-use OCA\Dossiq\Service\Zaakdossier\MailPartiesReport;
-use OCA\Dossiq\Service\Zaakdossier\RestrictedDocumentReaders;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentApprovalClearance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCopier;
+use OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier;
+use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
+use OCA\Dossiq\Service\CaseDocuments\FileDocumentLookup;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocuments\LinkedDocumentsReader;
+use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync;
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
@@ -1036,7 +1036,7 @@ final class ContractBindings {
 		DecisionLetterInterface::class => DecisionLetter::class,
 		DecisionServiceInterface::class => DecisionService::class,
 		DeclaredAccessExceptionsInterface::class => DeclaredAccessExceptions::class,
-		DeelzaakServiceInterface::class => DeelzaakService::class,
+		SubCaseServiceInterface::class => SubCaseService::class,
 		DemoCaseloadReportInterface::class => DemoCaseloadReport::class,
 		DemoCaseloadSeedDataServiceInterface::class => DemoCaseloadSeedDataService::class,
 		DemoDataServiceInterface::class => DemoDataService::class,
@@ -1294,7 +1294,7 @@ final class ContractBindings {
 		WorkflowDefinitionServiceInterface::class => WorkflowDefinitionService::class,
 		WorkflowLifecycleGuardInterface::class => WorkflowLifecycleGuard::class,
 		WorkflowTemplateFlowMigratorInterface::class => WorkflowTemplateFlowMigrator::class,
-		ZaakdossierServiceInterface::class => ZaakdossierService::class,
+		CaseDocumentsServiceInterface::class => CaseDocumentsService::class,
 		ZgwBusinessRulesServiceInterface::class => ZgwBusinessRulesService::class,
 		ZgwDocumentServiceInterface::class => ZgwDocumentService::class,
 		ZgwJwtValidatorInterface::class => ZgwJwtValidator::class,
