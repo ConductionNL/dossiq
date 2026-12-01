@@ -123,7 +123,7 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstanceWithNoKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, (new TermKind())->ofInstance(['case' => 'c1']));
+		self::assertSame(expected: TermKind::STATUTORY, actual: (new TermKind())->ofInstance(['case' => 'c1']));
 	}//end testAnInstanceWithNoKindReadsAsStatutory()
 
 	/**
@@ -133,8 +133,8 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, (new TermKind())->ofInstance(['kind' => 'something-else']));
-		self::assertFalse((new TermKind())->isKnown('something-else'));
+		self::assertSame(expected: TermKind::STATUTORY, actual: (new TermKind())->ofInstance(['kind' => 'something-else']));
+		self::assertFalse(condition: (new TermKind())->isKnown('something-else'));
 	}//end testAnUnknownKindReadsAsStatutory()
 
 	/**
@@ -199,10 +199,10 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheStatutoryTermIsCitizenVisible(): void {
-		self::assertTrue((new TermKind())->isCitizenVisible(TermKind::STATUTORY));
-		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::PLANNED));
-		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::INTERNAL));
-		self::assertFalse((new TermKind())->isCitizenVisible(TermKind::PHASE));
+		self::assertTrue(condition: (new TermKind())->isCitizenVisible(TermKind::STATUTORY));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::PLANNED));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::INTERNAL));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::PHASE));
 	}//end testOnlyTheStatutoryTermIsCitizenVisible()
 
 	/**
@@ -215,8 +215,8 @@ class TermijnKindTest extends TestCase {
 	 */
 	public function testAnUnknownKindIsShownToTheCitizenAsStatutory(): void {
 		self::assertSame(
-			[['kind' => 'nonsense']],
-			(new TermKind())->citizenVisible([['kind' => TermKind::PHASE], ['kind' => 'nonsense'], ['kind' => TermKind::INTERNAL]])
+			expected: [['kind' => 'nonsense']],
+			actual: (new TermKind())->citizenVisible([['kind' => TermKind::PHASE], ['kind' => 'nonsense'], ['kind' => TermKind::INTERNAL]])
 		);
 	}//end testAnUnknownKindIsShownToTheCitizenAsStatutory()
 
