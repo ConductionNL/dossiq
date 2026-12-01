@@ -36,7 +36,11 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
+<<<<<<<< HEAD:lib/Kernel/Contracts/DisclosureAnonymisationAssistServiceInterface.php
 interface DisclosureAnonymisationAssistServiceInterface {
+========
+interface AnonymisationAssistServiceInterface {
+>>>>>>>> origin/development:lib/Kernel/Contracts/AnonymisationAssistServiceInterface.php
 
 	/**
 	 * Propose redaction spans for a document, merging the deterministic
