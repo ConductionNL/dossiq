@@ -348,7 +348,7 @@ class BeschikkingServiceTest extends TestCase {
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'zaak-2026-wmo-1', 'identifier' => 'ZAAK-2026-1']);
 		$delivery = new DecisionDocumentDelivery(
-			sender: new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
+			sender: new RequesterNoticeSender(email: $this->createMock(originalClassName: TermNoticeSender::class), digitalPost: $post),
 			cases: $cases,
 		);
 
