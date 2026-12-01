@@ -28,10 +28,10 @@ class QuarterPeriodTest extends TestCase {
 		$period = (new QuarterParam())->period(' 2026-Q3 ');
 
 		$this->assertSame([2026, 3], [$period->year, $period->quarter]);
-		$this->assertNull((new QuarterParam())->period('2026-Q5'));
-		$this->assertNull((new QuarterParam())->period('2026Q1'));
-		$this->assertNull((new QuarterParam())->period('Q1-2026'));
-		$this->assertNull((new QuarterParam())->period('2026-q1'));
+		$this->assertNull(actual: (new QuarterParam())->period(param: '2026-Q5'));
+		$this->assertNull(actual: (new QuarterParam())->period(param: '2026Q1'));
+		$this->assertNull(actual: (new QuarterParam())->period(param: 'Q1-2026'));
+		$this->assertNull(actual: (new QuarterParam())->period(param: '2026-q1'));
 	}//end testAQuarterIsReadFromItsParameter()
 
 	public function testWithoutAParameterTheLastFullQuarterIsUsed(): void {
@@ -40,7 +40,7 @@ class QuarterPeriodTest extends TestCase {
 
 		$this->assertSame([2026, 3], [$autumn->year, $autumn->quarter]);
 		$this->assertSame([2025, 4], [$winter->year, $winter->quarter]);
-		$this->assertInstanceOf(QuarterPeriod::class, (new QuarterParam())->period(''));
+		$this->assertInstanceOf(expected: QuarterPeriod::class, actual: (new QuarterParam())->period(param: ''));
 	}//end testWithoutAParameterTheLastFullQuarterIsUsed()
 
 	public function testTheFirstAndLastDayOfEachQuarter(): void {
