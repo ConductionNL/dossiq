@@ -51,13 +51,13 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		$sanne = array_values(array_filter($set['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:sanneverhoeven.uid}}'));
 
 		$this->assertSame(
-			['{{datetime:0 09:30}}', '{{datetime:0 11:00}}', '{{datetime:0 14:00}}', '{{datetime:0 15:30}}'],
-			array_map(static fn (array $row): string => $row['data']['start'], $sanne)
+			expected: ['{{datetime:0 09:30}}', '{{datetime:0 11:00}}', '{{datetime:0 14:00}}', '{{datetime:0 15:30}}'],
+			actual: array_map(static fn (array $row): string => $row['data']['start'], $sanne)
 		);
 		foreach ($set['appointments'] as $row) {
-			$this->assertMatchesRegularExpression('/^\{\{object:(.+)\.id\}\}$/', $row['data']['object']);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{object:(.+)\.id\}\}$/', string: $row['data']['object']);
 			$key = preg_replace('/^\{\{object:(.+)\.id\}\}$/', '$1', $row['data']['object']);
-			$this->assertContains($key, $cases, $row['key'].' is on a case of the set');
+			$this->assertContains(needle: $key, haystack: $cases, message: $row['key'].' is on a case of the set');
 		}
 	}//end testSannesDayHasTheFourAppointmentsOfTheBoard()
 
@@ -70,9 +70,9 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		$cases = array_column($this->set()['objects'], 'data', 'key');
 
 		foreach (['kvk-groenwerk-bv', 'kvk-groenwerk-voortzetting', 'kvk-groenwerk-ubo'] as $key) {
-			$this->assertSame('{{object:bedrijf-groenwerkbv.id}}', $cases[$key]['requester'], $key);
+			$this->assertSame(expected: '{{object:bedrijf-groenwerkbv.id}}', actual: $cases[$key]['requester'], message: $key);
 		}
 
-		$this->assertSame('{{cast:notariskantoor.name}}', $cases['kvk-groenwerk-bv']['initiatorDisplayName']);
+		$this->assertSame(expected: '{{cast:notariskantoor.name}}', actual: $cases['kvk-groenwerk-bv']['initiatorDisplayName']);
 	}//end testTheBvIsTheRequesterOfItsThreeCases()
 }//end class
