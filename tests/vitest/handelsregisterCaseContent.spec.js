@@ -16,12 +16,12 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const pkg = (id) => read(`lib/Settings/packages/${id}/case-type.json`)
-const caseType = (id, identifier) => {
+function caseType (id, identifier) {
 	const all = pkg(id)
 	const row = all.caseType.find((ct) => ct.identifier === identifier)
 	return { row, statuses: all.statusTypes.filter((s) => s.caseType === row.id) }
 }
-const flow = (id, identifier) => {
+function flow (id, identifier) {
 	const row = read(`lib/Settings/packages/${id}/flows/${identifier}.json`)
 	return { steps: JSON.parse(row.steps), transitions: JSON.parse(row.transitions) }
 }
