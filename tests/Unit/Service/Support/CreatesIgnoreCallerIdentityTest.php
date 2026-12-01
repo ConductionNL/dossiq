@@ -277,7 +277,8 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 				userSession: $users,
 				logger: $logger
 			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
-			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
+			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
+				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
 			'tussenrapportage' => (new TussenrapportageService($this->settings, $users, $logger))->createExpected('uitvoering-1', self::FORGED),
 			'bewijsstuk' => (new BewijsstukService($this->settings, $logger))->create(payload: self::FORGED + ['linkedIn' => 'request', 'evidenceType' => 'budget']),
 			'subCase' => (new SubCaseDeriver($this->settings, $logger))->derive(parentCaseUuid: 'parent-1', childData: self::FORGED + ['title' => 'Deelzaak']),
