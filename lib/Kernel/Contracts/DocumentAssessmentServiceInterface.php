@@ -35,11 +35,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-<<<<<<<< HEAD:lib/Kernel/Contracts/DisclosureDocumentAssessmentServiceInterface.php
-interface DisclosureDocumentAssessmentServiceInterface {
-========
 interface DocumentAssessmentServiceInterface {
->>>>>>>> origin/development:lib/Kernel/Contracts/DocumentAssessmentServiceInterface.php
 
 	/**
 	 * Bulk-upsert assessments for a case's documents.
