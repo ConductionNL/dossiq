@@ -204,7 +204,11 @@ class DisclosureGatherAddTest extends TestCase {
 
 			public function addFile(mixed $objectEntity, string $fileName, string $content, bool $share = false, array $tags = [], mixed $registerId = null): object {
 				$fileId = 900 + count($this->caseFiles);
-				$this->caseFiles[$fileId] = $this->test->fileDouble(path: DisclosureGatherAddTest::CASE_DIR . '/' . $fileName, fileId: $fileId, content: $content);
+				$this->caseFiles[$fileId] = $this->test->fileDouble(
+					path: DisclosureGatherAddTest::CASE_DIR . '/' . $fileName,
+					fileId: $fileId,
+					content: $content
+				);
 				return $this->caseFiles[$fileId];
 			}
 
@@ -298,7 +302,7 @@ class DisclosureGatherAddTest extends TestCase {
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->with('pjansen')->willReturn($userFolder);
 
-		$sources = $this->createMock(DisclosureSources::class);
+		$sources = $this->createMock(originalClassName: DisclosureSources::class);
 		$sources->method('fetchMicrosoft365')->willReturnCallback(
 			fn (string $handle, string $userId): ?array => ($this->fetchable[$handle] ?? null)
 		);
@@ -311,14 +315,22 @@ class DisclosureGatherAddTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $this->settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 		$collection = new DisclosureCollection(
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(RecordTemplateReader::class), access: $access),
+			plans: new DisclosureSearchPlans(
+				settingsService: $this->settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $access
+			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);
@@ -343,7 +355,11 @@ class DisclosureGatherAddTest extends TestCase {
 	 * @return CaseMailThreads The placement.
 	 */
 	private function mailThreads(DocumentRecordStore $store): CaseMailThreads {
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $this->settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		return new CaseMailThreads(
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
@@ -397,7 +413,11 @@ class DisclosureGatherAddTest extends TestCase {
 		self::assertSame(['planning-stationsweg.eml'], $this->extraction->parsed);
 
 		// The reader reads it back the way a report does.
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $this->settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 		$mail = (new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $this->settings), caseDocuments: $caseDocuments))
 			->mailOf(caseId: self::CASE_ID, documentId: $results[0]['documentId'], record: $record);
 		self::assertTrue($mail['known']);
@@ -519,7 +539,11 @@ class DisclosureGatherAddTest extends TestCase {
 	private function collection(): DisclosureCollection {
 		$session = $this->createMock(IUserSession::class);
 		$store = new DocumentRecordStore(settingsService: $this->settings);
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $this->createMock(LoggerInterface::class));
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $this->settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 		$access = $this->caseReviewerAccessOver($this->settings);
 
 		return new DisclosureCollection(
@@ -527,7 +551,11 @@ class DisclosureGatherAddTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			store: $store,
 			assessments: new WOODocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(settingsService: $this->settings, templates: $this->createMock(RecordTemplateReader::class), access: $access),
+			plans: new DisclosureSearchPlans(
+				settingsService: $this->settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $access
+			),
 			provenance: new CaseDocumentProvenance(store: $store, caseDocuments: $caseDocuments),
 			access: $access,
 		);

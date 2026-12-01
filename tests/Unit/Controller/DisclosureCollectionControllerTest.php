@@ -197,7 +197,13 @@ class DisclosureCollectionControllerTest extends TestCase {
 				provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),
 				access: $access,
 			),
-			queries: new DisclosureCollectionQueries(settingsService: $settings, rootFolder: $root, sources: $this->createMock(DisclosureSources::class), caseDocuments: $caseDocuments, access: $access),
+			queries: new DisclosureCollectionQueries(
+				settingsService: $settings,
+				rootFolder: $root,
+				sources: $this->createMock(originalClassName: DisclosureSources::class),
+				caseDocuments: $caseDocuments,
+				access: $access
+			),
 			accessGuard: $guard,
 			userSession: $session,
 			l10n: $l10n,

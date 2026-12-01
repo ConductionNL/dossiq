@@ -102,7 +102,7 @@ class MailPartiesReportControllerTest extends TestCase {
 
 		return new MailPartiesReportController(
 			request: $request,
-			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
+			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
 			accessGuard: $guard,
 			partiesReport: $this->report,
 			userSession: $session,

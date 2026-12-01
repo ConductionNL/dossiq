@@ -75,6 +75,11 @@ class DisclosureCollectionReportTest extends TestCase {
 
 	private InMemoryRegister $register;
 
+	/**
+	 * The collection under test.
+	 *
+	 * @var DisclosureCollection
+	 */
 	private DisclosureCollection $collection;
 
 	protected function setUp(): void {
@@ -93,7 +98,11 @@ class DisclosureCollectionReportTest extends TestCase {
 			][$key] ?? $default
 		);
 		$logger = $this->createMock(LoggerInterface::class);
-		$caseDocuments = new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $logger
+		);
 
 		$access = $this->caseReviewerAccessOver($settings);
 		$this->collection = new DisclosureCollection(
@@ -101,7 +110,11 @@ class DisclosureCollectionReportTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			store: new DocumentRecordStore(settingsService: $settings),
 			assessments: new WOODocumentAssessmentService(settingsService: $settings, userSession: $this->createMock(IUserSession::class), logger: $logger, caseDocuments: $caseDocuments),
-			plans: new DisclosureSearchPlans(settingsService: $settings, templates: $this->createMock(RecordTemplateReader::class), access: $access),
+			plans: new DisclosureSearchPlans(
+				settingsService: $settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $access
+			),
 			provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),
 			access: $access,
 		);
