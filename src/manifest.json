@@ -17160,17 +17160,32 @@
 				"headerMeta": "{residence.street} {residence.houseNumber}, {residence.city}"
 			},
 			"_note": "One person, what they have with us, and the two things you do next. The card is read only: `brpPerson` is read from its source and editing it here would write a fourth version of a citizen's data. The cases list filters `case.requester` on this row's uuid exactly, so a case whose requester is a Nextcloud contact rather than a register row does not appear — the gap requester-on-the-case D1 accepts. No menu entry: a detail page spends no navigation budget."
-		},
+		}
+	],
+	"pageInstances": [
 		{
-			"id": "OrganisationDetail",
-			"route": "/organisations/:id",
-			"type": "detail",
-			"title": "Organisation",
-			"config": {
-				"recordLastChange": true,
-				"register": "dossiq",
-				"schema": "kvkCompany",
-				"documentationUrl": "https://dossiq.conduction.nl",
+			"templateRef": "cn:organisation-detail",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"params": {
+				"id": "OrganisationDetail",
+				"route": "/organisations/:id",
+				"title": "Organisation",
+				"identifierField": "kvkNumber",
+				"identifierLabel": "KvK number",
+				"legalFormField": "legalForm",
+				"breadcrumb": {
+					"label": "Organisations",
+					"route": "Organisations"
+				},
+				"headerMeta": {
+					"count": "open",
+					"one": "{count:open} open case",
+					"other": "{count:open} open cases",
+					"zero": ""
+				},
+				"casesList": { "register": "dossiq", "schema": "case", "filter": { "requester": "@objectId" } },
+				"contactPersons": "org-contact-persons",
 				"headerActions": [
 					{
 						"id": "new-case-for-contact",
@@ -17257,197 +17272,11 @@
 						}
 					}
 				],
+				"quickActions": [
+					"log-contact",
+					"new-case-for-contact"
+				],
 				"widgets": [
-						{
-							"id": "org-key-facts",
-							"type": "facts",
-							"title": "Key facts",
-							"icon": "OfficeBuildingOutline",
-							"content": {
-								"columns": 2,
-								"fields": [
-									{
-										"path": "kvkNumber",
-										"label": "KvK number"
-									},
-									{
-										"path": "legalForm",
-										"label": "Legal form"
-									},
-									{
-										"path": "statutoryName",
-										"label": "Statutory name"
-									},
-									{
-										"path": "statutorySeat",
-										"label": "Statutory seat"
-									},
-									{
-										"path": "incorporatedOn",
-										"label": "Incorporated on",
-										"format": "longdate"
-									},
-									{
-										"path": "registeredOn",
-										"label": "Registered on",
-										"format": "longdate"
-									},
-									{
-										"path": "deregisteredOn",
-										"label": "Deregistered on",
-										"format": "longdate"
-									},
-									{
-										"path": "activityCodes",
-										"label": "Activities",
-										"itemTemplate": "{code} {description}"
-									},
-									{
-										"path": "employees",
-										"label": "Employees"
-									},
-									{
-										"path": "financialYearEnd",
-										"label": "Financial year ends"
-									}
-								]
-							},
-							"_note": "Board kvk/DqOnderneming Kerngegevens over the registered-organisation profile; same card as nextcloud-vue cn:organisation-detail."
-						},
-						{
-							"id": "org-establishments",
-							"type": "field-list",
-							"title": "Establishments",
-							"icon": "StoreOutline",
-							"content": {
-								"field": "establishments",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "identifier",
-										"header": "Establishment number",
-										"code": true
-									},
-									{
-										"path": "name",
-										"header": "Name"
-									},
-									{
-										"header": "Visiting address",
-										"template": [
-											"{address.street} {address.houseNumber}, {address.postcode} {address.place}",
-											"{address.street} {address.houseNumber}, {address.place}",
-											"{address.place}"
-										]
-									},
-									{
-										"path": "main",
-										"header": "Kind",
-										"map": {
-											"true": "Main establishment",
-											"false": "Branch"
-										}
-									},
-									{
-										"path": "employees",
-										"header": "People"
-									}
-								],
-								"emptyText": "No establishments registered"
-							}
-						},
-						{
-							"id": "org-officers",
-							"type": "field-list",
-							"title": "Officers",
-							"icon": "AccountTieOutline",
-							"content": {
-								"field": "officers",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "name",
-										"header": "Name",
-										"strong": true
-									},
-									{
-										"path": "role",
-										"header": "Role"
-									},
-									{
-										"path": "authority",
-										"header": "Authority"
-									},
-									{
-										"path": "since",
-										"header": "In office since",
-										"format": "date-long"
-									}
-								],
-								"emptyText": "No officers registered"
-							}
-						},
-						{
-							"id": "org-beneficial-owners",
-							"type": "field-list",
-							"title": "Beneficial owners",
-							"icon": "ShieldAccountOutline",
-							"subtitle": "Restricted: only shown to staff allowed to read it",
-							"visibleWhen": {
-								"field": "beneficialOwners",
-								"op": "notEmpty"
-							},
-							"content": {
-								"field": "beneficialOwners",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "name",
-										"header": "Name",
-										"strong": true
-									},
-									{
-										"path": "natureOfInterest",
-										"header": "Nature of interest"
-									},
-									{
-										"path": "interestBand",
-										"header": "Size"
-									},
-									{
-										"path": "since",
-										"header": "Since",
-										"format": "date-long"
-									}
-								],
-								"emptyText": "No beneficial owners registered"
-							}
-						},
-						{
-							"id": "org-related",
-							"type": "field-list",
-							"title": "Related organisations",
-							"icon": "Link",
-							"visibleWhen": {
-								"field": "relatedOrganisations",
-								"op": "notEmpty"
-							},
-							"content": {
-								"field": "relatedOrganisations",
-								"readOnly": true,
-								"row": {
-									"title": "name",
-									"meta": [
-										"identifier",
-										"relation",
-										"note"
-									]
-								}
-							}
-						},
 					{
 						"id": "contact-card",
 						"type": "facts",
@@ -18002,273 +17831,250 @@
 							}
 						}
 					}
-				],
-				"follow": false,
-				"breadcrumb": {
-					"label": "Organisations",
-					"route": "Organisations"
-				},
-				"quickActions": [
-					"log-contact",
-					"new-case-for-contact"
-				],
-				"sideColumn": [
-					{
-						"id": "side-kvk",
-						"type": "facts",
-						"title": "KvK and address",
-						"content": {
-							"fields": [
-								{
-									"as": "lead",
-									"icon": "OfficeBuildingOutline",
-									"title": [
-										{
-											"path": "kvkNumber",
-											"label": "KvK"
-										}
-									],
-									"subtitle": [
-										"legalForm",
-										{
-											"text": "Trade register"
-										}
-									]
-								},
-								{
-									"as": "text",
-									"parts": [
-										"address.streetName",
-										"address.houseNumber"
-									],
-									"separator": " "
-								},
-								{
-									"as": "text",
-									"parts": [
-										{ "path": "address.postcode", "format": "postcode" },
-										"address.place"
-									],
-									"separator": " ",
-									"joinPrevious": true,
-									"joinSeparator": "\n"
-								}
-							],
-							"link": {
-								"label": "Cases on the map",
-								"icon": "MapMarkerOutline",
-								"route": {
-									"name": "Cases",
-									"query": {
-										"_view": "map",
-										"requester": "@objectId"
-									}
-								}
-							}
-						}
-					},
-					{
-						"id": "side-main-contact",
-						"type": "parties",
-						"title": "Main contact",
-						"_note": "Board DqOrganisation Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
-						"content": {
-							"presentation": "primary",
-							"roleLabels": {
-								"chair": "Chair",
-								"secretary": "Secretary",
-								"treasurer": "Treasurer",
-								"contact": "Contact person"
-							},
-							"labels": {
-								"noPrimary": "No main contact yet"
-							},
-							"link": {
-								"label": "All {total} contact persons",
-								"tab": "org-contact-persons"
-							}
-						}
-					},
-					{
-						"id": "side-open-case",
-						"type": "record-list",
-						"title": "Open cases",
-						"content": {
+				]
+			},
+			"override": {
+				"_note": "The same anatomy as ContactDetail over `kvkCompany`, because a detail page takes one schema and an organisation is not a person. Reached from a case's initiator card, not from the Contacts index: the index lists people until a folder can swap the index's schema (the Contacts page's own note has the measurement). Widget ids repeat ContactDetail's on purpose; they are page-scoped, and `npm run check:manifest` is what says so. Since organisation-register-profile-adoption 2.1 the page is an instance of nextcloud-vue's `cn:organisation-detail`: the register cards (key facts, establishments, officers, beneficial owners, related organisations) come from the template, dossiq's own cards, tabs and side column ride in as parameters and this override. The override removes the template's `org-cases`, `org-history` and `org-panels` (dossiq's `contact-open-cases`, `contact-history` and `contact-panels` stand in their place, with the ids ContactDetail shares) and keeps the header as the dossiq boards draw it: no register-number chip (the side card `side-kvk` names the KvK number) and no legal-status pill (an empty `values` list draws the template's pill for no value).",
+				"config": {
+					"documentationUrl": "https://dossiq.conduction.nl",
+					"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
+					"headerMetaCounts": {
+						"open": {
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
 								"requester": "@objectId",
 								"isFinalStatus": false
-							},
-							"extend": [
-								"caseType",
-								"status"
-							],
-							"sort": {
-								"field": "deadline",
-								"dir": "asc"
-							},
-							"limit": 1,
-							"presentation": "rows",
-							"density": "stacked",
-							"title": "{title}",
-							"meta": {
-								"parts": [
-									"{identifier}",
-									"handler {assignee|user}"
-								]
-							},
-							"pill": {
-								"field": "status.name",
-								"variant": "purple",
-								"colorField": "status.colour"
-							},
-							"trailing": "Term {deadline|date}",
-							"rowRoute": "CaseDetail",
-							"emptyText": "No open cases"
-						}
-					},
-					{
-						"id": "side-open-ticket",
-						"type": "record-list",
-						"title": "Open tickets",
-						"visibleWhen": {
-							"appInstalled": "pipelinq"
-						},
-						"content": {
-							"requiresApp": "pipelinq",
-							"endpointSource": {
-								"url": "/apps/dossiq/api/parties/open-tickets/list",
-								"params": {
-									"key": "@object.masterEntityRef"
-								},
-								"responsePath": "results"
-							},
-							"limit": 1,
-							"presentation": "rows",
-							"density": "stacked",
-							"title": "{title}",
-							"meta": {
-								"parts": [
-									"{reference}",
-									"handler {assigneeName}"
-								]
-							},
-							"pill": {
-								"field": "status",
-								"variant": "purple",
-								"labels": {
-									"new": "New",
-									"in_progress": "In progress",
-									"awaiting_customer": "Awaiting customer",
-									"resolved": "Handled",
-									"closed": "Handled",
-									"completed": "Handled",
-									"converted": "Converted to a case"
-								},
-								"colorMap": {
-									"resolved": "success",
-									"closed": "success",
-									"completed": "success",
-									"converted": "success"
-								}
-							},
-							"trailing": [
-								"Done {resolvedAt|date}",
-								"Term {slaDeadline|date}"
-							],
-							"valueLabels": {
-								"ticketType": {
-									"request": "Request",
-									"complaint": "Complaint"
-								}
-							},
-							"emptyText": "No open tickets"
-						}
-					},
-					"org-related",
-					{
-						"id": "side-history",
-						"type": "facts",
-						"title": "Record history",
-						"content": {
-							"fields": [
-								{
-									"as": "text",
-									"parts": [
-										{
-											"text": "Last changed on"
-										},
-										{
-											"path": "@self.updated",
-											"format": "longdate"
-										},
-										{
-											"path": "_lastChange.userName",
-											"label": "last changed by"
-										}
-									],
-									"separator": " "
-								}
-							],
-							"link": {
-								"label": "View history",
-								"icon": "History",
-								"sidebarTab": "audit"
 							}
 						}
-					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "contact-panels",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 18,
-						"showTitle": false
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
+					},
+					"statusPill": { "values": [] },
+					"headerFields": [],
+					"widgets": [
+						{ "id": "org-cases", "$op": "remove" },
+						{ "id": "org-history", "$op": "remove" },
+						{ "id": "org-panels", "$op": "remove" }
+					],
+					"layout": [
 						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
+							"id": "1",
+							"widgetId": "contact-panels",
+							"gridX": 0,
+							"gridY": 0,
+							"gridWidth": 12,
+							"gridHeight": 18,
+							"showTitle": false
+						}
+					],
+					"sideColumn": [
+						{
+							"id": "side-kvk",
+							"type": "facts",
+							"title": "KvK and address",
+							"content": {
+								"fields": [
+									{
+										"as": "lead",
+										"icon": "OfficeBuildingOutline",
+										"title": [
+											{
+												"path": "kvkNumber",
+												"label": "KvK"
+											}
+										],
+										"subtitle": [
+											"legalForm",
+											{
+												"text": "Trade register"
+											}
+										]
+									},
+									{
+										"as": "text",
+										"parts": [
+											"address.streetName",
+											"address.houseNumber"
+										],
+										"separator": " "
+									},
+									{
+										"as": "text",
+										"parts": [
+											{ "path": "address.postcode", "format": "postcode" },
+											"address.place"
+										],
+										"separator": " ",
+										"joinPrevious": true,
+										"joinSeparator": "\n"
+									}
+								],
+								"link": {
+									"label": "Cases on the map",
+									"icon": "MapMarkerOutline",
+									"route": {
+										"name": "Cases",
+										"query": {
+											"_view": "map",
+											"requester": "@objectId"
+										}
+									}
 								}
-							]
+							}
+						},
+						{
+							"id": "side-main-contact",
+							"type": "parties",
+							"title": "Main contact",
+							"_note": "Board DqOrganisation Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
+							"content": {
+								"presentation": "primary",
+								"roleLabels": {
+									"chair": "Chair",
+									"secretary": "Secretary",
+									"treasurer": "Treasurer",
+									"contact": "Contact person"
+								},
+								"labels": {
+									"noPrimary": "No main contact yet"
+								},
+								"link": {
+									"label": "All {total} contact persons",
+									"tab": "org-contact-persons"
+								}
+							}
+						},
+						{
+							"id": "side-open-case",
+							"type": "record-list",
+							"title": "Open cases",
+							"content": {
+								"register": "dossiq",
+								"schema": "case",
+								"filter": {
+									"requester": "@objectId",
+									"isFinalStatus": false
+								},
+								"extend": [
+									"caseType",
+									"status"
+								],
+								"sort": {
+									"field": "deadline",
+									"dir": "asc"
+								},
+								"limit": 1,
+								"presentation": "rows",
+								"density": "stacked",
+								"title": "{title}",
+								"meta": {
+									"parts": [
+										"{identifier}",
+										"handler {assignee|user}"
+									]
+								},
+								"pill": {
+									"field": "status.name",
+									"variant": "purple",
+									"colorField": "status.colour"
+								},
+								"trailing": "Term {deadline|date}",
+								"rowRoute": "CaseDetail",
+								"emptyText": "No open cases"
+							}
+						},
+						{
+							"id": "side-open-ticket",
+							"type": "record-list",
+							"title": "Open tickets",
+							"visibleWhen": {
+								"appInstalled": "pipelinq"
+							},
+							"content": {
+								"requiresApp": "pipelinq",
+								"endpointSource": {
+									"url": "/apps/dossiq/api/parties/open-tickets/list",
+									"params": {
+										"key": "@object.masterEntityRef"
+									},
+									"responsePath": "results"
+								},
+								"limit": 1,
+								"presentation": "rows",
+								"density": "stacked",
+								"title": "{title}",
+								"meta": {
+									"parts": [
+										"{reference}",
+										"handler {assigneeName}"
+									]
+								},
+								"pill": {
+									"field": "status",
+									"variant": "purple",
+									"labels": {
+										"new": "New",
+										"in_progress": "In progress",
+										"awaiting_customer": "Awaiting customer",
+										"resolved": "Handled",
+										"closed": "Handled",
+										"completed": "Handled",
+										"converted": "Converted to a case"
+									},
+									"colorMap": {
+										"resolved": "success",
+										"closed": "success",
+										"completed": "success",
+										"converted": "success"
+									}
+								},
+								"trailing": [
+									"Done {resolvedAt|date}",
+									"Term {slaDeadline|date}"
+								],
+								"valueLabels": {
+									"ticketType": {
+										"request": "Request",
+										"complaint": "Complaint"
+									}
+								},
+								"emptyText": "No open tickets"
+							}
+						},
+						"org-related",
+						{
+							"id": "side-history",
+							"type": "facts",
+							"title": "Record history",
+							"content": {
+								"fields": [
+									{
+										"as": "text",
+										"parts": [
+											{
+												"text": "Last changed on"
+											},
+											{
+												"path": "@self.updated",
+												"format": "longdate"
+											},
+											{
+												"path": "_lastChange.userName",
+												"label": "last changed by"
+											}
+										],
+										"separator": " "
+									}
+								],
+								"link": {
+									"label": "View history",
+									"icon": "History",
+									"sidebarTab": "audit"
+								}
+							}
 						}
 					]
-				},
-				"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
-				"headerMetaCounts": {
-					"open": {
-						"register": "dossiq",
-						"schema": "case",
-						"filter": {
-							"requester": "@objectId",
-							"isFinalStatus": false
-						}
-					}
-				},
-				"headerMeta": {
-					"count": "open",
-					"one": "{count:open} open case",
-					"other": "{count:open} open cases",
-					"zero": ""
-				},
-				"typePill": {
-					"field": "legalForm",
-					"variant": "teal"
 				}
-			},
-			"_note": "The same anatomy as ContactDetail over `kvkCompany`, because a detail page takes one schema and an organisation is not a person. Reached from a case's initiator card, not from the Contacts index: the index lists people until a folder can swap the index's schema (the Contacts page's own note has the measurement). Widget ids repeat ContactDetail's on purpose; they are page-scoped, and `npm run check:manifest` is what says so."
+			}
 		}
 	],
 	"observability": {
