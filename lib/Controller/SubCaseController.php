@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Dossiq Deelzaak (sub-case) Controller
+ * Dossiq sub-case Controller
  *
- * Thin REST surface in front of {@see DeelzaakService}. Used by the case
+ * Thin REST surface in front of {@see SubCaseService}. Used by the case
  * detail view (parent + sub-case list) and the case list page (badge counts).
  *
  * @category Controller
@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\DeelzaakServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -42,18 +42,18 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/authz-bypass-fixes/spec.md
  */
-class DeelzaakController extends Controller {
+class SubCaseController extends Controller {
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Inbound request.
-	 * @param DeelzaakServiceInterface $deelzaakService Backend service.
+	 * @param SubCaseServiceInterface $subCaseService Backend service.
 	 * @param IUserSession $userSession Current user session.
 	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly DeelzaakServiceInterface $deelzaakService,
+		private readonly SubCaseServiceInterface $subCaseService,
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessGuardInterface $caseAccessGuard,
 	) {
@@ -79,7 +79,7 @@ class DeelzaakController extends Controller {
 
 		return new JSONResponse(
 			[
-				'results' => $this->deelzaakService->listSubCases(parentCaseUuid: $caseId),
+				'results' => $this->subCaseService->listSubCases(parentCaseUuid: $caseId),
 			]
 		);
 	}//end list()
@@ -104,7 +104,7 @@ class DeelzaakController extends Controller {
 			return $refusal;
 		}
 
-		$parent = $this->deelzaakService->getParentCase(childCaseUuid: $caseId);
+		$parent = $this->subCaseService->getParentCase(childCaseUuid: $caseId);
 		if ($parent === null) {
 			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
@@ -143,7 +143,7 @@ class DeelzaakController extends Controller {
 			return new JSONResponse(['message' => 'ids parameter is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(['counts' => $this->deelzaakService->getSubCaseCounts(parentUuids: $ids)]);
+		return new JSONResponse(['counts' => $this->subCaseService->getSubCaseCounts(parentUuids: $ids)]);
 	}//end counts()
 
 	/**
@@ -178,7 +178,7 @@ class DeelzaakController extends Controller {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$result = $this->deelzaakService->validateCreate(
+		$result = $this->subCaseService->validateCreate(
 			parentCaseUuid: $parent,
 			childCaseTypeId: $child,
 		);
@@ -219,7 +219,7 @@ class DeelzaakController extends Controller {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$result = $this->deelzaakService->createSubCase(parentCaseUuid: $parent, childCaseTypeId: $child, childData: $object);
+		$result = $this->subCaseService->createSubCase(parentCaseUuid: $parent, childCaseTypeId: $child, childData: $object);
 
 		return $this->answered(result: $result, okStatus: Http::STATUS_CREATED);
 	}//end create()
@@ -330,7 +330,7 @@ class DeelzaakController extends Controller {
 			return new JSONResponse(['message' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$result = $this->deelzaakService->unlinkSubCases(parentCaseUuid: $caseId);
+		$result = $this->subCaseService->unlinkSubCases(parentCaseUuid: $caseId);
 
 		// A partial unlink is not a success. 207 keeps the body readable to the
 		// existing caller while making the incomplete case distinguishable from
