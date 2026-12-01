@@ -30,10 +30,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
-use OCA\Dossiq\Kernel\Contracts\WooGatherAddInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSearchPlansInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSourcesInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSourcesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -55,24 +55,24 @@ class WooSourcesController extends Controller {
 	 *
 	 * @param string          $appName     The app name.
 	 * @param IRequest        $request     The request.
-	 * @param WooSourcesInterface      $sources     The sources, and integriq's search.
-	 * @param WooGatherAddInterface    $gatherAdd   Adds picks to the case.
+	 * @param DisclosureSourcesInterface      $sources     The sources, and integriq's search.
+	 * @param DisclosureGatherAddInterface    $gatherAdd   Adds picks to the case.
 	 * @param CaseAccessGuardInterface $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession    $userSession The caller.
 	 * @param IL10N           $l10n        Refusal sentences.
-	 * @param WooSearchPlansInterface  $plans       The recorded search plan collection waits for (woo-request-corpus-collection).
-	 * @param WooCollectionQueriesInterface $queries Stores every search as a query someone else can re-run.
+	 * @param DisclosureSearchPlansInterface  $plans       The recorded search plan collection waits for (woo-request-corpus-collection).
+	 * @param DisclosureCollectionQueriesInterface $queries Stores every search as a query someone else can re-run.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly WooSourcesInterface $sources,
-		private readonly WooGatherAddInterface $gatherAdd,
+		private readonly DisclosureSourcesInterface $sources,
+		private readonly DisclosureGatherAddInterface $gatherAdd,
 		private readonly CaseAccessGuardInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
-		private readonly WooSearchPlansInterface $plans,
-		private readonly WooCollectionQueriesInterface $queries,
+		private readonly DisclosureSearchPlansInterface $plans,
+		private readonly DisclosureCollectionQueriesInterface $queries,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -169,7 +169,7 @@ class WooSourcesController extends Controller {
 	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function searchRefusal(WooSourceSearch $search): ?JSONResponse {
-		if ($search->source !== WooSourcesInterface::SOURCE_MICROSOFT365) {
+		if ($search->source !== DisclosureSourcesInterface::SOURCE_MICROSOFT365) {
 			return new JSONResponse(
 				['error' => 'unsupported_source', 'message' => $this->l10n->t('This source is searched through the Nextcloud search, not here.')],
 				Http::STATUS_BAD_REQUEST

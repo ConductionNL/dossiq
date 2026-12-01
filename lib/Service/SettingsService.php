@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Service\Settings\ConfigKeys;
 use OCA\Dossiq\Service\Settings\ConfigurationImport;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -410,8 +410,8 @@ class SettingsService implements SettingsServiceInterface {
 		}
 
 		// Only a save that touches the throughput switch or its readers is checked.
-		if (array_key_exists(WooReportSwitches::THROUGHPUT, $data) === true
-			|| array_key_exists(WooReportSwitches::READERS, $data) === true
+		if (array_key_exists(DisclosureReportSwitches::THROUGHPUT, $data) === true
+			|| array_key_exists(DisclosureReportSwitches::READERS, $data) === true
 		) {
 			$this->wooReportSwitches()->assertSaveAllowed(data: $data);
 		}
@@ -441,7 +441,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
 	private function withCurrentReportKeys(array $data): array {
-		foreach (array_diff_key(WooReportSwitches::LEGACY_KEYS, $data) as $current => $earlier) {
+		foreach (array_diff_key(DisclosureReportSwitches::LEGACY_KEYS, $data) as $current => $earlier) {
 			if (array_key_exists($earlier, $data) === true) {
 				$data[$current] = $data[$earlier];
 			}
@@ -456,12 +456,12 @@ class SettingsService implements SettingsServiceInterface {
 	 * Built here rather than injected so the constructor keeps the shape its
 	 * ~180 injection sites use.
 	 *
-	 * @return WooReportSwitches The switches.
+	 * @return DisclosureReportSwitches The switches.
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
 	 */
-	private function wooReportSwitches(): WooReportSwitches {
-		return new WooReportSwitches(
+	private function wooReportSwitches(): DisclosureReportSwitches {
+		return new DisclosureReportSwitches(
 			appConfig: $this->appConfig,
 			groupManager: $this->container->get(IGroupManager::class),
 		);

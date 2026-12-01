@@ -48,7 +48,7 @@ use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
-use OCA\Dossiq\Woo\WooPublicationSummary;
+use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -132,7 +132,7 @@ final class StatelessReadersTest extends TestCase {
 			MailAddress::class,
 			InboundMessageRow::class,
 			PauseReason::class,
-			WooPublicationSummary::class,
+			DisclosurePublicationSummary::class,
 			ApprovalGateDeclaration::class,
 			ApiPathAliases::class,
 			ConfiguredAdapter::class,

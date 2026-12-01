@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentProvenanceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 
 /**
  * Reads and filters the provenance of the documents on a case.
@@ -53,13 +53,13 @@ class CaseDocumentProvenance implements CaseDocumentProvenanceInterface {
 	 * Constructor.
 	 *
 	 * @param DocumentRecordStore $store         A document's record and its join to the case.
-	 * @param WooCaseDocumentsInterface    $caseDocuments Which documents are on the case.
+	 * @param DisclosureCaseDocumentsInterface    $caseDocuments Which documents are on the case.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentRecordStore $store,
-		private readonly WooCaseDocumentsInterface $caseDocuments,
+		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 	) {
 	}//end __construct()
 

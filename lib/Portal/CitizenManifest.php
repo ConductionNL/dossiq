@@ -191,7 +191,7 @@ class CitizenManifest implements CitizenManifestInterface {
 
 	/**
 	 * Where the two multiple-choice fields get their options. The values are
-	 * the ones `WooRequestForm` accepts and the case keeps; the labels are
+	 * the ones `DisclosureRequestForm` accepts and the case keeps; the labels are
 	 * what the resident reads.
 	 */
 	private const WOO_OPTIONS = [

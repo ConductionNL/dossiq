@@ -45,7 +45,7 @@ use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Tests\Support\FakeFilinq;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
@@ -71,8 +71,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Support\FleetAppId
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
  * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
@@ -193,7 +193,7 @@ class DocumentRedactionServiceTest extends TestCase {
 			),
 			text: new DocumentText(container: $this->extraction(), logger: new NullLogger()),
 			originals: new RedactionOriginal(
-				documents: new WooCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
+				documents: new DisclosureCaseDocuments(settingsService: $settings, rootFolder: $rootFolder, logger: new NullLogger()),
 				zgw: $this->createMock(originalClassName: ZgwDocumentService::class),
 				l10n: new SourceL10n(),
 			),

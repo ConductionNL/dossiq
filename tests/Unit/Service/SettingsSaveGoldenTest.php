@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * Pins the writes and the refusal of SettingsService::updateSettings() per posted body.
  *
  * @covers \OCA\Dossiq\Service\SettingsService
- * @covers \OCA\Dossiq\Woo\WooReportSwitches
+ * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  * @covers \OCA\Dossiq\Service\Settings\RenamedSettingKeys
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Settings\ConfigurationImport

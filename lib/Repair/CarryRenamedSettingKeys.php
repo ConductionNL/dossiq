@@ -13,7 +13,7 @@
  * old key is never deleted, so a rollback still finds its value.
  *
  * IT NEVER THROWS. A repair step that throws aborts the upgrade. A failure is
- * logged; WooReportSwitches still reads the old key while the current one is
+ * logged; DisclosureReportSwitches still reads the old key while the current one is
  * missing.
  *
  * @category Repair
@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -87,7 +87,7 @@ class CarryRenamedSettingKeys implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		$carried = 0;
-		foreach (array_merge(WooReportSwitches::LEGACY_KEYS, MoneyConfigKeys::LEGACY_KEYS) as $current => $legacy) {
+		foreach (array_merge(DisclosureReportSwitches::LEGACY_KEYS, MoneyConfigKeys::LEGACY_KEYS) as $current => $legacy) {
 			try {
 				if ($this->appConfig->hasKey(AppIdentity::APP_ID, $current) === true
 					|| $this->appConfig->hasKey(AppIdentity::APP_ID, $legacy) === false

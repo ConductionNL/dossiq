@@ -40,9 +40,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Woo;
 
+use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
+use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
+use OCA\Dossiq\Disclosure\DisclosureRequestForm;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequesterProperties;
+use OCA\Dossiq\Disclosure\IntakeRegister;
 use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
 use OCA\Dossiq\Service\Intake\CollectionCaseLinks;
 use OCA\Dossiq\Service\Intake\SystemCaseStore;
 use OCP\IURLGenerator;
@@ -54,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
  * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  */
-class WooRequestIntake implements WooRequestIntakeInterface {
+class WooRequestIntake implements DisclosureRequestIntakeInterface {
 
 	/**
 	 * The case object type of a publication from a dossier.
@@ -119,9 +125,9 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 * @param SettingsServiceInterface $settingsService Register, schemas and OpenRegister.
 	 * @param IURLGenerator   $urlGenerator    Makes the publication and case links absolute.
 	 * @param LoggerInterface $logger          Logger.
-	 * @param WooReceivedTerm|null $receivedTerm Reads back the term a received case got. Null
+	 * @param DisclosureReceivedTerm|null $receivedTerm Reads back the term a received case got. Null
 	 *                                           only where receive() is never called.
-	 * @param WooReceivedAnswers|null $receivedAnswers Maps the received answers, and reads when the
+	 * @param DisclosureReceivedAnswers|null $receivedAnswers Maps the received answers, and reads when the
 	 *                                                 requester sent it. Null only where receive()
 	 *                                                 is never called.
 	 * @param SystemCaseStore|null $cases Writes the case as the system and announces it; the
@@ -134,8 +140,8 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly LoggerInterface $logger,
-		private readonly ?WooReceivedTerm $receivedTerm = null,
-		private readonly ?WooReceivedAnswers $receivedAnswers = null,
+		private readonly ?DisclosureReceivedTerm $receivedTerm = null,
+		private readonly ?DisclosureReceivedAnswers $receivedAnswers = null,
 		?SystemCaseStore $cases = null,
 		private readonly ?CollectionLinkQueueInterface $linkQueue = null,
 	) {
@@ -151,7 +157,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array{caseId: string, caseUrl: string, identifier?: string, deadline?: string}
 	 *
-	 * @throws WooRequestRefused When the request is unusable, the dossier belongs to someone else,
+	 * @throws DisclosureRequestRefused When the request is unusable, the dossier belongs to someone else,
 	 *                           or the register or case type is missing.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
@@ -160,7 +166,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
 	public function start(array $request): array {
-		$wooRequest = (new WooRequestForm())->normalise(request: $request);
+		$wooRequest = (new DisclosureRequestForm())->normalise(request: $request);
 		$subjectRef = trim((string)$request['subjectRef']);
 
 		[$objectService, $register] = $this->availableRegister();
@@ -191,7 +197,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array{0: object, 1: string} The object service and the register.
 	 *
-	 * @throws WooRequestRefused When OpenRegister or the dossiq register is missing.
+	 * @throws DisclosureRequestRefused When OpenRegister or the dossiq register is missing.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
 	 */
@@ -199,7 +205,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '') {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'OpenRegister or the dossiq register is missing.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'OpenRegister or the dossiq register is missing.');
 		}
 
 		return [$objectService, $register];
@@ -214,7 +220,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array<string, mixed>|null The dossier.
 	 *
-	 * @throws WooRequestRefused When the dossier does not exist or belongs to someone else.
+	 * @throws DisclosureRequestRefused When the dossier does not exist or belongs to someone else.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-only-the-owners-dossier-starts-a-request-req-wri-003
 	 */
@@ -224,7 +230,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		if ($wooRequest['collectionId'] !== '') {
 			$collection = $this->collections->owned(objectService: $objectService, collectionId: $wooRequest['collectionId'], subjectRef: $subjectRef);
 			if ($collection === null) {
-				throw new WooRequestRefused(WooRequestRefused::NOT_FOUND, 'No such dossier.');
+				throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::NOT_FOUND, detail: 'No such dossier.');
 			}
 		}
 
@@ -348,11 +354,11 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 			$target = new IntakeRegister(objectService: $objectService, register: $register);
 			$caseType = $this->caseType(target: $target);
 			$saved = $this->writeCase(target: $target, filing: ['caseType' => $caseType, 'request' => $request]);
-		} catch (WooRequestRefused $e) {
+		} catch (DisclosureRequestRefused $e) {
 			// An unavailable dependency is `unavailable`; every other refusal is `refused`.
-			$outcome = ([WooRequestRefused::UNAVAILABLE => 'unavailable'][$e->getReason()] ?? 'refused');
+			$outcome = ([DisclosureRequestRefused::UNAVAILABLE => 'unavailable'][$e->getReason()] ?? 'refused');
 
-			return array_merge(WooReceivedAnswers::EMPTY_ANSWER, ['outcome' => $outcome, 'message' => $e->getDetail()]);
+			return array_merge(DisclosureReceivedAnswers::EMPTY_ANSWER, ['outcome' => $outcome, 'message' => $e->getDetail()]);
 		}//end try
 
 		return $this->termAnswer(receivedTerm: $receivedTerm, filed: ['target' => $target, 'caseId' => $saved['id']]);
@@ -367,7 +373,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array{wooRequest: array<string, mixed>, intake: array<string, mixed>} The request to write.
 	 *
-	 * @throws WooRequestRefused When the date reader is unavailable or the answers are refused.
+	 * @throws DisclosureRequestRefused When the date reader is unavailable or the answers are refused.
 	 *
 	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
@@ -375,10 +381,10 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		[$receivedAt, $origin] = [$arrival['receivedAt'], $arrival['origin']];
 		$answersMap = $this->receivedAnswers;
 		if ($answersMap === null) {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'The date reader is not available.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The date reader is not available.');
 		}
 
-		$wooRequest = (new WooRequestForm())->normalise(request: $answersMap->toRequest(answers: $answers, origin: $origin));
+		$wooRequest = (new DisclosureRequestForm())->normalise(request: $answersMap->toRequest(answers: $answers, origin: $origin));
 		$intake = $answersMap->intake(answers: $answers, origin: $origin, receivedAt: $receivedAt);
 
 		return ['wooRequest' => $wooRequest, 'intake' => $intake];
@@ -387,9 +393,9 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	/**
 	 * The object service, register and term engine the case is written with.
 	 *
-	 * @return array{0: object, 1: string, 2: WooReceivedTerm} The object service, register and term engine.
+	 * @return array{0: object, 1: string, 2: DisclosureReceivedTerm} The object service, register and term engine.
 	 *
-	 * @throws WooRequestRefused When OpenRegister, the register or the term engine is unavailable.
+	 * @throws DisclosureRequestRefused When OpenRegister, the register or the term engine is unavailable.
 	 *
 	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
@@ -397,7 +403,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '') {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'OpenRegister or the dossiq register is missing.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'OpenRegister or the dossiq register is missing.');
 		}
 
 		// NO TERM ENGINE, NO CASE. A Woo request without a running
@@ -405,7 +411,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		// it is refused before anything is written (REQ-WTO-002).
 		$receivedTerm = $this->receivedTerm;
 		if ($receivedTerm === null || $receivedTerm->isAvailable() === false) {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'The term engine is not available.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The term engine is not available.');
 		}
 
 		return [$objectService, $register, $receivedTerm];
@@ -419,7 +425,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 * instance's rolled `endDateCurrent`. Anything less answers `not-armed`
 	 * and leaves an internal timeline entry on the case saying why.
 	 *
-	 * @param WooReceivedTerm                               $receivedTerm Reads the term back.
+	 * @param DisclosureReceivedTerm                               $receivedTerm Reads the term back.
 	 * @param array{target: IntakeRegister, caseId: string} $filed        `target` the OpenRegister ObjectService and the dossiq register; `caseId`
 	 *                                                                    the written case.
 	 *
@@ -427,7 +433,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
-	private function termAnswer(WooReceivedTerm $receivedTerm, array $filed): array {
+	private function termAnswer(DisclosureReceivedTerm $receivedTerm, array $filed): array {
 		[$target, $caseId] = [$filed['target'], $filed['caseId']];
 		return $receivedTerm->answer(
 			caseId: $caseId,
@@ -443,12 +449,12 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws WooRequestRefused UNAVAILABLE when it is not there.
+	 * @throws DisclosureRequestRefused UNAVAILABLE when it is not there.
 	 */
 	private function caseType(IntakeRegister $target): array {
 		$caseType = $this->cases->currentCaseType(objectService: $target->objectService, register: $target->register, caseTypeId: self::CASE_TYPE_ID);
 		if ($caseType === null) {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'The Woo request case type is not installed.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The Woo request case type is not installed.');
 		}
 
 		return $caseType;
@@ -489,7 +495,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array{id: string, answer: array<string, string>} The case uuid, and the number and date it carries.
 	 *
-	 * @throws WooRequestRefused UNAVAILABLE when the write fails.
+	 * @throws DisclosureRequestRefused UNAVAILABLE when the write fails.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-filed-for-a-resident-names-who-asked-req-wri-006
 	 */
@@ -506,7 +512,7 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 		// sent is kept. Both, because they answer different questions: what
 		// this case knows about its requester, and what the resident filled in
 		// at the time (site-woo-request-in-steps REQ-SWS-010).
-		$properties = (new WooRequesterProperties(
+		$properties = (new DisclosureRequesterProperties(
 			settingsService: $this->settingsService,
 			logger: $this->logger
 		))->forCaseType(
@@ -590,15 +596,15 @@ class WooRequestIntake implements WooRequestIntakeInterface {
 	 *
 	 * @return array{id: string, answer: array<string, string>}
 	 *
-	 * @throws WooRequestRefused UNAVAILABLE when the write fails.
+	 * @throws DisclosureRequestRefused UNAVAILABLE when the write fails.
 	 */
 	private function writtenCase(?array $written): array {
 		if ($written === null) {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'The case could not be written.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The case could not be written.');
 		}
 
 		if ($written['id'] === '') {
-			throw new WooRequestRefused(WooRequestRefused::UNAVAILABLE, 'The case was written without an id.');
+			throw new DisclosureRequestRefused(reason: DisclosureRequestRefused::UNAVAILABLE, detail: 'The case was written without an id.');
 		}
 
 		return $written;

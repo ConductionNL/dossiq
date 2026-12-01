@@ -28,7 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\EngineTaskGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\ReviewBatchesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Review\Support\ReviewStoreSteps;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
@@ -81,7 +81,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param DocumentRelevance $reviews The reviews the batch is written on.
-	 * @param WooCaseDocumentsInterface $caseDocuments Where a case's documents are.
+	 * @param DisclosureCaseDocumentsInterface $caseDocuments Where a case's documents are.
 	 * @param ReviewConfiguration $configuration The case type's review configuration and each document's depth.
 	 * @param EngineTaskGatewayInterface $tasks The task seam that hands the reviewer the batch.
 	 * @param IUserManager $userManager Whether the reviewer exists.
@@ -95,7 +95,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly DocumentRelevance $reviews,
-		private readonly WooCaseDocumentsInterface $caseDocuments,
+		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 		private readonly ReviewConfiguration $configuration,
 		private readonly EngineTaskGatewayInterface $tasks,
 		private readonly IUserManager $userManager,

@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODecisionService;
 use OCA\Dossiq\Service\WooDecisionSubject;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -181,7 +181,7 @@ class LocalDecisionRecordTest extends TestCase {
 		$this->assertSame(expected: 'Besluit op het Woo-verzoek "Brug"', actual: $saved['description']);
 		$this->assertSame(expected: '2026-11-01', actual: $saved['decisionDate']);
 		$this->assertSame(expected: 'j.dejong', actual: $saved['decidedBy']);
-		$this->assertSame(expected: WooRefusalGrounds::LIST_VERSION, actual: $saved['groundsListVersion']);
+		$this->assertSame(expected: DisclosureRefusalGrounds::LIST_VERSION, actual: $saved['groundsListVersion']);
 		$this->assertArrayNotHasKey(key: 'id', array: $saved);
 		$this->assertSame(expected: 'decision', actual: $options->target->schema);
 		$this->assertSame(expected: 'dossiq', actual: $options->target->register);

@@ -1193,7 +1193,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         rulesets, and the ExcessiveClassComplexity finding is gone over the whole of `lib/` (pdepend cache cleared).
         Characterisation: the existing `DocumentProjectionServiceTest` (a second write refreshes and creates
         nothing, a rename follows and a hand-set title survives, moves between cases), `DocumentJoinHomingTest`,
-        `CaseFolderLockTest`, `CaseFolderNodeListenerTest`, `WooGatherAddTest` and the dossier suite (476), green
+        `CaseFolderLockTest`, `CaseFolderNodeListenerTest`, `DisclosureGatherAddTest` and the dossier suite (476), green
         before and unchanged after.
         Own test: `tests/Unit/Service/Zaakdossier/DocumentDefaultsRecordUpdatesTest` (3).
   - [x] 8bc `Intake/CaseCompleteness` (1: ExcessiveClassComplexity 54 against 50). Reading the completeness items a
@@ -2266,14 +2266,14 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         the controller, before or after. Characterisation, green before and after: `CaseSharingControllerFederationTest`,
         `CaseTransferActingUserTest`, `CaseFederationShareGateGoldenTest`, `FederatedShareCreateGoldenTest` and
         `FederatedShareNeedsConsentTest`. Own test: `tests/Unit/Controller/Support/FederatedTokenCallsTest` (2).
-  - [x] 8em `Woo/WooGatherAdd` (1, unsuppressed: CouplingBetweenObjects 15 against 13). What the caller may read, asked as
+  - [x] 8em `Woo/DisclosureGatherAdd` (1, unsuppressed: CouplingBetweenObjects 15 against 13). What the caller may read, asked as
         the caller (a Nextcloud file by its id through their own user folder, handed over only when it is a readable file;
         whether they may read a given case, never for an empty id), moved to the generic
         `Service/Documents/CallerReadable` (`file()`, `mayReadCase()`; bodies moved unchanged), outside the procedure-named
         tree. What a pick becomes on the case, its provenance, the exclusions and the answer per pick stay. It takes the
         readable in place of the root folder and the access guard, so its constructor goes from nine parameters to eight;
         the container autowires it. Coupling 15 to 13 (readable 4); phpmd: zero findings on both files.
-        Characterisation, green before and after: `WooGatherAddTest` and `WooGatherAddAnswerGoldenTest` (31). Own test:
+        Characterisation, green before and after: `DisclosureGatherAddTest` and `DisclosureGatherAddAnswerGoldenTest` (31). Own test:
         `tests/Unit/Service/Documents/CallerReadableTest` (2).
   - [x] 8en `AppInfo/Application` (1, unsuppressed: CouplingBetweenObjects 20 against 13). The wiring `register()` handed
         to registrars moved to two composites in `AppInfo/Registrar`: `ComponentContractRegistrar` runs the six component
@@ -2379,7 +2379,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         the four files under both rulesets.
         Characterisation, green before and after: `WOODecisionServiceTest` (all of it, including the raise, the refused
         raise, the missing seam, the forged id and the readable summary), `WooWritesMatchTheRealSchemasTest`,
-        `WooPublicationSummaryTest` and the assessment controller suites. Own tests:
+        `DisclosurePublicationSummaryTest` and the assessment controller suites. Own tests:
         `tests/Unit/Service/DecisionDocument/DecisionRaiserTest` (3) and `LocalDecisionRecordTest` (3), and the label in
         `WooDecisionSubjectTest`; saving the besluit without its label turns `LocalDecisionRecordTest` and
         `WOODecisionServiceTest` red (checked). The besluit write moved, so its `ALLOWED_DECISION_WRITERS` entry in
@@ -2422,17 +2422,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         itself turns `TermTimerConfigsTest` and `TermTimerServiceTest` red (checked). The swallowing catch of `arm()`
         moved, so its entry in `tests/Unit/Architecture/catch-return-null.allowlist.json` moved with it, reason kept; the
         ceiling is unchanged.
-  - [x] 8ew `Woo/WooContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
+  - [x] 8ew `Woo/DisclosureContractRegistrar` (1, unsuppressed: CouplingBetweenObjects 28 against 13). The contracts for
         gathering a request's documents (the documents on the case, the collection, its recorded queries, adding what was
         found, the search plan and the sources) moved to `AppInfo/Registrar/DocumentCollectionContractRegistrar`, and those
         for delivering them (writing and verifying the delivered set, the recorded delivery, the answers received,
         returning a source's collection) to `AppInfo/Registrar/DocumentDeliveryContractRegistrar`; the component's own
         registrar keeps the intake and the two reports. `ComponentContractRegistrar` runs the two after the Woo registrar,
         so `Application` is unchanged and the same fourteen aliases are bound; the order of registration changes, which a
-        container alias does not depend on. The two live in the composition root, not under `lib/Woo/`, so the component
+        container alias does not depend on. The two live in the composition root, not under `lib/Disclosure/`, so the component
         does not call back into AppInfo and gate-119's count of procedure-named files does not grow. Coupling 28 to 7
         (collection 13, delivery 10, the composite 7 to 9); phpmd: zero findings on the four files under both rulesets.
-        `tests/Unit/Woo/WooContractRegistrarTest` pins each registrar's aliases in order and that each target implements
+        `tests/Unit/Disclosure/DisclosureContractRegistrarTest` pins each registrar's aliases in order and that each target implements
         its contract (4); `WiringRegistrarTest` holds the composite to all eight; dropping the delivery call from the
         composite turns it red (checked).
   - [x] 8ex `Controller/DrcController` (1, unsuppressed: CouplingBetweenObjects 23 against 13). Built in two steps, 23 to 14 to 13.
@@ -2771,7 +2771,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `createFromFormat()` calls become `date_create_immutable_from_format()`, its function form with the same
         answers (false for a value the format does not read), so a `Date` header reads exactly as before. phpmd: zero
         findings on the class under both rulesets. Green before and after: `MessageThreadReaderTest` (the UTC date and the
-        unreadable one), `CaseMailThreadsTest` and `WooGatherAddTest` (32 tests).
+        unreadable one), `CaseMailThreadsTest` and `DisclosureGatherAddTest` (32 tests).
   - [x] 8fu `composer phpstan` was red on development with one finding, `function.alreadyNarrowedType` on the
         `method_exists($options, 'withWooCase')` guard in `FilinqRedactionClient::anonymizeOptions()`: phpstan reads the
         filinq stub, which has the method, so it calls the guard always true, while a filinq from before four eyes has
@@ -3474,7 +3474,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         (2); `StatelessReadersTest` holds both to no static method.
   - [x] 8sr1 Three more stateless readers are instances and the indeterminate refusal is built with `new` (9 StaticAccess
         suppressions: 7 class-level, 2 method-level). `Pause/PauseReason` (`normalise()`, `chases()`),
-        `Woo/WooPublicationSummary::forTitle()` and `CaseType/ApprovalGateDeclaration` (`declaredOn()`, `gateFor()`,
+        `Woo/DisclosurePublicationSummary::forTitle()` and `CaseType/ApprovalGateDeclaration` (`declaredOn()`, `gateFor()`,
         `referenceFor()`, `withReference()`) lose their static methods and their private constructors; every caller
         writes `(new X())->...`, as in 8gv, so no class gains a dependency. `RefusedException::indeterminate()` is gone:
         its four callers write `new RefusedException(..., status: RefusedException::STATUS_INDETERMINATE)`, as

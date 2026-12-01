@@ -30,7 +30,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
 use OCA\Dossiq\Review\DisclosureAssessmentValidator;
 use OCA\Dossiq\Service\AssessmentBatchTarget;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -60,7 +60,7 @@ final class AssessmentBatchWriter {
 	 *
 	 * @param AssessmentRecords               $records        Where the assessments are stored and who may change them.
 	 * @param LoggerInterface                 $logger         Logger.
-	 * @param WooRefusalGrounds               $refusalGrounds The settled list a cited ground is checked against.
+	 * @param DisclosureRefusalGrounds               $refusalGrounds The settled list a cited ground is checked against.
 	 * @param DocumentRelevanceInterface|null $reviews        Each document's relevance and pages seen; null skips both.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
@@ -68,7 +68,7 @@ final class AssessmentBatchWriter {
 	public function __construct(
 		private readonly AssessmentRecords $records,
 		private readonly LoggerInterface $logger,
-		WooRefusalGrounds $refusalGrounds,
+		DisclosureRefusalGrounds $refusalGrounds,
 		private readonly ?DocumentRelevanceInterface $reviews = null,
 	) {
 		$this->validator = new DisclosureAssessmentValidator(refusalGrounds: $refusalGrounds);
@@ -163,7 +163,7 @@ final class AssessmentBatchWriter {
 		}
 
 		$assessment['caseRef'] = $caseId;
-		$assessment['groundsListVersion'] = WooRefusalGrounds::LIST_VERSION;
+		$assessment['groundsListVersion'] = DisclosureRefusalGrounds::LIST_VERSION;
 		$assessment['assessedBy'] = $target->userId;
 		$assessment['assessedAt'] = date('Y-m-d\TH:i:s');
 

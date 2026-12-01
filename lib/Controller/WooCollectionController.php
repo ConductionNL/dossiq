@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSearchPlansInterface;
-use OCA\Dossiq\Woo\WooCorpusRefused;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
+use OCA\Dossiq\Disclosure\DisclosureCorpusRefused;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -55,9 +55,9 @@ class WooCollectionController extends Controller {
 	 *
 	 * @param string               $appName     The app name.
 	 * @param IRequest             $request     The request.
-	 * @param WooSearchPlansInterface       $plans       The search plan.
-	 * @param WooCollectionInterface        $collection  The report and the exclusions.
-	 * @param WooCollectionQueriesInterface $queries     The stored queries.
+	 * @param DisclosureSearchPlansInterface       $plans       The search plan.
+	 * @param DisclosureCollectionInterface        $collection  The report and the exclusions.
+	 * @param DisclosureCollectionQueriesInterface $queries     The stored queries.
 	 * @param CaseAccessGuardInterface      $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession         $userSession The caller.
 	 * @param IL10N                $l10n        Refusal sentences.
@@ -65,9 +65,9 @@ class WooCollectionController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly WooSearchPlansInterface $plans,
-		private readonly WooCollectionInterface $collection,
-		private readonly WooCollectionQueriesInterface $queries,
+		private readonly DisclosureSearchPlansInterface $plans,
+		private readonly DisclosureCollectionInterface $collection,
+		private readonly DisclosureCollectionQueriesInterface $queries,
 		private readonly CaseAccessGuardInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
@@ -278,7 +278,7 @@ class WooCollectionController extends Controller {
 	private function attempt(callable $step, IUser $user): JSONResponse {
 		try {
 			return $step($user);
-		} catch (WooCorpusRefused $refused) {
+		} catch (DisclosureCorpusRefused $refused) {
 			$reason = $refused->getMessage();
 			return new JSONResponse(['error' => $reason, 'message' => $this->sentence(reason: $reason)], $refused->getStatus());
 		} catch (RuntimeException $e) {

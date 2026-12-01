@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\WOOAnonymisationAssistService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
 use OCA\Dossiq\Service\ZgwDocumentService;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -100,7 +100,7 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 			$this->double(WOOAnonymisationAssistService::class, ['spansFor']),
 			$this->double(DocumentText::class, ['extracted']),
 			new RedactionOriginal(
-				documents: $this->double(class: WooCaseDocuments::class, methods: ['meta']),
+				documents: $this->double(class: DisclosureCaseDocuments::class, methods: ['meta']),
 				zgw: $this->double(class: ZgwDocumentService::class, methods: ['getFileId']),
 				l10n: $l10n
 			),

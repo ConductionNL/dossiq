@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Review;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentDraftsInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
 /**
@@ -48,13 +48,13 @@ class OutstandingDocuments {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface        $settingsService The register and the document, assessment and exclusion schemas.
-	 * @param WooCaseDocumentsInterface|null  $caseDocuments   Where a case's documents are: its informatieobjecten.
+	 * @param DisclosureCaseDocumentsInterface|null  $caseDocuments   Where a case's documents are: its informatieobjecten.
 	 * @param DocumentRelevanceInterface|null $reviews         Each document's relevance; null keeps every document needing a verdict.
 	 * @param CaseDocumentDraftsInterface|null $drafts         The document types the case type drafts itself; null reviews every document.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly ?WooCaseDocumentsInterface $caseDocuments = null,
+		private readonly ?DisclosureCaseDocumentsInterface $caseDocuments = null,
 		private readonly ?DocumentRelevanceInterface $reviews = null,
 		private readonly ?CaseDocumentDraftsInterface $drafts = null,
 	) {

@@ -41,7 +41,7 @@ instance. No schema of the seven SHALL grant read without `scope` `private`. Ope
 schema block as the ceiling of a grant, so a reviewer named by a batch reads it only as a member of
 `dossiq-medewerkers`.
 
-`OCA\Dossiq\Woo\WooAssessmentAccess::reconcile(string $caseId): array` SHALL also make the grants
+`OCA\Dossiq\Disclosure\WooAssessmentAccess::reconcile(string $caseId): array` SHALL also make the grants
 on every record of the seven that names the case equal this table, with owning group
 `dossiq-coordinators` on each, and SHALL revoke every user grant it did not just compute:
 

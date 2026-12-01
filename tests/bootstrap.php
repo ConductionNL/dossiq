@@ -487,7 +487,7 @@ if (class_exists('\\OCA\\Decidiq\\Event\\MeetingRequestedEvent') === false) {
 // SourceRequestedEvent rides it too (webhook-steps-through-integriq): the
 // retired webhook translation asks integriq for a Source by name.
 // DocumentSearchRequestedEvent and DocumentFetchRequestedEvent ride it too
-// (woo-requests-gather-documents-from-sources): WooSources searches and fetches
+// (woo-requests-gather-documents-from-sources): DisclosureSources searches and fetches
 // integriq's Microsoft 365 connection by name.
 // The three StUF-ZDS events ride it too (stuf onto integriq, decision 193):
 // StufIntegriqBridge sends outbound StUF by name.

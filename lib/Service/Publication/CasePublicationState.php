@@ -10,7 +10,7 @@
  * OutcomePublisher so the publication flow reads on its own.
  *
  * @category Woo
- * @package  OCA\Dossiq\Woo
+ * @package  OCA\Dossiq\Disclosure
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

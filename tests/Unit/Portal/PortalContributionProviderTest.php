@@ -41,8 +41,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
- * @uses   \OCA\Dossiq\Woo\WooRequestForm
- * @uses   \OCA\Dossiq\Woo\WooRequestRefused
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 class PortalContributionProviderTest extends TestCase {
 	/**
@@ -364,14 +364,14 @@ class PortalContributionProviderTest extends TestCase {
 
 			$this->assertSame('choices', ($action['fieldConfigs']['documentSoorten']['widget'] ?? null), $id);
 			$this->assertSame(
-				\OCA\Dossiq\Woo\WooRequestForm::DOCUMENT_KINDS,
+				\OCA\Dossiq\Disclosure\DisclosureRequestForm::DOCUMENT_KINDS,
 				array_column($action['optionsProviders']['documentSoorten']['options'], 'value'),
 				$id . ': every choice is a kind the route keeps'
 			);
 			$this->assertSame('large', ($action['fieldConfigs']['toelichting']['size'] ?? null), $id);
 		}
 
-		$form = new \OCA\Dossiq\Woo\WooRequestForm();
+		$form = new \OCA\Dossiq\Disclosure\DisclosureRequestForm();
 		$base = ['subjectRef' => 'bsn-1', 'origin' => 'portal', 'onderwerp' => 'Fietspad'];
 		$kept = $form->normalise(
 			request: $base + [
@@ -395,7 +395,7 @@ class PortalContributionProviderTest extends TestCase {
 			try {
 				$form->normalise(request: $base + $answers);
 				$this->fail($field . ': an invalid answer must be refused');
-			} catch (\OCA\Dossiq\Woo\WooRequestRefused $refused) {
+			} catch (\OCA\Dossiq\Disclosure\DisclosureRequestRefused $refused) {
 				$this->assertSame($field, $refused->getField(), 'the refusal names the field');
 			}
 		}
@@ -447,7 +447,7 @@ class PortalContributionProviderTest extends TestCase {
 				$id . ': Dutch words over the stored values'
 			);
 			$this->assertSame(
-				\OCA\Dossiq\Woo\WooRequestForm::REQUESTER_KINDS,
+				\OCA\Dossiq\Disclosure\DisclosureRequestForm::REQUESTER_KINDS,
 				array_column($options, 'value'),
 				$id . ': every choice is a value the route keeps'
 			);
@@ -781,7 +781,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * A change rule on `wooPublicationUrl` made portaliq write its generic
 	 * "<case> is bijgewerkt" for the publish. dossiq now writes the message
-	 * (WooDecisionNotice) and only declares the key, so portaliq sends the
+	 * (DisclosureDecisionNotice) and only declares the key, so portaliq sends the
 	 * e-mail for it and writes nothing of its own.
 	 *
 	 * @dataProvider residentAudienceProvider

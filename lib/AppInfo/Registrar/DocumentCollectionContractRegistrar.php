@@ -19,18 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\AppInfo\Registrar;
 
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCollectionQueriesInterface;
-use OCA\Dossiq\Kernel\Contracts\WooGatherAddInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSearchPlansInterface;
-use OCA\Dossiq\Kernel\Contracts\WooSourcesInterface;
-use OCA\Dossiq\Woo\WooCaseDocuments;
-use OCA\Dossiq\Woo\WooCollection;
-use OCA\Dossiq\Woo\WooCollectionQueries;
-use OCA\Dossiq\Woo\WooGatherAdd;
-use OCA\Dossiq\Woo\WooSearchPlans;
-use OCA\Dossiq\Woo\WooSources;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSourcesInterface;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCollection;
+use OCA\Dossiq\Disclosure\DisclosureCollectionQueries;
+use OCA\Dossiq\Disclosure\DisclosureGatherAdd;
+use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
+use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -58,11 +58,11 @@ class DocumentCollectionContractRegistrar {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(WooCaseDocumentsInterface::class, WooCaseDocuments::class);
-		$context->registerServiceAlias(WooCollectionInterface::class, WooCollection::class);
-		$context->registerServiceAlias(WooCollectionQueriesInterface::class, WooCollectionQueries::class);
-		$context->registerServiceAlias(WooGatherAddInterface::class, WooGatherAdd::class);
-		$context->registerServiceAlias(WooSearchPlansInterface::class, WooSearchPlans::class);
-		$context->registerServiceAlias(WooSourcesInterface::class, WooSources::class);
+		$context->registerServiceAlias(DisclosureCaseDocumentsInterface::class, DisclosureCaseDocuments::class);
+		$context->registerServiceAlias(DisclosureCollectionInterface::class, DisclosureCollection::class);
+		$context->registerServiceAlias(DisclosureCollectionQueriesInterface::class, DisclosureCollectionQueries::class);
+		$context->registerServiceAlias(DisclosureGatherAddInterface::class, DisclosureGatherAdd::class);
+		$context->registerServiceAlias(DisclosureSearchPlansInterface::class, DisclosureSearchPlans::class);
+		$context->registerServiceAlias(DisclosureSourcesInterface::class, DisclosureSources::class);
 	}//end register()
 }//end class

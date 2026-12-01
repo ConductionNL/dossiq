@@ -16,11 +16,11 @@
  * and never undoes a publish.
  *
  * The decision also comes back to the resident who asked: on the first
- * publish {@see self::tellTheResident()} has WooDecisionNotice write them a
+ * publish {@see self::tellTheResident()} has DisclosureDecisionNotice write them a
  * message that says the decision is published and links to it.
  *
  * @category Woo
- * @package  OCA\Dossiq\Woo
+ * @package  OCA\Dossiq\Disclosure
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Service\Publication;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Woo\WooDecisionNotice;
+use OCA\Dossiq\Disclosure\DisclosureDecisionNotice;
 use OCA\Dossiq\Service\Support\UnscopedObjectReader;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -77,14 +77,14 @@ class SourceCollectionReturn implements WooDossierReturnInterface {
 	 * @param SettingsServiceInterface           $settingsService Where OpenRegister and the collection schema are.
 	 * @param ISecureRandom             $random          Makes the item id.
 	 * @param LoggerInterface           $logger          Logger.
-	 * @param WooDecisionNotice|null    $decisionNotice  Tells the resident the decision is published.
+	 * @param DisclosureDecisionNotice|null    $decisionNotice  Tells the resident the decision is published.
 	 * @param UnscopedObjectReader|null $reader          Reads unscoped; a fresh one when null.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly ISecureRandom $random,
 		private readonly LoggerInterface $logger,
-		private readonly ?WooDecisionNotice $decisionNotice = null,
+		private readonly ?DisclosureDecisionNotice $decisionNotice = null,
 		?UnscopedObjectReader $reader = null,
 	) {
 		$this->reader = ($reader ?? new UnscopedObjectReader());

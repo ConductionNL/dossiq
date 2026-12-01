@@ -58,14 +58,14 @@ scope on every case it counts; a case that is gone has no entry and its assessme
 - **THEN** it SHALL answer 403
 
 #### Scenario: Every read is recorded
-@e2e exclude the audit row is OpenRegister's audit trail, which no page shows; WooReportReadLogTest and WooReportControllerTest::testAReadIsAudited cover it, and the 25 Nov 2026 live pass read the entry back
+@e2e exclude the audit row is OpenRegister's audit trail, which no page shows; DisclosureReportReadLogTest and WooReportControllerTest::testAReadIsAudited cover it, and the 25 Nov 2026 live pass read the entry back
 
 - **GIVEN** a reader reads the report
 - **WHEN** the audit trail is read
 - **THEN** it SHALL hold that reader, the time and the case or period read
 
 #### Scenario: A review row whose case is gone is left out
-@e2e exclude a destroyed case cannot be staged on the report page without destroying seeded data; WooReportReadLogTest::testAGoneCaseGetsNoEntryAndIsNamedBack, RecordedReportReadTest::testAGoneCaseIsLeftOutOfTheReport and WooThroughputReportTest::testTheAssessmentsOfAGoneCaseAreLeftOut cover it (decision of 30 Nov 2026, option a)
+@e2e exclude a destroyed case cannot be staged on the report page without destroying seeded data; DisclosureReportReadLogTest::testAGoneCaseGetsNoEntryAndIsNamedBack, RecordedReportReadTest::testAGoneCaseIsLeftOutOfTheReport and DisclosureThroughputReportTest::testTheAssessmentsOfAGoneCaseAreLeftOut cover it (decision of 30 Nov 2026, option a)
 
 - **GIVEN** a period with assessments on two Woo cases, one of which is gone (destroyed after its retention, or removed)
 - **WHEN** a member of the reader group reads the report for that period
@@ -82,7 +82,7 @@ headers cannot be read SHALL be added with `provenance.mail.unreadable: true`, a
 under `unreadable` in the report rather than left out.
 
 #### Scenario: An eml keeps its sender and recipients
-@e2e exclude parsing happens in the gather add over bytes from a source; WooGatherAddTest::testAnEmlKeepsItsSenderAndRecipients runs it over a real .eml fixture, and the e2e reads the stored fields through the parties report
+@e2e exclude parsing happens in the gather add over bytes from a source; DisclosureGatherAddTest::testAnEmlKeepsItsSenderAndRecipients runs it over a real .eml fixture, and the e2e reads the stored fields through the parties report
 
 - **GIVEN** an `.eml` from `a.jansen@gemeente.nl` to `b@aannemer.nl` and cc `c@gemeente.nl`
 - **WHEN** it is added to a Woo case

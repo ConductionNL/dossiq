@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Publication;
 use OCA\Dossiq\Service\Publication\SourceCollectionReturn;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooDecisionNotice;
+use OCA\Dossiq\Disclosure\DisclosureDecisionNotice;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -255,7 +255,7 @@ class SourceCollectionReturnTest extends TestCase {
 	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
 	public function testOnlyTheFirstPublishTellsTheResident(): void {
-		$notice = $this->createMock(WooDecisionNotice::class);
+		$notice = $this->createMock(originalClassName: DisclosureDecisionNotice::class);
 		$notice->expects(self::once())->method('tell')->with($this->case(), 'case-1', 'pub-new')->willReturn(true);
 		$settings = $this->createMock(SettingsService::class);
 		$return = new SourceCollectionReturn(

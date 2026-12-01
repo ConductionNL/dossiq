@@ -7,7 +7,7 @@
  *     php tools/refusal-grounds-snapshot.php --check   (composer check:refusal-grounds-snapshot)
  *
  * The snapshot is the seeded active list in the shape of
- * WooRefusalGrounds::list(), for filinq and opencatalogi to vendor as the
+ * DisclosureRefusalGrounds::list(), for filinq and opencatalogi to vendor as the
  * fallback when dossiq is absent (woo-refusal-grounds-list, REQ-WRG-008, D-4).
  * The check fails and names every ground that differs from the seed.
  *

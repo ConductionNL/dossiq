@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 use OCA\Dossiq\Repair\MapWooRefusalGroundCodes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -69,12 +69,12 @@ class MapWooRefusalGroundCodesEdgesTest extends TestCase {
 	 * Build the step.
 	 *
 	 * @param array<string, string> $config  Dossiq config values.
-	 * @param WooRefusalGrounds     $grounds The settled list.
+	 * @param DisclosureRefusalGrounds     $grounds The settled list.
 	 * @param LoggerInterface|null  $logger  The logger.
 	 *
 	 * @return MapWooRefusalGroundCodes The step.
 	 */
-	private function step(array $config, WooRefusalGrounds $grounds, ?LoggerInterface $logger = null): MapWooRefusalGroundCodes {
+	private function step(array $config, DisclosureRefusalGrounds $grounds, ?LoggerInterface $logger = null): MapWooRefusalGroundCodes {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -93,10 +93,10 @@ class MapWooRefusalGroundCodesEdgesTest extends TestCase {
 	 *
 	 * @param array<int, string> $codes The codes.
 	 *
-	 * @return WooRefusalGrounds The list.
+	 * @return DisclosureRefusalGrounds The list.
 	 */
-	private function grounds(array $codes): WooRefusalGrounds {
-		$grounds = $this->createMock(originalClassName: WooRefusalGrounds::class);
+	private function grounds(array $codes): DisclosureRefusalGrounds {
+		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
 		$grounds->method('listWithRetired')->willReturn(
 			array_map(static fn (string $code): array => ['code' => $code], $codes)
 		);
@@ -131,7 +131,7 @@ class MapWooRefusalGroundCodesEdgesTest extends TestCase {
 	 */
 	public function testAnUnreadableSettledListSkipsTheMapping(): void {
 		$this->store->seed(schema: 'decision', uuid: 'd-1', row: ['refusalGrounds' => ['5.1.2e']]);
-		$grounds = $this->createMock(originalClassName: WooRefusalGrounds::class);
+		$grounds = $this->createMock(originalClassName: DisclosureRefusalGrounds::class);
 		$grounds->method('listWithRetired')->willThrowException(new RuntimeException('no ground schema'));
 
 		$this->runStep(step: $this->step(config: ['register' => 'dossiq', 'decision_schema' => 'decision'], grounds: $grounds));

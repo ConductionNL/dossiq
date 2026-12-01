@@ -55,7 +55,7 @@ retire.
 - **THEN** it SHALL appear under 5.1.2.e in the tree
 
 #### Scenario: A handler cannot change the list
-@e2e exclude The 403 is OpenRegister's authorization engine reading the schema block. Covered against the real register JSON by `WooRefusalGroundsSeedTest::testAHandlerCannotWriteAGround`.
+@e2e exclude The 403 is OpenRegister's authorization engine reading the schema block. Covered against the real register JSON by `DisclosureRefusalGroundsSeedTest::testAHandlerCannotWriteAGround`.
 - **GIVEN** a case handler who is not an administrator
 - **WHEN** they try to edit a ground through the OpenRegister API
 - **THEN** OpenRegister SHALL refuse the write with 403
@@ -121,24 +121,24 @@ SHALL be idempotent.
 
 ### Requirement: Other apps read the list through one named method (REQ-WRG-007)
 
-dossiq SHALL expose `OCA\Dossiq\Woo\WooRefusalGrounds::list()` (active grounds), `listWithRetired()` and
+dossiq SHALL expose `OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::list()` (active grounds), `listWithRetired()` and
 `byCode(string $code)`, returning the keys `id, code, article, paragraph, letter, label,
 description, parent, status, legalSource, kind, citable`. The read SHALL run as the system. When the register
-cannot be read, the method SHALL throw `WooRefusalGroundsUnavailable` and SHALL NOT answer an
+cannot be read, the method SHALL throw `DisclosureRefusalGroundsUnavailable` and SHALL NOT answer an
 empty list.
 
 #### Scenario: A consumer reads the active list
-@e2e exclude A PHP method other apps call, with no browser surface. Covered by `WooRefusalGroundsTest::testItAnswersActiveGroundsWithAllTenKeys` and `testRetiredGroundsOnlyOnRequest`.
+@e2e exclude A PHP method other apps call, with no browser surface. Covered by `DisclosureRefusalGroundsTest::testItAnswersActiveGroundsWithAllTenKeys` and `testRetiredGroundsOnlyOnRequest`.
 - **GIVEN** the seeded list and one retired ground
 - **WHEN** `list()` is called from a background job with no user
 - **THEN** it SHALL answer every active ground, in code order, with all twelve keys
 - **AND** the retired ground SHALL be absent from `list()` and present in `listWithRetired()`
 
 #### Scenario: An unreadable register is not an empty list
-@e2e exclude Needs OpenRegister to fail on demand. Covered by `WooRefusalGroundsTest::testAFailedReadThrowsAndNeverAnswersEmpty`.
+@e2e exclude Needs OpenRegister to fail on demand. Covered by `DisclosureRefusalGroundsTest::testAFailedReadThrowsAndNeverAnswersEmpty`.
 - **GIVEN** OpenRegister answers an error for the grounds search
 - **WHEN** `list()` is called
-- **THEN** it SHALL throw `WooRefusalGroundsUnavailable`
+- **THEN** it SHALL throw `DisclosureRefusalGroundsUnavailable`
 
 ### Requirement: A release-time snapshot ships for the redaction fallback (REQ-WRG-008)
 

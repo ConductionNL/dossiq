@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\CaseDocuments\MailPartiesReport
  * @covers \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
- * @uses   \OCA\Dossiq\Woo\WooCaseDocuments
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
@@ -64,7 +64,7 @@ class MailPartiesReportTest extends TestCase {
 		$this->report = new MailPartiesReport(
 			provenance: new CaseDocumentProvenance(
 				store: new DocumentRecordStore(settingsService: $settings),
-				caseDocuments: new WooCaseDocuments(
+				caseDocuments: new DisclosureCaseDocuments(
 					settingsService: $settings,
 					rootFolder: $this->createMock(IRootFolder::class),
 					logger: $this->createMock(LoggerInterface::class)
