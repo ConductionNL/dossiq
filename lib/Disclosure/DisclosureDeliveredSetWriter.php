@@ -33,7 +33,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRecordedDeliveryInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-delivered-set/spec.md#requirement-every-delivery-writes-a-set-with-its-own-identity-and-manifest-req-wds-001
  */
-class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterface, WooRecordedDeliveryInterface {
+class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterface, DisclosureRecordedDeliveryInterface {
 
 	use SearchesObjects;
 

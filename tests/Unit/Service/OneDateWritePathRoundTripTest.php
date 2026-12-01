@@ -49,7 +49,7 @@ use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
-use OCA\Dossiq\Service\WOODeadlineService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
@@ -96,7 +96,7 @@ interface RoundTripObjectStoreStub {
  * @covers \OCA\Dossiq\Service\AdviceService
  * @covers \OCA\Dossiq\Service\ComplaintService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\WOODeadlineService
+ * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
@@ -193,7 +193,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * A Belgian tenant reads the Belgian offset, and a UTC tenant does not.
 	 *
 	 * The WOO deadline is driven here because it is the shortest path from a
-	 * submitted date to a stored one; `WOODeadlineService::calculate()` adds
+	 * submitted date to a stored one; `DisclosureDeadlineService::calculate()` adds
 	 * 28 days, which lands on a different calendar day under a zone that
 	 * reads the submitted instant as the previous evening.
 	 *
@@ -257,7 +257,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			'klacht ontvangstbevestiging (ComplaintService::addWorkingDays)' => fn (string $v): string =>
 				$this->complaints()->addWorkingDays(startDate: $v, days: 0),
 			'advies deadline (AdviceService::requestAdvice)' => fn (string $v): string => $this->adviceDeadline(submitted: $v),
-			'woo expectedResolution (WOODeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
+			'woo expectedResolution (DisclosureDeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
 			'contactmoment startedAt (Kcc\ContactMomentService::create)' => fn (string $v): string => $this->contactMomentStartDay(submitted: $v),
 		];
 	}//end writePaths()
@@ -414,7 +414,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end adviceDeadline()
 
 	/**
-	 * Drive WOODeadlineService::calculate() and roll its 28 days back off.
+	 * Drive DisclosureDeadlineService::calculate() and roll its 28 days back off.
 	 *
 	 * @param string $submitted The submitted value.
 	 *
@@ -495,14 +495,14 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end complaints()
 
 	/**
-	 * A WOODeadlineService bound to a stated tenant zone.
+	 * A DisclosureDeadlineService bound to a stated tenant zone.
 	 *
 	 * @param string $zone The administered zone.
 	 *
-	 * @return WOODeadlineService
+	 * @return DisclosureDeadlineService
 	 */
-	private function woo(string $zone): WOODeadlineService {
-		return new WOODeadlineService(
+	private function woo(string $zone): DisclosureDeadlineService {
+		return new DisclosureDeadlineService(
 			settingsService: $this->createMock(originalClassName: SettingsService::class),
 			notificationManager: $this->createMock(originalClassName: INotificationManager::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

@@ -58,10 +58,10 @@ use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
@@ -92,7 +92,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\WOODeadlineService
+ * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
@@ -389,7 +389,7 @@ class StatutoryTermParityTest extends TestCase {
 				logger: new NullLogger(),
 			),
 		);
-		$deadlines = new WOODeadlineService(
+		$deadlines = new DisclosureDeadlineService(
 			settingsService: $settings,
 			notificationManager: $this->createMock(INotificationManager::class),
 			logger: new NullLogger(),
@@ -407,11 +407,11 @@ class StatutoryTermParityTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: WOODocumentAssessmentService::class),
+				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: WOODecisionService::class),
+				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: WOOAnonymisationAssistService::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $this->signedIn(),
 				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),

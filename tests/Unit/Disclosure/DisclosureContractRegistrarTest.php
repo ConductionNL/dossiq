@@ -30,10 +30,10 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetVerifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetWriterInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDossierReturnInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRecordedDeliveryInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRecordedDeliveryInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReportReadLogInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
@@ -81,9 +81,9 @@ class DisclosureContractRegistrarTest extends TestCase {
 		[DisclosureSourcesInterface::class, DisclosureSources::class],
 		[DisclosureDeliveredSetVerifierInterface::class, DisclosureDeliveredSetVerifier::class],
 		[DisclosureDeliveredSetWriterInterface::class, DisclosureDeliveredSetWriter::class],
-		[WooDossierReturnInterface::class, SourceCollectionReturn::class],
+		[DisclosureDossierReturnInterface::class, SourceCollectionReturn::class],
 		[DisclosureReceivedAnswersInterface::class, DisclosureReceivedAnswers::class],
-		[WooRecordedDeliveryInterface::class, DisclosureDeliveredSetWriter::class],
+		[DisclosureRecordedDeliveryInterface::class, DisclosureDeliveredSetWriter::class],
 	];
 
 	/**

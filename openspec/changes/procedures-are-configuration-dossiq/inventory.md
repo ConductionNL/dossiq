@@ -121,7 +121,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/TermNotificationService.php` | 244 | Burger notification template renderer + dispatcher. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
 | `Service/TermService.php` | 534 | Server-authoritative TermijnInstance lifecycle. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Service/TermTimerService.php` | 698 | Arms, suspends, resumes, extends and cancels engine timers for AWB terms. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Service/WOODeadlineService.php` | 370 | Service for WOO-mandated deadline calculation and tracking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Service/DisclosureDeadlineService.php` | 370 | Service for WOO-mandated deadline calculation and tracking. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Woo/DisclosureDecisionNotice.php` | 160 | Tells the resident that the decision on their Woo request is published. | procedure logic | C02 notice from a template | dossiq notice core (filinq render, integriq send) |
 
 ## bezwaar
@@ -187,7 +187,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
-| `AppInfo/Registrar/BeschikkingAdapterRegistrar.php` | 118 | Registers the beschikking signing and archival adapters. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `AppInfo/Registrar/DecisionDocumentAdapterRegistrar.php` | 118 | Registers the beschikking signing and archival adapters. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BeschikkingController.php` | 428 | Controller for beschikking lifecycle endpoints. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Controller/BezwaarDecisionController.php` | 167 | Draft a decision on an objection, and send it to be decided. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Listener/DecisionDocumentImmutabilityListener.php` | 315 | Reject a content edit or a delete on a signed beschikking. | procedure logic | C04 frozen record | OpenRegister seal + dossiq core |
@@ -214,7 +214,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Service/Objection/DecisionService.php` | 496 | Bezwaar decision service: draft, publish, and apply to the linked bezwaar via the status-transition-engine. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/Objection/DecisionValidator.php` | 302 | Validates a bezwaarDecision payload against the Awb validity matrix. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 | `Service/BezwaarDecisionDelegationService.php` | 93 | Raises and consumes the decidesk `bezwaar-decision` Decision. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
-| `Service/WOODecisionService.php` | 361 | Service for assembling the formal WOO besluit. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
+| `Service/DisclosureDecisionService.php` | 361 | Service for assembling the formal WOO besluit. | procedure logic | C03 decision document | dossiq decision-document core + decidiq |
 
 ## stuf
 
@@ -254,8 +254,8 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Flow/DossiqTxBesluitvormingPublishNode.php` | 114 | Flow node for the live `besluitvormingPublish` transition action. A thin wrapper: BesluitvormingPublishHandler keeps the logic. This is... | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Listener/DisclosureRefusalGroundDeleteGuard.php` | 215 | Refuses the delete of a cited Woo refusal ground. | procedure logic | C06 review set and triage | dossiq review core (grounds are seed data) |
 | `Service/Transitions/BesluitvormingPublishHandler.php` | 97 | Auto-action handler that dispatches a besluit to DROP/LVBB. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
-| `Service/WOOAnonymisationAssistService.php` | 442 | Service orchestrating LLM-assisted, human-reviewed redaction proposals. | procedure logic | C06 review set and triage | dossiq review core |
-| `Service/WOODocumentAssessmentService.php` | 518 | Service for WOO per-document disclosure assessments. | procedure logic | C06 review set and triage | dossiq review core |
+| `Service/DisclosureAnonymisationAssistService.php` | 442 | Service orchestrating LLM-assisted, human-reviewed redaction proposals. | procedure logic | C06 review set and triage | dossiq review core |
+| `Service/DisclosureDocumentAssessmentService.php` | 518 | Service for WOO per-document disclosure assessments. | procedure logic | C06 review set and triage | dossiq review core |
 | `Service/WOORedactionService.php` | 256 | Service for WOO document redaction with Docudesk feature detection. | procedure logic | C06 review set and triage | filinq redaction |
 | `Service/Publication/OpenCatalogiApiClient.php` | 538 | Writes OpenCatalogi's publication model through OpenRegister in process. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
 | `Service/WooPublication/WooCategoryMapper.php` (removed: the category is `publicationCategory` on the decision type row, read by `Service/Publication/PublicationCategory.php`) | 82 | Maps dossiq WOO decisions to a DIWOO informatiecategorie. | procedure logic | C09 publication of an outcome | dossiq publisher over opencatalogi / DROP |
@@ -349,7 +349,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | Class | Lines | What it does | Kind | Capability | Target |
 |---|---:|---|---|---|---|
 | `Command/Backfill/AwbProceedingScanner.php` | 288 | Finds the cases that still carry an open Awb proceeding. | one-off migration | - | retire after it has run on every instance |
-| `Command/MigrateBesluitenToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
+| `Command/MigrateDecisionsToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
 | `Repair/BackfillAdviceRequestObjection.php` | 202 | Copy the legacy objection key onto the schema-declared one. | one-off migration | - | retire after it has run on every instance |
 | `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |

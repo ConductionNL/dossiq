@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Command\VerifyWooDeliveredSetCommand;
+use OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand;
 use OCA\Dossiq\Controller\WooDeliveredSetController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
@@ -44,7 +44,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * REQ-WDS-003 through the route and the command.
  *
  * @covers \OCA\Dossiq\Controller\WooDeliveredSetController
- * @covers \OCA\Dossiq\Command\VerifyWooDeliveredSetCommand
+ * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
  *
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier
  * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
@@ -192,7 +192,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandVerifiesTheSameSet(): void {
-		$tester = new CommandTester(new VerifyWooDeliveredSetCommand(verifier: $this->verifier));
+		$tester = new CommandTester(new VerifyDisclosureDeliveredSetCommand(verifier: $this->verifier));
 
 		$this->assertSame(0, $tester->execute(['setId' => $this->setId]));
 		$this->assertStringContainsString('match  doc-1', $tester->getDisplay());

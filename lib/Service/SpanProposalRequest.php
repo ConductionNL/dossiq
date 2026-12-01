@@ -5,7 +5,7 @@
  *
  * The case, the document and who asks, and what the audit entry records
  * about it: the length of the text, the rule spans found and the time the
- * detection took. The state of WOOAnonymisationAssistService::proposeSpans().
+ * detection took. The state of DisclosureAnonymisationAssistService::proposeSpans().
  *
  * @category Service
  * @package  OCA\Dossiq\Service

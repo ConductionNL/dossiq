@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\AssessmentBatchTarget;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\WooAssessmentLocation;
+use OCA\Dossiq\Service\DisclosureAssessmentLocation;
 use OCP\IUserSession;
 use RuntimeException;
 
@@ -191,11 +191,11 @@ final class AssessmentRecords {
 	/**
 	 * Where the assessments are stored, or null when OpenRegister or its configuration is missing.
 	 *
-	 * @return WooAssessmentLocation|null The location.
+	 * @return DisclosureAssessmentLocation|null The location.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function assessmentLocation(): ?WooAssessmentLocation {
+	private function assessmentLocation(): ?DisclosureAssessmentLocation {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return null;
@@ -207,20 +207,20 @@ final class AssessmentRecords {
 			return null;
 		}
 
-		return new WooAssessmentLocation(objectService: $objectService, register: $register, schema: $assessmentSchema);
+		return new DisclosureAssessmentLocation(objectService: $objectService, register: $register, schema: $assessmentSchema);
 	}//end assessmentLocation()
 
 	/**
 	 * The first assessment matching the filters, or null when none does.
 	 *
-	 * @param WooAssessmentLocation $location Where the assessments are stored.
+	 * @param DisclosureAssessmentLocation $location Where the assessments are stored.
 	 * @param array<string, mixed>  $filters  The search filters.
 	 *
 	 * @return array<string, mixed>|null The assessment record.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function firstAssessment(WooAssessmentLocation $location, array $filters): ?array {
+	private function firstAssessment(DisclosureAssessmentLocation $location, array $filters): ?array {
 		$existing = $this->searchObjectsAsArrays(
 			objectService: $location->objectService,
 			register: $location->register,

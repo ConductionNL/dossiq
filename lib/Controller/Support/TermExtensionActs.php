@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
-use OCA\Dossiq\Kernel\Contracts\WOODeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
 use OCA\Dossiq\Service\Lifecycle\TermExtensionRule;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,14 +45,14 @@ class TermExtensionActs {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODeadlineServiceInterface   $deadlineService Deadline service.
+	 * @param DisclosureDeadlineServiceInterface   $deadlineService Deadline service.
 	 * @param ExtensionNoticeInterface|null $extensionNotice Tells the requester about an extension, with the
 	 *        reason and the new end. Absent, the answer says the requester was not told.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly WOODeadlineServiceInterface $deadlineService,
+		private readonly DisclosureDeadlineServiceInterface $deadlineService,
 		private readonly ?ExtensionNoticeInterface $extensionNotice = null,
 	) {
 	}//end __construct()
@@ -87,7 +87,7 @@ class TermExtensionActs {
 	/**
 	 * Tell the requester about the extension, or say why nobody did.
 	 *
-	 * @param array<string, mixed> $extended The extension WOODeadlineService answered.
+	 * @param array<string, mixed> $extended The extension DisclosureDeadlineService answered.
 	 *
 	 * @return array{noticeStatus: string, noticeChannel: string, noticeReasonCode: string, noticeReason: string}
 	 *

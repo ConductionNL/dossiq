@@ -31,8 +31,8 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
@@ -53,8 +53,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
  *
- * @covers \OCA\Dossiq\Service\WOODecisionService
- * @covers \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @covers \OCA\Dossiq\Service\DisclosureDecisionService
+ * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @covers \OCA\Dossiq\Woo\WooRequestIntake
  * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
@@ -177,22 +177,28 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
-		$assessments = $this->createMock(WOODocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID]);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
-		$service = new WOODecisionService($this->settings, $assessments, $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class), decisionDelegation: $delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settings,
+			assessmentService: $assessments,
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			decisionDelegation: $delegation
+		);
 		$result = $service->assembleDecision(caseId: self::CASE);
 
 		$decision = $this->store->row(schema: 'decision', uuid: $result['decisionId']);
 		$this->assertFits(slug: 'decision', row: $decision);
-		self::assertSame(WOODecisionService::DECISION_TYPE_ID, $decision['decisionType']);
+		self::assertSame(expected: DisclosureDecisionService::DECISION_TYPE_ID, actual: $decision['decisionType']);
 
 		$wooType = array_values(array_filter($this->real->objects, fn (array $o): bool => ($o['@self']['slug'] ?? '') === 'woo-verzoek'))[0];
-		self::assertContains(WOODecisionService::DECISION_TYPE_ID, $wooType['decisionTypes']);
+		self::assertContains(needle: DisclosureDecisionService::DECISION_TYPE_ID, haystack: $wooType['decisionTypes']);
 		$this->assertFits(slug: 'case', row: $this->store->row(schema: 'case', uuid: self::CASE), creating: false);
 	}//end testTheAssembledDecisionFitsTheDecisionSchema()
 
@@ -208,7 +214,11 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 			}
 		}
 
-		$service = new WOODocumentAssessmentService($this->settings, $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class));
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $this->settings,
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 		$service->bulkUpsert(caseId: self::CASE, assessments: [['documentRef' => 'io-1', 'classification' => 'deels_openbaar', 'weigeringsgronden' => ['5.1.2.e']]]);
 
 		$rows = $this->store->all(schema: 'wooDocumentAssessment');
@@ -248,7 +258,11 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 */
 	public function testPublishingWritesFitTheirSchemas(): void {
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID, 'wooPublicationStatus' => 'ready']);
-		$this->store->seed(schema: 'decision', uuid: 'dec-1', row: ['case' => self::CASE, 'decisionType' => WOODecisionService::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]);
+		$this->store->seed(
+			schema: 'decision',
+			uuid: 'dec-1',
+			row: ['case' => self::CASE, 'decisionType' => DisclosureDecisionService::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
+		);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'zio-1', row: ['case' => self::CASE, 'informatieobject' => 'io-1']);
 		$this->store->seed(schema: 'informatieobject', uuid: 'io-1', row: ['title' => 'Nota', 'fileName' => 'nota.pdf', 'format' => 'application/pdf', 'content' => base64_encode('pdf')]);

@@ -270,7 +270,10 @@
       "confidentiality": "vertrouwelijk",
       "initialStatus": "a2879c99-ba59-5d15-9910-4a55b8d766d7",
       "handling": {
-        "defaultGroup": "kvk-ubo-register"
+        "defaultGroup": "kvk-ubo-register",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "db658cb6-57be-5223-80a6-acea03dc50de",
       "legalBasis": "public_task",
@@ -313,7 +316,10 @@
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "40d73da2-92d3-54d3-af7c-61780ee9f7ac",
       "handling": {
-        "defaultGroup": "kvk-deponeringen"
+        "defaultGroup": "kvk-deponeringen",
+        "teams": [
+          "kvk-registratie"
+        ]
       },
       "workflowDefinition": "703caea7-effc-522d-afdd-9bde7ae8a18a",
       "legalBasis": "public_task",

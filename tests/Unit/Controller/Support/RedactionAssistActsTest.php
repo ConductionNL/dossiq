@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
-use OCA\Dossiq\Kernel\Contracts\WOOAnonymisationAssistServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +41,7 @@ final class RedactionAssistActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedProposalIsALogged400(): void {
-		$assist = $this->createMock(originalClassName: WOOAnonymisationAssistServiceInterface::class);
+		$assist = $this->createMock(originalClassName: AnonymisationAssistServiceInterface::class);
 		$assist->method('proposeSpans')->willThrowException(new RuntimeException('model unavailable'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');

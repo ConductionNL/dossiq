@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Review\OutstandingDocuments as ReviewOutstandingDocuments;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
@@ -40,7 +40,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\Assessment\OutstandingDocuments
  *
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -104,7 +104,7 @@ class OutstandingDocumentsTest extends TestCase {
 		);
 
 		return new OutstandingDocuments(
-			assessments: new WOODocumentAssessmentService(
+			assessments: new DisclosureDocumentAssessmentService(
 				settingsService: $settings,
 				userSession: $this->createMock(IUserSession::class),
 				logger: new NullLogger(),

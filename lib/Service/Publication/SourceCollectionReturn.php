@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Publication;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooDossierReturnInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureDossierReturnInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Disclosure\DisclosureDecisionNotice;
 use OCA\Dossiq\Service\Support\UnscopedObjectReader;
@@ -55,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-comes-back-to-the-dossier-it-was-asked-from-req-wpi-008
  */
-class SourceCollectionReturn implements WooDossierReturnInterface {
+class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 
 	use SearchesObjects;
 

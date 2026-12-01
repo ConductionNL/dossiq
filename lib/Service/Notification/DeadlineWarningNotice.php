@@ -7,7 +7,7 @@
  * seven days away or has passed: about the case, with the days remaining
  * (negative once overdue) and a warning or overdue subject. A notice that
  * cannot be sent is logged and does not undo the warning. Split out of
- * {@see \OCA\Dossiq\Service\WOODeadlineService}, which keeps reading the
+ * {@see \OCA\Dossiq\Service\DisclosureDeadlineService}, which keeps reading the
  * case, counting the days and deciding when to warn.
  *
  * @category Service

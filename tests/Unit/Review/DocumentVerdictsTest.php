@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Review\DocumentVerdicts;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
@@ -55,7 +55,7 @@ class DocumentVerdictsTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$assessments = $this->createMock(originalClassName: WOODocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$assessments->method('getDocumentsUnderReview')->willReturn(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']);
 
 		$titles = $this->createMock(originalClassName: OutstandingDocuments::class);

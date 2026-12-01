@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Controller\Support;
 use Closure;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Kernel\Contracts\WooPublicationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -47,14 +47,14 @@ class PublicationActs {
 	 *
 	 * @param HandlerActsAsSystemInterface   $handlerActs        Runs a publish or withdraw as the system, for the
 	 *        case's handler at the publication step.
-	 * @param WooPublicationServiceInterface $publicationService Publishes and withdraws through OpenCatalogi.
+	 * @param DisclosurePublicationServiceInterface $publicationService Publishes and withdraws through OpenCatalogi.
 	 * @param IL10N                          $l10n               Translations for the refusal a header action shows.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly HandlerActsAsSystemInterface $handlerActs,
-		private readonly WooPublicationServiceInterface $publicationService,
+		private readonly DisclosurePublicationServiceInterface $publicationService,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()

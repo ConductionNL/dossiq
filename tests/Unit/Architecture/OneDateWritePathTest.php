@@ -71,7 +71,7 @@ class OneDateWritePathTest extends TestCase {
 	private const RETIRED_NORMALISERS = [
 		'Service/Doorlooptijd/CaseEnricher.php' => 'normaliseDate',
 		'Controller/PayoutCallbackController.php' => 'parseDate',
-		'Service/WOODeadlineService.php' => 'parseIsoDate',
+		'Service/DisclosureDeadlineService.php' => 'parseIsoDate',
 		'Service/WorkQueueService.php' => 'parseDateOnly',
 		'Service/TermTimerService.php' => 'dateOrNull',
 		'Service/ProcessMiningService.php' => 'parseDate',
@@ -116,7 +116,7 @@ class OneDateWritePathTest extends TestCase {
 		],
 		'WOOAssessmentController' => [
 			'Controller/WOOAssessmentController.php',
-			'Service/WOODeadlineService.php',
+			'Service/DisclosureDeadlineService.php',
 		],
 		'ContactMomentController' => [
 			'Controller/ContactMomentController.php',
