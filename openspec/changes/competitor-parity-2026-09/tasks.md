@@ -122,21 +122,22 @@ named change is archived.
     > 1 Dec 2026: the library half is nextcloud-vue#2612 (`detail-card-folds`:
     > a card whose widget says `collapsible` folds, `collapsed` draws it folded
     > first). Left: raise nextcloud-vue to the release that carries it.
-  - [ ] 15.3 Task list and upload dialog may read the same leaf answer
+  - [x] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).
-    > Partly done 1 Dec 2026: the upload dialog (`src/modals/DocumentMetadataDialog.vue`,
-    > upload mode only) asks the leaf on the case through `fetchCaseUploadFields`
-    > (`src/services/servedPageLayout.js` `uploadFieldsOf`) and applies buildiq's
-    > `uploadFields[]` `{field, label, visibility, default}` (REQ-OBPL-009): a served
-    > label names the control, `readOnly` shows the default and locks it, `hidden`
-    > draws no control and still saves the default, an editable default fills only an
-    > empty control; a default naming no option dossiq offers is left out, and a
-    > locked or hidden field without a default stays editable. Without buildiq or an
-    > answer the dialog is as before. Tests: tests/vitest/documentUploadFields.spec.js,
-    > tests/vitest/servedPageLayout.spec.js. Left: `order`. The dialog is a fixed form,
-    > and reordering it with CSS would make the focus order differ from what is drawn
-    > (WCAG 2.4.3), so the order needs the dialog's fields rendered from a list.
+    > Done 1 Dec 2026: the task list reads `taskList` (15.2); the upload dialog
+    > (`src/modals/DocumentMetadataDialog.vue`, upload mode only) asks the leaf on the
+    > case through `fetchCaseUploadFields` (`src/services/servedPageLayout.js`
+    > `uploadFieldsOf`) and applies buildiq's `uploadFields[]`
+    > `{field, label, order, visibility, default}` (REQ-OBPL-009): a served label names
+    > the control, `readOnly` shows the default and locks it, `hidden` draws no control
+    > and still saves the default, an editable default fills only an empty control, and
+    > the served fields come first in the served order, the rest after in dossiq's
+    > order. The controls are rendered from that list, so the DOM and the focus order
+    > follow what is drawn (WCAG 2.4.3). A default naming no option dossiq offers is
+    > left out; a locked or hidden field without a default stays editable. Without
+    > buildiq or an answer the dialog is as before. Tests:
+    > tests/vitest/documentUploadFields.spec.js, tests/vitest/servedPageLayout.spec.js.
   - [ ] 15.4 Create form: `friendly-case-create-form` asks
     `buildiq-registration-form` on the case type with `audience` and `channel`,
     renders `items[0]` (fields in the served order, grouped by `sections`) and

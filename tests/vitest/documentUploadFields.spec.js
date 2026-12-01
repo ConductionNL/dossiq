@@ -189,6 +189,22 @@ describe('DocumentMetadataDialog with served upload fields', () => {
 		expect(wrapper.vm.selectedDirection).toBe('internal')
 	})
 
+	it('draws the served fields first, in the served order, then the rest in dossiq\'s order', async () => {
+		const labels = (wrapper) => [...wrapper.vm.$el.querySelectorAll('.NcSelect, .NcTextField, .NcTextArea')]
+			.map((el) => el.__vueParentComponent.props.inputLabel || el.__vueParentComponent.props.label)
+		const plain = await mountDialog()
+		expect(labels(plain)).toEqual(['Document type', 'Direction', 'Sender', 'Recipients', 'Confidentiality', 'Title', 'Keywords', 'Description'])
+
+		mockUploadFields.mockResolvedValue({
+			title: { label: '', order: 1, visibility: 'editable', default: null },
+			confidentiality: { label: '', order: 3, visibility: 'editable', default: null },
+			documentType: { label: '', order: 2, visibility: 'editable', default: null },
+			keywords: { label: '', order: null, visibility: 'editable', default: null },
+		})
+		const served = await mountDialog()
+		expect(labels(served)).toEqual(['Title', 'Document type', 'Confidentiality', 'Direction', 'Sender', 'Recipients', 'Keywords', 'Description'])
+	})
+
 	it('never asks on an existing file', async () => {
 		await mountDialog({ fileId: 42, fileName: 'a.pdf' })
 		expect(mockUploadFields).not.toHaveBeenCalled()

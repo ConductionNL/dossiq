@@ -47,99 +47,103 @@
 			</ul>
 
 			<!-- The upload fields buildiq serves for this case (uploadFields,
-			     REQ-OBPL-009) label, lock or hide a control and give it its
-			     default; without an answer every control is as below. -->
-			<NcSelect
-				v-if="uploadShown('documentType')"
-				v-model="selectedType"
-				:inputLabel="uploadLabel('documentType', t('dossiq', 'Document type'))"
-				:disabled="uploadLocked('documentType')"
-				:options="typeOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false"
-				required />
+			     REQ-OBPL-009) label, lock or hide a control, give it its
+			     default and put the controls in the served order; the DOM
+			     follows that order, so focus moves as the form is drawn.
+			     Without an answer every control is as below, in this order. -->
+			<template v-for="name in uploadFieldOrder" :key="name">
+				<NcSelect
+					v-if="name === 'documentType' && uploadShown('documentType')"
+					v-model="selectedType"
+					:inputLabel="uploadLabel('documentType', t('dossiq', 'Document type'))"
+					:disabled="uploadLocked('documentType')"
+					:options="typeOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false"
+					required />
 
-			<NcSelect
-				v-if="uploadShown('direction')"
-				v-model="selectedDirection"
-				data-testid="document-direction"
-				:inputLabel="uploadLabel('direction', t('dossiq', 'Direction'))"
-				:disabled="uploadLocked('direction')"
-				:options="directionOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false" />
+				<NcSelect
+					v-if="name === 'direction' && uploadShown('direction')"
+					v-model="selectedDirection"
+					data-testid="document-direction"
+					:inputLabel="uploadLabel('direction', t('dossiq', 'Direction'))"
+					:disabled="uploadLocked('direction')"
+					:options="directionOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false" />
 
-			<NcSelect
-				v-if="allowed.sender && uploadShown('sender')"
-				v-model="sender"
-				data-testid="document-sender"
-				:inputLabel="uploadLabel('sender', t('dossiq', 'Sender'))"
-				:placeholder="senderPlaceholder"
-				:options="partyOptions"
-				label="label"
-				:disabled="partyOptions.length === 0 || uploadLocked('sender')" />
+				<NcSelect
+					v-if="name === 'sender' && allowed.sender && uploadShown('sender')"
+					v-model="sender"
+					data-testid="document-sender"
+					:inputLabel="uploadLabel('sender', t('dossiq', 'Sender'))"
+					:placeholder="senderPlaceholder"
+					:options="partyOptions"
+					label="label"
+					:disabled="partyOptions.length === 0 || uploadLocked('sender')" />
 
-			<NcSelect
-				v-if="allowed.recipients && uploadShown('recipients')"
-				v-model="recipients"
-				data-testid="document-recipients"
-				:inputLabel="uploadLabel('recipients', t('dossiq', 'Recipients'))"
-				:placeholder="recipientsPlaceholder"
-				:options="partyOptions"
-				label="label"
-				:disabled="partyOptions.length === 0 || uploadLocked('recipients')"
-				multiple />
+				<NcSelect
+					v-if="name === 'recipients' && allowed.recipients && uploadShown('recipients')"
+					v-model="recipients"
+					data-testid="document-recipients"
+					:inputLabel="uploadLabel('recipients', t('dossiq', 'Recipients'))"
+					:placeholder="recipientsPlaceholder"
+					:options="partyOptions"
+					label="label"
+					:disabled="partyOptions.length === 0 || uploadLocked('recipients')"
+					multiple />
 
-			<p
-				v-if="partyOptions.length === 0"
-				class="dossier-metadata-dialog__missing"
-				data-testid="document-no-parties">
-				{{
-					t(
-						'dossiq',
-						'Add a party on the People tab to say who this document is from or to.',
-					)
-				}}
-			</p>
+				<p
+					v-if="name === 'recipients' && partyOptions.length === 0"
+					class="dossier-metadata-dialog__missing"
+					data-testid="document-no-parties">
+					{{
+						t(
+							'dossiq',
+							'Add a party on the People tab to say who this document is from or to.',
+						)
+					}}
+				</p>
 
-			<NcSelect
-				v-if="uploadShown('confidentiality')"
-				v-model="selectedClassification"
-				:inputLabel="uploadLabel('confidentiality', t('dossiq', 'Confidentiality'))"
-				:disabled="uploadLocked('confidentiality')"
-				:options="classificationOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false"
-				required />
+				<NcSelect
+					v-if="name === 'confidentiality' && uploadShown('confidentiality')"
+					v-model="selectedClassification"
+					:inputLabel="uploadLabel('confidentiality', t('dossiq', 'Confidentiality'))"
+					:disabled="uploadLocked('confidentiality')"
+					:options="classificationOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false"
+					required />
 
-			<NcTextField
-				v-if="uploadShown('title')"
-				v-model="title"
-				:label="uploadLabel('title', t('dossiq', 'Title'))"
-				:disabled="uploadLocked('title')"
-				:placeholder="t('dossiq', 'Document title')" />
+				<NcTextField
+					v-if="name === 'title' && uploadShown('title')"
+					v-model="title"
+					:label="uploadLabel('title', t('dossiq', 'Title'))"
+					:disabled="uploadLocked('title')"
+					:placeholder="t('dossiq', 'Document title')" />
 
-			<NcSelect
-				v-if="uploadShown('keywords')"
-				v-model="keywords"
-				data-testid="document-keywords"
-				:inputLabel="uploadLabel('keywords', t('dossiq', 'Keywords'))"
-				:disabled="uploadLocked('keywords')"
-				:placeholder="t('dossiq', 'Type a keyword and press enter')"
-				:options="[]"
-				:taggable="true"
-				:pushTags="true"
-				multiple />
+				<NcSelect
+					v-if="name === 'keywords' && uploadShown('keywords')"
+					v-model="keywords"
+					data-testid="document-keywords"
+					:inputLabel="uploadLabel('keywords', t('dossiq', 'Keywords'))"
+					:disabled="uploadLocked('keywords')"
+					:placeholder="t('dossiq', 'Type a keyword and press enter')"
+					:options="[]"
+					:taggable="true"
+					:pushTags="true"
+					multiple />
 
-			<NcTextArea
-				v-if="uploadShown('description')"
-				v-model="description"
-				:label="uploadLabel('description', t('dossiq', 'Description'))"
-				:disabled="uploadLocked('description')"
-				:placeholder="t('dossiq', 'Optional description')" />
+				<NcTextArea
+					v-if="name === 'description' && uploadShown('description')"
+					v-model="description"
+					:label="uploadLabel('description', t('dossiq', 'Description'))"
+					:disabled="uploadLocked('description')"
+					:placeholder="t('dossiq', 'Optional description')" />
+			</template>
 
 			<dl
 				v-if="isEdit"
@@ -240,6 +244,13 @@ import {
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
+/**
+ * The controls the upload fields can name, in the order dossiq draws them.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+const UPLOAD_FIELD_NAMES = Object.freeze(['documentType', 'direction', 'sender', 'recipients', 'confidentiality', 'title', 'keywords', 'description'])
+
 export default {
 	name: 'DocumentMetadataDialog',
 	components: {
@@ -495,6 +506,20 @@ export default {
 		 */
 		isEdit() {
 			return Number(this.fileId) > 0
+		},
+
+		/**
+		 * The order the controls are drawn in: the fields buildiq serves with
+		 * an `order` first, by that order, then the rest in dossiq's own.
+		 *
+		 * @return {Array<string>} The field names.
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		uploadFieldOrder() {
+			const served = UPLOAD_FIELD_NAMES
+				.filter((name) => Number.isFinite(this.uploadFields[name]?.order))
+				.sort((a, b) => this.uploadFields[a].order - this.uploadFields[b].order)
+			return [...served, ...UPLOAD_FIELD_NAMES.filter((name) => !served.includes(name))]
 		},
 	},
 

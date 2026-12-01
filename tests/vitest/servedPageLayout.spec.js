@@ -284,9 +284,9 @@ describe('the upload fields buildiq serves (REQ-OBPL-009)', () => {
 			{ field: 'confidentiality', visibility: 'editable' },
 			{ key: 'title', visibility: 'hidden', default: 'Aanvraag' },
 		] })).toEqual({
-			documentType: { label: 'Soort', visibility: 'editable', default: null },
-			confidentiality: { label: '', visibility: 'readOnly', default: 'intern' },
-			title: { label: '', visibility: 'hidden', default: 'Aanvraag' },
+			documentType: { label: 'Soort', order: 1, visibility: 'editable', default: null },
+			confidentiality: { label: '', order: 2, visibility: 'readOnly', default: 'intern' },
+			title: { label: '', order: null, visibility: 'hidden', default: 'Aanvraag' },
 		})
 	})
 
@@ -294,11 +294,11 @@ describe('the upload fields buildiq serves (REQ-OBPL-009)', () => {
 		expect(uploadFieldsOf({ uploadFields: [
 			{ field: 'documentType', visibility: 'hidden' },
 			{ field: 'direction', visibility: 'readOnly', default: '' },
-			{ field: 'title', visibility: 'sideways', default: 'X' },
+			{ field: 'title', visibility: 'sideways', default: 'X', order: '2' },
 		] })).toEqual({
-			documentType: { label: '', visibility: 'editable', default: null },
-			direction: { label: '', visibility: 'editable', default: null },
-			title: { label: '', visibility: 'editable', default: 'X' },
+			documentType: { label: '', order: null, visibility: 'editable', default: null },
+			direction: { label: '', order: null, visibility: 'editable', default: null },
+			title: { label: '', order: null, visibility: 'editable', default: 'X' },
 		})
 	})
 
@@ -311,7 +311,7 @@ describe('the upload fields buildiq serves (REQ-OBPL-009)', () => {
 	it('asks the leaf on the case for its upload fields', async () => {
 		get.mockReset()
 		get.mockResolvedValue({ data: { items: [{ uploadFields: [{ field: 'confidentiality', visibility: 'readOnly', default: 'intern' }] }] } })
-		await expect(fetchCaseUploadFields('case-1')).resolves.toEqual({ confidentiality: { label: '', visibility: 'readOnly', default: 'intern' } })
+		await expect(fetchCaseUploadFields('case-1')).resolves.toEqual({ confidentiality: { label: '', order: null, visibility: 'readOnly', default: 'intern' } })
 		expect(get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/case-1/integrations/buildiq-page-layout')
 	})
 

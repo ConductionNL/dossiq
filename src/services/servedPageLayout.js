@@ -304,7 +304,7 @@ export const UPLOAD_FIELD_VISIBILITIES = Object.freeze(['editable', 'readOnly', 
  * could never be submitted.
  *
  * @param {object|null} layout The served layout.
- * @return {Object<string, {label: string, visibility: string, default: (string|Array<string>|null)}>} The fields, empty when the layout declares none.
+ * @return {Object<string, {label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}>} The fields, empty when the layout declares none.
  *
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
  */
@@ -320,6 +320,7 @@ export function uploadFieldsOf(layout) {
 		const visibility = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility) ? entry.visibility : 'editable'
 		fields[name] = {
 			label: typeof entry.label === 'string' ? entry.label.trim() : '',
+			order: Number.isFinite(entry.order) ? entry.order : null,
 			visibility: hasDefault || visibility === 'editable' ? visibility : 'editable',
 			default: hasDefault ? entry.default : null,
 		}
@@ -332,7 +333,7 @@ export function uploadFieldsOf(layout) {
  *
  * @param {string} caseId The case the documents are uploaded to.
  * @param {string} [leaf] The leaf to ask.
- * @return {Promise<Object<string, {label: string, visibility: string, default: (string|Array<string>|null)}>>} The fields, empty without buildiq or an answer.
+ * @return {Promise<Object<string, {label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}>>} The fields, empty without buildiq or an answer.
  *
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
  */
