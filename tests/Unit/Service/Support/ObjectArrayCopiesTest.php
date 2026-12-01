@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\RoleResolverService;
-use OCA\Dossiq\Service\Vth\LhsRecommendationStore;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationStore;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -41,7 +41,7 @@ use stdClass;
  *
  * @covers \OCA\Dossiq\Controller\RoutingController
  * @covers \OCA\Dossiq\Service\RoleResolverService
- * @covers \OCA\Dossiq\Service\Vth\LhsRecommendationStore
+ * @covers \OCA\Dossiq\Service\Enforcement\LhsRecommendationStore
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectArray

@@ -697,7 +697,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation: the existing `LhsMatrixDecisionTableMigratorTest` (each cell a rule, the
         cell off its axis, the whole projected table) and `...FailuresTest`, green before and
         unchanged after but for one `@uses` line each. Own test:
-        `tests/Unit/Service/Vth/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
+        `tests/Unit/Service/Enforcement/LhsMatrixCellsTest` (2); a loose axis comparison turns it red
         (checked).
   - [x] 8v `Scoring/FormulaScorer` (1: ExcessiveClassComplexity 51 against 50). Splitting an
         expression into its tokens moved to the new `Scoring/FormulaTokens` (`split()`; was the
