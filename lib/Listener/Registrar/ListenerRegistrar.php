@@ -65,7 +65,7 @@ class ListenerRegistrar {
 		(new BezwaarListenerRegistrar())->register(context: $context);
 		(new WorkflowListenerRegistrar())->register(context: $context);
 		(new IntakeObligationListenerRegistrar())->register(context: $context);
-		(new TermijnTimerRegistrar())->register(context: $context);
+		(new TermTimerRegistrar())->register(context: $context);
 		(new CaseMergeRegistrar())->register(context: $context);
 		(new BulkActionRegistrar())->register(context: $context);
 		(new CrossAppListenerRegistrar())->register(context: $context);

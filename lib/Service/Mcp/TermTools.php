@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 use RuntimeException;
@@ -55,7 +55,7 @@ class TermTools implements TermToolsInterface {
 	 *
 	 * @param IUserSession             $userSession The caller's session.
 	 * @param CaseAccessGuard          $caseAccess  Answers whether the caller may change the case.
-	 * @param TermijnService           $terms       Reads a term instance.
+	 * @param TermService           $terms       Reads a term instance.
 	 * @param DeadlineExtensionService $extension   Owns verdaging.
 	 * @param DeadlinePauseService     $pause       Owns opschorting and resuming.
 	 * @param CaseDateNormaliser       $dates       Reads a date the way the term controller does.
@@ -63,7 +63,7 @@ class TermTools implements TermToolsInterface {
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessGuard $caseAccess,
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly DeadlineExtensionService $extension,
 		private readonly DeadlinePauseService $pause,
 		private readonly CaseDateNormaliser $dates,

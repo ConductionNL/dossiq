@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar;
 use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -57,11 +57,11 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	/**
 	 * The listener over a term service.
 	 *
-	 * @param TermijnService $terms The term service.
+	 * @param TermService $terms The term service.
 	 *
 	 * @return OneStatutoryTermPerCaseListener
 	 */
-	private function listener(TermijnService $terms): OneStatutoryTermPerCaseListener {
+	private function listener(TermService $terms): OneStatutoryTermPerCaseListener {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap([['termijn_instance_schema', '', '17']]);
 
@@ -74,7 +74,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewStatutoryTermWithdrawsTheOneRunningBeforeIt(): void {
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'set-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend'],
 			['id' => 'engine-term', 'case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend', 'deadlineDefinition' => 'def-1'],
@@ -93,7 +93,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACompletedTermStopsTheOneStillRunning(): void {
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('instancesForCase')->willReturn([
 			['id' => 'engine-term', 'case' => 'case-2', 'status' => 'lopend'],
 			['id' => 'set-term', 'case' => 'case-2', 'kind' => 'statutory', 'status' => 'completed'],
@@ -110,7 +110,7 @@ class OneStatutoryTermPerCaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherKindOrObjectLeavesTheStatutoryTermAlone(): void {
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('instancesForCase')->willReturn([['id' => 'engine-term', 'case' => 'case-1', 'status' => 'lopend']]);
 		$terms->expects($this->never())->method('updateTermijnInstance');
 

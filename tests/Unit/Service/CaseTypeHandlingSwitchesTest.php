@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -187,7 +187,7 @@ class CaseTypeHandlingSwitchesTest extends TestCase {
 	 */
 	public function testTheAuthoredMessageNamesAreTheOnesTheSenderKnows(): void {
 		self::assertSame(
-			expected: TermijnNotificationService::TEMPLATES,
+			expected: TermNotificationService::TEMPLATES,
 			actual: CaseTypeHandling::MESSAGES
 		);
 	}//end testTheAuthoredMessageNamesAreTheOnesTheSenderKnows()
@@ -239,7 +239,7 @@ class CaseTypeHandlingSwitchesTest extends TestCase {
 		$declared = $fragment['components']['schemas']['caseType']['properties'][CaseTypeHandling::PROPERTY]
 			['properties']['automaticMessages']['items']['enum'];
 
-		self::assertSame(expected: TermijnNotificationService::TEMPLATES, actual: $declared);
+		self::assertSame(expected: TermNotificationService::TEMPLATES, actual: $declared);
 	}//end testTheSchemaOffersOnlyMessagesTheSenderKnows()
 
 	/**

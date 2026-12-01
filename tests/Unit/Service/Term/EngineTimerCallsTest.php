@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\EngineTimerCalls;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
@@ -70,7 +70,7 @@ class EngineTimerCallsTest extends TestCase {
 		}
 
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getOpenRegisterClass')->with(TermijnTimerServiceInterface::ENGINE_CLASS)->willReturn($engine);
+		$settings->method('getOpenRegisterClass')->with(TermTimerServiceInterface::ENGINE_CLASS)->willReturn($engine);
 
 		return new EngineTimerCalls(settingsService: $settings, logger: ($logger ?? new NullLogger()));
 	}//end calls()

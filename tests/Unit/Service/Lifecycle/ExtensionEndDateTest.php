@@ -21,7 +21,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Lifecycle\ExtensionEndDate;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -83,7 +83,7 @@ class ExtensionEndDateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCalendarRollsTheEndOfAPeriodOnly(): void {
-		$timer = $this->createMock(originalClassName: TermijnTimerService::class);
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
 		$timer->expects($this->once())
 			->method('rollTermEndFor')
 			->with($this->callback(callback: static fn (DateTimeImmutable $date): bool => $date->format('Y-m-d') === '2027-03-13'))

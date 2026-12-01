@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\Term\TermStarts;
@@ -98,7 +98,7 @@ final class TermStartsTest extends TestCase {
 		$this->assertSame(expected: 14, actual: $start->durationDays);
 		$this->assertInstanceOf(expected: DateTimeImmutable::class, actual: $start->startDate);
 
-		$this->expectException(exception: NoTermijnDefinitieException::class);
+		$this->expectException(exception: NoTermDefinitionException::class);
 		$this->expectExceptionMessage(message: 'No active TermijnDefinitie configured for zaaktype "x" (REQ-TERM-001-A)');
 		$starts->begin(caseId: 'case-1', start: ['caseType' => 'x', 'startDate' => null, 'resolution' => null]);
 	}//end testAResolutionWinsAndNoDefinitionIsRefused()

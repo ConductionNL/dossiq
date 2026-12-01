@@ -95,6 +95,13 @@
               "nl": "Je neemt het werk van {{absentee}} waar. Hun zaken staan vanaf nu in je eigen werkvoorraad.",
               "en": "You are standing in for {{absentee}}. Their cases are in your own queue from now on."
             }
+          },
+          "substitutionRegisteredForAbsentee": {
+            "domain": "waarneming",
+            "message": {
+              "nl": "Je werk staat in die periode ook in de werkvoorraad van {{substitute}}.",
+              "en": "Your work is also in {{substitute}}'s queue for that period."
+            }
           }
         }
       },

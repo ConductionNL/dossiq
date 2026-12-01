@@ -63,7 +63,7 @@ use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use Psr\Log\LoggerInterface;
@@ -108,7 +108,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService                 $termService    The instances, their patches and their events.
+	 * @param TermService                 $termService    The instances, their patches and their events.
 	 * @param PauseChaseSources $chase The pause reasons, the chase schedule and the notification service.
 	 * @param CaseTimeline                   $timeline       The one log a handler reads.
 	 * @param SettingsService                $settings       The OpenRegister seam.
@@ -118,7 +118,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *        older configuration simply finds no recipient and is not chased.
 	 */
 	public function __construct(
-		private readonly TermijnService $termService,
+		private readonly TermService $termService,
 		private readonly PauseChaseSources $chase,
 		private readonly CaseTimeline $timeline,
 		private readonly SettingsService $settings,

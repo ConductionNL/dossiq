@@ -88,7 +88,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Register and schema ids, and the object service.
-	 * @param TermijnService  $termijnService  The one writer of a term instance.
+	 * @param TermService  $termijnService  The one writer of a term instance.
 	 * @param CaseMergeStore  $store           Where a merge reads and writes.
 	 * @param CaseMergeRule   $rule            What the case schema declares about merging.
 	 * @param CaseMergeRelink $relink          Moving the rows that hang off a merged case.
@@ -96,7 +96,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly TermijnService $termijnService,
+		private readonly TermService $termijnService,
 		private readonly CaseMergeStore $store,
 		private readonly CaseMergeRule $rule,
 		private readonly CaseMergeRelink $relink,

@@ -7,7 +7,7 @@
  * OpenRegister refused every write as Anonymous. The letter went out, the
  * count of reminders sent was never stored, and the next run chased again.
  * These tests drive the REAL job, the REAL PauseChaseService and the REAL
- * TermijnService and TermInstanceStore into an object service that refuses
+ * TermService and TermInstanceStore into an object service that refuses
  * an anonymous write the way OpenRegister's PermissionHandler does, and
  * records who wrote what.
  *
@@ -38,8 +38,8 @@ use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -72,7 +72,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
  * @uses \OCA\Dossiq\Service\Pause\PauseChaseService
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
@@ -316,7 +316,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (): array {
 				$this->sent++;
@@ -334,7 +334,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 		$aanvullingen->method('openFor')->willReturn(['recipient' => 'aanvrager@example.org']);
 
 		$chases = new PauseChaseService(
-			termService: new TermijnService(settingsService: $settings, logger: new NullLogger()),
+			termService: new TermService(settingsService: $settings, logger: new NullLogger()),
 			chase: new PauseChaseSources(
 				reasons: $reasons,
 				schedule: new ChaseSchedule(calendar: new WorkingDayCalculator(), dates: $this->caseDates()),

@@ -10,7 +10,7 @@ oplopen. Deze module modelleert die volledige levenscyclus.
 - **Schema's** voor `TermijnDefinitie`, `TermijnInstance`, `TermijnGebeurtenis`,
   `Ingebrekestelling`, `DwangsomBerekening`, `DwangsomUitbetaling`. Definities
   zijn versie-gedragen via `validFrom`/`validUntil`.
-- **TermijnService** bindt bij elke nieuwe zaak een termijn aan de zaaktype
+- **TermService** bindt bij elke nieuwe zaak een termijn aan de zaaktype
   (AWB 4:13) en schrijft een `start`-event in de audit-log.
 - **PauseService** (AWB 4:5 / 4:15) en **ExtensionService** (AWB 4:14)
   registreren onderbrekingen en verlengingen, met handhaving van de wettelijke

@@ -40,6 +40,6 @@ use RuntimeException;
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
-class NoTermijnDefinitieException extends RuntimeException {
+class NoTermDefinitionException extends RuntimeException {
 
 }//end class

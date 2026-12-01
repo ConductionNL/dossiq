@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Service\Term\ThresholdShares;
 use OCA\Dossiq\Service\Term\TermTimerConfigs;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -91,7 +91,7 @@ class TermTimerConfigsTest extends TestCase {
 		$this->assertSame(expected: 'none', actual: $config['legalEffect']);
 		$this->assertSame(expected: ['value' => 14, 'unit' => 'calendarDays'], actual: $config['sla']);
 		$this->assertSame(expected: 'hersteltermijn_start', actual: $config['anchorEvent']);
-		$this->assertSame(expected: TermijnTimerServiceInterface::KIND_HERSTELTERMIJN, actual: $config['metadata']['kind']);
+		$this->assertSame(expected: TermTimerServiceInterface::KIND_HERSTELTERMIJN, actual: $config['metadata']['kind']);
 		$this->assertSame(expected: 'AWB 4:5', actual: $config['metadata']['basis']);
 		$this->assertGreaterThanOrEqual(expected: 2, actual: count($config['escalationRules']));
 	}//end testAHersteltermijnIsAdvisory()

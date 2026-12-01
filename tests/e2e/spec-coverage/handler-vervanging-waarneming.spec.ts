@@ -156,6 +156,8 @@ const seededObjects: Array<[string, string]> = []
 
 const IN_SCOPE_CASE = `${RUN_PREFIX} in-scope bezwaar`
 const OUT_OF_SCOPE_CASE = `${RUN_PREFIX} out-of-scope vergunning`
+/** A case of the waarnemer's own, beside the work they cover. */
+const OWN_CASE = `${RUN_PREFIX} waarnemer own case`
 
 /** The two capacity-stamped actions seeded onto the in-scope case. */
 const STAMPED_EARLIER = 'case-updated'
@@ -779,6 +781,21 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 				+ 'parties named on the row',
 		).toBe(ADMIN_USER)
 		expect(String(stored?.status ?? '')).toBe('active')
+
+		// AND the absentee is told who covers their work (the scenario's "both
+		// Jan and Marieke notified"; the waarnemer's half is the rule the
+		// handler test above proves). OpenRegister's
+		// `substitutionRegisteredForAbsentee` rule reaches the absentee through
+		// RegisteredOnBehalfRecipients only when someone else registered the
+		// cover, and its subject names the waarnemer. The queued dispatch job
+		// for this row is run now rather than waiting on the instance's cron.
+		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await expect
+			.poll(async () => (await notificationSubjectsAbout(plainApi, id)).join(' | '), {
+				message: `the absentee (${PLAIN_USER}) must be notified of a registration a coordinator made for them`,
+				timeout: 60_000,
+			})
+			.toMatch(new RegExp(`${deputy} (neemt je werk waar|stands in for you)`))
 	})
 
 	/**
@@ -950,6 +967,50 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+	})
+
+	/**
+	 * The rest of the scenario, on Assigned to me (board DqAssignedToMe): the
+	 * waarnemer's own case stays exactly where it was, the covered case is
+	 * added beside it with whose it is and until when, and the stand-in chip
+	 * shows and hides the covered work ("filterable (show/hide substituted
+	 * work)"). The view opens WITH the chip, so removing it is the hide.
+	 */
+	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
+	test('Assigned to me keeps the waarnemer own case and adds the covered one, which the stand-in chip shows and hides', async ({
+		page,
+	}) => {
+		const own = await createObject(api, token, 'case', {
+			title: OWN_CASE,
+			identifier: `${RUN_PREFIX}-own`,
+			caseType: inScopeTypeId,
+			assignee: ADMIN_USER,
+			priority: 'normal',
+			intakeChannel: 'manual',
+		})
+		seededObjects.unshift(['case', objectId(own)])
+
+		await page.goto('/index.php/apps/dossiq/cases?savedView=default:my-work')
+		await dismissSupportDialog(page)
+		const ownCase = page.getByText(OWN_CASE, { exact: false })
+		const covered = page.getByText(IN_SCOPE_CASE, { exact: false })
+		const chip = page.getByRole('button', { name: 'Remove filter: Including work you cover as stand-in' })
+
+		await expect(chip, 'Assigned to me opens including the covered work').toBeVisible({ timeout: 30_000 })
+		await expect(ownCase, 'the waarnemer own case is there').toBeVisible({ timeout: 30_000 })
+		await expect(covered, 'the covered case of the absentee is added').toBeVisible()
+		// Marked with whose it is and until when, the cover's last day.
+		await expect(
+			page.locator('body'),
+			`the covered case says it is ${PLAIN_USER}'s, until the substitution's last day`,
+		).toContainText(new RegExp(`For ${PLAIN_USER}, until \\w+ \\d+`))
+		// Never the case outside the substitution scope.
+		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+
+		// Hide the covered work: only the waarnemer's own case is left.
+		await chip.click()
+		await expect(covered, 'removing the stand-in chip hides the covered work').toHaveCount(0, { timeout: 30_000 })
+		await expect(ownCase, 'and leaves the waarnemer own case unchanged').toBeVisible()
 	})
 
 	/**

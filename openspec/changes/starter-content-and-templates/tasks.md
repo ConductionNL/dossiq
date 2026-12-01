@@ -15,7 +15,7 @@ nothing.
   - `tests/unit/Service/CaseTypeHandlingSwitchesTest.php`
   - `@spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md`
 - [x] 1.2 Move every scattered reader onto that block: the routing
-  strategies, `CaseTypeReader`, `TermijnNotificationService` and the
+  strategies, `CaseTypeReader`, `TermNotificationService` and the
   manifest intake screen (D-2).
 - [x] 1.3 `case-type-publish-validation`: refuse a declared switch no
   reader reads (D-2).

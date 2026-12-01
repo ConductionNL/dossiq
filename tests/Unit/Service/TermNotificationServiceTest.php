@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for TermijnNotificationService.
+ * Unit tests for TermNotificationService.
  *
  * Asserts each template renders with the expected subject + body and
  * that the dispatcher attaches the recipient + instance metadata.
@@ -31,14 +31,14 @@ use OCA\Dossiq\Service\CaseNumberReader;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * @covers \OCA\Dossiq\Service\TermijnNotificationService
+ * @covers \OCA\Dossiq\Service\TermNotificationService
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Service\Term\TermLetters
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
  * @uses \OCA\Dossiq\Service\Email\SenderIdentity
  * @uses \OCA\Dossiq\Service\Email\IntakeAccount
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
@@ -65,10 +65,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\CaseNumberReader
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
-class TermijnNotificationServiceTest extends TestCase {
+class TermNotificationServiceTest extends TestCase {
 	use MakesRealTermNoticeSender;
 
-	private TermijnNotificationService $service;
+	/**
+	 * The service the test works with.
+	 *
+	 * @var TermNotificationService
+	 */
+	private TermNotificationService $service;
 
 	protected function setUp(): void {
 		$objects = new FakeTermijnStore();
@@ -92,9 +97,9 @@ class TermijnNotificationServiceTest extends TestCase {
 		]);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->service = new TermijnNotificationService(
+		$this->service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: new TermijnService(settingsService: $settings, logger: $logger),
+				termService: new TermService(settingsService: $settings, logger: $logger),
 				sender: $this->sender(),
 			),
 			logger: $logger
@@ -178,9 +183,9 @@ class TermijnNotificationServiceTest extends TestCase {
 	 */
 	public function testANoticeWithNoChannelIsNotSentAndCarriesItsResult(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$service = new TermijnNotificationService(
+		$service = new TermNotificationService(
 			notices: new TermNoticeSources(
-				termService: $this->createMock(originalClassName: TermijnService::class),
+				termService: $this->createMock(originalClassName: TermService::class),
 				sender: $this->realTermNoticeSender(),
 			),
 			logger: $logger
@@ -262,9 +267,9 @@ class TermijnNotificationServiceTest extends TestCase {
 	 *
 	 * @param array<string, array<string, mixed>> $cases The case rows by UUID.
 	 *
-	 * @return TermijnNotificationService The service.
+	 * @return TermNotificationService The service.
 	 */
-	private function serviceReadingCases(array $cases): TermijnNotificationService {
+	private function serviceReadingCases(array $cases): TermNotificationService {
 		$objects = new class($cases) {
 			/**
 			 * @param array<string, array<string, mixed>> $cases The case rows by UUID.
@@ -300,12 +305,12 @@ class TermijnNotificationServiceTest extends TestCase {
 			}
 		);
 
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'endDateCurrent' => '2026-11-01']);
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
-		return new TermijnNotificationService(
+		return new TermNotificationService(
 			notices: new TermNoticeSources(
 				termService: $terms,
 				sender: $this->sender(),
@@ -329,15 +334,17 @@ class TermijnNotificationServiceTest extends TestCase {
 	 */
 	public function testQueueingANotification(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$notices = new TermNoticeSources(termService: $this->createMock(TermijnService::class), sender: $this->sender());
-		self::assertFalse((new TermijnNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u'));
+		$notices = new TermNoticeSources(termService: $this->createMock(originalClassName: TermService::class), sender: $this->sender());
+		self::assertFalse(
+			condition: (new TermNotificationService(notices: $notices, logger: $logger))->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u')
+		);
 
 		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
 		$jobs->expects(self::once())->method('add')->with(
 			\OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob::class,
 			['type' => 'ontvangstbevestiging', 'termijnInstanceId' => 'ti-1', 'recipientUserId' => 'u', 'context' => ['a' => 1]]
 		);
-		$service = new TermijnNotificationService(notices: $notices, logger: $logger, jobList: $jobs);
+		$service = new TermNotificationService(notices: $notices, logger: $logger, jobList: $jobs);
 
 		self::assertFalse($service->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u', [], ['handling' => ['automaticMessages' => []]]));
 		self::assertTrue($service->queueTermijnNotification('ontvangstbevestiging', 'ti-1', 'u', ['a' => 1]));

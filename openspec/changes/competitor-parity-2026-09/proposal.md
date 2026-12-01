@@ -503,7 +503,7 @@ as the re-read above.
 
 | candidate | the lane said | what the tree says |
 |---|---|---|
-| C-intake-23 | `no`, "zero hits for an intake acknowledgement" | the text, the renderer and the requirement all exist (`lib/Settings/templates/ontvangstbevestiging.json`, `TermijnNotificationService.php:45,187`, `burger-notifications` REQ-TERM-008). Nothing triggers it: the only caller is a queued job and nothing enqueues one on case creation. The row stays a gap, for a different reason |
+| C-intake-23 | `no`, "zero hits for an intake acknowledgement" | the text, the renderer and the requirement all exist (`lib/Settings/templates/ontvangstbevestiging.json`, `TermNotificationService.php:45,187`, `burger-notifications` REQ-TERM-008). Nothing triggers it: the only caller is a queued job and nothing enqueues one on case creation. The row stays a gap, for a different reason |
 | C-search-6 | `partial`, "a value in a demo seed with nothing behind it" | `case.priority` is a schema field (`dossiq_register.json:1798`), `facetable`, written as the literal `normal` by three services. The field exists; the derivation and the sort do not |
 
 ### Later waves

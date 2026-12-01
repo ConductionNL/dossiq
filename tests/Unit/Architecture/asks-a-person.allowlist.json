@@ -6,6 +6,10 @@
 			"reason": "The recipient is the applicant, the citizen who filed the case. A citizen reads their case in the portal and has no dossiq queue for anything to land on."
 		},
 		{
+			"mechanism": "notification:substitutionRegisteredForAbsentee",
+			"reason": "Tells the absent handler who covers their work and for which period, when someone else registered the cover. It asks the absentee for nothing: they are away, and the work it is about reaches the substitute's queue through CoveredWorkSource, which names notification:substitutionRegisteredForSubstitute."
+		},
+		{
 			"mechanism": "notification:workDigestReady",
 			"reason": "This notification IS the digest. It reports the queue rather than adding to it, and a source for it would put every morning's digest on the queue it summarises."
 		},

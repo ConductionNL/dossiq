@@ -33,12 +33,12 @@ final class AcknowledgementTerms {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService             $termService   The statutory term bound to the case, when there is one.
-	 * @param TermijnNotificationService $notifications The template renderer and the notification router.
+	 * @param TermService             $termService   The statutory term bound to the case, when there is one.
+	 * @param TermNotificationService $notifications The template renderer and the notification router.
 	 */
 	public function __construct(
-		public readonly TermijnService $termService,
-		public readonly TermijnNotificationService $notifications,
+		public readonly TermService $termService,
+		public readonly TermNotificationService $notifications,
 	) {
 	}//end __construct()
 }//end class

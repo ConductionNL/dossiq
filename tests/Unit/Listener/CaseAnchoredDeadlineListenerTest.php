@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -87,11 +87,11 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	/**
 	 * Build the listener over a fixed store of case types.
 	 *
-	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
+	 * @param TermTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
 	 *
 	 * @return CaseAnchoredDeadlineListener The listener.
 	 */
-	private function listener(?TermijnTimerServiceInterface $calendar = null): CaseAnchoredDeadlineListener {
+	private function listener(?TermTimerServiceInterface $calendar = null): CaseAnchoredDeadlineListener {
 		$objectService = new class(self::STORED) {
 			/**
 			 * @param array<string, array<string, mixed>> $stored Case types, keyed by id.
@@ -137,11 +137,11 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload  Its fields.
 	 * @param string               $schemaId Its schema.
-	 * @param TermijnTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
+	 * @param TermTimerServiceInterface|null $calendar The term-end roll, when the test needs one.
 	 *
 	 * @return ObjectCreatingEvent The event, after the listener ran.
 	 */
-	private function create(array $payload, string $schemaId = 'case-schema-id', ?TermijnTimerServiceInterface $calendar = null): ObjectCreatingEvent {
+	private function create(array $payload, string $schemaId = 'case-schema-id', ?TermTimerServiceInterface $calendar = null): ObjectCreatingEvent {
 		$entity = new ObjectEntity();
 		$entity->setObject($payload);
 		$entity->setSchema($schemaId);
@@ -254,7 +254,7 @@ class CaseAnchoredDeadlineListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARollingRuleEndsOnAWorkingDay(): void {
-		$calendar = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$calendar = $this->createMock(originalClassName: TermTimerServiceInterface::class);
 		$calendar->expects($this->once())
 			->method('rollTermEndFor')
 			->with(new DateTimeImmutable('2026-12-12'), ['rollToWorkingDay' => true])

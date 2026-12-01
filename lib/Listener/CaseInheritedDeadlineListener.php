@@ -46,7 +46,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\InheritedCaseDeadline;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Listener\Support\ReadsCaseWrites;
@@ -86,7 +86,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 	 * @param SettingsServiceInterface  $settingsService Schema slug bridge.
 	 * @param CaseTypeResolverInterface $resolver        The effective blueprint of a case type.
 	 * @param LoggerInterface  $logger          Structured logger.
-	 * @param TermijnTimerServiceInterface|null $timerService The engine calendar bridge; a
+	 * @param TermTimerServiceInterface|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
@@ -95,7 +95,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 		private readonly SettingsServiceInterface $settingsService,
 		CaseTypeResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
-		?TermijnTimerServiceInterface $timerService = null,
+		?TermTimerServiceInterface $timerService = null,
 	) {
 		$this->deadlines = new InheritedCaseDeadline(resolver: $resolver, logger: $logger, timerService: $timerService);
 	}//end __construct()

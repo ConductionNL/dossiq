@@ -42,8 +42,8 @@ namespace OCA\Dossiq\Service\Notification;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use Psr\Log\LoggerInterface;
@@ -61,16 +61,16 @@ class ApplicantMessage {
 	 *
 	 * @param CaseTypeAcknowledgement    $moments       The moments a case type declares.
 	 * @param CaseContactDirectory       $contacts      The addresses on a case.
-	 * @param TermijnService             $terms         The case's own term, which the letter may quote.
-	 * @param TermijnNotificationService $notifications Renders and routes the message.
+	 * @param TermService             $terms         The case's own term, which the letter may quote.
+	 * @param TermNotificationService $notifications Renders and routes the message.
 	 * @param CaseTimeline               $timeline      Records what the applicant was sent.
 	 * @param LoggerInterface            $logger        Says why a message did not go out.
 	 */
 	public function __construct(
 		private readonly CaseTypeAcknowledgement $moments,
 		private readonly CaseContactDirectory $contacts,
-		private readonly TermijnService $terms,
-		private readonly TermijnNotificationService $notifications,
+		private readonly TermService $terms,
+		private readonly TermNotificationService $notifications,
 		private readonly CaseTimeline $timeline,
 		private readonly LoggerInterface $logger,
 	) {

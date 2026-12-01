@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Listener\Support\ReadsCaseWrites;
 use OCA\Dossiq\Service\Support\ReferenceId;
@@ -77,7 +77,7 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 	 * @param SettingsServiceInterface  $settingsService Schema slug bridge.
 	 * @param CaseTypeResolverInterface $resolver        The effective case type, with an inherited rule.
 	 * @param LoggerInterface           $logger          Structured logger.
-	 * @param TermijnTimerServiceInterface|null $calendar  The term-end roll a rule with
+	 * @param TermTimerServiceInterface|null $calendar  The term-end roll a rule with
 	 *        `rollToWorkingDay` goes through.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
@@ -86,7 +86,7 @@ class CaseAnchoredDeadlineListener implements IEventListener {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
-		?TermijnTimerServiceInterface $calendar = null,
+		?TermTimerServiceInterface $calendar = null,
 	) {
 		$this->deadlines = new AnchoredDeadline(calendar: $calendar);
 	}//end __construct()
