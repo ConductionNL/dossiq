@@ -236,7 +236,7 @@ class CaseLeafProviderEdgeTest extends TestCase {
 
 		$this->reads = [];
 		$this->leaf(rows: self::world(cases: [['id' => 'c-1']]))->byMasterEntity(ref: 'master-1');
-		self::assertSame(['brpPerson', 'kvkCompany', 'unregisteredOrganisation', 'case'], $this->reads);
+		self::assertSame(expected: ['brpPerson', 'kvkCompany', 'unregisteredOrganisation', 'case'], actual: $this->reads);
 	}//end testUnresolvedLinksShowEmptyText()
 
 	/**

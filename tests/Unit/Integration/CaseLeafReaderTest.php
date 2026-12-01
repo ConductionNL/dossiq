@@ -106,7 +106,7 @@ class CaseLeafReaderTest extends TestCase {
 			]
 		);
 
-		self::assertSame(['p-1', 'k-1', 'o-1'], $reader->partyIds(ref: 'm-1'));
+		self::assertSame(expected: ['p-1', 'k-1', 'o-1'], actual: $reader->partyIds(ref: 'm-1'));
 		self::assertSame(
 			[
 				['dossiq', 'brpPerson', ['masterEntityRef' => 'm-1', '_limit' => CaseLeafProvider::MAX_ROWS]],

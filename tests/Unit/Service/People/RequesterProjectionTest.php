@@ -175,10 +175,13 @@ class RequesterProjectionTest extends TestCase {
 		]);
 
 		self::assertSame(
-			['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => 'Stadt Freiburg'],
-			$projection->forRequester(uuid: 'o-1')
+			expected: ['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => 'Stadt Freiburg'],
+			actual: $projection->forRequester(uuid: 'o-1')
 		);
-		self::assertSame(['brpPerson', 'kvkCompany', 'unregisteredOrganisation'], array_column($this->objects->calls, 1));
+		self::assertSame(
+			expected: ['brpPerson', 'kvkCompany', 'unregisteredOrganisation'],
+			actual: array_column(array: $this->objects->calls, column_key: 1)
+		);
 	}//end testAnUnregisteredOrganisationIsProjectedByNameWithoutANumber()
 
 	/**
@@ -206,8 +209,8 @@ class RequesterProjectionTest extends TestCase {
 	public function testARequesterInNeitherSetProjectsNothing(): void {
 		$projection = $this->projection(rows: ['brpPerson' => new RuntimeException('down'), 'kvkCompany' => [], 'unregisteredOrganisation' => []]);
 
-		self::assertSame([], $projection->forRequester(uuid: 'x-1'));
-		self::assertCount(3, $this->objects->calls);
+		self::assertSame(expected: [], actual: $projection->forRequester(uuid: 'x-1'));
+		self::assertCount(expectedCount: 3, haystack: $this->objects->calls);
 	}//end testARequesterInNeitherSetProjectsNothing()
 
 	/**
