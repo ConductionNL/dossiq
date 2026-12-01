@@ -35,6 +35,14 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 		$this->timeline = $this->createMock(CaseTimeline::class);
 	}//end setUp()
 
+	/**
+	 * A send run over the given decision and dispatch fields.
+	 *
+	 * @param array<string, mixed> $decision Fields laid over the default decision.
+	 * @param array<string, mixed> $dispatch Fields laid over the default dispatch.
+	 *
+	 * @return DecisionDocumentSendRun The run.
+	 */
 	private function sendRun(array $decision = [], array $dispatch = []): DecisionDocumentSendRun {
 		$run = new DecisionDocumentSendRun(decisionId: 'dec-1', actor: 'alice');
 		$run->decision = $decision;
@@ -51,7 +59,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'public'
 		);
 
-		(new DecisionDocumentSendRecorder($this->timeline))->delivered(
+		(new DecisionDocumentSendRecorder(timeline: $this->timeline))->delivered(
 			$this->sendRun([], ['channel' => 'mijnoverheid']),
 			['caseId' => ' case-1 ', 'announcementDate' => '2026-11-12', 'decisionType' => 'toekenning', 'reference' => 'B-42']
 		);
@@ -60,7 +68,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 	public function testADeliveryWithoutACaseRecordsNothing(): void {
 		$this->timeline->expects($this->never())->method('record');
 
-		(new DecisionDocumentSendRecorder($this->timeline))->delivered($this->sendRun(), ['caseId' => '  ']);
+		(new DecisionDocumentSendRecorder(timeline: $this->timeline))->delivered(run: $this->sendRun(), saved: ['caseId' => '  ']);
 	}//end testADeliveryWithoutACaseRecordsNothing()
 
 	public function testAFailedSendIsAnInternalEntryAndAnIndeterminateRefusal(): void {
@@ -72,7 +80,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'internal'
 		);
 
-		$refusal = (new DecisionDocumentSendRecorder($this->timeline))->notSent(
+		$refusal = (new DecisionDocumentSendRecorder(timeline: $this->timeline))->notSent(
 			$this->sendRun(
 				['caseId' => 'case-1', 'reference' => 'B-42'],
 				['reasonCode' => 'transport-down', 'reason' => 'The post service did not answer.', 'channelsTried' => ['email', 'post']]
@@ -85,7 +93,9 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 	}//end testAFailedSendIsAnInternalEntryAndAnIndeterminateRefusal()
 
 	public function testNoChannelAsksForAnAddress(): void {
-		$refusal = (new DecisionDocumentSendRecorder($this->timeline))->notSent($this->sendRun(['caseId' => 'case-1'], ['reasonCode' => 'no-channel']));
+		$refusal = (new DecisionDocumentSendRecorder(timeline: $this->timeline))->notSent(
+			run: $this->sendRun(decision: ['caseId' => 'case-1'], dispatch: ['reasonCode' => 'no-channel'])
+		);
 
 		$this->assertSame('beschikking-no-address', $refusal->getRule());
 		$this->assertSame(RefusedException::STATUS_UNPROCESSABLE, $refusal->getStatus());
@@ -98,7 +108,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 	public function testAFailedSendWithoutDetailsOrCaseUsesTheDefaults(): void {
 		$this->timeline->expects($this->never())->method('record');
 
-		$refusal = (new DecisionDocumentSendRecorder($this->timeline))->notSent($this->sendRun());
+		$refusal = (new DecisionDocumentSendRecorder(timeline: $this->timeline))->notSent(run: $this->sendRun());
 
 		$this->assertSame('beschikking-not-sent', $refusal->getRule());
 		$this->assertSame('No transport took the beschikking, so it was not sent.', $refusal->getSentence());

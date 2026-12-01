@@ -208,7 +208,7 @@ class RemedyLodgingTest extends TestCase {
 			->willReturn(new DateTimeImmutable('2026-12-21'));
 		$lodging = new RemedyLodging(
 			settingsService: $this->createMock(\OCA\Dossiq\Service\SettingsService::class),
-			caseRemedy: $this->createMock(\OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class),
+			caseRemedy: $this->createMock(originalClassName: \OCA\Dossiq\Service\DecisionDocument\CaseRemedy::class),
 			links: $this->createMock(originalClassName: RoleLinkServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),

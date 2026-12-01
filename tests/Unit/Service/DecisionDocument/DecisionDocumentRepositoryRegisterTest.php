@@ -55,7 +55,7 @@ class DecisionDocumentRepositoryRegisterTest extends TestCase {
 			static fn (string $key): string => ['register' => 'dossiq', 'beschikking_schema' => $schema][$key] ?? ''
 		);
 
-		return new DecisionDocumentRepository($settings, ($logger ?? new NullLogger()));
+		return new DecisionDocumentRepository(settingsService: $settings, logger: ($logger ?? new NullLogger()));
 	}//end repository()
 
 	/**

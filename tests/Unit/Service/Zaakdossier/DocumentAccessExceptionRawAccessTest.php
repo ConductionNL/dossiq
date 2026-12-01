@@ -212,7 +212,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				: null
 		);
 		$this->files->expects($this->once())->method('restrict')->with(88, ['pieter'], ['woo-team'], 'Prijzen');
-		$repository = $this->createMock(DecisionDocumentRepository::class);
+		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'dec-1',

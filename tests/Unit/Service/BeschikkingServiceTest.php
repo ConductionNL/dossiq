@@ -348,8 +348,8 @@ class BeschikkingServiceTest extends TestCase {
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'zaak-2026-wmo-1', 'identifier' => 'ZAAK-2026-1']);
 		$delivery = new DecisionDocumentDelivery(
-			new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
-			$cases,
+			sender: new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
+			cases: $cases,
 		);
 
 		// Filinq's side of the signing request: a dispatcher that takes the

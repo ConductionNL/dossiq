@@ -71,8 +71,8 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->trigger = $this->createMock(ObjectionPeriodArchiveTrigger::class);
-		$this->timer   = $this->createMock(ObjectionPeriodArchiveTimer::class);
+		$this->trigger = $this->createMock(originalClassName: ObjectionPeriodArchiveTrigger::class);
+		$this->timer   = $this->createMock(originalClassName: ObjectionPeriodArchiveTimer::class);
 	}//end setUp()
 
 	/**
@@ -177,7 +177,7 @@ class BezwaarArchiveTimerListenersTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewOrMovedTriggerIsSynced(): void {
-		$this->timer->expects($this->exactly(2))->method('sync')->willReturn(ObjectionPeriodArchiveTimer::ARMED);
+		$this->timer->expects($this->exactly(count: 2))->method('sync')->willReturn(ObjectionPeriodArchiveTimer::ARMED);
 		$this->trigger->expects($this->never())->method('process');
 		$listener = $this->saved();
 

@@ -80,7 +80,10 @@ class ObjectionTermSchedulerTriggerTest extends TestCase {
 	}//end objectService()
 
 	public function testADeclaredTermInDaysReplacesTheSixWeeks(): void {
-		$scheduler = new ObjectionTermScheduler($this->settings(null), $this->createMock(LoggerInterface::class));
+		$scheduler = new ObjectionTermScheduler(
+			settingsService: $this->settings(objectService: null),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$this->assertSame(
 			['endDate' => '2026-01-31', 'herinnering' => '2026-01-24'],
@@ -94,7 +97,10 @@ class ObjectionTermSchedulerTriggerTest extends TestCase {
 
 	public function testTheTriggerRecordIsSavedWithAnArchiveDateTheDayAfterTheTerm(): void {
 		$service = $this->objectService();
-		$scheduler = new ObjectionTermScheduler($this->settings($service), $this->createMock(LoggerInterface::class));
+		$scheduler = new ObjectionTermScheduler(
+			settingsService: $this->settings(objectService: $service),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$scheduler->createBezwaarTrigger('d-1', '2026-01-30', '2026-03-13', '2026-03-06');
 
@@ -122,7 +128,12 @@ class ObjectionTermSchedulerTriggerTest extends TestCase {
 		$settings = $this->settings(null);
 		$settings->expects($this->never())->method('getConfigValue');
 
-		(new ObjectionTermScheduler($settings, $logger))->createBezwaarTrigger('d-1', '2026-01-30', '2026-03-13', '2026-03-06');
+		(new ObjectionTermScheduler(settingsService: $settings, logger: $logger))->createBezwaarTrigger(
+			decisionId: 'd-1',
+			bekendmaking: '2026-01-30',
+			endDate: '2026-03-13',
+			herinnering: '2026-03-06'
+		);
 	}//end testNothingIsSavedWithoutAnObjectService()
 
 	/**
@@ -143,7 +154,10 @@ class ObjectionTermSchedulerTriggerTest extends TestCase {
 	public function testNothingIsSavedWhenTheTriggerSchemaIsNotConfigured(array $config): void {
 		$service = $this->objectService();
 
-		(new ObjectionTermScheduler($this->settings($service, $config), $this->createMock(LoggerInterface::class)))
+		(new ObjectionTermScheduler(
+			settingsService: $this->settings(objectService: $service, config: $config),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		))
 			->createBezwaarTrigger('d-1', '2026-01-30', '2026-03-13', '2026-03-06');
 
 		$this->assertSame([], $service->saved);
@@ -155,7 +169,10 @@ class ObjectionTermSchedulerTriggerTest extends TestCase {
 			'BeschikkingService: createBezwaarTrigger failed',
 			['exception' => 'register offline', 'decisionId' => 'd-9']
 		);
-		$scheduler = new ObjectionTermScheduler($this->settings($this->objectService(new RuntimeException('register offline'))), $logger);
+		$scheduler = new ObjectionTermScheduler(
+			settingsService: $this->settings(objectService: $this->objectService(failure: new RuntimeException('register offline'))),
+			logger: $logger
+		);
 
 		$scheduler->createBezwaarTrigger('d-9', '2026-01-30', '2026-03-13', '2026-03-06');
 	}//end testAFailedSaveIsLoggedNotThrown()

@@ -69,7 +69,7 @@ class DecisionDocumentDeliveryTest extends TestCase {
 			$store->expects($this->never())->method('loadCase');
 		}
 
-		return new DecisionDocumentDelivery($sender, $store);
+		return new DecisionDocumentDelivery(sender: $sender, cases: $store);
 	}//end delivery()
 
 	/**

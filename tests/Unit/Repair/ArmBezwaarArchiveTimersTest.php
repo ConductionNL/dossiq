@@ -78,11 +78,14 @@ class ArmBezwaarArchiveTimersTest extends TestCase {
 		$objects->saveObject(['id' => 'trig-2', 'archiveTriggerActive' => true], new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dossiq', schema: 'bezwaarTrigger')));
 		$objects->saveObject(['id' => 'trig-3', 'archiveTriggerActive' => false], new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dossiq', schema: 'bezwaarTrigger')));
 
-		$timer = $this->createMock(ObjectionPeriodArchiveTimer::class);
+		$timer = $this->createMock(originalClassName: ObjectionPeriodArchiveTimer::class);
 		$timer->expects($this->exactly(2))->method('sync')->willReturnCallback(
-			static fn (array $t): string => $t['id'] === 'trig-2' ? ObjectionPeriodArchiveTimer::DUE : ObjectionPeriodArchiveTimer::ARMED
+			static fn (array $t): string => match ($t['id']) {
+				'trig-2' => ObjectionPeriodArchiveTimer::DUE,
+				default => ObjectionPeriodArchiveTimer::ARMED,
+			}
 		);
-		$trigger = $this->createMock(ObjectionPeriodArchiveTrigger::class);
+		$trigger = $this->createMock(originalClassName: ObjectionPeriodArchiveTrigger::class);
 		$trigger->expects($this->once())->method('process')->with($this->callback(static fn (array $t): bool => $t['id'] === 'trig-2'));
 
 		$output = $this->createMock(IOutput::class);
@@ -102,7 +105,7 @@ class ArmBezwaarArchiveTimersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterItSkips(): void {
-		$timer = $this->createMock(ObjectionPeriodArchiveTimer::class);
+		$timer = $this->createMock(originalClassName: ObjectionPeriodArchiveTimer::class);
 		$timer->expects($this->never())->method('sync');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
@@ -110,7 +113,7 @@ class ArmBezwaarArchiveTimersTest extends TestCase {
 		$step = new ArmBezwaarArchiveTimers(
 			settingsService: $this->settings(objects: new FakeObjectService(), orUp: false),
 			timer: $timer,
-			trigger: $this->createMock(ObjectionPeriodArchiveTrigger::class),
+			trigger: $this->createMock(originalClassName: ObjectionPeriodArchiveTrigger::class),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 		$step->run(output: $output);

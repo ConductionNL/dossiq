@@ -164,8 +164,14 @@ class ObjectionPeriodArchiveTimerTest extends TestCase {
 	 */
 	public function testNothingToTimeOrNoEngine(): void {
 		$timer = $this->timer(engine: $this->engine);
-		$this->assertSame(expected: ObjectionPeriodArchiveTimer::SKIPPED, actual: $timer->sync(trigger: ['id' => 'trig-1', 'archiveTriggerActive' => true]));
-		$this->assertSame(expected: ObjectionPeriodArchiveTimer::SKIPPED, actual: $timer->sync(trigger: ['archiveDate' => '2026-11-13', 'archiveTriggerActive' => true]));
+		$this->assertSame(
+			expected: ObjectionPeriodArchiveTimer::SKIPPED,
+			actual: $timer->sync(trigger: ['id' => 'trig-1', 'archiveTriggerActive' => true])
+		);
+		$this->assertSame(
+			expected: ObjectionPeriodArchiveTimer::SKIPPED,
+			actual: $timer->sync(trigger: ['archiveDate' => '2026-11-13', 'archiveTriggerActive' => true])
+		);
 
 		$this->assertSame(
 			expected: ObjectionPeriodArchiveTimer::UNAVAILABLE,

@@ -82,7 +82,11 @@ class ObjectionTermSchedulerTest extends TestCase {
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
 
-		return new ObjectionTermScheduler($this->createMock(SettingsService::class), $logger, $timers);
+		return new ObjectionTermScheduler(
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: $logger,
+			timerService: $timers
+		);
 	}
 
 	/**

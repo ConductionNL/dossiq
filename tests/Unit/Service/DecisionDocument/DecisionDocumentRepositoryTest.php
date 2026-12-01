@@ -52,8 +52,13 @@ class DecisionDocumentRepositoryTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
+	/**
+	 * The repository under test, over the mocked settings and logger.
+	 *
+	 * @return DecisionDocumentRepository The repository.
+	 */
 	private function repository(): DecisionDocumentRepository {
-		return new DecisionDocumentRepository($this->settings, $this->logger);
+		return new DecisionDocumentRepository(settingsService: $this->settings, logger: $this->logger);
 	}//end repository()
 
 	/**
