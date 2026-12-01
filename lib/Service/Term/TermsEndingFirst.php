@@ -43,8 +43,6 @@ use Throwable;
  * this list and the case page count a term the same way, and neither is stored.
  *
  * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/termijn-reporting/spec.md#requirement-the-term-dashboard-lists-the-terms-that-end-first
- *
- * @SuppressWarnings(PHPMD.StaticAccess) TermKind is a vocabulary of pure predicates.
  */
 class TermsEndingFirst implements TermsEndingFirstInterface {
 	use SearchesObjects;
@@ -161,12 +159,14 @@ class TermsEndingFirst implements TermsEndingFirstInterface {
 	 * @param array<string, mixed> $instance The term instance.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function isRunningStatutory(array $instance): bool {
 		$end = (string)($instance['endDateCurrent'] ?? ($instance['endDateCalculated'] ?? ''));
 
 		return $end !== ''
-			&& TermKind::ofInstance($instance) === TermKind::STATUTORY
+			&& (new TermKind())->ofInstance($instance) === TermKind::STATUTORY
 			&& in_array((string)($instance['status'] ?? ''), self::RUNNING, true) === true;
 	}//end isRunningStatutory()
 
