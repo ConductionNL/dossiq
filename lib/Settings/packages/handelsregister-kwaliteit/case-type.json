@@ -954,9 +954,10 @@
     {
       "id": "ce7c6a25-4326-5826-979b-54630aef8d24",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "bcfda401-7a81-526b-9f3d-8a4cd757deba",
       "role": "pending-info",

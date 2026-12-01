@@ -348,15 +348,17 @@ def registration_statuses(done='Afgehandeld', done_description='De opgave is ver
     """The generic opgave lifecycle: received, checked, assessed, then registered or refused."""
     rows = [status('Ontvangen', 'De opgave is binnengekomen.', 'Ontvangst', 'intake')]
     if counter:
+        # A wait on the applicant is a side status: off the main path, so the
+        # step count follows the board's steps (stap 4 van 5).
         rows += [status('Afspraak gepland', 'De indiener heeft een afspraak op een KVK-kantoor.', 'Ontvangst', 'in-progress',
-                        waiting='applicant'),
+                        waiting='applicant', off=True),
                  status('Identiteit vastgesteld', 'De medewerker heeft aan de balie de identiteit van de indieners gecontroleerd.',
                         'Controle', 'in-progress')]
     rows += [status('In behandeling', 'We controleren of de indiener bevoegd is en of de opgave juist is.', 'Controle',
                     'in-progress', checklist=check_items or ['Bevoegdheid van de indiener controleren',
                                                               'Gegevens vergelijken met BRP en BAG']),
              status('Wacht op aanvulling', 'We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.',
-                    'Controle', 'pending-info', term=14, waiting='applicant'),
+                    'Controle', 'pending-info', term=14, waiting='applicant', off=True),
              status('Beoordeling', 'De opgave is gecontroleerd. De medewerker schrijft in of bereidt een weigering voor.',
                     'Beoordeling', 'review'),
              status(done, done_description, None, 'closed', final=True),

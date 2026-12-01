@@ -345,6 +345,42 @@
           }
         ]
       },
+      "nextStep": {
+        "stages": {
+          "intake": {
+            "title": "Wat nu? De uiterste deponeerdatum bewaken",
+            "checklist": [
+              {
+                "label": "De jaarrekening is ontvangen",
+                "doneField": "datumDeponering"
+              }
+            ],
+            "after": "Daarna: de deponering registreren, of na de uiterste datum het bestuur herinneren"
+          },
+          "in-progress": {
+            "title": "Wat nu? Signaal aan het OM verzenden",
+            "checklist": [
+              {
+                "label": "Het bestuur is herinnerd aan de deponeringsplicht"
+              },
+              {
+                "label": "De jaarrekening is ontvangen",
+                "doneField": "datumDeponering"
+              }
+            ],
+            "after": "Daarna: signaal aan het OM verzenden. Geen besluit van KVK, dus geen bezwaar; het OM beslist over vervolging."
+          },
+          "review": {
+            "title": "Wat nu? De jaarrekening ter inzage leggen",
+            "checklist": [
+              {
+                "label": "De jaarrekening is gecontroleerd op volledigheid"
+              }
+            ],
+            "after": "Daarna: de zaak afsluiten"
+          }
+        }
+      },
       "transitionActions": [
         {
           "id": "send-reminder",
@@ -1605,9 +1641,10 @@
     {
       "id": "c5713f4a-b0e8-502a-b449-5e73269cf9b2",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "85ea9c49-9b50-5431-958e-ccc7aa8a7eeb",
       "role": "pending-info",
@@ -1693,9 +1730,10 @@
     {
       "id": "8534af1e-4b08-5a47-a357-3b977249d8cc",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "bcd969fd-ae15-5c99-96d6-5e4635c2834f",
       "role": "pending-info",
@@ -1785,9 +1823,10 @@
     {
       "id": "96d8b765-d5d6-50be-ad0f-9d0ec57120c6",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "74894db2-478a-5d8c-abff-3249d0b9d316",
       "role": "pending-info",
@@ -1877,9 +1916,10 @@
     {
       "id": "6b972677-cfcc-5678-a781-7093a87919d0",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "dbdc6a6c-aaa5-5391-9531-6b6c14905b27",
       "role": "pending-info",
@@ -1965,9 +2005,10 @@
     {
       "id": "a45e8f8f-b83a-5f2a-89c6-82f77adf5e8c",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "fcbeea2b-6b6c-5054-9e4e-3b59862a7345",
       "role": "pending-info",
@@ -2069,9 +2110,10 @@
     {
       "id": "9d85290d-e949-5a55-8907-6c45290de5c0",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 4,
+      "order": 94,
       "isFinal": false,
       "caseType": "ef4869ad-08dd-526f-826a-21c4f2be224f",
       "role": "pending-info",
@@ -2169,9 +2211,10 @@
     {
       "id": "b899cc01-f139-506c-9f9f-f05a15b7a296",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "0083dbc1-3539-58ed-9f26-7e2e60ccdd1e",
       "role": "pending-info",
@@ -2246,11 +2289,28 @@
       "colour": "blue"
     },
     {
-      "id": "f6ef3183-25df-54c2-a131-fb54790a469f",
-      "phase": "Bewaking",
-      "name": "Te laat",
-      "description": "De uiterste deponeerdatum is voorbij en de jaarrekening is er niet.",
+      "id": "04d973aa-a258-5c95-bda3-e4c6fc6dab77",
+      "phase": "Verwerking",
+      "name": "Ontvangen",
+      "description": "De jaarrekening is binnen.",
       "order": 2,
+      "isFinal": false,
+      "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
+      "role": "review",
+      "checklist": [
+        {
+          "title": "Jaarrekening controleren op volledigheid",
+          "required": false
+        }
+      ],
+      "colour": "blue"
+    },
+    {
+      "id": "b1ff8234-790c-56d6-bfb3-3b4a0e99112c",
+      "phase": "Bewaking",
+      "name": "Te laat gesignaleerd",
+      "description": "De uiterste deponeerdatum is voorbij en de jaarrekening is er niet. Het bestuur krijgt een herinnering.",
+      "order": 3,
       "isFinal": false,
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "role": "in-progress",
@@ -2264,27 +2324,28 @@
       "colour": "red"
     },
     {
-      "id": "04d973aa-a258-5c95-bda3-e4c6fc6dab77",
-      "phase": "Verwerking",
-      "name": "Ontvangen",
-      "description": "De jaarrekening is binnen.",
-      "order": 3,
+      "id": "f6ef3183-25df-54c2-a131-fb54790a469f",
+      "phase": "Signalering",
+      "name": "Te laat",
+      "description": "Het bestuur is herinnerd en de jaarrekening is er nog niet. Het signaal aan het Openbaar Ministerie wordt samengesteld.",
+      "order": 4,
       "isFinal": false,
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "role": "in-progress",
+      "waitingOn": "applicant",
       "checklist": [
         {
-          "title": "Jaarrekening controleren op volledigheid",
+          "title": "Signaal aan het OM samenstellen",
           "required": false
         }
       ],
-      "colour": "blue"
+      "colour": "red"
     },
     {
       "id": "32f71d97-a27d-52a6-8a06-4e7baae05fc7",
       "name": "Afgehandeld",
       "description": "De jaarrekening ligt ter inzage in het Handelsregister.",
-      "order": 4,
+      "order": 5,
       "isFinal": true,
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "role": "closed",
@@ -2295,7 +2356,7 @@
       "offPath": true,
       "name": "Overgedragen",
       "description": "Het signaal over de ontbrekende jaarrekening is doorgegeven aan het Openbaar Ministerie.",
-      "order": 95,
+      "order": 96,
       "isFinal": true,
       "caseType": "7931d356-e884-5cc7-945e-0f6d0ec2d68b",
       "role": "closed",
@@ -2336,9 +2397,10 @@
     {
       "id": "8e957077-27a1-5df4-a889-d471c702af84",
       "phase": "Controle",
+      "offPath": true,
       "name": "Wacht op aanvulling",
       "description": "We hebben om aanvullende gegevens of stukken gevraagd. De termijn staat stil.",
-      "order": 3,
+      "order": 93,
       "isFinal": false,
       "caseType": "e231c5a1-1054-57fe-88b0-9d9b5235b3b6",
       "role": "pending-info",
